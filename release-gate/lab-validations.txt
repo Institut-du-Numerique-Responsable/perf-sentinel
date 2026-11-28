@@ -877,3 +877,16 @@ v0.49.0	473bbe6	2026-11-23	PASS
 # the 0.49.0 release binary fails V7, no split. Not run: the cluster
 # scenarios, the Hub side rests on the PerfSentinelHub branch and its tests.
 v0.50.0	08786fc	2026-11-24	PASS
+
+# v0.50.1 targeted pass, no cluster (batch correlation allocates each trace's
+# spans at their final size, Rust 1.100.1, dependency bumps): on the local
+# 0.50.1 release binary at ab9d59f9, limit-batch-volume (bench rss_peak
+# 1185 MiB, control 0.50.0 release binary 1293 MiB on the same corpus),
+# card-cli, card-signal, path-id-masking, sql-backtick-redaction, ci-shift-left
+# (SKIP_DAEMON_CHECK=1); on perf-sentinel:0.50.1-ab9d59f9, output-formats-coverage,
+# diff-mutated-findings, disclose (10/10), disclose-temporal (5/5),
+# verify-hash-roundtrip (7/7), verify-hash-fail-closed, calibrate-mode,
+# mysql-stat, sarif-warnings-ng. All PASS. Not run: the cluster scenarios, the
+# daemon does not go through batch correlation and changes only toolchain and
+# dependencies.
+v0.50.1	b7c0ac6	2026-11-28	PASS
