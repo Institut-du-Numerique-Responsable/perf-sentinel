@@ -45,6 +45,21 @@
      * @property {string} placeholder
      * @property {string} path
      * @property {{service: string, endpoint?: string}} body
+     * @property {string} [field] What the body names the value, `label` when absent.
+     * @property {string} [aria] The button's name, `recap.name.aria` when absent.
+     * @property {string} [input] The field's name, `recap.name.input` when absent.
+     */
+    /**
+     * The Jira dialog open under a recap row, and what it holds across renders.
+     * @typedef {object} JiraDialog
+     * @property {string} row
+     * @property {string} mode take, assign or link.
+     * @property {string} project
+     * @property {string} person
+     * @property {import('../types').JiraPerson[]} people
+     * @property {string} key
+     * @property {?string} rejected Jira's own words once it refused the ticket.
+     * @property {?{key: string, action: string}} twin The linked twin a 409 named.
      */
     /** @typedef {import('../types').DetectionKnob} DetectionKnob One of status.detection_knobs. */
 
@@ -345,6 +360,11 @@
         // The row whose assign field is open, and what it held when the Hub refused it.
         recapAssigning: null,
         recapAssignDraft: null,
+        // The Jira dialog open under a row, and the service routes once read (null: none to show).
+        /** @type {?JiraDialog} */
+        recapJira: null,
+        /** @type {import('../types').JiraRoutes | null | undefined} */
+        jiraRoutes: undefined,
         // What was typed in the name field when the Hub refused it, so a refusal does not eat it.
         recapNameDraft: null,
         recapSeq: 0,
@@ -7935,6 +7955,8 @@
         // seconds, and a list opened on them read as empty. Not on a row write's reload (`keep`): a failed
         // read would run again on each one, and the list's own retry and the next route change are enough.
         if (!keep) loadRecapNames();
+        loadJiraRoutes();
+        loadJiraStatus();
         // Carried with the read, so a job started before midnight UTC keeps the key it was started on.
         route.jobKey = key;
         // Every move when the screen already held them all or a group is being opened whole: a write
@@ -7965,6 +7987,7 @@
             state.recapNameDraft = null;
             state.recapAssigning = null;
             state.recapAssignDraft = null;
+            state.recapJira = null;
             state.recapBusy = {};
             state.recapShowAll = false;
             state.recapMovesOpen = {};
@@ -8226,7 +8249,8 @@
             ruledOverline(t('recap.overline')),
             el('h1', {class: 'page-title', text: t('recap.title')}),
             el('p', {class: 'page-sub', text: t('recap.sub')}),
-            recapFilterLine(route)
+            recapFilterLine(route),
+            recapJiraBanner()
         ]);
         if (state.recapError !== null) {
             section.appendChild(recapErrorBanner(state.recapError, route.view));
@@ -9007,6 +9031,8 @@
         const naming = management ? null : recapNamingTarget(priority);
         if (naming) kids.push(recapNameEditor(naming));
         if (!management && state.recapAssigning === priority.signature) kids.push(recapAssignEditor(priority));
+        const jira = management ? null : state.recapJira;
+        if (jira && jira.row === priority.signature && jira.mode !== 'resume') kids.push(...recapJiraDialog(priority, jira.mode));
         const failure = management ? null : state.recapRowError[priority.signature];
         if (failure) kids.push(el('p', {class: 'recap-alert', role: 'alert', text: failure}));
         return el('li', {class: 'run-card recap-row'}, kids);
@@ -9260,12 +9286,12 @@
         if (action.status !== 'done') {
             return [recapStateChip(action.status === 'todo' ? 'none' : 'in_progress',
                 t(action.status === 'todo' ? 'recap.state.todo' : 'recap.state.in_progress')), recapOwner(action),
-                recapWhen(action)];
+                recapWhen(action), recapJiraKey(action)];
         }
         const confirmation = PSL.confirmationLabel(action.confirmation, 'pilotage');
         return [recapStateChip(confirmation ? action.confirmation : 'none',
             confirmation ? t('recap.state.done_with', {label: confirmation.toLowerCase()}) : t('recap.state.done')),
-            recapOwner(action), recapWhen(action)];
+            recapOwner(action), recapWhen(action), recapJiraKey(action)];
     }
 
     /**
@@ -9290,10 +9316,18 @@
                 disabled: busy ? 'disabled' : null
             });
             take.addEventListener('click', function () {
-                recapWrite(priority.signature, 'POST', '/api/actions', {signature: priority.signature, take: true});
+                recapTake(priority);
             });
             return [take, recapAssignButton(priority), ack, recapPending(busy)];
         }
+        // A member follows another finding's action: its ticket when there is one, never a control of it.
+        if (action.member) {
+            const note = recapMemberNote(action);
+            const ticket = recapJiraLinked(action, ack, busy);
+            return ticket ? [note, ...ticket] : [note, ack, recapPending(busy)];
+        }
+        const linked = recapJiraLinked(action, ack, busy, priority);
+        if (linked) return linked;
         const select = el('select', {
                 class: 'refresh-select',
                 'aria-label': t('recap.action.status'),
@@ -9312,8 +9346,31 @@
         });
         const confirmation = PSL.confirmationLabel(action.confirmation);
         return [recapOwner(action), ...recapOwnerButtons(priority, busy), select,
-            confirmation ? recapStateChip(action.confirmation, confirmation) : null, recapWhen(action), ack,
-            recapPending(busy)];
+            confirmation ? recapStateChip(action.confirmation, confirmation) : null, recapWhen(action),
+            recapJiraLinkButton(priority, busy), ack, recapPending(busy)];
+    }
+
+    /**
+     * Which finding's action a member row follows, as its type says: the Hub never names its signature.
+     * @param {RecapAction} action
+     */
+    function recapMemberNote(action) {
+        const parent = action.member_of;
+        if (!parent) return null;
+        const type = PSL.FINDING_TYPE_LABEL[parent.finding_type] || parent.finding_type;
+        return el('span', {
+            class: 'recap-when',
+            text: t(parent.reason === 'lineage' ? 'recap.action.member.lineage' : 'recap.action.member.twin', {type: type})
+        });
+    }
+
+    /**
+     * A take of a finding with no action. With Jira it opens its ticket: the dialog asks where and for whom.
+     * @param {RecapPriority} priority
+     */
+    function recapTake(priority) {
+        if (recapJiraOn()) recapJiraOpen(priority, 'take');
+        else recapWrite(priority.signature, 'POST', '/api/actions', {signature: priority.signature, take: true});
     }
 
     /**
@@ -9367,9 +9424,15 @@
             disabled: state.recapBusy[/** @type {string} */ (priority.signature)] ? 'disabled' : null
         });
         button.addEventListener('click', function () {
+            // A finding with no action yet gets its ticket with Jira on; one already acted on keeps its owner here.
+            if (recapJiraOn() && !priority.action) {
+                recapJiraOpen(priority, 'assign');
+                return;
+            }
             state.recapAssigning = state.recapAssigning === priority.signature ? null : priority.signature;
             state.recapAssignDraft = null;
             state.recapNaming = null;
+            state.recapJira = null;
             renderFocus('.recap-owner-input');
         });
         return button;
@@ -9447,6 +9510,481 @@
         return form;
     }
 
+    // ---- the Jira link of the actions
+
+    // A ticket's status category, as Jira keys it, read as the action status it stands for.
+    const JIRA_CATEGORY_STATUS = {new: 'todo', indeterminate: 'in_progress', done: 'done'};
+    const JIRA_SEARCH_DELAY_MS = 300;
+    let recapJiraSearchTimer = 0;
+    // The latest read of the Jira status, so an older answer that lands later is dropped.
+    let jiraStatusSeq = 0;
+
+    /** Jira is configured on this Hub: Take and Assign open a ticket, and a linked action follows it. */
+    function recapJiraOn() {
+        return Boolean(state.status && state.status.jira && state.status.jira.enabled);
+    }
+
+    /** Said while the Hub cannot read Jira: the actions it links keep their last state meanwhile. */
+    function recapJiraBanner() {
+        const text = PSL.jiraHealthText(state.status && state.status.jira);
+        return text ? el('div', {class: 'banner', 'data-tone': 'warn', role: 'status'}, [
+            warningGlyph(16),
+            el('p', {text: text})
+        ]) : null;
+    }
+
+    /**
+     * The Jira block of the status, read again with each recap: the shell read it once, and the banner comes
+     * and goes with the Hub's last read of Jira. Only the latest read lands, and only a change redraws, so a
+     * late answer neither brings an old banner back nor takes the focus. A failed read leaves it as it was.
+     */
+    function loadJiraStatus() {
+        if (!recapJiraOn()) return;
+        const sequence = ++jiraStatusSeq;
+        getJson('/api/status').then(function (status) {
+            if (sequence !== jiraStatusSeq || !status || !state.status) return;
+            if (JSON.stringify(status.jira) === JSON.stringify(state.status.jira)) return;
+            state.status.jira = status.jira;
+            if (currentScreen() === 'recap') render();
+        }).catch(function () {
+            // The banner stays as last read: a status the Hub did not answer says nothing of Jira.
+        });
+    }
+
+    /**
+     * The service routes, read once a screen with Jira asks for them. A caller who may not route services
+     * gets a 403 and no editor: null.
+     */
+    function loadJiraRoutes() {
+        if (!recapJiraOn() || state.jiraRoutes !== undefined) return;
+        state.jiraRoutes = null;
+        getJson('/api/jira/routes').then(function (routes) {
+            state.jiraRoutes = routes;
+            if (currentScreen() === 'recap') render();
+        }).catch(function () {
+            state.jiraRoutes = null;
+        });
+    }
+
+    /**
+     * The ticket's key as a link to its page, for an action that has one.
+     * @param {RecapAction} action
+     */
+    function recapJiraKey(action) {
+        const url = action.jira ? PSL.jiraIssueUrl(action.jira) : null;
+        return url ? el('a', {
+            class: 'ack-link', href: url, target: '_blank', rel: 'noopener noreferrer', text: action.jira.issue_key
+        }) : null;
+    }
+
+    /**
+     * A linked action reads its ticket: the key, the status category and the assignee Jira gave, how long
+     * ago the Hub read them, and the way to Jira, where its status changes. Null for any other action.
+     * A done one the engine contradicts can still be linked to the ticket a resume Jira did not answer made.
+     * @param {RecapAction} action
+     * @param {HTMLElement} ack
+     * @param {boolean} busy
+     * @param {RecapPriority} [priority] The row, to offer that link on; none for a member.
+     * @returns {?Child[]}
+     */
+    function recapJiraLinked(action, ack, busy, priority) {
+        const link = action.jira;
+        if (!recapJiraOn() || !link || link.state !== 'linked') return null;
+        const status = JIRA_CATEGORY_STATUS[link.category];
+        const ago = PSL.jiraReadAgo(link.read_at_ms, Date.now());
+        const url = PSL.jiraIssueUrl(link);
+        const confirmation = PSL.confirmationLabel(action.confirmation);
+        return [
+            recapJiraKey(action),
+            status ? recapStateChip(status === 'in_progress' ? 'in_progress' : 'none', recapTodo(status)) : null,
+            link.assignee_display ? el('span', {class: 'recap-owner', text: link.assignee_display}) : null,
+            ago ? el('time', {
+                class: 'recap-when', datetime: PSL.isoUtc(link.read_at_ms), title: PSL.isoUtc(link.read_at_ms),
+                text: ago
+            }) : null,
+            url ? el('a', {
+                class: 'pill-button pill-sm', href: url, target: '_blank', rel: 'noopener noreferrer',
+                text: t('recap.jira.open'), title: t('recap.jira.follows')
+            }) : null,
+            confirmation ? recapStateChip(action.confirmation, confirmation) : null,
+            recapWhen(action), priority ? recapJiraLinkButton(priority, busy) : null, ack, recapPending(busy)
+        ];
+    }
+
+    /**
+     * A done action the engine contradicts or that came back: a resume may have made a ticket Jira never
+     * confirmed, which "Link to Jira" ties to it as the resume would have.
+     * @param {RecapAction} action
+     */
+    function recapJiraResumedDone(action) {
+        return action.status === 'done' && (action.confirmation === 'contradicted' || action.confirmation === 'came_back');
+    }
+
+    /**
+     * An action with no ticket yet, made before Jira or whose link broke, is tied to one opened by hand.
+     * A done one keeps its verdict and is resumed instead, so it gets none, unless the engine contradicts it.
+     * A linked one gets it only then.
+     * @param {RecapPriority} priority
+     * @param {boolean} busy
+     */
+    function recapJiraLinkButton(priority, busy) {
+        const action = /** @type {RecapAction} */ (priority.action);
+        const linked = Boolean(action.jira && action.jira.state === 'linked');
+        if (!recapJiraOn() || ((action.status === 'done' || linked) && !recapJiraResumedDone(action))) return null;
+        const button = el('button', {
+            class: 'recap-link', type: 'button', text: t('recap.jira.link'),
+            'aria-label': t('recap.jira.link.aria', {subject: priority.service + ' ' + (priority.endpoint || '')}),
+            disabled: busy ? 'disabled' : null
+        });
+        button.addEventListener('click', function () {
+            recapJiraOpen(priority, 'link');
+        });
+        return button;
+    }
+
+    /**
+     * Opens the dialog under the row, or closes it on a second click. Take looks the caller up in Jira
+     * at once and picks them when the search finds exactly one person.
+     * @param {RecapPriority} priority
+     * @param {string} mode
+     */
+    function recapJiraOpen(priority, mode) {
+        const open = state.recapJira;
+        state.recapAssigning = null;
+        state.recapNaming = null;
+        if (open && open.row === priority.signature && open.mode === mode) {
+            state.recapJira = null;
+            render();
+            return;
+        }
+        const routes = state.jiraRoutes;
+        const route = routes && routes.routes.find(function (item) {
+            return item.service === priority.service;
+        });
+        const dialog = {
+            row: /** @type {string} */ (priority.signature), mode: mode,
+            project: route ? route.project : (routes && routes.default_project) || '',
+            person: '', people: [], key: '', rejected: null, twin: null
+        };
+        state.recapJira = dialog;
+        renderFocus('.recap-jira-person');
+        if (mode === 'take') recapJiraSelf(dialog);
+    }
+
+    /**
+     * Looks the caller up in Jira by their e-mail or name, and picks them when exactly one person answers.
+     * @param {JiraDialog} dialog
+     */
+    function recapJiraSelf(dialog) {
+        const self = PSL.jiraSelfQuery(state.status);
+        if (!self || !dialog.project) return;
+        recapJiraPeople(dialog.project, self).then(function (people) {
+            if (state.recapJira !== dialog || dialog.person || people.length !== 1) return;
+            dialog.people = people;
+            dialog.person = people[0].display;
+            const held = document.activeElement;
+            renderFocus(held && held.classList.contains('recap-jira-project') ? '.recap-jira-project' : '.recap-jira-person');
+        });
+    }
+
+    /**
+     * Who a ticket of the project can go to, none when Jira cannot say.
+     * @param {string} project
+     * @param {string} query
+     * @returns {Promise<import('../types').JiraPerson[]>}
+     */
+    function recapJiraPeople(project, query) {
+        return getJson('/api/jira/assignable?project=' + encodeURIComponent(project) + '&query='
+            + encodeURIComponent(query)).catch(function () {
+            return [];
+        });
+    }
+
+    /**
+     * The dialog, in a line or two of its own under the row: the ticket to create and, to link or once Jira
+     * refused it, the existing one to tie the finding to; or the choice a linked twin offers. A resumed fix is
+     * done, which a link refuses, so it gets the creation alone.
+     * @param {RecapPriority | import('../types').RecapMove} priority
+     * @param {string} mode take, assign, link or resume.
+     * @returns {HTMLElement[]}
+     */
+    function recapJiraDialog(priority, mode) {
+        const dialog = /** @type {JiraDialog} */ (state.recapJira);
+        const busy = Boolean(state.recapBusy[/** @type {string} */ (priority.signature)]);
+        if (dialog.twin) return [recapJiraTwinChoice(priority, dialog, busy)];
+        /** @type {HTMLElement[]} */
+        const parts = [recapJiraCreateFields(priority, dialog, busy)];
+        if (dialog.rejected !== null) {
+            parts.push(el('p', {class: 'recap-alert', role: 'alert', text: t('recap.jira.rejected', {detail: dialog.rejected})}));
+        }
+        if (mode === 'link' || (mode !== 'resume' && dialog.rejected !== null)) {
+            parts.push(recapJiraKeyField(priority, dialog, busy));
+        }
+        return parts;
+    }
+
+    /**
+     * What creating sends from the dialog: a link creates as an assign does, which keeps the action's owner,
+     * and as a resume for a done action, which an assign refuses.
+     * @param {string} mode
+     * @param {RecapPriority | import('../types').RecapMove} priority
+     */
+    function recapJiraCreateMode(mode, priority) {
+        if (mode !== 'link') return mode;
+        const action = 'action' in priority ? priority.action : null;
+        return action && action.status === 'done' ? 'resume' : 'assign';
+    }
+
+    /**
+     * @param {boolean} busy
+     */
+    function recapJiraCancel(busy) {
+        // Greyed while the write is out: it would close the dialog, not stop a write already sent.
+        const cancel = el('button', {
+            class: 'recap-link', type: 'button', text: t('recap.name.cancel'), disabled: busy ? 'disabled' : null
+        });
+        cancel.addEventListener('click', function () {
+            state.recapJira = null;
+            render();
+        });
+        return cancel;
+    }
+
+    /**
+     * The project, prefilled with the service's route or the default, and the person, looked up in Jira
+     * 300 ms after the last key from two characters on.
+     * @param {RecapPriority | import('../types').RecapMove} priority
+     * @param {JiraDialog} dialog
+     * @param {boolean} busy
+     */
+    function recapJiraCreateFields(priority, dialog, busy) {
+        const signature = /** @type {string} */ (priority.signature);
+        const project = el('input', {
+            class: 'recap-input recap-jira-project', type: 'text', maxlength: '20', value: dialog.project,
+            placeholder: t('recap.jira.project.placeholder'), autocomplete: 'off', spellcheck: 'false',
+            readonly: busy ? 'readonly' : null
+        });
+        const person = el('input', {
+            class: 'recap-input recap-jira-person', type: 'text', maxlength: '64', value: dialog.person,
+            list: 'recap-jira-people', placeholder: t('recap.assign.placeholder'), autocomplete: 'off',
+            spellcheck: 'false', readonly: busy ? 'readonly' : null
+        });
+        const people = el('datalist', {id: 'recap-jira-people'}, dialog.people.map(function (choice) {
+            return el('option', {value: choice.display});
+        }));
+        project.addEventListener('input', function () {
+            dialog.project = project.value;
+        });
+        person.addEventListener('input', function () {
+            dialog.person = person.value;
+            recapJiraSearch(dialog, people);
+        });
+        const create = el('button', {
+            class: 'pill-button pill-sm', type: 'submit', text: t('recap.jira.create'), disabled: busy ? 'disabled' : null
+        });
+        const form = el('form', {
+            class: 'recap-name', 'aria-label': t('recap.jira.dialog', {subject: priority.service + ' ' + (priority.endpoint || '')})
+        }, [
+            el('label', {class: 'recap-owner'}, [document.createTextNode(t('recap.jira.project') + ' '), project]),
+            el('label', {class: 'recap-owner'}, [document.createTextNode(t('recap.jira.person') + ' '), person]),
+            people, create, recapJiraCancel(busy), recapPending(busy)
+        ]);
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            const typed = person.value.trim();
+            // shortcut: two people with the same display name resolve to the first, a picker when it bites.
+            const picked = dialog.people.find(function (choice) {
+                return choice.display === typed;
+            });
+            if (typed && !picked) {
+                state.recapRowError[signature] = t('recap.jira.person.unknown');
+                renderFocus('.recap-jira-person');
+                return;
+            }
+            recapJiraSubmit(signature, {
+                signature: signature, mode: recapJiraCreateMode(dialog.mode, priority), project: project.value.trim() || undefined,
+                assignee_id: picked ? picked.id : undefined
+            }, '.recap-jira-person');
+        });
+        return form;
+    }
+
+    /**
+     * Looks the typed name up once typing pauses, and fills the list in place: a render would move the
+     * caret out of the field mid-word.
+     * @param {JiraDialog} dialog
+     * @param {HTMLElement} list
+     */
+    function recapJiraSearch(dialog, list) {
+        clearTimeout(recapJiraSearchTimer);
+        const query = dialog.person.trim();
+        const project = dialog.project.trim();
+        if (query.length < 2 || !project) return;
+        recapJiraSearchTimer = setTimeout(function () {
+            recapJiraPeople(project, query).then(function (people) {
+                // A later key or a closed dialog makes this answer stale.
+                if (state.recapJira !== dialog || dialog.person.trim() !== query) return;
+                dialog.people = people;
+                list.replaceChildren(...people.map(function (choice) {
+                    return el('option', {value: choice.display});
+                }));
+            });
+        }, JIRA_SEARCH_DELAY_MS);
+    }
+
+    /**
+     * The key of a ticket opened by hand. In its own form, so Enter there links rather than creates.
+     * @param {RecapPriority | import('../types').RecapMove} priority
+     * @param {JiraDialog} dialog
+     * @param {boolean} busy
+     */
+    function recapJiraKeyField(priority, dialog, busy) {
+        const signature = /** @type {string} */ (priority.signature);
+        const input = el('input', {
+            class: 'recap-input recap-jira-key', type: 'text', maxlength: '32', value: dialog.key,
+            placeholder: t('recap.jira.key.placeholder'), 'aria-label': t('recap.jira.link_existing'),
+            autocomplete: 'off', spellcheck: 'false', readonly: busy ? 'readonly' : null
+        });
+        input.addEventListener('input', function () {
+            dialog.key = input.value;
+        });
+        const link = el('button', {
+            class: 'pill-button pill-sm', type: 'submit', text: t('recap.jira.link_existing'),
+            disabled: busy ? 'disabled' : null
+        });
+        const form = el('form', {
+            class: 'recap-name', 'aria-label': t('recap.jira.dialog', {subject: priority.service + ' ' + (priority.endpoint || '')})
+        }, [input, link]);
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            const key = input.value.trim();
+            if (key) recapJiraSubmit(signature, {signature: signature, mode: 'link', issue_key: key}, '.recap-jira-key');
+        });
+        return form;
+    }
+
+    /**
+     * A twin of the finding already has a ticket: joining it comes first, another ticket second.
+     * @param {RecapPriority | import('../types').RecapMove} priority
+     * @param {JiraDialog} dialog
+     * @param {boolean} busy
+     */
+    function recapJiraTwinChoice(priority, dialog, busy) {
+        const signature = /** @type {string} */ (priority.signature);
+        const twin = /** @type {{key: string, action: string}} */ (dialog.twin);
+        const join = el('button', {
+            class: 'pill-button pill-sm recap-jira-join', type: 'submit', text: t('recap.jira.join', {key: twin.key}),
+            disabled: busy ? 'disabled' : null
+        });
+        const another = el('button', {
+            class: 'recap-link', type: 'button', text: t('recap.jira.create_another'), disabled: busy ? 'disabled' : null
+        });
+        another.addEventListener('click', function () {
+            const picked = dialog.people.find(function (choice) {
+                return choice.display === dialog.person.trim();
+            });
+            recapJiraSubmit(signature, {
+                signature: signature, mode: recapJiraCreateMode(dialog.mode, priority), project: dialog.project.trim() || undefined,
+                assignee_id: picked ? picked.id : undefined, create_anyway: true
+            }, '.recap-jira-join');
+        });
+        const form = el('form', {
+            class: 'recap-name', 'aria-label': t('recap.jira.dialog', {subject: priority.service + ' ' + (priority.endpoint || '')})
+        }, [join, another, recapJiraCancel(busy), recapPending(busy)]);
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            recapJiraSubmit(signature, {signature: signature, mode: 'join', action_signature: twin.action}, '.recap-jira-join');
+        });
+        return form;
+    }
+
+    /**
+     * Sends a Jira gesture of the dialog, once: the row stays pending until the recap after it lands.
+     * @param {string} signature
+     * @param {object} body
+     * @param {string} focus Where the focus goes while it is out.
+     */
+    function recapJiraSubmit(signature, body, focus) {
+        if (state.recapBusy[signature]) return;
+        state.recapBusy[signature] = true;
+        renderFocus(focus);
+        recapSendRaw('POST', '/api/actions/jira', body).then(function (answer) {
+            state.recapBusy = PSL.recapWriteAnswered(state.recapBusy, signature, answer.failure !== null);
+            if (answer.failure === null) {
+                delete state.recapRowError[signature];
+                state.recapJira = null;
+                loadRecap(true, true);
+                return;
+            }
+            recapJiraFailed(signature, /** @type {{mode: string}} */ (body), answer);
+        });
+    }
+
+    /**
+     * What a refused gesture leaves in the dialog: the twin to join, Jira's own refusal with the key field
+     * beside it, or the Hub's sentence. A take or a resume Jira did not answer may have made its ticket: a take's
+     * reservation stays pending at the Hub, so nothing is sent again and the reader is told to link it soon.
+     * @param {string} signature
+     * @param {{mode: string}} body
+     * @param {{failure: ?string, problem: any}} answer
+     */
+    function recapJiraFailed(signature, body, answer) {
+        const problem = answer.problem || {};
+        const dialog = state.recapJira && state.recapJira.row === signature ? state.recapJira : null;
+        if (dialog && problem.code === 'jira_twin_linked') {
+            dialog.twin = {key: problem.issue_key, action: problem.action_signature};
+            delete state.recapRowError[signature];
+            renderFocus('.recap-jira-join');
+            return;
+        }
+        if (dialog && problem.code === 'jira_rejected') {
+            dialog.twin = null;
+            dialog.rejected = problem.detail || '';
+            delete state.recapRowError[signature];
+            renderFocus('.recap-jira-key');
+            return;
+        }
+        if (problem.code === 'jira_unreachable' && ['take', 'assign', 'resume'].includes(body.mode)) {
+            state.recapJira = null;
+            state.recapRowError[signature] = t('recap.jira.maybe_created');
+            render();
+            loadRecap(true, true);
+            return;
+        }
+        state.recapRowError[signature] = /** @type {string} */ (answer.failure);
+        render();
+    }
+
+    /**
+     * Resume on a line of What moved: a new ticket for a fix that came back, related to the old one if it had
+     * one, opened from the dialog under the line.
+     * @param {import('../types').RecapMove} item
+     * @param {string} group
+     * @returns {Child[]}
+     */
+    function recapJiraResume(item, group) {
+        const signature = item.signature;
+        const row = state.recap && state.recap.priorities.find(function (priority) {
+            return priority.signature === signature;
+        });
+        if (!PSL.recapResumable(group, item, state.status, state.sources, row ? row.action : undefined)) return [];
+        const busy = Boolean(state.recapBusy[signature]);
+        const button = el('button', {
+            class: 'recap-link', type: 'button', text: t('recap.jira.resume'),
+            'aria-label': t('recap.jira.resume.aria', {subject: item.service + ' ' + (item.endpoint || '')}),
+            disabled: busy ? 'disabled' : null
+        });
+        // The same dialog as a take: the new ticket's project and person are chosen before it is opened.
+        button.addEventListener('click', function () {
+            recapJiraOpen(/** @type {RecapPriority} */ (/** @type {unknown} */ (item)), 'resume');
+        });
+        const jira = state.recapJira;
+        const open = jira && jira.row === signature && jira.mode === 'resume';
+        const failure = state.recapRowError[signature];
+        return [button, ...(open ? recapJiraDialog(item, 'resume') : []),
+            failure ? el('p', {class: 'recap-alert', role: 'alert', text: failure}) : null];
+    }
+
     /**
      * `namesService` puts the service button on the first card of a service only, beside "Name this".
      * @param {RecapPriority} priority
@@ -9466,7 +10004,8 @@
                     document.createTextNode(t('recap.foot.detections'))
                 ]),
                 recapNameButton(recapNameTarget(priority, 'endpoint')),
-                namesService ? recapNameButton(recapNameTarget(priority, 'service')) : null
+                namesService ? recapNameButton(recapNameTarget(priority, 'service')) : null,
+                namesService && state.jiraRoutes ? recapNameButton(recapNameTarget(priority, 'jira')) : null
             ]));
         }
         kids.push(el('div', {class: 'recap-action'}, management
@@ -9482,6 +10021,17 @@
      * @param {object} body
      */
     async function recapSend(method, path, body) {
+        return (await recapSendRaw(method, path, body)).failure;
+    }
+
+    /**
+     * recapSend with the problem the Hub answered, for a caller that acts on its code.
+     * @param {string} method
+     * @param {string} path
+     * @param {object} body
+     * @returns {Promise<{failure: ?string, problem: any}>}
+     */
+    async function recapSendRaw(method, path, body) {
         // Built before the try: only the request and its answer fall back to the failed sentence.
         const request = {
             method: method,
@@ -9490,13 +10040,13 @@
         };
         try {
             const response = signInOn401(await fetch(path, request));
-            if (response.ok) return null;
+            if (response.ok) return {failure: null, problem: null};
             const payload = await response.json().catch(function () {
                 return null;
             });
-            return PSL.problemText(payload, response.status);
+            return {failure: PSL.problemText(payload, response.status), problem: payload};
         } catch (error) {
-            return t('recap.send.failed');
+            return {failure: t('recap.send.failed'), problem: null};
         }
     }
 
@@ -9529,6 +10079,27 @@
      * @returns {NameTarget}
      */
     function recapNameTarget(priority, kind) {
+        if (kind === 'jira') {
+            const routes = state.jiraRoutes;
+            const route = routes && routes.routes.find(function (item) {
+                return item.service === priority.service;
+            });
+            const subject = t('recap.name.service.subject', {service: priority.service});
+            return {
+                key: 'jira ' + priority.signature,
+                row: priority.signature,
+                label: route ? route.project : null,
+                subject: subject,
+                name: t('recap.jira.project'),
+                rename: route ? t('recap.jira.route.set', {project: route.project}) : '',
+                placeholder: (routes && routes.default_project) || t('recap.jira.project.placeholder'),
+                path: '/api/jira/routes',
+                body: {service: priority.service},
+                field: 'project',
+                aria: t('recap.jira.route.aria', {subject: subject}),
+                input: t('recap.jira.route.input', {subject: subject})
+            };
+        }
         if (kind === 'service') {
             return {
                 key: 'service ' + priority.signature,
@@ -9560,7 +10131,7 @@
      * @param {RecapPriority} priority
      */
     function recapNamingTarget(priority) {
-        return ['endpoint', 'service'].map(function (kind) {
+        return ['endpoint', 'service', 'jira'].map(function (kind) {
             return recapNameTarget(priority, kind);
         }).find(function (target) {
             return target.key === state.recapNaming;
@@ -9573,13 +10144,15 @@
     function recapNameButton(target) {
         const button = el('button', {
             class: 'recap-link', type: 'button', text: target.label ? target.rename : target.name,
-            'aria-label': t(target.label ? 'recap.name.aria.rename' : 'recap.name.aria', {subject: target.subject}),
+            'aria-label': target.aria
+                || t(target.label ? 'recap.name.aria.rename' : 'recap.name.aria', {subject: target.subject}),
             disabled: state.recapBusy[target.row] ? 'disabled' : null
         });
         button.addEventListener('click', function () {
             state.recapNaming = state.recapNaming === target.key ? null : target.key;
             state.recapNameDraft = null;
             state.recapAssigning = null;
+            state.recapJira = null;
             renderFocus('.recap-name-input');
         });
         return button;
@@ -9597,7 +10170,7 @@
             maxlength: '80',
             value: state.recapNameDraft !== null ? state.recapNameDraft : target.label || '',
             placeholder: target.placeholder,
-            'aria-label': t('recap.name.input', {subject: target.subject}),
+            'aria-label': target.input || t('recap.name.input', {subject: target.subject}),
             spellcheck: 'false',
             readonly: busy ? 'readonly' : null
         });
@@ -9632,7 +10205,7 @@
         state.recapBusy[target.row] = true;
         state.recapNameDraft = label === null ? '' : label;
         renderFocus('.recap-name-input');
-        recapSend('PUT', target.path, Object.assign({}, target.body, {label: label}))
+        recapSend('PUT', target.path, Object.assign({}, target.body, {[target.field || 'label']: label}))
             .then(function (failure) {
                 state.recapBusy = PSL.recapWriteAnswered(state.recapBusy, target.row, Boolean(failure));
                 if (failure) {
@@ -9643,7 +10216,10 @@
                 delete state.recapRowError[target.row];
                 state.recapNaming = null;
                 state.recapNameDraft = null;
-                loadRecap(true, true);
+                // A route is no input of the recap: read again, not computed again, and the routes reread.
+                const route = target.field === 'project';
+                if (route) state.jiraRoutes = undefined;
+                loadRecap(true, !route);
             });
     }
 
@@ -9712,7 +10288,7 @@
                 el('span', {class: 'recap-endpoint', text: item.endpoint})
             ]);
         const repeats = item.trend === group && item.change == null;
-        return el('li', {}, [who, repeats ? null : recapTrend(item)]);
+        return el('li', {}, [who, repeats ? null : recapTrend(item), ...(management ? [] : recapJiraResume(item, group))]);
     }
 
     /**

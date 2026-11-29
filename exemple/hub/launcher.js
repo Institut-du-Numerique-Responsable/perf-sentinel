@@ -2778,6 +2778,72 @@
         return Object.fromEntries(Object.entries(busy).filter(([, stage]) => stage !== 'landed'));
     }
 
+    // ----------------------------------------------------------- the Jira link of the recap
+
+    /**
+     * The page of a ticket, when the Hub sent an http or https one: it lands in an href.
+     * @param {{url?: string | null} | null | undefined} link
+     * @returns {string | null}
+     */
+    function jiraIssueUrl(link) {
+        return link && link.url ? httpUrl(link.url) : null;
+    }
+
+    /**
+     * How long ago the Hub last read the ticket, in whole minutes; null before any read.
+     * @param {number | null | undefined} readAtMs
+     * @param {number} nowMs
+     * @returns {string | null}
+     */
+    function jiraReadAgo(readAtMs, nowMs) {
+        if (readAtMs === null || readAtMs === undefined) return null;
+        return t('recap.jira.read_ago', {minutes: Math.max(0, Math.floor((nowMs - readAtMs) / 60000))});
+    }
+
+    /**
+     * Whether a line of What moved offers Resume: a fix that came back or is still detected, in the tech
+     * view (which alone sends signatures), with Jira on, to a caller who may act somewhere. Its action,
+     * when the screen holds it, must be done, with a ticket or without (done in the Hub before Jira); one
+     * it does not hold the Hub judges.
+     * @param {string} group
+     * @param {{signature?: string}} move
+     * @param {import('../types').HubStatus | null | undefined} status
+     * @param {Array<{permissions?: string[] | null}> | null | undefined} sources
+     * @param {import('../types').RecapAction | null | undefined} action
+     * @returns {boolean}
+     */
+    function recapResumable(group, move, status, sources, action) {
+        if (group !== 'came_back' && group !== 'done_still_detected') return false;
+        if (!move.signature || !(status && status.jira && status.jira.enabled)) return false;
+        if (!Array.isArray(sources) || !sources.some(source => permits(source, 'actions.write'))) return false;
+        return action === undefined || Boolean(action && action.status === 'done');
+    }
+
+    /**
+     * The banner of a Jira the Hub can no longer read, null while it reads it.
+     * @param {import('../types').JiraStatus | null | undefined} jira
+     * @returns {string | null}
+     */
+    function jiraHealthText(jira) {
+        if (!jira || !jira.last_error) return null;
+        const key = 'recap.jira.reason.' + jira.last_error;
+        const reason = hasText(key) ? t(key) : jira.last_error;
+        return jira.last_success_at_ms
+            ? t('recap.jira.health.since', {reason: reason, date: dateTime(jira.last_success_at_ms)})
+            : t('recap.jira.health', {reason: reason});
+    }
+
+    /**
+     * What the take dialog searches Jira for to find the caller: the session's e-mail, else the name
+     * the identity reads as. Cut to the 64 characters the assignable search takes.
+     * @param {import('../types').HubStatus | null | undefined} status
+     * @returns {string | null}
+     */
+    function jiraSelfQuery(status) {
+        const query = status && (status.email || ownerLabel(status.identity, null).text);
+        return query ? query.slice(0, 64) : null;
+    }
+
     // ----------------------------------------------------------- the recap screen
 
     /**
@@ -5676,6 +5742,11 @@
         recapOwnerChoices,
         recapWriteAnswered,
         recapRowsLanded,
+        jiraIssueUrl,
+        jiraReadAgo,
+        recapResumable,
+        jiraHealthText,
+        jiraSelfQuery,
         RECAP_LABELS,
         RECAP_HELP,
         serviceParts,

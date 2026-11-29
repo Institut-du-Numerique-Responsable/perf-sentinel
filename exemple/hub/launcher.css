@@ -6428,6 +6428,12 @@ a.chip {
     margin-top: 0;
 }
 
+/* The Resume dialog and its refusal, under the line and across it, as under a ranked row. */
+.recap-move li .recap-name,
+.recap-move li .recap-alert {
+    grid-column: 1 / -1;
+}
+
 /* The measure of .recap-plain above it, now that a lone group runs the whole width. */
 .recap-move li .plain {
     max-width: 68ch;
