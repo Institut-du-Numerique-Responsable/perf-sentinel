@@ -279,11 +279,11 @@ fn mask_path(path: &str) -> Option<String> {
 /// Split scheme + authority from an `http(s)` URL. Returns
 /// `(authority, path_and_query)`: `authority` is `None` for a relative URL
 /// (no scheme), and `path_and_query` defaults to `/` when the URL has an
-/// authority but no path (`http://host`).
+/// authority but no path (`http://host`). The scheme matches in any case
+/// (RFC 3986), so `HTTP://Svc/x` groups with `http://svc/x`.
 fn split_origin(target: &str) -> (Option<&str>, &str) {
-    match target
-        .strip_prefix("http://")
-        .or_else(|| target.strip_prefix("https://"))
+    match strip_prefix_ignore_case(target, "http://")
+        .or_else(|| strip_prefix_ignore_case(target, "https://"))
     {
         // RFC 3986: the authority ends at the first '/', '?' or '#'.
         // Terminating only on '/' would fold a query or fragment into the
@@ -300,6 +300,15 @@ fn split_origin(target: &str) -> (Option<&str>, &str) {
         },
         None => (None, target),
     }
+}
+
+/// `str::strip_prefix` with an ASCII case-insensitive match.
+fn strip_prefix_ignore_case<'a>(text: &'a str, prefix: &str) -> Option<&'a str> {
+    let pre = text.get(..prefix.len())?;
+    if pre.eq_ignore_ascii_case(prefix) {
+        return text.get(prefix.len()..);
+    }
+    None
 }
 
 /// The DNS host to keep in the grouping template, or `None` when the
@@ -615,6 +624,22 @@ mod tests {
     fn host_is_lowercased() {
         let r = normalize_http("GET", "http://User-SVC.Example.COM/api/x");
         assert_eq!(r.template, "GET user-svc.example.com/api/x");
+    }
+
+    #[test]
+    fn scheme_is_case_insensitive() {
+        let r = normalize_http("GET", "HTTP://User-SVC.Example.COM/api/x");
+        assert_eq!(r.template, "GET user-svc.example.com/api/x");
+    }
+
+    #[test]
+    fn strip_prefix_ignore_case_returns_the_rest() {
+        assert_eq!(
+            strip_prefix_ignore_case("HTTP://Svc/api/x", "http://"),
+            Some("Svc/api/x")
+        );
+        assert_eq!(strip_prefix_ignore_case("ht", "http://"), None);
+        assert_eq!(strip_prefix_ignore_case("ftp://svc", "http://"), None);
     }
 
     #[test]

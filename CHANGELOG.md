@@ -4,6 +4,10 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+### Fixed
+
+- An HTTP target whose scheme is written in upper case (`HTTP://Svc/api/x`) now groups with its lower-case form (`GET svc/api/x`). The scheme matched only in lower case, so the host was neither split off nor lowercased and the call formed a group of its own.
+
 ## [0.50.1] - 2026-11-28
 
 ### Changed
