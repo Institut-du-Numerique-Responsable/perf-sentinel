@@ -400,6 +400,7 @@ curl -s http://localhost:9091/metrics | grep -i energy
 # alumet-config.toml
 [plugins.rapl]
 poll_interval = "1s"          # <- perf-sentinel's energy_interval_secs must equal this
+flush_interval = "5s"         # required: Alumet 0.9.5 refuses to start without it
 
 [plugins.k8s]
 # pod discovery, provides the `name` / `namespace` attributes
@@ -434,6 +435,8 @@ energy_interval_secs = 1.0
 "order-svc" = "order-svc-pod"
 "chat-svc" = "chat-svc-pod"
 ```
+
+**Outside Kubernetes.** The `k8s` plugin only exists inside a cluster. On a plain Linux host, the `cgroups` plugin reports `cpu_percent` per cgroup (100 % means every core busy), so the formula above works unchanged with `[plugins.cgroups]` and `poll_interval = "1s"` in place of `[plugins.k8s]`. The consumer label is then `resource_consumer_id`, and its values are cgroup paths: set `label_key = "resource_consumer_id"` and map each service to its unit, for example `"order-svc" = "/system.slice/order-svc.service"`. Checked with Alumet 0.9.5 on Fedora with systemd units.
 
 **Ignored in `analyze` batch mode.** Like every measured-energy backend, only `watch` spawns the scraper.
 
