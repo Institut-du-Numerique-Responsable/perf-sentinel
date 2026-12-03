@@ -436,7 +436,7 @@ energy_interval_secs = 1.0
 "chat-svc" = "chat-svc-pod"
 ```
 
-**Outside Kubernetes.** The `k8s` plugin only exists inside a cluster. On a plain Linux host, the `cgroups` plugin reports `cpu_percent` per cgroup (100 % means every core busy), so the formula above works unchanged with `[plugins.cgroups]` and `poll_interval = "1s"` in place of `[plugins.k8s]`. The consumer label is then `resource_consumer_id`, and its values are cgroup paths: set `label_key = "resource_consumer_id"` and map each service to its unit, for example `"order-svc" = "/system.slice/order-svc.service"`. Checked with Alumet 0.9.5 on Fedora with systemd units.
+**Outside Kubernetes.** The `k8s` plugin only exists inside a cluster. On a plain Linux host, the `cgroups` plugin reports `cpu_percent` per cgroup (100 % means every core busy), so the formula above works unchanged with `[plugins.cgroups]` and `poll_interval = "1s"` in place of `[plugins.k8s]`. The consumer label is then `resource_consumer_id`, and its values are cgroup paths: set `label_key = "resource_consumer_id"` and map each service to its unit, for example `"order-svc" = "/system.slice/order-svc.service"`.
 
 **Ignored in `analyze` batch mode.** Like every measured-energy backend, only `watch` spawns the scraper.
 
