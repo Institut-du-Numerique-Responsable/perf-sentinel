@@ -46,7 +46,7 @@ serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
 # Dates, durations and local time. `tzdb-bundle-always` embeds the IANA
 # database, used when the system has none (the `FROM scratch` image ships
 # none). See `render::to_local`.
-jiff = { version = "1.0.3", features = ["tzdb-bundle-always"] }
+jiff = { version = "1.1.0", features = ["tzdb-bundle-always"] }
 # UUID v4 stamped onto every periodic disclosure report. Same pin as the
 # core crate to keep one resolved version in the tree.
 uuid = { version = "1.29.3", features = ["v4"] }
