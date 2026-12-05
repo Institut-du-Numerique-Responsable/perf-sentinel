@@ -6,8 +6,8 @@ description: |
   pool saturation, serialized parallelizable calls, fanout. Scores I/O
   intensity per endpoint (GreenOps).
 type: application
-version: 0.50.2
-appVersion: "0.50.2"
+version: 0.50.3
+appVersion: "0.50.3"
 kubeVersion: ">=1.24.0-0"
 home: https://github.com/Institut-du-Numerique-Responsable/perf-sentinel
 icon: https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/logo/logo-horizontal.svg
@@ -37,10 +37,10 @@ annotations:
       url: https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/docs/HELM-DEPLOYMENT.md
   artifacthub.io/changes: |
     - kind: changed
-      description: "appVersion 0.50.2. The daemon now groups an HTTP target written with an upper-case scheme (HTTP://Svc/api/x) with its lower-case form, so such calls no longer form a group of their own. No chart value or template changes."
+      description: "appVersion 0.50.3. The image is built with updated dependencies, among them sha2 and pin-project-lite, whose previous versions were yanked from crates.io. The daemon behaves as in 0.50.2. No chart value or template changes."
   artifacthub.io/images: |
     - name: perf-sentinel
-      image: ghcr.io/institut-du-numerique-responsable/perf-sentinel:0.50.2
+      image: ghcr.io/institut-du-numerique-responsable/perf-sentinel:0.50.3
       platforms:
         - linux/amd64
         - linux/arm64

@@ -2,6 +2,12 @@
 
 All notable changes to perf-sentinel are documented in this file. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [0.50.3] - 2026-12-05
+
+### Changed
+
+- Dependencies are updated: jiff 1.1.0, lopdf 0.48.0, jixel 0.5.15, rustls 0.23.48, and rcgen 0.14.11 for the tests. `sha2` 0.11.2 and `pin-project-lite` 0.2.18, yanked from crates.io, move to 0.11.3 and 0.2.19.
+
 ## [0.50.2] - 2026-12-05
 
 ### Fixed

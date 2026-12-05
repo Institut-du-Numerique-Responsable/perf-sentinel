@@ -40,7 +40,7 @@ fast_qr = { version = "0.14.0", optional = true, default-features = false }
 # Glyph coverage and advances for line breaking. krilla draws with its own
 # skrifa 0.42, so the tree carries two versions.
 skrifa = { version = "0.50.0", optional = true }
-lopdf = { version = "0.47.0", optional = true, default-features = false }
+lopdf = { version = "0.48.0", optional = true, default-features = false }
 # Ed25519 card signing. Daemon builds already unify it with rustls' ring.
 ring = { version = "0.17.14", optional = true, default-features = false }
 # Base64url for card keys and payloads, already in the tree through krilla.
@@ -52,7 +52,7 @@ tiny-skia = { version = "0.12.0", optional = true, default-features = false, fea
 png = { version = "0.18.1", optional = true }
 # Writes the card's JPEG XL codestream; the engine writes the container.
 # Pure Rust, default features off so it takes the scalar path.
-jixel = { version = "=0.5.14", optional = true, default-features = false }
+jixel = { version = "=0.5.15", optional = true, default-features = false }
 serde = { version = "1.0.229", features = ["derive", "rc"] }
 serde_path_to_error = "0.1.20"
 # `float_roundtrip`: the disclosure `content_hash` is computed over the
@@ -92,11 +92,11 @@ lru = "0.19.2"
 # unify with the 0.10 sha2 still pulled transitively by rustls and both
 # versions ship in the binary. Acceptable trade-off for tracking the
 # upstream RustCrypto release.
-sha2 = "0.11.2"
+sha2 = "0.11.3"
 # Dates and instants: ack expiry, archive and rollup stamps, disclosure
 # periods, grid feed timestamps. UTC only here, so no time zone database.
 # `time::rfc3339_serde` keeps the wire form chrono wrote.
-jiff = { version = "1.0.3", default-features = false, features = ["std", "serde"] }
+jiff = { version = "1.1.0", default-features = false, features = ["std", "serde"] }
 # UUID v4 for the `report_uuid` field of periodic disclosure reports.
 # Serde feature lets the wire schema embed the value as a JSON string.
 uuid = { version = "1.29.3", features = ["v4", "serde"] }
@@ -109,7 +109,7 @@ arc-swap = { version = "1.9.5", optional = true }
 hyper-rustls = { version = "0.27.10", default-features = false, features = ["http1", "webpki-tokio", "ring", "tls12"], optional = true }
 # The outbound client builds its own rustls config: the Mozilla roots plus
 # the PEM certificates of `SSL_CERT_FILE` (see `http_client`).
-rustls = { version = "0.23.46", default-features = false, features = ["ring", "tls12", "std"], optional = true }
+rustls = { version = "0.23.48", default-features = false, features = ["ring", "tls12", "std"], optional = true }
 webpki-roots = { version = "1.0.12", optional = true }
 tokio-rustls = { version = "0.26.6", optional = true, default-features = false, features = ["logging", "tls12", "ring"] }
 
@@ -133,7 +133,7 @@ flate2 = { version = "1.1.11", optional = true }
 [dev-dependencies]
 # Signs a throwaway CA and server certificate at test time, so the TLS
 # round trip of `http_client` needs no private key in the repository.
-rcgen = { version = "0.14.10", default-features = false, features = ["crypto", "ring"] }
+rcgen = { version = "0.14.11", default-features = false, features = ["crypto", "ring"] }
 proptest = "1.12.0"
 tower = { version = "0.5.3", features = ["util", "timeout"] }
 http-body-util = "0.1.5"
