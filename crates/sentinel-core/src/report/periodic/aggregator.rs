@@ -1330,16 +1330,18 @@ impl PeriodState {
 }
 
 /// `(low, high)` in kgCO2eq from bounds in gCO2eq, `None` unless both are
-/// finite and non-negative.
-fn bounds_kg(low_g: f64, high_g: f64) -> Option<BoundsKg> {
+/// finite and non-negative and they frame `mid_g`, `low <= mid <= high`.
+fn bounds_kg(low_g: f64, mid_g: f64, high_g: f64) -> Option<BoundsKg> {
     let sane = |v: f64| v.is_finite() && v >= 0.0;
-    (sane(low_g) && sane(high_g)).then(|| (low_g / 1000.0, high_g / 1000.0))
+    (sane(low_g) && sane(high_g) && low_g <= mid_g && mid_g <= high_g)
+        .then(|| (low_g / 1000.0, high_g / 1000.0))
 }
 
 /// The bounds one window contributes: its total, then its canonical
 /// avoidable tier. A window with no carbon figure adds exact zeros. A window
 /// whose carbon was bounded under another model, or none, adds nothing, and
-/// neither does one whose tier lacks bounds: the period cannot sum it.
+/// neither does one whose tier lacks bounds or whose bounds do not frame
+/// their figure: the period cannot sum it.
 fn window_bounds(report: &Report) -> (Option<BoundsKg>, Option<BoundsKg>) {
     let Some(co2) = report.green_summary.co2.as_ref() else {
         return (Some((0.0, 0.0)), Some((0.0, 0.0)));
@@ -1351,8 +1353,17 @@ fn window_bounds(report: &Report) -> (Option<BoundsKg>, Option<BoundsKg>) {
         .disclosure_waste
         .as_ref()
         .map(|waste| &waste.canonical)
-        .and_then(|tier| bounds_kg(tier.avoidable_gco2_low?, tier.avoidable_gco2_high?));
-    (bounds_kg(co2.total.low, co2.total.high), canonical)
+        .and_then(|tier| {
+            bounds_kg(
+                tier.avoidable_gco2_low?,
+                tier.avoidable_gco2,
+                tier.avoidable_gco2_high?,
+            )
+        });
+    (
+        bounds_kg(co2.total.low, co2.total.mid, co2.total.high),
+        canonical,
+    )
 }
 
 impl PeriodState {

@@ -525,7 +525,7 @@ mod layout_and_pages {
         let band = band_text(&report);
         assert!(
             band.contains(
-                "This report predates per-term bounds: the band is a nominal 2x range, not a derived bound."
+                "This report carries no per-term bounds: the band is a nominal 2x range, not a derived bound."
             ),
             "{band}"
         );

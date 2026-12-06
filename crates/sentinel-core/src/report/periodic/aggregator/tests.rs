@@ -2896,6 +2896,36 @@ fn a_non_finite_or_negative_bound_omits_the_period_bounds() {
 }
 
 #[test]
+fn bounds_that_do_not_frame_their_figure_omit_the_period_bounds() {
+    // Finite and non-negative, but on the wrong side of the mid figure.
+    let total_low_above_mid = {
+        let mut r = bounded_window((1.0, 30.0), (0.5, 6.0));
+        r.green_summary.co2.as_mut().unwrap().total.low = 20.0;
+        r
+    };
+    let tier_high_below_mid = {
+        let mut r = bounded_window((1.0, 30.0), (0.5, 6.0));
+        r.disclosure_waste
+            .as_mut()
+            .unwrap()
+            .canonical
+            .avoidable_gco2_high = Some(1.0);
+        r
+    };
+    for broken in [total_low_above_mid, tier_high_below_mid] {
+        let state = folded(&[
+            (day(10, 9), bounded_window((1.0, 30.0), (0.5, 6.0))),
+            (day(11, 9), broken),
+        ]);
+        assert_eq!(state.windows_aggregated(), 2);
+        assert_eq!(state.period_bounds(), None);
+    }
+    // A bound equal to its figure still frames it.
+    let tight = bounded_window((15.5, 15.5), (3.25, 3.25));
+    assert!(folded(&[(day(10, 9), tight)]).period_bounds().is_some());
+}
+
+#[test]
 fn a_window_without_carbon_adds_exact_zero_bounds() {
     let mut no_co2 = make_report(10, 100, 5, &[("svc-a", "/api", 100)], vec![]);
     no_co2.green_summary.co2 = None;

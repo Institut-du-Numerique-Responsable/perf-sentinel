@@ -8,8 +8,8 @@ use crate::score::carbon::{
     ENERGY_PER_IO_OP_KWH, IntensitySource, RealTimeIntensityEntry, UNKNOWN_REGION, db_waste_gco2,
 };
 use crate::score::uncertainty::{
-    Bounds, Factor, K_E_IO_PROXY, K_E_RAPL, K_EMBODIED, K_I_ANNUAL_TABLE, K_PUE_PROVIDER, combine,
-    host_factor,
+    Bounds, Factor, K_E_IO_PROXY, K_E_IO_PROXY_CALIBRATED, K_E_RAPL, K_EMBODIED, K_I_ANNUAL_TABLE,
+    K_PUE_PROVIDER, combine, host_factor,
 };
 use crate::test_helpers::{make_http_event, make_sql_event, make_trace};
 
@@ -4239,9 +4239,9 @@ fn score_n_plus_one_window(ctx: &CarbonContext) -> GreenSummary {
     score_green(&[trace], vec![finding], Some(ctx)).1
 }
 
-/// Four spans of `order-svc` measured by Alumet and four proxy spans of
-/// `billing-svc`, all in eu-west-3.
-fn score_measured_and_proxy_window() -> GreenSummary {
+/// Four spans of `order-svc` and four of `billing-svc`, all in eu-west-3,
+/// scored under `ctx`.
+fn score_order_and_billing_window(ctx: &CarbonContext) -> GreenSummary {
     let event = |i: usize, service: &str| {
         let mut e = make_sql_event(
             "t1",
@@ -4256,12 +4256,16 @@ fn score_measured_and_proxy_window() -> GreenSummary {
     let events = (1..=4)
         .flat_map(|i| [event(i, "order-svc"), event(i, "billing-svc")])
         .collect();
+    score_green(&[make_trace(events)], vec![], Some(ctx)).1
+}
+
+/// `order-svc` measured by Alumet, `billing-svc` on the proxy.
+fn score_measured_and_proxy_window() -> GreenSummary {
     let snapshot = HashMap::from([("order-svc".to_string(), carbon::EnergyEntry::alumet(5e-7))]);
-    let ctx = CarbonContext {
+    score_order_and_billing_window(&CarbonContext {
         energy_snapshot: Some(snapshot),
         ..bounds_ctx()
-    };
-    score_green(&[make_trace(events)], vec![], Some(&ctx)).1
+    })
 }
 
 /// The base context with a declared database ceiling of 2 kWh in eu-west-3.
@@ -4333,6 +4337,35 @@ fn measured_and_proxy_services_form_two_groups() {
     assert!(close(
         co2.operational_gco2_low.unwrap(),
         measured / k_m.low + proxy / k_p.low
+    ));
+}
+
+#[test]
+fn calibrated_and_plain_proxy_services_form_two_groups() {
+    // order-svc is calibrated, billing-svc stays on the plain proxy.
+    let summary = score_order_and_billing_window(&CarbonContext {
+        calibration: Some(calibration_with_one_service("order-svc", 1.5)),
+        ..bounds_ctx()
+    });
+    let co2 = summary.co2.as_ref().unwrap();
+    assert_eq!(
+        co2.energy_models,
+        vec!["io_proxy_v1".to_string(), "io_proxy_v1+cal".to_string()]
+    );
+    let g = |service: &str| summary.per_service_carbon_kgco2eq[service] * 1000.0;
+    let (calibrated, proxy) = (g("order-svc"), g("billing-svc"));
+    assert!(calibrated > 0.0 && proxy > 0.0);
+    let (k_c, k_p) = (
+        group_factor(K_E_IO_PROXY_CALIBRATED),
+        group_factor(K_E_IO_PROXY),
+    );
+    assert!(close(
+        co2.operational_gco2_high.unwrap(),
+        calibrated * k_c.high + proxy * k_p.high
+    ));
+    assert!(close(
+        co2.operational_gco2_low.unwrap(),
+        calibrated / k_c.low + proxy / k_p.low
     ));
 }
 

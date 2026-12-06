@@ -1086,7 +1086,7 @@ impl CarbonBand {
         if self.derived {
             "The band runs from the low to the high bound derived term by term (GHG Protocol lognormal convention, bounds summed across terms). Its width comes mostly from the I/O proxy when energy is not measured."
         } else {
-            "This report predates per-term bounds: the band is a nominal 2x range, not a derived bound."
+            "This report carries no per-term bounds: the band is a nominal 2x range, not a derived bound."
         }
     }
 }
