@@ -1032,8 +1032,9 @@ fn at_a_glance(w: &mut Writer, report: &PeriodicReport) {
 }
 
 /// The range printed around the carbon total.
-struct CarbonBand {
+pub(super) struct CarbonBand {
     low: f64,
+    mid: f64,
     high: f64,
     /// `true` for the published bounds, `false` for the nominal 2x range of
     /// a report that predates them.
@@ -1041,23 +1042,37 @@ struct CarbonBand {
 }
 
 impl CarbonBand {
-    fn of(aggregate: &Aggregate) -> Self {
-        let carbon = aggregate.total_carbon_kgco2eq;
+    pub(super) fn of(aggregate: &Aggregate) -> Self {
+        let mid = aggregate.total_carbon_kgco2eq;
         match (
             aggregate.total_carbon_kgco2eq_low,
             aggregate.total_carbon_kgco2eq_high,
         ) {
             (Some(low), Some(high)) => Self {
                 low,
+                mid,
                 high,
                 derived: true,
             },
             _ => Self {
-                low: carbon / 2.0,
-                high: carbon * 2.0,
+                low: mid / 2.0,
+                mid,
+                high: mid * 2.0,
                 derived: false,
             },
         }
+    }
+
+    /// Where the total sits between the bounds, 0 at the low one and 1 at
+    /// the high one, on a logarithmic scale because the bounds are
+    /// multiplicative. The nominal band is centred by construction, and a
+    /// bound that cannot sit on a log scale leaves the total at the centre.
+    pub(super) fn position(&self) -> f64 {
+        let usable = self.derived && self.low > 0.0 && self.high > self.low && self.mid > 0.0;
+        if !usable {
+            return 0.5;
+        }
+        ((self.mid / self.low).ln() / (self.high / self.low).ln()).clamp(0.0, 1.0)
     }
 
     fn explanation(&self) -> &'static str {
@@ -1078,16 +1093,20 @@ fn uncertainty_band(w: &mut Writer, aggregate: &Aggregate) {
     w.boxed(MARGIN, top, CONTENT_WIDTH, 11.0, 5.5, Some(TRACK), None);
     let band_x = MARGIN + CONTENT_WIDTH * 0.18;
     let band_w = CONTENT_WIDTH * 0.64;
-    w.boxed(
-        band_x,
-        top,
-        band_w,
-        11.0,
-        5.5,
-        Some(ACCENT_BG),
-        Some(solid(ACCENT_BD, 0.6)),
-    );
-    let centre = MARGIN + CONTENT_WIDTH * 0.5;
+    // A dashed edge marks the nominal range, as it marks a declared level on
+    // the cover: the band stands for a rule of thumb, not for a derivation.
+    let edge = if band.derived {
+        solid(ACCENT_BD, 0.6)
+    } else {
+        Outline {
+            color: DASH,
+            width: 0.8,
+            dashed: true,
+        }
+    };
+    w.boxed(band_x, top, band_w, 11.0, 5.5, Some(ACCENT_BG), Some(edge));
+    #[allow(clippy::cast_possible_truncation)] // a ratio in [0, 1]
+    let centre = band_x + band_w * band.position() as f32;
     w.push(Op::Circle {
         cx: centre,
         cy: top + 5.5,
@@ -1095,31 +1114,39 @@ fn uncertainty_band(w: &mut Writer, aggregate: &Aggregate) {
         fill: BRAND,
     });
     let base = top + 25.0;
+    let low = format!("{:.2}", band.low);
+    let high = format!("{:.2}", band.high);
+    let total = format!("{carbon:.2} kgCO₂eq");
+    // The total's label slides along the row until it clears the end labels,
+    // so a total close to a bound never prints over it. The marker keeps its
+    // true place.
+    let half = |text: &str| text_width(Face::Mono, 7.5, &plain(text)) / 2.0;
+    let near = band_x + half(&low) + half(&total) + LABEL_GAP;
+    let far = band_x + band_w - half(&high) - half(&total) - LABEL_GAP;
+    w.line_centred(band_x, base, Face::Mono, 7.5, TEXT_2, &low);
     w.line_centred(
-        band_x,
-        base,
-        Face::Mono,
-        7.5,
-        TEXT_2,
-        &format!("{:.2}", band.low),
-    );
-    w.line_centred(
-        centre,
+        kept_clear(centre, near, far),
         base,
         Face::Mono,
         7.5,
         TEXT,
-        &format!("{carbon:.2} kgCO₂eq"),
+        &total,
     );
-    w.line_centred(
-        band_x + band_w,
-        base,
-        Face::Mono,
-        7.5,
-        TEXT_2,
-        &format!("{:.2}", band.high),
-    );
+    w.line_centred(band_x + band_w, base, Face::Mono, 7.5, TEXT_2, &high);
     w.y = base + 6.0;
+}
+
+/// Space kept between the total's label and the end labels of the band.
+const LABEL_GAP: f32 = 6.0;
+
+/// `centre` moved into `[near, far]`, or left alone when the labels leave no
+/// room at all.
+pub(super) fn kept_clear(centre: f32, near: f32, far: f32) -> f32 {
+    if near <= far {
+        centre.clamp(near, far)
+    } else {
+        centre
+    }
 }
 
 fn waste_value(tier: &WasteTier) -> String {

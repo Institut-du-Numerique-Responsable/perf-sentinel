@@ -237,7 +237,7 @@ fn exit_contract_reasons() {
 mod layout_and_pages {
 
     use super::super::layout::{Face, group4, text_width, wrap};
-    use super::super::pages::{Op, PageContext, layout_pages};
+    use super::super::pages::{CarbonBand, Op, PageContext, kept_clear, layout_pages};
     use super::super::{PAGE_HEIGHT, PAGE_WIDTH};
     use super::*;
     use crate::report::periodic::Application;
@@ -471,17 +471,45 @@ mod layout_and_pages {
             .expect("at a glance page")
     }
 
+    /// The text between the band heading and the next one.
+    fn band_text(report: &PeriodicReport) -> String {
+        let page = at_a_glance_text(report);
+        let start = page
+            .find("The carbon figure and its uncertainty")
+            .expect("band heading");
+        let end = page
+            .find("Avoidable waste, two readings")
+            .expect("next heading");
+        page[start..end].to_string()
+    }
+
+    fn cover_text(report: &PeriodicReport) -> String {
+        texts(&layout_pages(&PageContext::for_report(report)))[0].clone()
+    }
+
+    /// The marker of the carbon total on the at-a-glance page.
+    fn marker_x(report: &PeriodicReport) -> f32 {
+        let pages = layout_pages(&PageContext::for_report(report));
+        pages[1]
+            .iter()
+            .find_map(|op| match op {
+                Op::Circle { cx, r, .. } if (*r - 7.0).abs() < f32::EPSILON => Some(*cx),
+                _ => None,
+            })
+            .expect("band marker")
+    }
+
     #[test]
     fn the_band_prints_the_published_bounds() {
         let (mut report, _) = baked_report();
         report.aggregate.total_carbon_kgco2eq_low = Some(0.21);
         report.aggregate.total_carbon_kgco2eq_high = Some(9.87);
-        let text = at_a_glance_text(&report);
-        assert!(text.contains("0.21"), "{text}");
-        assert!(text.contains("9.87"), "{text}");
-        assert!(text.contains("derived term by term"), "{text}");
-        assert!(!text.contains("nominal 2x"), "{text}");
-        let cover = texts(&layout_pages(&PageContext::for_report(&report)))[0].clone();
+        let band = band_text(&report);
+        assert!(band.contains("0.21"), "{band}");
+        assert!(band.contains("9.87"), "{band}");
+        assert!(band.contains("derived term by term"), "{band}");
+        assert!(!band.contains("nominal 2x"), "{band}");
+        let cover = cover_text(&report);
         assert!(cover.contains("derived bounds 0.21 to 9.87"), "{cover}");
     }
 
@@ -494,20 +522,146 @@ mod layout_and_pages {
             format!("{:.2}", carbon / 2.0),
             format!("{:.2}", carbon * 2.0),
         );
-        let text = at_a_glance_text(&report);
+        let band = band_text(&report);
         assert!(
-            text.contains(
+            band.contains(
                 "This report predates per-term bounds: the band is a nominal 2x range, not a derived bound."
             ),
-            "{text}"
+            "{band}"
         );
-        assert!(text.contains(&low) && text.contains(&high), "{text}");
-        assert!(!text.contains("derived term by term"), "{text}");
-        let cover = texts(&layout_pages(&PageContext::for_report(&report)))[0].clone();
+        assert!(band.contains(&low) && band.contains(&high), "{band}");
+        assert!(!band.contains("derived term by term"), "{band}");
+        let cover = cover_text(&report);
         assert!(
             cover.contains(&format!("nominal 2x range {low} to {high}")),
             "{cover}"
         );
+    }
+
+    #[test]
+    fn a_lone_low_bound_prints_the_nominal_band_note() {
+        let (mut report, _) = baked_report();
+        report.aggregate.total_carbon_kgco2eq_low = Some(0.21);
+        let carbon = report.aggregate.total_carbon_kgco2eq;
+        let band = band_text(&report);
+        assert!(band.contains("nominal 2x range"), "{band}");
+        assert!(!band.contains("derived term by term"), "{band}");
+        assert!(!band.contains("0.21"), "{band}");
+        assert!(band.contains(&format!("{:.2}", carbon * 2.0)), "{band}");
+        let cover = cover_text(&report);
+        assert!(!cover.contains("derived bounds"), "{cover}");
+    }
+
+    fn band_of(low: Option<f64>, mid: f64, high: Option<f64>) -> CarbonBand {
+        CarbonBand::of(&crate::report::periodic::schema::Aggregate {
+            total_carbon_kgco2eq: mid,
+            total_carbon_kgco2eq_low: low,
+            total_carbon_kgco2eq_high: high,
+            ..Default::default()
+        })
+    }
+
+    #[test]
+    fn the_total_sits_at_its_logarithmic_place_in_a_derived_band() {
+        let derived = band_of(Some(0.21), 0.95, Some(9.87)).position();
+        assert!((derived - 0.39).abs() < 0.005, "{derived}");
+        // A symmetric multiplicative band puts the total in the middle.
+        let symmetric = band_of(Some(0.5), 1.0, Some(2.0)).position();
+        assert!((symmetric - 0.5).abs() < 1e-9, "{symmetric}");
+        // The nominal 2x band is centred whatever the total.
+        assert!((band_of(None, 1.91, None).position() - 0.5).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn a_total_outside_its_bounds_stays_on_the_band_and_a_bad_bound_centres_it() {
+        assert!((band_of(Some(0.2), 0.1, Some(9.0)).position()).abs() < f64::EPSILON);
+        assert!((band_of(Some(0.2), 20.0, Some(9.0)).position() - 1.0).abs() < f64::EPSILON);
+        for (low, mid, high) in [
+            (0.0, 1.0, 4.0),
+            (-1.0, 1.0, 4.0),
+            (2.0, 3.0, 2.0),
+            (2.0, 3.0, 1.0),
+            (1.0, 0.0, 4.0),
+        ] {
+            let position = band_of(Some(low), mid, Some(high)).position();
+            assert!((position - 0.5).abs() < f64::EPSILON, "{low} {mid} {high}");
+        }
+    }
+
+    /// The `(left, right)` extent of the text `wanted` on the at-a-glance page.
+    fn extent(report: &PeriodicReport, wanted: &str) -> (f32, f32) {
+        let pages = layout_pages(&PageContext::for_report(report));
+        pages[1]
+            .iter()
+            .find_map(|op| match op {
+                Op::Text {
+                    x,
+                    text,
+                    face,
+                    size,
+                    ..
+                } if text == wanted => Some((*x, *x + text_width(*face, *size, text))),
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("{wanted} on the page"))
+    }
+
+    #[test]
+    fn a_total_close_to_a_bound_never_prints_over_its_label() {
+        let (mut report, _) = baked_report();
+        report.aggregate.total_carbon_kgco2eq_low = Some(1.80);
+        report.aggregate.total_carbon_kgco2eq_high = Some(9.87);
+        let low = extent(&report, "1.80");
+        let total = extent(&report, "1.91 kgCO₂eq");
+        assert!(total.0 >= low.1 + 3.0, "{low:?} against {total:?}");
+        // The marker is not moved with its label.
+        assert!(marker_x(&report) < total.0, "{}", marker_x(&report));
+        report.aggregate.total_carbon_kgco2eq_low = Some(0.21);
+        report.aggregate.total_carbon_kgco2eq_high = Some(1.95);
+        let total = extent(&report, "1.91 kgCO₂eq");
+        let high = extent(&report, "1.95");
+        assert!(total.1 + 3.0 <= high.0, "{total:?} against {high:?}");
+    }
+
+    #[test]
+    fn a_label_slides_only_as_far_as_the_room_allows() {
+        assert!((kept_clear(5.0, 10.0, 20.0) - 10.0).abs() < f32::EPSILON);
+        assert!((kept_clear(25.0, 10.0, 20.0) - 20.0).abs() < f32::EPSILON);
+        assert!((kept_clear(15.0, 10.0, 20.0) - 15.0).abs() < f32::EPSILON);
+        // Labels too wide for the band leave the centre alone, no panic.
+        assert!((kept_clear(15.0, 30.0, 20.0) - 15.0).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn only_the_nominal_band_has_a_dashed_edge() {
+        let dashed = |report: &PeriodicReport| {
+            layout_pages(&PageContext::for_report(report))[1]
+                .iter()
+                .any(|op| {
+                    matches!(
+                        op,
+                        Op::Box { h, outline: Some(edge), .. }
+                            if edge.dashed && (*h - 11.0).abs() < f32::EPSILON
+                    )
+                })
+        };
+        let (mut report, _) = baked_report();
+        assert!(dashed(&report));
+        report.aggregate.total_carbon_kgco2eq_low = Some(0.21);
+        report.aggregate.total_carbon_kgco2eq_high = Some(9.87);
+        assert!(!dashed(&report));
+    }
+
+    #[test]
+    fn the_marker_moves_off_the_centre_only_for_derived_bounds() {
+        let (mut report, _) = baked_report();
+        let centre = marker_x(&report);
+        assert!((centre - PAGE_WIDTH / 2.0).abs() < 0.01, "{centre}");
+        report.aggregate.total_carbon_kgco2eq = 0.95;
+        report.aggregate.total_carbon_kgco2eq_low = Some(0.21);
+        report.aggregate.total_carbon_kgco2eq_high = Some(9.87);
+        let derived = marker_x(&report);
+        assert!(derived < centre - 20.0, "{derived} against {centre}");
     }
 
     fn in_total_block(kwh: f64) -> crate::report::periodic::schema::DatabaseWasteAggregate {
