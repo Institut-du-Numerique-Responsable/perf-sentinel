@@ -80,7 +80,7 @@ Each tier carries `n_plus_one_threshold` (integer), `energy_kwh` and `carbon_kgc
 
 | term                         | low factor | high factor | basis       | source                                                                              |
 |------------------------------|-----------:|------------:|-------------|-------------------------------------------------------------------------------------|
-| `energy_io_proxy`            |         10 |          10 | `judgement` | Moawad 2026 (preprint); Spanergy 2026 (preprint)                                    |
+| `energy_io_proxy`            |         10 |          10 | `judgement` | Moawad 2026 (preprint); Perdigão Batista 2026                                       |
 | `energy_io_proxy_calibrated` |          2 |           2 | `judgement` |                                                                                     |
 | `energy_rapl`                |        1.5 |         1.5 | `judgement` | Hackenberg 2015; Jay 2023; McCullough 2011                                          |
 | `energy_redfish_bmc`         |        1.5 |         1.5 | `judgement` | Khan 2018                                                                           |
