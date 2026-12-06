@@ -17,13 +17,20 @@ W = 1040
 # Code constants the figure draws, checked against the Rust sources by build.py.
 PROXY_KWH = "1e-7"
 MIN_CALIBRATION_OPS = 1000
+MAX_FACTOR = 10
+MIN_FACTOR = 0.1
 RUST_INPUTS = {
     "crates/sentinel-core/src/score/carbon.rs": {"ENERGY_PER_IO_OP_KWH": float(PROXY_KWH)},
-    "crates/sentinel-core/src/calibrate.rs": {"MIN_CALIBRATION_OPS": MIN_CALIBRATION_OPS},
+    "crates/sentinel-core/src/calibrate.rs": {
+        "MIN_CALIBRATION_OPS": MIN_CALIBRATION_OPS,
+        "MAX_PLAUSIBLE_FACTOR": MAX_FACTOR,
+        "MIN_PLAUSIBLE_FACTOR": MIN_FACTOR,
+    },
 }
 L_WEIGHTED = f"weighted proxy energy (Σ {PROXY_KWH} × w)"
 L_FLAT = f"{PROXY_KWH} kWh × `factor`"
 L_MIN = f"warn under {MIN_CALIBRATION_OPS} ops (judgement)"
+L_FACTOR = f"warn above {MAX_FACTOR}× or below {MIN_FACTOR}×"
 
 TITLE_FR = "Workflow de calibration"
 DESC_FR = ("Mesurer les traces et l'énergie d'une charge de référence, puis perf-sentinel calibrate compte les "
@@ -61,7 +68,7 @@ FR = {
     "w = 1 with `per_operation_coefficients` off": "w = 1 si `per_operation_coefficients`\nest désactivé",
     "Validate": "Valider",
     "reject negative values": "rejeter les valeurs négatives",
-    "warn above 10× or below 0.1×": "avertir au-dessus de 10× ou sous 0.1×",
+    L_FACTOR: f"avertir au-dessus de {MAX_FACTOR}× ou sous {MIN_FACTOR}×",
     L_MIN: f"avertir sous {MIN_CALIBRATION_OPS:,} opérations (jugement)".replace(",", " "),
     "Write the TOML file": "Écrire le fichier TOML",
     "in `[calibration]`:": "dans `[calibration]` :",
@@ -125,7 +132,7 @@ def draw(theme, prefix, lang="en"):
     v = f.node(b2x, e[1] + e[3] + 28, b2w, [
         ("name", "Validate"),
         ("body", "reject negative values"),
-        ("body", "warn above 10× or below 0.1×"),
+        ("body", L_FACTOR),
         ("body", L_MIN),
     ])
     # per_operation_coefficients and base_energy_per_io_op_kwh are keys of the

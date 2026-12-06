@@ -91,7 +91,7 @@
           <rect x="125.95" y="422.39" width="67.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="129.95" y="433.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">min_calls</text>
           <text x="193.35" y="433.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> outbound</text>
-          <text x="68" y="449.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">calls in the trace</text>
+          <text x="68" y="449.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">calls per grouping in the trace</text>
           <text x="68" y="465.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" xml:space="preserve">HTTP and RPC, both </text>
           <rect x="193.4" y="454.39" width="54.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="197.4" y="465.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">HttpOut</text>

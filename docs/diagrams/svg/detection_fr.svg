@@ -19,10 +19,10 @@
           <!-- zones -->
           <rect x="32" y="112" width="640" height="500" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
           <text x="52" y="138" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">DANS CHAQUE TRACE</text>
-          <text x="52" y="156" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">la plupart des détecteurs séparent les spans par regroupement (</text>
-          <rect x="398.07" y="144.89" width="126.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="402.07" y="156" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">k8s.namespace.name</text>
-          <text x="524.87" y="156" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">)</text>
+          <text x="52" y="156" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">la plupart des détecteurs séparent les spans par regroupement, </text>
+          <rect x="395.87" y="144.89" width="126.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="399.87" y="156" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">k8s.namespace.name</text>
+          <text x="522.67" y="156" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> par exemple</text>
           <!-- wires -->
           <path d="M336,220 L368,220" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#detection-fr-detection-fr-arrow)"/>
           <path d="M856,280 L856,392" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#detection-fr-detection-fr-arrow)"/>
@@ -93,7 +93,7 @@
           <rect x="109.99" y="422.39" width="67.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="113.99" y="433.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">min_calls</text>
           <text x="177.39" y="433.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> appels sortants</text>
-          <text x="68" y="449.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">dans la trace</text>
+          <text x="68" y="449.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">par regroupement dans la trace</text>
           <text x="68" y="465.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" xml:space="preserve">HTTP et RPC, tous deux </text>
           <rect x="219.8" y="454.39" width="54.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="223.8" y="465.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">HttpOut</text>

@@ -110,10 +110,10 @@
           <rect x="736" y="294.39" width="159.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="740" y="305.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ghg_lognormal_bounds_v1</text>
           <text x="740" y="321.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">évitable : bornes opérationnelles</text>
-          <text x="740" y="337.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">× ratio, plus les parts d'hôte</text>
+          <text x="740" y="337.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">× ratio, + parts d'hôte</text>
           <rect x="724" y="376" width="264" height="100" rx="6" fill="#141a17"/>
           <rect x="724" y="376" width="264" height="100" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1" stroke-dasharray="4,3"/>
-          <text x="740" y="398" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">EXEMPLE, SIMPLE CALCUL</text>
+          <text x="740" y="398" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">EXEMPLE, CALCUL SEUL</text>
           <text x="740" y="414" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Carbone opérationnel pour moitié</text>
           <text x="740" y="430" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">proxy I/O, pour moitié RAPL :</text>
           <text x="740" y="446" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">high = (10,5 + 1,9) / 2 =</text>

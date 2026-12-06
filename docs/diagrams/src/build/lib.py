@@ -11,7 +11,7 @@ import json
 import pathlib
 import re
 
-SANS ="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif"
+SANS = "'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif"
 MONO = "'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace"
 
 # Perf Sentinel brand, read from report/html/html_template.html (dashboard
@@ -77,7 +77,11 @@ def width(s: str, style: str) -> float:
 def measure(s: str, font: str, weight: int, size: float, ls: float = 0.0) -> float:
     """Rendered width in px, from the measured advances (kerning left out)."""
     table = METRICS[f"{'DM Sans' if font == SANS else 'JetBrains Mono'}|{weight}"]
-    return sum(table.get(ch, 0.6) for ch in s) * size + len(s) * size * ls
+    missing = sorted({ch for ch in s if ch not in table})
+    if missing:
+        # A guessed width would misplace every chip after it on the line.
+        raise KeyError(f"no advance width for {missing!r} in metrics.json: run measure_fonts.mjs again")
+    return sum(table[ch] for ch in s) * size + len(s) * size * ls
 
 
 def fmt(v: float) -> str:

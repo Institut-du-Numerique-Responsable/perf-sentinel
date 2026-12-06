@@ -272,6 +272,14 @@ pub struct CalibrationResult {
 /// trust.
 pub const MIN_CALIBRATION_OPS: u64 = 1_000;
 
+/// Factor above which a calibration is flagged as a likely measurement error
+/// (ten times the default proxy). A judgement threshold, like the one below.
+pub const MAX_PLAUSIBLE_FACTOR: f64 = 10.0;
+
+/// Positive factor under which a calibration is flagged as a likely
+/// measurement error (a tenth of the default proxy).
+pub const MIN_PLAUSIBLE_FACTOR: f64 = 0.1;
+
 /// One service's observation window, the energy counted over it and the
 /// ops (with their summed weights) counted inside it.
 struct ServiceWindow {
@@ -609,18 +617,18 @@ fn warn_on_extreme_factor(service: &str, cal: &ServiceCalibration) {
             "calibration factor is 0.0, service will have zero carbon impact"
         );
     }
-    if cal.factor > 10.0 {
+    if cal.factor > MAX_PLAUSIBLE_FACTOR {
         tracing::warn!(
             service = %service,
             factor = cal.factor,
-            "calibration factor > 10x default, possible measurement error"
+            "calibration factor > {MAX_PLAUSIBLE_FACTOR}x default, possible measurement error"
         );
     }
-    if cal.factor > 0.0 && cal.factor < 0.1 {
+    if cal.factor > 0.0 && cal.factor < MIN_PLAUSIBLE_FACTOR {
         tracing::warn!(
             service = %service,
             factor = cal.factor,
-            "calibration factor < 0.1x default, possible measurement error"
+            "calibration factor < {MIN_PLAUSIBLE_FACTOR}x default, possible measurement error"
         );
     }
 }
@@ -630,15 +638,15 @@ fn warn_on_extreme_factor(service: &str, cal: &ServiceCalibration) {
 pub fn validate_results(results: &[CalibrationResult]) -> Vec<String> {
     let mut warnings = Vec::new();
     for r in results {
-        if r.factor > 10.0 {
+        if r.factor > MAX_PLAUSIBLE_FACTOR {
             warnings.push(format!(
-                "{}: factor {:.1}x is > 10x default, possible measurement error",
+                "{}: factor {:.1}x is > {MAX_PLAUSIBLE_FACTOR}x default, possible measurement error",
                 r.service, r.factor
             ));
         }
-        if r.factor > 0.0 && r.factor < 0.1 {
+        if r.factor > 0.0 && r.factor < MIN_PLAUSIBLE_FACTOR {
             warnings.push(format!(
-                "{}: factor {:.1}x is < 0.1x default, possible measurement error",
+                "{}: factor {:.1}x is < {MIN_PLAUSIBLE_FACTOR}x default, possible measurement error",
                 r.service, r.factor
             ));
         }

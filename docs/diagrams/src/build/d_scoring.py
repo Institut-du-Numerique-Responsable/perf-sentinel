@@ -99,7 +99,7 @@ FR = {
     "Avoidable": "Évitable",
     "operational × ratio, with ratio =": "opérationnel × ratio, où ratio =",
     "avoidable ops / accounted ops,": "opérations évitables /\nopérations comptabilisées,",
-    "plus the host shares, if any": "plus les parts d'hôte\néventuelles",
+    "plus the host shares, if any": "+ parts d'hôte\néventuelles",
     "Operational": "Opérationnel",
     "sum over the ops with a region": "somme sur les opérations\ndont la région est connue",
     "Total": "Total",
@@ -117,7 +117,7 @@ FR = {
     "summed into the total;": "d'hôte, additionnés dans le",
     "avoidable takes the": "total ; l'évitable prend les",
     "operational bounds × ratio,": "bornes opérationnelles × ratio,",
-    "plus the host shares.": "plus les parts d'hôte.",
+    "plus the host shares.": "+ parts d'hôte.",
     "Carbon report · SCI v1.0": "Rapport carbone · SCI v1.0",
 }
 

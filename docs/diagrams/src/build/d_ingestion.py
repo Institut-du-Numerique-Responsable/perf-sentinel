@@ -45,8 +45,8 @@ FR = {
     "appears in the first 4 KiB": "figure dans les 4 premiers Kio",
     "Jaeger JSON": "Jaeger JSON",
     "`JaegerIngest`": "`JaegerIngest`",
-    "if an array holds `traceId`": "si un tableau contient `traceId`",
-    "and `localEndpoint`": "et `localEndpoint`",
+    "if a payload opening with `[`": "si un payload qui commence par `[`",
+    "has `traceId` and `localEndpoint`": "contient `traceId` et `localEndpoint`",
     "Zipkin JSON v2": "Zipkin JSON v2",
     "`ZipkinIngest`": "`ZipkinIngest`",
     "otherwise": "sinon",
@@ -67,10 +67,10 @@ NOTE = ("Detection reads the first 1 KiB, and 4 KiB", "for Jaeger's `spans`. OTL
         "told apart by the root object's own keys:", "`resourceSpans` in a span name or a tag",
         "value never misroutes a Jaeger export.", "Zipkin is matched by a text search in",
         "a payload that opens with `[`.")
-NOTE_FR = ("La détection lit le premier Kio, et 4 Kio", "pour le `spans` de Jaeger. OTLP et Jaeger",
-           "se distinguent par les clés propres de", "l'objet racine : un `resourceSpans` dans",
+NOTE_FR = ("La détection lit le premier Kio, et 4 Kio", "pour la clé `spans` de Jaeger. OTLP et",
+           "Jaeger se distinguent par les clés propres", "de l'objet racine : un `resourceSpans` dans",
            "un nom de span ou une valeur de tag ne", "fait jamais prendre un export Jaeger",
-           "pour de l'OTLP. Zipkin se reconnaît par", "une recherche de texte dans une charge",
+           "pour de l'OTLP. Zipkin se reconnaît par", "une recherche de texte dans un payload",
            "qui commence par `[`.")
 
 
@@ -104,8 +104,8 @@ def draw(theme, prefix, lang="en"):
          ("body", "invalid `cloud.region` dropped")],
         [("name", "Jaeger JSON"), ("bodyink", "if the root has `data`, and `spans`"),
          ("bodyink", "appears in the first 4 KiB"), ("monom", "`JaegerIngest`")],
-        [("name", "Zipkin JSON v2"), ("bodyink", "if an array holds `traceId`"),
-         ("bodyink", "and `localEndpoint`"), ("monom", "`ZipkinIngest`")],
+        [("name", "Zipkin JSON v2"), ("bodyink", "if a payload opening with `[`"),
+         ("bodyink", "has `traceId` and `localEndpoint`"), ("monom", "`ZipkinIngest`")],
         [("name", "Native JSON"), ("bodyink", "otherwise"),
          ("body", "Perf Sentinel's own format"), ("body", "an array of `SpanEvent`"),
          ("body", "invalid `cloud.region` dropped")],
