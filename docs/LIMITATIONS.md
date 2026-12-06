@@ -458,6 +458,8 @@ Caveats shared by both flags:
 
 ## Carbon estimates accuracy
 
+See also [SOURCES.md](SOURCES.md): every source cited in this section, with its status, how much of it was read and what it establishes.
+
 Perf Sentinel uses an I/O → energy → CO₂ proxy model to estimate the carbon footprint of analyzed workloads. The chain has three steps and an inherent margin of error at each:
 
 1. **I/O operations → energy**: each I/O op the emitting service issues (SQL query, HTTP call) is multiplied by a fixed `ENERGY_PER_IO_OP_KWH` constant of `0.0000001 kWh` (~0.1 mWh). This is **not measured**: it is an order-of-magnitude approximation. Every rung of the ladder, the I/O proxy included, prices the emitting service's own host for each operation it issues: CPU, memory and network stack on that host. The callee (database server, broker, downstream service) is never in it. Database and broker host energy enters a report only through a declared or measured source: `[green.alumet.database]`, `[green.database_static]`, `[green.alumet.broker]` or `[green.broker_static]`. SQL verb weights and HTTP tiers rank operation classes. They are relative weights set by judgement, not measured ratios, and they bill no database host.

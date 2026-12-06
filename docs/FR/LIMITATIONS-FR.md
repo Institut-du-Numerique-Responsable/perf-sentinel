@@ -467,6 +467,8 @@ Réserves communes aux deux flags :
 
 ## Précision des estimations carbone
 
+Voir aussi [SOURCES-FR.md](SOURCES-FR.md) : chaque source citée dans cette section, avec son statut, la part qui en a été lue et ce qu'elle établit.
+
 Perf Sentinel utilise un modèle proxy I/O → énergie → CO₂ pour estimer l'empreinte carbone des charges de travail analysées. La chaîne comporte trois étapes, chacune introduisant une marge d'erreur :
 
 1. **Opérations I/O → énergie** : chaque opération I/O émise par le service émetteur (requête SQL, appel HTTP) est multipliée par une constante fixe `ENERGY_PER_IO_OP_KWH` de `0.0000001 kWh` (~0,1 mWh). Cette valeur n'est **pas mesurée** : c'est une approximation d'ordre de grandeur. Chaque barreau de l'échelle, le proxy I/O compris, chiffre l'hôte propre du service émetteur pour chaque opération qu'il émet : CPU, mémoire et pile réseau de cet hôte. L'appelé (serveur de base de données, broker, service en aval) n'y figure jamais. L'énergie des hôtes de base de données et de broker n'entre dans un rapport que par une source déclarée ou mesurée : `[green.alumet.database]`, `[green.database_static]`, `[green.alumet.broker]` ou `[green.broker_static]`. Les poids par verbe SQL et les paliers HTTP classent les familles d'opérations. Ce sont des poids relatifs fixés par jugement, pas des ratios mesurés, et ils ne facturent aucun hôte de base de données.
