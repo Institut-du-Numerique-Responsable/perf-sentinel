@@ -376,7 +376,7 @@ pub const FACTOR_TABLE: [FactorRow; 15] = [
             high: 1.475,
         },
         Basis::Sourced,
-        "Cloud Carbon Footprint",
+        "Cloud Carbon Footprint; Sustainable Web Design v4",
     ),
     table_row("host_measured_alumet", HOST_MEASURED, Basis::Judgement, ""),
     table_row("host_declared_ceiling", HOST_DECLARED, Basis::Judgement, ""),
