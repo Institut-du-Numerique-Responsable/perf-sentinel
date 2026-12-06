@@ -164,8 +164,6 @@ This is an **interpretive crosswalk, not a compliance certification**. The RGESN
 - **Calibration applied is binary, period-wide (0.7.0+).** `methodology.calibration_inputs.calibration_applied` is `true` as soon as at least one window of the period had operator calibration active, even if 89 of 90 windows did not. The disclaimer text in `notes.disclaimers` reflects this exact wording so a reader cannot mistake the flag for "every window was calibrated".
 - **Binary versions across the period (0.7.0+).** `aggregate.binary_versions` lists the Perf Sentinel binary versions that produced the source archives. A period spanning multiple versions ships a disclaimer pointing the consumer to verify version compatibility before comparing this report against historical baselines. The set is capped at 256 entries. In the unlikely case a quarter spans more, overflow entries are silently dropped.
 
-<a id="uncertainty-bracket"></a>
-
 ## Carbon bounds
 
 The carbon totals and the avoidable figures carry a low and a high bound: `co2.total`, `co2.avoidable`, `co2.sci_per_trace` and the operational term (`co2.operational_gco2_low/high`) in a report, `total_carbon_kgco2eq_low/high` and `estimated_optimization_potential_kgco2eq_low/high` in a disclosure. The model that derives them is named next to them, `ghg_lognormal_bounds_v1` (`co2.uncertainty_model` in a report, `methodology.uncertainty_model` in a disclosure). The bounds express the uncertainty of the model's own coefficients. They do not make the output fit for regulatory-grade emissions reporting (CSRD, GHG Protocol Scope 3), and the `notes.disclaimers` block of a disclosure says so in operator-readable English.

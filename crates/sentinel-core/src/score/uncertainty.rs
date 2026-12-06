@@ -95,8 +95,9 @@ pub const K_I_HOURLY_PROFILE: f64 = 1.35;
 
 /// Intensity factor of the annual table.
 /// Judgement informed by Miller 2022 and Tranberg 2019. It does not cover
-/// the x1.8 that Tranberg 2019 finds between production and consumption
-/// intensity on interconnected grids.
+/// the gap of up to x1.8 that Tranberg 2019 finds between production and
+/// consumption intensity for one country (Austria, 136 against 248
+/// kgCO2eq/MWh).
 pub const K_I_ANNUAL_TABLE: f64 = 1.5;
 
 /// Factor of the embodied carbon term. Basis: the Boavizta configuration
