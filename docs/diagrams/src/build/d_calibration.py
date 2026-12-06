@@ -170,8 +170,7 @@ def draw(theme, prefix, lang="en"):
     f.zone(z2x, zy, z2w, zh, "2 · Calibrate", "`perf-sentinel calibrate`")
     f.zone(z3x, zy, z3w, zh, "3 · Use", "while the file is configured")
     ny = c[1] + c[3] + 44
-    for i, s in enumerate(NOTE[lang]):
-        f.text(b1x, ny + 16 * i, s, "note", translated=True)
+    f.text_lines(b1x, ny, NOTE[lang], "note")
 
     mid = lambda n: n[1] + n[3] / 2
     cx = lambda n: n[0] + n[2] / 2

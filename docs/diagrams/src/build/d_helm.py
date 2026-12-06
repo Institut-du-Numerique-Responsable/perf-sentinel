@@ -32,14 +32,14 @@ FR = {
     "`observability` namespace": "namespace `observability`",
     "OTel Collector": "OTel Collector",
     "upstream `opentelemetry-collector` chart": "chart amont `opentelemetry-collector`",
-    "receivers: OTLP `:4317`, `:4318`,": "récepteurs : OTLP `:4317`, `:4318`,",
-    "Zipkin `:9411`; processor `batch`": "Zipkin `:9411` ; processeur `batch`",
-    "exporters `otlp/tempo` and": "exportateurs `otlp/tempo` et",
+    "receivers: OTLP `:4317`, `:4318`,": "receivers : OTLP `:4317`, `:4318`,",
+    "Zipkin `:9411`; processor `batch`": "Zipkin `:9411` ; processor `batch`",
+    "exporters `otlp/tempo` and": "exporters `otlp/tempo` et",
     "`otlp/perf-sentinel`": "`otlp/perf-sentinel`",
     "OTLP gRPC 4317": "OTLP gRPC 4317",
     "This chart": "Ce chart",
     "`perf-sentinel watch`": "`perf-sentinel watch`",
-    "`ClusterIP` Service: `:4317` OTLP gRPC,": "Service `ClusterIP` : `:4317` OTLP gRPC,",
+    "`ClusterIP` `Service` on `:4317` OTLP gRPC,": "`Service` `ClusterIP` sur `:4317` OTLP gRPC,",
     "`:4318` OTLP HTTP, `/metrics`, `/api/*`": "`:4318` OTLP HTTP, `/metrics`, `/api/*`",
     "`Deployment` by default,": "`Deployment` par défaut,",
     "or `StatefulSet`, `DaemonSet`": "ou `StatefulSet`, `DaemonSet`",
@@ -77,7 +77,7 @@ def draw(theme, prefix, lang="en"):
     ])
     ps = f.node(bx + 20, col[1] + col[3] + 56, bw - 40, [
         ("tag", "This chart"), ("name", "`perf-sentinel watch`"), ("gap", 2),
-        ("body", "`ClusterIP` Service: `:4317` OTLP gRPC,"), ("body", "`:4318` OTLP HTTP, `/metrics`, `/api/*`"),
+        ("body", "`ClusterIP` `Service` on `:4317` OTLP gRPC,"), ("body", "`:4318` OTLP HTTP, `/metrics`, `/api/*`"),
         ("body", "`Deployment` by default,"), ("body", "or `StatefulSet`, `DaemonSet`"),
         ("gap", 4),
         ("body", "optional: `ServiceMonitor`, `PrometheusRule`,"), ("body", "`NetworkPolicy`, `Ingress` (off by default)"),
@@ -91,7 +91,7 @@ def draw(theme, prefix, lang="en"):
     for name in ("api-gateway", "order-svc", "payment-svc", "chat-svc"):
         apps.append(f.node(ax + 20, y, aw - 40, [("name", name)]))
         y = apps[-1][1] + apps[-1][3] + 16
-    f.zone(ax, 24, aw, y - 16 + 24 - 24, "Applications", "their own namespaces")
+    f.zone(ax, 24, aw, y - 16, "Applications", "their own namespaces")
 
     # Tempo and Prometheus.
     tempo = f.node(cx_ + 20, col[1] + 24, cw - 40, [("name", "Tempo"), ("body", "trace storage")])
@@ -100,7 +100,7 @@ def draw(theme, prefix, lang="en"):
         ("body", "`ServiceMonitor`")], kind="soft")
     # Only Tempo: the chart puts its ServiceMonitor in the release namespace
     # by default (templates/servicemonitor.yaml), Prometheus runs wherever it runs.
-    f.zone(cx_, 24, cw, tempo[1] + tempo[3] + 24 - 24, "`monitoring` namespace", None)
+    f.zone(cx_, 24, cw, tempo[1] + tempo[3], "`monitoring` namespace", None)
 
     # Wires.
     am = col[1] + 40
@@ -117,7 +117,6 @@ def draw(theme, prefix, lang="en"):
     f.label((bx + bw - 20 + cx_ + 20) / 2, pm - 14, "scrape")
 
     ny = zb + 32
-    for i, s in enumerate(NOTE if lang == "en" else NOTE_FR):
-        f.text(ax, ny + 16 * i, s, "note", translated=True)
+    f.text_lines(ax, ny, NOTE if lang == "en" else NOTE_FR, "note")
     H = ny + 16 + 24
     return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

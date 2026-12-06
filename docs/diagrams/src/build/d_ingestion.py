@@ -92,8 +92,7 @@ def draw(theme, prefix, lang="en"):
     ])
     ny = grd[1] + grd[3] + 40
     note = NOTE if lang == "en" else NOTE_FR
-    for i, s in enumerate(note):
-        f.text(32, ny + 16 * i, s, "note", translated=True)
+    f.text_lines(32, ny, note, "note")
 
     # Column 2: format ladder, first match wins (json.rs:454-490).
     zx, zw = 384, 328

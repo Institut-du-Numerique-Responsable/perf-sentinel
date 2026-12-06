@@ -170,8 +170,7 @@ def draw(theme, prefix, lang="en"):
     ])
     f.wire([(164, a[1] + a[3]), (164, b[1])])
     ny = b[1] + b[3] + 28
-    for i, s in enumerate(NOTE[lang]):
-        f.text(52, ny + 16 * i, s, "note", layer="nodes", translated=True)
+    f.text_lines(52, ny, NOTE[lang], "note", layer="nodes")
 
     # Zone 2, the terms.
     terms = [
@@ -244,7 +243,6 @@ def draw(theme, prefix, lang="en"):
 
     # Source lines, three in French where the sentences run longer.
     sy = zy + zh + 28
-    for i, s in enumerate(FOOT[lang]):
-        f.text(32, sy + 16 * i, s, "body", layer="top", translated=True)
+    f.text_lines(32, sy, FOOT[lang], "body", layer="top")
     H = sy + 16 * (len(FOOT[lang]) - 1) + 28
     return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

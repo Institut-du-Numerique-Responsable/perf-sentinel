@@ -19,16 +19,19 @@ W = 1040
 TITLE_FR = "Classement d'un finding par le Diff"
 DESC_FR = ("L'identité d'un finding est cherchée dans la baseline et dans l'exécution de la pull request. Présente "
            "des deux côtés, elle n'entre dans aucune colonne, sauf si sa pire sévérité a changé ; seulement dans la "
-           "baseline, elle est Resolved ; seulement dans l'exécution, elle est New. Parmi les Resolved et New "
-           "restants, ceux qui sont un même finding avant et après le masquage des identifiants de chemin "
-           "disparaissent, et les paires qui ne diffèrent que par le template, appariées sans ambiguïté, deviennent "
-           "Mutated.")
+           "baseline, elle est classée « Resolved » ; seulement dans l'exécution, « New ». Parmi les « Resolved » "
+           "et « New » restants, ceux qui sont un même finding avant et après le masquage des identifiants de "
+           "chemin disparaissent, et les paires qui ne diffèrent que par le template, appariées sans ambiguïté, "
+           "passent en « Mutated ».")
 # English label -> French label; `code` spans are never translated.
 FR = {
     "One finding identity": "Une identité de finding",
-    "(type, service, grouping, `source_endpoint`, template)": "(type, service, regroupement, `source_endpoint`, template)",
+    "(`type`, `service`, `grouping`, `source_endpoint`, `template`)":
+        "(`type`, `service`, `grouping`, `source_endpoint`, `template`)",
     "duplicates fold: worst severity, summed occurrences;":
         "les doublons fusionnent : pire sévérité, occurrences additionnées ;",
+    "`grouping` left out when the baseline predates it;":
+        "sans `grouping` quand la baseline date d'avant son ajout ;",
     "acknowledged findings are removed from both sides first":
         "les findings acquittés sont d'abord retirés des deux côtés",
     "Where the identity is": "Où se trouve l'identité",
@@ -49,8 +52,8 @@ FR = {
     "or a new endpoint": "ou un nouvel endpoint",
     "Nothing to report": "Rien à signaler",
     "Leftovers": "Restes",
-    "Resolved and New only": "Resolved et New seulement",
-    "Drop masked twins": "Écarter les jumeaux masqués",
+    "Resolved and New only": "« Resolved » et « New » seulement",
+    "Drop masked twins": "Écarter les doublons\naprès masquage",
     "one finding seen before and": "un même finding vu avant et",
     "after the path id masking:": "après le masquage des identifiants",
     "neither side keeps it": "de chemin : aucun côté ne le garde",
@@ -60,9 +63,9 @@ FR = {
     "one candidate per side, or one": "un candidat par côté, ou un par",
     "per `code_location` anchor": "ancre `code_location`",
     "Mutated": "Mutated",
-    "neither new nor resolved:": "ni new ni resolved :",
+    "neither new nor resolved:": "ni nouveau ni résolu :",
     "a refactor is no regression": "un refactoring n'est pas une régression",
-    "Stays Resolved and New": "Reste Resolved et New",
+    "Stays Resolved and New": "Restent dans « Resolved » et « New »",
     "when ambiguous, never guessed:": "si c'est ambigu, sans deviner :",
     "an identity is the ack boundary": "l'identité borne l'acquittement",
 }
@@ -82,8 +85,9 @@ def draw(theme, prefix, lang="en"):
     # The identity (diff.rs identity_of, build_identity_map; main.rs applies acks to both sides).
     key = f.node(212, 24, 616, [
         ("name", "One finding identity"),
-        ("mono", "(type, service, grouping, `source_endpoint`, template)"),
+        ("mono", "(`type`, `service`, `grouping`, `source_endpoint`, `template`)"),
         ("body", "duplicates fold: worst severity, summed occurrences;"),
+        ("body", "`grouping` left out when the baseline predates it;"),
         ("body", "acknowledged findings are removed from both sides first"),
     ], align="middle")
 
@@ -148,7 +152,6 @@ def draw(theme, prefix, lang="en"):
     f.wire([(pr, pair[1] + pair[3] - 24), (664 + 12, pair[1] + pair[3] - 24), (676, sm), (692, sm)])
 
     ny = lzb + 32
-    for i, s in enumerate(NOTE if lang == "en" else NOTE_FR):
-        f.text(32, ny + 16 * i, s, "note", translated=True)
+    f.text_lines(32, ny, NOTE if lang == "en" else NOTE_FR, "note")
     H = ny + 16 + 24
     return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

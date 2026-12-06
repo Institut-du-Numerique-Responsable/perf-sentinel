@@ -36,21 +36,21 @@
           <!-- nodes -->
           <rect x="52" y="88" width="216" height="88" rx="6" fill="#141a17"/>
           <rect x="52" y="88" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="68" y="121.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Integration tests</text>
-          <text x="68" y="137.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">the suite present on </text>
-          <rect x="178.87" y="126.39" width="34.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="182.87" y="137.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">main</text>
-          <text x="213.27" y="137.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">,</text>
-          <text x="68" y="153.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">run under </text>
-          <rect x="122.75" y="142.39" width="54.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="126.75" y="153.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">capture</text>
+          <text x="68" y="120.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Integration tests</text>
+          <text x="68" y="136.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">the suite present on </text>
+          <rect x="178.87" y="125.39" width="34.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="182.87" y="136.92" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">main</text>
+          <text x="213.27" y="136.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">,</text>
+          <text x="68" y="154.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">run under </text>
+          <rect x="122.75" y="143.39" width="54.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="126.75" y="153.59" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">capture</text>
           <rect x="292" y="88" width="216" height="88" rx="6" fill="#141a17"/>
           <rect x="292" y="88" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <rect x="304" y="118.39" width="146.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="308" y="129.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">analyze --format json</text>
-          <text x="308" y="145.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">writes </text>
-          <rect x="343.66" y="134.39" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="347.66" y="145.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">baseline.json</text>
+          <rect x="304" y="117.39" width="146.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="308" y="127.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">analyze --format json</text>
+          <text x="308" y="146.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">writes </text>
+          <rect x="343.66" y="135.39" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="347.66" y="145.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">baseline.json</text>
           <rect x="532" y="88" width="216" height="88" rx="6" fill="#141a17"/>
           <rect x="532" y="88" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="548" y="121.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Publish the baseline</text>
@@ -59,14 +59,14 @@
           <rect x="772" y="88" width="216" height="88" rx="6" fill="#141a17"/>
           <rect x="772" y="88" width="216" height="88" rx="6" fill="#173a2d" stroke="#3ecf9d" stroke-width="1.4"/>
           <rect x="784" y="102.39" width="87.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="788" y="113.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">analyze --ci</text>
+          <text x="788" y="112.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">analyze --ci</text>
           <text x="788" y="129.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">runs after the publish:</text>
           <text x="788" y="145.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">a red trunk keeps</text>
           <text x="788" y="161.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">the baseline fresh</text>
           <rect x="500" y="232" width="280" height="92" rx="6" fill="#141a17"/>
           <rect x="500" y="232" width="280" height="92" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <rect x="512" y="246.39" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="516" y="257.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">baseline.json</text>
+          <text x="516" y="256.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">baseline.json</text>
           <text x="516" y="273.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">a report JSON, 10 to 50 KB</text>
           <text x="516" y="293.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">Jenkins: the last successful build,</text>
           <text x="516" y="309.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">through the Copy Artifact plugin</text>
@@ -74,26 +74,26 @@
           <rect x="532" y="420" width="216" height="72" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="548" y="445.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Fetch the baseline</text>
           <rect x="544" y="450.39" width="34.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="548" y="461.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">curl</text>
+          <text x="548" y="461.67" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">curl</text>
           <text x="548" y="477.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">404 tolerated: no Diff tab</text>
           <rect x="772" y="420" width="216" height="72" rx="6" fill="#141a17"/>
           <rect x="772" y="420" width="216" height="72" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <rect x="784" y="434.39" width="47.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="788" y="445.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">report</text>
-          <rect x="784" y="450.39" width="153.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="788" y="461.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">--before baseline.json</text>
-          <text x="788" y="477.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Diff tab, informational</text>
+          <rect x="784" y="433.39" width="47.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="788" y="443.59" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">report</text>
+          <rect x="784" y="451.39" width="153.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="788" y="461.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">--before baseline.json</text>
+          <text x="788" y="478.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Diff tab, informational</text>
           <rect x="52" y="540" width="216" height="72" rx="6" fill="#141a17"/>
           <rect x="52" y="540" width="216" height="72" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="68" y="565.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Integration tests</text>
           <text x="68" y="581.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">the branch's own suite,</text>
           <text x="68" y="597.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">run under </text>
           <rect x="122.75" y="586.39" width="54.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="126.75" y="597.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">capture</text>
+          <text x="126.75" y="596.59" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">capture</text>
           <rect x="292" y="540" width="216" height="72" rx="6" fill="#141a17"/>
           <rect x="292" y="540" width="216" height="72" rx="6" fill="#173a2d" stroke="#3ecf9d" stroke-width="1.4"/>
           <rect x="304" y="554.39" width="87.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="308" y="565.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">analyze --ci</text>
+          <text x="308" y="564.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">analyze --ci</text>
           <text x="308" y="581.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">absolute thresholds,</text>
           <text x="308" y="597.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">no baseline</text>
           <rect x="532" y="540" width="216" height="72" rx="6" fill="#141a17"/>

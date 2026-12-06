@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 import pathlib
 import re
 
@@ -45,6 +46,27 @@ METRICS = json.loads((pathlib.Path(__file__).resolve().parent / "metrics.json").
 # `/`, `[`; deepest `g`, `p`, `y`), and the margin left above and below it.
 CHIP_INK = METRICS["JetBrains Mono|400|ink"]
 CHIP_PAD_V = 0.14
+# Clear space kept between two chips on consecutive lines, in px.
+CHIP_GAP = 3
+
+
+def chip_height(size: float) -> float:
+    """Height of a chip on a line of the given font size."""
+    csize = min(size, 11)
+    return (CHIP_INK["ascent"] + CHIP_INK["descent"] + 2 * CHIP_PAD_V) * csize
+
+
+def chip_shift(text: str, csize: float) -> float:
+    """Baseline offset that centres the ink of `text` (the chips of one line)
+    in the chip box, which is sized for the tallest and deepest glyphs: an
+    x-height-only identifier would otherwise sit low."""
+    glyphs = CHIP_INK["glyphs"]
+    marks = [glyphs.get(ch, (CHIP_INK["ascent"], CHIP_INK["descent"])) for ch in text if not ch.isspace()]
+    if not marks:
+        return 0.0
+    asc = max(a for a, _ in marks)
+    desc = max(d for _, d in marks)
+    return ((CHIP_INK["descent"] - CHIP_INK["ascent"]) - (desc - asc)) / 2 * csize
 
 # Type ramp for figures read inside GitHub docs, where an <img> is scaled to
 # about 0.85 of its viewBox width.
@@ -159,6 +181,14 @@ class Fig:
             attrs.append(f'text-anchor="{anchor}"')
         self.layers[layer].append(f"<text {' '.join(attrs)}>{esc(s2)}</text>")
 
+    def text_lines(self, x, y, lines, style, layer="nodes"):
+        """Free lines already in the figure's language, the first baseline at
+        y, one line height apart, plus the room stacked chips need."""
+        for i, (s, (extra, lh)) in enumerate(zip(lines, self.pitches([(style, s) for s in lines]))):
+            y += extra + (lh if i else 0)
+            self.text(x, y, s, style, layer=layer, translated=True)
+        return y
+
     def code_text(self, x, y, s, style, anchor, fill, layer, weight):
         """A line mixing text and `code` spans. Each span is placed from the
         measured widths of what precedes it; a code span sits on a chip, in
@@ -190,6 +220,9 @@ class Fig:
         # below, so tall glyphs (`/`, `*`, brackets) never touch its border.
         chip_top = y - (CHIP_INK["ascent"] + CHIP_PAD_V) * csize
         chip_h = (CHIP_INK["ascent"] + CHIP_INK["descent"] + 2 * CHIP_PAD_V) * csize
+        # One offset for every chip of the line, from their joint ink: a lone
+        # chip is centred on its own glyphs, a row of chips keeps one baseline.
+        shift = chip_shift("".join(p for code, p in parts if code), csize)
         for (code, p), w in zip(parts, widths):
             if code:
                 self.layers[layer].append(
@@ -197,7 +230,7 @@ class Fig:
                     f'height="{fmt(chip_h)}" rx="3" fill="{self.c("chip")}" '
                     f'stroke="{self.c("chip_stroke")}" stroke-width="0.8"/>')
                 self.layers[layer].append(
-                    f'<text x="{fmt(cx + CHIP_PAD)}" y="{fmt(y)}" fill="{self.c("ink")}" '
+                    f'<text x="{fmt(cx + CHIP_PAD)}" y="{fmt(y + shift)}" fill="{self.c("ink")}" '
                     f'font-family="{MONO}" font-size="{fmt(csize)}" font-weight="400">{esc(p)}</text>')
             else:
                 face = font_of(p)
@@ -223,9 +256,26 @@ class Fig:
             self.text(x + 20, y + 44, sub, sub_style, layer="zones")
 
     @staticmethod
+    def pitches(lines):
+        """(space before, line height) of each line. Two consecutive lines both
+        carrying a chip get the space their chips need to stay CHIP_GAP apart."""
+        out, prev_chip = [], False
+        for ln in lines:
+            if ln[0] == "gap":
+                out.append((0, ln[1]))
+                prev_chip = False
+                continue
+            style = ln[1] if ln[0] == "row" else ln[0]
+            chip = "`" in (ln[2] + ln[4] if ln[0] == "row" else ln[1])
+            lh = STYLES[style]["lh"]
+            extra = max(0, math.ceil(chip_height(STYLES[style]["size"]) + CHIP_GAP - lh)) if chip and prev_chip else 0
+            out.append((extra, lh))
+            prev_chip = chip
+        return out
+
+    @staticmethod
     def content(lines):
-        return sum(ln[1] if ln[0] == "gap" else STYLES[ln[1] if ln[0] == "row" else ln[0]]["lh"]
-                   for ln in lines)
+        return sum(extra + lh for extra, lh in Fig.pitches(lines))
 
     def height(self, lines, pad=12):
         return int(-(-(pad + self.content(self.lines(lines)) + pad - 4) // 4) * 4)
@@ -247,10 +297,11 @@ class Fig:
         L.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{fill}" '
                  f'stroke="{stroke}" stroke-width="{sw}"{dash}/>')
         cy = y + (h - content) / 2
-        for ln in lines:
+        for ln, (extra, _) in zip(lines, self.pitches(lines)):
             if ln[0] == "gap":
                 cy += ln[1]
                 continue
+            cy += extra
             if ln[0] == "row":
                 _, ls, lt, rs, rt = ln
                 lh = STYLES[ls]["lh"]

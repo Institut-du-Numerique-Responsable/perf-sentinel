@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="1040" height="764" viewBox="0 0 1040 764" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ack-stores-dark-title ack-stores-dark-desc" id="ack-stores-dark-root">
+<svg width="1040" height="772" viewBox="0 0 1040 772" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ack-stores-dark-title ack-stores-dark-desc" id="ack-stores-dark-root">
           <title id="ack-stores-dark-title">The two acknowledgment stores</title>
           <desc id="ack-stores-dark-desc">The team writes the TOML file through a pull request, and batch commands read it with no daemon; an operator writes a daemon's JSONL file through the ack CLI, the inspect TUI, the HTML live mode, the Hub relay or the HTTP route; the daemon reads both and the TOML wins on conflict, so a daemon ack silences that daemon only.</desc>
           <defs>
@@ -20,30 +20,30 @@
           <rect x="32" y="24" width="320" height="220" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
           <text x="52" y="50" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">TEAM DECISION</text>
           <text x="52" y="68" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">through a pull request</text>
-          <rect x="704" y="24" width="304" height="212" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
+          <rect x="704" y="24" width="304" height="220" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
           <text x="724" y="50" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">BATCH</text>
           <text x="724" y="68" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">no daemon involved</text>
-          <rect x="32" y="276" width="320" height="464" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
+          <rect x="32" y="276" width="320" height="472" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
           <text x="52" y="302" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">OPERATOR</text>
           <text x="52" y="320" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">with a running daemon</text>
-          <rect x="704" y="348" width="304" height="224" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
+          <rect x="704" y="348" width="304" height="228" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
           <text x="724" y="374" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">DAEMON</text>
           <!-- wires -->
           <path d="M192,160 L192,180" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#ack-stores-dark-ack-stores-dark-arrow)"/>
           <path d="M332,200 L376,200" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#ack-stores-dark-ack-stores-dark-arrow)"/>
           <path d="M672,180 L724,180" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#ack-stores-dark-ack-stores-dark-arrow)"/>
           <path d="M672,204 L680,204 A8,8 0 0 1 688,212 L688,428 A8,8 0 0 0 696,436 L724,436" fill="none" stroke="#3ecf9d" stroke-width="1.2" marker-end="url(#ack-stores-dark-ack-stores-dark-arrow-accent)"/>
-          <path d="M352,508 L376,508" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#ack-stores-dark-ack-stores-dark-arrow)"/>
-          <path d="M672,508 L724,508" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#ack-stores-dark-ack-stores-dark-arrow)"/>
+          <path d="M352,512 L376,512" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#ack-stores-dark-ack-stores-dark-arrow)"/>
+          <path d="M672,512 L724,512" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#ack-stores-dark-ack-stores-dark-arrow)"/>
           <!-- labels -->
-          <rect x="698" y="284" width="71.2" height="16" rx="2" fill="#141a17"/>
-          <text x="733.6" y="295.6" fill="#97a59d" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.06em" text-anchor="middle">TOML WINS</text>
+          <rect x="698" y="288" width="71.2" height="16" rx="2" fill="#141a17"/>
+          <text x="733.6" y="299.6" fill="#97a59d" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.06em" text-anchor="middle">TOML WINS</text>
           <!-- nodes -->
           <rect x="52" y="88" width="280" height="72" rx="6" fill="#141a17"/>
           <rect x="52" y="88" width="280" height="72" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="68" y="113.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Generate the entry</text>
           <rect x="64" y="118.39" width="179.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="68" y="129.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">analyze --format json | jq</text>
+          <text x="68" y="129.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">analyze --format json | jq</text>
           <text x="68" y="145.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">or write it by hand</text>
           <rect x="52" y="180" width="280" height="40" rx="6" fill="#141a17"/>
           <rect x="52" y="180" width="280" height="40" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
@@ -53,90 +53,90 @@
           <text x="392" y="174" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">.perf-sentinel-acknowledgments.toml</text>
           <text x="392" y="190" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">versioned in the repository</text>
           <text x="392" y="206" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">a permanent, reviewed decision</text>
-          <rect x="724" y="88" width="264" height="124" rx="6" fill="#141a17"/>
-          <rect x="724" y="88" width="264" height="124" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <rect x="724" y="88" width="264" height="132" rx="6" fill="#141a17"/>
+          <rect x="724" y="88" width="264" height="132" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="740" y="114.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Batch readers</text>
           <rect x="736" y="121.39" width="87.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="740" y="132.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">analyze --ci</text>
+          <text x="740" y="131.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">analyze --ci</text>
           <text x="972" y="132.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">quality gate</text>
-          <rect x="736" y="137.39" width="47.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="740" y="148.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">report</text>
-          <text x="972" y="148.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">HTML dashboard</text>
-          <rect x="736" y="153.39" width="34.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="740" y="164.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">diff</text>
-          <text x="972" y="164.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">baseline</text>
-          <rect x="736" y="169.39" width="54.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="740" y="180.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">inspect</text>
-          <text x="972" y="180.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">on a file</text>
-          <text x="740" y="196.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">warning </text>
-          <rect x="784.72" y="185.39" width="166.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="788.72" y="196.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">unmatched_acknowledgment</text>
+          <rect x="736" y="139.39" width="47.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="740" y="149.59" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">report</text>
+          <text x="972" y="150.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">HTML dashboard</text>
+          <rect x="736" y="157.39" width="34.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="740" y="168.92" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">diff</text>
+          <text x="972" y="168.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">baseline</text>
+          <rect x="736" y="175.39" width="54.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="740" y="185.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">inspect</text>
+          <text x="972" y="186.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">on a file</text>
+          <text x="740" y="204.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">warning </text>
+          <rect x="784.72" y="193.39" width="166.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="788.72" y="203.73" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">unmatched_acknowledgment</text>
           <rect x="52" y="340" width="280" height="40" rx="6" fill="#141a17"/>
           <rect x="52" y="340" width="280" height="40" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <rect x="64" y="354.39" width="74" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="68" y="365.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ack create</text>
+          <text x="68" y="365.67" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ack create</text>
           <text x="138" y="365.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" xml:space="preserve">, </text>
           <rect x="144.12" y="354.39" width="74" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="148.12" y="365.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ack revoke</text>
-          <rect x="52" y="396" width="280" height="56" rx="6" fill="#141a17"/>
-          <rect x="52" y="396" width="280" height="56" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <rect x="64" y="410.39" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="68" y="421.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">query inspect</text>
-          <text x="68" y="437.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">key </text>
-          <rect x="89.78" y="426.39" width="14.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="93.78" y="437.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">a</text>
-          <text x="104.38" y="437.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> acks, </text>
-          <rect x="137" y="426.39" width="14.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="141" y="437.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">u</text>
-          <text x="151.59" y="437.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> revokes</text>
-          <rect x="52" y="468" width="280" height="72" rx="6" fill="#141a17"/>
-          <rect x="52" y="468" width="280" height="72" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="68" y="493.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">HTML live mode</text>
-          <rect x="64" y="498.39" width="133.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="68" y="509.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">report --daemon-url</text>
-          <text x="68" y="525.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">the click posts to the daemon</text>
-          <rect x="52" y="556" width="280" height="72" rx="6" fill="#141a17"/>
-          <rect x="52" y="556" width="280" height="72" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="68" y="581.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Hub relay</text>
-          <rect x="64" y="586.39" width="126.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="68" y="597.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">report --hub-relay</text>
-          <text x="68" y="613.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">the Hub posts with the ack key</text>
-          <rect x="52" y="644" width="280" height="72" rx="6" fill="#141a17"/>
-          <rect x="52" y="644" width="280" height="72" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="68" y="669.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Any HTTP client</text>
-          <rect x="64" y="674.39" width="34.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="68" y="685.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">POST</text>
-          <text x="98.4" y="685.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve">, </text>
-          <rect x="103.33" y="674.39" width="47.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="107.33" y="685.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">DELETE</text>
-          <text x="150.93" y="685.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" xml:space="preserve"> on</text>
-          <rect x="64" y="690.39" width="199.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="68" y="701.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/findings/{signature}/ack</text>
-          <rect x="376" y="456" width="296" height="104" rx="6" fill="#141a17"/>
-          <rect x="376" y="456" width="296" height="104" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <rect x="388" y="470.39" width="74" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="392" y="481.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">acks.jsonl</text>
-          <text x="392" y="497.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">on that daemon's disk,</text>
-          <text x="392" y="513.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">one file per daemon</text>
-          <text x="392" y="529.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">append-only, 10,000 active</text>
-          <text x="392" y="545.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">TOML-covered signature: 409</text>
-          <rect x="724" y="412" width="264" height="136" rx="6" fill="#141a17"/>
-          <rect x="724" y="412" width="264" height="136" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="740" y="437.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Daemon readers</text>
-          <text x="740" y="453.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">live, both stores</text>
-          <rect x="736" y="458.39" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="740" y="469.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/findings</text>
-          <text x="829.8" y="469.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, </text>
-          <rect x="834.95" y="458.39" width="126.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="838.95" y="469.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/export/report</text>
-          <rect x="736" y="474.39" width="186.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="740" y="485.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/acks?include_toml=true</text>
-          <text x="740" y="501.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Hub export annotations</text>
-          <text x="740" y="517.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">TOML re-read each minute when</text>
-          <rect x="736" y="522.39" width="153.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="740" y="533.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.ack] toml_path</text>
-          <text x="889.2" y="533.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> is set</text>
-          <text x="376" y="592" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">A daemon ack silences that daemon</text>
-          <text x="376" y="608" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">only. To unblock CI, put the</text>
-          <text x="376" y="624" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">signature in the TOML.</text>
+          <text x="148.12" y="365.67" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ack revoke</text>
+          <rect x="52" y="396" width="280" height="60" rx="6" fill="#141a17"/>
+          <rect x="52" y="396" width="280" height="60" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <rect x="64" y="411.39" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="68" y="421.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">query inspect</text>
+          <text x="68" y="440.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">key </text>
+          <rect x="89.78" y="429.39" width="14.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="93.78" y="439.73" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">a</text>
+          <text x="104.38" y="440.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> acks, </text>
+          <rect x="137" y="429.39" width="14.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="141" y="439.73" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">u</text>
+          <text x="151.59" y="440.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> revokes</text>
+          <rect x="52" y="472" width="280" height="72" rx="6" fill="#141a17"/>
+          <rect x="52" y="472" width="280" height="72" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="68" y="497.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">HTML live mode</text>
+          <rect x="64" y="502.39" width="133.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="68" y="512.73" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">report --daemon-url</text>
+          <text x="68" y="529.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">the click posts to the daemon</text>
+          <rect x="52" y="560" width="280" height="72" rx="6" fill="#141a17"/>
+          <rect x="52" y="560" width="280" height="72" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="68" y="585.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Hub relay</text>
+          <rect x="64" y="590.39" width="126.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="68" y="600.73" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">report --hub-relay</text>
+          <text x="68" y="617.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">the Hub posts with the ack key</text>
+          <rect x="52" y="648" width="280" height="76" rx="6" fill="#141a17"/>
+          <rect x="52" y="648" width="280" height="76" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="68" y="674.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Any HTTP client</text>
+          <rect x="64" y="679.39" width="34.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="68" y="690.73" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">POST</text>
+          <text x="98.4" y="690.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve">, </text>
+          <rect x="103.33" y="679.39" width="47.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="107.33" y="690.73" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">DELETE</text>
+          <text x="150.93" y="690.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" xml:space="preserve"> on</text>
+          <rect x="64" y="697.39" width="199.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="68" y="708.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/findings/{signature}/ack</text>
+          <rect x="376" y="460" width="296" height="104" rx="6" fill="#141a17"/>
+          <rect x="376" y="460" width="296" height="104" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <rect x="388" y="474.39" width="74" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="392" y="484.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">acks.jsonl</text>
+          <text x="392" y="501.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">on that daemon's disk,</text>
+          <text x="392" y="517.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">one file per daemon</text>
+          <text x="392" y="533.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">append-only, 10,000 active</text>
+          <text x="392" y="549.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">TOML-covered signature: 409</text>
+          <rect x="724" y="412" width="264" height="140" rx="6" fill="#141a17"/>
+          <rect x="724" y="412" width="264" height="140" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="740" y="438.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Daemon readers</text>
+          <text x="740" y="454.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">live, both stores</text>
+          <rect x="736" y="459.39" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="740" y="470.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/findings</text>
+          <text x="829.8" y="470.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, </text>
+          <rect x="834.95" y="459.39" width="126.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="838.95" y="470.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/export/report</text>
+          <rect x="736" y="477.39" width="186.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="740" y="488.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/acks?include_toml=true</text>
+          <text x="740" y="504.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Hub export annotations</text>
+          <text x="740" y="520.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">TOML re-read each minute when</text>
+          <rect x="736" y="525.39" width="153.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="740" y="536.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.ack] toml_path</text>
+          <text x="889.2" y="536.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> is set</text>
+          <text x="376" y="596" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">A daemon ack silences that daemon</text>
+          <text x="376" y="612" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">only. To unblock CI, put the</text>
+          <text x="376" y="628" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">signature in the TOML.</text>
         </svg>

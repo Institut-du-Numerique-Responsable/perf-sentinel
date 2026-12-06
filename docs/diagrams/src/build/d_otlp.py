@@ -206,7 +206,6 @@ def draw(theme, prefix, lang="en"):
     f.wire([(960, z1b), (960, fill[1])], dashed=True)
     f.label(950, (z2 + 64 + fill[1]) / 2, "lookups", anchor="end", bg="zone")
 
-    for i, s in enumerate(NOTE if lang == "en" else NOTE_FR):
-        f.text(rx, st[1] + 12 + 16 * i, s, "note", translated=True)
+    f.text_lines(rx, st[1] + 12, NOTE if lang == "en" else NOTE_FR, "note")
     H = z2b + 24
     return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

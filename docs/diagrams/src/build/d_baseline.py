@@ -55,9 +55,9 @@ FR = {
 NOTE = ("A new scenario reads as New until it", "merges and the next trunk run puts it",
         "in the baseline. Nothing carries over", "between two pushes of one pull request:",
         "the Diff shows its whole delta.")
-NOTE_FR = ("Un nouveau scénario apparaît comme New", "jusqu'à sa fusion et au passage suivant",
-           "du tronc. Rien ne passe d'un push à", "l'autre d'une pull request : le Diff",
-           "montre tout son écart.")
+NOTE_FR = ("Un nouveau scénario reste « New » jusqu'à", "sa fusion, puis le passage suivant du tronc",
+           "le fait entrer dans la baseline. Rien n'est", "repris d'un push à l'autre : le Diff montre",
+           "l'écart complet de la pull request.")
 
 
 def draw(theme, prefix, lang="en"):
@@ -101,8 +101,7 @@ def draw(theme, prefix, lang="en"):
     block = f.node(cols[2], r2, cw, [("name", "Blocks the merge")], h=tests[3])
     pzb = r2 + tests[3] + 24
     f.zone(32, pz, 976, pzb - pz, "Pull request", "every push")
-    for i, s in enumerate(NOTE if lang == "en" else NOTE_FR):
-        f.text(cols[0], r1 + 12 + 16 * i, s, "note", translated=True)
+    f.text_lines(cols[0], r1 + 12, NOTE if lang == "en" else NOTE_FR, "note")
 
     # Wires.
     for a, b in zip(trunk, trunk[1:]):

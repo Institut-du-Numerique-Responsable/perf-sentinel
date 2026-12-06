@@ -41,7 +41,7 @@
     <section>
       <h2>Figure claire</h2>
       <div class="diagram-container">
-        <svg viewBox="0 0 1040 1328" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="daemon-fr-title daemon-fr-desc">
+        <svg viewBox="0 0 1040 1336" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="daemon-fr-title daemon-fr-desc">
           <title id="daemon-fr-title">Architecture du daemon en streaming</title>
           <desc id="daemon-fr-desc">Trois listeners alimentent une file d'ingestion. Une seule boucle tokio select! échantillonne, normalise et range les spans dans la fenêtre, puis confie les traces évincées ou expirées à un worker d'analyse unique sans l'attendre, et déleste un lot quand la file est pleine. Le worker détecte, calcule les scores et estampille les findings, puis écrit sur stdout, dans les stores de findings et de traces, les métriques, le registre de détections et, sur option, le corrélateur, l'export vers le Hub et l'archive, que le port HTTP sert ensuite.</desc>
           <defs><marker id="daemon-fr-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f6357"/></marker><marker id="daemon-fr-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#107a56"/></marker></defs>
@@ -51,131 +51,131 @@
           <text x="52" y="50" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">INGESTION</text>
           <text x="52" y="68" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">chaque requête plafonnée par </text>
           <rect x="216.9" y="56.89" width="113.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="220.9" y="68" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_payload_size</text>
+          <text x="220.9" y="67.49" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_payload_size</text>
           <text x="330.5" y="68" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> ; en pointillé : désactivé par défaut</text>
-          <rect x="32" y="248" width="688" height="392" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
+          <rect x="32" y="248" width="688" height="396" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
           <text x="52" y="274" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">BOUCLE D'ÉVÉNEMENTS</text>
           <text x="52" y="292" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">un seul </text>
           <rect x="92.77" y="280.89" width="100.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="96.77" y="292" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">tokio::select!</text>
+          <text x="96.77" y="292.42" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">tokio::select!</text>
           <text x="193.17" y="292" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, quatre branches</text>
-          <rect x="752" y="248" width="256" height="392" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
+          <rect x="752" y="248" width="256" height="396" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
           <text x="772" y="274" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">SOURCES</text>
-          <rect x="32" y="672" width="976" height="212" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
-          <text x="52" y="698" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">WORKER D'ANALYSE</text>
-          <text x="52" y="716" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">une seule tâche tokio, hors de la boucle</text>
-          <rect x="32" y="916" width="976" height="284" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
-          <text x="52" y="942" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">SORTIES</text>
-          <text x="52" y="960" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">chaque lot analysé</text>
+          <rect x="32" y="676" width="976" height="212" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
+          <text x="52" y="702" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">WORKER D'ANALYSE</text>
+          <text x="52" y="720" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">une seule tâche tokio, hors de la boucle</text>
+          <rect x="32" y="920" width="976" height="284" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
+          <text x="52" y="946" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">SORTIES</text>
+          <text x="52" y="964" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">chaque lot analysé</text>
           <!-- wires -->
-          <path d="M252,374 L276,374" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
-          <path d="M476,374 L500,374" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
-          <path d="M600,436 L600,464" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
+          <path d="M252,376 L276,376" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
+          <path d="M476,376 L500,376" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
+          <path d="M600,440 L600,468" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
           <path d="M152,216 L152,248" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
-          <path d="M772,500 L764,500 A8,8 0 0 0 756,508 L756,532 A8,8 0 0 1 748,540 L700,540" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
-          <path d="M600,616 L600,736" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
-          <path d="M652,772 L676,772" fill="none" stroke="#4f6357" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#daemon-fr-arrow)"/>
-          <path d="M352,860 L352,916" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
-          <path d="M880,1200 L880,1232" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
+          <path d="M772,500 L764,500 A8,8 0 0 0 756,508 L756,536 A8,8 0 0 1 748,544 L700,544" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
+          <path d="M600,620 L600,740" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
+          <path d="M652,776 L676,776" fill="none" stroke="#4f6357" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#daemon-fr-arrow)"/>
+          <path d="M352,864 L352,920" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
+          <path d="M880,1204 L880,1236" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#daemon-fr-arrow)"/>
           <!-- labels -->
-          <rect x="805.6" y="1208" width="64.4" height="16" rx="2" fill="#ffffff"/>
-          <text x="837.8" y="1219.6" fill="#5f6b64" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.06em" text-anchor="middle">LECTURES</text>
+          <rect x="805.6" y="1212" width="64.4" height="16" rx="2" fill="#ffffff"/>
+          <text x="837.8" y="1223.6" fill="#5f6b64" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.06em" text-anchor="middle">LECTURES</text>
           <!-- nodes -->
           <rect x="52" y="88" width="216" height="104" rx="6" fill="#ffffff"/>
           <rect x="52" y="88" width="216" height="104" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="68" y="121.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">OTLP gRPC</text>
           <rect x="64" y="126.39" width="41" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="68" y="137.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">:4317</text>
+          <text x="68" y="137.66" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">:4317</text>
           <text x="68" y="153.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">256 flux,</text>
           <text x="68" y="169.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">32 requêtes à la fois</text>
           <rect x="292" y="88" width="216" height="104" rx="6" fill="#ffffff"/>
           <rect x="292" y="88" width="216" height="104" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="308" y="121.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">OTLP HTTP</text>
-          <rect x="304" y="126.39" width="107" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="308" y="137.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">POST /v1/traces</text>
-          <text x="411" y="137.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" xml:space="preserve"> sur </text>
-          <rect x="444" y="126.39" width="41" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="448" y="137.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">:4318</text>
+          <text x="308" y="119.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">OTLP HTTP</text>
+          <rect x="304" y="124.39" width="107" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="308" y="135.66" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">POST /v1/traces</text>
+          <text x="411" y="135.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" xml:space="preserve"> sur </text>
+          <rect x="444" y="124.39" width="41" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="448" y="135.66" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">:4318</text>
           <text x="308" y="153.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">même port que </text>
           <rect x="393.85" y="142.39" width="60.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="397.85" y="153.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/metrics</text>
+          <text x="397.85" y="153.66" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/metrics</text>
           <text x="454.65" y="153.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">,</text>
-          <rect x="304" y="158.39" width="54.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="308" y="169.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/health</text>
-          <text x="358.2" y="169.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> et </text>
-          <rect x="375.36" y="158.39" width="47.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="379.36" y="169.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/*</text>
+          <rect x="304" y="160.39" width="54.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="308" y="171.28" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/health</text>
+          <text x="358.2" y="171.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> et </text>
+          <rect x="375.36" y="160.39" width="47.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="379.36" y="171.28" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/*</text>
           <rect x="532" y="88" width="216" height="104" rx="6" fill="#ffffff"/>
           <rect x="532" y="88" width="216" height="104" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="548" y="129.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Socket JSON</text>
           <rect x="544" y="134.39" width="159.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="548" y="145.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/tmp/perf-sentinel.sock</text>
+          <text x="548" y="145.28" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/tmp/perf-sentinel.sock</text>
           <text x="548" y="161.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">lignes NDJSON, Unix seulement</text>
           <rect x="772" y="88" width="216" height="104" rx="6" fill="#ffffff"/>
           <rect x="772" y="88" width="216" height="104" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1" stroke-dasharray="4,3"/>
           <text x="788" y="113.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Garde-fou mémoire</text>
           <rect x="784" y="118.39" width="146.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="788" y="129.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">memory_high_water_pct</text>
+          <text x="788" y="128.99" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">memory_high_water_pct</text>
           <text x="788" y="145.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">au-delà du seuil cgroup v2,</text>
           <text x="788" y="161.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">les listeners refusent</text>
           <text x="788" y="177.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">les requêtes</text>
-          <rect x="52" y="312" width="200" height="124" rx="6" fill="#ffffff"/>
-          <rect x="52" y="312" width="200" height="124" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="68" y="355.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Recevoir un lot</text>
-          <rect x="64" y="360.39" width="146.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="68" y="371.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ingest_queue_capacity</text>
-          <text x="68" y="387.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">événements, contexte source</text>
-          <text x="68" y="403.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">et relevés de recousage</text>
-          <rect x="276" y="312" width="200" height="124" rx="6" fill="#ffffff"/>
-          <rect x="276" y="312" width="200" height="124" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="292" y="346" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Échantillonner,</text>
-          <text x="292" y="365" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">normaliser</text>
-          <text x="292" y="381" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">un verdict par </text>
-          <rect x="369.98" y="369.89" width="60.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="373.98" y="381" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">trace_id</text>
-          <text x="292" y="397" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">selon </text>
-          <rect x="323.35" y="385.89" width="93.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="327.35" y="397" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">sampling_rate</text>
-          <text x="417.15" y="397" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> ;</text>
-          <text x="292" y="413" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">normalisés hors du verrou</text>
-          <rect x="500" y="312" width="200" height="124" rx="6" fill="#ffffff"/>
-          <rect x="500" y="312" width="200" height="124" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <rect x="52" y="312" width="200" height="128" rx="6" fill="#ffffff"/>
+          <rect x="52" y="312" width="200" height="128" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <text x="68" y="357.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Recevoir un lot</text>
+          <rect x="64" y="362.39" width="146.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="68" y="372.99" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ingest_queue_capacity</text>
+          <text x="68" y="389.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">événements, contexte source</text>
+          <text x="68" y="405.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">et relevés de recousage</text>
+          <rect x="276" y="312" width="200" height="128" rx="6" fill="#ffffff"/>
+          <rect x="276" y="312" width="200" height="128" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <text x="292" y="347" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Échantillonner,</text>
+          <text x="292" y="366" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">normaliser</text>
+          <text x="292" y="382" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">un verdict par </text>
+          <rect x="369.98" y="370.89" width="60.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="373.98" y="381.93" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">trace_id</text>
+          <text x="292" y="400" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">selon </text>
+          <rect x="323.35" y="388.89" width="93.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="327.35" y="399.49" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">sampling_rate</text>
+          <text x="417.15" y="400" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> ;</text>
+          <text x="292" y="416" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">normalisés hors du verrou</text>
+          <rect x="500" y="312" width="200" height="128" rx="6" fill="#ffffff"/>
+          <rect x="500" y="312" width="200" height="128" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <rect x="512" y="327.39" width="80.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="516" y="338.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">TraceWindow</text>
+          <text x="516" y="338.92" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">TraceWindow</text>
           <rect x="512" y="345.39" width="120.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="516" y="356.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_active_traces</text>
+          <text x="516" y="356.43" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_active_traces</text>
           <text x="684" y="356.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">LRU</text>
-          <rect x="512" y="361.39" width="140" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="516" y="372.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_events_per_trace</text>
-          <text x="684" y="372.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">max</text>
-          <rect x="512" y="377.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="516" y="388.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">trace_ttl_ms</text>
-          <text x="684" y="388.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">TTL</text>
-          <text x="516" y="404.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">balayée toutes les TTL/2</text>
-          <text x="516" y="420.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">(100 ms au moins)</text>
-          <rect x="500" y="464" width="200" height="152" rx="6" fill="#ffffff"/>
-          <rect x="500" y="464" width="200" height="152" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="516" y="489.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Passage au worker</text>
-          <rect x="512" y="494.39" width="80.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="516" y="505.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">try_reserve</text>
-          <text x="592.6" y="505.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> : n'attend jamais ;</text>
-          <text x="516" y="521.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">un lot accepté part avec</text>
-          <text x="516" y="537.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le contexte carbone</text>
-          <text x="516" y="553.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">du moment ;</text>
-          <text x="516" y="569.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">si la file est pleine ou</text>
-          <text x="516" y="585.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le worker arrêté, le lot</text>
-          <text x="516" y="601.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">est délesté et compté</text>
-          <rect x="52" y="464" width="424" height="72" rx="6" fill="#ffffff"/>
-          <rect x="52" y="464" width="424" height="72" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="68" y="489.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Arrêt</text>
-          <text x="68" y="505.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">SIGINT ou SIGTERM : arrêt des listeners et des scrapers,</text>
-          <text x="68" y="521.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">vidage de la file et de la fenêtre, attente du worker</text>
+          <rect x="512" y="363.39" width="140" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="516" y="373.59" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_events_per_trace</text>
+          <text x="684" y="374.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">max</text>
+          <rect x="512" y="381.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="516" y="392.17" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">trace_ttl_ms</text>
+          <text x="684" y="392.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">TTL</text>
+          <text x="516" y="408.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">balayée toutes les TTL/2</text>
+          <text x="516" y="424.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">(100 ms au moins)</text>
+          <rect x="500" y="468" width="200" height="152" rx="6" fill="#ffffff"/>
+          <rect x="500" y="468" width="200" height="152" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <text x="516" y="493.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Passage au worker</text>
+          <rect x="512" y="498.39" width="80.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="516" y="508.59" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">try_reserve</text>
+          <text x="592.6" y="509.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> : n'attend jamais ;</text>
+          <text x="516" y="525.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">un lot accepté part avec</text>
+          <text x="516" y="541.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le contexte carbone</text>
+          <text x="516" y="557.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">du moment ;</text>
+          <text x="516" y="573.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">si la file est pleine ou</text>
+          <text x="516" y="589.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le worker arrêté, le lot</text>
+          <text x="516" y="605.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">est délesté et compté</text>
+          <rect x="52" y="468" width="424" height="72" rx="6" fill="#ffffff"/>
+          <rect x="52" y="468" width="424" height="72" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <text x="68" y="493.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Arrêt</text>
+          <text x="68" y="509.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">SIGINT ou SIGTERM : arrêt des listeners et des scrapers,</text>
+          <text x="68" y="525.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">vidage de la file et de la fenêtre, attente du worker</text>
           <rect x="772" y="312" width="216" height="208" rx="6" fill="#ffffff"/>
           <rect x="772" y="312" width="216" height="208" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1" stroke-dasharray="4,3"/>
           <text x="788" y="337.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Énergie et intensité</text>
           <text x="788" y="353.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">scrapers </text>
           <rect x="837.68" y="342.39" width="67.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="841.68" y="353.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[green.*]</text>
+          <text x="841.68" y="353.28" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[green.*]</text>
           <text x="905.08" y="353.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">,</text>
           <text x="788" y="369.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">en tâche de fond</text>
           <text x="788" y="389.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">ÉNERGIE, PAR PRIORITÉ</text>
@@ -186,105 +186,105 @@
           <text x="788" y="473.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">8 flux de gestionnaires</text>
           <text x="788" y="489.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">de réseau,</text>
           <text x="788" y="505.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">puis Electricity Maps</text>
-          <rect x="52" y="736" width="600" height="124" rx="6" fill="#ffffff"/>
-          <rect x="52" y="736" width="600" height="124" rx="6" fill="#e3f3ec" stroke="#107a56" stroke-width="1.4"/>
-          <rect x="64" y="749.4" width="146" height="13.3" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="68" y="759.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="400">analysis_queue_capacity</text>
-          <text x="210" y="759.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" xml:space="preserve">, FIFO</text>
-          <rect x="64" y="767.39" width="100.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="68" y="778.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">process_traces</text>
-          <text x="68" y="796.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">1 · détecter : sept détecteurs, lenteur entre traces, passages sous le seuil</text>
-          <text x="68" y="812.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">2 · fenêtre de lenteur entre lots, si </text>
-          <rect x="250.29" y="801.39" width="173" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="254.29" y="812.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">slow_query_window_minutes</text>
-          <text x="423.29" y="812.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> est défini</text>
-          <text x="68" y="828.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">3 · calculer les scores, sauf avec </text>
-          <rect x="241.05" y="817.39" width="159.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="245.05" y="828.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[green] enabled = false</text>
-          <text x="68" y="844.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">4 · estampiller confiance et signature, puis écrire</text>
-          <rect x="676" y="736" width="312" height="88" rx="6" fill="#ffffff"/>
-          <rect x="676" y="736" width="312" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="692" y="761.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Échec visible</text>
-          <text x="692" y="777.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le worker s'arrête : la boucle se termine</text>
-          <rect x="688" y="782.39" width="146.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="692" y="793.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">AnalysisWorkerStopped</text>
-          <text x="692" y="809.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">pour que le superviseur relance le daemon</text>
-          <rect x="52" y="980" width="216" height="88" rx="6" fill="#ffffff"/>
-          <rect x="52" y="980" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="68" y="1013.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">stdout</text>
-          <text x="68" y="1029.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">findings en NDJSON</text>
-          <rect x="64" y="1034.39" width="107" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="68" y="1045.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">findings_stdout</text>
-          <rect x="292" y="980" width="216" height="88" rx="6" fill="#ffffff"/>
-          <rect x="292" y="980" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <rect x="304" y="994.39" width="93.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="308" y="1005.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">FindingsStore</text>
-          <text x="308" y="1021.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">buffer circulaire :</text>
-          <text x="308" y="1037.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le plus ancien sort</text>
-          <rect x="304" y="1042.39" width="146.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="308" y="1053.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_retained_findings</text>
-          <rect x="532" y="980" width="216" height="88" rx="6" fill="#ffffff"/>
-          <rect x="532" y="980" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <rect x="544" y="1002.39" width="80.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="548" y="1013.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">TracesStore</text>
-          <text x="548" y="1029.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">arbres de spans masqués</text>
-          <rect x="544" y="1034.39" width="133.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="548" y="1045.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_retained_traces</text>
-          <rect x="772" y="980" width="216" height="88" rx="6" fill="#ffffff"/>
-          <rect x="772" y="980" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <rect x="784" y="1002.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="788" y="1013.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">MetricsState</text>
-          <text x="788" y="1029.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">compteurs et jauges</text>
-          <rect x="784" y="1034.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="788" y="1045.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /metrics</text>
-          <rect x="52" y="1088" width="216" height="88" rx="6" fill="#ffffff"/>
-          <rect x="52" y="1088" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="68" y="1113.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Registre de détections</text>
-          <text x="68" y="1129.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">comptes par jour</text>
-          <text x="68" y="1145.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">et par signature</text>
-          <rect x="64" y="1150.39" width="133.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="68" y="1161.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.detections]</text>
-          <rect x="292" y="1088" width="216" height="88" rx="6" fill="#ffffff"/>
-          <rect x="292" y="1088" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1" stroke-dasharray="4,3"/>
-          <text x="308" y="1121.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Corrélateur entre traces</text>
-          <text x="308" y="1137.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">paires entre services</text>
-          <rect x="304" y="1142.39" width="140" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="308" y="1153.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.correlation]</text>
-          <rect x="532" y="1088" width="216" height="88" rx="6" fill="#ffffff"/>
-          <rect x="532" y="1088" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1" stroke-dasharray="4,3"/>
-          <text x="548" y="1113.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Export vers le Hub</text>
-          <text x="548" y="1129.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">findings, détections,</text>
-          <text x="548" y="1145.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">corrélations, incidents</text>
-          <rect x="544" y="1150.39" width="133.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="548" y="1161.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.hub_export]</text>
-          <rect x="772" y="1088" width="216" height="88" rx="6" fill="#ffffff"/>
-          <rect x="772" y="1088" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1" stroke-dasharray="4,3"/>
-          <text x="788" y="1121.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Archive des rapports</text>
-          <text x="788" y="1137.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">un rapport NDJSON par fenêtre</text>
-          <rect x="784" y="1142.39" width="113.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="788" y="1153.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.archive]</text>
-          <rect x="52" y="1232" width="936" height="72" rx="6" fill="#ffffff"/>
-          <rect x="52" y="1232" width="936" height="72" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="68" y="1257.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" xml:space="preserve">Lectures HTTP sur </text>
-          <rect x="185.16" y="1246.39" width="41" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="189.16" y="1257.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">:4318</text>
-          <rect x="64" y="1262.39" width="60.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="68" y="1273.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/metrics</text>
-          <text x="124.8" y="1273.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> lit </text>
-          <rect x="140.75" y="1262.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="144.75" y="1273.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">MetricsState</text>
-          <text x="227.95" y="1273.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> ; </text>
-          <rect x="236.68" y="1262.39" width="47.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="240.68" y="1273.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/*</text>
-          <text x="284.28" y="1273.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> lit les stores, la fenêtre, le corrélateur et le registre,</text>
-          <text x="68" y="1289.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">ainsi que les acks (JSONL et TOML) et les incidents : voir la figure de l'API de requête</text>
+          <rect x="52" y="740" width="600" height="124" rx="6" fill="#ffffff"/>
+          <rect x="52" y="740" width="600" height="124" rx="6" fill="#e3f3ec" stroke="#107a56" stroke-width="1.4"/>
+          <rect x="64" y="752.4" width="146" height="13.3" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="68" y="762.03" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="400">analysis_queue_capacity</text>
+          <text x="210" y="762.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" xml:space="preserve">, FIFO</text>
+          <rect x="64" y="770.39" width="100.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="68" y="780.59" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">process_traces</text>
+          <text x="68" y="799.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">1 · détecter : sept détecteurs, lenteur entre traces, passages sous le seuil</text>
+          <text x="68" y="815.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">2 · fenêtre de lenteur entre lots, si </text>
+          <rect x="250.29" y="804.39" width="173" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="254.29" y="814.99" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">slow_query_window_minutes</text>
+          <text x="423.29" y="815.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> est défini</text>
+          <text x="68" y="833.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">3 · calculer les scores, sauf avec </text>
+          <rect x="241.05" y="822.39" width="159.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="245.05" y="833.28" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[green] enabled = false</text>
+          <text x="68" y="849.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">4 · estampiller confiance et signature, puis écrire</text>
+          <rect x="676" y="740" width="312" height="88" rx="6" fill="#ffffff"/>
+          <rect x="676" y="740" width="312" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <text x="692" y="765.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Échec visible</text>
+          <text x="692" y="781.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le worker s'arrête : la boucle se termine</text>
+          <rect x="688" y="786.39" width="146.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="692" y="796.99" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">AnalysisWorkerStopped</text>
+          <text x="692" y="813.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">pour que le superviseur relance le daemon</text>
+          <rect x="52" y="984" width="216" height="88" rx="6" fill="#ffffff"/>
+          <rect x="52" y="984" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <text x="68" y="1017.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">stdout</text>
+          <text x="68" y="1033.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">findings en NDJSON</text>
+          <rect x="64" y="1038.39" width="107" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="68" y="1048.99" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">findings_stdout</text>
+          <rect x="292" y="984" width="216" height="88" rx="6" fill="#ffffff"/>
+          <rect x="292" y="984" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <rect x="304" y="998.39" width="93.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="308" y="1008.99" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">FindingsStore</text>
+          <text x="308" y="1025.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">buffer circulaire :</text>
+          <text x="308" y="1041.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le plus ancien sort</text>
+          <rect x="304" y="1046.39" width="146.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="308" y="1056.99" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_retained_findings</text>
+          <rect x="532" y="984" width="216" height="88" rx="6" fill="#ffffff"/>
+          <rect x="532" y="984" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <rect x="544" y="1006.39" width="80.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="548" y="1017.73" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">TracesStore</text>
+          <text x="548" y="1033.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">arbres de spans masqués</text>
+          <rect x="544" y="1038.39" width="133.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="548" y="1049.43" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_retained_traces</text>
+          <rect x="772" y="984" width="216" height="88" rx="6" fill="#ffffff"/>
+          <rect x="772" y="984" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <rect x="784" y="1006.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="788" y="1017.92" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">MetricsState</text>
+          <text x="788" y="1033.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">compteurs et jauges</text>
+          <rect x="784" y="1038.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="788" y="1049.66" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /metrics</text>
+          <rect x="52" y="1092" width="216" height="88" rx="6" fill="#ffffff"/>
+          <rect x="52" y="1092" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <text x="68" y="1117.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Registre de détections</text>
+          <text x="68" y="1133.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">comptes par jour</text>
+          <text x="68" y="1149.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">et par signature</text>
+          <rect x="64" y="1154.39" width="133.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="68" y="1165.66" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.detections]</text>
+          <rect x="292" y="1092" width="216" height="88" rx="6" fill="#ffffff"/>
+          <rect x="292" y="1092" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="308" y="1125.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Corrélateur entre traces</text>
+          <text x="308" y="1141.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">paires entre services</text>
+          <rect x="304" y="1146.39" width="140" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="308" y="1157.66" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.correlation]</text>
+          <rect x="532" y="1092" width="216" height="88" rx="6" fill="#ffffff"/>
+          <rect x="532" y="1092" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="548" y="1117.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Export vers le Hub</text>
+          <text x="548" y="1133.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">findings, détections,</text>
+          <text x="548" y="1149.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">corrélations, incidents</text>
+          <rect x="544" y="1154.39" width="133.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="548" y="1165.28" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.hub_export]</text>
+          <rect x="772" y="1092" width="216" height="88" rx="6" fill="#ffffff"/>
+          <rect x="772" y="1092" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="788" y="1125.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Archive des rapports</text>
+          <text x="788" y="1141.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">un rapport NDJSON par fenêtre</text>
+          <rect x="784" y="1146.39" width="113.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="788" y="1157.66" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.archive]</text>
+          <rect x="52" y="1236" width="936" height="76" rx="6" fill="#ffffff"/>
+          <rect x="52" y="1236" width="936" height="76" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <text x="68" y="1262.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" xml:space="preserve">Lectures HTTP sur </text>
+          <rect x="185.16" y="1251.39" width="41" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="189.16" y="1262.73" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">:4318</text>
+          <rect x="64" y="1269.39" width="60.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="68" y="1280.28" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/metrics</text>
+          <text x="124.8" y="1280.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> lit </text>
+          <rect x="140.75" y="1269.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="144.75" y="1280.28" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">MetricsState</text>
+          <text x="227.95" y="1280.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> ; </text>
+          <rect x="236.68" y="1269.39" width="47.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="240.68" y="1280.28" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/*</text>
+          <text x="284.28" y="1280.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> lit les stores, la fenêtre, le corrélateur et le registre,</text>
+          <text x="68" y="1296.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">ainsi que les acks (JSONL et TOML) et les incidents : voir la figure de l'API de requête</text>
         </svg>
       </div>
     </section>
     <section>
       <h2>Figure sombre</h2>
       <div class="diagram-container">
-        <svg viewBox="0 0 1040 1328" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="daemon-fr-dark-title daemon-fr-dark-desc">
+        <svg viewBox="0 0 1040 1336" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="daemon-fr-dark-title daemon-fr-dark-desc">
           <title id="daemon-fr-dark-title">Architecture du daemon en streaming</title>
           <desc id="daemon-fr-dark-desc">Trois listeners alimentent une file d'ingestion. Une seule boucle tokio select! échantillonne, normalise et range les spans dans la fenêtre, puis confie les traces évincées ou expirées à un worker d'analyse unique sans l'attendre, et déleste un lot quand la file est pleine. Le worker détecte, calcule les scores et estampille les findings, puis écrit sur stdout, dans les stores de findings et de traces, les métriques, le registre de détections et, sur option, le corrélateur, l'export vers le Hub et l'archive, que le port HTTP sert ensuite.</desc>
           <defs><marker id="daemon-fr-dark-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a9b9b0"/></marker><marker id="daemon-fr-dark-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3ecf9d"/></marker></defs>
@@ -294,131 +294,131 @@
           <text x="52" y="50" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">INGESTION</text>
           <text x="52" y="68" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">chaque requête plafonnée par </text>
           <rect x="216.9" y="56.89" width="113.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="220.9" y="68" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_payload_size</text>
+          <text x="220.9" y="67.49" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_payload_size</text>
           <text x="330.5" y="68" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> ; en pointillé : désactivé par défaut</text>
-          <rect x="32" y="248" width="688" height="392" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
+          <rect x="32" y="248" width="688" height="396" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
           <text x="52" y="274" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">BOUCLE D'ÉVÉNEMENTS</text>
           <text x="52" y="292" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">un seul </text>
           <rect x="92.77" y="280.89" width="100.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="96.77" y="292" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">tokio::select!</text>
+          <text x="96.77" y="292.42" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">tokio::select!</text>
           <text x="193.17" y="292" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, quatre branches</text>
-          <rect x="752" y="248" width="256" height="392" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
+          <rect x="752" y="248" width="256" height="396" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
           <text x="772" y="274" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">SOURCES</text>
-          <rect x="32" y="672" width="976" height="212" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
-          <text x="52" y="698" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">WORKER D'ANALYSE</text>
-          <text x="52" y="716" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">une seule tâche tokio, hors de la boucle</text>
-          <rect x="32" y="916" width="976" height="284" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
-          <text x="52" y="942" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">SORTIES</text>
-          <text x="52" y="960" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">chaque lot analysé</text>
+          <rect x="32" y="676" width="976" height="212" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
+          <text x="52" y="702" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">WORKER D'ANALYSE</text>
+          <text x="52" y="720" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">une seule tâche tokio, hors de la boucle</text>
+          <rect x="32" y="920" width="976" height="284" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
+          <text x="52" y="946" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">SORTIES</text>
+          <text x="52" y="964" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">chaque lot analysé</text>
           <!-- wires -->
-          <path d="M252,374 L276,374" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
-          <path d="M476,374 L500,374" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
-          <path d="M600,436 L600,464" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
+          <path d="M252,376 L276,376" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
+          <path d="M476,376 L500,376" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
+          <path d="M600,440 L600,468" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
           <path d="M152,216 L152,248" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
-          <path d="M772,500 L764,500 A8,8 0 0 0 756,508 L756,532 A8,8 0 0 1 748,540 L700,540" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
-          <path d="M600,616 L600,736" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
-          <path d="M652,772 L676,772" fill="none" stroke="#a9b9b0" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#daemon-fr-dark-arrow)"/>
-          <path d="M352,860 L352,916" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
-          <path d="M880,1200 L880,1232" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
+          <path d="M772,500 L764,500 A8,8 0 0 0 756,508 L756,536 A8,8 0 0 1 748,544 L700,544" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
+          <path d="M600,620 L600,740" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
+          <path d="M652,776 L676,776" fill="none" stroke="#a9b9b0" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#daemon-fr-dark-arrow)"/>
+          <path d="M352,864 L352,920" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
+          <path d="M880,1204 L880,1236" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#daemon-fr-dark-arrow)"/>
           <!-- labels -->
-          <rect x="805.6" y="1208" width="64.4" height="16" rx="2" fill="#141a17"/>
-          <text x="837.8" y="1219.6" fill="#97a59d" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.06em" text-anchor="middle">LECTURES</text>
+          <rect x="805.6" y="1212" width="64.4" height="16" rx="2" fill="#141a17"/>
+          <text x="837.8" y="1223.6" fill="#97a59d" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.06em" text-anchor="middle">LECTURES</text>
           <!-- nodes -->
           <rect x="52" y="88" width="216" height="104" rx="6" fill="#141a17"/>
           <rect x="52" y="88" width="216" height="104" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="68" y="121.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">OTLP gRPC</text>
           <rect x="64" y="126.39" width="41" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="68" y="137.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">:4317</text>
+          <text x="68" y="137.66" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">:4317</text>
           <text x="68" y="153.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">256 flux,</text>
           <text x="68" y="169.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">32 requêtes à la fois</text>
           <rect x="292" y="88" width="216" height="104" rx="6" fill="#141a17"/>
           <rect x="292" y="88" width="216" height="104" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="308" y="121.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">OTLP HTTP</text>
-          <rect x="304" y="126.39" width="107" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="308" y="137.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">POST /v1/traces</text>
-          <text x="411" y="137.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" xml:space="preserve"> sur </text>
-          <rect x="444" y="126.39" width="41" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="448" y="137.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">:4318</text>
+          <text x="308" y="119.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">OTLP HTTP</text>
+          <rect x="304" y="124.39" width="107" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="308" y="135.66" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">POST /v1/traces</text>
+          <text x="411" y="135.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" xml:space="preserve"> sur </text>
+          <rect x="444" y="124.39" width="41" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="448" y="135.66" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">:4318</text>
           <text x="308" y="153.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">même port que </text>
           <rect x="393.85" y="142.39" width="60.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="397.85" y="153.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/metrics</text>
+          <text x="397.85" y="153.66" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/metrics</text>
           <text x="454.65" y="153.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">,</text>
-          <rect x="304" y="158.39" width="54.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="308" y="169.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/health</text>
-          <text x="358.2" y="169.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> et </text>
-          <rect x="375.36" y="158.39" width="47.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="379.36" y="169.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/*</text>
+          <rect x="304" y="160.39" width="54.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="308" y="171.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/health</text>
+          <text x="358.2" y="171.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> et </text>
+          <rect x="375.36" y="160.39" width="47.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="379.36" y="171.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/*</text>
           <rect x="532" y="88" width="216" height="104" rx="6" fill="#141a17"/>
           <rect x="532" y="88" width="216" height="104" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="548" y="129.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Socket JSON</text>
           <rect x="544" y="134.39" width="159.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="548" y="145.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/tmp/perf-sentinel.sock</text>
+          <text x="548" y="145.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/tmp/perf-sentinel.sock</text>
           <text x="548" y="161.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">lignes NDJSON, Unix seulement</text>
           <rect x="772" y="88" width="216" height="104" rx="6" fill="#141a17"/>
           <rect x="772" y="88" width="216" height="104" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1" stroke-dasharray="4,3"/>
           <text x="788" y="113.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Garde-fou mémoire</text>
           <rect x="784" y="118.39" width="146.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="788" y="129.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">memory_high_water_pct</text>
+          <text x="788" y="128.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">memory_high_water_pct</text>
           <text x="788" y="145.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">au-delà du seuil cgroup v2,</text>
           <text x="788" y="161.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">les listeners refusent</text>
           <text x="788" y="177.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">les requêtes</text>
-          <rect x="52" y="312" width="200" height="124" rx="6" fill="#141a17"/>
-          <rect x="52" y="312" width="200" height="124" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="68" y="355.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Recevoir un lot</text>
-          <rect x="64" y="360.39" width="146.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="68" y="371.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ingest_queue_capacity</text>
-          <text x="68" y="387.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">événements, contexte source</text>
-          <text x="68" y="403.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">et relevés de recousage</text>
-          <rect x="276" y="312" width="200" height="124" rx="6" fill="#141a17"/>
-          <rect x="276" y="312" width="200" height="124" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="292" y="346" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Échantillonner,</text>
-          <text x="292" y="365" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">normaliser</text>
-          <text x="292" y="381" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">un verdict par </text>
-          <rect x="369.98" y="369.89" width="60.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="373.98" y="381" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">trace_id</text>
-          <text x="292" y="397" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">selon </text>
-          <rect x="323.35" y="385.89" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="327.35" y="397" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">sampling_rate</text>
-          <text x="417.15" y="397" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> ;</text>
-          <text x="292" y="413" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">normalisés hors du verrou</text>
-          <rect x="500" y="312" width="200" height="124" rx="6" fill="#141a17"/>
-          <rect x="500" y="312" width="200" height="124" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <rect x="52" y="312" width="200" height="128" rx="6" fill="#141a17"/>
+          <rect x="52" y="312" width="200" height="128" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="68" y="357.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Recevoir un lot</text>
+          <rect x="64" y="362.39" width="146.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="68" y="372.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ingest_queue_capacity</text>
+          <text x="68" y="389.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">événements, contexte source</text>
+          <text x="68" y="405.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">et relevés de recousage</text>
+          <rect x="276" y="312" width="200" height="128" rx="6" fill="#141a17"/>
+          <rect x="276" y="312" width="200" height="128" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="292" y="347" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Échantillonner,</text>
+          <text x="292" y="366" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">normaliser</text>
+          <text x="292" y="382" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">un verdict par </text>
+          <rect x="369.98" y="370.89" width="60.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="373.98" y="381.93" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">trace_id</text>
+          <text x="292" y="400" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">selon </text>
+          <rect x="323.35" y="388.89" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="327.35" y="399.49" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">sampling_rate</text>
+          <text x="417.15" y="400" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> ;</text>
+          <text x="292" y="416" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">normalisés hors du verrou</text>
+          <rect x="500" y="312" width="200" height="128" rx="6" fill="#141a17"/>
+          <rect x="500" y="312" width="200" height="128" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <rect x="512" y="327.39" width="80.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="516" y="338.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">TraceWindow</text>
+          <text x="516" y="338.92" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">TraceWindow</text>
           <rect x="512" y="345.39" width="120.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="516" y="356.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_active_traces</text>
+          <text x="516" y="356.43" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_active_traces</text>
           <text x="684" y="356.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">LRU</text>
-          <rect x="512" y="361.39" width="140" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="516" y="372.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_events_per_trace</text>
-          <text x="684" y="372.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">max</text>
-          <rect x="512" y="377.39" width="87.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="516" y="388.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">trace_ttl_ms</text>
-          <text x="684" y="388.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">TTL</text>
-          <text x="516" y="404.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">balayée toutes les TTL/2</text>
-          <text x="516" y="420.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">(100 ms au moins)</text>
-          <rect x="500" y="464" width="200" height="152" rx="6" fill="#141a17"/>
-          <rect x="500" y="464" width="200" height="152" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="516" y="489.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Passage au worker</text>
-          <rect x="512" y="494.39" width="80.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="516" y="505.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">try_reserve</text>
-          <text x="592.6" y="505.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> : n'attend jamais ;</text>
-          <text x="516" y="521.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">un lot accepté part avec</text>
-          <text x="516" y="537.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le contexte carbone</text>
-          <text x="516" y="553.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">du moment ;</text>
-          <text x="516" y="569.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">si la file est pleine ou</text>
-          <text x="516" y="585.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le worker arrêté, le lot</text>
-          <text x="516" y="601.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">est délesté et compté</text>
-          <rect x="52" y="464" width="424" height="72" rx="6" fill="#141a17"/>
-          <rect x="52" y="464" width="424" height="72" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="68" y="489.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Arrêt</text>
-          <text x="68" y="505.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">SIGINT ou SIGTERM : arrêt des listeners et des scrapers,</text>
-          <text x="68" y="521.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">vidage de la file et de la fenêtre, attente du worker</text>
+          <rect x="512" y="363.39" width="140" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="516" y="373.59" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_events_per_trace</text>
+          <text x="684" y="374.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">max</text>
+          <rect x="512" y="381.39" width="87.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="516" y="392.17" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">trace_ttl_ms</text>
+          <text x="684" y="392.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">TTL</text>
+          <text x="516" y="408.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">balayée toutes les TTL/2</text>
+          <text x="516" y="424.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">(100 ms au moins)</text>
+          <rect x="500" y="468" width="200" height="152" rx="6" fill="#141a17"/>
+          <rect x="500" y="468" width="200" height="152" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="516" y="493.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Passage au worker</text>
+          <rect x="512" y="498.39" width="80.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="516" y="508.59" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">try_reserve</text>
+          <text x="592.6" y="509.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> : n'attend jamais ;</text>
+          <text x="516" y="525.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">un lot accepté part avec</text>
+          <text x="516" y="541.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le contexte carbone</text>
+          <text x="516" y="557.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">du moment ;</text>
+          <text x="516" y="573.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">si la file est pleine ou</text>
+          <text x="516" y="589.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le worker arrêté, le lot</text>
+          <text x="516" y="605.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">est délesté et compté</text>
+          <rect x="52" y="468" width="424" height="72" rx="6" fill="#141a17"/>
+          <rect x="52" y="468" width="424" height="72" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="68" y="493.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Arrêt</text>
+          <text x="68" y="509.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">SIGINT ou SIGTERM : arrêt des listeners et des scrapers,</text>
+          <text x="68" y="525.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">vidage de la file et de la fenêtre, attente du worker</text>
           <rect x="772" y="312" width="216" height="208" rx="6" fill="#141a17"/>
           <rect x="772" y="312" width="216" height="208" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1" stroke-dasharray="4,3"/>
           <text x="788" y="337.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Énergie et intensité</text>
           <text x="788" y="353.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">scrapers </text>
           <rect x="837.68" y="342.39" width="67.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="841.68" y="353.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[green.*]</text>
+          <text x="841.68" y="353.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[green.*]</text>
           <text x="905.08" y="353.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">,</text>
           <text x="788" y="369.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">en tâche de fond</text>
           <text x="788" y="389.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">ÉNERGIE, PAR PRIORITÉ</text>
@@ -429,98 +429,98 @@
           <text x="788" y="473.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">8 flux de gestionnaires</text>
           <text x="788" y="489.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">de réseau,</text>
           <text x="788" y="505.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">puis Electricity Maps</text>
-          <rect x="52" y="736" width="600" height="124" rx="6" fill="#141a17"/>
-          <rect x="52" y="736" width="600" height="124" rx="6" fill="#173a2d" stroke="#3ecf9d" stroke-width="1.4"/>
-          <rect x="64" y="749.4" width="146" height="13.3" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="68" y="759.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="400">analysis_queue_capacity</text>
-          <text x="210" y="759.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" xml:space="preserve">, FIFO</text>
-          <rect x="64" y="767.39" width="100.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="68" y="778.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">process_traces</text>
-          <text x="68" y="796.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">1 · détecter : sept détecteurs, lenteur entre traces, passages sous le seuil</text>
-          <text x="68" y="812.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">2 · fenêtre de lenteur entre lots, si </text>
-          <rect x="250.29" y="801.39" width="173" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="254.29" y="812.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">slow_query_window_minutes</text>
-          <text x="423.29" y="812.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> est défini</text>
-          <text x="68" y="828.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">3 · calculer les scores, sauf avec </text>
-          <rect x="241.05" y="817.39" width="159.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="245.05" y="828.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[green] enabled = false</text>
-          <text x="68" y="844.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">4 · estampiller confiance et signature, puis écrire</text>
-          <rect x="676" y="736" width="312" height="88" rx="6" fill="#141a17"/>
-          <rect x="676" y="736" width="312" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="692" y="761.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Échec visible</text>
-          <text x="692" y="777.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le worker s'arrête : la boucle se termine</text>
-          <rect x="688" y="782.39" width="146.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="692" y="793.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">AnalysisWorkerStopped</text>
-          <text x="692" y="809.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">pour que le superviseur relance le daemon</text>
-          <rect x="52" y="980" width="216" height="88" rx="6" fill="#141a17"/>
-          <rect x="52" y="980" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="68" y="1013.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">stdout</text>
-          <text x="68" y="1029.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">findings en NDJSON</text>
-          <rect x="64" y="1034.39" width="107" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="68" y="1045.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">findings_stdout</text>
-          <rect x="292" y="980" width="216" height="88" rx="6" fill="#141a17"/>
-          <rect x="292" y="980" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <rect x="304" y="994.39" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="308" y="1005.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">FindingsStore</text>
-          <text x="308" y="1021.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">buffer circulaire :</text>
-          <text x="308" y="1037.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le plus ancien sort</text>
-          <rect x="304" y="1042.39" width="146.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="308" y="1053.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_retained_findings</text>
-          <rect x="532" y="980" width="216" height="88" rx="6" fill="#141a17"/>
-          <rect x="532" y="980" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <rect x="544" y="1002.39" width="80.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="548" y="1013.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">TracesStore</text>
-          <text x="548" y="1029.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">arbres de spans masqués</text>
-          <rect x="544" y="1034.39" width="133.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="548" y="1045.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_retained_traces</text>
-          <rect x="772" y="980" width="216" height="88" rx="6" fill="#141a17"/>
-          <rect x="772" y="980" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <rect x="784" y="1002.39" width="87.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="788" y="1013.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">MetricsState</text>
-          <text x="788" y="1029.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">compteurs et jauges</text>
-          <rect x="784" y="1034.39" width="87.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="788" y="1045.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /metrics</text>
-          <rect x="52" y="1088" width="216" height="88" rx="6" fill="#141a17"/>
-          <rect x="52" y="1088" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="68" y="1113.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Registre de détections</text>
-          <text x="68" y="1129.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">comptes par jour</text>
-          <text x="68" y="1145.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">et par signature</text>
-          <rect x="64" y="1150.39" width="133.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="68" y="1161.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.detections]</text>
-          <rect x="292" y="1088" width="216" height="88" rx="6" fill="#141a17"/>
-          <rect x="292" y="1088" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1" stroke-dasharray="4,3"/>
-          <text x="308" y="1121.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Corrélateur entre traces</text>
-          <text x="308" y="1137.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">paires entre services</text>
-          <rect x="304" y="1142.39" width="140" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="308" y="1153.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.correlation]</text>
-          <rect x="532" y="1088" width="216" height="88" rx="6" fill="#141a17"/>
-          <rect x="532" y="1088" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1" stroke-dasharray="4,3"/>
-          <text x="548" y="1113.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Export vers le Hub</text>
-          <text x="548" y="1129.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">findings, détections,</text>
-          <text x="548" y="1145.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">corrélations, incidents</text>
-          <rect x="544" y="1150.39" width="133.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="548" y="1161.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.hub_export]</text>
-          <rect x="772" y="1088" width="216" height="88" rx="6" fill="#141a17"/>
-          <rect x="772" y="1088" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1" stroke-dasharray="4,3"/>
-          <text x="788" y="1121.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Archive des rapports</text>
-          <text x="788" y="1137.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">un rapport NDJSON par fenêtre</text>
-          <rect x="784" y="1142.39" width="113.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="788" y="1153.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.archive]</text>
-          <rect x="52" y="1232" width="936" height="72" rx="6" fill="#141a17"/>
-          <rect x="52" y="1232" width="936" height="72" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="68" y="1257.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" xml:space="preserve">Lectures HTTP sur </text>
-          <rect x="185.16" y="1246.39" width="41" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="189.16" y="1257.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">:4318</text>
-          <rect x="64" y="1262.39" width="60.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="68" y="1273.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/metrics</text>
-          <text x="124.8" y="1273.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> lit </text>
-          <rect x="140.75" y="1262.39" width="87.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="144.75" y="1273.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">MetricsState</text>
-          <text x="227.95" y="1273.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> ; </text>
-          <rect x="236.68" y="1262.39" width="47.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="240.68" y="1273.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/*</text>
-          <text x="284.28" y="1273.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> lit les stores, la fenêtre, le corrélateur et le registre,</text>
-          <text x="68" y="1289.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">ainsi que les acks (JSONL et TOML) et les incidents : voir la figure de l'API de requête</text>
+          <rect x="52" y="740" width="600" height="124" rx="6" fill="#141a17"/>
+          <rect x="52" y="740" width="600" height="124" rx="6" fill="#173a2d" stroke="#3ecf9d" stroke-width="1.4"/>
+          <rect x="64" y="752.4" width="146" height="13.3" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="68" y="762.03" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="400">analysis_queue_capacity</text>
+          <text x="210" y="762.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" xml:space="preserve">, FIFO</text>
+          <rect x="64" y="770.39" width="100.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="68" y="780.59" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">process_traces</text>
+          <text x="68" y="799.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">1 · détecter : sept détecteurs, lenteur entre traces, passages sous le seuil</text>
+          <text x="68" y="815.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">2 · fenêtre de lenteur entre lots, si </text>
+          <rect x="250.29" y="804.39" width="173" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="254.29" y="814.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">slow_query_window_minutes</text>
+          <text x="423.29" y="815.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> est défini</text>
+          <text x="68" y="833.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">3 · calculer les scores, sauf avec </text>
+          <rect x="241.05" y="822.39" width="159.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="245.05" y="833.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[green] enabled = false</text>
+          <text x="68" y="849.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">4 · estampiller confiance et signature, puis écrire</text>
+          <rect x="676" y="740" width="312" height="88" rx="6" fill="#141a17"/>
+          <rect x="676" y="740" width="312" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="692" y="765.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Échec visible</text>
+          <text x="692" y="781.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le worker s'arrête : la boucle se termine</text>
+          <rect x="688" y="786.39" width="146.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="692" y="796.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">AnalysisWorkerStopped</text>
+          <text x="692" y="813.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">pour que le superviseur relance le daemon</text>
+          <rect x="52" y="984" width="216" height="88" rx="6" fill="#141a17"/>
+          <rect x="52" y="984" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="68" y="1017.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">stdout</text>
+          <text x="68" y="1033.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">findings en NDJSON</text>
+          <rect x="64" y="1038.39" width="107" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="68" y="1048.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">findings_stdout</text>
+          <rect x="292" y="984" width="216" height="88" rx="6" fill="#141a17"/>
+          <rect x="292" y="984" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <rect x="304" y="998.39" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="308" y="1008.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">FindingsStore</text>
+          <text x="308" y="1025.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">buffer circulaire :</text>
+          <text x="308" y="1041.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le plus ancien sort</text>
+          <rect x="304" y="1046.39" width="146.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="308" y="1056.99" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_retained_findings</text>
+          <rect x="532" y="984" width="216" height="88" rx="6" fill="#141a17"/>
+          <rect x="532" y="984" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <rect x="544" y="1006.39" width="80.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="548" y="1017.73" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">TracesStore</text>
+          <text x="548" y="1033.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">arbres de spans masqués</text>
+          <rect x="544" y="1038.39" width="133.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="548" y="1049.43" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_retained_traces</text>
+          <rect x="772" y="984" width="216" height="88" rx="6" fill="#141a17"/>
+          <rect x="772" y="984" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <rect x="784" y="1006.39" width="87.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="788" y="1017.92" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">MetricsState</text>
+          <text x="788" y="1033.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">compteurs et jauges</text>
+          <rect x="784" y="1038.39" width="87.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="788" y="1049.66" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /metrics</text>
+          <rect x="52" y="1092" width="216" height="88" rx="6" fill="#141a17"/>
+          <rect x="52" y="1092" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="68" y="1117.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Registre de détections</text>
+          <text x="68" y="1133.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">comptes par jour</text>
+          <text x="68" y="1149.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">et par signature</text>
+          <rect x="64" y="1154.39" width="133.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="68" y="1165.66" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.detections]</text>
+          <rect x="292" y="1092" width="216" height="88" rx="6" fill="#141a17"/>
+          <rect x="292" y="1092" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="308" y="1125.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Corrélateur entre traces</text>
+          <text x="308" y="1141.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">paires entre services</text>
+          <rect x="304" y="1146.39" width="140" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="308" y="1157.66" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.correlation]</text>
+          <rect x="532" y="1092" width="216" height="88" rx="6" fill="#141a17"/>
+          <rect x="532" y="1092" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="548" y="1117.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Export vers le Hub</text>
+          <text x="548" y="1133.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">findings, détections,</text>
+          <text x="548" y="1149.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">corrélations, incidents</text>
+          <rect x="544" y="1154.39" width="133.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="548" y="1165.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.hub_export]</text>
+          <rect x="772" y="1092" width="216" height="88" rx="6" fill="#141a17"/>
+          <rect x="772" y="1092" width="216" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="788" y="1125.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Archive des rapports</text>
+          <text x="788" y="1141.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">un rapport NDJSON par fenêtre</text>
+          <rect x="784" y="1146.39" width="113.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="788" y="1157.66" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.archive]</text>
+          <rect x="52" y="1236" width="936" height="76" rx="6" fill="#141a17"/>
+          <rect x="52" y="1236" width="936" height="76" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="68" y="1262.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" xml:space="preserve">Lectures HTTP sur </text>
+          <rect x="185.16" y="1251.39" width="41" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="189.16" y="1262.73" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">:4318</text>
+          <rect x="64" y="1269.39" width="60.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="68" y="1280.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/metrics</text>
+          <text x="124.8" y="1280.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> lit </text>
+          <rect x="140.75" y="1269.39" width="87.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="144.75" y="1280.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">MetricsState</text>
+          <text x="227.95" y="1280.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> ; </text>
+          <rect x="236.68" y="1269.39" width="47.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="240.68" y="1280.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/*</text>
+          <text x="284.28" y="1280.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> lit les stores, la fenêtre, le corrélateur et le registre,</text>
+          <text x="68" y="1296.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">ainsi que les acks (JSONL et TOML) et les incidents : voir la figure de l'API de requête</text>
         </svg>
       </div>
     </section>

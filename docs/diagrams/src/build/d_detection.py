@@ -128,8 +128,7 @@ def draw(theme, prefix, lang="en"):
         y += h + 20
     npo, red = placed[0]
     ser = placed[3][0]
-    for i, s in enumerate(INDEX_NOTE if lang == "en" else INDEX_NOTE_FR):
-        f.text(c2, ser[1] + 20 + 16 * i, s, "note", translated=True)
+    f.text_lines(c2, ser[1] + 20, INDEX_NOTE if lang == "en" else INDEX_NOTE_FR, "note")
     zb = ser[1] + ser[3] + 24
     f.zone(zx, zy, zw, zb - zy, "Per trace", "most detectors split the spans by grouping, such as `k8s.namespace.name`")
     ny = npo[1] + npo[3] / 2
@@ -170,8 +169,7 @@ def draw(theme, prefix, lang="en"):
         ("name", "Findings and correlations"), ("mono", "`Vec<CrossTraceCorrelation>`"),
         ("body", "served on `/api/correlations`"),
     ])
-    for i, s in enumerate(MODE_NOTE if lang == "en" else MODE_NOTE_FR):
-        f.text(c1, by + 16 + 16 * i, s, "note", translated=True)
+    f.text_lines(c1, by + 16, MODE_NOTE if lang == "en" else MODE_NOTE_FR, "note")
 
     fb = fnd[1] + fnd[3]
     ax, dx = rx + 100, rx + 204

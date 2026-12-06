@@ -103,8 +103,7 @@ def draw(theme, prefix, lang="en"):
 
     # Header and scope, inside the figure so the export keeps them.
     f.text(40, 36, "Illustrative, not a measurement", "eyebrow", fill="ink", layer="top")
-    for i, s in enumerate(SCOPE[lang]):
-        f.text(40, 60 + 16 * i, s, "body", layer="top", translated=True)
+    f.text_lines(40, 60, SCOPE[lang], "body", layer="top")
     f.text(40, 112, "Server power, % of full-load power", "tag", layer="top")
     f.text(x1, base + 40, "Server load, % of capacity", "tag", anchor="end", layer="top")
 
@@ -193,15 +192,12 @@ def draw(theme, prefix, lang="en"):
     ya = yb - 84 - 16 * (len(a_lines) - 3)
     f.raw(f'<rect x="{rx}" y="{ya - 10}" width="12" height="12" rx="2" fill="{f.c("accent")}"/>', "nodes")
     f.text(rx + 20, ya, "Reported as avoidable", "name")
-    for i, s in enumerate(a_lines):
-        f.text(rx + 20, ya + 19 + 16 * i, s, "body", translated=True)
+    f.text_lines(rx + 20, ya + 19, a_lines, "body")
     f.raw(f'<rect x="{rx}" y="{yb - 10}" width="12" height="12" rx="2" fill="{f.c("muted")}"/>', "nodes")
     f.text(rx + 20, yb, "Saved by the fix", "name")
-    for i, s in enumerate(b_lines):
-        f.text(rx + 20, yb + 19 + 16 * i, s, "body", translated=True)
+    f.text_lines(rx + 20, yb + 19, b_lines, "body")
 
     # Sources and example.
     f.raw(f'<line x1="40" y1="{base + 60}" x2="920" y2="{base + 60}" stroke="{f.c("grid")}" stroke-width="1"/>', "top")
-    for i, s in enumerate(FOOT[lang]):
-        f.text(40, base + 78 + 16 * i, s, "body", layer="top", translated=True)
+    f.text_lines(40, base + 78, FOOT[lang], "body", layer="top")
     return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

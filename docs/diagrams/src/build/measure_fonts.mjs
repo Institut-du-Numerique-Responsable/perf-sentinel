@@ -37,15 +37,21 @@ const table = await page.evaluate(async ({ faces, chars }) => {
     out[`${fam}|${w}`] = row;
   }
   // Ink extent of the code chips' face over printable ASCII (code spans are
-  // never translated), in em: lib.py centres the chip text on it.
+  // never translated), in em: lib.py sizes the chip box on the whole range
+  // and centres a line's chip text on the extents of its own glyphs.
   ctx.font = "400 1000px 'JetBrains Mono'";
   let ascent = 0, descent = 0;
+  const glyphs = {};
   for (let c = 0x21; c < 0x7f; c++) {
-    const m = ctx.measureText(String.fromCodePoint(c));
+    const ch = String.fromCodePoint(c);
+    const m = ctx.measureText(ch);
     ascent = Math.max(ascent, m.actualBoundingBoxAscent);
     descent = Math.max(descent, m.actualBoundingBoxDescent);
+    glyphs[ch] = [Math.round(m.actualBoundingBoxAscent) / 1000, Math.round(m.actualBoundingBoxDescent) / 1000];
   }
-  out['JetBrains Mono|400|ink'] = { ascent: Math.round(ascent) / 1000, descent: Math.round(descent) / 1000 };
+  out['JetBrains Mono|400|ink'] = {
+    ascent: Math.round(ascent) / 1000, descent: Math.round(descent) / 1000, glyphs,
+  };
   return out;
 }, { faces, chars: [...chars] });
 await browser.close();

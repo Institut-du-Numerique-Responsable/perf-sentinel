@@ -161,8 +161,7 @@ def draw(theme, prefix, lang="en"):
     f.wire([(c2 + c2w, jm), (c3 + 20, jm)])
 
     ny = jsonl[1] + jsonl[3] + 32
-    for i, s in enumerate(NOTE if lang == "en" else NOTE_FR):
-        f.text(c2, ny + 16 * i, s, "note", translated=True)
+    f.text_lines(c2, ny, NOTE if lang == "en" else NOTE_FR, "note")
 
     H = max(zbb, dr[1] + dr[3] + 24, ny + 32) + 24
     return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

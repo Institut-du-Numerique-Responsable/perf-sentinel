@@ -35,6 +35,8 @@ L_FINDINGS = f"`FindingsStore`, {MAX_FINDINGS:,} at most"
 L_DETECTIONS = f"ledger, pages of {DETECTIONS_PAGE:,} by default (max {DETECTIONS_MAX:,})"
 L_LARGE = f"{LARGE_READS} large reads at once, then 503"
 L_ACKS = f"JSONL, {MAX_ACKS:,} active at most"
+STATE_SUB = ("the worker fills the stores, the event loop fills `TraceWindow`; the listeners feed `MetricsState` too; "
+             "acks and incidents come over HTTP")
 
 TITLE_FR = "Architecture de l'API de requête du daemon"
 DESC_FR = ("La CLI, les deux TUI, le mode HTML en direct, un pipe vers report, le webhook d'alerte et Prometheus "
@@ -75,7 +77,7 @@ FR = {
     "`GET /health`": "`GET /health`",
     "HTTP server on `:4318`": "Serveur HTTP sur `:4318`",
     "a `Host` check on a loopback bind or with `allowed_hosts`, one-minute timeout":
-        "une vérification de `Host` en loopback ou avec `allowed_hosts`, délai d'une minute",
+        "une vérification de `Host` sur une écoute loopback ou avec `allowed_hosts`, délai d'une minute",
     "Reads": "Lectures",
     "`GET /api/findings`": "`GET /api/findings`",
     L_FINDINGS: f"`FindingsStore`, {MAX_FINDINGS:_} au plus".replace("_", " "),
@@ -119,8 +121,8 @@ FR = {
     "correlations, export": "corrélations, export",
     "reads, writes": "lit, écrit",
     "Daemon state": "État du daemon",
-    "the worker fills the stores, the event loop `TraceWindow`; the listeners feed `MetricsState` too; acks and incidents come over HTTP":
-        "le worker remplit les stores, la boucle `TraceWindow` ; les listeners alimentent aussi `MetricsState` ; acks et incidents arrivent par HTTP",
+    STATE_SUB:
+        "le worker remplit les stores, la boucle d'événements remplit `TraceWindow` ; les listeners alimentent aussi `MetricsState` ; acks et incidents arrivent par HTTP",
     "ring, `max_retained_findings`": "buffer circulaire,\n`max_retained_findings`",
     "`TracesStore`": "`TracesStore`",
     "masked span trees": "arbres de spans masqués",
@@ -233,7 +235,7 @@ def draw(theme, prefix, lang="en"):
             f.node(x, y, 216, lines, kind=kind, h=h)
         y += h + 20
     z3b = y - 20 + 24
-    f.zone(32, z3, 976, z3b - z3, "Daemon state", "the worker fills the stores, the event loop `TraceWindow`; the listeners feed `MetricsState` too; acks and incidents come over HTTP")
+    f.zone(32, z3, 976, z3b - z3, "Daemon state", STATE_SUB)
     f.wire([(860, z2b), (860, z3)])
     f.label(850, (z2b + z3) / 2, "reads, writes", anchor="end")
 
