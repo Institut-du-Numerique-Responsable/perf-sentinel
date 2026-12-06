@@ -3726,15 +3726,17 @@ fn calibrated_select_only_service_scores_its_measured_energy() {
 #[test]
 fn old_calibration_file_scores_the_measured_energy_with_weights_on() {
     // A file written before per-verb weighting has no mean weight: its
-    // factor prices the flat proxy, weights ignored for that service.
+    // factor prices the flat proxy, weights ignored for that service. The
+    // pair is deliberately inconsistent (5e-7 is not 2.0 x the 1e-7 base) so
+    // the test pins ENERGY_PER_IO_OP_KWH x factor and not the measured figure.
     let energy = order_svc_energy_with_weights(crate::calibrate::ServiceCalibration {
-        factor: 3.0,
-        measured_energy_per_op_kwh: 3e-7,
+        factor: 2.0,
+        measured_energy_per_op_kwh: 5e-7,
         total_ops: None,
         total_energy_kwh: None,
         mean_weight: None,
     });
-    assert!((energy - 4.0 * 3e-7).abs() < 1e-15, "{energy}");
+    assert!((energy - 4.0 * 2e-7).abs() < 1e-15, "{energy}");
 }
 
 #[test]

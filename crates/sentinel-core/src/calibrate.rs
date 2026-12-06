@@ -257,6 +257,9 @@ pub struct CalibrationResult {
     pub total_ops: u64,
     pub total_energy_kwh: f64,
     pub energy_per_op_kwh: f64,
+    /// The flat proxy energy per op, `ENERGY_PER_IO_OP_KWH`. `factor` is
+    /// relative to this value times `mean_weight` when per-verb weights were
+    /// on for the run, and to this value alone otherwise.
     pub default_energy_per_op_kwh: f64,
     pub factor: f64,
     /// Mean per-verb weight of the counted ops. Recorded whether or not the
@@ -454,8 +457,8 @@ pub fn write_calibration_toml(
             .replace('\r', "\\r");
         let _ = writeln!(
             out,
-            "\"{escaped}\" = {{ factor = {:.2}, measured_energy_per_op_kwh = {:.10}, \
-             total_ops = {}, total_energy_kwh = {:.10}, mean_weight = {:.6} }}",
+            "\"{escaped}\" = {{ factor = {:.2}, measured_energy_per_op_kwh = {:.6e}, \
+             total_ops = {}, total_energy_kwh = {:.6e}, mean_weight = {:.6} }}",
             r.factor, r.energy_per_op_kwh, r.total_ops, r.total_energy_kwh, r.mean_weight
         );
     }
@@ -1439,9 +1442,44 @@ base_energy_per_io_op_kwh = 0.0000001
 
     #[test]
     fn old_file_without_mean_weight_prices_the_flat_proxy() {
-        let data = calibration_data("svc", 2.0, 2e-7, None);
-        assert_eq!(data.proxy_energy_kwh("svc", 0.5, true), Some(2e-7));
+        // Deliberately inconsistent pair (measured 5e-7 is not 2.0 x the
+        // base 1e-7): the rule is ENERGY_PER_IO_OP_KWH x factor, with weights
+        // on or off, and the measured figure is not read.
+        let data = calibration_data("svc", 2.0, 5e-7, None);
+        let flat = Some(ENERGY_PER_IO_OP_KWH * 2.0);
+        assert_eq!(data.proxy_energy_kwh("svc", 0.5, true), flat);
+        assert_eq!(data.proxy_energy_kwh("svc", 1.5, false), flat);
         assert_eq!(data.proxy_energy_kwh("other", 0.5, true), None);
+    }
+
+    #[test]
+    fn a_shuffled_energy_csv_opens_its_window_with_the_earliest_row() {
+        // Rows out of file order: the 00:00:00 row opens the window and is
+        // not counted, whichever line it sits on.
+        let csv = "timestamp,service,energy_kwh\n\
+                   2026-01-01T00:00:20Z,svc,0.004\n\
+                   2026-01-01T00:00:00Z,svc,0.001\n\
+                   2026-01-01T00:00:10Z,svc,0.002\n";
+        let readings = parse_energy_csv(csv).unwrap();
+        let events: Vec<_> = (0..20)
+            .map(|i| make_event("svc", &format!("2026-01-01T00:00:{i:02}.500Z")))
+            .collect();
+        let r = &calibrate(&events, &readings, false).unwrap()[0];
+        assert!((r.total_energy_kwh - 0.006).abs() < 1e-15);
+        assert_eq!(r.total_ops, 20);
+    }
+
+    #[test]
+    fn small_per_op_energies_keep_their_significant_digits_in_the_file() {
+        let mut r = select_only_result(true);
+        r.energy_per_op_kwh = 3.141_593e-9;
+        r.total_energy_kwh = 3.141_593e-6;
+        let toml = write_calibration_toml(&[r], "t.json", "e.csv", true);
+        let (_dir, path) = write_temp_toml("digits.toml", &toml);
+        let data = load_calibration_file(path.to_str().unwrap()).unwrap();
+        let s = &data.calibration.services["svc"];
+        assert!((s.measured_energy_per_op_kwh / 3.141_593e-9 - 1.0).abs() < 1e-6);
+        assert!((s.total_energy_kwh.unwrap() / 3.141_593e-6 - 1.0).abs() < 1e-6);
     }
 
     #[test]
