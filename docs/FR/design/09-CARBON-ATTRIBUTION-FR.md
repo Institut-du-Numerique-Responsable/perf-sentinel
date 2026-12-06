@@ -1,12 +1,12 @@
 # Attribution carbone par service
 
-Notes de design pour l'attribution par service, calibrée au runtime, de l'énergie et du carbone, exposée dans `GreenSummary` et consommée par l'agrégateur du rapport périodique. À lire avec `docs/FR/METHODOLOGY-FR.md` (côté opérateur) et `docs/FR/design/08-PERIODIC-DISCLOSURE-FR.md` (agrégateur + schéma sur le fil).
+Notes de design pour l'attribution par service, à l'exécution, de l'énergie et du carbone, exposée dans `GreenSummary` et consommée par l'agrégateur du rapport périodique. À lire avec `docs/FR/METHODOLOGY-FR.md` (côté opérateur) et `docs/FR/design/08-PERIODIC-DISCLOSURE-FR.md` (agrégateur + schéma sur le fil).
 
 ## Pourquoi
 
 La première version du rapport recalculait `aggregate.total_energy_kwh` via un proxy au moment de l'agrégation, même quand le daemon sous-jacent avait mesuré l'énergie via Scaphandre ou cloud SPECpower. Elle distribuait aussi le CO2 par fenêtre aux services proportionnellement à leurs opérations d'I/O, ignorant que deux services dans des régions différentes émettent à des intensités réseau très différentes.
 
-La correction consiste à calculer et sérialiser l'énergie + le carbone par service au moment du scoring, pour que l'agrégateur puisse sommer directement. Les valeurs par service sont calibrées au runtime de bout en bout : le daemon voit la vraie région de chaque service et le vrai tag de backend énergétique.
+La correction consiste à calculer et sérialiser l'énergie + le carbone par service au moment du scoring, pour que l'agrégateur puisse sommer directement. Les valeurs par service sont attribuées à l'exécution de bout en bout : le daemon voit la vraie région de chaque service et le vrai tag de backend énergétique.
 
 ## Algorithme
 

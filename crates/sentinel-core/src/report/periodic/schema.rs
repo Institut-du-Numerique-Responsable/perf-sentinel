@@ -1,4 +1,4 @@
-//! Wire schema (v1.8) for the periodic disclosure report.
+//! Wire schema (v1.9) for the periodic disclosure report.
 //! See `docs/design/08-PERIODIC-DISCLOSURE.md` for ordering and
 //! determinism invariants that any change here must preserve.
 //!
@@ -66,6 +66,16 @@
 //! share (`in_totals_energy_kwh`, `in_totals_windows`), the declared
 //! `placements`, and the CPU-interpolated bucket (`modeled_energy_kwh`,
 //! `modeled_windows`).
+//!
+//! v1.9 publishes the uncertainty of the carbon figures. `Aggregate` gains
+//! the low and high bounds of the total and of the optimization potential,
+//! each the sum of the window bounds, and `Methodology` gains the
+//! `uncertainty_model` that derived them with its `uncertainty_factors`
+//! table (`UncertaintyFactor`). The four bounds are omitted, and so are
+//! the two methodology fields, when any window of the period was archived
+//! before the model: a sum over part of the windows would not bound the
+//! published total. Same `serde(default)` + `skip_serializing_if` rule, so
+//! an older report keeps its `content_hash` when re-hashed here.
 
 use jiff::Timestamp;
 use jiff::civil::Date;
@@ -73,7 +83,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
-pub const SCHEMA_VERSION: &str = "perf-sentinel-report/v1.8";
+pub const SCHEMA_VERSION: &str = "perf-sentinel-report/v1.9";
 
 /// Scope fields the operator declares by hand in the org config. These are
 /// unaudited inputs: the binary cannot verify the size of the portfolio they
@@ -339,7 +349,7 @@ impl StandardCrosswalk {
             ],
             caveats: vec![
                 "Interpretive crosswalk, not a certification or an audited inventory.".to_string(),
-                "Figures carry a 2x directional uncertainty bracket.".to_string(),
+                "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v1), see aggregate.total_carbon_kgco2eq_low and _high.".to_string(),
                 "Scope is IT compute only. It covers neither non-IT scopes nor the market-based Scope 2 figure.".to_string(),
             ],
         }
@@ -373,6 +383,50 @@ pub struct Methodology {
     /// pre-v1.3 reports.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub standard_crosswalk: Option<StandardCrosswalk>,
+    /// Identifier of the model that derived the carbon bounds
+    /// (`ghg_lognormal_bounds_v1`). Present exactly when the aggregate
+    /// publishes its bounds, absent before v1.9 and on a period holding a
+    /// window archived before the model. v1.9.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub uncertainty_model: Option<String>,
+    /// The factor of every term of that model, in the table the bounds were
+    /// derived from. Empty exactly when `uncertainty_model` is absent. v1.9.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub uncertainty_factors: Vec<UncertaintyFactor>,
+}
+
+/// One row of the published factor table: a term of the carbon estimate and
+/// the multiplicative factor its bounds are derived with, so that
+/// `low = value / low_factor` and `high = value * high_factor` for that term
+/// alone. Copied from [`crate::score::uncertainty::FACTOR_TABLE`]. v1.9.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct UncertaintyFactor {
+    pub term: String,
+    pub low_factor: f64,
+    pub high_factor: f64,
+    /// `sourced` when a published source fixes the factor, `judgement`
+    /// otherwise.
+    pub basis: String,
+    /// The references behind the row. A judgement may cite the references
+    /// that inform it, and is empty only for a pure judgement.
+    pub source: String,
+}
+
+impl UncertaintyFactor {
+    /// The whole factor table of this binary, in its published order.
+    #[must_use]
+    pub fn published() -> Vec<Self> {
+        crate::score::uncertainty::FACTOR_TABLE
+            .iter()
+            .map(|row| Self {
+                term: row.term.to_string(),
+                low_factor: row.low_factor,
+                high_factor: row.high_factor,
+                basis: row.basis.as_str().to_string(),
+                source: row.source.to_string(),
+            })
+            .collect()
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -630,8 +684,8 @@ pub struct CarbonBreakdown {
     ///
     /// The least certain of the three when present. Its coefficient
     /// defaults to an upper bound (0.04 kWh/GB) and published figures span
-    /// two orders of magnitude, so the report's uniform 2x bracket
-    /// understates it. Read it as a ceiling.
+    /// two orders of magnitude, so its bounds are far wider than those of
+    /// the operational term. Read it as a ceiling.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transport_kgco2eq: Option<f64>,
     /// Transport under the low and high bounds of the fixed coefficient
@@ -650,6 +704,15 @@ pub struct Aggregate {
     pub total_requests: u64,
     pub total_energy_kwh: f64,
     pub total_carbon_kgco2eq: f64,
+    /// Low bound of `total_carbon_kgco2eq`, the sum of the window low
+    /// bounds under `methodology.uncertainty_model`. Absent when any window
+    /// of the period predates the model, and before v1.9. v1.9.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_carbon_kgco2eq_low: Option<f64>,
+    /// High bound of `total_carbon_kgco2eq`, the twin of
+    /// `total_carbon_kgco2eq_low` with the same absence rule. v1.9.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_carbon_kgco2eq_high: Option<f64>,
     /// The five terms `total_carbon_kgco2eq` is made of. Reading the
     /// total without them mixes what an anti-pattern fix can reduce with
     /// what it cannot. Absent on pre-v1.6 reports. v1.6.
@@ -663,6 +726,15 @@ pub struct Aggregate {
     pub anti_patterns_detected_count: u64,
     /// Avoidable carbon. Since v1.1 this aliases `canonical_waste.carbon_kgco2eq`.
     pub estimated_optimization_potential_kgco2eq: f64,
+    /// Low bound of `estimated_optimization_potential_kgco2eq`, the sum of
+    /// the window low bounds of the canonical tier. Same absence rule as
+    /// `total_carbon_kgco2eq_low`. v1.9.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub estimated_optimization_potential_kgco2eq_low: Option<f64>,
+    /// High bound of `estimated_optimization_potential_kgco2eq`, the twin of
+    /// its low bound. v1.9.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub estimated_optimization_potential_kgco2eq_high: Option<f64>,
     /// Avoidable energy/carbon at the binary-pinned canonical N+1 threshold.
     /// Non-manipulable by operator config: this is the headline disclosure
     /// figure. `Default` (all zeros, threshold 0) for v1.0 reports.
@@ -675,8 +747,8 @@ pub struct Aggregate {
     /// visible. `Default` for v1.0 reports.
     #[serde(default, skip_serializing_if = "WasteTier::is_default")]
     pub operational_waste: WasteTier,
-    /// Fraction of the period's scoring windows that used runtime-calibrated
-    /// energy attribution. `1.0` when every window provided runtime energy,
+    /// Fraction of the period's scoring windows that used runtime-attributed
+    /// energy. `1.0` when every window provided runtime energy,
     /// `0.0` when every window fell back to the proxy. Defined as
     /// `runtime_windows / (runtime_windows + fallback_windows)`, pinned to
     /// `1.0` when no windows were aggregated. The aggregator always emits
@@ -691,8 +763,8 @@ pub struct Aggregate {
     /// the period's windows. Empty if every window predates the field.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub binary_versions: BTreeSet<String>,
-    /// Number of scoring windows in the period that used
-    /// runtime-calibrated attribution.
+    /// Number of scoring windows in the period that used runtime-attributed
+    /// energy.
     #[serde(default)]
     pub runtime_windows_count: u64,
     /// Number of scoring windows in the period that fell back to the
@@ -1012,6 +1084,8 @@ mod tests {
             conformance: Conformance::CoreRequired,
             calibration_inputs: super::super::test_fixtures::sample_calibration_inputs(),
             standard_crosswalk: None,
+            uncertainty_model: None,
+            uncertainty_factors: Vec::new(),
         }
     }
 
@@ -1021,10 +1095,14 @@ mod tests {
             total_energy_kwh: 12.5,
             carbon_breakdown: None,
             total_carbon_kgco2eq: 1.4,
+            total_carbon_kgco2eq_low: None,
+            total_carbon_kgco2eq_high: None,
             aggregate_efficiency_score: 82.0,
             aggregate_waste_ratio: 0.18,
             anti_patterns_detected_count: 47,
             estimated_optimization_potential_kgco2eq: 0.25,
+            estimated_optimization_potential_kgco2eq_low: None,
+            estimated_optimization_potential_kgco2eq_high: None,
             canonical_waste: WasteTier {
                 n_plus_one_threshold: 2,
                 energy_kwh: 2.1,
@@ -1436,6 +1514,78 @@ mod tests {
         assert!(json.get("standard_crosswalk").is_some());
         let back: Methodology = serde_json::from_value(json).unwrap();
         assert_eq!(back.standard_crosswalk, Some(StandardCrosswalk::esrs_e1()));
+    }
+
+    #[test]
+    fn v1_9_bounds_and_factors_are_omitted_when_absent_and_roundtrip_when_set() {
+        // A v1.8 report carries none of them: they stay off the wire so its
+        // content_hash is the same when re-hashed here.
+        let json = serde_json::to_value(sample_aggregate()).unwrap();
+        for key in [
+            "total_carbon_kgco2eq_low",
+            "total_carbon_kgco2eq_high",
+            "estimated_optimization_potential_kgco2eq_low",
+            "estimated_optimization_potential_kgco2eq_high",
+        ] {
+            assert!(json.get(key).is_none(), "{key}");
+        }
+        let json = serde_json::to_value(sample_methodology()).unwrap();
+        assert!(json.get("uncertainty_model").is_none());
+        assert!(json.get("uncertainty_factors").is_none());
+
+        let mut agg = sample_aggregate();
+        agg.total_carbon_kgco2eq_low = Some(0.9);
+        agg.total_carbon_kgco2eq_high = Some(9.0);
+        let back: Aggregate = serde_json::from_value(serde_json::to_value(&agg).unwrap()).unwrap();
+        assert_eq!(back.total_carbon_kgco2eq_low, Some(0.9));
+        assert_eq!(back.total_carbon_kgco2eq_high, Some(9.0));
+        assert_eq!(back.estimated_optimization_potential_kgco2eq_low, None);
+
+        let mut meth = sample_methodology();
+        meth.uncertainty_model = Some("ghg_lognormal_bounds_v1".to_string());
+        meth.uncertainty_factors = UncertaintyFactor::published();
+        let back: Methodology =
+            serde_json::from_value(serde_json::to_value(&meth).unwrap()).unwrap();
+        assert_eq!(back.uncertainty_factors, UncertaintyFactor::published());
+    }
+
+    #[test]
+    fn the_published_factor_table_is_the_engines_table() {
+        let published = UncertaintyFactor::published();
+        assert_eq!(published.len(), 15);
+        let proxy = &published[0];
+        assert_eq!(
+            (proxy.term.as_str(), proxy.low_factor, proxy.high_factor),
+            ("energy_io_proxy", 10.0, 10.0)
+        );
+        assert_eq!(proxy.basis, "judgement");
+        assert!(proxy.source.starts_with("Moawad 2026 (preprint)"));
+        let transport = published.iter().find(|f| f.term == "transport").unwrap();
+        assert_eq!(
+            (transport.basis.as_str(), transport.low_factor),
+            ("sourced", 40.0)
+        );
+        // The wire carries the label, never the enum variant name.
+        let json = serde_json::to_value(transport).unwrap();
+        assert_eq!(json["basis"], "sourced");
+        assert!(
+            published
+                .iter()
+                .all(|f| f.basis == "sourced" || f.basis == "judgement")
+        );
+        assert!(
+            published
+                .iter()
+                .all(|f| f.basis == "judgement" || !f.source.is_empty())
+        );
+    }
+
+    #[test]
+    fn the_crosswalk_points_at_the_bounds_not_at_a_flat_bracket() {
+        let caveats = StandardCrosswalk::esrs_e1().caveats;
+        assert!(caveats.iter().any(|c| c
+            == "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v1), see aggregate.total_carbon_kgco2eq_low and _high."));
+        assert!(caveats.iter().all(|c| !c.contains("2x")), "{caveats:?}");
     }
 
     #[test]

@@ -298,6 +298,17 @@ pub enum Basis {
     Judgement,
 }
 
+impl Basis {
+    /// The label published in the disclosure, the same as the serde name.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Sourced => "sourced",
+            Self::Judgement => "judgement",
+        }
+    }
+}
+
 /// One published row of the factor table.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct FactorRow {
@@ -511,6 +522,16 @@ mod tests {
                 .iter()
                 .all(|r| r.basis == Basis::Judgement || !r.source.is_empty())
         );
+    }
+
+    #[test]
+    fn the_basis_label_is_its_serde_name() {
+        for basis in [Basis::Sourced, Basis::Judgement] {
+            assert_eq!(
+                serde_json::to_value(basis).unwrap(),
+                serde_json::json!(basis.as_str())
+            );
+        }
     }
 
     #[test]

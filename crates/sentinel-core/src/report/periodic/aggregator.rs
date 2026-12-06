@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 use crate::detect::Finding;
 use crate::report::Report;
 use crate::score::carbon::ENERGY_PER_IO_OP_KWH;
+use crate::score::uncertainty::UNCERTAINTY_MODEL;
 
 use super::errors::AggregationError;
 use super::schema::{
@@ -80,7 +81,7 @@ pub struct AggregateInputs {
     /// across the folded windows. Empty when every window predates
     /// per-service carbon attribution.
     pub energy_source_models: BTreeSet<String>,
-    /// Number of windows that carried runtime-calibrated per-service
+    /// Number of windows that carried runtime-attributed per-service
     /// data. Together with `fallback_windows`, surfaces the share of
     /// the period that benefits from runtime attribution vs. the proxy.
     pub runtime_windows: u64,
@@ -262,7 +263,17 @@ struct WindowMetrics {
     host_kwh: f64,
     host_kg: f64,
     runtime_attribution: bool,
+    /// `(low, high)` of the window total in kgCO2eq, and of its canonical
+    /// avoidable tier. Both `Some((0.0, 0.0))` for a window without carbon.
+    /// Both `None` for a window archived under another or no uncertainty
+    /// model, or whose tier carries no bounds, or whose bounds are not
+    /// finite non-negative numbers: such a window cannot be summed.
+    carbon_bounds_kg: Option<BoundsKg>,
+    canonical_bounds_kg: Option<BoundsKg>,
 }
+
+/// `(low, high)` in kgCO2eq.
+type BoundsKg = (f64, f64);
 
 impl WindowMetrics {
     fn application_energy_kwh(&self) -> f64 {
@@ -434,7 +445,7 @@ pub(crate) struct PeriodState {
     /// so both tiers stay consistent.
     db_waste: DbWasteAccumulator,
     msg_waste: DbWasteAccumulator,
-    /// Sum of runtime-calibrated `energy_kwh` for windows that carry it.
+    /// Sum of runtime-attributed `energy_kwh` for windows that carry it.
     runtime_energy_kwh: f64,
     /// Distinct energy model strings collected across all windows. The
     /// `+cal` suffix is stripped so consumers see the bare source tag.
@@ -468,6 +479,16 @@ pub(crate) struct PeriodState {
     /// fifth terms of the published total.
     database_gco2_total: f64,
     messaging_gco2_total: f64,
+    /// Sums, in kgCO2eq, of the window bounds of the total and of the
+    /// canonical avoidable tier, over the `windows_with_bounds` windows that
+    /// carried them. A rollup line written before v1.9 holds none of these
+    /// and reads as zero windows with bounds, so the period it joins
+    /// publishes no bounds rather than bounds missing its days.
+    carbon_low_kg: f64,
+    carbon_high_kg: f64,
+    canonical_low_kg: f64,
+    canonical_high_kg: f64,
+    windows_with_bounds: u64,
     /// Per-service set of distinct energy model tags accumulated across
     /// the period's windows. The `+cal` suffix is stripped before
     /// insertion. Service cardinality is bounded by `MAX_SERVICES`,
@@ -884,6 +905,7 @@ impl PeriodState {
         } else {
             (report.green_summary.total_io_ops as f64) * ENERGY_PER_IO_OP_KWH
         };
+        let (carbon_bounds_kg, canonical_bounds_kg) = window_bounds(report);
         Some(WindowMetrics {
             carbon_kg,
             avoidable_kg,
@@ -895,6 +917,8 @@ impl PeriodState {
             host_kg,
             runtime_attribution: !report.green_summary.per_service_carbon_kgco2eq.is_empty()
                 && !report.green_summary.per_service_energy_kwh.is_empty(),
+            carbon_bounds_kg,
+            canonical_bounds_kg,
         })
     }
 
@@ -904,6 +928,23 @@ impl PeriodState {
         self.total_io_ops = self.total_io_ops.saturating_add(m.total_io);
         self.total_carbon_kgco2eq += m.carbon_kg;
         self.runtime_energy_kwh += m.energy_kwh;
+        self.fold_bounds(m);
+    }
+
+    /// Add the window's bounds to the period sums. A window without both
+    /// pairs adds nothing and is not counted, so `period_bounds` can tell a
+    /// period it fully covers from one it only partly covers.
+    fn fold_bounds(&mut self, m: &WindowMetrics) {
+        let (Some((carbon_low, carbon_high)), Some((canonical_low, canonical_high))) =
+            (m.carbon_bounds_kg, m.canonical_bounds_kg)
+        else {
+            return;
+        };
+        self.carbon_low_kg += carbon_low;
+        self.carbon_high_kg += carbon_high;
+        self.canonical_low_kg += canonical_low;
+        self.canonical_high_kg += canonical_high;
+        self.windows_with_bounds += 1;
     }
 
     /// Accumulate the canonical and operational avoidable tiers. A legacy
@@ -1255,7 +1296,7 @@ impl PeriodState {
             .or_insert(ts);
     }
 
-    /// Prefer the sum of runtime-calibrated `energy_kwh` accumulated from
+    /// Prefer the sum of runtime-attributed `energy_kwh` accumulated from
     /// each window. Falls back to per-service energy, already proxy when
     /// no runtime data exists.
     fn total_energy_kwh(&self) -> f64 {
@@ -1265,6 +1306,52 @@ impl PeriodState {
             self.per_service.values().map(|s| s.energy_kwh).sum()
         }
     }
+
+    /// The period bounds in kgCO2eq, as `[total low, total high, potential
+    /// low, potential high]`. Published only when every window of a
+    /// non-empty period carried its bounds: a sum over some of the windows
+    /// would not bound the published total, and a mid-period upgrade or a
+    /// pre-v1.9 rollup line must not read as bounds of zero. Each sum goes
+    /// through [`sanitize_f64`] since a rollup line is read from a file.
+    fn period_bounds(&self) -> Option<[f64; 4]> {
+        (self.windows_aggregated > 0 && self.windows_with_bounds == self.windows_aggregated).then(
+            || {
+                [
+                    self.carbon_low_kg,
+                    self.carbon_high_kg,
+                    self.canonical_low_kg,
+                    self.canonical_high_kg,
+                ]
+                .map(sanitize_f64)
+            },
+        )
+    }
+}
+
+/// `(low, high)` in kgCO2eq from bounds in gCO2eq, `None` unless both are
+/// finite and non-negative.
+fn bounds_kg(low_g: f64, high_g: f64) -> Option<BoundsKg> {
+    let sane = |v: f64| v.is_finite() && v >= 0.0;
+    (sane(low_g) && sane(high_g)).then(|| (low_g / 1000.0, high_g / 1000.0))
+}
+
+/// The bounds one window contributes: its total, then its canonical
+/// avoidable tier. A window with no carbon figure adds exact zeros. A window
+/// whose carbon was bounded under another model, or none, adds nothing, and
+/// neither does one whose tier lacks bounds: the period cannot sum it.
+fn window_bounds(report: &Report) -> (Option<BoundsKg>, Option<BoundsKg>) {
+    let Some(co2) = report.green_summary.co2.as_ref() else {
+        return (Some((0.0, 0.0)), Some((0.0, 0.0)));
+    };
+    if co2.uncertainty_model != UNCERTAINTY_MODEL {
+        return (None, None);
+    }
+    let canonical = report
+        .disclosure_waste
+        .as_ref()
+        .map(|waste| &waste.canonical)
+        .and_then(|tier| bounds_kg(tier.avoidable_gco2_low?, tier.avoidable_gco2_high?));
+    (bounds_kg(co2.total.low, co2.total.high), canonical)
 }
 
 impl PeriodState {
@@ -1322,6 +1409,11 @@ impl PeriodState {
             transport_gco2_total,
             database_gco2_total,
             messaging_gco2_total,
+            carbon_low_kg,
+            carbon_high_kg,
+            canonical_low_kg,
+            canonical_high_kg,
+            windows_with_bounds,
             per_service_energy_models,
             per_service_measured_ratio_sums,
             observed_days,
@@ -1345,6 +1437,11 @@ impl PeriodState {
         self.transport_gco2_total += sanitize_f64(transport_gco2_total);
         self.database_gco2_total += sanitize_f64(database_gco2_total);
         self.messaging_gco2_total += sanitize_f64(messaging_gco2_total);
+        self.carbon_low_kg += sanitize_f64(carbon_low_kg);
+        self.carbon_high_kg += sanitize_f64(carbon_high_kg);
+        self.canonical_low_kg += sanitize_f64(canonical_low_kg);
+        self.canonical_high_kg += sanitize_f64(canonical_high_kg);
+        self.windows_with_bounds = self.windows_with_bounds.saturating_add(windows_with_bounds);
         self.calibration_applied |= calibration_applied;
         self.transport_coefficient_uncertain |= transport_coefficient_uncertain;
         merge_tier(&mut self.canonical_waste, &canonical_waste);
@@ -1811,6 +1908,9 @@ impl Builder {
             state.runtime_windows as f64 / total_windows as f64
         };
 
+        let [total_low, total_high, potential_low, potential_high] = state
+            .period_bounds()
+            .map_or([None; 4], |bounds| bounds.map(Some));
         let temporal_coverage = compute_temporal_coverage(&state.observed_days, period);
         // An archive written before chaining has no verified line, so its
         // oldest line still counts.
@@ -1821,11 +1921,15 @@ impl Builder {
                 total_requests,
                 total_energy_kwh,
                 total_carbon_kgco2eq: total_carbon,
+                total_carbon_kgco2eq_low: total_low,
+                total_carbon_kgco2eq_high: total_high,
                 carbon_breakdown: build_carbon_breakdown(&state),
                 aggregate_efficiency_score: canonical_waste.efficiency_score,
                 aggregate_waste_ratio: canonical_waste.waste_ratio,
                 anti_patterns_detected_count: anti_patterns_count,
                 estimated_optimization_potential_kgco2eq: canonical_waste.carbon_kgco2eq,
+                estimated_optimization_potential_kgco2eq_low: potential_low,
+                estimated_optimization_potential_kgco2eq_high: potential_high,
                 canonical_waste,
                 operational_waste,
                 period_coverage,

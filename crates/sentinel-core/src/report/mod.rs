@@ -396,7 +396,7 @@ pub struct GreenSummary {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scoring_config: Option<ScoringConfig>,
     /// Total energy consumed by the workload during the scoring window
-    /// in kWh, runtime-calibrated: the sum of the per-service energy
+    /// in kWh, runtime-attributed: the sum of the per-service energy
     /// (measured when service-level measurement is available, the
     /// operational proxy `total_io_ops × ENERGY_PER_IO_OP_KWH` when not),
     /// plus the database and broker host energy of the waste figures

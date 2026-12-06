@@ -120,6 +120,16 @@ Every report states this perimeter three times:
 
 For `intent = official`, the validator checks the perimeter: the two host carbon terms are finite and >= 0, the five breakdown terms add up to `total_carbon_kgco2eq` within 1e-6 relative (skipped when `carbon_methodologies` holds the legacy `sci_v1_numerator` tag), and the applications' `energy_kwh` plus both in-total host shares fit in `total_energy_kwh`.
 
+## Carbon bounds (v1.9)
+
+The carbon figures carry bounds derived term by term, where earlier reports disclaimed a flat 2x bracket. `aggregate.total_carbon_kgco2eq_low` and `total_carbon_kgco2eq_high` frame `total_carbon_kgco2eq`, and `estimated_optimization_potential_kgco2eq_low` and `estimated_optimization_potential_kgco2eq_high` frame the optimization potential. Each is the sum over the period of the bounds the daemon archives with every window, added the way the mid figures are.
+
+`methodology.uncertainty_model` names the model, `ghg_lognormal_bounds_v1`, and `methodology.uncertainty_factors` lists the factor of every term with its basis, `sourced` or `judgement`, and the references behind it. A factor reads as a 95 percent geometric interval around the figure. Factors inside one term combine as independent lognormal variables and the bounds of the terms add, following the GHG Protocol guidance on inventory uncertainty. The I/O proxy factor, 10, dominates whenever energy is not measured. The rules and the factor table are in [SCHEMA.md](SCHEMA.md#carbon-bounds-v19).
+
+The bounds are published together or not at all. When any window of the period was archived before the model, the four bounds and the two methodology fields are omitted and `notes.disclaimers` says "Carbon bounds are omitted: some windows predate the per-term uncertainty model." Summing only the windows that carry bounds would give a band that does not frame the published total. To publish bounds for a period that spans an upgrade, restrict it to the windows written by a binary that archives them, with `--period-type custom --from <first day>`. A daily rollup written before v1.9 counts as such a window.
+
+For `intent = official`, the validator checks that every published bound is a finite number `>= 0`, that each low bound is at most its figure and each high bound at least it, and that `methodology.uncertainty_model` is present exactly when a bound is.
+
 ## ESRS E1 crosswalk (v1.3)
 
 Every report carries `methodology.standard_crosswalk`, an interpretive map from its figures to the EU climate-reporting standard ESRS E1 (Delegated Regulation (EU) 2023/5303):
@@ -128,7 +138,7 @@ Every report carries `methodology.standard_crosswalk`, an interpretive map from 
 - the operational, database and broker carbon terms feed **E1-6 Scope 2** on a location-based basis. ESRS also requires a market-based Scope 2 figure, which SCI excludes, so this is a partial input.
 - embodied carbon (the SCI `M` term, aggregate only) feeds **E1-6 Scope 3** (categories 1 and 2). ESRS admits estimates and proxy data for Scope 3.
 
-This is a **mapping aid, not a certification**. It does not make a report a CSRD submission: the figures keep their 2x directional uncertainty bracket, the scope is IT compute only, and an audited inventory by a qualified body is still required. The same caveats ship in-band under `standard_crosswalk.caveats` and in `notes.disclaimers`.
+This is a **mapping aid, not a certification**. It does not make a report a CSRD submission: the figures keep their uncertainty bounds, the scope is IT compute only, and an audited inventory by a qualified body is still required. The same caveats ship in-band under `standard_crosswalk.caveats` and in `notes.disclaimers`.
 
 ## Inputs
 
@@ -794,4 +804,4 @@ Exit codes:
 
 ## Scope and limitations
 
-The disclosure is a directional estimate with a `2x` multiplicative uncertainty bracket. It is not regulatory-grade and not suitable for CSRD or GHG Protocol Scope 3 reporting. See `docs/METHODOLOGY.md` for the full calculation chain and the calibration sources that can tighten the bracket (Scaphandre RAPL, cloud SPECpower, Electricity Maps).
+The disclosure is a directional estimate whose carbon figures carry per-term uncertainty bounds (see [Carbon bounds](#carbon-bounds-v19)). It is not regulatory-grade and not suitable for CSRD or GHG Protocol Scope 3 reporting. See `docs/METHODOLOGY.md` for the full calculation chain and the measurement sources that narrow the bounds (Scaphandre RAPL, cloud SPECpower, Electricity Maps).

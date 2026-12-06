@@ -120,6 +120,16 @@ Chaque rapport énonce ce périmètre trois fois :
 
 Pour `intent = official`, le validateur contrôle ce périmètre : les deux termes carbone des hôtes sont finis et >= 0, les cinq termes de la ventilation s'additionnent en `total_carbon_kgco2eq` à 1e-6 près en relatif (contrôle sauté quand `carbon_methodologies` contient l'étiquette ancienne `sci_v1_numerator`), et le `energy_kwh` des applications plus les deux parts d'hôtes incluses tiennent dans `total_energy_kwh`.
 
+## Bornes de carbone (v1.9)
+
+Les chiffres de carbone portent des bornes dérivées terme par terme, là où les rapports précédents déclaraient une fourchette uniforme de 2x. `aggregate.total_carbon_kgco2eq_low` et `total_carbon_kgco2eq_high` encadrent `total_carbon_kgco2eq`, et `estimated_optimization_potential_kgco2eq_low` et `estimated_optimization_potential_kgco2eq_high` encadrent le potentiel d'optimisation. Chacune est la somme sur la période des bornes que le daemon archive avec chaque fenêtre, additionnées comme les chiffres centraux.
+
+`methodology.uncertainty_model` nomme le modèle, `ghg_lognormal_bounds_v1`, et `methodology.uncertainty_factors` liste le facteur de chaque terme avec sa base, `sourced` ou `judgement`, et les références qui le fondent. Un facteur se lit comme un intervalle géométrique à 95% autour du chiffre. Les facteurs d'un même terme se combinent comme des variables lognormales indépendantes et les bornes des termes s'additionnent, selon la convention du guide du GHG Protocol sur l'incertitude des inventaires. Le facteur du proxy I/O, 10, domine dès que l'énergie n'est pas mesurée. Les règles et la table des facteurs sont dans [SCHEMA-FR.md](SCHEMA-FR.md#bornes-de-carbone-v19).
+
+Les bornes sont publiées ensemble ou pas du tout. Quand une fenêtre de la période a été archivée avant le modèle, les quatre bornes et les deux champs de méthodologie sont omis et `notes.disclaimers` dit « Carbon bounds are omitted: some windows predate the per-term uncertainty model. » Additionner seulement les fenêtres qui portent des bornes donnerait une bande qui n'encadre pas le total publié. Pour publier des bornes sur une période qui traverse une mise à jour, restreignez-la aux fenêtres écrites par un binaire qui les archive, avec `--period-type custom --from <premier jour>`. Un cumul quotidien écrit avant la v1.9 compte comme une telle fenêtre.
+
+Pour `intent = official`, le validateur vérifie que chaque borne publiée est un nombre fini `>= 0`, que chaque borne basse est au plus égale à son chiffre et chaque borne haute au moins égale, et que `methodology.uncertainty_model` est présent exactement quand une borne l'est.
+
 ## Correspondance ESRS E1 (v1.3)
 
 Chaque rapport porte `methodology.standard_crosswalk`, une correspondance interprétative de ses chiffres vers la norme européenne de reporting climat ESRS E1 (règlement délégué (UE) 2023/5303) :
@@ -128,7 +138,7 @@ Chaque rapport porte `methodology.standard_crosswalk`, une correspondance interp
 - les termes carbone opérationnel, base de données et broker alimentent **E1-6 Scope 2** en base location-based. ESRS exige aussi un Scope 2 market-based, que SCI exclut, c'est donc une entrée partielle.
 - le carbone embarqué (le terme SCI `M`, agrégat seulement) alimente **E1-6 Scope 3** (catégories 1 et 2). ESRS admet les estimations et données proxy pour le Scope 3.
 
-C'est une **aide à la correspondance, pas une certification**. Elle ne transforme pas un rapport en déclaration CSRD : les chiffres gardent leur intervalle d'incertitude directionnel 2x, le périmètre est l'IT compute uniquement, et un inventaire audité par un organisme qualifié reste requis. Les mêmes mises en garde figurent dans le rapport lui-même, sous `standard_crosswalk.caveats` et dans `notes.disclaimers`.
+C'est une **aide à la correspondance, pas une certification**. Elle ne transforme pas un rapport en déclaration CSRD : les chiffres gardent leurs bornes d'incertitude, le périmètre est l'IT compute uniquement, et un inventaire audité par un organisme qualifié reste requis. Les mêmes mises en garde figurent dans le rapport lui-même, sous `standard_crosswalk.caveats` et dans `notes.disclaimers`.
 
 ## Entrées
 
@@ -820,4 +830,4 @@ Codes de sortie :
 
 ## Portée et limites
 
-Le rapport est une estimation directionnelle avec un intervalle d'incertitude multiplicatif `2x`. Il n'est pas de niveau réglementaire et ne convient pas à un reporting CSRD ou GHG Protocol Scope 3. Voir `docs/FR/METHODOLOGY-FR.md` pour la chaîne de calcul complète et les sources de calibration qui peuvent resserrer l'intervalle (Scaphandre RAPL, cloud SPECpower, Electricity Maps).
+Le rapport est une estimation directionnelle dont les chiffres de carbone portent des bornes d'incertitude par terme (voir [Bornes de carbone](#bornes-de-carbone-v19)). Il n'est pas de niveau réglementaire et ne convient pas à un reporting CSRD ou GHG Protocol Scope 3. Voir `docs/FR/METHODOLOGY-FR.md` pour la chaîne de calcul complète et les sources de mesure qui resserrent les bornes (Scaphandre RAPL, cloud SPECpower, Electricity Maps).

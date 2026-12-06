@@ -127,7 +127,7 @@ Avec `[daemon.archive]` configurée, la tâche d'écriture produit désormais au
 
 Chaque champ est additif : il fusionne par l'opération qu'utilise son agrégation fenêtre par fenêtre, et chaque opération est commutative et associative.
 
-- Sommes : requêtes, I/O ops, énergie, termes carbone, nombres de fenêtres, chiffres évitables par palier, gaspillage base de données et messagerie.
+- Sommes : requêtes, I/O ops, énergie, termes carbone, nombres de fenêtres, chiffres évitables par palier, gaspillage base de données et messagerie, bornes de fenêtre du total et du palier canonique avec le nombre de fenêtres qui les portaient.
 - Accumulateurs par service : eux-mêmes des sommes et des unions d'ensembles.
 - Unions d'ensembles : modèles d'énergie, versions de binaire, méthodologies carbone, coefficients de scoring, modèles d'énergie par service, jours observés.
 - Minimum et maximum : `first_seen` et `last_seen` par `(service, pattern)`, le seuil N+1 des paliers.
@@ -244,7 +244,7 @@ Les deux sections sont optionnelles. Leur absence laisse Perf Sentinel dans son 
 
 ## Limitations v1.0 portées en disclaimers
 
-- **Énergie + carbone par service runtime-calibrated quand l'archive les porte.** `Builder::process_window` lit `green_summary.energy_kwh` et les maps `per_service_carbon_kgco2eq` / `per_service_energy_kwh` / `per_service_region` de la fenêtre source quand elles sont peuplées, et se rabat sur le proxy I/O + part proportionnelle quand elles ne le sont pas (archives proxy-only). L'agrégateur expose les tags `energy_model` observés sous `methodology.calibration_inputs.energy_source_models`. Voir `docs/FR/design/09-CARBON-ATTRIBUTION-FR.md`.
+- **Énergie + carbone par service attribués à l'exécution quand l'archive les porte.** `Builder::process_window` lit `green_summary.energy_kwh` et les maps `per_service_carbon_kgco2eq` / `per_service_energy_kwh` / `per_service_region` de la fenêtre source quand elles sont peuplées, et se rabat sur le proxy I/O + part proportionnelle quand elles ne le sont pas (archives proxy-only). L'agrégateur expose les tags `energy_model` observés sous `methodology.calibration_inputs.energy_source_models`. Voir `docs/FR/design/09-CARBON-ATTRIBUTION-FR.md`.
 - **Le potentiel d'optimisation exclut l'embarqué.** `estimated_optimization_potential_kgco2eq` ne somme que `co2.avoidable.mid`. `total_carbon_kgco2eq` est le `co2.total.mid` complet (opérationnel + embarqué). Les disclaimers par défaut le précisent.
 - **`_unattributed` co-route les findings.** Une fenêtre sans `per_endpoint_io_ops` et sans maps runtime per-service range à la fois son énergie/carbone et ses findings sous `_unattributed`. Sans ce routage, un service avec des findings N+1 pourrait être publié à `efficiency_score = 100` si son `total_io_ops` se trouve à zéro dans la même fenêtre.
 
@@ -264,7 +264,7 @@ Le seuil équilibre deux modes de défaillance.
 Le choix de 75% reflète trois observations.
 
 - Une migration opérateur typique (déploiement de Scaphandre sur une flotte, passage de on-prem à cloud SPECpower, redéploiement du daemon avec une nouvelle config) prend une à deux semaines. Sur un trimestre civil de 90 jours, cela représente 11 à 22% de la période. Un seuil à 75% accommode ce type de migration sans rejeter le rapport produit.
-- En dessous de 75%, le repli proxy contribue à plus d'un quart de l'estimation énergétique totale. Le proxy est uniforme entre services et régions, sa part dilue donc à la fois le total runtime-calibrated et l'attribution par service. Un rapport où le proxy porte plus d'un quart du signal n'est pas fidèlement décrit comme "runtime-calibrated".
+- En dessous de 75%, le repli proxy contribue à plus d'un quart de l'estimation énergétique totale. Le proxy est uniforme entre services et régions, sa part dilue donc à la fois le total attribué à l'exécution et l'attribution par service. Un rapport où le proxy porte plus d'un quart du signal n'est pas fidèlement décrit comme "attribué à l'exécution".
 - Le seuil de 75% s'aligne sur `MIN_DAYS_COVERED = 30` de manière heuristique. Sur un trimestre, une fenêtre de 30 jours avec couverture complète représente un tiers de la période. Combiné à l'exigence que le reste soit majoritairement calibré pour rester au-dessus de 75%, le gate dessine une forme cohérente de "assez de données, assez de calibration".
 
 ### Quand le reconsidérer
@@ -273,7 +273,7 @@ Ce seuil n'est pas normatif. Il doit être ajusté si un retour terrain d'opéra
 
 ## Couverture temporelle (v1.2)
 
-`period_coverage` (ci-dessus) répond à "quelle part de la période était runtime-calibrated", pas à "quelle part de la période a été mesurée tout court". Les deux sont indépendants : un daemon qui n'a tourné que trois jours sur 90 déclarés peut quand même rapporter `period_coverage = 1.0` si ces trois jours étaient pleinement calibrés. Rien dans le schéma v1.1 ne révélait ce trou. `days_covered` est de l'arithmétique calendaire pure (`(to - from) + 1`), donc il décrit la fenêtre déclarée par l'opérateur, pas l'activité réelle du daemon.
+`period_coverage` (ci-dessus) répond à "quelle part de la période était attribuée à l'exécution", pas à "quelle part de la période a été mesurée tout court". Les deux sont indépendants : un daemon qui n'a tourné que trois jours sur 90 déclarés peut quand même rapporter `period_coverage = 1.0` si ces trois jours étaient pleinement calibrés. Rien dans le schéma v1.1 ne révélait ce trou. `days_covered` est de l'arithmétique calendaire pure (`(to - from) + 1`), donc il décrit la fenêtre déclarée par l'opérateur, pas l'activité réelle du daemon.
 
 `aggregate.temporal_coverage` comble ce trou. L'agrégateur suit l'ensemble des jours calendaires UTC distincts portant au moins une fenêtre agrégée (`Builder.observed_days`, inséré dans `process_window` juste après que la fenêtre est validée, pour rester aligné avec `windows_aggregated`). `finalize` divise ce décompte par `period.days_covered` et enregistre aussi `observed_days`, `days_in_period` et `largest_gap_days` (la plus longue suite de jours consécutifs de la période sans fenêtre).
 
@@ -302,6 +302,18 @@ La v1.4 ajoute `aggregate.database_waste` et la v1.5 son jumeau messaging `aggre
 **Les contrôles du périmètre des hôtes (v1.8).** `validate_host_perimeter` lit le rapport entier, en intent official seulement. `carbon_breakdown.database_kgco2eq` et `messaging_kgco2eq` doivent être finis et >= 0. Quand l'un des deux est présent, opérationnel + embarqué + transport + base de données + messaging doit égaler `total_carbon_kgco2eq` à 1e-6 près en relatif (un terme absent vaut 0), ce qui lie les termes au total. Un terme d'hôte non nul exige aussi que son bloc de gaspillage contienne des fenêtres incluses dans les totaux, et un bloc dont l'énergie est incluse dans les totaux exige au moins une telle fenêtre, ce qui lie les termes d'hôte aux blocs. Un transfert falsifié entre opérationnel, embarqué et transport qui garde la somme passe encore. La somme n'est pas contrôlée quand `carbon_methodologies` contient l'étiquette nue `sci_v1_numerator`, car une fenêtre ancienne peut porter le transport hors de son total. Quand le `in_totals_energy_kwh` d'un des blocs dépasse zéro, le `energy_kwh` des applications plus les deux parts incluses doivent tenir dans `total_energy_kwh` (marge relative 1e-6, absolue 1e-12) : l'énergie d'hôte incluse dans les totaux n'appartient à aucune application. `disclose` énonce le même périmètre dans `notes.disclaimers` (une ligne par sous-système, après les avertissements personnalisés ou par défaut), la prévisualisation l'affiche sous Totals et le PDF le nomme dans la page "At a glance".
 
 **Invariants préservés par l'agrégation.** Une étiquette de provenance hors du charset de `is_valid_model_tag` fait tomber le bloc entier avant qu'aucun chiffre n'atteigne les sommes, plutôt que d'en publier un partiel. `None` et `0.0` restent distincts sur les jambes carbone : une conversion absente ne doit jamais se lire comme une affirmation de zéro carbone. `windows_with_carbon <= windows_with_figure` signale une image carbone partielle. Le validateur tolère une répartition entièrement nulle, ce à quoi ressemble un rapport antérieur aux champs.
+
+## Bornes de carbone (v1.9)
+
+La v1.9 publie l'incertitude des chiffres de carbone : `aggregate.total_carbon_kgco2eq_low` et `high`, `estimated_optimization_potential_kgco2eq_low` et `high`, `methodology.uncertainty_model` et `methodology.uncertainty_factors` (une copie de `score::uncertainty::FACTOR_TABLE`). La référence du format et la table des facteurs se trouvent dans `docs/FR/SCHEMA-FR.md`, la dérivation dans `score/uncertainty.rs`.
+
+**Des sommes, pas une nouvelle estimation.** La borne de période est la somme des bornes de fenêtre, chacune archivée par le daemon à côté du chiffre qu'elle encadre (`co2.total.low` et `high`, `avoidable_gco2_low` et `high` sur le palier canonique). `PeriodState` garde quatre sommes (`carbon_low_kg`, `carbon_high_kg`, `canonical_low_kg`, `canonical_high_kg`) et `windows_with_bounds`, le nombre de fenêtres qui les ont alimentées. Une fenêtre sans chiffre de carbone ajoute des zéros exacts et compte. Une fenêtre dont le `co2.uncertainty_model` n'est pas `UNCERTAINTY_MODEL`, dont le palier canonique n'a pas une borne, ou dont une borne n'est pas un nombre fini `>= 0` n'ajoute rien et ne compte pas.
+
+**Tout ou rien.** `finalize` ne publie les quatre bornes que si `windows_with_bounds == windows_aggregated` sur une période non vide. Une somme sur une partie des fenêtres se trouverait sous le total publié, qui les additionne toutes, donc une somme partielle n'est jamais publiée. `disclose` laisse alors aussi de côté les deux champs de méthodologie et ajoute « Carbon bounds are omitted: some windows predate the per-term uncertainty model. » Le validateur relit le même couplage : le modèle est présent exactement quand une borne l'est.
+
+**Pourquoi compter `windows_with_bounds` et pas son complément.** Une ligne de cumul quotidien écrite avant la v1.9 n'a aucun des nouveaux champs. Avec un compteur de fenêtres sans bornes, elle se lirait comme zéro fenêtre de ce type, et la période publierait des bornes nulles ou des bornes auxquelles manquent ses jours. Avec un compteur de fenêtres avec bornes, elle se lit comme zéro sur N, et la période omet les bornes. `merge` additionne les sommes avec `sanitize_f64` et le compteur avec `saturating_add`, les gardes de chaque champ de cumul.
+
+Les bornes sont dans le corps haché : le `content_hash` d'un rapport v1.9 les couvre. Un rapport écrit sans elles se re-hache à l'identique parce que chaque nouveau champ est omis quand il est absent.
 
 ## Paliers canoniques : rendre le chiffre public non manipulable
 

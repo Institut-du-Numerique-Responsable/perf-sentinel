@@ -108,6 +108,8 @@ pub(super) fn sample_methodology() -> Methodology {
         conformance: Conformance::CoreRequired,
         calibration_inputs: sample_calibration_inputs(),
         standard_crosswalk: None,
+        uncertainty_model: None,
+        uncertainty_factors: Vec::new(),
     }
 }
 
@@ -158,10 +160,14 @@ pub(super) fn sample_report(
             total_energy_kwh: 0.5,
             carbon_breakdown: None,
             total_carbon_kgco2eq: 0.05,
+            total_carbon_kgco2eq_low: None,
+            total_carbon_kgco2eq_high: None,
             aggregate_efficiency_score: 90.0,
             aggregate_waste_ratio: 0.1,
             anti_patterns_detected_count: 3,
             estimated_optimization_potential_kgco2eq: 0.01,
+            estimated_optimization_potential_kgco2eq_low: None,
+            estimated_optimization_potential_kgco2eq_high: None,
             canonical_waste: WasteTier {
                 n_plus_one_threshold: 2,
                 energy_kwh: 0.04,
