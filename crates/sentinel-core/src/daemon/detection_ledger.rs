@@ -21,6 +21,8 @@ use crate::detect::below_threshold::WatchIndex;
 use crate::detect::{DetectConfig, Finding};
 use crate::report::metrics::MetricsState;
 
+use super::event_loop::{MAX_SERVICE_CARDINALITY, SERVICE_OVERFLOW_LABEL};
+
 pub(crate) const DAY_MS: u64 = 86_400_000;
 /// Longer signatures are counted in the day's overflow, never tracked.
 pub(crate) const MAX_TRACKED_SIGNATURE_BYTES: usize = 1024;
@@ -135,6 +137,7 @@ fn merged_rows<'a>(
 pub(crate) struct DayCarbon {
     pub(crate) gco2_mid: f64,
     pub(crate) gco2_low: f64,
+    pub(crate) gco2_high: f64,
     pub(crate) avoidable_io_ops: u64,
     pub(crate) total_io_ops: u64,
 }
@@ -154,6 +157,14 @@ pub(crate) struct DayBucket {
     pub(crate) sampling_rate: f64,
     /// The day's sums, `None` until a scored batch brings them.
     pub(crate) avoidable: Option<DayCarbon>,
+    /// The energy model tags of the batches summed in `avoidable`, kept
+    /// apart from [`DayCarbon`] so that stays `Copy`.
+    pub(crate) energy_models: BTreeSet<String>,
+    /// Traces scored this day, after sampling, with or without carbon.
+    pub(crate) traces_analyzed: u64,
+    /// Traces each service appears in, at most [`MAX_SERVICE_CARDINALITY`]
+    /// names and the [`SERVICE_OVERFLOW_LABEL`] key for the rest.
+    pub(crate) traces_by_service: BTreeMap<String, u64>,
     /// Bumped on every mutation, compared to `acked_rev` by the Hub push,
     /// which sends only the rows whose own `rev` passed `acked_rev`.
     pub(crate) rev: u64,
@@ -172,9 +183,31 @@ impl DayBucket {
             ingest_rejected: 0,
             sampling_rate,
             avoidable: None,
+            energy_models: BTreeSet::new(),
+            traces_analyzed: 0,
+            traces_by_service: BTreeMap::new(),
             // A new day is unsent, so it starts ahead of `acked_rev`.
             rev: 1,
             acked_rev: 0,
+        }
+    }
+
+    /// Adds `traces` to `service`, or to the overflow key once the day holds
+    /// [`MAX_SERVICE_CARDINALITY`] other names, so the sum over the keys
+    /// stays exact while the map stays bounded.
+    fn add_service_traces(&mut self, service: &str, traces: u64) {
+        let names = self.traces_by_service.len()
+            - usize::from(self.traces_by_service.contains_key(SERVICE_OVERFLOW_LABEL));
+        let key = if names < MAX_SERVICE_CARDINALITY || self.traces_by_service.contains_key(service)
+        {
+            service
+        } else {
+            SERVICE_OVERFLOW_LABEL
+        };
+        if let Some(sum) = self.traces_by_service.get_mut(key) {
+            *sum += traces;
+        } else {
+            self.traces_by_service.insert(key.to_string(), traces);
         }
     }
 }
@@ -340,9 +373,17 @@ pub(crate) struct DayRow {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) avoidable_gco2_low: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) avoidable_gco2_high: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) avoidable_io_ops: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) total_io_ops: Option<u64>,
+    /// Sorted and without duplicates, absent until a scored batch brings one.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) energy_models: Vec<String>,
+    pub(crate) traces_analyzed: u64,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) traces_by_service: BTreeMap<String, u64>,
 }
 
 /// The detection thresholds the daemon applies, sent with every day so the
@@ -355,6 +396,8 @@ pub(crate) struct DayThresholds {
     pub(crate) chatty_threshold: u32,
     pub(crate) pool_saturation_threshold: u32,
     pub(crate) serialized_min_calls: u32,
+    pub(crate) n_plus_one_threshold: u32,
+    pub(crate) n_plus_one_window_ms: u64,
 }
 
 impl From<&DetectConfig> for DayThresholds {
@@ -367,6 +410,8 @@ impl From<&DetectConfig> for DayThresholds {
             chatty_threshold: cfg.chatty_service_min_calls,
             pool_saturation_threshold: cfg.pool_saturation_concurrent_threshold,
             serialized_min_calls: cfg.serialized_min_sequential,
+            n_plus_one_threshold: cfg.n_plus_one_threshold,
+            n_plus_one_window_ms: cfg.window_ms,
         }
     }
 }
@@ -540,13 +585,13 @@ impl DetectionLedger {
         }
     }
 
-    /// Adds one scored batch's avoidable carbon to its day, which the push
-    /// then resends.
-    pub(crate) fn record_avoidable(&self, batch: DayCarbon, now_ms: u64) {
+    /// Adds one scored batch's avoidable carbon and energy model tags to its
+    /// day, which the push then resends.
+    pub(crate) fn record_avoidable(&self, batch: DayCarbon, models: &[String], now_ms: u64) {
         // NaN serializes as JSON `null` and the sums must only grow.
-        if !(batch.gco2_mid.is_finite() && batch.gco2_low.is_finite())
-            || batch.gco2_mid < 0.0
-            || batch.gco2_low < 0.0
+        if ![batch.gco2_mid, batch.gco2_low, batch.gco2_high]
+            .iter()
+            .all(|g| g.is_finite() && *g >= 0.0)
         {
             return;
         }
@@ -557,9 +602,30 @@ impl DetectionLedger {
         bucket.avoidable = Some(DayCarbon {
             gco2_mid: sum.gco2_mid + batch.gco2_mid,
             gco2_low: sum.gco2_low + batch.gco2_low,
+            gco2_high: sum.gco2_high + batch.gco2_high,
             avoidable_io_ops: sum.avoidable_io_ops + batch.avoidable_io_ops,
             total_io_ops: sum.total_io_ops + batch.total_io_ops,
         });
+        bucket.energy_models.extend(models.iter().cloned());
+        bucket.rev += 1;
+    }
+
+    /// Adds one scored batch's traces to its day, in total and per service
+    /// (`by_service`, each service once per trace it appears in), which the
+    /// push then resends.
+    pub(crate) fn record_traces(
+        &self,
+        traces: u64,
+        by_service: &BTreeMap<Arc<str>, u64>,
+        now_ms: u64,
+    ) {
+        let mut state = self.lock();
+        let day = state.effective_day(now_ms);
+        let bucket = state.bucket(day, self.sampling_rate);
+        bucket.traces_analyzed += traces;
+        for (service, &n) in by_service {
+            bucket.add_service_traces(service, n);
+        }
         bucket.rev += 1;
     }
 
@@ -822,8 +888,12 @@ impl DetectionLedger {
             thresholds: self.thresholds,
             avoidable_gco2: bucket.avoidable.map(|c| c.gco2_mid),
             avoidable_gco2_low: bucket.avoidable.map(|c| c.gco2_low),
+            avoidable_gco2_high: bucket.avoidable.map(|c| c.gco2_high),
             avoidable_io_ops: bucket.avoidable.map(|c| c.avoidable_io_ops),
             total_io_ops: bucket.avoidable.map(|c| c.total_io_ops),
+            energy_models: bucket.energy_models.iter().cloned().collect(),
+            traces_analyzed: bucket.traces_analyzed,
+            traces_by_service: bucket.traces_by_service.clone(),
         }
     }
 

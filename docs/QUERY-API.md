@@ -1413,34 +1413,46 @@ Each `days` object:
 | `sampling_rate`         | number  | `[daemon] sampling_rate`: the counts cover that share of the traces                            |
 | `thresholds`            | object  | The thresholds the daemon applied, constant for a `ledger_id`, see below                       |
 | `avoidable_gco2`        | number  | Avoidable CO₂ of the day's analyzed batches, in gCO₂eq: the operational estimate of `green_summary.co2.avoidable.mid`. Absent when green scoring is off, no batch resolved a region or no batch brought it |
-| `avoidable_gco2_low`    | number  | The low bound of the same estimate (`green_summary.co2.avoidable.low`), for a conservative "at least" figure |
+| `avoidable_gco2_low`    | number  | The low bound of the derived range of the same estimate (`green_summary.co2.avoidable.low`), not a proven minimum |
+| `avoidable_gco2_high`   | number  | The high bound of the same range (`green_summary.co2.avoidable.high`), summed over the day's batches like the two others. Absent with them |
 | `avoidable_io_ops`      | number  | Avoidable I/O of the same batches, deduplicated per batch like `green_summary.avoidable_io_ops` |
 | `total_io_ops`          | number  | Total I/O of the same batches (`green_summary.total_io_ops`). `avoidable_io_ops / total_io_ops` is the day's waste ratio, which does not move with traffic the way an absolute volume does |
+| `energy_models`         | array   | The energy model tags of the day's batches (`green_summary.co2.energy_models`: `io_proxy_v1`, `io_proxy_v2`, `io_proxy_v3`, `io_proxy_v3+cal`, `alumet_rapl`, `scaphandre_rapl`, `kepler_ebpf`, `redfish_bmc`, `cloud_specpower`), sorted and without duplicates. A new tag inside a trend marks a change of method. Absent until a batch brings carbon |
+| `traces_analyzed`       | number  | Traces the analysis scored that day, after sampling, whether or not a batch brought carbon. Always present, `0` on a day with none. Dividing a day's figures by it normalizes a trend by traffic |
+| `traces_by_service`     | object  | Traces each service appears in that day, as `{"service": count}`, a service counted once per trace. A day keeps at most 1024 service names and the traces of the later ones add up under the key `_other`. Absent while empty |
 
-The four carbon fields are present together or absent together. Their
+The five carbon fields are present together or absent together. Their
 ratio, `avoidable_gco2 / avoidable_io_ops`, is the day's grams per
 avoidable I/O operation, averaged over every avoidable op: one whose span
 resolved no region carries no application carbon in `avoidable_gco2`, so a
 day with such ops reads lower per op. Applied to a signature's `extra_io_ops` it gives
 an order of magnitude only, since `extra_io_ops` is not deduplicated
 across findings the way a batch's `avoidable_io_ops` is. Like the counts,
-the four sums cover the `sampling_rate` share of the traces: the ratios
-hold as they are, an absolute figure needs dividing by `sampling_rate`.
+the five sums and `traces_analyzed` cover the `sampling_rate` share of
+the traces: the ratios hold as they are, an absolute figure needs dividing
+by `sampling_rate`.
 
 The `thresholds` keys, their `[detection]` knob, and when a run counts
 as below:
 
-| Key                         | Knob                                   | Below                                   |
-|-----------------------------|----------------------------------------|-----------------------------------------|
-| `slow_query_threshold_ms`   | `slow_query_threshold_ms`              | At most that many ms                    |
-| `slow_http_threshold_ms`    | `slow_query_threshold_ms`              | At most that many ms                    |
-| `max_fanout`                | `max_fanout`                           | At most that many children              |
-| `chatty_threshold`          | `chatty_service_min_calls`             | At most that many calls                 |
-| `pool_saturation_threshold` | `pool_saturation_concurrent_threshold` | Fewer than that many concurrent queries |
-| `serialized_min_calls`      | `serialized_min_sequential`            | A chain shorter than that               |
+| Key                         | Knob                                   | Below                                                 |
+|-----------------------------|----------------------------------------|-------------------------------------------------------|
+| `slow_query_threshold_ms`   | `slow_query_threshold_ms`              | At most that many ms                                  |
+| `slow_http_threshold_ms`    | `slow_query_threshold_ms`              | At most that many ms                                  |
+| `max_fanout`                | `max_fanout`                           | At most that many children                            |
+| `chatty_threshold`          | `chatty_service_min_calls`             | At most that many calls                               |
+| `pool_saturation_threshold` | `pool_saturation_concurrent_threshold` | Fewer than that many concurrent queries               |
+| `serialized_min_calls`      | `serialized_min_sequential`            | A chain shorter than that                             |
+| `n_plus_one_threshold`      | `n_plus_one_min_occurrences`           | Fewer than that many occurrences with distinct params |
+| `n_plus_one_window_ms`      | `window_duration_ms`                   | Not a threshold, see below                            |
 
 The engine has one slow knob, so both slow keys carry it, and
-`slow_messaging` compares against `slow_query_threshold_ms`.
+`slow_messaging` compares against `slow_query_threshold_ms`. The
+redundant detectors flag from 2 occurrences, a fixed value, so they have no
+key. `n_plus_one_window_ms` is the window the N+1 occurrences are counted
+in, not a threshold. A change of either N+1 key between two days of a
+trend means the detections of those days were measured under different
+settings.
 
 A detection goes to its day's overflow when its signature is new past
 `[daemon.detections] max_signatures_per_day`, longer than 1024 bytes, or
@@ -1525,11 +1537,15 @@ curl -sS -G http://127.0.0.1:4318/api/detections --data-urlencode limit=2 \
       "shed_traces": 0,
       "ingest_rejected": 0,
       "sampling_rate": 1.0,
-      "thresholds": {"slow_query_threshold_ms": 500, "slow_http_threshold_ms": 500, "max_fanout": 20, "chatty_threshold": 15, "pool_saturation_threshold": 10, "serialized_min_calls": 3},
+      "thresholds": {"slow_query_threshold_ms": 500, "slow_http_threshold_ms": 500, "max_fanout": 20, "chatty_threshold": 15, "pool_saturation_threshold": 10, "serialized_min_calls": 3, "n_plus_one_threshold": 5, "n_plus_one_window_ms": 500},
       "avoidable_gco2": 0.0042,
       "avoidable_gco2_low": 0.0021,
+      "avoidable_gco2_high": 0.0105,
       "avoidable_io_ops": 55,
-      "total_io_ops": 610
+      "total_io_ops": 610,
+      "energy_models": ["io_proxy_v3"],
+      "traces_analyzed": 1840,
+      "traces_by_service": {"billing-svc": 610, "order-svc": 1230}
     }
   ],
   "next_after": "20754:n_plus_one_sql:order-svc:_api_v1_orders:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -1559,11 +1575,15 @@ The third page ends the walk, `next_after` is `null`:
       "shed_traces": 0,
       "ingest_rejected": 0,
       "sampling_rate": 1.0,
-      "thresholds": {"slow_query_threshold_ms": 500, "slow_http_threshold_ms": 500, "max_fanout": 20, "chatty_threshold": 15, "pool_saturation_threshold": 10, "serialized_min_calls": 3},
+      "thresholds": {"slow_query_threshold_ms": 500, "slow_http_threshold_ms": 500, "max_fanout": 20, "chatty_threshold": 15, "pool_saturation_threshold": 10, "serialized_min_calls": 3, "n_plus_one_threshold": 5, "n_plus_one_window_ms": 500},
       "avoidable_gco2": 0.0025,
       "avoidable_gco2_low": 0.0012,
+      "avoidable_gco2_high": 0.0062,
       "avoidable_io_ops": 31,
-      "total_io_ops": 402
+      "total_io_ops": 402,
+      "energy_models": ["io_proxy_v3"],
+      "traces_analyzed": 960,
+      "traces_by_service": {"billing-svc": 310, "order-svc": 650}
     }
   ],
   "next_after": null

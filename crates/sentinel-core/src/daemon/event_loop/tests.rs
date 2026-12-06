@@ -396,6 +396,8 @@ fn current_day_row(ledger: &DetectionLedger) -> super::super::detection_ledger::
 fn assert_no_carbon(row: &super::super::detection_ledger::DayRow) {
     assert_eq!(row.avoidable_gco2, None);
     assert_eq!(row.avoidable_gco2_low, None);
+    assert_eq!(row.avoidable_gco2_high, None);
+    assert_eq!(row.energy_models, Vec::<String>::new());
     assert_eq!(row.avoidable_io_ops, None);
     assert_eq!(row.total_io_ops, None);
 }
@@ -410,6 +412,14 @@ async fn ledger_accumulates_the_batch_avoidable_carbon() {
     assert_eq!(row.avoidable_gco2, Some(co2.avoidable.mid));
     assert!(row.avoidable_gco2.unwrap() > 0.0);
     assert_eq!(row.avoidable_gco2_low, Some(co2.avoidable.low));
+    assert_eq!(row.avoidable_gco2_high, Some(co2.avoidable.high));
+    assert!(row.avoidable_gco2_high.unwrap() >= row.avoidable_gco2.unwrap());
+    assert_eq!(row.energy_models, co2.energy_models);
+    assert!(
+        row.energy_models.iter().all(|m| m.starts_with("io_proxy")) && row.energy_models.len() == 1,
+        "{:?}",
+        row.energy_models
+    );
     assert_eq!(row.avoidable_io_ops, Some(live.avoidable_io_ops as u64));
     assert_eq!(row.total_io_ops, Some(live.total_io_ops as u64));
 }
@@ -457,6 +467,46 @@ async fn ledger_carries_no_carbon_without_a_resolved_region() {
         run_ledger_batches(true, &empty_carbon_ctx(), vec![n_plus_one_batch()]).await;
     assert!(cell.read().await.co2.is_some());
     assert_no_carbon(&current_day_row(&ledger));
+}
+
+#[test]
+fn trace_service_counts_counts_each_service_once_per_trace() {
+    let trace = |id: &str, services: &[&str]| Trace {
+        trace_id: id.to_string(),
+        spans: services
+            .iter()
+            .map(|service| make_normalized_for_service(id, service, "SELECT 1"))
+            .collect(),
+    };
+    let traces = [trace("t1", &["a", "a", "a"]), trace("t2", &["a", "b"])];
+    let counts = trace_service_counts(&traces);
+    assert_eq!(
+        counts.iter().map(|(s, n)| (&**s, *n)).collect::<Vec<_>>(),
+        [("a", 2), ("b", 1)]
+    );
+}
+
+#[tokio::test]
+async fn the_ledger_counts_the_traces_of_every_scored_batch() {
+    let ctx = region_ctx();
+    let mut mixed = n_plus_one_batch();
+    mixed.extend(clean_batch());
+    // The green-off ledger gets no carbon, yet it counts its traces.
+    for (green_enabled, batches) in [
+        (true, vec![mixed, clean_batch()]),
+        (false, vec![n_plus_one_batch(), clean_batch()]),
+    ] {
+        let expected = batches.iter().map(Vec::len).sum::<usize>() as u64;
+        let (ledger, _cell) = run_ledger_batches(green_enabled, &ctx, batches).await;
+        let row = current_day_row(&ledger);
+        assert_eq!(row.traces_analyzed, expected, "green {green_enabled}");
+        // Every span of these batches comes from the `test` service.
+        assert_eq!(
+            row.traces_by_service,
+            std::collections::BTreeMap::from([("test".to_string(), expected)]),
+            "green {green_enabled}"
+        );
+    }
 }
 
 #[tokio::test]

@@ -1,4 +1,5 @@
 use super::*;
+use crate::daemon::event_loop::MAX_SERVICE_CARDINALITY;
 use crate::detect::{FindingType, Severity};
 use crate::test_helpers::make_finding;
 
@@ -338,23 +339,38 @@ fn day_row(ledger: &DetectionLedger, day: u32) -> DayRow {
         .expect("day")
 }
 
+/// A batch whose high bound is twice its mid, the tests of the high bound
+/// build theirs with [`with_high`].
 fn carbon(mid: f64, low: f64, avoidable: u64, total: u64) -> DayCarbon {
     DayCarbon {
         gco2_mid: mid,
         gco2_low: low,
+        gco2_high: mid * 2.0,
         avoidable_io_ops: avoidable,
         total_io_ops: total,
     }
 }
 
+fn with_high(high: f64) -> DayCarbon {
+    DayCarbon {
+        gco2_high: high,
+        ..carbon(0.5, 0.25, 1, 4)
+    }
+}
+
+fn models(tags: &[&str]) -> Vec<String> {
+    tags.iter().map(ToString::to_string).collect()
+}
+
 #[test]
 fn avoidable_carbon_sums_across_the_batches_of_a_day() {
     let ledger = ledger_at(3, true);
-    ledger.record_avoidable(carbon(0.5, 0.25, 10, 40), 3 * DAY_MS + 1);
-    ledger.record_avoidable(carbon(0.25, 0.125, 5, 20), 3 * DAY_MS + 2);
+    ledger.record_avoidable(carbon(0.5, 0.25, 10, 40), &[], 3 * DAY_MS + 1);
+    ledger.record_avoidable(carbon(0.25, 0.125, 5, 20), &[], 3 * DAY_MS + 2);
     let row = day_row(&ledger, 3);
     assert_eq!(row.avoidable_gco2, Some(0.75));
     assert_eq!(row.avoidable_gco2_low, Some(0.375));
+    assert_eq!(row.avoidable_gco2_high, Some(1.5));
     assert_eq!(row.avoidable_io_ops, Some(15));
     assert_eq!(row.total_io_ops, Some(60));
 }
@@ -365,12 +381,14 @@ fn avoidable_carbon_is_absent_until_a_batch_brings_it() {
     let row = day_row(&ledger, 3);
     assert_eq!(row.avoidable_gco2, None);
     assert_eq!(row.avoidable_gco2_low, None);
+    assert_eq!(row.avoidable_gco2_high, None);
     assert_eq!(row.avoidable_io_ops, None);
     assert_eq!(row.total_io_ops, None);
     let json = serde_json::to_value(&row).expect("serialize");
     for key in [
         "avoidable_gco2",
         "avoidable_gco2_low",
+        "avoidable_gco2_high",
         "avoidable_io_ops",
         "total_io_ops",
     ] {
@@ -381,7 +399,7 @@ fn avoidable_carbon_is_absent_until_a_batch_brings_it() {
 #[test]
 fn a_batch_without_avoidable_io_still_reports_zero() {
     let ledger = ledger_at(3, true);
-    ledger.record_avoidable(carbon(0.0, 0.0, 0, 12), 3 * DAY_MS);
+    ledger.record_avoidable(carbon(0.0, 0.0, 0, 12), &[], 3 * DAY_MS);
     let row = day_row(&ledger, 3);
     assert_eq!(row.avoidable_gco2, Some(0.0));
     assert_eq!(row.avoidable_gco2_low, Some(0.0));
@@ -392,9 +410,9 @@ fn a_batch_without_avoidable_io_still_reports_zero() {
 #[test]
 fn avoidable_carbon_never_lands_on_a_sealed_day() {
     let ledger = ledger_at(3, true);
-    ledger.record_avoidable(carbon(1.0, 0.5, 2, 8), 3 * DAY_MS);
+    ledger.record_avoidable(carbon(1.0, 0.5, 2, 8), &[], 3 * DAY_MS);
     ledger.tick(4 * DAY_MS, 0, 0);
-    ledger.record_avoidable(carbon(1.0, 0.5, 2, 8), 3 * DAY_MS + 100);
+    ledger.record_avoidable(carbon(1.0, 0.5, 2, 8), &[], 3 * DAY_MS + 100);
     for day in [3, 4] {
         let row = day_row(&ledger, day);
         assert_eq!(row.avoidable_gco2, Some(1.0), "day {day}");
@@ -411,8 +429,11 @@ fn non_finite_or_negative_carbon_is_ignored() {
         carbon(-1.0, 0.1, 3, 9),
         carbon(0.1, f64::NAN, 3, 9),
         carbon(0.1, -1.0, 3, 9),
+        with_high(f64::NAN),
+        with_high(f64::INFINITY),
+        with_high(-1.0),
     ] {
-        ledger.record_avoidable(bad, 3 * DAY_MS);
+        ledger.record_avoidable(bad, &[], 3 * DAY_MS);
     }
     let row = day_row(&ledger, 3);
     assert_eq!(row.avoidable_gco2, None);
@@ -428,12 +449,158 @@ fn avoidable_carbon_makes_an_acked_day_dirty() {
     let snapshot = ledger.dirty_days(false).remove(0);
     ledger.ack_day(3, snapshot.rev);
     assert!(ledger.dirty_days(false).is_empty());
-    ledger.record_avoidable(carbon(0.5, 0.25, 1, 4), 3 * DAY_MS);
+    ledger.record_avoidable(carbon(0.5, 0.25, 1, 4), &[], 3 * DAY_MS);
     let dirty = ledger.dirty_days(false);
     assert_eq!(dirty.len(), 1);
     assert_eq!(dirty[0].day, 3);
     assert!(dirty[0].rows.is_empty());
     assert_eq!(dirty[0].meta.avoidable_gco2, Some(0.5));
+}
+
+#[test]
+fn a_scored_batch_adds_its_high_bound_and_models_to_the_day() {
+    let ledger = ledger_at(3, true);
+    ledger.record_avoidable(with_high(2.0), &models(&["io_proxy_v3"]), 3 * DAY_MS + 1);
+    ledger.record_avoidable(
+        with_high(3.0),
+        &models(&["alumet_rapl", "io_proxy_v3"]),
+        3 * DAY_MS + 2,
+    );
+    let row = day_row(&ledger, 3);
+    assert_eq!(row.avoidable_gco2_high, Some(5.0));
+    assert_eq!(row.energy_models, ["alumet_rapl", "io_proxy_v3"]);
+    let json = serde_json::to_value(&row).expect("serialize");
+    assert_eq!(json["avoidable_gco2_high"], 5.0);
+    assert_eq!(
+        json["energy_models"],
+        serde_json::json!(["alumet_rapl", "io_proxy_v3"])
+    );
+}
+
+#[test]
+fn record_avoidable_skips_a_non_finite_high_bound() {
+    let ledger = ledger_at(3, true);
+    for high in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.5] {
+        ledger.record_avoidable(with_high(high), &models(&["io_proxy_v3"]), 3 * DAY_MS);
+    }
+    let row = day_row(&ledger, 3);
+    assert_eq!(row.avoidable_gco2, None);
+    assert_eq!(row.avoidable_gco2_high, None);
+    assert!(
+        row.energy_models.is_empty(),
+        "a refused batch brings no model"
+    );
+}
+
+fn service_traces(entries: &[(&str, u64)]) -> BTreeMap<Arc<str>, u64> {
+    entries.iter().map(|&(s, n)| (Arc::from(s), n)).collect()
+}
+
+#[test]
+fn traces_are_counted_per_day_and_per_service() {
+    let ledger = ledger_at(3, true);
+    ledger.record_traces(3, &service_traces(&[("a", 3), ("b", 1)]), 3 * DAY_MS + 1);
+    ledger.record_traces(2, &service_traces(&[("a", 1)]), 3 * DAY_MS + 2);
+    let row = day_row(&ledger, 3);
+    assert_eq!(row.traces_analyzed, 5);
+    assert_eq!(
+        row.traces_by_service,
+        BTreeMap::from([("a".to_string(), 4), ("b".to_string(), 1)])
+    );
+    let json = serde_json::to_value(&row).expect("serialize");
+    assert_eq!(json["traces_analyzed"], 5);
+    assert_eq!(
+        json["traces_by_service"],
+        serde_json::json!({"a": 4, "b": 1})
+    );
+}
+
+#[test]
+fn services_past_the_day_cap_count_under_other() {
+    let ledger = ledger_at(3, true);
+    let names: Vec<String> = (0..=MAX_SERVICE_CARDINALITY)
+        .map(|i| format!("svc-{i:05}"))
+        .collect();
+    let batch: BTreeMap<Arc<str>, u64> = names.iter().map(|n| (Arc::from(&**n), 1)).collect();
+    ledger.record_traces(batch.len() as u64, &batch, 3 * DAY_MS);
+    let row = day_row(&ledger, 3);
+    assert_eq!(row.traces_analyzed, MAX_SERVICE_CARDINALITY as u64 + 1);
+    assert_eq!(row.traces_by_service.len(), MAX_SERVICE_CARDINALITY + 1);
+    assert_eq!(row.traces_by_service["_other"], 1);
+    assert!(
+        !row.traces_by_service
+            .contains_key(&names[MAX_SERVICE_CARDINALITY])
+    );
+
+    // A service already counted keeps its own key, a new one joins `_other`.
+    ledger.record_traces(
+        2,
+        &service_traces(&[("svc-00000", 1), ("zzz-late", 1)]),
+        3 * DAY_MS + 1,
+    );
+    let row = day_row(&ledger, 3);
+    assert_eq!(row.traces_by_service["svc-00000"], 2);
+    assert_eq!(row.traces_by_service["_other"], 2);
+    assert_eq!(row.traces_by_service.len(), MAX_SERVICE_CARDINALITY + 1);
+    assert_eq!(
+        row.traces_by_service.values().sum::<u64>(),
+        MAX_SERVICE_CARDINALITY as u64 + 3,
+        "the cap folds names, it never loses a trace"
+    );
+}
+
+#[test]
+fn record_traces_bumps_the_revision() {
+    let ledger = ledger_at(3, true);
+    ledger.record(&[finding("a", 1)], 3 * DAY_MS);
+    let snapshot = ledger.dirty_days(false).remove(0);
+    ledger.ack_day(3, snapshot.rev);
+    assert!(ledger.dirty_days(false).is_empty());
+
+    ledger.record_traces(1, &service_traces(&[("a", 1)]), 3 * DAY_MS + 1);
+    let dirty = ledger.dirty_days(false);
+    assert_eq!(dirty.len(), 1);
+    assert_eq!(dirty[0].day, 3);
+    assert!(dirty[0].rev > snapshot.rev);
+    assert!(dirty[0].rows.is_empty(), "only the day row travels again");
+    assert_eq!(dirty[0].meta.traces_analyzed, 1);
+}
+
+#[test]
+fn day_rows_carry_the_n_plus_one_threshold_and_window() {
+    let defaults = DetectConfig::default();
+    let ledger = DetectionLedger::new(
+        &cfg(8, 10_000),
+        true,
+        1.0,
+        DayThresholds::from(&DetectConfig {
+            n_plus_one_threshold: 9,
+            window_ms: 750,
+            ..defaults.clone()
+        }),
+        3 * DAY_MS,
+    );
+    let thresholds = day_row(&ledger, 3).thresholds;
+    assert_eq!(thresholds.n_plus_one_threshold, 9);
+    assert_eq!(thresholds.n_plus_one_window_ms, 750);
+    let thresholds = day_row(&ledger_at(3, true), 3).thresholds;
+    assert_eq!(
+        thresholds.n_plus_one_threshold,
+        defaults.n_plus_one_threshold
+    );
+    assert_eq!(thresholds.n_plus_one_window_ms, defaults.window_ms);
+}
+
+#[test]
+fn a_day_row_serializes_the_contract_keys() {
+    let json = serde_json::to_value(day_row(&ledger_at(3, true), 3)).expect("serialize");
+    assert_eq!(json["traces_analyzed"], 0);
+    for key in ["avoidable_gco2_high", "energy_models", "traces_by_service"] {
+        assert!(json.get(key).is_none(), "{key} is absent on a fresh day");
+    }
+    let thresholds = &json["thresholds"];
+    assert_eq!(thresholds["n_plus_one_threshold"], 5);
+    assert_eq!(thresholds["n_plus_one_window_ms"], 500);
 }
 
 const SLOW: &str = "slow_sql:svc:GET__a:0123456789abcdef0123456789abcdef";
@@ -590,7 +757,9 @@ fn every_day_row_carries_the_ledger_thresholds() {
             "max_fanout": 20,
             "chatty_threshold": 15,
             "pool_saturation_threshold": 10,
-            "serialized_min_calls": 3
+            "serialized_min_calls": 3,
+            "n_plus_one_threshold": 5,
+            "n_plus_one_window_ms": 500
         })
     );
 }
