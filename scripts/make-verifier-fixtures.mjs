@@ -1,7 +1,8 @@
 // Makes the share card fixtures the verifier tests read, with the engine itself:
-// one throwaway key, story in the four formats, slow/curve/collective/nodomain and
-// the uk/us stories (0.40.0 equivalence_country) as PNG, and swapped.<ext> (a twin
-// card carrying the story's envelope) that verify-card must read as modified.
+// one throwaway key, story in the four formats, slow/curve/collective/nodomain, the
+// uk/us stories (0.40.0 equivalence_country) and about (both CO2 bounds equal) as PNG,
+// and swapped.<ext> (a twin card carrying the story's envelope) that verify-card must
+// read as modified.
 // Writes scripts/fixtures/verifier-v2/ (format 2 cards, engine 0.51.0 and later) and its
 // fixtures.json. scripts/fixtures/verifier/ holds the format 1 cards a 0.50 engine signed:
 // frozen, the v1 control, never regenerated.
@@ -17,7 +18,7 @@ import { crc32 } from 'node:zlib';
 const BIN = process.env.PERF_SENTINEL_BIN || '/Users/robintrassard/RustroverProjects/perf-sentinel/target/release/perf-sentinel';
 const DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'verifier-v2');
 const FORMATS = ['png', 'pdf', 'svg', 'jxl'];
-const PNG_ONLY = ['slow', 'curve', 'collective', 'nodomain', 'uk', 'us'];
+const PNG_ONLY = ['slow', 'curve', 'collective', 'nodomain', 'uk', 'us', 'about'];
 
 function fail(msg) {
   throw new Error(msg);

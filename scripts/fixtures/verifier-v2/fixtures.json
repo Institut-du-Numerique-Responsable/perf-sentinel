@@ -1,6 +1,6 @@
 {
-  "fingerprint": "ps1:cnYqJAwFukJHYwczEkS_Og",
-  "public_key": "LBSXRn0WENgWjAdoEPEJwN4uPZqRhFHSOkbJZYyz3SY",
+  "fingerprint": "ps1:N7us5eb85QsMtHqDnWJbGQ",
+  "public_key": "kRg4GyauBMNdNkDU8zNNCv670pm1Qak8h0UdWRojKD4",
   "date": "2026-10-15",
   "domain": "cards.example.org",
   "cards": {
@@ -9,7 +9,7 @@
       "pdf": "story.pdf",
       "svg": "story.svg",
       "jxl": "story.jxl",
-      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsiYiI6MTkzNzAwMCwibyI6NDF9LCJnIjoyMDc0MSwiayI6IkxCU1hSbjBXRU5nV2pBZG9FUEVKd040dVBacVJoRkhTT2tiSlpZeXozU1kiLCJwIjpbIm0iLDIwNjk3LDIwNzI2XSwiciI6WzIwNjM1LDIwNjY1XSwidiI6Mn0.WJbmXwIDAyOW62b7Ikj0z7M65tzCuyQJfC1MB0Tq2Gl3zuySOgLgSARWc5WZ_iI0s9SqM18hGayhvBv5QcO1BQ",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsiYiI6MTkzNzAwMCwibyI6NDF9LCJnIjoyMDc0MSwiayI6ImtSZzRHeWF1Qk1OZE5rRFU4ek5OQ3Y2NzBwbTFRYWs4aDBVZFdSb2pLRDQiLCJwIjpbIm0iLDIwNjk3LDIwNzI2XSwiciI6WzIwNjM1LDIwNjY1XSwidiI6Mn0.t4pnflWEzBUgcpsy58GiOad1QS7xj00ywXiwjjKaAgWH3cpSok_Ts9zfCNuqZ055AFTzdRi37Scbo_ioS1mOCA",
       "figures": {
         "angle": "story",
         "period": {
@@ -27,7 +27,7 @@
     },
     "slow": {
       "png": "slow.png",
-      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsibSI6MjM0OSwidSI6NTAwfSwiZyI6MjA3NDEsImsiOiJMQlNYUm4wV0VOZ1dqQWRvRVBFSndONHVQWnFSaEZIU09rYkpaWXl6M1NZIiwicCI6WyJtIiwyMDY5NywyMDcyNl0sInIiOlsyMDY2NiwyMDY5Nl0sInYiOjJ9.7apxZ2pVQ37pgOVlntaFkR7NJ0KBN6Eex4epp6H_0OQO3hk2U4RDAWDmQgeK6GirF_pGud6MwP5QkxzqYFAyAg",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsibSI6MjM0OSwidSI6NTAwfSwiZyI6MjA3NDEsImsiOiJrUmc0R3lhdUJNTmROa0RVOHpOTkN2NjcwcG0xUWFrOGgwVWRXUm9qS0Q0IiwicCI6WyJtIiwyMDY5NywyMDcyNl0sInIiOlsyMDY2NiwyMDY5Nl0sInYiOjJ9.Ruu9zuKC6qabL0oih5JhrEuRJYA2C5MKJs3VkTALEa-sCqn8pM3qvetYZfTVg0msyNQ_lERlsF7GL-BUb4z8DQ",
       "figures": {
         "angle": "story",
         "period": {
@@ -45,7 +45,7 @@
     },
     "curve": {
       "png": "curve.png",
-      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoiYyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsidyI6MzEsIngiOjQ4fSwiZyI6MjA3NDEsImsiOiJMQlNYUm4wV0VOZ1dqQWRvRVBFSndONHVQWnFSaEZIU09rYkpaWXl6M1NZIiwicCI6WyJtIiwyMDY5NywyMDcyNl0sInYiOjJ9.8CFaewyzK71zAInYjXhAYJDhWwej3HbRbJ-exDdjXxjnngHC_5OAc0RKaxjsaiq4pmTXEYd3_HjEMYLF7om3Dw",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoiYyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsidyI6MzEsIngiOjQ4fSwiZyI6MjA3NDEsImsiOiJrUmc0R3lhdUJNTmROa0RVOHpOTkN2NjcwcG0xUWFrOGgwVWRXUm9qS0Q0IiwicCI6WyJtIiwyMDY5NywyMDcyNl0sInYiOjJ9.FxVRf7nYgXHtXsZ1qrL_a_UHGn2HB2_mNHRbIsNWbCdHJ3zsH6KoEnD1QmhCzvgOhireJLJEOad5t1385WHQBA",
       "figures": {
         "angle": "curve",
         "period": {
@@ -59,7 +59,7 @@
     },
     "collective": {
       "png": "collective.png",
-      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoiayIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsiZSI6MywibiI6N30sImciOjIwNzQxLCJrIjoiTEJTWFJuMFdFTmdXakFkb0VQRUp3TjR1UFpxUmhGSFNPa2JKWll5ejNTWSIsInAiOlsibSIsMjA2OTcsMjA3MjZdLCJyIjpbMjA2NjYsMjA2OTZdLCJ2IjoyfQ.3Z8laxgEecCrS_tAtQPn-OosiPIqq7I7fPhFuTKmEkDPvoPAwDk3xBQXJBmW1AaOZhQLL_-9JE-zri6dmrJACA",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoiayIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsiZSI6MywibiI6N30sImciOjIwNzQxLCJrIjoia1JnNEd5YXVCTU5kTmtEVTh6Tk5DdjY3MHBtMVFhazhoMFVkV1JvaktENCIsInAiOlsibSIsMjA2OTcsMjA3MjZdLCJyIjpbMjA2NjYsMjA2OTZdLCJ2IjoyfQ.YPoV_7q9L7sK2DrIf6UAdAGGzfJd_9_jgq-Uvy7pe2OBQyMd2b-DwIIOEupMp6GD-pTVkK-qlqgzCNQpnq5oAg",
       "figures": {
         "angle": "collective",
         "period": {
@@ -77,7 +77,7 @@
     },
     "nodomain": {
       "png": "nodomain.png",
-      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImYiOnsiYiI6MTkzNzAwMCwibyI6NDF9LCJnIjoyMDc0MSwiayI6IkxCU1hSbjBXRU5nV2pBZG9FUEVKd040dVBacVJoRkhTT2tiSlpZeXozU1kiLCJwIjpbIm0iLDIwNjk3LDIwNzI2XSwiciI6WzIwNjM1LDIwNjY1XSwidiI6Mn0.cKjyTvkjWZ6exxXd3QdOdwUul1jRHfeiejGv9xNibo4Frs-JL5VX_WIHxvHg_AqfZOOUQYw0dfUp49VrS5mUBw",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImYiOnsiYiI6MTkzNzAwMCwibyI6NDF9LCJnIjoyMDc0MSwiayI6ImtSZzRHeWF1Qk1OZE5rRFU4ek5OQ3Y2NzBwbTFRYWs4aDBVZFdSb2pLRDQiLCJwIjpbIm0iLDIwNjk3LDIwNzI2XSwiciI6WzIwNjM1LDIwNjY1XSwidiI6Mn0.VkvpZkxP9BHlAWxSK2i2IEg33P0WdBU7wMzUgcWsmt8aYejc7gsIkE8OUgNUF5x9O8uYpwpiBZsbngFJCIYmCw",
       "figures": {
         "angle": "story",
         "period": {
@@ -95,7 +95,7 @@
     },
     "uk": {
       "png": "uk.png",
-      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsiYiI6MTkzNzAwMCwibyI6NDF9LCJnIjoyMDc0MSwiayI6IkxCU1hSbjBXRU5nV2pBZG9FUEVKd040dVBacVJoRkhTT2tiSlpZeXozU1kiLCJwIjpbIm0iLDIwNjk3LDIwNzI2XSwiciI6WzIwNjM1LDIwNjY1XSwidiI6Mn0.WJbmXwIDAyOW62b7Ikj0z7M65tzCuyQJfC1MB0Tq2Gl3zuySOgLgSARWc5WZ_iI0s9SqM18hGayhvBv5QcO1BQ",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsiYiI6MTkzNzAwMCwibyI6NDF9LCJnIjoyMDc0MSwiayI6ImtSZzRHeWF1Qk1OZE5rRFU4ek5OQ3Y2NzBwbTFRYWs4aDBVZFdSb2pLRDQiLCJwIjpbIm0iLDIwNjk3LDIwNzI2XSwiciI6WzIwNjM1LDIwNjY1XSwidiI6Mn0.t4pnflWEzBUgcpsy58GiOad1QS7xj00ywXiwjjKaAgWH3cpSok_Ts9zfCNuqZ055AFTzdRi37Scbo_ioS1mOCA",
       "figures": {
         "angle": "story",
         "period": {
@@ -113,7 +113,25 @@
     },
     "us": {
       "png": "us.png",
-      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsiYiI6MTkzNzAwMCwibyI6NDF9LCJnIjoyMDc0MSwiayI6IkxCU1hSbjBXRU5nV2pBZG9FUEVKd040dVBacVJoRkhTT2tiSlpZeXozU1kiLCJwIjpbIm0iLDIwNjk3LDIwNzI2XSwiciI6WzIwNjM1LDIwNjY1XSwidiI6Mn0.WJbmXwIDAyOW62b7Ikj0z7M65tzCuyQJfC1MB0Tq2Gl3zuySOgLgSARWc5WZ_iI0s9SqM18hGayhvBv5QcO1BQ",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsiYiI6MTkzNzAwMCwibyI6NDF9LCJnIjoyMDc0MSwiayI6ImtSZzRHeWF1Qk1OZE5rRFU4ek5OQ3Y2NzBwbTFRYWs4aDBVZFdSb2pLRDQiLCJwIjpbIm0iLDIwNjk3LDIwNzI2XSwiciI6WzIwNjM1LDIwNjY1XSwidiI6Mn0.t4pnflWEzBUgcpsy58GiOad1QS7xj00ywXiwjjKaAgWH3cpSok_Ts9zfCNuqZ055AFTzdRi37Scbo_ioS1mOCA",
+      "figures": {
+        "angle": "story",
+        "period": {
+          "kind": "month",
+          "from": "2026-09-01",
+          "to": "2026-09-30"
+        },
+        "before_fix_period": {
+          "from": "2026-07-01",
+          "to": "2026-07-31"
+        },
+        "before_fix_ops": 1937000,
+        "cited_ops": 41
+      }
+    },
+    "about": {
+      "png": "about.png",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsiYiI6MTkzNzAwMCwibyI6NDF9LCJnIjoyMDc0MSwiayI6ImtSZzRHeWF1Qk1OZE5rRFU4ek5OQ3Y2NzBwbTFRYWs4aDBVZFdSb2pLRDQiLCJwIjpbIm0iLDIwNjk3LDIwNzI2XSwiciI6WzIwNjM1LDIwNjY1XSwidiI6Mn0.t4pnflWEzBUgcpsy58GiOad1QS7xj00ywXiwjjKaAgWH3cpSok_Ts9zfCNuqZ055AFTzdRi37Scbo_ioS1mOCA",
       "figures": {
         "angle": "story",
         "period": {

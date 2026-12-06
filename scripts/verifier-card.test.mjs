@@ -227,6 +227,13 @@ test('a self-signed v2 payload with one bound is unsupported', async () => {
   assert.equal(await selfSigned({ v: 1, figures: { co2_low_ug: 5 } }), 'ok');
 });
 
+test('a null bound reads as absent, as the engine reads an Option', async () => {
+  assert.equal(await selfSigned({ v: 1, figures: { co2_low_ug: 5, co2_high_ug: null } }), 'ok');
+  assert.equal(await selfSigned({ v: 2, figures: { co2_low_ug: null, co2_high_ug: null } }), 'ok');
+  assert.equal(await selfSigned({ v: 2, figures: { co2_low_ug: null, co2_high_ug: 9 } }), 'unsupported');
+  assert.equal(await selfSigned({ v: 2, figures: { co2_low_ug: 5, co2_high_ug: null } }), 'unsupported');
+});
+
 test('a self-signed v2 payload with low above high is unsupported', async () => {
   assert.equal(await selfSigned({ v: 2, figures: { co2_low_ug: 129_000_000_000, co2_high_ug: 12_400_000_000 } }), 'unsupported');
 });

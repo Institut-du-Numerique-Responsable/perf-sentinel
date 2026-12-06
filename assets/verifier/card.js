@@ -177,8 +177,9 @@ const isIsoDay = (s) => isString(s) && /^\d{4}-\d{2}-\d{2}$/.test(s);
 function co2Bounds(card) {
   const f = isObject(card.figures) ? card.figures : {};
   const [low, high] = [f.co2_low_ug, f.co2_high_ug];
-  if (card.v !== 2) return high === undefined;
-  if (low === undefined && high === undefined) return true;
+  // The engine reads both as Option<u64>, so null is absent.
+  if (card.v !== 2) return high == null;
+  if (low == null && high == null) return true;
   return Number.isSafeInteger(low) && Number.isSafeInteger(high) && low >= 0 && low <= high;
 }
 

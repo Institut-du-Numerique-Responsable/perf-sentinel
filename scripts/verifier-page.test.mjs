@@ -335,6 +335,21 @@ test('a v2 card prints its CO2 range and its equivalence range, in both language
   }
 });
 
+test('a v2 card whose two ends print alike shows one figure, as the card does', async () => {
+  // The card prints "about 12 kg CO2e (estimate)" and "Equal to 5 to 6 average meals in France": the counts still differ.
+  const cases = [
+    ['/verifier', 'about 12 kg, in July 2026', '5 to 6 average meals in France, in July 2026'],
+    ['/fr/verifier', 'environ 12 kg, en juillet 2026', '5 à 6 repas moyens en France, en juillet 2026'],
+  ];
+  for (const [path, co2, meals] of cases) {
+    const { page, close } = await openFile('about.png', fixtureV2('about.png'), { path });
+    await waitState(page, 'level1');
+    assert.equal(await value(page, 'figures.co2_low_ug'), co2, path);
+    assert.equal(await value(page, 'equivalence.unit'), meals, path);
+    await close();
+  }
+});
+
 test('a v2 compact link opens', async () => {
   const fxV2 = JSON.parse(new TextDecoder().decode(fixtureV2('fixtures.json')));
   const { page, close } = await open('/verifier#c=' + tokenOf(fxV2.cards.story.compact_url));
