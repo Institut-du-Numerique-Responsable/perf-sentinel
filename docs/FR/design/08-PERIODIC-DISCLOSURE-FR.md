@@ -256,7 +256,7 @@ La constante `MIN_PERIOD_COVERAGE_FOR_OFFICIAL` dans `report::periodic::validato
 
 Le seuil équilibre deux modes de défaillance.
 
-- **Trop strict** (par exemple 95%) : rejette les migrations légitimes. Un opérateur qui déploie Scaphandre en milieu de trimestre ne produirait jamais un rapport officiel pour ce trimestre, même si trois quarts des données sont correctement calibrées.
+- **Trop strict** (par exemple 95%) : rejette les migrations légitimes. Un opérateur qui déploie Scaphandre pendant les deux premières semaines d'un trimestre de 90 jours ne produirait jamais un rapport officiel pour ce trimestre, même si au moins 84% de la période est correctement calibrée.
 - **Trop permissif** (par exemple 50%) : autorise des rapports où la moitié des données vient du repli proxy. L'énergie agrégée et l'attribution par service sous-estimeraient ou déformeraient silencieusement le total de la période pour la moitié des fenêtres.
 
 ### Justification (jugement)
@@ -327,7 +327,7 @@ Il en découle trois conséquences.
 - **Le chiffre canonique n'est pas "le bon" et l'opérationnel "le faux".** Ils répondent à deux questions différentes : ce que cette équipe a décidé de poursuivre, contre ce que compte un étalon public fixe. La divulgation porte le seuil qui a produit chaque palier, la différence est donc auditable plutôt qu'implicite.
 - **Les chiffres de gaspillage se remettent à l'échelle depuis une base indépendante du ratio.** `messaging_waste` et `database_waste` calculent leur jambe canonique depuis l'`energy_gco2` de la fenêtre et non depuis le gaspillage opérationnel, pour qu'un seuil opérateur qui annule le chiffre opérationnel ne puisse pas annuler le carbone canonique.
 
-Les invariants anti-triche sont testés sous la feature `daemon`, seul mode qui produit les deux paliers.
+Les invariants selon lesquels le seuil N+1 ne peut pas déplacer le chiffre canonique sont testés sous la feature `daemon`, seul mode qui produit les deux paliers.
 
 ## Révisions futures
 

@@ -256,7 +256,7 @@ The `MIN_PERIOD_COVERAGE_FOR_OFFICIAL` constant in `report::periodic::validator`
 
 The threshold balances two failure modes.
 
-- **Too strict** (e.g. 95%): rejects legitimate migrations. An operator deploying Scaphandre mid-quarter would never produce an official report for that quarter, even though three quarters of the data are correctly calibrated.
+- **Too strict** (e.g. 95%): rejects legitimate migrations. An operator who rolls out Scaphandre during the first two weeks of a 90-day quarter would never produce an official report for that quarter, even though at least 84% of the period is correctly calibrated.
 - **Too permissive** (e.g. 50%): allows reports where half the data is proxy fallback. Aggregate energy and per-service attribution would silently understate or distort the period total for half the windows.
 
 ### Rationale (judgement)
@@ -327,7 +327,7 @@ Three consequences follow.
 - **The canonical figure is not "the right one" and the operational one "wrong".** They answer different questions: what this team decided to chase, versus what a fixed public yardstick counts. The disclosure carries the threshold that produced each tier so the difference is auditable rather than implicit.
 - **The waste figures rescale from a ratio-independent base.** `messaging_waste` and `database_waste` scale their canonical leg off the window's own `energy_gco2`, not off the operational waste, so an operator threshold that zeroes the operational figure cannot zero the canonical carbon.
 
-The anti-gaming invariants are tested under the `daemon` feature, since that is the only mode that produces both tiers.
+The invariants that the N+1 threshold cannot move the canonical figure are tested under the `daemon` feature, since that is the only mode that produces both tiers.
 
 ## Future revisions
 

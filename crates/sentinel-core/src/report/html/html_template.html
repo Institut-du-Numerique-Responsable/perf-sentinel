@@ -1611,7 +1611,7 @@
     ]},
     redundant_sql: { t: "Redundant SQL", u: METHO_URL, s: [
       ["What it measures", "The exact same query, shape and parameters alike, executed more than once in one trace: the later results could not differ from the first."],
-      ["How it is computed", "Spans are grouped by shape plus the full parameter set. Two identical executions flag at info, five or more raise a warning, the usual signature of a loop bug or a missing cache. Distinct parameters classify as N+1 instead."],
+      ["How it is computed", "Spans are grouped by shape plus the full parameter set. Two identical executions flag at info, five or more raise a warning, a pattern typical of a loop or a missing cache. Distinct parameters classify as N+1 instead."],
       ["What tunes it", "Nothing: even two identical queries in one request are worth a look."],
       ["Limits", "The detector cannot know the data changed between the two executions, a deliberate re-read after a write looks redundant to it."]
     ]},

@@ -1015,7 +1015,7 @@ fn at_a_glance(w: &mut Writer, report: &PeriodicReport) {
     w.para(
         8.5,
         TEXT_2,
-        "The canonical figure uses a threshold fixed in the measuring binary, so the operator cannot shrink it by tuning. The operational figure uses the operator's own threshold and is what their dashboard shows. Both are published so a reader can compare.",
+        "The canonical figure uses an N+1 threshold fixed in the measuring binary, so the operator cannot lower it through that threshold. The operational figure uses the operator's own threshold and is what their dashboard shows. Both are published so a reader can compare.",
     );
     w.heading(&format!(
         "How much of the {} was actually measured",

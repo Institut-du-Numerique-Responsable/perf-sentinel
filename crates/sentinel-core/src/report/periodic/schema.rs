@@ -498,7 +498,8 @@ pub struct CalibrationInputs {
 /// declared ceiling), otherwise the application-side share of the SQL
 /// spans, the energy the span scoring gave the emitting services (`models`
 /// says which). The `canonical_*` figures use the binary-pinned N+1
-/// threshold so the published number cannot be shrunk by operator config.
+/// threshold so the operator's N+1 threshold cannot lower the published
+/// number.
 /// A breakdown of the aggregate totals and of `canonical_waste` and
 /// `operational_waste`, never an addend: `in_totals_energy_kwh` is the
 /// host share already inside them, the estimated share is inside them

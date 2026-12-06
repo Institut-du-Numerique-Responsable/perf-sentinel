@@ -25,8 +25,8 @@ pub(crate) const CRITICAL_OCCURRENCE_THRESHOLD: usize = 10;
 /// Fixed N+1 threshold for the avoidable energy/carbon archived for periodic
 /// disclosure. Not operator-configurable: sourcing it from config would let
 /// a loose operational threshold shrink the disclosed waste. Value `2` is the
-/// most sensitive defensible threshold, so the figure is an upper bound the
-/// operator cannot reduce.
+/// most sensitive defensible threshold, so the figure is an upper bound that
+/// the operator's N+1 threshold cannot lower.
 pub const DISCLOSURE_N_PLUS_ONE_THRESHOLD: u32 = 2;
 
 type NPlusOneKey<'a> = (&'a EventType, &'a str, Option<(&'a str, &'a str)>);
