@@ -88,8 +88,8 @@ Each tier carries `n_plus_one_threshold` (integer), `energy_kwh` and `carbon_kgc
 | `pue_provider`               |       1.05 |        1.05 | `judgement` | Google data center efficiency (campus spread extended by analogy to every provider) |
 | `pue_generic`                |        1.3 |         1.3 | `judgement` | Uptime 2024                                                                         |
 | `intensity_real_time`        |        1.2 |         1.2 | `judgement` |                                                                                     |
-| `intensity_hourly_profile`   |       1.35 |        1.35 | `sourced`   | Miller 2022                                                                         |
-| `intensity_annual_table`     |        1.5 |         1.5 | `sourced`   | Miller 2022; Tranberg 2019                                                          |
+| `intensity_hourly_profile`   |       1.35 |        1.35 | `judgement` | Miller 2022                                                                         |
+| `intensity_annual_table`     |        1.5 |         1.5 | `judgement` | Miller 2022; Tranberg 2019                                                          |
 | `embodied`                   |          3 |           3 | `sourced`   | Boavizta #214                                                                       |
 | `transport`                  |         40 |       1.475 | `sourced`   | Cloud Carbon Footprint; Sustainable Web Design v4                                   |
 | `host_measured_alumet`       |          1 |           2 | `judgement` |                                                                                     |

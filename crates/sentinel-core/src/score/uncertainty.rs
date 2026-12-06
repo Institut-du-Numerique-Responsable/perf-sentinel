@@ -86,13 +86,17 @@ pub const K_PUE_GENERIC: f64 = 1.3;
 /// Judgement.
 pub const K_I_REAL_TIME: f64 = 1.2;
 
-/// Intensity factor of an hourly profile. Basis: Miller 2022, the annual
-/// accounting departs from the hourly one by up to 35 percent (abstract).
+/// Intensity factor of an hourly profile.
+/// Judgement informed by Miller 2022, where annual accounting departs from
+/// actual hourly accounting by up to 35 percent (abstract). The embedded
+/// profiles are average daily shapes, so that magnitude applies to them by
+/// analogy, and their own gain is not measured.
 pub const K_I_HOURLY_PROFILE: f64 = 1.35;
 
-/// Intensity factor of the annual table. Basis: Miller 2022, plus Tranberg
-/// 2019 where production against consumption differs by up to x1.8 on
-/// interconnected grids.
+/// Intensity factor of the annual table.
+/// Judgement informed by Miller 2022 and Tranberg 2019. It does not cover
+/// the x1.8 that Tranberg 2019 finds between production and consumption
+/// intensity on interconnected grids.
 pub const K_I_ANNUAL_TABLE: f64 = 1.5;
 
 /// Factor of the embodied carbon term. Basis: the Boavizta configuration
@@ -388,13 +392,13 @@ pub const FACTOR_TABLE: [FactorRow; 15] = [
     table_row(
         "intensity_hourly_profile",
         Factor::symmetric(K_I_HOURLY_PROFILE),
-        Basis::Sourced,
+        Basis::Judgement,
         "Miller 2022",
     ),
     table_row(
         "intensity_annual_table",
         Factor::symmetric(K_I_ANNUAL_TABLE),
-        Basis::Sourced,
+        Basis::Judgement,
         "Miller 2022; Tranberg 2019",
     ),
     table_row(
@@ -488,14 +492,14 @@ mod tests {
                 "intensity_hourly_profile",
                 1.35,
                 1.35,
-                Basis::Sourced,
+                Basis::Judgement,
                 "Miller 2022",
             ),
             (
                 "intensity_annual_table",
                 1.5,
                 1.5,
-                Basis::Sourced,
+                Basis::Judgement,
                 "Miller 2022; Tranberg 2019",
             ),
             ("embodied", 3.0, 3.0, Basis::Sourced, "Boavizta #214"),
