@@ -12,7 +12,8 @@
   "figures": {
     "cited_ops": 41,
     "before_fix_ops": 1937000,
-    "co2_low_ug": 12400000000
+    "co2_low_ug": 12400000000,
+    "co2_high_ug": 26700000000
   },
   "story": {
     "finding_type": "n_plus_one_sql",

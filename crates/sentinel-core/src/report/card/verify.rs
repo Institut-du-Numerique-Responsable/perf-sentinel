@@ -464,6 +464,48 @@ mod tests {
         canonical_bytes(&value)
     }
 
+    /// A card rendered and signed by a format 1 binary, kept as it was
+    /// written: it must verify under the rules it was made under.
+    #[test]
+    fn frozen_v1_card_still_verifies() {
+        let svg = include_bytes!("../../../../../tests/fixtures/card/v1/story.svg");
+        let integrity = check_integrity(CardSource::Svg(svg)).expect("verifies");
+        assert!(integrity.ok);
+        assert_eq!(integrity.content, ContentVerdict::Intact);
+        assert_eq!(integrity.reason, "signature_valid");
+        let figures = integrity.figures.expect("signed figures");
+        assert_eq!(figures.values["before_fix_ops"], 1_937_000);
+        let url = include_str!("../../../../../tests/fixtures/card/v1/story.url").trim();
+        let from_url = check_integrity(CardSource::Url(url)).expect("verifies");
+        assert!(from_url.ok);
+        assert_eq!(from_url.content, ContentVerdict::NotChecked);
+        assert_eq!(from_url.fingerprint, integrity.fingerprint);
+        assert_eq!(from_url.figures, Some(figures));
+        // Both are format 1: the envelope and the compact payload say so.
+        let (payload, _) = parse_compact_url(url).expect("a compact url");
+        assert_eq!(parse_compact_payload(&payload).expect("parses").v, 1);
+        let text = read_svg_envelope(svg).expect("an envelope");
+        let envelope = parse_file_envelope(&text).expect("parses");
+        assert_eq!(parse_full_payload(&envelope.payload).expect("parses").v, 1);
+    }
+
+    #[test]
+    fn a_format_2_card_verifies_in_every_carrier() {
+        let signer = signer();
+        let (full, compact) = canonical(
+            &story_input(FindingType::NPlusOneSql),
+            &signer,
+            &signer.fingerprint(),
+        );
+        assert_eq!(parse_full_payload(&full).expect("parses").v, 2);
+        let png = sealed_png(&full, &signer);
+        let integrity = check_integrity(CardSource::Png(&png)).expect("checks");
+        assert!(integrity.ok);
+        assert_eq!(integrity.content, ContentVerdict::Intact);
+        let url = compact_url(&compact, &signer.sign_b64(&compact));
+        assert!(check_integrity(CardSource::Url(&url)).expect("checks").ok);
+    }
+
     #[test]
     fn a_newer_format_is_unsupported_and_a_broken_rule_malformed() {
         let signer = signer();
@@ -472,14 +514,14 @@ mod tests {
             &signer,
             &signer.fingerprint(),
         );
-        let v2 = resigned(&full, |v| v["v"] = json!(2));
-        let png = sealed_png(&v2, &signer);
+        let v3 = resigned(&full, |v| v["v"] = json!(3));
+        let png = sealed_png(&v3, &signer);
         let error = check_integrity(CardSource::Png(&png)).expect_err("refused");
         assert_eq!(error.reason, "unsupported_version");
         assert_eq!(error.result.exit_code(), 5);
 
-        let v2 = resigned(&compact, |v| v["v"] = json!(2));
-        let url = compact_url(&v2, &signer.sign_b64(&v2));
+        let v3 = resigned(&compact, |v| v["v"] = json!(3));
+        let url = compact_url(&v3, &signer.sign_b64(&v3));
         let error = check_integrity(CardSource::Url(&url)).expect_err("refused");
         assert_eq!(error.reason, "unsupported_version");
 

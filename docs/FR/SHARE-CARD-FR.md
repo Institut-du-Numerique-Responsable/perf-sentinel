@@ -156,15 +156,17 @@ Chaque texte est déjà débarrassé de ses espaces de bord (une valeur qui diff
 
 `figures` selon l'angle :
 
-| Angle                                                                                 | Clés                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-|---------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Histoire, types N+1 et redondant                                                      | `cited_ops`, `before_fix_ops` (facultatif, le volume de la période d'avant la correction), `co2_low_ug` (facultatif, seulement avec `before_fix_ops`). Pas de seuil (`threshold_not_applicable`).                                                                                                                                                                                                                                                                 |
-| Histoire, types `slow_*`                                                              | `cited_ms`, `threshold_ms` (facultatif).                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Histoire, `excessive_fanout`, `chatty_service`, `pool_saturation`, `serialized_calls` | `cited_ops`, `threshold_ops` (facultatif).                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Courbe                                                                                | `waste_permille` (2 à 12 valeurs d'au plus 1000, la plus ancienne d'abord, la période de la carte en dernier), `avoidable_ops` et `co2_low_ug` (facultatif) pour la période de la carte.                                                                                                                                                                                                                                                                          |
-| Collectif                                                                             | `confirmed_fixes_count` (au moins 1), `previous_fixes_count` (facultatif, absent quand le Hub ne peut pas compter honnêtement la période précédente), `services_count` (de 1 à `confirmed_fixes_count`), `fixes_by_family_count` (`extra_calls`, `slow_calls`, `call_architecture`, dont la somme vaut `confirmed_fixes_count`), `before_fix_ops` (facultatif, demande une correction `extra_calls`), `co2_low_ug` (facultatif, seulement avec `before_fix_ops`). |
+| Angle                                                                                 | Clés                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+|---------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Histoire, types N+1 et redondant                                                      | `cited_ops`, `before_fix_ops` (facultatif, le volume de la période d'avant la correction), `co2_low_ug` et `co2_high_ug` (facultatifs, ensemble, seulement avec `before_fix_ops`). Pas de seuil (`threshold_not_applicable`).                                                                                                                                                                                                                                                                 |
+| Histoire, types `slow_*`                                                              | `cited_ms`, `threshold_ms` (facultatif).                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Histoire, `excessive_fanout`, `chatty_service`, `pool_saturation`, `serialized_calls` | `cited_ops`, `threshold_ops` (facultatif).                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Courbe                                                                                | `waste_permille` (2 à 12 valeurs d'au plus 1000, la plus ancienne d'abord, la période de la carte en dernier), `avoidable_ops`, `co2_low_ug` et `co2_high_ug` (facultatifs, ensemble) pour la période de la carte.                                                                                                                                                                                                                                                                            |
+| Collectif                                                                             | `confirmed_fixes_count` (au moins 1), `previous_fixes_count` (facultatif, absent quand le Hub ne peut pas compter honnêtement la période précédente), `services_count` (de 1 à `confirmed_fixes_count`), `fixes_by_family_count` (`extra_calls`, `slow_calls`, `call_architecture`, dont la somme vaut `confirmed_fixes_count`), `before_fix_ops` (facultatif, demande une correction `extra_calls`), `co2_low_ug` et `co2_high_ug` (facultatifs, ensemble, seulement avec `before_fix_ops`). |
 
 Seuls les findings N+1 et redondants ont un volume évitable : `before_fix_ops` sur tout autre type d'histoire donne `volume_not_avoidable`. Sur un collectif, `before_fix_ops` additionne le volume d'avant les seules corrections N+1 et redondantes, et la carte nomme ce sous-ensemble.
+
+`co2_low_ug` et `co2_high_ug` sont les deux bornes d'une même estimation et vont ensemble, voir [Format 2](#format-2).
 
 Les trois fixtures de `tests/fixtures/card/` sont des exemples complets : `story.json` (un N+1 avec son volume et son CO2), `curve.json` (trois mois) et `collective.json` (sept corrections, dont quatre N+1 ou redondantes).
 
@@ -174,7 +176,7 @@ Les trois fixtures de `tests/fixtures/card/` sont des exemples complets : `story
   "lang": "en",
   "period": { "kind": "month", "from": "2026-09-01", "to": "2026-09-30" },
   "scope": { "environment": "production", "sources": ["prod-eu"], "covered_days": 30, "restart_days": 0, "sampled_permille": 1000 },
-  "figures": { "cited_ops": 41, "before_fix_ops": 1937000, "co2_low_ug": 12400000000 },
+  "figures": { "cited_ops": 41, "before_fix_ops": 1937000, "co2_low_ug": 12400000000, "co2_high_ug": 26700000000 },
   "story": { "finding_type": "n_plus_one_sql", "service": "shop", "endpoint": "GET /cart/{id}", "observed_at": "2026-08-20", "done_at": "2026-08-28" },
   "before_fix_period": { "from": "2026-07-01", "to": "2026-07-31" },
   "free": {},
@@ -195,24 +197,24 @@ Tout autre cas donne `malformed_input`.
 
 ### La charge utile complète
 
-La charge utile complète est celle que portent le PNG et le PDF. Elle reprend `card.json` avec trois changements : `v` (1), l'objet `equivalence` résolu, et la clé.
+La charge utile complète est celle que portent le PNG et le PDF. Elle reprend `card.json` avec trois changements : `v` (2), l'objet `equivalence` résolu, et la clé.
 
-| Clé                                                                                                           | Contenu                                                                                              |
-|---------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
-| `v`                                                                                                           | La version du format, `1`. Une valeur plus haute donne `unsupported_version`.                        |
-| `angle`, `lang`, `period`, `scope`, `figures`, `story`, `before_fix_period`, `free`, `org`, `generated_at_ms` | Comme dans `card.json`.                                                                              |
-| `equivalence`                                                                                                 | `{"id","per_unit_ug","unit","source","vintage"}`, absent quand la carte n'imprime pas d'équivalence. |
-| `key`                                                                                                         | L'empreinte de la clé de signature.                                                                  |
-| `public_key`                                                                                                  | La clé publique Ed25519 brute de 32 octets, en base64url.                                            |
+| Clé                                                                                                           | Contenu                                                                                                                      |
+|---------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| `v`                                                                                                           | La version du format, `2`. Le format 1 reste lu, voir [Format 2](#format-2). Toute autre valeur donne `unsupported_version`. |
+| `angle`, `lang`, `period`, `scope`, `figures`, `story`, `before_fix_period`, `free`, `org`, `generated_at_ms` | Comme dans `card.json`.                                                                                                      |
+| `equivalence`                                                                                                 | `{"id","per_unit_ug","unit","source","vintage"}`, absent quand la carte n'imprime pas d'équivalence.                         |
+| `key`                                                                                                         | L'empreinte de la clé de signature.                                                                                          |
+| `public_key`                                                                                                  | La clé publique Ed25519 brute de 32 octets, en base64url.                                                                    |
 
 L'objet `equivalence` est le même pour tous les pays. Le pays n'est pas signé à part : il se lit dans l'`id`, unique dans toutes les tables, et dans `source`. `equivalence_country` ne sert qu'à choisir la ligne, un vérificateur n'en a donc jamais besoin.
 
-Le vérificateur applique aussi les règles de `card.json` à une charge utile signée, puisque n'importe qui peut fabriquer une clé. L'équivalence est vérifiée pour elle-même (chaînes non vides, facteur supérieur à 0, nombre d'au moins 2 sur le CO2 imprimé), jamais contre la table embarquée, pour qu'une carte reste vérifiable après une mise à jour de la Base Carbone.
+Le vérificateur applique aussi les règles de `card.json` à une charge utile signée, puisque n'importe qui peut fabriquer une clé. L'équivalence est vérifiée pour elle-même (chaînes non vides, facteur supérieur à 0, nombre d'au moins 2 sur le CO2 bas imprimé), jamais contre la table embarquée, pour qu'une carte reste vérifiable après une mise à jour de la Base Carbone.
 
 La fixture d'histoire se signe ainsi :
 
 ```json
-{"angle":"story","before_fix_period":{"from":"2026-07-01","to":"2026-07-31"},"equivalence":{"id":"meal","per_unit_ug":2040000000,"source":"ADEME, Base Carbone","unit":"meal","vintage":"V23.6 (2025-07-03)"},"figures":{"before_fix_ops":1937000,"cited_ops":41,"co2_low_ug":12400000000},"free":{},"generated_at_ms":1790856000000,"key":"ps1:BjFPvCKhcizo9T39wJxfhA","lang":"en","org":{"domain":"acme.fr","name":"Acme"},"period":{"from":"2026-09-01","kind":"month","to":"2026-09-30"},"public_key":"ZFvd2BCZpTwhC04R9ptRGgO7rGWHkq5gtL4Zb1oXdDc","scope":{"covered_days":30,"environment":"production","restart_days":0,"sampled_permille":1000,"sources":["prod-eu"]},"story":{"done_at":"2026-08-28","endpoint":"GET /cart/{id}","finding_type":"n_plus_one_sql","observed_at":"2026-08-20","service":"shop"},"v":1}
+{"angle":"story","before_fix_period":{"from":"2026-07-01","to":"2026-07-31"},"equivalence":{"id":"meal","per_unit_ug":2040000000,"source":"ADEME, Base Carbone","unit":"meal","vintage":"V23.6 (2025-07-03)"},"figures":{"before_fix_ops":1937000,"cited_ops":41,"co2_high_ug":26700000000,"co2_low_ug":12400000000},"free":{},"generated_at_ms":1790856000000,"key":"ps1:BjFPvCKhcizo9T39wJxfhA","lang":"en","org":{"domain":"acme.fr","name":"Acme"},"period":{"from":"2026-09-01","kind":"month","to":"2026-09-30"},"public_key":"ZFvd2BCZpTwhC04R9ptRGgO7rGWHkq5gtL4Zb1oXdDc","scope":{"covered_days":30,"environment":"production","restart_days":0,"sampled_permille":1000,"sources":["prod-eu"]},"story":{"done_at":"2026-08-28","endpoint":"GET /cart/{id}","finding_type":"n_plus_one_sql","observed_at":"2026-08-20","service":"shop"},"v":2}
 ```
 
 ### La charge utile compacte
@@ -221,7 +223,7 @@ La charge utile compacte est celle que porte le QR code : l'angle, la période, 
 
 | Clé | Contenu                                                                                                                                                                |
 |-----|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `v` | `1`.                                                                                                                                                                   |
+| `v` | `2`, ou `1` sur une carte du format 1.                                                                                                                                 |
 | `a` | L'angle : `s` histoire, `c` courbe, `k` collectif.                                                                                                                     |
 | `p` | `[type, from, to]` : la lettre du type, puis le premier et le dernier jour epoch de la période. Types : `w` semaine, `m` mois, `q` trimestre, `h` semestre, `y` année. |
 | `f` | Les chiffres, voir plus bas.                                                                                                                                           |
@@ -239,7 +241,7 @@ La charge utile compacte est celle que porte le QR code : l'angle, la période, 
 La charge utile compacte de la fixture d'histoire :
 
 ```json
-{"a":"s","d":"acme.fr","f":{"b":1937000,"o":41},"g":20727,"k":"ZFvd2BCZpTwhC04R9ptRGgO7rGWHkq5gtL4Zb1oXdDc","p":["m",20697,20726],"r":[20635,20665],"v":1}
+{"a":"s","d":"acme.fr","f":{"b":1937000,"o":41},"g":20727,"k":"ZFvd2BCZpTwhC04R9ptRGgO7rGWHkq5gtL4Zb1oXdDc","p":["m",20697,20726],"r":[20635,20665],"v":2}
 ```
 
 ### Enveloppes
@@ -314,6 +316,21 @@ L'addendum du 2026-10-30 laissait quelques points ouverts, que ce moteur tranche
 - Une courbe compare la période de la carte avec celle qui la précède (`x`).
 - Un fichier porte l'enveloppe JSON, l'URL porte le jeton `<charge>.<signature>`.
 
+### Format 2
+
+Une carte imprimait "au moins {co2}", mais `co2_low_ug` est le bas d'une fourchette supposée, pas un minimum prouvé. Le format 2 signe les deux bornes et imprime la fourchette. Les cartes du format 1 restent vérifiables selon les règles sous lesquelles elles ont été signées.
+
+- **`co2_high_ug`.** Un entier en microgrammes de CO2e, avec l'unité et les conditions de `co2_low_ug`, sur les mêmes trois angles. C'est le haut de l'estimation que `co2_low_ug` commence.
+- **Présence.** Les deux vont ensemble, dans un `card.json` et dans une charge utile du format 2. L'une sans l'autre donne `malformed_input` ("co2_low_ug and co2_high_ug come together"), tout comme un `co2_high_ug` inférieur à `co2_low_ug`. Les deux peuvent être égales. `card render` écrit toujours le format 2, un `card.json` qui donne `co2_low_ug` doit donc donner `co2_high_ug`.
+- **Charge utile compacte.** Elle ne porte aucun chiffre de CO2, ses clés ne changent donc pas. Son `v` est celui de la charge utile complète.
+- **Versions.** Une charge utile dont `v` vaut 1 ou 2 est lue. Toute autre valeur donne `unsupported_version`.
+
+**Arrondi.** Chaque borne est arrondie à deux chiffres significatifs du côté qui élargit la fourchette : la borne basse vers le bas, la borne haute vers le haut. 12,4 kg s'imprime "12 kg" et 26,7 kg s'imprime "27 kg". L'équivalence suit. Le nombre bas est le CO2 bas imprimé divisé par le facteur, arrondi vers le bas. Le nombre haut est le CO2 haut imprimé divisé par le facteur, arrondi vers le haut. Un nombre de 10 000 ou plus garde deux chiffres significatifs selon la même règle, le nombre haut s'arrondit donc aussi vers le haut. Le minimum de 2, et les 2 à 1000 d'une équivalence choisie, ne portent que sur le nombre bas. L'unité s'accorde avec le nombre haut.
+
+**Texte imprimé.** La ligne CO2 se termine par `, {low} à {high} CO2e (estimation)` et la ligne d'équivalence se lit `L'équivalent de {n_low} à {n_high} {unité}`, voir [Textes de la carte](#textes-de-la-carte). Chaque borne de la fourchette de CO2 prend sa propre unité, une fourchette peut donc se lire "990 g à 2,1 t CO2e (estimation)".
+
+**Cartes du format 1.** Une charge utile du format 1 ne porte que `co2_low_ug`, avec `v` à 1, et garde toutes les règles sous lesquelles elle a été signée. Celle qui porte `co2_high_ug` donne `malformed_input` ("co2_high_ug needs card format 2"), puisque le format 1 n'a jamais signé cette clé. `verify-card` lit les deux formats, et la charge utile compacte garde ses clés, le QR code de l'un ou l'autre format se vérifie donc de la même façon. `tests/fixtures/card/v1/` contient une carte signée par un binaire du format 1 (`story.svg` et son URL de vérification `story.url`), que les tests vérifient à chaque build. Ce moteur n'écrit que le format 2, et une carte du format 1 garde le texte "au moins" avec lequel elle a été dessinée.
+
 ## Publication des clés
 
 Une organisation lie ses clés à son domaine à deux endroits, l'un ou l'autre ou les deux. Le Hub affiche les deux formes, prêtes à copier.
@@ -368,7 +385,7 @@ Les équivalences viennent de trois sources officielles : la Base Carbone de l'A
 
 La clé `equivalence_country` de `card.json` (`fr`, `gb` ou `us`, `fr` par défaut) choisit les lignes qu'une carte peut utiliser. Autres pays : utilisez `fr`, et chaque ligne propre à la France la nomme dans son libellé ("en France", ou le TGV par son nom), si bien que la carte ne fait jamais passer un facteur français pour un facteur local. La ligne smartphone, de l'ADEME, figure dans les trois tables : ses 39,1 kg sont presque tous des matières premières, sans phase d'usage, elle ne dépend donc pas du réseau électrique français.
 
-La ligne `tgv_km` n'est jamais choisie par le moteur. Une carte ne l'imprime que si `card.json` nomme `"equivalence":"tgv_km"` et que le pays est `fr`. La plus petite économie qui imprime une équivalence vaut donc deux unités de la ligne la plus légère que choisit le moteur, comptées sur le CO2 imprimé (deux chiffres significatifs, arrondi par défaut) : 520 g en France (deux kilomètres de voiture moyenne), 80 g au Royaume-Uni (deux kilomètres en train), 790 g aux États-Unis (deux miles de voiture moyenne). En dessous, la carte n'imprime pas d'équivalence.
+La ligne `tgv_km` n'est jamais choisie par le moteur. Une carte ne l'imprime que si `card.json` nomme `"equivalence":"tgv_km"` et que le pays est `fr`. La plus petite économie qui imprime une équivalence vaut donc deux unités de la ligne la plus légère que choisit le moteur, comptées sur le CO2 bas imprimé (deux chiffres significatifs, arrondi par défaut) : 520 g en France (deux kilomètres de voiture moyenne), 80 g au Royaume-Uni (deux kilomètres en train), 790 g aux États-Unis (deux miles de voiture moyenne). En dessous, la carte n'imprime pas d'équivalence.
 
 <!-- equivalences:begin -->
 Millésimes embarqués : Base Carbone `V23.6 (2025-07-03)`, DESNZ `2026, v1.2`, US EPA `2024-10`.
@@ -399,9 +416,9 @@ La Base Carbone garde une ligne `Valide générique` après la fin de sa périod
 
 ### Calcul du nombre
 
-Le nombre part du CO2 tel que la carte l'imprime, jamais de la mesure brute. Le CO2 imprimé garde deux chiffres significatifs, arrondi vers le bas, et le nombre est la division entière de ce chiffre par le facteur. Une économie de 12,4 kg s'imprime "12 kg" et 5 repas moyens (12 ÷ 2,04 = 5,88), là où les 12,4 kg bruts auraient donné 6. Les deux arrondis vont vers le bas, la carte n'annonce donc jamais plus que ce qui a été mesuré.
+Le nombre part du CO2 tel que la carte l'imprime, jamais de l'estimation brute. Le CO2 bas imprimé garde deux chiffres significatifs, arrondi vers le bas, et le nombre bas est la division entière de ce chiffre par le facteur. Le CO2 haut imprimé garde deux chiffres significatifs, arrondi vers le haut, et le nombre haut est la division par excès. Une carte dont le CO2 va de 12,4 kg à 26,7 kg imprime "12 kg à 27 kg" et "5 à 14 repas moyens" (12 ÷ 2,04 = 5,88 arrondi à 5, 27 ÷ 2,04 = 13,24 arrondi à 14), là où les 12,4 kg bruts auraient donné 6. Les deux arrondis élargissent la fourchette, la carte ne réduit donc jamais ce qui a été estimé.
 
-Quand l'appelant ne choisit pas d'équivalence, la carte prend la plus grande ligne automatique du pays de la carte dont le facteur compte encore au moins 2. Une équivalence choisie doit appartenir à la table de ce pays et compter entre 2 et 1000.
+Quand l'appelant ne choisit pas d'équivalence, la carte prend la plus grande ligne automatique du pays de la carte dont le facteur compte encore au moins 2. Une équivalence choisie doit appartenir à la table de ce pays et avoir un nombre bas entre 2 et 1000.
 
 ### Attribution et licence
 
@@ -445,10 +462,10 @@ Les autres lignes :
 | Où                       | Ligne                                                                                                                                                                                                                                                              |
 |--------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Histoire, sous la phrase | `Observé le {date}.` (quand `observed_at` est renseigné), puis `N'est plus détecté depuis le {date}.` (sans seuil)                                                                                                                                                 |
-| Ligne CO2 d'une histoire | `{before}, avant la correction : {n} opérations inutiles, au moins {co2} CO2e (estimation)`                                                                                                                                                                        |
-| Ligne CO2 d'une courbe   | `Évitable {période} : {n} opérations, au moins {co2} CO2e (estimation)`                                                                                                                                                                                            |
+| Ligne CO2 d'une histoire | `{before}, avant la correction : {n} opérations inutiles, {low} à {high} CO2e (estimation)`                                                                                                                                                                        |
+| Ligne CO2 d'une courbe   | `Évitable {période} : {n} opérations, {low} à {high} CO2e (estimation)`                                                                                                                                                                                            |
 | Ligne CO2 d'un collectif | `{before}, avant la correction de travail fait plusieurs fois : ...` avec une correction N+1 ou redondante, `{before}, avant les {n} corrections de travail fait plusieurs fois : ...` avec plusieurs                                                              |
-| Équivalence              | `L'équivalent d'au moins {n} {unité}`, puis `1 {unité} = {facteur} CO2e. Source : {source}, {millésime}`                                                                                                                                                           |
+| Équivalence              | `L'équivalent de {n_low} à {n_high} {unité}`, puis `1 {unité} = {facteur} CO2e. Source : {source}, {millésime}`                                                                                                                                                    |
 | Collectif                | `{n} corrections confirmées par la mesure, sur {s} services`, suivi d'une virgule puis de `contre {p} le mois précédent` (ou la semaine précédente, le trimestre précédent, le semestre précédent, l'année précédente) quand le Hub a compté la période précédente |
 | Familles du collectif    | `Ce qui a été corrigé` : `Travail fait plusieurs fois`, `Étapes lentes`, `Ordre dans lequel le travail était fait`                                                                                                                                                 |
 | Courbe                   | `Part du travail évitable`, `en {période}, contre {x} en {période précédente}`, `Plus c'est bas, mieux c'est.`, et la légende `Part du travail évitable, mois par mois` (ou semaine par semaine, trimestre par trimestre, semestre par semestre, année par année)  |
@@ -463,7 +480,7 @@ Les autres lignes :
 
 Dans la ligne `Mesuré avec`, les deux noms Perf Sentinel et Institut du Numérique Responsable s'impriment en gras, soulignés, dans le vert de la marque `#107a56`, et chacun reste entier sur une ligne. Les mots sont ceux du tableau.
 
-En français, une espace insécable sépare un chiffre de son unité, les groupes de milliers, et précède `:` et `%`. Chaque chiffre est arrondi vers le bas : les nombres sont exacts sous 10 000, puis gardent deux chiffres significatifs ("1,9 million"), les durées sont en millisecondes entières sous 100 ms, puis en secondes avec une décimale, et une part sous 0,1 % se lit "moins de 0,1 %". Les unités que compte une équivalence sont `repas moyen(s) en France`, `km en TGV`, `km parcourus par une voiture moyenne en France`, `smartphone(s)`, `km en train au Royaume-Uni`, `km parcourus par une voiture moyenne au Royaume-Uni` et `mile(s) parcouru(s) par une voiture moyenne aux États-Unis, à l'échappement seul`.
+En français, une espace insécable sépare un chiffre de son unité, les groupes de milliers, et précède `:` et `%`. Chaque chiffre est arrondi du côté sûr, une borne basse ou une mesure vers le bas et une borne haute vers le haut : les nombres sont exacts sous 10 000, puis gardent deux chiffres significatifs ("1,9 million"), les durées sont en millisecondes entières sous 100 ms, puis en secondes avec une décimale, et une part sous 0,1 % se lit "moins de 0,1 %". Les unités que compte une équivalence sont `repas moyen(s) en France`, `km en TGV`, `km parcourus par une voiture moyenne en France`, `smartphone(s)`, `km en train au Royaume-Uni`, `km parcourus par une voiture moyenne au Royaume-Uni` et `mile(s) parcouru(s) par une voiture moyenne aux États-Unis, à l'échappement seul`.
 
 La ligne CO2 d'une histoire couvre la seule période d'avant la correction, celle d'une courbe la période de la carte, et celle d'un collectif la période d'avant la correction de ses seules corrections N+1 et redondantes. La ligne de périmètre d'une courbe compte les jours de toutes les périodes qu'elle montre, de la première barre à la dernière.
 

@@ -19,7 +19,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
-pub const CARD_FORMAT_VERSION: u32 = 1;
+/// The format this binary writes. It still reads format 1, which signed a
+/// low CO2 bound alone and keeps its original rules.
+pub const CARD_FORMAT_VERSION: u32 = 2;
 /// The largest integer a browser reads back exactly (2^53 - 1).
 pub const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
 
@@ -82,10 +84,13 @@ pub struct StoryFigures {
     pub threshold_ms: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub co2_low_ug: Option<u64>,
+    /// Format 2 only, with `co2_low_ug`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub co2_high_ug: Option<u64>,
 }
 
 /// `waste_permille` runs oldest first, the card's period last;
-/// `avoidable_ops` and `co2_low_ug` cover the card's period.
+/// `avoidable_ops`, `co2_low_ug` and `co2_high_ug` cover the card's period.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CurveFigures {
@@ -93,6 +98,9 @@ pub struct CurveFigures {
     pub avoidable_ops: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub co2_low_ug: Option<u64>,
+    /// Format 2 only, with `co2_low_ug`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub co2_high_ug: Option<u64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -118,6 +126,9 @@ pub struct CollectiveFigures {
     pub before_fix_ops: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub co2_low_ug: Option<u64>,
+    /// Format 2 only, with `co2_low_ug`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub co2_high_ug: Option<u64>,
 }
 
 /// Untagged for serialization only: parsing goes through the angle, since
@@ -268,17 +279,29 @@ pub(crate) const KIND_LETTERS: [(PeriodKind, &str); 5] = [
 const STORY_COMPACT_KEYS: [&[&str]; 5] = [&["o"], &["b", "o"], &["o", "t"], &["m"], &["m", "u"]];
 
 impl Figures {
-    fn co2_low_ug(&self) -> Option<u64> {
+    fn co2_bounds(&self) -> (Option<u64>, Option<u64>) {
         match self {
-            Self::Story(f) => f.co2_low_ug,
-            Self::Curve(f) => f.co2_low_ug,
-            Self::Collective(f) => f.co2_low_ug,
+            Self::Story(f) => (f.co2_low_ug, f.co2_high_ug),
+            Self::Curve(f) => (f.co2_low_ug, f.co2_high_ug),
+            Self::Collective(f) => (f.co2_low_ug, f.co2_high_ug),
         }
+    }
+
+    fn co2_low_ug(&self) -> Option<u64> {
+        self.co2_bounds().0
+    }
+
+    /// Both bounds, for the card that prints a range.
+    pub(crate) fn co2_range(&self) -> Option<(u64, u64)> {
+        let (low, high) = self.co2_bounds();
+        Some((low?, high?))
     }
 }
 
 /// The fields every rule reads, shared by the input and the signed payload.
 struct Card<'a> {
+    /// The format the card is, or will be, signed in.
+    v: u32,
     angle: Angle,
     period: &'a Period,
     scope: &'a Scope,
@@ -293,6 +316,7 @@ struct Card<'a> {
 impl FullPayload {
     fn card(&self) -> Card<'_> {
         Card {
+            v: self.v,
             angle: self.angle,
             period: &self.period,
             scope: &self.scope,
@@ -309,6 +333,7 @@ impl FullPayload {
 impl CardInput {
     fn card<'a>(&'a self, figures: &'a Figures) -> Card<'a> {
         Card {
+            v: CARD_FORMAT_VERSION,
             angle: self.angle,
             period: &self.period,
             scope: &self.scope,
@@ -367,7 +392,8 @@ pub fn parse_card_input(bytes: &[u8]) -> Result<CardInput, CardError> {
 ///
 /// # Errors
 ///
-/// `unsupported_version` for `v != 1`, else as [`parse_card_input`].
+/// `unsupported_version` for a `v` other than 1 or 2, else as
+/// [`parse_card_input`] plus the rules of the payload's own format.
 pub fn parse_full_payload(canonical: &[u8]) -> Result<FullPayload, CardError> {
     let value = json_value(canonical)?;
     check_version(&value)?;
@@ -398,8 +424,8 @@ pub fn parse_full_payload(canonical: &[u8]) -> Result<FullPayload, CardError> {
 ///
 /// # Errors
 ///
-/// `unsupported_version` for `v != 1`, `malformed_input` on any shape C3
-/// does not allow.
+/// `unsupported_version` for a `v` other than 1 or 2, `malformed_input` on
+/// any shape C3 does not allow.
 pub fn parse_compact_payload(canonical: &[u8]) -> Result<CompactPayload, CardError> {
     let value = json_value(canonical)?;
     check_version(&value)?;
@@ -505,12 +531,13 @@ fn check_equivalence_country(value: &Value) -> Result<(), CardError> {
         })
 }
 
+/// Formats 1 to [`CARD_FORMAT_VERSION`] are read, each under its own rules.
 fn check_version(value: &Value) -> Result<(), CardError> {
     match value.get("v").and_then(Value::as_u64) {
-        Some(v) if v != u64::from(CARD_FORMAT_VERSION) => Err(CardError::new(
+        Some(v) if !(1..=u64::from(CARD_FORMAT_VERSION)).contains(&v) => Err(CardError::new(
             CardResult::Unrenderable,
             "unsupported_version",
-            format!("card format {v}, this binary reads {CARD_FORMAT_VERSION}"),
+            format!("card format {v}, this binary reads 1 to {CARD_FORMAT_VERSION}"),
         )),
         _ => Ok(()),
     }
@@ -643,7 +670,22 @@ fn check_scope(scope: &Scope, period_days: u32) -> Result<(), CardError> {
     Ok(())
 }
 
+/// Format 1 signed a low bound alone. Format 2 prints a range, so its two
+/// bounds come together and never cross.
+fn check_co2_bounds(v: u32, figures: &Figures) -> Result<(), CardError> {
+    match (v, figures.co2_bounds()) {
+        (1, (_, Some(_))) => Err(malformed("co2_high_ug needs card format 2")),
+        (1, _) => Ok(()),
+        (_, (Some(low), Some(high))) if high < low => {
+            Err(malformed("co2_high_ug is under co2_low_ug"))
+        }
+        (_, (Some(_), Some(_)) | (None, None)) => Ok(()),
+        _ => Err(malformed("co2_low_ug and co2_high_ug come together")),
+    }
+}
+
 fn check_figures(card: &Card<'_>) -> Result<(), CardError> {
+    check_co2_bounds(card.v, card.figures)?;
     match (card.figures, card.story) {
         (Figures::Story(f), Some(story)) => check_story_figures(f, &story.finding_type),
         (Figures::Curve(f), None) => check_curve(f),
@@ -1033,7 +1075,7 @@ pub(crate) fn compact_of(full: &FullPayload) -> Result<CompactPayload, CardError
         None => None,
     };
     Ok(CompactPayload {
-        v: CARD_FORMAT_VERSION,
+        v: full.v,
         a: letter(&ANGLE_LETTERS, &full.angle),
         p: (
             letter(&KIND_LETTERS, &full.period.kind),
@@ -1179,7 +1221,9 @@ mod tests {
                 "v"
             ]
         );
-        assert_eq!(full["v"], 1);
+        assert_eq!(full["v"], 2);
+        assert_eq!(full["figures"]["co2_low_ug"], 12_400_000_000_u64);
+        assert_eq!(full["figures"]["co2_high_ug"], 26_700_000_000_u64);
         assert_eq!(
             full["before_fix_period"],
             json!({"from": "2026-07-01", "to": "2026-07-31"})
@@ -1206,6 +1250,7 @@ mod tests {
     fn the_compact_payload_has_only_the_c3_keys() {
         let story = compact_json(&story());
         assert_eq!(keys(&story), ["a", "d", "f", "g", "k", "p", "r", "v"]);
+        assert_eq!(story["v"], 2);
         assert_eq!(story["p"], json!(["m", 20697, 20726]));
         assert_eq!(story["r"], json!([20635, 20665]));
         assert_eq!(story["g"], 20727);
@@ -1318,7 +1363,10 @@ mod tests {
         chosen["equivalence"] = json!("flight");
         assert_eq!(reason(&chosen), "unknown_equivalence");
 
-        let no_co2 = without(story(), "/figures/co2_low_ug");
+        let no_co2 = without(
+            without(story(), "/figures/co2_low_ug"),
+            "/figures/co2_high_ug",
+        );
         assert!(as_json(&payloads(&no_co2).0).get("equivalence").is_none());
     }
 
@@ -1370,6 +1418,7 @@ mod tests {
     fn the_tgv_is_chosen_only_by_id() {
         let mut small = story();
         small["figures"]["co2_low_ug"] = json!(500_000_000);
+        small["figures"]["co2_high_ug"] = json!(1_100_000_000);
         assert!(as_json(&payloads(&small).0).get("equivalence").is_none());
         small["equivalence"] = json!("tgv_km");
         assert_eq!(payloads(&small).0.equivalence.expect("chosen").id, "tgv_km");
@@ -1415,6 +1464,7 @@ mod tests {
     fn co2_needs_the_volume_it_prices() {
         let mut slow = story_input(FindingType::SlowSql);
         slow["figures"]["co2_low_ug"] = json!(12_400_000_000_u64);
+        slow["figures"]["co2_high_ug"] = json!(26_700_000_000_u64);
         assert_eq!(reason(&slow), "volume_not_avoidable");
 
         let mut collective = without(collective_input(), "/figures/before_fix_ops");
@@ -1425,6 +1475,126 @@ mod tests {
             collective_input(),
             "/figures/previous_fixes_count",
         ));
+    }
+
+    /// The error of `input`, which must be a refusal naming `needle`.
+    fn refusal_naming(input: &Value, needle: &str) {
+        let error = parse(input).expect_err("refused");
+        assert_eq!(error.reason, "malformed_input", "{error}");
+        assert!(error.detail.contains(needle), "{error}");
+    }
+
+    #[test]
+    fn a_v2_card_needs_both_co2_bounds() {
+        for input in [story(), curve_input(), collective_input()] {
+            accepted(&input);
+            let no_high = without(input.clone(), "/figures/co2_high_ug");
+            refusal_naming(&no_high, "co2_low_ug and co2_high_ug come together");
+            let no_low = without(input.clone(), "/figures/co2_low_ug");
+            refusal_naming(&no_low, "co2_low_ug and co2_high_ug come together");
+            accepted(&without(no_low, "/figures/co2_high_ug"));
+        }
+        // A card with no CO2 at all stays valid: the figure is optional.
+        accepted(&without(
+            without(curve_input(), "/figures/co2_low_ug"),
+            "/figures/co2_high_ug",
+        ));
+    }
+
+    #[test]
+    fn co2_high_under_co2_low_is_refused() {
+        for (input, low) in [
+            (story(), 12_400_000_000_u64),
+            (curve_input(), 15_800_000_000),
+            (collective_input(), 19_800_000_000),
+        ] {
+            let under = with(input.clone(), "/figures/co2_high_ug", json!(low - 1));
+            refusal_naming(&under, "co2_high_ug is under co2_low_ug");
+            // The bounds may meet, they may not cross.
+            accepted(&with(input, "/figures/co2_high_ug", json!(low)));
+        }
+    }
+
+    /// `figures` of the signed v2 payload of `input`, as v1 wrote them:
+    /// the version set to 1 and no high bound unless `keep_high`.
+    fn as_signed_v1(input: &Value, keep_high: bool) -> Vec<u8> {
+        let mut full = as_json(&payloads(input).0);
+        full["v"] = json!(1);
+        if !keep_high {
+            full["figures"]
+                .as_object_mut()
+                .expect("figures")
+                .remove("co2_high_ug");
+        }
+        canonical_bytes(&full)
+    }
+
+    #[test]
+    fn a_v1_payload_with_a_high_bound_is_refused() {
+        for input in [story(), curve_input(), collective_input()] {
+            let error = parse_full_payload(&as_signed_v1(&input, true)).expect_err("refused");
+            assert_eq!(error.reason, "malformed_input");
+            assert!(
+                error.detail.contains("co2_high_ug needs card format 2"),
+                "{error}"
+            );
+            // The same payload as v1 wrote it still parses, with its low bound alone.
+            let v1 = parse_full_payload(&as_signed_v1(&input, false)).expect("a v1 payload");
+            assert_eq!(v1.v, 1);
+            assert!(v1.figures.co2_low_ug().is_some());
+            assert_eq!(v1.figures.co2_range(), None);
+        }
+    }
+
+    #[test]
+    fn a_v1_payload_keeps_its_original_rules() {
+        // v1 never required a high bound, and a card without CO2 is v1-valid too.
+        let mut full = as_json(&payloads(&story()).0);
+        full["v"] = json!(1);
+        let figures = full["figures"].as_object_mut().expect("figures");
+        figures.remove("co2_high_ug");
+        figures.remove("co2_low_ug");
+        full.as_object_mut().expect("payload").remove("equivalence");
+        parse_full_payload(&canonical_bytes(&full)).expect("a v1 payload without CO2");
+    }
+
+    #[test]
+    fn versions_one_and_two_are_read_and_others_are_not() {
+        let (full, compact) = payloads(&story());
+        for v in [0, 3] {
+            for bytes in [canonical_bytes(&full), canonical_bytes(&compact)] {
+                let mut value: Value = serde_json::from_slice(&bytes).expect("json");
+                value["v"] = json!(v);
+                let bytes = canonical_bytes(&value);
+                for error in [
+                    parse_full_payload(&bytes).expect_err("unsupported"),
+                    parse_compact_payload(&bytes).expect_err("unsupported"),
+                ] {
+                    // The version is judged before the shape, whichever parser reads it.
+                    assert_eq!(error.reason, "unsupported_version", "v{v}");
+                    assert!(error.detail.contains("reads 1 to 2"), "{error}");
+                }
+            }
+        }
+        let mut compact_v1 = as_json(&compact);
+        compact_v1["v"] = json!(1);
+        assert_eq!(
+            parse_compact_payload(&canonical_bytes(&compact_v1))
+                .expect("a v1 compact")
+                .v,
+            1
+        );
+    }
+
+    #[test]
+    fn compact_payload_carries_the_full_version() {
+        for input in [story(), curve_input(), collective_input()] {
+            let full = payloads(&input).0;
+            assert_eq!(full.v, 2);
+            assert_eq!(compact_of(&full).expect("compact").v, 2);
+        }
+        let v1 = parse_full_payload(&as_signed_v1(&story(), false)).expect("a v1 payload");
+        assert_eq!(compact_of(&v1).expect("compact").v, 1);
     }
 
     #[test]

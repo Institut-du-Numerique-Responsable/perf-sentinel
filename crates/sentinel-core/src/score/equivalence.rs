@@ -63,22 +63,43 @@ pub fn find_equivalence_for(country: EquivalenceCountry, id: &str) -> Option<&'s
     equivalences_for(country).find(|e| e.id == id)
 }
 
-/// The CO2 a card prints: `co2_ug` rounded down to two significant
-/// figures, so the printed figure never exceeds the measure.
-#[must_use]
-pub fn printed_co2_ug(co2_ug: u64) -> u64 {
+/// The power of ten that leaves `n` two significant figures once divided.
+fn two_figure_scale(n: u64) -> u64 {
     let mut scale = 1;
-    while co2_ug / scale >= 100 {
+    while n / scale >= 100 {
         scale *= 10;
     }
+    scale
+}
+
+/// The low CO2 a card prints: `co2_ug` rounded down to two significant
+/// figures, so the printed figure never exceeds the low bound.
+#[must_use]
+pub fn printed_co2_ug(co2_ug: u64) -> u64 {
+    let scale = two_figure_scale(co2_ug);
     co2_ug / scale * scale
 }
 
-/// Floor division: the count is an "at least". Pass
+/// The high CO2 a card prints: `co2_ug` rounded up to two significant
+/// figures, so the printed figure never falls under the high bound.
+#[must_use]
+pub fn printed_co2_high_ug(co2_ug: u64) -> u64 {
+    let scale = two_figure_scale(co2_ug);
+    co2_ug.div_ceil(scale).saturating_mul(scale)
+}
+
+/// Floor division: the low end of the count range. Pass
 /// `printed_co2_ug(co2)`, never the raw measure.
 #[must_use]
 pub fn equivalence_count(e: &Equivalence, printed_co2_ug: u64) -> u64 {
     printed_co2_ug / e.per_unit_ug
+}
+
+/// Ceiling division: the high end of the count range. Pass
+/// `printed_co2_high_ug(co2)`, never the raw measure.
+#[must_use]
+pub fn equivalence_count_high(e: &Equivalence, printed_high_ug: u64) -> u64 {
+    printed_high_ug.div_ceil(e.per_unit_ug)
 }
 
 /// The largest auto row of `country` whose count is at least
@@ -258,6 +279,49 @@ mod tests {
             (0, 0),
         ] {
             assert_eq!(printed_co2_ug(raw), printed, "{raw}");
+        }
+    }
+
+    #[test]
+    fn printed_co2_high_rounds_up_to_two_significant_digits() {
+        for (raw, printed) in [
+            (12_400, 13_000),
+            (12_000, 12_000),
+            (99, 99),
+            (101, 110),
+            (999, 1_000),
+            (26_700_000_000, 27_000_000_000),
+            (0, 0),
+        ] {
+            assert_eq!(printed_co2_high_ug(raw), printed, "{raw}");
+        }
+        for raw in [1u64, 99, 100, 101, 999, 12_401, 98_700_000_000, 7_654_321] {
+            let (low, high) = (printed_co2_ug(raw), printed_co2_high_ug(raw));
+            assert!(low <= raw && raw <= high, "{raw}");
+            assert_eq!(low == high, low == raw, "{raw}");
+        }
+    }
+
+    #[test]
+    fn the_high_count_rounds_up() {
+        let first = &equivalences()[0];
+        let f = first.per_unit_ug;
+        for co2 in [2 * f, 2 * f + 1, 3 * f - 1] {
+            let count = equivalence_count_high(first, co2);
+            assert!(co2 <= count * f && (count - 1) * f < co2, "{co2}");
+        }
+        let meal = find_equivalence("meal").expect("meal row");
+        assert_eq!(
+            equivalence_count_high(meal, printed_co2_high_ug(26_700_000_000)),
+            14
+        );
+        // The high count never falls under the low one.
+        for raw in [12_400_000_000, 15_800_000_000, 19_800_000_000] {
+            assert!(
+                equivalence_count_high(meal, printed_co2_high_ug(raw))
+                    >= equivalence_count(meal, printed_co2_ug(raw)),
+                "{raw}"
+            );
         }
     }
 

@@ -1751,6 +1751,8 @@ mod tests {
             "Looking through the complete history of all their orders, with every filter used"
         );
         input["figures"]["cited_ops"] = json!(1284);
+        input["figures"]["co2_low_ug"] = json!(9_870_000_000_u64);
+        input["figures"]["co2_high_ug"] = json!(98_700_000_000_u64);
         assert_eq!(
             input["org"]["name"].as_str().map(|s| s.chars().count()),
             Some(60)
@@ -1832,6 +1834,7 @@ mod tests {
                 input["equivalence"] = json!(e.id);
                 // The longest count a chosen row allows.
                 input["figures"]["co2_low_ug"] = json!(e.per_unit_ug * 999);
+                input["figures"]["co2_high_ug"] = json!(e.per_unit_ug * 9_990);
                 let mut pages = carousel(&input);
                 pages.push(image(&input));
                 for op in pages.iter().flatten() {
@@ -1877,6 +1880,7 @@ mod tests {
         input["equivalence_country"] = serde_json::to_value(e.countries[0]).expect("serializes");
         input["equivalence"] = json!(e.id);
         input["figures"]["co2_low_ug"] = json!(e.per_unit_ug * count);
+        input["figures"]["co2_high_ug"] = json!(e.per_unit_ug * count * 10);
         let url = compact_url_of(&input);
         let mut payload = full_payload(&input);
         assert!(equivalence_lines(&payload).is_some(), "{} {count}", e.id);

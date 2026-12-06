@@ -15,7 +15,8 @@
     "services_count": 3,
     "fixes_by_family_count": { "extra_calls": 4, "slow_calls": 2, "call_architecture": 1 },
     "before_fix_ops": 3100000,
-    "co2_low_ug": 19800000000
+    "co2_low_ug": 19800000000,
+    "co2_high_ug": 43600000000
   },
   "before_fix_period": { "from": "2026-08-01", "to": "2026-08-31" },
   "free": {},
