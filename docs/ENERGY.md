@@ -88,6 +88,11 @@ The tool is a directional waste counter with increasingly good energy anchoring,
 
 The avoidable figures are an attributional share, in the sense of the UNEP/SETAC life cycle assessment glossary (2011, p. 132-133): they assign to the avoidable operations a share of the energy of the window, in proportion to their count. They do not forecast what a fix saves. Idle power drops only when the fix frees capacity that is then handed back: a server draws a large share of its full-load power at zero load (about half in 2007 according to Barroso and Hölzle, 25.7% on average across the 2024 SPECpower results according to Tröpgen et al. 2024). Embodied carbon moves only with reservations or hardware, as the SCI specification allocates it by reserved time and resources. A claim of avoided emissions is reported apart from the inventory (WBCSD, *Guidance on Avoided Emissions*, 2023). The definitions and the references are in [METHODOLOGY.md](METHODOLOGY.md#avoidable-energy-is-an-attributional-share).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/attributed-vs-saved_dark.svg">
+  <img alt="Illustrative server power model: the avoidable share Perf Sentinel reports includes idle power, a fix saves only the dynamic drop unless freed capacity is handed back" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/attributed-vs-saved.svg">
+</picture>
+
 ## Sources
 
 What each external source contributes to the numbers above:

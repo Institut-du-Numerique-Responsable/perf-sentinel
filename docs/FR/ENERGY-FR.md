@@ -88,6 +88,11 @@ L'outil est un compteur directionnel de gaspillage avec un ancrage énergétique
 
 Les chiffres évitables sont une part attributionnelle, au sens du glossaire d'analyse du cycle de vie de l'UNEP/SETAC (2011, p. 132-133) : ils attribuent aux opérations évitables une part de l'énergie de la fenêtre, au prorata de leur nombre. Ils ne prédisent pas ce qu'une correction économise. La puissance au repos ne baisse que si la correction libère une capacité qui est ensuite rendue : un serveur tire à charge nulle une grande part de sa puissance à pleine charge (environ la moitié en 2007 selon Barroso et Hölzle, 25,7 % en moyenne sur les résultats SPECpower de 2024 selon Tröpgen et al. 2024). Le carbone embarqué ne bouge qu'avec les réservations ou le matériel, puisque la spécification SCI le répartit selon le temps et les ressources réservés. Une revendication d'émissions évitées se déclare à part de l'inventaire (WBCSD, *Guidance on Avoided Emissions*, 2023). Les définitions et les références sont dans [METHODOLOGY-FR.md](METHODOLOGY-FR.md#lénergie-évitable-est-une-part-attributionnelle).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/attributed-vs-saved_fr_dark.svg">
+  <img alt="Modèle illustratif de la puissance d'un serveur : la part évitable rapportée par Perf Sentinel inclut la puissance au repos, un correctif n'économise que la baisse dynamique sauf si la capacité libérée est rendue" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/attributed-vs-saved_fr.svg">
+</picture>
+
 ## Sources
 
 Ce que chaque source externe apporte aux chiffres ci-dessus :
