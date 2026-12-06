@@ -1528,6 +1528,31 @@ fn log_embed_trim(stats: &sentinel_core::report::html::RenderStats, explicit_cap
     }
 }
 
+/// One summary line per calibrated service. The baseline is the one the
+/// factor was computed against, so the printed ratio equals the factor: the
+/// flat proxy when weights are off, that service's weighted proxy (the flat
+/// proxy times the mean weight of its ops) when they are on.
+fn calibration_summary_line(
+    r: &sentinel_core::calibrate::CalibrationResult,
+    per_operation_coefficients: bool,
+) -> String {
+    let per_op_uwh = r.energy_per_op_kwh * 1e9; // kWh to µWh
+    let service = sanitize_for_terminal(&r.service);
+    if per_operation_coefficients {
+        let weighted_uwh = r.default_energy_per_op_kwh * r.mean_weight * 1e9;
+        format!(
+            "  {service}: {:.1}x weighted proxy (measured {per_op_uwh:.2} \u{00b5}Wh/op vs weighted proxy {weighted_uwh:.2} \u{00b5}Wh/op)",
+            r.factor
+        )
+    } else {
+        let default_uwh = r.default_energy_per_op_kwh * 1e9;
+        format!(
+            "  {service}: {:.1}x default (measured {per_op_uwh:.2} \u{00b5}Wh/op vs default {default_uwh:.2} \u{00b5}Wh/op)",
+            r.factor
+        )
+    }
+}
+
 fn cmd_calibrate(
     traces_path: &std::path::Path,
     energy_path: &std::path::Path,
@@ -1615,14 +1640,9 @@ fn cmd_calibrate(
         window_label
     );
     for r in &results {
-        let per_op_uwh = r.energy_per_op_kwh * 1e9; // kWh to µWh
-        let default_uwh = r.default_energy_per_op_kwh * 1e9;
         eprintln!(
-            "  {}: {:.1}x default (measured {:.2} \u{00b5}Wh/op vs default {:.2} \u{00b5}Wh/op)",
-            sanitize_for_terminal(&r.service),
-            r.factor,
-            per_op_uwh,
-            default_uwh
+            "{}",
+            calibration_summary_line(r, config.green.per_operation_coefficients)
         );
     }
 
@@ -1880,6 +1900,61 @@ mod tests {
         let flags = watch_flags_toml(Some("a\"b\\c"), None, None, None);
         let config = load_config_files(&main, false, flags.as_deref()).unwrap();
         assert_eq!(config.daemon.listen_addr, "a\"b\\c");
+    }
+
+    /// A calibrated service as `calibrate` returns it: `factor` against the
+    /// weighted proxy when `weighted`, against the flat one otherwise.
+    fn calibrated_service(weighted: bool) -> sentinel_core::calibrate::CalibrationResult {
+        let (default, mean_weight, energy_per_op_kwh) = (1e-7, 0.840_909, 6.373_11e-6);
+        let baseline = if weighted {
+            default * mean_weight
+        } else {
+            default
+        };
+        sentinel_core::calibrate::CalibrationResult {
+            service: "svc".to_string(),
+            total_ops: 22,
+            total_energy_kwh: energy_per_op_kwh * 22.0,
+            energy_per_op_kwh,
+            default_energy_per_op_kwh: default,
+            factor: energy_per_op_kwh / baseline,
+            mean_weight,
+        }
+    }
+
+    /// The two figures a summary line prints, in order.
+    fn printed_energies(line: &str) -> Vec<f64> {
+        line.split_whitespace()
+            .filter_map(|word| word.parse().ok())
+            .collect()
+    }
+
+    #[test]
+    fn calibration_summary_ratio_matches_the_factor_with_weights_on() {
+        let r = calibrated_service(true);
+        let line = calibration_summary_line(&r, true);
+        assert_eq!(
+            line,
+            "  svc: 75.8x weighted proxy (measured 6373.11 \u{00b5}Wh/op vs weighted proxy 84.09 \u{00b5}Wh/op)"
+        );
+        let [measured, baseline] = printed_energies(&line)[..] else {
+            panic!("expected two figures in {line}");
+        };
+        assert!((measured / baseline - r.factor).abs() / r.factor < 1e-3);
+    }
+
+    #[test]
+    fn calibration_summary_keeps_the_flat_wording_with_weights_off() {
+        let r = calibrated_service(false);
+        let line = calibration_summary_line(&r, false);
+        assert_eq!(
+            line,
+            "  svc: 63.7x default (measured 6373.11 \u{00b5}Wh/op vs default 100.00 \u{00b5}Wh/op)"
+        );
+        let [measured, baseline] = printed_energies(&line)[..] else {
+            panic!("expected two figures in {line}");
+        };
+        assert!((measured / baseline - r.factor).abs() / r.factor < 1e-3);
     }
 
     #[test]
