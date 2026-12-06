@@ -43,14 +43,15 @@ FR = {
     "`:4318` OTLP HTTP, `/metrics`, `/api/*`": "`:4318` OTLP HTTP, `/metrics`, `/api/*`",
     "`Deployment` by default,": "`Deployment` par défaut,",
     "or `StatefulSet`, `DaemonSet`": "ou `StatefulSet`, `DaemonSet`",
-    "optional: ServiceMonitor, PrometheusRule,": "en option : ServiceMonitor, PrometheusRule,",
-    "NetworkPolicy, Ingress (off by default)": "NetworkPolicy, Ingress (désactivé par défaut)",
+    "optional: `ServiceMonitor`, `PrometheusRule`,": "en option : `ServiceMonitor`, `PrometheusRule`,",
+    "`NetworkPolicy`, `Ingress` (off by default)": "`NetworkPolicy`, `Ingress` (désactivé\npar défaut)",
     "`monitoring` namespace": "namespace `monitoring`",
     "Tempo": "Tempo",
     "trace storage": "stockage des traces",
     "Prometheus": "Prometheus",
-    "through the optional": "par le ServiceMonitor",
-    "ServiceMonitor": "optionnel",
+    "scrapes `/metrics`": "collecte `/metrics`",
+    "through the optional": "par le `ServiceMonitor`",
+    "`ServiceMonitor`": "optionnel",
     "scrape": "collecte",
 }
 NOTE = ("If the collector samples, give perf-sentinel its own unsampled pipeline: the daemon cannot tell a kept "
@@ -79,7 +80,7 @@ def draw(theme, prefix, lang="en"):
         ("body", "`ClusterIP` Service: `:4317` OTLP gRPC,"), ("body", "`:4318` OTLP HTTP, `/metrics`, `/api/*`"),
         ("body", "`Deployment` by default,"), ("body", "or `StatefulSet`, `DaemonSet`"),
         ("gap", 4),
-        ("body", "optional: ServiceMonitor, PrometheusRule,"), ("body", "NetworkPolicy, Ingress (off by default)"),
+        ("body", "optional: `ServiceMonitor`, `PrometheusRule`,"), ("body", "`NetworkPolicy`, `Ingress` (off by default)"),
     ], kind="focal")
     zb = ps[1] + ps[3] + 24
     f.zone(bx, 24, bw, zb - 24, "`observability` namespace", None)
@@ -95,8 +96,11 @@ def draw(theme, prefix, lang="en"):
     # Tempo and Prometheus.
     tempo = f.node(cx_ + 20, col[1] + 24, cw - 40, [("name", "Tempo"), ("body", "trace storage")])
     prom = f.node(cx_ + 20, ps[1] + 24, cw - 40, [
-        ("name", "Prometheus"), ("body", "through the optional"), ("body", "ServiceMonitor")], kind="soft")
-    f.zone(cx_, 24, cw, zb - 24, "`monitoring` namespace", None)
+        ("name", "Prometheus"), ("body", "scrapes `/metrics`"), ("body", "through the optional"),
+        ("body", "`ServiceMonitor`")], kind="soft")
+    # Only Tempo: the chart puts its ServiceMonitor in the release namespace
+    # by default (templates/servicemonitor.yaml), Prometheus runs wherever it runs.
+    f.zone(cx_, 24, cw, tempo[1] + tempo[3] + 24 - 24, "`monitoring` namespace", None)
 
     # Wires.
     am = col[1] + 40

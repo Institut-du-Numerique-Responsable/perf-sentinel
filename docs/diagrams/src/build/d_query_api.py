@@ -19,18 +19,20 @@ W = 1040
 # Code constants the figure draws, checked against the Rust sources by build.py.
 MAX_FINDINGS = 1000
 DETECTIONS_PAGE = 1000
+DETECTIONS_MAX = 5000
 LARGE_READS = 8
 MAX_ACKS = 10_000
 RUST_INPUTS = {
     "crates/sentinel-core/src/daemon/query_api/mod.rs": {
         "MAX_FINDINGS_LIMIT": MAX_FINDINGS,
         "DEFAULT_DETECTIONS_LIMIT": DETECTIONS_PAGE,
+        "MAX_DETECTIONS_LIMIT": DETECTIONS_MAX,
         "MAX_LARGE_READS_IN_FLIGHT": LARGE_READS,
     },
     "crates/sentinel-core/src/daemon/ack.rs": {"MAX_ACTIVE_ACKS": MAX_ACKS},
 }
-L_FINDINGS = f"`FindingsStore`, {MAX_FINDINGS} at most"
-L_DETECTIONS = f"ledger, pages of {DETECTIONS_PAGE}"
+L_FINDINGS = f"`FindingsStore`, {MAX_FINDINGS:,} at most"
+L_DETECTIONS = f"ledger, pages of {DETECTIONS_PAGE:,} by default (max {DETECTIONS_MAX:,})"
 L_LARGE = f"{LARGE_READS} large reads at once, then 503"
 L_ACKS = f"JSONL, {MAX_ACKS:,} active at most"
 
@@ -49,12 +51,14 @@ FR = {
     "`correlations`, `status`,": "`correlations`, `status`,",
     "`incidents`: text or JSON": "`incidents` : texte ou JSON",
     "`query inspect`": "`query inspect`",
-    "TUI on `/api/export/report`;": "TUI sur `/api/export/report` ;",
+    "TUI on `/api/findings`, then": "TUI sur `/api/findings`, puis",
+    "`/api/explain/{trace_id}`,": "`/api/explain/{trace_id}`,",
+    "`/api/correlations` and": "`/api/correlations` et",
+    "`/api/export/report`;": "`/api/export/report` ;",
     "key `a` acks, `u` revokes": "touche `a` pour acquitter,\n`u` pour révoquer",
     "`query monitor`": "`query monitor`",
-    "TUI on status, config,": "TUI sur statut, config,",
-    "energy, acks, incidents,": "énergie, acks, incidents,",
-    "findings and the export": "findings et export",
+    "TUI on the export, energy,": "TUI sur l'export, l'énergie,",
+    "status, config, incidents": "le statut, la config,\nles incidents",
     "`ack create`, `revoke`, `list`": "`ack create`, `revoke`, `list`",
     "CLI on the ack routes": "CLI sur les routes d'ack",
     "HTML live mode": "Mode HTML en direct",
@@ -70,11 +74,11 @@ FR = {
     "`GET /metrics`": "`GET /metrics`",
     "`GET /health`": "`GET /health`",
     "HTTP server on `:4318`": "Serveur HTTP sur `:4318`",
-    "a `Host` check in front of every route, one-minute timeout":
-        "une vérification de `Host` devant chaque route, délai d'une minute",
+    "a `Host` check on a loopback bind or with `allowed_hosts`, one-minute timeout":
+        "une vérification de `Host` en loopback ou avec `allowed_hosts`, délai d'une minute",
     "Reads": "Lectures",
     "`GET /api/findings`": "`GET /api/findings`",
-    L_FINDINGS: f"`FindingsStore`, {MAX_FINDINGS} au plus",
+    L_FINDINGS: f"`FindingsStore`, {MAX_FINDINGS:_} au plus".replace("_", " "),
     "`GET /api/findings/{trace_id}`": "`GET /api/findings/{trace_id}`",
     "`FindingsStore`": "`FindingsStore`",
     "`GET /api/explain/{trace_id}`": "`GET /api/explain/{trace_id}`",
@@ -82,9 +86,9 @@ FR = {
     "`GET /api/correlations`": "`GET /api/correlations`",
     "correlator": "corrélateur",
     "`GET /api/detections`": "`GET /api/detections`",
-    L_DETECTIONS: f"registre, pages de {DETECTIONS_PAGE}",
+    L_DETECTIONS: f"registre, pages de {DETECTIONS_PAGE:_} par défaut ({DETECTIONS_MAX:_} au plus)".replace("_", " "),
     "`GET /api/export/report`": "`GET /api/export/report`",
-    "every store; 503 until a batch": "tous les stores ; 503 avant un lot",
+    "every store; empty report until a batch": "tous les stores ; rapport vide avant le premier lot",
     "`GET /api/status`": "`GET /api/status`",
     "`MetricsState`": "`MetricsState`",
     "`GET /api/config`": "`GET /api/config`",
@@ -107,16 +111,17 @@ FR = {
     "`api_enabled = false` drops `/api/*`": "`api_enabled = false` retire `/api/*`",
     "write keys: `[daemon.ack] api_key`,": "clés d'écriture : `[daemon.ack] api_key`,",
     "`[daemon.incidents] api_key`": "`[daemon.incidents] api_key`",
-    "`read_api_key`: reads, no writes": "`read_api_key` : lectures sans écriture",
+    "`read_api_key` opens the two GETs they gate:": "`read_api_key` ouvre les deux GET qu'elles gardent :",
+    "`/api/acks`, `/api/incidents`, no writes": "`/api/acks`, `/api/incidents`, sans écriture",
     "`require_read_key`: every GET keyed": "`require_read_key` : clé pour chaque GET",
     L_LARGE: f"{LARGE_READS} lectures lourdes à la fois, puis 503",
     "large: findings, detections,": "lourdes : findings, détections,",
     "correlations, export": "corrélations, export",
     "reads, writes": "lit, écrit",
     "Daemon state": "État du daemon",
-    "filled by the analysis worker, except the acks and the incidents":
-        "rempli par le worker d'analyse, sauf les acks et les incidents",
-    "ring, `max_retained_findings`": "anneau, `max_retained_findings`",
+    "the worker fills the stores, the event loop `TraceWindow`; the listeners feed `MetricsState` too; acks and incidents come over HTTP":
+        "le worker remplit les stores, la boucle `TraceWindow` ; les listeners alimentent aussi `MetricsState` ; acks et incidents arrivent par HTTP",
+    "ring, `max_retained_findings`": "buffer circulaire,\n`max_retained_findings`",
     "`TracesStore`": "`TracesStore`",
     "masked span trees": "arbres de spans masqués",
     "live traces, LRU and TTL": "traces en cours, LRU et TTL",
@@ -139,10 +144,11 @@ def draw(theme, prefix, lang="en"):
     clients = [
         [[("name", "`perf-sentinel query`"), ("body", "`findings`, `explain`,"),
           ("body", "`correlations`, `status`,"), ("body", "`incidents`: text or JSON")],
-         [("name", "`query inspect`"), ("body", "TUI on `/api/export/report`;"),
-          ("body", "key `a` acks, `u` revokes")],
-         [("name", "`query monitor`"), ("body", "TUI on status, config,"),
-          ("body", "energy, acks, incidents,"), ("body", "findings and the export")],
+         [("name", "`query inspect`"), ("body", "TUI on `/api/findings`, then"),
+          ("body", "`/api/explain/{trace_id}`,"), ("body", "`/api/correlations` and"),
+          ("body", "`/api/export/report`;"), ("body", "key `a` acks, `u` revokes")],
+         [("name", "`query monitor`"), ("body", "TUI on the export, energy,"),
+          ("body", "status, config, incidents")],
          [("name", "`ack create`, `revoke`, `list`"), ("body", "CLI on the ack routes")]],
         [[("name", "HTML live mode"), ("mono", "`report --daemon-url`"), ("body", "Ack and Revoke buttons")],
          [("name", "Snapshot to HTML"), ("mono", "`report --input -`"), ("body", "fed by `/api/export/report`")],
@@ -168,7 +174,7 @@ def draw(theme, prefix, lang="en"):
         ("row", "body", "`GET /api/explain/{trace_id}`", "body", "`TraceWindow`, live traces"),
         ("row", "body", "`GET /api/correlations`", "body", "correlator"),
         ("row", "body", "`GET /api/detections`", "body", L_DETECTIONS),
-        ("row", "body", "`GET /api/export/report`", "body", "every store; 503 until a batch"),
+        ("row", "body", "`GET /api/export/report`", "body", "every store; empty report until a batch"),
         ("row", "body", "`GET /api/status`", "body", "`MetricsState`"),
         ("row", "body", "`GET /api/config`", "body", "effective `[daemon]`"),
         ("row", "body", "`GET /api/energy`", "body", "energy backends, health"),
@@ -195,7 +201,8 @@ def draw(theme, prefix, lang="en"):
         ("body", "`api_enabled = false` drops `/api/*`"),
         ("body", "write keys: `[daemon.ack] api_key`,"),
         ("body", "`[daemon.incidents] api_key`"),
-        ("body", "`read_api_key`: reads, no writes"),
+        ("body", "`read_api_key` opens the two GETs they gate:"),
+        ("body", "`/api/acks`, `/api/incidents`, no writes"),
         ("body", "`require_read_key`: every GET keyed"),
         ("body", L_LARGE),
         ("body", "large: findings, detections,"),
@@ -203,7 +210,7 @@ def draw(theme, prefix, lang="en"):
     ])
     z2b = max(outside[1] + outside[3], gates[1] + gates[3]) + 24
     f.zone(32, z2, 976, z2b - z2, "HTTP server on `:4318`",
-           "a `Host` check in front of every route, one-minute timeout")
+           "a `Host` check on a loopback bind or with `allowed_hosts`, one-minute timeout")
     f.wire([(860, z1b), (860, z2)])
 
     # Daemon state (mod.rs run, query_api/mod.rs QueryApiState).
@@ -226,7 +233,7 @@ def draw(theme, prefix, lang="en"):
             f.node(x, y, 216, lines, kind=kind, h=h)
         y += h + 20
     z3b = y - 20 + 24
-    f.zone(32, z3, 976, z3b - z3, "Daemon state", "filled by the analysis worker, except the acks and the incidents")
+    f.zone(32, z3, 976, z3b - z3, "Daemon state", "the worker fills the stores, the event loop `TraceWindow`; the listeners feed `MetricsState` too; acks and incidents come over HTTP")
     f.wire([(860, z2b), (860, z3)])
     f.label(850, (z2b + z3) / 2, "reads, writes", anchor="end")
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="1040" height="524" viewBox="0 0 1040 524" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="helm-topology-fr-dark-title helm-topology-fr-dark-desc" id="helm-topology-fr-dark-root">
+<svg width="1040" height="540" viewBox="0 0 1040 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="helm-topology-fr-dark-title helm-topology-fr-dark-desc" id="helm-topology-fr-dark-root">
           <title id="helm-topology-fr-dark-title">Topologie du déploiement Helm</title>
           <desc id="helm-topology-fr-dark-desc">Les pods applicatifs envoient de l'OTLP ou du Zipkin à l'OpenTelemetry Collector amont, dans le namespace observability. Il exporte en OTLP gRPC sur 4317 vers Tempo pour le stockage et vers le daemon perf-sentinel que ce chart déploie derrière un Service ClusterIP sur 4317 et 4318. Prometheus lit ses /metrics par le ServiceMonitor optionnel.</desc>
           <defs>
@@ -17,14 +17,14 @@
 }</style><marker id="helm-topology-fr-dark-helm-topology-fr-dark-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a9b9b0"/></marker><marker id="helm-topology-fr-dark-helm-topology-fr-dark-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3ecf9d"/></marker></defs>
           <rect width="100%" height="100%" fill="#141a17"/>
           <!-- zones -->
-          <rect x="304" y="24" width="376" height="428" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
+          <rect x="304" y="24" width="376" height="444" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
           <text x="324" y="50" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em" xml:space="preserve">NAMESPACE </text>
           <rect x="405.4" y="38.89" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="409.4" y="50" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">observability</text>
           <rect x="32" y="24" width="176" height="296" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
           <text x="52" y="50" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">APPLICATIONS</text>
           <text x="52" y="68" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">dans leurs namespaces</text>
-          <rect x="800" y="24" width="208" height="428" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
+          <rect x="800" y="24" width="208" height="168" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
           <text x="820" y="50" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em" xml:space="preserve">NAMESPACE </text>
           <rect x="901.4" y="38.89" width="74" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="905.4" y="50" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">monitoring</text>
@@ -32,7 +32,7 @@
           <path d="M208,128 L324,128" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#helm-topology-fr-dark-helm-topology-fr-dark-arrow)"/>
           <path d="M660,140 L820,140" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#helm-topology-fr-dark-helm-topology-fr-dark-arrow)"/>
           <path d="M492,212 L492,268" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#helm-topology-fr-dark-helm-topology-fr-dark-arrow)"/>
-          <path d="M820,328 L660,328" fill="none" stroke="#a9b9b0" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#helm-topology-fr-dark-helm-topology-fr-dark-arrow)"/>
+          <path d="M820,336 L660,336" fill="none" stroke="#a9b9b0" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#helm-topology-fr-dark-helm-topology-fr-dark-arrow)"/>
           <!-- labels -->
           <rect x="220.2" y="106" width="91.6" height="16" rx="2" fill="#141a17"/>
           <text x="266" y="117.6" fill="#97a59d" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.06em" text-anchor="middle">OTLP, ZIPKIN</text>
@@ -40,8 +40,8 @@
           <text x="740" y="129.6" fill="#97a59d" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.06em" text-anchor="middle">OTLP GRPC 4317</text>
           <rect x="502" y="232" width="105.2" height="16" rx="2" fill="#1a211d"/>
           <text x="554.6" y="243.6" fill="#97a59d" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.06em" text-anchor="middle">OTLP GRPC 4317</text>
-          <rect x="707.8" y="306" width="64.4" height="16" rx="2" fill="#141a17"/>
-          <text x="740" y="317.6" fill="#97a59d" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.06em" text-anchor="middle">COLLECTE</text>
+          <rect x="707.8" y="314" width="64.4" height="16" rx="2" fill="#141a17"/>
+          <text x="740" y="325.6" fill="#97a59d" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.06em" text-anchor="middle">COLLECTE</text>
           <!-- nodes -->
           <rect x="324" y="88" width="336" height="124" rx="6" fill="#141a17"/>
           <rect x="324" y="88" width="336" height="124" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
@@ -68,8 +68,8 @@
           <text x="485.99" y="180.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> et</text>
           <rect x="336" y="185.39" width="126.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="340" y="196.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">otlp/perf-sentinel</text>
-          <rect x="324" y="268" width="336" height="160" rx="6" fill="#141a17"/>
-          <rect x="324" y="268" width="336" height="160" rx="6" fill="#173a2d" stroke="#3ecf9d" stroke-width="1.4"/>
+          <rect x="324" y="268" width="336" height="176" rx="6" fill="#141a17"/>
+          <rect x="324" y="268" width="336" height="176" rx="6" fill="#173a2d" stroke="#3ecf9d" stroke-width="1.4"/>
           <text x="340" y="291.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">CE CHART</text>
           <rect x="336" y="299.39" width="133.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="340" y="310.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">perf-sentinel watch</text>
@@ -97,8 +97,20 @@
           <text x="437.07" y="376.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, </text>
           <rect x="442.22" y="365.39" width="67.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="446.22" y="376.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">DaemonSet</text>
-          <text x="340" y="396.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">en option : ServiceMonitor, PrometheusRule,</text>
-          <text x="340" y="412.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">NetworkPolicy, Ingress (désactivé par défaut)</text>
+          <text x="340" y="396.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">en option : </text>
+          <rect x="399.34" y="385.39" width="100.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="403.34" y="396.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ServiceMonitor</text>
+          <text x="499.74" y="396.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, </text>
+          <rect x="504.89" y="385.39" width="100.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="508.89" y="396.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">PrometheusRule</text>
+          <text x="605.29" y="396.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">,</text>
+          <rect x="336" y="401.39" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="340" y="412.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">NetworkPolicy</text>
+          <text x="429.8" y="412.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, </text>
+          <rect x="434.95" y="401.39" width="54.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="438.95" y="412.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">Ingress</text>
+          <text x="489.15" y="412.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> (désactivé</text>
+          <text x="340" y="428.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">par défaut)</text>
           <rect x="52" y="88" width="136" height="40" rx="6" fill="#141a17"/>
           <rect x="52" y="88" width="136" height="40" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="68" y="113.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">api-gateway</text>
@@ -115,11 +127,16 @@
           <rect x="820" y="112" width="168" height="56" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="836" y="137.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Tempo</text>
           <text x="836" y="153.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">stockage des traces</text>
-          <rect x="820" y="292" width="168" height="72" rx="6" fill="#141a17"/>
-          <rect x="820" y="292" width="168" height="72" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1" stroke-dasharray="4,3"/>
+          <rect x="820" y="292" width="168" height="88" rx="6" fill="#141a17"/>
+          <rect x="820" y="292" width="168" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1" stroke-dasharray="4,3"/>
           <text x="836" y="317.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Prometheus</text>
-          <text x="836" y="333.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">par le ServiceMonitor</text>
-          <text x="836" y="349.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">optionnel</text>
-          <text x="32" y="484" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">Si le collector échantillonne, donnez à perf-sentinel son propre pipeline non échantillonné : le daemon ne distingue pas une trace</text>
-          <text x="32" y="500" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">conservée d'une trace complète, et ses comptes décriraient l'échantillon. N'échantillonnez que la branche Tempo, qui paie le stockage.</text>
+          <text x="836" y="333.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">collecte </text>
+          <rect x="881.74" y="322.39" width="60.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="885.74" y="333.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/metrics</text>
+          <text x="836" y="349.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">par le </text>
+          <rect x="868.92" y="338.39" width="100.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="872.92" y="349.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ServiceMonitor</text>
+          <text x="836" y="365.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">optionnel</text>
+          <text x="32" y="500" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">Si le collector échantillonne, donnez à perf-sentinel son propre pipeline non échantillonné : le daemon ne distingue pas une trace</text>
+          <text x="32" y="516" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">conservée d'une trace complète, et ses comptes décriraient l'échantillon. N'échantillonnez que la branche Tempo, qui paie le stockage.</text>
         </svg>

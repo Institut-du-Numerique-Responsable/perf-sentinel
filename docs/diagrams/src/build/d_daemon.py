@@ -51,7 +51,7 @@ FR = {
     "NDJSON lines, Unix only": "lignes NDJSON, Unix seulement",
     "Memory guard": "Garde-fou mémoire",
     "above the cgroup v2 mark,": "au-delà du seuil cgroup v2,",
-    "the listeners refuse work": "les listeners refusent\nle travail",
+    "the listeners refuse work": "les listeners refusent\nles requêtes",
     "Event loop": "Boucle d'événements",
     "one `tokio::select!`, four arms": "un seul `tokio::select!`, quatre branches",
     "Receive a batch": "Recevoir un lot",
@@ -68,11 +68,12 @@ FR = {
     "swept every TTL/2": "balayée toutes les TTL/2",
     "(100 ms at least)": "(100 ms au moins)",
     "Hand off": "Passage au worker",
-    "`try_reserve`: never waits": "`try_reserve` : n'attend jamais",
+    "`try_reserve`: never waits;": "`try_reserve` : n'attend jamais ;",
+    "an accepted batch leaves": "un lot accepté part avec",
+    "with the carbon context": "le contexte carbone",
+    "of that moment;": "du moment ;",
     "queue full or worker gone:": "si la file est pleine ou\nle worker arrêté, le lot",
     "the batch is shed, counted": "est délesté et compté",
-    "with the carbon context": "avec le contexte carbone",
-    "of that moment": "de l'instant",
     "Shutdown": "Arrêt",
     "SIGINT or SIGTERM: stop the listeners and scrapers,": "SIGINT ou SIGTERM : arrêt des listeners et des scrapers,",
     "drain the queue and the window, wait for the worker": "vidage de la file et de la fenêtre, attente du worker",
@@ -81,7 +82,7 @@ FR = {
     "Energy, first that answers": "Énergie, par priorité",
     "Alumet, Scaphandre, Kepler,": "Alumet, Scaphandre, Kepler,",
     "Redfish, cloud SPECpower": "Redfish, cloud SPECpower",
-    "Grid intensity": "Intensité du réseau",
+    "Grid intensity": "Intensité du réseau\nélectrique",
     "8 grid operator feeds,": "8 flux de gestionnaires\nde réseau,",
     "then Electricity Maps": "puis Electricity Maps",
     "Sources": "Sources",
@@ -100,12 +101,12 @@ FR = {
     "`AnalysisWorkerStopped`": "`AnalysisWorkerStopped`",
     "for the supervisor to restart": "pour que le superviseur relance le daemon",
     "Outputs": "Sorties",
-    "each scored batch": "chaque lot analysé",
+    "each analyzed batch": "chaque lot analysé",
     "stdout": "stdout",
     "NDJSON findings": "findings en NDJSON",
     "`findings_stdout`": "`findings_stdout`",
     "`FindingsStore`": "`FindingsStore`",
-    "ring, oldest out first": "anneau, le plus ancien sort",
+    "ring, oldest out first": "buffer circulaire :\nle plus ancien sort",
     "`max_retained_findings`": "`max_retained_findings`",
     "`TracesStore`": "`TracesStore`",
     "masked span trees": "arbres de spans masqués",
@@ -174,9 +175,10 @@ def draw(theme, prefix, lang="en"):
     a, b, c = (f.node(x, ly, lw, lines, h=rh) for x, lines in zip(lx, row1))
     hy = ly + rh + 28
     hand = f.node(lx[2], hy, lw, [
-        ("name", "Hand off"), ("body", "`try_reserve`: never waits"),
+        ("name", "Hand off"), ("body", "`try_reserve`: never waits;"),
+        ("body", "an accepted batch leaves"), ("body", "with the carbon context"),
+        ("body", "of that moment;"),
         ("body", "queue full or worker gone:"), ("body", "the batch is shed, counted"),
-        ("body", "with the carbon context"), ("body", "of that moment"),
     ])
     stop = f.node(lx[0], hy, lx[2] - 24 - lx[0], [
         ("name", "Shutdown"),
@@ -248,7 +250,7 @@ def draw(theme, prefix, lang="en"):
             f.node(x, y, 216, lines, kind=kind, h=h)
         y += h + 20
     z4b = y - 20 + 24
-    f.zone(32, z4, 976, z4b - z4, "Outputs", "each scored batch")
+    f.zone(32, z4, 976, z4b - z4, "Outputs", "each analyzed batch")
     f.wire([(352, proc_[1] + proc_[3]), (352, z4)])
 
     # HTTP reads (listeners.rs build_http_router, query_api/mod.rs).
