@@ -47,7 +47,7 @@ s_doi_normalization() {
 }
 s_doi_case() {
   put docs/A.md 'See 10.1109/CCGRID57682.2023.00020 for the figures.'
-  registries '- doi:10.1109/CCGRID57682.2023.00020'
+  registries '- doi:10.1109/CCGrid57682.2023.00020'
 }
 s_arxiv_missing_in_rs() {
   put crates/a/src/lib.rs '//! See arXiv:2401.15985 for the method.'
@@ -56,6 +56,10 @@ s_arxiv_missing_in_rs() {
 s_arxiv_version_suffix() {
   put docs/A.md 'Read https://arxiv.org/abs/2401.15985v2 first.'
   registries '- arXiv:2401.15985'
+}
+s_arxiv_html() {
+  put docs/A.md 'Read https://arxiv.org/html/2401.15985v2 first.'
+  registries '- doi:10.1145/3177754'
 }
 s_superpowers_ignored() {
   put docs/superpowers/x.md 'Cites 10.1109/TPDS.2024.3492336.'
@@ -117,6 +121,8 @@ run_scenario "doi-case" 0 s_doi_case ""
 run_scenario "arxiv-missing-in-rs" 1 s_arxiv_missing_in_rs \
   "missing: 2401.15985 (crates/a/src/lib.rs:1)"
 run_scenario "arxiv-version-suffix" 0 s_arxiv_version_suffix ""
+run_scenario "arxiv-html" 1 s_arxiv_html \
+  "missing: 2401.15985 (docs/A.md:1)"
 run_scenario "superpowers-ignored" 0 s_superpowers_ignored ""
 run_scenario "fr-mirror-missing" 1 s_fr_mirror_missing \
   "fr-mirror missing: 10.1145/3177754"

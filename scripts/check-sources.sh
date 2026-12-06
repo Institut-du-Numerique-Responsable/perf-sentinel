@@ -50,10 +50,10 @@ done
 
 # A DOI runs to the next blank, quote, bracket or backtick, and must end on a
 # character that is not closing punctuation. An arXiv id is `arXiv:NNNN.NNNNN`,
-# `arXiv NNNN.NNNNN` or an arxiv.org/abs|pdf URL, with an optional version.
+# `arXiv NNNN.NNNNN` or an arxiv.org/<abs|pdf|html|...> URL, with an optional version.
 DOI_BODY="[^][:space:]<>\"'\`]"
 ID_RE="10\\.[0-9]{4,9}/${DOI_BODY}*[^][:space:]<>\"'\`.,;:)*]"
-ID_RE="${ID_RE}|arxiv(:[[:space:]]*|[[:space:]]+|\\.org/(abs|pdf)/)[0-9]{4}\\.[0-9]{4,5}(v[0-9]+)?"
+ID_RE="${ID_RE}|arxiv(:[[:space:]]*|[[:space:]]+|\\.org/[a-z]+/)[0-9]{4}\\.[0-9]{4,5}(v[0-9]+)?"
 
 # normalize: `file:line:match` lines in, `id file:line` lines out.
 normalize() {
