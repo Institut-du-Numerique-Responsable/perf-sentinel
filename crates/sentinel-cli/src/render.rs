@@ -1044,12 +1044,14 @@ fn print_carbon_summary(
     carbon: &sentinel_core::score::carbon::CarbonReport,
     gs: &sentinel_core::report::GreenSummary,
 ) {
+    // Free strings from `--input` JSON, sanitized as the TUI does.
+    let model = sanitize_for_terminal(&carbon.total.model);
+    let methodology = sanitize_for_terminal(&carbon.total.methodology);
     println!(
-        "  Est. CO\u{2082}:          {:.6} g (low {:.6}, high {:.6}, model {}{})",
+        "  Est. CO\u{2082}:          {:.6} g (low {:.6}, high {:.6}, model {model}{})",
         carbon.total.mid,
         carbon.total.low,
         carbon.total.high,
-        carbon.total.model,
         gs.host_model_suffix(),
     );
     println!(
@@ -1057,8 +1059,8 @@ fn print_carbon_summary(
         carbon.avoidable.mid, carbon.avoidable.low, carbon.avoidable.high,
     );
     println!(
-        "  Operational:       {:.6} g    Embodied: {:.6} g    Methodology: {}",
-        carbon.operational_gco2, carbon.embodied_gco2, carbon.total.methodology,
+        "  Operational:       {:.6} g    Embodied: {:.6} g    Methodology: {methodology}",
+        carbon.operational_gco2, carbon.embodied_gco2,
     );
     if let Some(transport) = carbon.transport_gco2 {
         println!("  Transport:         {transport:.6} g    (cross-region network bytes)");
