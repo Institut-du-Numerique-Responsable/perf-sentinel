@@ -95,8 +95,12 @@ pub(crate) struct Words {
     of_many: &'static str,
     /// The CO2 range, with `{low}` and `{high}`.
     between: &'static str,
+    /// The CO2 when both ends print alike, with `{co2}`.
+    about: &'static str,
     /// The equivalence range, with `{n_low}`, `{n_high}` and `{unit}`.
     equal_to_range: &'static str,
+    /// The equivalence when both ends print alike, with `{n}` and `{unit}`.
+    equal_to_about: &'static str,
     factor: &'static str,
     source: &'static str,
 
@@ -210,7 +214,9 @@ const EN: Words = Words {
     unnecessary: ["unnecessary operation", "unnecessary operations"],
     of_many: "",
     between: ", {low} to {high} CO2e (estimate)",
+    about: ", about {co2} CO2e (estimate)",
     equal_to_range: "Equal to {n_low} to {n_high} {unit}",
+    equal_to_about: "Equal to about {n} {unit}",
     factor: "1 {unit} = {factor} CO2e.",
     source: "Source: {source}, {vintage}",
 
@@ -330,7 +336,9 @@ const FR: Words = Words {
     unnecessary: ["opération inutile", "opérations inutiles"],
     of_many: "d'",
     between: ", {low} à {high} CO2e (estimation)",
+    about: ", environ {co2} CO2e (estimation)",
     equal_to_range: "L'équivalent de {n_low} à {n_high} {unit}",
+    equal_to_about: "L'équivalent d'environ {n} {unit}",
     factor: "1 {unit} = {factor} CO2e.",
     source: "Source\u{a0}: {source}, {vintage}",
 
@@ -823,18 +831,36 @@ pub(crate) fn co2_parts(payload: &FullPayload) -> Option<(String, String, String
     ))
 }
 
-/// The tail of the CO2 line, "12 kg to 27 kg" and its unit words, empty when
-/// the card prices no CO2.
+/// The tail of the CO2 line, "12 kg to 27 kg" and its unit words, or one
+/// figure when both ends print alike. Empty when the card prices no CO2.
 fn co2_range_text(figures: &Figures, lang: Lang) -> String {
     figures.co2_range().map_or_else(String::new, |(low, high)| {
-        fill(
-            words(lang).between,
-            &[
-                ("low", &format_co2_floor(low, lang)),
-                ("high", &format_co2_ceil(high, lang)),
-            ],
-        )
+        let (low, high) = (format_co2_floor(low, lang), format_co2_ceil(high, lang));
+        if low == high {
+            fill(words(lang).about, &[("co2", &low)])
+        } else {
+            fill(words(lang).between, &[("low", &low), ("high", &high)])
+        }
     })
+}
+
+/// "Equal to 5 to 14 meals", or one count when both ends print alike. The
+/// unit agrees with the high count.
+fn count_text(id: &str, n_low: u64, n_high: u64, lang: Lang) -> String {
+    let w = words(lang);
+    let (low, high) = (
+        format_count_floor(n_low, lang),
+        format_count_ceil(n_high, lang),
+    );
+    let unit = equivalence_unit(id, n_high, lang);
+    if low == high {
+        fill(w.equal_to_about, &[("n", &low), ("unit", unit)])
+    } else {
+        fill(
+            w.equal_to_range,
+            &[("n_low", &low), ("n_high", &high), ("unit", unit)],
+        )
+    }
 }
 
 /// What the CO2 figure measures and over which period, `None` when the
@@ -855,14 +881,7 @@ pub(crate) fn equivalence_lines(payload: &FullPayload) -> Option<(String, String
     let per_unit = e.per_unit_ug.max(1);
     let n_low = printed_co2_ug(low) / per_unit;
     let n_high = printed_co2_high_ug(high).div_ceil(per_unit);
-    let count_line = fill(
-        w.equal_to_range,
-        &[
-            ("n_low", &format_count_floor(n_low, lang)),
-            ("n_high", &format_count_ceil(n_high, lang)),
-            ("unit", equivalence_unit(&e.id, n_high, lang)),
-        ],
-    );
+    let count_line = count_text(&e.id, n_low, n_high, lang);
     let factor = fill(
         w.factor,
         &[
@@ -1522,6 +1541,56 @@ mod tests {
                 )
             );
             assert!(!en.0.contains("at least") && !fr.0.contains("au moins"));
+        }
+    }
+
+    /// The story fixture with both CO2 bounds set to `co2_ug`.
+    fn story_with_one_co2(co2_ug: u64) -> Value {
+        let mut input = story_input(FindingType::NPlusOneSql);
+        input["figures"]["co2_low_ug"] = json!(co2_ug);
+        input["figures"]["co2_high_ug"] = json!(co2_ug);
+        input
+    }
+
+    #[test]
+    fn bounds_that_print_alike_give_one_co2_figure() {
+        for (lang, end) in [
+            (Lang::En, ", about 12 kg CO2e (estimate)"),
+            (Lang::Fr, ", environ 12\u{a0}kg CO2e (estimation)"),
+        ] {
+            let line =
+                co2_line(&payload(story_with_one_co2(12_000_000_000), lang)).expect("a CO2 line");
+            assert!(line.ends_with(end), "{line}");
+            assert!(!line.contains(" to ") && !line.contains(" à "), "{line}");
+        }
+        // Bounds that print differently stay a range, even a close one.
+        let mut close = story_with_one_co2(12_000_000_000);
+        close["figures"]["co2_high_ug"] = json!(12_100_000_000_u64);
+        let line = co2_line(&payload(close, Lang::En)).expect("a CO2 line");
+        assert!(line.ends_with(", 12 kg to 13 kg CO2e (estimate)"), "{line}");
+    }
+
+    #[test]
+    fn counts_that_print_alike_give_one_count() {
+        // 51 kg is 25 meals of 2.04 kg, exactly: the floor and the ceiling meet.
+        let one = story_with_one_co2(51_000_000_000);
+        for (lang, expected) in [
+            (Lang::En, "Equal to about 25 average meals in France"),
+            (Lang::Fr, "L'équivalent d'environ 25 repas moyens en France"),
+        ] {
+            let (count, _) = equivalence_lines(&payload(one.clone(), lang)).expect("a count line");
+            assert_eq!(count, expected);
+        }
+        // 12 kg prints alike but its counts do not (5.88 floors to 5, ceils to 6):
+        // the CO2 is one figure, the count stays a range.
+        let twelve = story_with_one_co2(12_000_000_000);
+        for (lang, expected) in [
+            (Lang::En, "Equal to 5 to 6 average meals in France"),
+            (Lang::Fr, "L'équivalent de 5 à 6 repas moyens en France"),
+        ] {
+            let (count, _) =
+                equivalence_lines(&payload(twelve.clone(), lang)).expect("a count line");
+            assert_eq!(count, expected);
         }
     }
 
