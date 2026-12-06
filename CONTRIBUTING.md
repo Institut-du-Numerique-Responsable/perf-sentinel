@@ -198,7 +198,7 @@ The [references page](https://perf-sentinel.dev/references#figurer) names an org
 ### Language
 
 - All code, comments, doc comments, error messages and CLI output must be in **English**.
-- French is used only in `README-FR.md`, `site-data/technologies-fr.json`, the `docs/FR/` mirror, the `examples/FR/` dashboards with the translation table of `scripts/translate-dashboards-fr.py` that generates them, and the French diagrams: the `_fr` sources and SVGs under `docs/diagrams/`, with the `FR` label tables of `docs/diagrams/src/build/` that generate them.
+- French is used only in `README-FR.md`, `site-data/technologies-fr.json`, the `docs/FR/` mirror, the `examples/FR/` dashboards with the translation table of `scripts/translate-dashboards-fr.py` that generates them, the `FR` wording table of the share cards in `crates/sentinel-core/src/report/card/copy.rs`, and the French diagrams: the `_fr` sources and SVGs under `docs/diagrams/`, with the `FR` label tables of `docs/diagrams/src/build/` that generate them.
 
 ### Commit messages
 

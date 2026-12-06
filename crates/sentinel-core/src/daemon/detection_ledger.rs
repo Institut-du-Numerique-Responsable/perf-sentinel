@@ -222,7 +222,8 @@ impl DayBucket {
     /// Adds `traces` to `service`, or to the overflow key when the name is
     /// not trackable or the day already holds [`MAX_TRACES_BY_SERVICE`]
     /// other names, so the sum over the keys stays exact while the map and
-    /// its keys stay bounded.
+    /// its keys stay bounded. A service really named `_other` shares the
+    /// overflow key, as in the service metrics.
     fn add_service_traces(&mut self, service: &str, traces: u64) {
         let names = self.traces_by_service.len()
             - usize::from(self.traces_by_service.contains_key(SERVICE_OVERFLOW_LABEL));
