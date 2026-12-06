@@ -437,6 +437,101 @@ mod tests {
         )
     }
 
+    /// Pins the whole published table, with the model id it is published
+    /// under. A literal copy on purpose: the test fails on any change to a
+    /// row, and the change must come with a new `UNCERTAINTY_MODEL` id.
+    #[test]
+    fn the_factor_table_is_pinned_to_its_model_id() {
+        const ADVICE: &str = "FACTOR_TABLE is published under UNCERTAINTY_MODEL, so changing any \
+            row (term, factors, basis or source), adding one or removing one requires a new \
+            UNCERTAINTY_MODEL id. Change the id, then update this pin to the new id and rows.";
+        let pinned: [(&str, f64, f64, Basis, &str); 15] = [
+            (
+                "energy_io_proxy",
+                10.0,
+                10.0,
+                Basis::Judgement,
+                "Moawad 2026 (preprint); Spanergy 2026 (preprint)",
+            ),
+            ("energy_io_proxy_calibrated", 2.0, 2.0, Basis::Judgement, ""),
+            (
+                "energy_rapl",
+                1.5,
+                1.5,
+                Basis::Judgement,
+                "Hackenberg 2015; Jay 2023; McCullough 2011",
+            ),
+            (
+                "energy_redfish_bmc",
+                1.5,
+                1.5,
+                Basis::Judgement,
+                "Khan 2018",
+            ),
+            (
+                "energy_cloud_specpower",
+                2.0,
+                2.0,
+                Basis::Judgement,
+                "Moawad 2026 (preprint); McCullough 2011",
+            ),
+            (
+                "pue_provider",
+                1.05,
+                1.05,
+                Basis::Judgement,
+                "Google data center efficiency (campus spread extended by analogy to every provider)",
+            ),
+            ("pue_generic", 1.3, 1.3, Basis::Judgement, "Uptime 2024"),
+            ("intensity_real_time", 1.2, 1.2, Basis::Judgement, ""),
+            (
+                "intensity_hourly_profile",
+                1.35,
+                1.35,
+                Basis::Sourced,
+                "Miller 2022",
+            ),
+            (
+                "intensity_annual_table",
+                1.5,
+                1.5,
+                Basis::Sourced,
+                "Miller 2022; Tranberg 2019",
+            ),
+            ("embodied", 3.0, 3.0, Basis::Sourced, "Boavizta #214"),
+            (
+                "transport",
+                40.0,
+                1.475,
+                Basis::Sourced,
+                "Cloud Carbon Footprint; Sustainable Web Design v4",
+            ),
+            ("host_measured_alumet", 1.0, 2.0, Basis::Judgement, ""),
+            ("host_declared_ceiling", 2.0, 1.0, Basis::Judgement, ""),
+            (
+                "host_modeled_specpower",
+                2.0,
+                2.0,
+                Basis::Judgement,
+                "Moawad 2026 (preprint); McCullough 2011",
+            ),
+        ];
+        assert_eq!(UNCERTAINTY_MODEL, "ghg_lognormal_bounds_v1", "{ADVICE}");
+        assert_eq!(FACTOR_TABLE.len(), pinned.len(), "{ADVICE}");
+        for (row, (term, low, high, basis, source)) in FACTOR_TABLE.iter().zip(pinned) {
+            assert_eq!(row.term, term, "row {term}: {ADVICE}");
+            // The transport ratios come from float division, hence the margin.
+            assert!(
+                (row.low_factor - low).abs() < 1e-9 && (row.high_factor - high).abs() < 1e-9,
+                "row {term}: {} and {} against {low} and {high}. {ADVICE}",
+                row.low_factor,
+                row.high_factor
+            );
+            assert_eq!(row.basis, basis, "row {term}: {ADVICE}");
+            assert_eq!(row.source, source, "row {term}: {ADVICE}");
+        }
+    }
+
     #[test]
     fn proxy_group_spans_about_ten_and_a_half() {
         assert!((k(&[10.0, 1.05, 1.5]).high - 10.3659).abs() < 1e-3);
