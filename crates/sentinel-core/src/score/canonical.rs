@@ -73,6 +73,14 @@ fn unknown_by_kind(unaccounted: &UnaccountedSpans) -> [usize; 3] {
 /// database or broker host at its own subsystem ratio (SQL or messaging),
 /// the canonical legs at the canonical threshold, so a host is never
 /// priced at the ratio of operations it does not serve.
+///
+/// Bounds, under [`UNCERTAINTY_MODEL`] only: the operational tier takes the
+/// low and high of `co2.avoidable`. The canonical tier rescales
+/// `operational_gco2_low` and `_high` at the canonical share and adds each
+/// in-total host leg at the factor of its model ([`CanonicalHostLegs`]).
+/// A summary without carbon, from before the bounds, under another model or
+/// missing an operational bound leaves the canonical bounds `None`, and the
+/// first three leave the operational ones `None` too.
 #[must_use]
 pub(crate) fn compute_disclosure_waste(
     traces: &[Trace],
@@ -596,8 +604,8 @@ mod tests {
 
     /// Without bounds of the current model the tiers carry none, rather than
     /// a bracket made up from the mid value: no carbon report, a report from
-    /// before the bounds, another model, or a report missing the operational
-    /// bounds.
+    /// before the bounds, another model, or a report missing either
+    /// operational bound.
     #[test]
     fn a_window_without_bounds_archives_none() {
         let traces = vec![make_trace(make_n_plus_one_events())];
@@ -605,45 +613,76 @@ mod tests {
             co2: None,
             ..bounded_summary(true, UNCERTAINTY_MODEL)
         };
-        let mut no_operational_bounds = bounded_summary(true, UNCERTAINTY_MODEL);
-        no_operational_bounds
-            .co2
-            .as_mut()
-            .unwrap()
-            .operational_gco2_low = None;
+        let without = |strip: fn(&mut CarbonReport)| {
+            let mut summary = bounded_summary(true, UNCERTAINTY_MODEL);
+            strip(summary.co2.as_mut().unwrap());
+            summary
+        };
+        // The operational tier reads `co2.avoidable`, so a report missing an
+        // operational bound still bounds it (`Some`), and the others do not.
         let windows = [
-            ("no co2", no_co2),
-            ("empty model", bounded_summary(true, "")),
-            ("other model", bounded_summary(true, "another_model_v2")),
-            ("no operational bounds", no_operational_bounds),
+            ("no co2", no_co2, None),
+            ("empty model", bounded_summary(true, ""), None),
+            (
+                "other model",
+                bounded_summary(true, "another_model_v2"),
+                None,
+            ),
+            (
+                "no operational low",
+                without(|co2| co2.operational_gco2_low = None),
+                Some((0.7, 30.0)),
+            ),
+            (
+                "no operational high",
+                without(|co2| co2.operational_gco2_high = None),
+                Some((0.7, 30.0)),
+            ),
         ];
-        for (name, operational) in &windows {
+        for (name, operational, operational_bounds) in &windows {
             let waste = compute_disclosure_waste(&traces, operational, &detect_config(2));
             assert_eq!(waste.canonical.avoidable_gco2_low, None, "{name}");
             assert_eq!(waste.canonical.avoidable_gco2_high, None, "{name}");
-            // The operational tier reads `co2.avoidable`, so only a missing
-            // operational bound leaves it bounded.
-            if *name != "no operational bounds" {
-                assert_eq!(waste.operational.avoidable_gco2_low, None, "{name}");
-                assert_eq!(waste.operational.avoidable_gco2_high, None, "{name}");
-            }
+            let (low, high) = operational_bounds.unzip();
+            assert_eq!(waste.operational.avoidable_gco2_low, low, "{name}");
+            assert_eq!(waste.operational.avoidable_gco2_high, high, "{name}");
         }
     }
 
+    /// The canonical host legs add up host by host, each bounded by the
+    /// factor of its own model: a measured Alumet host keeps a low bound
+    /// close to its figure and widens the high side, a declared broker the
+    /// reverse. A host outside the totals adds nothing.
     #[test]
-    fn an_archived_tier_from_before_the_bounds_reads_none() {
-        let tier: AvoidableTier = serde_json::from_str(
-            r#"{"n_plus_one_threshold":5,"avoidable_io_ops":3,"avoidable_kwh":0.1,"avoidable_gco2":2.0}"#,
-        )
-        .unwrap();
-        assert_eq!(
-            (tier.avoidable_gco2_low, tier.avoidable_gco2_high),
-            (None, None)
-        );
-        // None is not written back, so an old archive round-trips unchanged.
-        let json = serde_json::to_string(&tier).unwrap();
-        assert!(!json.contains("avoidable_gco2_low"), "{json}");
-        assert!(!json.contains("avoidable_gco2_high"), "{json}");
+    fn canonical_host_legs_add_each_host_at_its_own_factor() {
+        use crate::report::BROKER_WASTE_MODEL_SPECPOWER;
+        use crate::score::carbon::CO2_MODEL_ALUMET;
+        let host = |model: &str, gco2: f64, in_totals: bool| DisclosureDbWaste {
+            model: model.to_string(),
+            canonical_waste_kwh: gco2 / 10.0,
+            canonical_waste_gco2: Some(gco2),
+            in_totals,
+            ..DisclosureDbWaste::default()
+        };
+        let database = host(CO2_MODEL_ALUMET, 4.0, true);
+        let broker = host(BROKER_WASTE_MODEL_SPECPOWER, 2.0, true);
+        let measured = host_factor(CO2_MODEL_ALUMET);
+        let declared = host_factor(BROKER_WASTE_MODEL_SPECPOWER);
+        assert!(measured.low < measured.high, "{measured:?}");
+        assert!(declared.low > declared.high, "{declared:?}");
+
+        let legs = CanonicalHostLegs::of([Some(&database), Some(&broker)]);
+        assert!((legs.kwh - 0.6).abs() < 1e-12);
+        assert!((legs.gco2 - 6.0).abs() < 1e-12);
+        let low = 4.0 / measured.low + 2.0 / declared.low;
+        let high = 4.0 * measured.high + 2.0 * declared.high;
+        assert!((legs.gco2_low - low).abs() < 1e-12, "{}", legs.gco2_low);
+        assert!((legs.gco2_high - high).abs() < 1e-12, "{}", legs.gco2_high);
+
+        let outside = host(BROKER_WASTE_MODEL_SPECPOWER, 2.0, false);
+        let legs = CanonicalHostLegs::of([Some(&database), Some(&outside)]);
+        assert!((legs.gco2_low - 4.0 / measured.low).abs() < 1e-12);
+        assert!((legs.gco2_high - 4.0 * measured.high).abs() < 1e-12);
     }
 
     #[test]

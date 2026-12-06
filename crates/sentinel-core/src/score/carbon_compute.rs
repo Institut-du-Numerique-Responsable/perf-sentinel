@@ -842,3 +842,57 @@ fn network_transport_contribution(
     let transport_energy = bytes as f64 * crate::score::carbon::DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH;
     transport_energy * intensity_used * pue
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::score::uncertainty::{K_E_IO_PROXY, K_I_ANNUAL_TABLE, K_PUE_GENERIC};
+
+    fn intensity(source: IntensitySource) -> SpanIntensity<'static> {
+        SpanIntensity {
+            value: 100.0,
+            source,
+            realtime_estimated: None,
+            realtime_estimation_method: None,
+            realtime_provider: None,
+        }
+    }
+
+    /// One proxy group whose spans split the wide factors between them: a
+    /// real-time intensity with the generic PUE, then an annual intensity
+    /// with a provider PUE. The group takes the widest intensity and the
+    /// widest PUE each on its own, whatever the span order, and bounds its
+    /// summed gCO₂ once.
+    #[test]
+    fn a_group_takes_the_widest_intensity_and_pue_of_its_spans() {
+        let widest = combine(&[
+            Factor::symmetric(K_E_IO_PROXY),
+            Factor::symmetric(K_PUE_GENERIC),
+            Factor::symmetric(K_I_ANNUAL_TABLE),
+        ]);
+        let provider_pue = 1.1;
+        for annual_first in [false, true] {
+            let mut spans = vec![
+                (IntensitySource::RealTime, GENERIC_PUE),
+                (IntensitySource::Annual, provider_pue),
+            ];
+            if annual_first {
+                spans.reverse();
+            }
+            let mut groups = GroupAccumulator::default();
+            for (source, pue) in spans {
+                groups.record(None, false, 2.0, &intensity(source), pue);
+            }
+            let bounds = groups.operational_bounds(4.0);
+            assert!((bounds.mid - 4.0).abs() < 1e-12);
+            assert!(
+                (bounds.low - 4.0 / widest.low).abs() < 1e-12,
+                "{annual_first}: {bounds:?}"
+            );
+            assert!(
+                (bounds.high - 4.0 * widest.high).abs() < 1e-12,
+                "{annual_first}: {bounds:?}"
+            );
+        }
+    }
+}

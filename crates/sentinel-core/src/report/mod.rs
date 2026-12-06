@@ -991,6 +991,22 @@ mod tests {
     use crate::score::carbon::CarbonEstimate;
 
     #[test]
+    fn an_archived_tier_from_before_the_bounds_reads_none() {
+        let tier: AvoidableTier = serde_json::from_str(
+            r#"{"n_plus_one_threshold":5,"avoidable_io_ops":3,"avoidable_kwh":0.1,"avoidable_gco2":2.0}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            (tier.avoidable_gco2_low, tier.avoidable_gco2_high),
+            (None, None)
+        );
+        // None is not written back, so an old archive round-trips unchanged.
+        let json = serde_json::to_string(&tier).unwrap();
+        assert!(!json.contains("avoidable_gco2_low"), "{json}");
+        assert!(!json.contains("avoidable_gco2_high"), "{json}");
+    }
+
+    #[test]
     fn green_summary_pre_0512_baseline_loads_without_scoring_config() {
         // Hand-crafted JSON shaped like a pre-0.5.12 baseline (no
         // scoring_config field). The Option must default to None so
