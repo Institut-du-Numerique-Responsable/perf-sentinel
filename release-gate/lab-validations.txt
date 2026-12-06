@@ -890,3 +890,26 @@ v0.50.0	08786fc	2026-11-24	PASS
 # daemon does not go through batch correlation and changes only toolchain and
 # dependencies.
 v0.50.1	b7c0ac6	2026-11-28	PASS
+# v0.51.0 targeted pass, no cluster (per-term carbon bounds, calibration
+# against the weighted proxy, detection ledger day keys, disclosure schema
+# v1.9, share card format 2): on the local 0.51.0 release binary at f2f41aad,
+# card-cli with its new leg K10 (format 2 signs both CO2 bounds, an input
+# without the high one or with it below the low one is refused, the frozen
+# v1 card still verifies), card-signal (S4 now with the N+1 threshold and
+# window), detection-carbon with its new leg C7 (avoidable_gco2_high,
+# energy_models, traces_analyzed, traces_by_service and the N+1 thresholds,
+# low <= mid <= high, in the API and the push), detection-volume,
+# database-host-groups, alumet-db-waste with its new check B-disclose-bounds
+# (a daemon archive publishes the four aggregate bounds, the model and the
+# factor table, measured host row x1 / x2), broker-messaging-waste,
+# export-snapshot-scope, hub-detection-volume and hub-recap (PerfSentinelHub
+# 0.25.1 ingests the 0.51.0 pages); on perf-sentinel:0.51.0-f2f41aad,
+# calibrate-mode with its new weighted-proxy check, disclose (11/11, new
+# sub-test 9: bounds omitted with the disclaimer on windows that cannot be
+# summed), disclose-temporal (5/5), disclose-archive-family-baseline,
+# esrs-e1-crosswalk, rgesn-crosswalk, sci-functional-unit, verify-hash-roundtrip
+# (7/7), verify-hash-fail-closed, ci-shift-left (SKIP_DAEMON_CHECK=1),
+# output-formats-coverage. All PASS. Control: the 0.50.3 release binary fails
+# C7, no 0.51.0 day key. Not run: the cluster scenarios; hub-card, since the
+# Hub sends co2_high_ug only once it repins on 0.51.0.
+v0.51.0	fa189e4	2026-12-06	PASS
