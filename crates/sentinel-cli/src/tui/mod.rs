@@ -1318,7 +1318,7 @@ impl App {
         if gs.co2.is_some() {
             lines.push(Line::from(""));
             lines.push(Line::from(Span::styled(
-                "Note: CO\u{2082} low and high bounds add the multiplicative uncertainty of each term (ghg_lognormal_bounds_v1), about \u{00d7}10 where energy comes from the I/O proxy. See docs/LIMITATIONS.md.".to_string(),
+                "Note: CO\u{2082} low and high bounds add up the multiplicative uncertainty of each term (ghg_lognormal_bounds_v1). The operational term spans about \u{00d7}10 on the uncalibrated I/O proxy. See docs/LIMITATIONS.md.".to_string(),
                 dim,
             )));
         }
