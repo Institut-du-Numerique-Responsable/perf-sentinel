@@ -829,12 +829,14 @@ fn aggregator_surfaces_both_waste_tiers() {
             avoidable_io_ops: 200,
             avoidable_kwh: 0.5,
             avoidable_gco2: 300.0,
+            ..Default::default()
         },
         operational: crate::report::AvoidableTier {
             n_plus_one_threshold: 5,
             avoidable_io_ops: 50,
             avoidable_kwh: 0.1,
             avoidable_gco2: 80.0,
+            ..Default::default()
         },
     });
 
@@ -869,6 +871,7 @@ fn a_declared_database_window_lands_in_the_declared_bucket() {
         avoidable_io_ops: 10,
         avoidable_kwh: 0.1,
         avoidable_gco2: 1.0,
+        ..Default::default()
     };
     let mut r = make_report(100, 1_000, 50, &[("svc-a", "/api", 1_000)], vec![]);
     r.disclosure_waste = Some(crate::report::DisclosureWaste {
@@ -898,6 +901,7 @@ fn aggregator_sums_messaging_waste_and_splits_provenance() {
         avoidable_io_ops: 10,
         avoidable_kwh: 0.1,
         avoidable_gco2: 1.0,
+        ..Default::default()
     };
     let mut r1 = make_report(100, 1_000, 50, &[("svc-a", "/api", 1_000)], vec![]);
     r1.disclosure_waste = Some(crate::report::DisclosureWaste {
@@ -961,6 +965,7 @@ fn aggregator_sums_database_waste_across_windows() {
         avoidable_io_ops: 10,
         avoidable_kwh: 0.1,
         avoidable_gco2: 1.0,
+        ..Default::default()
     };
     let mut r1 = make_report(100, 1_000, 50, &[("svc-a", "/api", 1_000)], vec![]);
     r1.disclosure_waste = Some(crate::report::DisclosureWaste {
@@ -2139,6 +2144,7 @@ fn legacy_windows_are_counted_not_silently_folded() {
         avoidable_io_ops: 10,
         avoidable_kwh: 0.1,
         avoidable_gco2: 1.0,
+        ..Default::default()
     };
     let mut canonical = make_report(100, 1_000, 50, &[("svc-a", "/api", 1_000)], vec![]);
     canonical.disclosure_waste = Some(crate::report::DisclosureWaste {
@@ -2355,6 +2361,7 @@ fn window_pool() -> Vec<Report> {
         avoidable_io_ops: 10,
         avoidable_kwh: 0.1,
         avoidable_gco2: 1.0,
+        ..Default::default()
     };
     let mut with_waste = make_report(
         40,

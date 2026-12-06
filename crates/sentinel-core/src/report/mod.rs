@@ -154,13 +154,20 @@ pub struct AcknowledgedFinding {
 /// `avoidable_kwh`/`avoidable_gco2` are the energy/carbon shares of the
 /// avoidable I/O ops. The aggregator sums these and derives ratio/efficiency
 /// into the period-aggregate `periodic::schema::WasteTier` (gCO₂ converted
-/// to kg there).
+/// to kg there). `avoidable_gco2_low` and `avoidable_gco2_high` bound
+/// `avoidable_gco2` under the uncertainty model of the window's carbon
+/// report. They are `None` when the window has no such bounds, and on
+/// archives that predate them.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct AvoidableTier {
     pub n_plus_one_threshold: u32,
     pub avoidable_io_ops: usize,
     pub avoidable_kwh: f64,
     pub avoidable_gco2: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub avoidable_gco2_low: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub avoidable_gco2_high: Option<f64>,
 }
 
 /// The two avoidable tiers archived with a daemon window: `canonical` at the
