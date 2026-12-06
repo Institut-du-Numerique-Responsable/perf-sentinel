@@ -586,7 +586,7 @@ fn augment_disclaimers_for_carbon_bounds(
 ) -> Vec<String> {
     if bounds_omitted {
         disclaimers.push(
-            "Carbon bounds are omitted: some windows predate the per-term uncertainty model."
+            "Carbon bounds are omitted: some windows carry no usable per-term bounds (archived before the model, or malformed)."
                 .to_string(),
         );
     }
@@ -1505,8 +1505,7 @@ mod tests {
         )
     }
 
-    const OMITTED: &str =
-        "Carbon bounds are omitted: some windows predate the per-term uncertainty model.";
+    const OMITTED: &str = "Carbon bounds are omitted: some windows carry no usable per-term bounds (archived before the model, or malformed).";
 
     #[test]
     fn a_period_of_bounded_windows_publishes_the_bounds_and_their_model() {
