@@ -9,12 +9,11 @@
 //! - ENTSO-E Transparency Platform: hourly generation data for European bidding zones
 //! - EIA Open Data API: hourly generation by fuel type for US Balancing Authorities
 //! - AEMO NEM: 5-min generation data for Australia (aggregated to hourly)
-//! - Hydro-Quebec / IESO: Canadian grid generation data
 //! - Electricity Maps: annual reports with diurnal patterns (2023-2024)
 //! - Cloud Carbon Footprint (CCF): annual grid intensities cross-reference
 
 /// Temporal range covered by the embedded grid carbon-intensity
-/// profiles. Most regions (ENTSO-E, EIA, AEMO, Hydro-Quebec) span
+/// profiles. Most regions (ENTSO-E, EIA, AEMO) span
 /// `2022-2024`. The Electricity Maps subset (Japan, Singapore, India,
 /// generic fallback) is on `2023-2024`. The constant reports the
 /// hourly-shape range. Profile levels are renormalized to the annual
@@ -537,9 +536,9 @@ pub(crate) static FLAT_YEAR_PROFILES: &[(&str, [f64; 24])] = &[
     ),
     // ── Canada + Australia ─────────────────────────────────────────
 
-    // Canada / Quebec (ca-central-1): Hydro-Quebec, ~95% hydro.
-    // Extremely clean and flat. Pedagogical contrast.
-    // Source: Hydro-Quebec annual report (2022-2024). Annual: 13.
+    // Canada / Quebec (ca-central-1): hydro-dominated, clean and flat.
+    // Pedagogical contrast. Shape and level not traced to a publication.
+    // Annual: 13.
     (
         "ca-central-1",
         [
@@ -562,8 +561,8 @@ pub(crate) static FLAT_YEAR_PROFILES: &[(&str, [f64; 24])] = &[
 
     // Japan / Tokyo (ap-northeast-1): LNG + nuclear restart + solar.
     // Moderate evening peak. UTC+9, so local peak (18:00) = 09:00 UTC.
-    // Estimated from fuel mix, no hourly data source.
-    // Source: estimated from TEPCO fuel mix composition (2023-2024). Annual: 462.
+    // Hand estimate from the fuel mix, no traceable publication or derivation.
+    // Annual: 462.
     (
         "ap-northeast-1",
         [
@@ -573,8 +572,8 @@ pub(crate) static FLAT_YEAR_PROFILES: &[(&str, [f64; 24])] = &[
     ),
     // Singapore (ap-southeast-1): gas-dominated, nearly flat.
     // ~95% natural gas, minimal renewables. Very flat profile.
-    // Estimated from fuel mix, no hourly data source.
-    // Source: estimated from EMA Singapore fuel mix (2023-2024). Annual: 497.1.
+    // Hand estimate from the fuel mix, no traceable publication or derivation.
+    // Annual: 497.1.
     (
         "ap-southeast-1",
         [
@@ -584,8 +583,8 @@ pub(crate) static FLAT_YEAR_PROFILES: &[(&str, [f64; 24])] = &[
     ),
     // India / Mumbai (ap-south-1): coal-heavy, high intensity.
     // Coal provides ~70% of electricity. Mild evening peak.
-    // Estimated from fuel mix, no hourly data source.
-    // Source: estimated from POSOCO/CEA fuel mix (2023-2024). Annual: 670.5.
+    // Hand estimate from the fuel mix, no traceable publication or derivation.
+    // Annual: 670.5.
     (
         "ap-south-1",
         [
@@ -595,8 +594,8 @@ pub(crate) static FLAT_YEAR_PROFILES: &[(&str, [f64; 24])] = &[
     ),
     // Brazil / Sao Paulo (sa-east-1): hydro-heavy, clean. Nearly flat.
     // ~60% hydro, ~20% wind/solar. Slight evening peak from thermal backup.
-    // Estimated from fuel mix, no hourly data source.
-    // Shape: estimated from ONS Brazil fuel mix. Level rescaled to the
+    // Shape: hand estimate from the fuel mix, no traceable publication or
+    // derivation. Level rescaled to the
     // Electricity Maps BR-CS 2023-2024 consumption-based mean (96).
     // Annual: 96.
     (
