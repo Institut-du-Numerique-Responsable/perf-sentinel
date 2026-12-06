@@ -25,6 +25,9 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 - A calibrated service that only runs SELECT was priced at about half of its measurement under per-verb weights, since the factor was computed against the flat proxy and applied to a weighted one.
 - Calibration summed a service's energy over its own readings but counted its ops over the window of every service's readings, so a service measured over part of that window got a factor too low. Each service now counts energy and ops over its own window.
+- A calibration window no longer counts the ops stamped at its opening reading, whose energy is not counted either.
+- `calibrate` exits with an error and leaves the output file untouched when no service can be calibrated, where it wrote an empty calibration file over the previous one.
+- The text report sanitizes the carbon model and methodology it reads from `--input`, as the TUI already did.
 - Public texts no longer claim more than the code pins. The avoidable energy is named an attributional share, not the saving of a fix. Detection thresholds are named judgement, the IIS and the N+1 threshold are said to be equal by choice and not the same count, and the pinned threshold of the canonical tier is said to cover the N+1 threshold only. The "runtime-calibrated" energy is "runtime-attributed", "Very likely a bug" reads "Strong signal", and "unbiased" and "non-manipulable" are withdrawn.
 - The energy and carbon panels of the Grafana dashboard (`examples/grafana-dashboard.json` and its French copy) call the avoidable series a share attributed in proportion to operation count, not the saving of a fix, and say their figures are central estimates.
 

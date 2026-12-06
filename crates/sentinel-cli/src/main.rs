@@ -1618,6 +1618,16 @@ fn cmd_calibrate(
         eprintln!("Warning: {}", sanitize_for_terminal(&warning));
     }
 
+    // An empty file would overwrite the previous calibration and silently
+    // turn calibration off on the next run.
+    if results.is_empty() {
+        eprintln!(
+            "Error: no service could be calibrated (each needs two energy readings and I/O ops inside their window), {} left untouched",
+            output_path.display()
+        );
+        std::process::exit(EXIT_TOOLING_ERROR);
+    }
+
     let window_secs = {
         let min_ts = readings
             .iter()

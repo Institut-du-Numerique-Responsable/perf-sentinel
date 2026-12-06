@@ -370,7 +370,8 @@ fn count_ops_in_windows(events: &[SpanEvent], windows: &mut BTreeMap<&str, Servi
             skipped += 1;
             continue;
         };
-        if (window.start_ms..=window.end_ms).contains(&ts) {
+        // Half-open (start, end]: no counted energy covers the opening instant.
+        if ts > window.start_ms && ts <= window.end_ms {
             window.ops += 1;
             window.weight_sum += energy_coefficient(event);
         }
@@ -611,10 +612,15 @@ fn validate_service_calibration(
 }
 
 fn warn_on_extreme_factor(service: &str, cal: &ServiceCalibration) {
-    if cal.factor == 0.0 {
+    // An entry with `mean_weight` bills its measured energy, not its 2-decimal factor.
+    let billed_zero = match cal.mean_weight {
+        Some(_) => cal.measured_energy_per_op_kwh == 0.0,
+        None => cal.factor == 0.0,
+    };
+    if billed_zero {
         tracing::warn!(
             service = %service,
-            "calibration factor is 0.0, service will have zero carbon impact"
+            "calibration prices the service at zero energy, it will have zero carbon impact"
         );
     }
     if cal.factor > MAX_PLAUSIBLE_FACTOR {
@@ -836,10 +842,13 @@ mod tests {
     #[test]
     fn calibrate_basic() {
         let events = vec![
+            // At the opening reading: no counted energy covers it.
+            make_event("svc-a", "2025-07-10T14:00:00Z"),
             make_event("svc-a", "2025-07-10T14:00:01Z"),
             make_event("svc-a", "2025-07-10T14:00:02Z"),
             make_event("svc-a", "2025-07-10T14:00:03Z"),
-            make_event("svc-a", "2025-07-10T14:00:04Z"),
+            // At the closing reading: counted.
+            make_event("svc-a", "2025-07-10T14:00:05Z"),
         ];
         let readings = vec![
             EnergyReading {
