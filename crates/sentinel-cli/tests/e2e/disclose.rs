@@ -280,6 +280,6 @@ fn cli_disclose_says_why_the_bounds_are_missing_when_a_window_lacks_them() {
     let notes = report["notes"]["disclaimers"].as_array().unwrap();
     assert!(
         notes.iter().any(|n| n
-            == "Carbon bounds are omitted: some windows carry no usable per-term bounds (archived before the model, or malformed).")
+            == "Carbon bounds are omitted: some windows carry no usable per-term bounds (archived before the model or under another one, or malformed).")
     );
 }

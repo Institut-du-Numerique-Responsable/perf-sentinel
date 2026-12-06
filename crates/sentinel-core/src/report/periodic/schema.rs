@@ -73,8 +73,9 @@
 //! `uncertainty_model` that derived them with its `uncertainty_factors`
 //! table (`UncertaintyFactor`). The four bounds are omitted, and so are
 //! the two methodology fields, when any window of the period was archived
-//! before the model: a sum over part of the windows would not bound the
-//! published total. Same `serde(default)` + `skip_serializing_if` rule, so
+//! before the model or under another one: a sum over part of the windows
+//! would not bound the published total. Same `serde(default)` +
+//! `skip_serializing_if` rule, so
 //! an older report keeps its `content_hash` when re-hashed here.
 
 use jiff::Timestamp;
@@ -386,7 +387,7 @@ pub struct Methodology {
     /// Identifier of the model that derived the carbon bounds
     /// (`ghg_lognormal_bounds_v1`). Present exactly when the aggregate
     /// publishes its bounds, absent before v1.9 and on a period holding a
-    /// window archived before the model. v1.9.
+    /// window archived before the model or under another one. v1.9.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub uncertainty_model: Option<String>,
     /// The factor of every term of that model, in the table the bounds were
