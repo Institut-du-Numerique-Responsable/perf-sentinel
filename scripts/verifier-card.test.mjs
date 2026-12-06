@@ -6,6 +6,7 @@ import {
   b64urlDecode, b64urlEncode, parseToken, parseEnvelope, parseFragment, fingerprint,
   verifyEd25519, defaultLoadNoble, EngineUnavailable, openCard, expandCompact,
   formatValue, periodName, printedCo2Ug, equivalenceCount, leafPaths, contentMessage, bigFigures,
+  printedCo2HighUg, equivalenceCountHigh, formatCount,
 } from '../assets/verifier/card.js';
 import {
   inflateCapped, pngEnvelopeRange, readPngCard, jxlBoxes, jxlEnvelopeRange, svgEnvelopeRange,
@@ -29,6 +30,10 @@ const ANGLES = ['story', 'slow', 'curve', 'collective'];
 
 const storyToken = tokenOf(fx.cards.story.compact_url);
 const storyPair = () => parseFragment('#c=' + storyToken);
+// Format 2 cards (engine 0.51.0); fixtures/verifier/ stays the frozen format 1 series.
+const fixtureV2 = (name) => bytesOf(`fixtures/verifier-v2/${name}`);
+const fxV2 = JSON.parse(readFileSync(here('fixtures/verifier-v2/fixtures.json'), 'utf8'));
+const storyPairV2 = async () => parseEnvelope(await readPngCard(fixtureV2('story.png')));
 
 test('b64url round-trips and rejects foreign characters', () => {
   for (let n = 0; n <= 70; n++) {
@@ -155,8 +160,75 @@ test('one changed character reads as tampered', async () => {
 });
 
 test('an unknown version is unsupported', async () => {
-  const r = await openCard({ payload: enc('{"v":2}'), sig: new Uint8Array(64) }, 'compact');
+  const r = await openCard({ payload: enc('{"v":3}'), sig: new Uint8Array(64) }, 'compact');
   assert.equal(r.state, 'unsupported');
+});
+
+test('a v2 envelope opens and prints a range', async () => {
+  const r = await openCard(await storyPairV2(), 'full');
+  assert.equal(r.state, 'ok');
+  assert.equal(r.card.v, 2);
+  assert.equal(r.card.figures.co2_low_ug, 12_400_000_000);
+  assert.equal(r.card.figures.co2_high_ug, 129_000_000_000);
+  // The card prints "12 kg to 130 kg": the low bound rounds down, the high bound up.
+  assert.equal(formatValue('figures.co2_low_ug', 12_400_000_000, 'en', 2), '12 kg');
+  assert.equal(formatValue('figures.co2_high_ug', 129_000_000_000, 'en', 2), '130 kg');
+  assert.equal(formatValue('figures.co2_high_ug', 129_000_000_000, 'fr', 2), '130 kg');
+  assert.equal(formatValue('figures.co2_low_ug', 12_400_000_000, 'en', 1), 'at least 12 kg');
+  assert.equal(formatValue('figures.co2_low_ug', 12_400_000_000, 'en'), 'at least 12 kg');
+});
+
+test('a v2 compact link opens', async () => {
+  for (const name of Object.keys(fxV2.cards)) {
+    const r = await openCard(parseFragment('#c=' + tokenOf(fxV2.cards[name].compact_url)), 'compact');
+    assert.equal(r.state, 'ok', name);
+    assert.equal(r.card.v, 2, name);
+  }
+});
+
+test('every v1 fixture still opens as before', async () => {
+  for (const [name, c] of Object.entries(fx.cards)) {
+    const compact = await openCard(parseFragment('#c=' + tokenOf(c.compact_url)), 'compact');
+    assert.equal(compact.state, 'ok', name);
+    assert.equal(compact.card.v, 1, name);
+    const full = await openCard(parseEnvelope(await readPngCard(fixture(c.png))), 'full');
+    assert.equal(full.state, 'ok', name);
+    assert.equal(full.card.v, 1, name);
+    assert.equal('co2_high_ug' in full.card.figures, false, name);
+  }
+});
+
+/** Signs `card` with a throwaway key, the way anyone can, and opens it as a full payload. */
+async function selfSigned(extra) {
+  const keys = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const pub = new Uint8Array(await crypto.subtle.exportKey('raw', keys.publicKey));
+  const card = {
+    angle: 'story',
+    generated_at_ms: 1792054800000,
+    key: await fingerprint(pub),
+    org: { name: 'X' },
+    period: { kind: 'month', from: '2026-09-01', to: '2026-09-30' },
+    public_key: b64urlEncode(pub),
+    ...extra,
+  };
+  const payload = enc(JSON.stringify(card));
+  const sig = new Uint8Array(await crypto.subtle.sign('Ed25519', keys.privateKey, payload));
+  return (await openCard({ payload, sig }, 'full')).state;
+}
+
+test('a self-signed v2 payload with one bound is unsupported', async () => {
+  assert.equal(await selfSigned({ v: 2, figures: { co2_low_ug: 12_400_000_000 } }), 'unsupported');
+  assert.equal(await selfSigned({ v: 2, figures: { co2_high_ug: 129_000_000_000 } }), 'unsupported');
+  assert.equal(await selfSigned({ v: 2, figures: { co2_low_ug: 12_400_000_000, co2_high_ug: 129_000_000_000 } }), 'ok');
+  assert.equal(await selfSigned({ v: 2, figures: { co2_low_ug: 5, co2_high_ug: 5 } }), 'ok');
+  assert.equal(await selfSigned({ v: 2, figures: {} }), 'ok');
+  // Format 1 never signed a high bound.
+  assert.equal(await selfSigned({ v: 1, figures: { co2_low_ug: 5, co2_high_ug: 9 } }), 'unsupported');
+  assert.equal(await selfSigned({ v: 1, figures: { co2_low_ug: 5 } }), 'ok');
+});
+
+test('a self-signed v2 payload with low above high is unsupported', async () => {
+  assert.equal(await selfSigned({ v: 2, figures: { co2_low_ug: 129_000_000_000, co2_high_ug: 12_400_000_000 } }), 'unsupported');
 });
 
 test('the noble fallback agrees with WebCrypto', async () => {
@@ -362,6 +434,16 @@ test('fixture compact payloads all expand', () => {
   for (const [name, compact] of Object.entries(cases)) assert.equal(expandCompact(compact), null, name);
 });
 
+test('v2 compact payloads expand at their version, and no other version does', () => {
+  const v2 = (name) => JSON.parse(dec(parseFragment('#c=' + tokenOf(fxV2.cards[name].compact_url)).payload));
+  for (const name of Object.keys(fxV2.cards)) {
+    assert.equal(v2(name).v, 2, name);
+    assert.equal(expandCompact(v2(name))?.v, 2, name);
+  }
+  assert.equal(expandCompact(compactOf('story')).v, 1);
+  for (const v of [0, 3, '2', null]) assert.equal(expandCompact({ ...v2('story'), v }), null, String(v));
+});
+
 test('values are formatted by unit', () => {
   assert.equal(formatValue('x_ug', 2_460_000_000, 'en'), 'at least 2.4 kg');
   assert.equal(formatValue('x_ug', 12_400_000_000, 'en'), 'at least 12 kg');
@@ -391,6 +473,31 @@ test('the equivalence count uses the printed CO2', () => {
   assert.equal(equivalenceCount(15_800_000_000, 2_040_000_000), 7);
   assert.equal(equivalenceCount(19_800_000_000, 2_040_000_000), 9);
   assert.equal(printedCo2Ug(999_999), 990_000);
+});
+
+test('the high bound rounds up, as the engine prints it', () => {
+  // score/equivalence.rs printed_co2_high_rounds_up_to_two_significant_digits
+  for (const [raw, printed] of [[12_400, 13_000], [12_000, 12_000], [99, 99], [101, 110], [999, 1_000], [26_700_000_000, 27_000_000_000], [0, 0]]) {
+    assert.equal(printedCo2HighUg(raw), printed, String(raw));
+  }
+  // report/card/copy.rs co2_high_rounds_up_with_its_unit
+  for (const [ug, en, fr] of [[26_700_000_000, '27 kg', '27 kg'], [12_000_000_000, '12 kg', '12 kg'], [999_999, '1 g', '1 g'],
+    [990_000_000, '990 g', '990 g'], [991_000_000, '1 kg', '1 kg'], [1_510_000_000_000, '1.6 t', '1,6 t']]) {
+    assert.equal(formatValue('figures.co2_high_ug', ug, 'en', 2), en, String(ug));
+    assert.equal(formatValue('figures.co2_high_ug', ug, 'fr', 2), fr, String(ug));
+  }
+  // report/card/copy.rs counts_round_up_to_two_significant_figures
+  for (const [n, text] of [[41, '41'], [9_999, '9,999'], [10_001, '11 thousand'], [12_345, '13 thousand'], [999_001, '1 million'],
+    [1_937_000, '2 million'], [2_310_000_000, '2.4 billion']]) {
+    assert.equal(formatCount(n, 'en', true), text, String(n));
+  }
+  assert.equal(formatCount(1_937_000, 'fr', true), '2 millions');
+  assert.equal(formatCount(999_001, 'fr', true), '1 million');
+  assert.equal(formatCount(1_937_000, 'en'), '1.9 million');
+  // 12 kg / 2.04 kg down, 130 kg / 2.04 kg up: "5 to 64 average meals".
+  assert.equal(equivalenceCount(12_400_000_000, 2_040_000_000), 5);
+  assert.equal(equivalenceCountHigh(129_000_000_000, 2_040_000_000), 64);
+  assert.equal(equivalenceCountHigh(12_000_000_000, 2_000_000_000), 6);
 });
 
 // ---- DNS-over-HTTPS and the binding rule ----

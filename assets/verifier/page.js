@@ -1,7 +1,10 @@
 // The /verifier page: reads the card from the URL fragment or a dropped original file,
 // then shows one state in #verifier-result. Every payload string goes through text nodes.
 import { COPY } from './copy.js';
-import { parseFragment, parseEnvelope, openCard, formatValue, formatDay, leafPaths, periodName, equivalenceCount, bigFigures } from './card.js';
+import {
+  parseFragment, parseEnvelope, openCard, formatValue, formatDay, leafPaths, periodName, equivalenceCount, equivalenceCountHigh,
+  formatCount, bigFigures,
+} from './card.js';
 import { readPngCard, readPdfCard, readSvgCard, readJxlCard } from './files.js';
 import { isValidDomain, lookupTxt, bindingState } from './dns.js';
 
@@ -129,6 +132,7 @@ function labelOf(path, card, compact) {
   if (path === 'figures.before_fix_ops' && card.angle === 'collective' && Number.isSafeInteger(extra)) {
     return fill(typed.collectiveBeforeFixOps, { n: formatValue('figures.n', extra, lang) });
   }
+  if (path === 'figures.co2_low_ug' && card.v === 2) return T.fields.co2_range;
   if (!Object.hasOwn(T.fields, last)) return path;
   return fill(T.fields[last], { period: namePeriod(card, last.startsWith('previous_') ? -1 : 0) });
 }
@@ -143,12 +147,16 @@ function unitWord(card, n) {
   return forms[(lang === 'fr' ? n < 2 : n === 1) ? 0 : 1];
 }
 
+// A v2 range, or one figure when both ends print alike, as the card does (SHARE-CARD.md, Format 2).
+const range = (low, high) => (low === high ? fill(T.about, { value: low }) : fill(T.range, { low, high }));
+
 const list = (rows, plain) => el('ul', { class: 'vf-rates', 'data-plain': plain }, ...rows.map(([k, v]) => el('li', null, el('span', null, k), el('b', null, v))));
 const isCount = (v) => Number.isSafeInteger(v) && v >= 0;
 
 function valueOf(path, v, card) {
   const per = get(card, 'equivalence.per_unit_ug');
   const co2 = get(card, 'figures.co2_low_ug');
+  const high = get(card, 'figures.co2_high_ug');
   if (path === 'figures.fixes_by_family_count' && isObject(v)) {
     const families = Object.keys(T.fields);
     return list(Object.entries(v).sort(([a], [b]) => families.indexOf(a) - families.indexOf(b)).map(([k, n]) => [Object.hasOwn(T.fields, k) ? T.fields[k] : k, formatValue(`${path}.${k}`, n, lang)]), true);
@@ -156,7 +164,17 @@ function valueOf(path, v, card) {
   if (path === 'figures.waste_permille' && Array.isArray(v) && v.every(isCount)) {
     return list(v.map((p, i) => [namePeriod(card, i - (v.length - 1)), formatValue(path, p, lang)]));
   }
+  if (path === 'figures.co2_low_ug' && card.v === 2 && isCount(v) && isCount(high)) {
+    return range(formatValue(path, v, lang, 2), formatValue('figures.co2_high_ug', high, lang, 2)) + co2Period(card);
+  }
   if (path === 'figures.co2_low_ug' && isCount(v)) return formatValue(path, v, lang) + co2Period(card);
+  if (path === 'equivalence.unit' && card.v === 2 && isCount(co2) && isCount(high) && isCount(per) && per > 0) {
+    // copy.rs `equivalence_lines`: low count down from the low bound, high count up from the high one; the unit agrees with the high.
+    const [nLow, nHigh] = [equivalenceCount(co2, per), equivalenceCountHigh(high, per)];
+    const [low, up] = [formatCount(nLow, lang), formatCount(nHigh, lang, true)];
+    const upper = `${up} ${unitWord(card, nHigh)}`;
+    return (low === up ? fill(T.about, { value: upper }) : fill(T.range, { low, high: upper })) + co2Period(card);
+  }
   if (path === 'equivalence.unit' && isCount(co2) && isCount(per) && per > 0) {
     const n = equivalenceCount(co2, per);
     return `${T.atLeast} ${n} ${unitWord(card, n)}${co2Period(card)}`;
@@ -166,7 +184,7 @@ function valueOf(path, v, card) {
     const mass = `${new Intl.NumberFormat(lang, { maximumFractionDigits: 2, roundingMode: 'trunc' }).format(v / unit)} ${symbol}`;
     return fill(T.factor, { unit: unitWord(card, 1), mass });
   }
-  return formatValue(path, v, lang);
+  return formatValue(path, v, lang, card.v);
 }
 
 function classOf(path, v) {
@@ -197,8 +215,9 @@ function figurePaths(card) {
 
 function details(card, compact, verified) {
   const shown = figurePaths(card);
+  // The v2 high bound prints inside the co2_low_ug range row.
   const paths = [...new Set(leafPaths(card).map((p) => WHOLE.find((w) => p.startsWith(w + '.')) ?? p))]
-    .filter((p) => !shown.has(p));
+    .filter((p) => !shown.has(p) && p !== 'figures.co2_high_ug');
   paths.sort((a, b) => rank(a) - rank(b));
   const groups = { card: [], free: [], cover: [], fix: [], co2: [], sig: [] };
   for (const p of paths) groups[groupOf(p)].push(row(p, card, compact, verified));

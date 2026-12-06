@@ -1,0 +1,139 @@
+{
+  "fingerprint": "ps1:cnYqJAwFukJHYwczEkS_Og",
+  "public_key": "LBSXRn0WENgWjAdoEPEJwN4uPZqRhFHSOkbJZYyz3SY",
+  "date": "2026-10-15",
+  "domain": "cards.example.org",
+  "cards": {
+    "story": {
+      "png": "story.png",
+      "pdf": "story.pdf",
+      "svg": "story.svg",
+      "jxl": "story.jxl",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsiYiI6MTkzNzAwMCwibyI6NDF9LCJnIjoyMDc0MSwiayI6IkxCU1hSbjBXRU5nV2pBZG9FUEVKd040dVBacVJoRkhTT2tiSlpZeXozU1kiLCJwIjpbIm0iLDIwNjk3LDIwNzI2XSwiciI6WzIwNjM1LDIwNjY1XSwidiI6Mn0.WJbmXwIDAyOW62b7Ikj0z7M65tzCuyQJfC1MB0Tq2Gl3zuySOgLgSARWc5WZ_iI0s9SqM18hGayhvBv5QcO1BQ",
+      "figures": {
+        "angle": "story",
+        "period": {
+          "kind": "month",
+          "from": "2026-09-01",
+          "to": "2026-09-30"
+        },
+        "before_fix_period": {
+          "from": "2026-07-01",
+          "to": "2026-07-31"
+        },
+        "before_fix_ops": 1937000,
+        "cited_ops": 41
+      }
+    },
+    "slow": {
+      "png": "slow.png",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsibSI6MjM0OSwidSI6NTAwfSwiZyI6MjA3NDEsImsiOiJMQlNYUm4wV0VOZ1dqQWRvRVBFSndONHVQWnFSaEZIU09rYkpaWXl6M1NZIiwicCI6WyJtIiwyMDY5NywyMDcyNl0sInIiOlsyMDY2NiwyMDY5Nl0sInYiOjJ9.7apxZ2pVQ37pgOVlntaFkR7NJ0KBN6Eex4epp6H_0OQO3hk2U4RDAWDmQgeK6GirF_pGud6MwP5QkxzqYFAyAg",
+      "figures": {
+        "angle": "story",
+        "period": {
+          "kind": "month",
+          "from": "2026-09-01",
+          "to": "2026-09-30"
+        },
+        "before_fix_period": {
+          "from": "2026-08-01",
+          "to": "2026-08-31"
+        },
+        "cited_ms": 2349,
+        "threshold_ms": 500
+      }
+    },
+    "curve": {
+      "png": "curve.png",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoiYyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsidyI6MzEsIngiOjQ4fSwiZyI6MjA3NDEsImsiOiJMQlNYUm4wV0VOZ1dqQWRvRVBFSndONHVQWnFSaEZIU09rYkpaWXl6M1NZIiwicCI6WyJtIiwyMDY5NywyMDcyNl0sInYiOjJ9.8CFaewyzK71zAInYjXhAYJDhWwej3HbRbJ-exDdjXxjnngHC_5OAc0RKaxjsaiq4pmTXEYd3_HjEMYLF7om3Dw",
+      "figures": {
+        "angle": "curve",
+        "period": {
+          "kind": "month",
+          "from": "2026-09-01",
+          "to": "2026-09-30"
+        },
+        "last_waste_permille": 31,
+        "previous_waste_permille": 48
+      }
+    },
+    "collective": {
+      "png": "collective.png",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoiayIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsiZSI6MywibiI6N30sImciOjIwNzQxLCJrIjoiTEJTWFJuMFdFTmdXakFkb0VQRUp3TjR1UFpxUmhGSFNPa2JKWll5ejNTWSIsInAiOlsibSIsMjA2OTcsMjA3MjZdLCJyIjpbMjA2NjYsMjA2OTZdLCJ2IjoyfQ.3Z8laxgEecCrS_tAtQPn-OosiPIqq7I7fPhFuTKmEkDPvoPAwDk3xBQXJBmW1AaOZhQLL_-9JE-zri6dmrJACA",
+      "figures": {
+        "angle": "collective",
+        "period": {
+          "kind": "month",
+          "from": "2026-09-01",
+          "to": "2026-09-30"
+        },
+        "before_fix_period": {
+          "from": "2026-08-01",
+          "to": "2026-08-31"
+        },
+        "confirmed_fixes_count": 7,
+        "services_count": 3
+      }
+    },
+    "nodomain": {
+      "png": "nodomain.png",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImYiOnsiYiI6MTkzNzAwMCwibyI6NDF9LCJnIjoyMDc0MSwiayI6IkxCU1hSbjBXRU5nV2pBZG9FUEVKd040dVBacVJoRkhTT2tiSlpZeXozU1kiLCJwIjpbIm0iLDIwNjk3LDIwNzI2XSwiciI6WzIwNjM1LDIwNjY1XSwidiI6Mn0.cKjyTvkjWZ6exxXd3QdOdwUul1jRHfeiejGv9xNibo4Frs-JL5VX_WIHxvHg_AqfZOOUQYw0dfUp49VrS5mUBw",
+      "figures": {
+        "angle": "story",
+        "period": {
+          "kind": "month",
+          "from": "2026-09-01",
+          "to": "2026-09-30"
+        },
+        "before_fix_period": {
+          "from": "2026-07-01",
+          "to": "2026-07-31"
+        },
+        "before_fix_ops": 1937000,
+        "cited_ops": 41
+      }
+    },
+    "uk": {
+      "png": "uk.png",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsiYiI6MTkzNzAwMCwibyI6NDF9LCJnIjoyMDc0MSwiayI6IkxCU1hSbjBXRU5nV2pBZG9FUEVKd040dVBacVJoRkhTT2tiSlpZeXozU1kiLCJwIjpbIm0iLDIwNjk3LDIwNzI2XSwiciI6WzIwNjM1LDIwNjY1XSwidiI6Mn0.WJbmXwIDAyOW62b7Ikj0z7M65tzCuyQJfC1MB0Tq2Gl3zuySOgLgSARWc5WZ_iI0s9SqM18hGayhvBv5QcO1BQ",
+      "figures": {
+        "angle": "story",
+        "period": {
+          "kind": "month",
+          "from": "2026-09-01",
+          "to": "2026-09-30"
+        },
+        "before_fix_period": {
+          "from": "2026-07-01",
+          "to": "2026-07-31"
+        },
+        "before_fix_ops": 1937000,
+        "cited_ops": 41
+      }
+    },
+    "us": {
+      "png": "us.png",
+      "compact_url": "https://perf-sentinel.dev/verifier#c=eyJhIjoicyIsImQiOiJjYXJkcy5leGFtcGxlLm9yZyIsImYiOnsiYiI6MTkzNzAwMCwibyI6NDF9LCJnIjoyMDc0MSwiayI6IkxCU1hSbjBXRU5nV2pBZG9FUEVKd040dVBacVJoRkhTT2tiSlpZeXozU1kiLCJwIjpbIm0iLDIwNjk3LDIwNzI2XSwiciI6WzIwNjM1LDIwNjY1XSwidiI6Mn0.WJbmXwIDAyOW62b7Ikj0z7M65tzCuyQJfC1MB0Tq2Gl3zuySOgLgSARWc5WZ_iI0s9SqM18hGayhvBv5QcO1BQ",
+      "figures": {
+        "angle": "story",
+        "period": {
+          "kind": "month",
+          "from": "2026-09-01",
+          "to": "2026-09-30"
+        },
+        "before_fix_period": {
+          "from": "2026-07-01",
+          "to": "2026-07-31"
+        },
+        "before_fix_ops": 1937000,
+        "cited_ops": 41
+      }
+    }
+  },
+  "swapped": {
+    "png": "swapped.png",
+    "svg": "swapped.svg",
+    "jxl": "swapped.jxl",
+    "pdf": "swapped.pdf"
+  }
+}

@@ -141,7 +141,8 @@ const COMPACT_KEYS = new Set(['v', 'a', 'p', 'f', 'r', 'd', 'k', 'g']);
 
 /** The compact payload in the full payload's shape, `null` on anything it does not know. */
 export function expandCompact(c) {
-  if (!isObject(c) || !Object.keys(c).every((k) => COMPACT_KEYS.has(k)) || c.v !== 1) return null;
+  // The compact `v` is the full payload's (engine payload.rs `compact_of`): 1 or 2, same keys.
+  if (!isObject(c) || !Object.keys(c).every((k) => COMPACT_KEYS.has(k)) || (c.v !== 1 && c.v !== 2)) return null;
   const angle = lookup(ANGLES, c.a);
   const { p, f, r } = c;
   if (!angle || !Array.isArray(p) || p.length !== 3 || !isObject(f) || !isString(c.k) || !isDay(c.g)) return null;
@@ -150,7 +151,7 @@ export function expandCompact(c) {
   const keys = Object.keys(f).sort();
   if (!FIGURE_SETS[angle].includes(keys.join()) || !keys.every((k) => Number.isSafeInteger(f[k]) && f[k] >= 0)) return null;
   const card = {
-    v: 1,
+    v: c.v,
     angle,
     period: { kind, from: isoOfDay(p[1]), to: isoOfDay(p[2]) },
     figures: Object.fromEntries(keys.map((k) => [FIGURES[angle][k], f[k]])),
@@ -172,9 +173,18 @@ export function expandCompact(c) {
 // The keys the page reads, checked after the signature: anyone can sign any JSON with their own key.
 const isIsoDay = (s) => isString(s) && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
+/** Engine payload.rs `check_co2_bounds`: v1 signed the low bound alone, v2 both or neither, low never above high. */
+function co2Bounds(card) {
+  const f = isObject(card.figures) ? card.figures : {};
+  const [low, high] = [f.co2_low_ug, f.co2_high_ug];
+  if (card.v !== 2) return high === undefined;
+  if (low === undefined && high === undefined) return true;
+  return Number.isSafeInteger(low) && Number.isSafeInteger(high) && low >= 0 && low <= high;
+}
+
 function readableFull(card) {
   const { period, org, generated_at_ms: at, before_fix_period: before } = card;
-  return isString(card.angle)
+  return isString(card.angle) && co2Bounds(card)
     && isObject(period) && isString(period.kind) && isIsoDay(period.from) && isIsoDay(period.to)
     && (before === undefined || (isObject(before) && isIsoDay(before.from) && isIsoDay(before.to)))
     && isObject(org) && isString(org.name) && org.name !== ''
@@ -199,7 +209,7 @@ export async function openCard(pair, kind, loadNoble = defaultLoadNoble, file = 
     return { state: 'tampered' };
   }
   if (!isObject(parsed)) return { state: 'tampered' };
-  if (Object.hasOwn(parsed, 'v') && parsed.v !== 1) return { state: 'unsupported' };
+  if (Object.hasOwn(parsed, 'v') && parsed.v !== 1 && parsed.v !== 2) return { state: 'unsupported' };
   const pub = tryDecode(kind === 'compact' ? parsed.k : parsed.public_key);
   if (pub?.length !== 32) return { state: 'tampered' };
   try {
@@ -253,14 +263,28 @@ export function bigFigures(card) {
 
 // ---- values, as the card prints them ----
 
+function twoFigureScale(n) {
+  let scale = 1;
+  while (n / scale >= 100) scale *= 10;
+  return scale;
+}
+
 /** Two significant figures, rounded down: the engine's `printed_co2_ug` and `floor_two`. */
 export function printedCo2Ug(ug) {
-  let scale = 1;
-  while (ug / scale >= 100) scale *= 10;
+  const scale = twoFigureScale(ug);
   return Math.floor(ug / scale) * scale;
 }
 
+/** Two significant figures, rounded up: the engine's `printed_co2_high_ug`, for a v2 high bound. */
+export function printedCo2HighUg(ug) {
+  const scale = twoFigureScale(ug);
+  return ug % scale === 0 ? ug : ug - (ug % scale) + scale;
+}
+
 export const equivalenceCount = (co2Ug, perUnitUg) => Math.floor(printedCo2Ug(co2Ug) / perUnitUg);
+
+/** The engine's `equivalence_count_high`: the printed high CO2 over the factor, rounded up. */
+export const equivalenceCountHigh = (co2HighUg, perUnitUg) => Math.ceil(printedCo2HighUg(co2HighUg) / perUnitUg);
 
 const num = (lang, n, options) => new Intl.NumberFormat(lang, options).format(n);
 const TWO_DOWN = { maximumSignificantDigits: 2, roundingMode: 'trunc' };
@@ -293,20 +317,24 @@ function spanKind({ from, to }) {
   return { 1: 'month', 3: 'quarter', 6: 'semester', 12: 'year' }[ty * 12 + tm - (fy * 12 + fm) + 1];
 }
 
-function count(n, lang) {
+/** A count as the card prints it, rounded down, or up for the high end of a v2 range (`format_count_ceil`). */
+export function formatCount(n, lang, up = false) {
   if (n < 10_000) return num(lang, n);
   const { thousand, million, billion } = COPY[lang].scale;
-  const [scale, forms] = n >= 1e9 ? [1e9, billion] : n >= 1e6 ? [1e6, million] : [1e3, thousand];
-  const floored = printedCo2Ug(n);
+  const rounded = up ? printedCo2HighUg(n) : printedCo2Ug(n);
+  // The scale follows the rounded figure, so 999 001 up reads "1 million".
+  const [scale, forms] = rounded >= 1e9 ? [1e9, billion] : rounded >= 1e6 ? [1e6, million] : [1e3, thousand];
   // French takes the singular below 2, English for exactly one.
-  const singular = lang === 'fr' ? floored < 2 * scale : floored === scale;
-  return `${num(lang, floored / scale, TWO_DOWN)} ${forms[singular ? 0 : 1]}`;
+  const singular = lang === 'fr' ? rounded < 2 * scale : rounded === scale;
+  return `${num(lang, rounded / scale, TWO_DOWN)} ${forms[singular ? 0 : 1]}`;
 }
 
-function mass(ug, lang) {
-  const printed = printedCo2Ug(ug);
+// v1 printed "at least" the low bound; v2 prints a range, each end rounded outward.
+function mass(ug, lang, v, up) {
+  const printed = up ? printedCo2HighUg(ug) : printedCo2Ug(ug);
   const [unit, symbol] = printed >= 1e12 ? [1e12, 't'] : printed >= 1e9 ? [1e9, 'kg'] : [1e6, 'g'];
-  return `${COPY[lang].atLeast} ${num(lang, printed / unit, TWO_DOWN)} ${symbol}`;
+  const text = `${num(lang, printed / unit, TWO_DOWN)} ${symbol}`;
+  return v === 2 ? text : `${COPY[lang].atLeast} ${text}`;
 }
 
 const seconds = (ms, lang) => (ms < 100
@@ -327,17 +355,17 @@ function dateTime(ms, lang) {
 const ENUMS = { 'period.kind': 'kinds', angle: 'angles', lang: 'langs', 'story.finding_type': 'findingTypes' };
 const DAYS = new Set(['story.observed_at', 'story.done_at', 'generated_on']);
 
-/** A signed value in words, never rounded up and never more precise than the card. */
-export function formatValue(key, value, lang) {
-  if (Array.isArray(value)) return value.map((v) => formatValue(key, v, lang)).join(', ');
+/** A signed value in words, as the card prints it: rounded down, a v2 high bound up, never more precise. */
+export function formatValue(key, value, lang, v = 1) {
+  if (Array.isArray(value)) return value.map((x) => formatValue(key, x, lang, v)).join(', ');
   if (key === 'period' || key === 'before_fix_period') {
     return periodName(value.kind ?? spanKind(value), value.from, lang);
   }
   const last = key.split('.').at(-1);
   if (typeof value === 'number') {
     if (last.endsWith('_at_ms')) return dateTime(value, lang);
-    if (last.endsWith('_ug')) return mass(value, lang);
-    if (last.endsWith('_ops') || last.endsWith('_count')) return count(value, lang);
+    if (last.endsWith('_ug')) return mass(value, lang, v, last === 'co2_high_ug');
+    if (last.endsWith('_ops') || last.endsWith('_count')) return formatCount(value, lang);
     if (last.endsWith('_ms')) return seconds(value, lang) + (key === 'figures.cited_ms' ? ` ${COPY[lang].orMore}` : '');
     if (last.endsWith('_permille')) return permille(value, lang);
     return num(lang, value);

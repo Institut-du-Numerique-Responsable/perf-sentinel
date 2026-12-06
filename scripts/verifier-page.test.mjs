@@ -49,6 +49,8 @@ export async function open(path, { locale = 'en-GB', init } = {}) {
 
 const fx = JSON.parse(readFileSync(join(FIXTURES, 'fixtures.json'), 'utf8'));
 const fixture = (name) => new Uint8Array(readFileSync(join(FIXTURES, name)));
+// Format 2 cards (engine 0.51.0); FIXTURES stays the frozen format 1 series.
+const fixtureV2 = (name) => new Uint8Array(readFileSync(join(SITE, 'scripts', 'fixtures', 'verifier-v2', name)));
 const token = (angle) => tokenOf(fx.cards[angle].compact_url);
 const link = (angle) => '/verifier#c=' + token(angle);
 const enc = (s) => new TextEncoder().encode(s);
@@ -312,6 +314,32 @@ test('the original PNG verifies with its free fields as text', async () => {
   assert.equal(await label(page, 'story.observed_at'), 'Seen on');
   assert.equal(await value(page, 'story.observed_at'), '20 August 2026');
   assert.equal(await text(page, '#verifier-org'), COPY.en.level1Org.replace('{org}', 'Example Org').replace('{domain}', 'cards.example.org'));
+  await close();
+});
+
+test('a v2 card prints its CO2 range and its equivalence range, in both languages', async () => {
+  // The card itself prints "12 kg to 130 kg CO2e (estimate)" and "Equal to 5 to 64 average meals in France".
+  const cases = [
+    ['/verifier', 'en', '12 kg to 130 kg, in July 2026', '5 to 64 average meals in France, in July 2026'],
+    ['/fr/verifier', 'fr', '12 kg à 130 kg, en juillet 2026', '5 à 64 repas moyens en France, en juillet 2026'],
+  ];
+  for (const [path, lang, co2, meals] of cases) {
+    const { page, close } = await openFile('story.png', fixtureV2('story.png'), { path });
+    await waitState(page, 'level1');
+    assert.equal(await value(page, 'figures.co2_low_ug'), co2, path);
+    assert.equal(await label(page, 'figures.co2_low_ug'), COPY[lang].fields.co2_range, path);
+    assert.equal(await value(page, 'equivalence.unit'), meals, path);
+    assert.equal(await page.locator(cell('figures.co2_high_ug', 'dd')).count(), 0, path);
+    assert.ok(!(await pageText(page)).includes(COPY[lang].atLeast), path);
+    await close();
+  }
+});
+
+test('a v2 compact link opens', async () => {
+  const fxV2 = JSON.parse(new TextDecoder().decode(fixtureV2('fixtures.json')));
+  const { page, close } = await open('/verifier#c=' + tokenOf(fxV2.cards.story.compact_url));
+  await waitState(page, 'level1');
+  assert.equal(await value(page, 'figures.cited_ops'), '41');
   await close();
 });
 
