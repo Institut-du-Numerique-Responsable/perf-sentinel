@@ -214,7 +214,7 @@ Le chiffre évitable répond à la question attributionnelle : quelle part de l'
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/attributed-vs-saved_fr_dark.svg">
-  <img alt="Modèle illustratif de la puissance d'un serveur : la part évitable rapportée par Perf Sentinel inclut la puissance au repos, un correctif n'économise que la baisse dynamique sauf si la capacité libérée est rendue" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/attributed-vs-saved_fr.svg">
+  <img alt="Modèle illustratif de la puissance d'un serveur, pour une fenêtre dont l'énergie inclut la puissance au repos (cloud SPECpower, Redfish, un facteur de calibration) : la part évitable rapportée par Perf Sentinel inclut la puissance au repos, un correctif n'économise que la baisse dynamique sauf si la capacité libérée est rendue ; avec le proxy I/O, Kepler ou l'attribution habituelle d'Alumet, la part est proche de la part marginale" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/attributed-vs-saved_fr.svg">
 </picture>
 
 ## Vérifier un rapport

@@ -41,154 +41,160 @@
     <section>
       <h2>Light figure</h2>
       <div class="diagram-container">
-        <svg viewBox="0 0 960 572" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="attributed-vs-saved-title attributed-vs-saved-desc">
+        <svg viewBox="0 0 960 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="attributed-vs-saved-title attributed-vs-saved-desc">
           <title id="attributed-vs-saved-title">Attributed share against what a fix saves</title>
-          <desc id="attributed-vs-saved-desc">Illustrative linear server power model with a 25.7 percent idle floor: at 60 percent load with 30 percent of the operations avoidable, Perf Sentinel reports 30 percent of the power, idle included (21.1 percent of full load), while a fix saves only the dynamic drop of 13.4 percent unless freed capacity is handed back.</desc>
+          <desc id="attributed-vs-saved-desc">Illustrative linear server power model with a 25.7 percent idle floor, for a window whose energy includes idle power (cloud SPECpower, Redfish, a calibration factor): at 60 percent load with 30 percent of the operations avoidable, Perf Sentinel reports 30 percent of the power, idle included (21.1 percent of full load), while a fix saves the dynamic drop of 13.4 percent and the idle share only if freed capacity is handed back. With the I/O proxy, Kepler or Alumet's usual attribution, which leave idle power out, the reported share is close to the marginal one.</desc>
           <defs><marker id="attributed-vs-saved-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f6357"/></marker><marker id="attributed-vs-saved-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#107a56"/></marker></defs>
           <rect width="100%" height="100%" fill="#ffffff"/>
           <!-- under -->
-          <line x1="96" y1="284" x2="536" y2="284" stroke="#e3e8e5" stroke-width="1"/>
-          <line x1="96" y1="194" x2="536" y2="194" stroke="#e3e8e5" stroke-width="1"/>
-          <line x1="96" y1="104" x2="536" y2="104" stroke="#e3e8e5" stroke-width="1"/>
-          <rect x="96" y="371.48" width="440" height="92.52" fill="#eef2ef"/>
-          <line x1="96" y1="371.48" x2="536" y2="371.48" stroke="#9aa79f" stroke-width="1" stroke-dasharray="4,3"/>
-          <text x="108" y="393.48" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Idle floor</text>
-          <text x="108" y="409.48" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">25.7 % of full-load power, drawn at zero load</text>
-          <line x1="96" y1="464" x2="900" y2="464" stroke="#4f6357" stroke-width="1"/>
-          <line x1="96" y1="104" x2="96" y2="464" stroke="#4f6357" stroke-width="1"/>
-          <text x="88" y="467.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">0 %</text>
-          <text x="88" y="374.98" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">25.7 %</text>
-          <text x="88" y="287.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">50 %</text>
-          <text x="88" y="197.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">75 %</text>
-          <text x="88" y="107.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">100 %</text>
-          <text x="96" y="482" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">0 %</text>
-          <text x="184" y="482" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">20 %</text>
-          <text x="272" y="482" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">40 %</text>
-          <text x="360" y="482" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">60 %</text>
-          <text x="448" y="482" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">80 %</text>
-          <text x="536" y="482" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">100 %</text>
-          <line x1="280.8" y1="259.14" x2="380" y2="259.14" stroke="#5f6b64" stroke-width="1" stroke-dasharray="2,3"/>
-          <line x1="360" y1="210.99" x2="380" y2="210.99" stroke="#5f6b64" stroke-width="1" stroke-dasharray="2,3"/>
+          <line x1="96" y1="316" x2="536" y2="316" stroke="#e3e8e5" stroke-width="1"/>
+          <line x1="96" y1="226" x2="536" y2="226" stroke="#e3e8e5" stroke-width="1"/>
+          <line x1="96" y1="136" x2="536" y2="136" stroke="#e3e8e5" stroke-width="1"/>
+          <rect x="96" y="403.48" width="440" height="92.52" fill="#eef2ef"/>
+          <line x1="96" y1="403.48" x2="536" y2="403.48" stroke="#9aa79f" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="108" y="425.48" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Idle floor</text>
+          <text x="108" y="441.48" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">25.7 % of full-load power, drawn at zero load</text>
+          <line x1="96" y1="496" x2="900" y2="496" stroke="#4f6357" stroke-width="1"/>
+          <line x1="96" y1="136" x2="96" y2="496" stroke="#4f6357" stroke-width="1"/>
+          <text x="88" y="499.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">0 %</text>
+          <text x="88" y="406.98" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">25.7 %</text>
+          <text x="88" y="319.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">50 %</text>
+          <text x="88" y="229.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">75 %</text>
+          <text x="88" y="139.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">100 %</text>
+          <text x="96" y="514" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">0 %</text>
+          <text x="184" y="514" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">20 %</text>
+          <text x="272" y="514" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">40 %</text>
+          <text x="360" y="514" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">60 %</text>
+          <text x="448" y="514" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">80 %</text>
+          <text x="536" y="514" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">100 %</text>
+          <line x1="280.8" y1="291.14" x2="380" y2="291.14" stroke="#5f6b64" stroke-width="1" stroke-dasharray="2,3"/>
+          <line x1="360" y1="242.99" x2="380" y2="242.99" stroke="#5f6b64" stroke-width="1" stroke-dasharray="2,3"/>
           <!-- wires -->
-          <line x1="96" y1="371.48" x2="536" y2="104" stroke="#20261f" stroke-width="2" stroke-linecap="round"/>
+          <line x1="96" y1="403.48" x2="536" y2="136" stroke="#20261f" stroke-width="2" stroke-linecap="round"/>
           <!-- nodes -->
-          <path d="M375,210.99 H380 V259.14 H375" fill="none" stroke="#4f6357" stroke-width="1.6"/>
-          <text x="390" y="233.07" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Dynamic drop</text>
-          <text x="390" y="249.07" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">13.4 % of full load</text>
-          <circle cx="360" cy="210.99" r="5" fill="#20261f"/>
-          <circle cx="280.8" cy="259.14" r="5" fill="#ffffff" stroke="#20261f" stroke-width="1.6"/>
-          <text x="346" y="186.99" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" text-anchor="end">Current load, 60 %</text>
-          <text x="346" y="201.99" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">power 70.3 %</text>
-          <text x="294.8" y="283.14" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">After the fix, 42 %</text>
-          <text x="294.8" y="298.14" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">power 56.9 %</text>
-          <rect x="616" y="436.24" width="64" height="27.76" fill="#e3f3ec" stroke="#107a56" stroke-width="1.2"/>
-          <rect x="616" y="388.1" width="64" height="48.15" fill="#107a56" stroke="#107a56" stroke-width="1.2"/>
-          <rect x="760" y="436.24" width="64" height="27.76" fill="none" stroke="#4f6357" stroke-width="1.2" stroke-dasharray="4,3"/>
-          <rect x="760" y="388.1" width="64" height="48.15" fill="#4f6357" stroke="#4f6357" stroke-width="1.2"/>
-          <text x="648" y="380.1" fill="#107a56" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" text-anchor="middle">21.1 %</text>
-          <text x="688" y="416.17" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">13.4 %</text>
-          <text x="688" y="454.12" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">7.7 %</text>
-          <text x="832" y="416.17" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">13.4 %</text>
-          <text x="832" y="447.12" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">7.7 %</text>
-          <text x="832" y="461.12" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">if freed</text>
-          <text x="648" y="482" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">REPORTED</text>
-          <text x="648" y="496" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">AS AVOIDABLE</text>
-          <text x="792" y="482" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">SAVED</text>
-          <text x="792" y="496" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">BY THE FIX</text>
-          <rect x="600" y="202" width="12" height="12" rx="2" fill="#107a56"/>
-          <text x="620" y="212" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Reported as avoidable</text>
-          <text x="620" y="231" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">30 % of the power at the current load,</text>
-          <text x="620" y="247" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">idle included: 21.1 % of full load.</text>
-          <text x="620" y="263" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">An attributional share of the energy.</text>
-          <rect x="600" y="286" width="12" height="12" rx="2" fill="#4f6357"/>
-          <text x="620" y="296" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Saved by the fix</text>
-          <text x="620" y="315" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">The dynamic drop, 13.4 %, always.</text>
-          <text x="620" y="331" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">The idle share, 7.7 %, only if freed</text>
-          <text x="620" y="347" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">capacity is handed back (fewer replicas).</text>
+          <path d="M375,242.99 H380 V291.14 H375" fill="none" stroke="#4f6357" stroke-width="1.6"/>
+          <text x="390" y="265.07" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Dynamic drop</text>
+          <text x="390" y="281.07" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">13.4 % of full load</text>
+          <circle cx="360" cy="242.99" r="5" fill="#20261f"/>
+          <circle cx="280.8" cy="291.14" r="5" fill="#ffffff" stroke="#20261f" stroke-width="1.6"/>
+          <text x="346" y="218.99" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" text-anchor="end">Current load, 60 %</text>
+          <text x="346" y="233.99" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">power 70.3 %</text>
+          <text x="294.8" y="315.14" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">After the fix, 42 %</text>
+          <text x="294.8" y="330.14" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">power 56.9 %</text>
+          <rect x="616" y="468.24" width="64" height="27.76" fill="#e3f3ec" stroke="#107a56" stroke-width="1.2"/>
+          <rect x="616" y="420.1" width="64" height="48.15" fill="#107a56" stroke="#107a56" stroke-width="1.2"/>
+          <rect x="760" y="468.24" width="64" height="27.76" fill="none" stroke="#4f6357" stroke-width="1.2" stroke-dasharray="4,3"/>
+          <rect x="760" y="420.1" width="64" height="48.15" fill="#4f6357" stroke="#4f6357" stroke-width="1.2"/>
+          <text x="648" y="412.1" fill="#107a56" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" text-anchor="middle">21.1 %</text>
+          <text x="688" y="448.17" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">13.4 %</text>
+          <text x="688" y="486.12" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">7.7 %</text>
+          <text x="832" y="448.17" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">13.4 %</text>
+          <text x="832" y="479.12" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">7.7 %</text>
+          <text x="832" y="493.12" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">if freed</text>
+          <text x="648" y="514" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">REPORTED</text>
+          <text x="648" y="528" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">AS AVOIDABLE</text>
+          <text x="792" y="514" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">SAVED</text>
+          <text x="792" y="528" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">BY THE FIX</text>
+          <rect x="600" y="234" width="12" height="12" rx="2" fill="#107a56"/>
+          <text x="620" y="244" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Reported as avoidable</text>
+          <text x="620" y="263" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">30 % of the power at the current load,</text>
+          <text x="620" y="279" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">idle included: 21.1 % of full load.</text>
+          <text x="620" y="295" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">An attributional share of the energy.</text>
+          <rect x="600" y="318" width="12" height="12" rx="2" fill="#4f6357"/>
+          <text x="620" y="328" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Saved by the fix</text>
+          <text x="620" y="347" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">The dynamic drop, 13.4 %.</text>
+          <text x="620" y="363" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">The idle share, 7.7 %, only if freed</text>
+          <text x="620" y="379" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">capacity is handed back (fewer replicas).</text>
           <!-- top -->
           <text x="40" y="36" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">ILLUSTRATIVE, NOT A MEASUREMENT</text>
-          <text x="40" y="80" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">SERVER POWER, % OF FULL-LOAD POWER</text>
-          <text x="536" y="504" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="end">SERVER LOAD, % OF CAPACITY</text>
-          <line x1="40" y1="524" x2="920" y2="524" stroke="#e3e8e5" stroke-width="1"/>
-          <text x="40" y="542" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Linear power model after Fan, Weber &amp; Barroso (2007), illustrative. Example: 30 % of the operations avoidable, load 60 % down to 42 %.</text>
-          <text x="40" y="558" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Idle floor: mean active-idle draw of the 2024 SPECpower results, 25.7 % of full-load power (Tröpgen et al. 2024).</text>
+          <text x="40" y="60" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Case shown: the energy of the window includes idle power, as with cloud SPECpower, Redfish or a calibration factor.</text>
+          <text x="40" y="76" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">With the I/O proxy, Kepler or Alumet's usual attribution, which leave idle power out, the reported share is close to the marginal one.</text>
+          <text x="40" y="112" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">SERVER POWER, % OF FULL-LOAD POWER</text>
+          <text x="536" y="536" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="end">SERVER LOAD, % OF CAPACITY</text>
+          <line x1="40" y1="556" x2="920" y2="556" stroke="#e3e8e5" stroke-width="1"/>
+          <text x="40" y="574" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Linear simplification of the utilization model of Fan, Weber &amp; Barroso (2007), illustrative.</text>
+          <text x="40" y="590" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Idle floor: mean active-idle draw of the 2024 SPECpower results, 25.7 % of full-load power (Tröpgen et al. 2024).</text>
+          <text x="40" y="606" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Example: 30 % of the operations avoidable, load 60 % down to 42 %.</text>
         </svg>
       </div>
     </section>
     <section>
       <h2>Dark figure</h2>
       <div class="diagram-container">
-        <svg viewBox="0 0 960 572" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="attributed-vs-saved-dark-title attributed-vs-saved-dark-desc">
+        <svg viewBox="0 0 960 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="attributed-vs-saved-dark-title attributed-vs-saved-dark-desc">
           <title id="attributed-vs-saved-dark-title">Attributed share against what a fix saves</title>
-          <desc id="attributed-vs-saved-dark-desc">Illustrative linear server power model with a 25.7 percent idle floor: at 60 percent load with 30 percent of the operations avoidable, Perf Sentinel reports 30 percent of the power, idle included (21.1 percent of full load), while a fix saves only the dynamic drop of 13.4 percent unless freed capacity is handed back.</desc>
+          <desc id="attributed-vs-saved-dark-desc">Illustrative linear server power model with a 25.7 percent idle floor, for a window whose energy includes idle power (cloud SPECpower, Redfish, a calibration factor): at 60 percent load with 30 percent of the operations avoidable, Perf Sentinel reports 30 percent of the power, idle included (21.1 percent of full load), while a fix saves the dynamic drop of 13.4 percent and the idle share only if freed capacity is handed back. With the I/O proxy, Kepler or Alumet's usual attribution, which leave idle power out, the reported share is close to the marginal one.</desc>
           <defs><marker id="attributed-vs-saved-dark-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a9b9b0"/></marker><marker id="attributed-vs-saved-dark-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3ecf9d"/></marker></defs>
           <rect width="100%" height="100%" fill="#141a17"/>
           <!-- under -->
-          <line x1="96" y1="284" x2="536" y2="284" stroke="#27302b" stroke-width="1"/>
-          <line x1="96" y1="194" x2="536" y2="194" stroke="#27302b" stroke-width="1"/>
-          <line x1="96" y1="104" x2="536" y2="104" stroke="#27302b" stroke-width="1"/>
-          <rect x="96" y="371.48" width="440" height="92.52" fill="#1f2723"/>
-          <line x1="96" y1="371.48" x2="536" y2="371.48" stroke="#5f6f66" stroke-width="1" stroke-dasharray="4,3"/>
-          <text x="108" y="393.48" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Idle floor</text>
-          <text x="108" y="409.48" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">25.7 % of full-load power, drawn at zero load</text>
-          <line x1="96" y1="464" x2="900" y2="464" stroke="#a9b9b0" stroke-width="1"/>
-          <line x1="96" y1="104" x2="96" y2="464" stroke="#a9b9b0" stroke-width="1"/>
-          <text x="88" y="467.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">0 %</text>
-          <text x="88" y="374.98" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">25.7 %</text>
-          <text x="88" y="287.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">50 %</text>
-          <text x="88" y="197.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">75 %</text>
-          <text x="88" y="107.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">100 %</text>
-          <text x="96" y="482" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">0 %</text>
-          <text x="184" y="482" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">20 %</text>
-          <text x="272" y="482" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">40 %</text>
-          <text x="360" y="482" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">60 %</text>
-          <text x="448" y="482" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">80 %</text>
-          <text x="536" y="482" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">100 %</text>
-          <line x1="280.8" y1="259.14" x2="380" y2="259.14" stroke="#97a59d" stroke-width="1" stroke-dasharray="2,3"/>
-          <line x1="360" y1="210.99" x2="380" y2="210.99" stroke="#97a59d" stroke-width="1" stroke-dasharray="2,3"/>
+          <line x1="96" y1="316" x2="536" y2="316" stroke="#27302b" stroke-width="1"/>
+          <line x1="96" y1="226" x2="536" y2="226" stroke="#27302b" stroke-width="1"/>
+          <line x1="96" y1="136" x2="536" y2="136" stroke="#27302b" stroke-width="1"/>
+          <rect x="96" y="403.48" width="440" height="92.52" fill="#1f2723"/>
+          <line x1="96" y1="403.48" x2="536" y2="403.48" stroke="#5f6f66" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="108" y="425.48" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Idle floor</text>
+          <text x="108" y="441.48" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">25.7 % of full-load power, drawn at zero load</text>
+          <line x1="96" y1="496" x2="900" y2="496" stroke="#a9b9b0" stroke-width="1"/>
+          <line x1="96" y1="136" x2="96" y2="496" stroke="#a9b9b0" stroke-width="1"/>
+          <text x="88" y="499.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">0 %</text>
+          <text x="88" y="406.98" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">25.7 %</text>
+          <text x="88" y="319.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">50 %</text>
+          <text x="88" y="229.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">75 %</text>
+          <text x="88" y="139.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">100 %</text>
+          <text x="96" y="514" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">0 %</text>
+          <text x="184" y="514" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">20 %</text>
+          <text x="272" y="514" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">40 %</text>
+          <text x="360" y="514" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">60 %</text>
+          <text x="448" y="514" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">80 %</text>
+          <text x="536" y="514" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">100 %</text>
+          <line x1="280.8" y1="291.14" x2="380" y2="291.14" stroke="#97a59d" stroke-width="1" stroke-dasharray="2,3"/>
+          <line x1="360" y1="242.99" x2="380" y2="242.99" stroke="#97a59d" stroke-width="1" stroke-dasharray="2,3"/>
           <!-- wires -->
-          <line x1="96" y1="371.48" x2="536" y2="104" stroke="#e8ede9" stroke-width="2" stroke-linecap="round"/>
+          <line x1="96" y1="403.48" x2="536" y2="136" stroke="#e8ede9" stroke-width="2" stroke-linecap="round"/>
           <!-- nodes -->
-          <path d="M375,210.99 H380 V259.14 H375" fill="none" stroke="#a9b9b0" stroke-width="1.6"/>
-          <text x="390" y="233.07" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Dynamic drop</text>
-          <text x="390" y="249.07" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">13.4 % of full load</text>
-          <circle cx="360" cy="210.99" r="5" fill="#e8ede9"/>
-          <circle cx="280.8" cy="259.14" r="5" fill="#141a17" stroke="#e8ede9" stroke-width="1.6"/>
-          <text x="346" y="186.99" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" text-anchor="end">Current load, 60 %</text>
-          <text x="346" y="201.99" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">power 70.3 %</text>
-          <text x="294.8" y="283.14" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">After the fix, 42 %</text>
-          <text x="294.8" y="298.14" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">power 56.9 %</text>
-          <rect x="616" y="436.24" width="64" height="27.76" fill="#173a2d" stroke="#3ecf9d" stroke-width="1.2"/>
-          <rect x="616" y="388.1" width="64" height="48.15" fill="#3ecf9d" stroke="#3ecf9d" stroke-width="1.2"/>
-          <rect x="760" y="436.24" width="64" height="27.76" fill="none" stroke="#a9b9b0" stroke-width="1.2" stroke-dasharray="4,3"/>
-          <rect x="760" y="388.1" width="64" height="48.15" fill="#a9b9b0" stroke="#a9b9b0" stroke-width="1.2"/>
-          <text x="648" y="380.1" fill="#3ecf9d" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" text-anchor="middle">21.1 %</text>
-          <text x="688" y="416.17" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">13.4 %</text>
-          <text x="688" y="454.12" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">7.7 %</text>
-          <text x="832" y="416.17" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">13.4 %</text>
-          <text x="832" y="447.12" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">7.7 %</text>
-          <text x="832" y="461.12" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">if freed</text>
-          <text x="648" y="482" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">REPORTED</text>
-          <text x="648" y="496" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">AS AVOIDABLE</text>
-          <text x="792" y="482" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">SAVED</text>
-          <text x="792" y="496" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">BY THE FIX</text>
-          <rect x="600" y="202" width="12" height="12" rx="2" fill="#3ecf9d"/>
-          <text x="620" y="212" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Reported as avoidable</text>
-          <text x="620" y="231" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">30 % of the power at the current load,</text>
-          <text x="620" y="247" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">idle included: 21.1 % of full load.</text>
-          <text x="620" y="263" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">An attributional share of the energy.</text>
-          <rect x="600" y="286" width="12" height="12" rx="2" fill="#a9b9b0"/>
-          <text x="620" y="296" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Saved by the fix</text>
-          <text x="620" y="315" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">The dynamic drop, 13.4 %, always.</text>
-          <text x="620" y="331" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">The idle share, 7.7 %, only if freed</text>
-          <text x="620" y="347" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">capacity is handed back (fewer replicas).</text>
+          <path d="M375,242.99 H380 V291.14 H375" fill="none" stroke="#a9b9b0" stroke-width="1.6"/>
+          <text x="390" y="265.07" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Dynamic drop</text>
+          <text x="390" y="281.07" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">13.4 % of full load</text>
+          <circle cx="360" cy="242.99" r="5" fill="#e8ede9"/>
+          <circle cx="280.8" cy="291.14" r="5" fill="#141a17" stroke="#e8ede9" stroke-width="1.6"/>
+          <text x="346" y="218.99" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" text-anchor="end">Current load, 60 %</text>
+          <text x="346" y="233.99" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">power 70.3 %</text>
+          <text x="294.8" y="315.14" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">After the fix, 42 %</text>
+          <text x="294.8" y="330.14" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">power 56.9 %</text>
+          <rect x="616" y="468.24" width="64" height="27.76" fill="#173a2d" stroke="#3ecf9d" stroke-width="1.2"/>
+          <rect x="616" y="420.1" width="64" height="48.15" fill="#3ecf9d" stroke="#3ecf9d" stroke-width="1.2"/>
+          <rect x="760" y="468.24" width="64" height="27.76" fill="none" stroke="#a9b9b0" stroke-width="1.2" stroke-dasharray="4,3"/>
+          <rect x="760" y="420.1" width="64" height="48.15" fill="#a9b9b0" stroke="#a9b9b0" stroke-width="1.2"/>
+          <text x="648" y="412.1" fill="#3ecf9d" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" text-anchor="middle">21.1 %</text>
+          <text x="688" y="448.17" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">13.4 %</text>
+          <text x="688" y="486.12" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">7.7 %</text>
+          <text x="832" y="448.17" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">13.4 %</text>
+          <text x="832" y="479.12" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">7.7 %</text>
+          <text x="832" y="493.12" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">if freed</text>
+          <text x="648" y="514" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">REPORTED</text>
+          <text x="648" y="528" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">AS AVOIDABLE</text>
+          <text x="792" y="514" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">SAVED</text>
+          <text x="792" y="528" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="middle">BY THE FIX</text>
+          <rect x="600" y="234" width="12" height="12" rx="2" fill="#3ecf9d"/>
+          <text x="620" y="244" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Reported as avoidable</text>
+          <text x="620" y="263" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">30 % of the power at the current load,</text>
+          <text x="620" y="279" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">idle included: 21.1 % of full load.</text>
+          <text x="620" y="295" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">An attributional share of the energy.</text>
+          <rect x="600" y="318" width="12" height="12" rx="2" fill="#a9b9b0"/>
+          <text x="620" y="328" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Saved by the fix</text>
+          <text x="620" y="347" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">The dynamic drop, 13.4 %.</text>
+          <text x="620" y="363" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">The idle share, 7.7 %, only if freed</text>
+          <text x="620" y="379" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">capacity is handed back (fewer replicas).</text>
           <!-- top -->
           <text x="40" y="36" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">ILLUSTRATIVE, NOT A MEASUREMENT</text>
-          <text x="40" y="80" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">SERVER POWER, % OF FULL-LOAD POWER</text>
-          <text x="536" y="504" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="end">SERVER LOAD, % OF CAPACITY</text>
-          <line x1="40" y1="524" x2="920" y2="524" stroke="#27302b" stroke-width="1"/>
-          <text x="40" y="542" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Linear power model after Fan, Weber &amp; Barroso (2007), illustrative. Example: 30 % of the operations avoidable, load 60 % down to 42 %.</text>
-          <text x="40" y="558" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Idle floor: mean active-idle draw of the 2024 SPECpower results, 25.7 % of full-load power (Tröpgen et al. 2024).</text>
+          <text x="40" y="60" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Case shown: the energy of the window includes idle power, as with cloud SPECpower, Redfish or a calibration factor.</text>
+          <text x="40" y="76" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">With the I/O proxy, Kepler or Alumet's usual attribution, which leave idle power out, the reported share is close to the marginal one.</text>
+          <text x="40" y="112" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">SERVER POWER, % OF FULL-LOAD POWER</text>
+          <text x="536" y="536" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em" text-anchor="end">SERVER LOAD, % OF CAPACITY</text>
+          <line x1="40" y1="556" x2="920" y2="556" stroke="#27302b" stroke-width="1"/>
+          <text x="40" y="574" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Linear simplification of the utilization model of Fan, Weber &amp; Barroso (2007), illustrative.</text>
+          <text x="40" y="590" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Idle floor: mean active-idle draw of the 2024 SPECpower results, 25.7 % of full-load power (Tröpgen et al. 2024).</text>
+          <text x="40" y="606" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Example: 30 % of the operations avoidable, load 60 % down to 42 %.</text>
         </svg>
       </div>
     </section>

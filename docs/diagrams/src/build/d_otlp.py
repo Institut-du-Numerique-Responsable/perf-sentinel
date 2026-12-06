@@ -23,16 +23,16 @@ DESC_FR = ("La passe 1 indexe les spans de la requête par service, ainsi que se
            "avant de nettoyer l'événement.")
 # English label -> French label; identifiers map to themselves.
 FR = {
-    "ExportTraceServiceRequest": "ExportTraceServiceRequest",
+    "`ExportTraceServiceRequest`": "`ExportTraceServiceRequest`",
     "OTLP gRPC or HTTP, OTLP JSON files,": "OTLP gRPC ou HTTP, fichiers OTLP JSON,",
     "Tempo, the Jaeger v3 search": "Tempo, la recherche Jaeger v3",
-    "capture skips this flow and writes": "capture contourne cette conversion :",
+    "`capture` skips this flow and writes": "`capture` contourne cette conversion :",
     "the request as it was received": "elle écrit la requête telle quelle",
     "Pass 1 · Index": "Passe 1 · Indexer",
     "a parent can come after its child in the request": "un parent peut suivre son enfant dans la requête",
     "Span index": "Index des spans",
-    "(trace_id, span_id)": "(trace_id, span_id)",
-    "one per service.name, across": "un par service.name, sur tous",
+    "(`trace_id`, `span_id`)": "(`trace_id`, `span_id`)",
+    "one per `service.name`, across": "un par `service.name`, sur tous",
     "its blocks; an unnamed block": "ses blocs ; un bloc sans nom",
     "keeps an index of its own": "garde son propre index",
     "100,000 spans per service at most": "au plus 100 000 spans par service",
@@ -41,68 +41,68 @@ FR = {
     "keyed by their parent": "rangés sous leur parent",
     "built only if the request has one": "construit seulement si la requête en a",
     "Pass 2 · Convert": "Passe 2 · Convertir",
-    "one ResourceSpans block at a time; first match wins":
-        "un bloc ResourceSpans à la fois ; le premier cas l'emporte",
+    "one `ResourceSpans` block at a time; first match wins":
+        "un bloc `ResourceSpans` à la fois ; le premier cas l'emporte",
     "each span": "chaque span",
     "lookups": "lectures",
     "Per block, before the spans": "Pour chaque bloc, avant les spans",
     "Stitch split SQL spans": "Recoudre les spans SQL scindés",
     "a statement-less execute span takes": "un span d'exécution sans requête prend",
     "the statement of its layered twin": "la requête de son jumeau de l'autre couche",
-    "the twin counts as merged_db_span": "le jumeau compte comme merged_db_span",
+    "the twin counts as `merged_db_span`": "le jumeau compte comme `merged_db_span`",
     "Non-SQL datastore": "Base non SQL",
     "dropped": "écarté",
-    "Redis, MongoDB, … by db.system": "Redis, MongoDB, … selon db.system",
+    "Redis, MongoDB, … by `db.system`": "Redis, MongoDB, … selon `db.system`",
     "SQL statement": "Requête SQL",
-    "Sql": "Sql",
-    "db.statement, db.query.text, else dd.span.Resource": "db.statement, db.query.text, sinon dd.span.Resource",
+    "`Sql`": "`Sql`",
+    "`db.statement`, `db.query.text`, else `dd.span.Resource`": "`db.statement`, `db.query.text`, sinon `dd.span.Resource`",
     "Outbound URL, not SERVER": "URL sortante, hors SERVER",
-    "HttpOut": "HttpOut",
-    "http.url or url.full, status, response size": "http.url ou url.full, statut, taille de la réponse",
+    "`HttpOut`": "`HttpOut`",
+    "`http.url` or `url.full`, status, response size": "`http.url` ou `url.full`, statut, taille de la réponse",
     "RPC, CLIENT only": "RPC, CLIENT seulement",
-    "target rpc.service/rpc.method, else the span name": "cible rpc.service/rpc.method, sinon le nom du span",
+    "target `rpc.service`/`rpc.method`, else the span name": "cible `rpc.service`/`rpc.method`, sinon le nom du span",
     "Message publish, PRODUCER only": "Publication, PRODUCER seulement",
-    "Messaging": "Messaging",
+    "`Messaging`": "`Messaging`",
     "target the destination, else the span name": "cible la destination, sinon le nom du span",
     "None of these": "Aucun de ces cas",
     "filtered": "filtré",
-    "missing_db_statement, missing_http_url, not_io": "missing_db_statement, missing_http_url, not_io",
+    "`missing_db_statement`, `missing_http_url`, `not_io`": "`missing_db_statement`, `missing_http_url`, `not_io`",
     "else": "sinon",
     "Fill the event from the index": "Compléter l'événement grâce à l'index",
-    "source.endpoint": "source.endpoint",
+    "`source.endpoint`": "`source.endpoint`",
     "outermost inbound route, else outermost": "route entrante la plus externe, sinon le frame",
-    "code.* frame, else nearest consumer, else unknown":
-        "code.* le plus externe, sinon le CONSUMER\nle plus proche, sinon unknown",
-    "source.method": "source.method",
-    "the parent's code.function, else its name": "code.function du parent, sinon son nom",
-    "code.*": "code.*",
+    "`code.*` frame, else nearest consumer, else `unknown`":
+        "`code.*` le plus externe, sinon le CONSUMER\nle plus proche, sinon `unknown`",
+    "`source.method`": "`source.method`",
+    "the parent's `code.function`, else its name": "`code.function` du parent, sinon son nom",
+    "`code.*`": "`code.*`",
     "its own attributes, else the nearest parent's": "attributs du span, sinon ceux du parent le plus proche",
-    "link_trace_id": "link_trace_id",
+    "`link_trace_id`": "`link_trace_id`",
     "linked CONSUMER sibling, else an ancestor": "CONSUMER frère porteur du lien, sinon un ancêtre",
-    "cloud.region": "cloud.region",
+    "`cloud.region`": "`cloud.region`",
     "resource attribute, else span attribute": "attribut de la ressource, sinon celui du span",
     "ancestor walks stop after 8 parents": "la remontée s'arrête au huitième ancêtre",
-    "Vec<SpanEvent>": "Vec<SpanEvent>",
-    "each one through sanitize_span_event,": "chacun nettoyé par sanitize_span_event,",
+    "`Vec<SpanEvent>`": "`Vec<SpanEvent>`",
+    "each one through `sanitize_span_event`,": "chacun nettoyé par `sanitize_span_event`,",
     "plus the span tally by reason": "et le décompte des spans par motif",
-    "SpanConversionStats": "SpanConversionStats",
+    "`SpanConversionStats`": "`SpanConversionStats`",
 }
 NOTE = (
     "Both semantic conventions are read: legacy",
-    "db.statement, http.url, http.method, db.system,",
-    "and stable db.query.text, url.full,",
-    "http.request.method, db.system.name. dd-trace",
-    "through the datadogreceiver: SQL from",
-    "dd.span.Resource, engine from db.type. Engine",
+    "`db.statement`, `http.url`, `http.method`, `db.system`,",
+    "and stable `db.query.text`, `url.full`,",
+    "`http.request.method`, `db.system.name`. dd-trace",
+    "through the `datadogreceiver`: SQL from",
+    "`dd.span.Resource`, engine from `db.type`. Engine",
     "names take one canonical form in every format.",
 )
 NOTE_FR = (
     "Perf Sentinel lit les deux conventions :",
-    "l'ancienne (db.statement, http.url, http.method,",
-    "db.system) et la stable (db.query.text, url.full,",
-    "http.request.method, db.system.name). dd-trace",
-    "via le datadogreceiver : le SQL vient de",
-    "dd.span.Resource, le moteur de db.type. Les noms",
+    "l'ancienne (`db.statement`, `http.url`, `http.method`,",
+    "`db.system`) et la stable (`db.query.text`, `url.full`,",
+    "`http.request.method`, `db.system.name`). dd-trace",
+    "via le `datadogreceiver` : le SQL vient de",
+    "`dd.span.Resource`, le moteur de `db.type`. Les noms",
     "de moteur prennent une forme canonique partout.",
 )
 
@@ -111,19 +111,19 @@ def draw(theme, prefix, lang="en"):
     f = Fig(theme, prefix, lang, FR)
     # The request.
     req = f.node(32, 88, 320, [
-        ("name", "ExportTraceServiceRequest"),
+        ("name", "`ExportTraceServiceRequest`"),
         ("body", "OTLP gRPC or HTTP, OTLP JSON files,"),
         ("body", "Tempo, the Jaeger v3 search"),
         ("gap", 4),
-        ("note", "capture skips this flow and writes"),
+        ("note", "`capture` skips this flow and writes"),
         ("note", "the request as it was received"),
     ])
 
     # Pass 1: indexes (mod.rs:776-813, consumer links mod.rs:576-645).
     z1x = 384
     idx = f.node(z1x + 20, 88, 284, [
-        ("name", "Span index"), ("mono", "(trace_id, span_id)"),
-        ("body", "one per service.name, across"), ("body", "its blocks; an unnamed block"),
+        ("name", "Span index"), ("mono", "(`trace_id`, `span_id`)"),
+        ("body", "one per `service.name`, across"), ("body", "its blocks; an unnamed block"),
         ("body", "keeps an index of its own"), ("body", "100,000 spans per service at most"),
     ])
     lnk = f.node(z1x + 320, 88, 284, [
@@ -139,15 +139,15 @@ def draw(theme, prefix, lang="en"):
     st = f.node(lx, z2 + 64, lw, [
         ("tag", "Per block, before the spans"), ("name", "Stitch split SQL spans"),
         ("body", "a statement-less execute span takes"), ("body", "the statement of its layered twin"),
-        ("body", "the twin counts as merged_db_span"),
+        ("body", "the twin counts as `merged_db_span`"),
     ])
     rungs = [
-        ("Non-SQL datastore", "dropped", "Redis, MongoDB, … by db.system"),
-        ("SQL statement", "Sql", "db.statement, db.query.text, else dd.span.Resource"),
-        ("Outbound URL, not SERVER", "HttpOut", "http.url or url.full, status, response size"),
-        ("RPC, CLIENT only", "HttpOut", "target rpc.service/rpc.method, else the span name"),
-        ("Message publish, PRODUCER only", "Messaging", "target the destination, else the span name"),
-        ("None of these", "filtered", "missing_db_statement, missing_http_url, not_io"),
+        ("Non-SQL datastore", "dropped", "Redis, MongoDB, … by `db.system`"),
+        ("SQL statement", "`Sql`", "`db.statement`, `db.query.text`, else `dd.span.Resource`"),
+        ("Outbound URL, not SERVER", "`HttpOut`", "`http.url` or `url.full`, status, response size"),
+        ("RPC, CLIENT only", "`HttpOut`", "target `rpc.service`/`rpc.method`, else the span name"),
+        ("Message publish, PRODUCER only", "`Messaging`", "target the destination, else the span name"),
+        ("None of these", "filtered", "`missing_db_statement`, `missing_http_url`, `not_io`"),
     ]
     y = st[1] + st[3] + 28
     nodes = []
@@ -172,13 +172,13 @@ def draw(theme, prefix, lang="en"):
     rx, rw = 556, 432
     fill_lines = [
         ("name", "Fill the event from the index"), ("gap", 2),
-        ("mono", "source.endpoint"),
+        ("mono", "`source.endpoint`"),
         ("body", "outermost inbound route, else outermost"),
-        ("body", "code.* frame, else nearest consumer, else unknown"),
-        ("mono", "source.method"), ("body", "the parent's code.function, else its name"),
-        ("mono", "code.*"), ("body", "its own attributes, else the nearest parent's"),
-        ("mono", "link_trace_id"), ("body", "linked CONSUMER sibling, else an ancestor"),
-        ("mono", "cloud.region"), ("body", "resource attribute, else span attribute"),
+        ("body", "`code.*` frame, else nearest consumer, else `unknown`"),
+        ("mono", "`source.method`"), ("body", "the parent's `code.function`, else its name"),
+        ("mono", "`code.*`"), ("body", "its own attributes, else the nearest parent's"),
+        ("mono", "`link_trace_id`"), ("body", "linked CONSUMER sibling, else an ancestor"),
+        ("mono", "`cloud.region`"), ("body", "resource attribute, else span attribute"),
         ("gap", 2), ("body", "ancestor walks stop after 8 parents"),
     ]
     fh = f.height(fill_lines)
@@ -187,15 +187,15 @@ def draw(theme, prefix, lang="en"):
     f.wire([(bx, bmid), (rx, bmid)])
 
     last = nodes[-1]
-    out_lines = [("name", "Vec<SpanEvent>"), ("body", "each one through sanitize_span_event,"),
-                 ("body", "plus the span tally by reason"), ("monom", "SpanConversionStats")]
+    out_lines = [("name", "`Vec<SpanEvent>`"), ("body", "each one through `sanitize_span_event`,"),
+                 ("body", "plus the span tally by reason"), ("monom", "`SpanConversionStats`")]
     oy = max(fill[1] + fill[3] + 32, last[1] + last[3] / 2 - f.height(out_lines) / 2)
     out = f.node(rx, int(oy) // 4 * 4, rw, out_lines)
     rcx = rx + rw / 2
     f.wire([(rcx, fill[1] + fill[3]), (rcx, out[1])])
 
     z2b = max(last[1] + last[3], out[1] + out[3]) + 24
-    f.zone(32, z2, 976, z2b - z2, "Pass 2 · Convert", "one ResourceSpans block at a time; first match wins")
+    f.zone(32, z2, 976, z2b - z2, "Pass 2 · Convert", "one `ResourceSpans` block at a time; first match wins")
     f.wire([(192, req[1] + req[3]), (192, z2 - 16), (480, z2 - 16), (480, st[1])])
     f.wire([(352, 124), (idx[0], 124)])
     # The fill step reads the pass-1 indexes: a dashed lookup wire, clear of the note.

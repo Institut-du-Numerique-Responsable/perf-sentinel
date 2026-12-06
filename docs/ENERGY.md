@@ -90,7 +90,7 @@ The avoidable figures are an attributional share, in the sense of the UNEP/SETAC
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/attributed-vs-saved_dark.svg">
-  <img alt="Illustrative server power model: the avoidable share Perf Sentinel reports includes idle power, a fix saves only the dynamic drop unless freed capacity is handed back" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/attributed-vs-saved.svg">
+  <img alt="Illustrative server power model, for a window whose energy includes idle power (cloud SPECpower, Redfish, a calibration factor): the avoidable share Perf Sentinel reports includes idle power, a fix saves only the dynamic drop unless freed capacity is handed back; with the I/O proxy, Kepler or Alumet's usual attribution, the share is close to the marginal one" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/attributed-vs-saved.svg">
 </picture>
 
 ## Sources

@@ -141,8 +141,42 @@ def inject_fonts(svg_text: str) -> str:
 FACES_CSS = font_faces()
 
 
+RUST_CONST = re.compile(
+    r"\bconst\s+([A-Z][A-Z0-9_]*)\s*:\s*(?:f64|u64|usize|u32|i64)\s*=\s*([0-9][0-9_.eE+-]*)\s*;")
+RUST_FACTOR = re.compile(
+    r"\bconst\s+([A-Z][A-Z0-9_]*)\s*:\s*Factor\s*=\s*Factor\s*\{\s*low:\s*([0-9_.]+),\s*high:\s*([0-9_.]+),?\s*\}")
+
+
+def rust_constants(rel: str) -> dict[str, float]:
+    """Numeric constants of a Rust file: `const NAME: f64 = 1.5;` (integers too)
+    and `const NAME: Factor = Factor { low: .., high: .. }` as NAME.low, NAME.high."""
+    src = (ROOT / rel).read_text()
+    out = {name: float(v.replace("_", "")) for name, v in RUST_CONST.findall(src)}
+    for name, low, high in RUST_FACTOR.findall(src):
+        out[f"{name}.low"], out[f"{name}.high"] = float(low.replace("_", "")), float(high.replace("_", ""))
+    return out
+
+
+def check_rust_inputs(mod) -> bool:
+    """A figure drawing code constants declares them in RUST_INPUTS
+    ({rust file: {NAME: value used}}); a drift from the code fails the build."""
+    ok = True
+    for rel, expected in getattr(mod, "RUST_INPUTS", {}).items():
+        actual = rust_constants(rel)
+        for name, value in expected.items():
+            if name not in actual:
+                print(f"[{mod.SLUG}] {rel}: no constant {name}")
+                ok = False
+            elif abs(actual[name] - value) > 1e-9 * max(abs(actual[name]), abs(value)):
+                print(f"[{mod.SLUG}] {rel}: {name} is {actual[name]!r} in the code, {value!r} in the figure")
+                ok = False
+    return ok
+
+
 def build(slug: str, skill: pathlib.Path, tmp: pathlib.Path) -> bool:
     mod = importlib.import_module(MODULES[slug])
+    if not check_rust_inputs(mod):
+        return False
     ok = True
     for lang, (suffix, light_h, dark_h) in LANGS.items():
         ok &= build_lang(mod, slug, lang, suffix, (light_h, dark_h), skill, tmp)

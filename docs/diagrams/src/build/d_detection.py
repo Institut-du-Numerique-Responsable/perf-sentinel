@@ -21,59 +21,59 @@ DESC_FR = ("Chaque trace passe par sept détecteurs, N+1 en premier pour que la 
            "peut les confier à un corrélateur entre traces, à activer.")
 # English label -> French label; identifiers map to themselves.
 FR = {
-    "Vec<Trace>": "Vec<Trace>",
-    "one per trace_id": "une par trace_id",
+    "`Vec<Trace>`": "`Vec<Trace>`",
+    "one per `trace_id`": "une par `trace_id`",
     "Per trace": "Dans chaque trace",
-    "each detector splits the spans by grouping, such as k8s.namespace.name":
-        "chaque détecteur sépare les spans par regroupement, k8s.namespace.name par exemple",
+    "each detector splits the spans by grouping, such as `k8s.namespace.name`":
+        "chaque détecteur sépare les spans par regroupement, `k8s.namespace.name` par exemple",
     "N+1": "N+1",
     "same template, distinct params,": "même template, paramètres distincts,",
-    "threshold or more within window_ms": "au moins threshold fois en window_ms",
+    "`threshold` or more within `window_ms`": "au moins `threshold` fois en `window_ms`",
     "SQL · HTTP · messaging": "SQL · HTTP · messaging",
     "Redundant": "Redondance",
     "same template and same params,": "même template, mêmes paramètres,",
     "twice or more, unless already N+1": "deux fois ou plus, sauf si déjà N+1",
     "SQL · HTTP": "SQL · HTTP",
     "Slow": "Lenteur",
-    "above threshold_ms, one template": "plus de threshold_ms, même template",
-    "at least min_occurrences times": "au moins min_occurrences fois",
+    "above `threshold_ms`, one template": "plus de `threshold_ms`, même template",
+    "at least `min_occurrences` times": "au moins `min_occurrences` fois",
     "Fanout": "Fanout",
-    "more than max_fanout children": "plus de max_fanout enfants",
+    "more than `max_fanout` children": "plus de `max_fanout` enfants",
     "under one parent span": "sous un même span parent",
-    "needs parent_span_id": "exige parent_span_id",
+    "needs `parent_span_id`": "exige `parent_span_id`",
     "Chatty service": "Service bavard",
-    "more than min_calls outbound": "plus de min_calls appels sortants",
+    "more than `min_calls` outbound": "plus de `min_calls` appels sortants",
     "calls in the trace": "dans la trace",
-    "HTTP and RPC, both HttpOut": "HTTP et RPC, tous deux HttpOut",
+    "HTTP and RPC, both `HttpOut`": "HTTP et RPC, tous deux `HttpOut`",
     "Pool saturation": "Saturation du pool",
     "concurrent SQL spans of one": "spans SQL simultanés d'un même",
     "service at or above the threshold": "service, à partir du seuil",
     "sweep line over the durations": "balayage des durées",
     "Serialized calls": "Appels sérialisés",
-    "min_sequential siblings or more": "au moins min_sequential spans frères",
+    "`min_sequential` siblings or more": "au moins `min_sequential` spans frères",
     "that never overlap": "qui ne se chevauchent jamais",
     "one shared template: left to N+1": "template unique : cas laissé au N+1",
     "With 2 traces or more": "À partir de 2 traces",
     "Cross-trace slow": "Lenteur entre traces",
     "p50 · p95 · p99 per template": "p50 · p95 · p99 par template",
     "in 2 distinct traces or more,": "dans au moins 2 traces distinctes,",
-    "p99 above threshold_ms": "p99 au-delà de threshold_ms",
+    "p99 above `threshold_ms`": "p99 au-delà de `threshold_ms`",
     "Fix hints, then sort": "Pistes de correction, puis tri",
-    "suggestions::enrich, sort_findings": "suggestions::enrich, sort_findings",
+    "`suggestions::enrich`, `sort_findings`": "`suggestions::enrich`, `sort_findings`",
     "deterministic order: type, severity,": "ordre déterministe : type, sévérité,",
     "trace, endpoint, template, …": "trace, endpoint, template, …",
-    "Vec<Finding>": "Vec<Finding>",
+    "`Vec<Finding>`": "`Vec<Finding>`",
     "then scoring, confidence and signature": "puis score, confiance et signature",
     "batch": "batch",
     "daemon": "daemon",
-    "Batch · analyze": "Batch · analyze",
+    "Batch · `analyze`": "Batch · `analyze`",
     "Findings only": "Findings seuls",
     "the correlator never runs,": "le corrélateur ne tourne pas,",
-    "the correlations field stays empty": "le champ correlations reste vide",
+    "the `correlations` field stays empty": "le champ `correlations` reste vide",
     "Daemon · opt-in": "Daemon · à activer",
     "Cross-trace correlation": "Corrélation entre traces",
     "CrossTraceCorrelator": "CrossTraceCorrelator",
-    "[daemon.correlation] enabled": "[daemon.correlation] enabled",
+    "`[daemon.correlation] enabled`": "`[daemon.correlation] enabled`",
     "pairs findings of two services": "apparie les findings de deux services",
     "that start at most 5 s apart,": "qui commencent à 5 s d'écart au plus,",
     "over a 10-minute rolling window;": "sur une fenêtre glissante de 10 min ;",
@@ -81,8 +81,8 @@ FR = {
     "with confidence 0.7 or more (defaults)": "avec une confiance d'au moins 0.7\n(valeurs par défaut)",
     "confidence = pairs / source findings": "confiance = paires / findings de la source",
     "Findings and correlations": "Findings et corrélations",
-    "Vec<CrossTraceCorrelation>": "Vec<CrossTraceCorrelation>",
-    "served on /api/correlations": "exposées sur /api/correlations",
+    "`Vec<CrossTraceCorrelation>`": "`Vec<CrossTraceCorrelation>`",
+    "served on `/api/correlations`": "exposées sur `/api/correlations`",
 }
 INDEX_NOTE = ("Fanout and serialized calls share", "the parent and child indices, built",
               "once for each trace.")
@@ -96,25 +96,25 @@ MODE_NOTE_FR = ("Le batch et le daemon partagent ces", "détecteurs. Seul le dae
 
 def draw(theme, prefix, lang="en"):
     f = Fig(theme, prefix, lang, FR)
-    trc = f.node(420, 24, 200, [("name", "Vec<Trace>"), ("body", "one per trace_id")], align="middle")
+    trc = f.node(420, 24, 200, [("name", "`Vec<Trace>`"), ("body", "one per `trace_id`")], align="middle")
 
     # Per-trace detectors (detect/mod.rs:816-874), a 2-column grid.
     zx, zy, zw = 32, 112, 640
     c1, c2, cw = 52, 368, 284
     grid = [
         ([("name", "N+1"), ("body", "same template, distinct params,"),
-          ("body", "threshold or more within window_ms"), ("monom", "SQL · HTTP · messaging")],
+          ("body", "`threshold` or more within `window_ms`"), ("monom", "SQL · HTTP · messaging")],
          [("name", "Redundant"), ("body", "same template and same params,"),
           ("body", "twice or more, unless already N+1"), ("monom", "SQL · HTTP")]),
-        ([("name", "Slow"), ("body", "above threshold_ms, one template"),
-          ("body", "at least min_occurrences times"), ("monom", "SQL · HTTP · messaging")],
-         [("name", "Fanout"), ("body", "more than max_fanout children"),
-          ("body", "under one parent span"), ("monom", "needs parent_span_id")]),
-        ([("name", "Chatty service"), ("body", "more than min_calls outbound"),
-          ("body", "calls in the trace"), ("monom", "HTTP and RPC, both HttpOut")],
+        ([("name", "Slow"), ("body", "above `threshold_ms`, one template"),
+          ("body", "at least `min_occurrences` times"), ("monom", "SQL · HTTP · messaging")],
+         [("name", "Fanout"), ("body", "more than `max_fanout` children"),
+          ("body", "under one parent span"), ("monom", "needs `parent_span_id`")]),
+        ([("name", "Chatty service"), ("body", "more than `min_calls` outbound"),
+          ("body", "calls in the trace"), ("monom", "HTTP and RPC, both `HttpOut`")],
          [("name", "Pool saturation"), ("body", "concurrent SQL spans of one"),
           ("body", "service at or above the threshold"), ("body", "sweep line over the durations")]),
-        ([("name", "Serialized calls"), ("body", "min_sequential siblings or more"),
+        ([("name", "Serialized calls"), ("body", "`min_sequential` siblings or more"),
           ("body", "that never overlap"), ("body", "one shared template: left to N+1")],
          None),
     ]
@@ -131,7 +131,7 @@ def draw(theme, prefix, lang="en"):
     for i, s in enumerate(INDEX_NOTE if lang == "en" else INDEX_NOTE_FR):
         f.text(c2, ser[1] + 20 + 16 * i, s, "note", translated=True)
     zb = ser[1] + ser[3] + 24
-    f.zone(zx, zy, zw, zb - zy, "Per trace", "each detector splits the spans by grouping, such as k8s.namespace.name")
+    f.zone(zx, zy, zw, zb - zy, "Per trace", "each detector splits the spans by grouping, such as `k8s.namespace.name`")
     ny = npo[1] + npo[3] / 2
     f.wire([(c1 + cw, ny), (c2, ny)])
 
@@ -140,13 +140,13 @@ def draw(theme, prefix, lang="en"):
     crs = f.node(rx, zy + 64, rw, [
         ("tag", "With 2 traces or more"), ("name", "Cross-trace slow"),
         ("mono", "p50 · p95 · p99 per template"), ("body", "in 2 distinct traces or more,"),
-        ("body", "p99 above threshold_ms"),
+        ("body", "p99 above `threshold_ms`"),
     ])
     srt = f.node(rx, placed[2][0][1], rw, [
-        ("name", "Fix hints, then sort"), ("mono", "suggestions::enrich, sort_findings"),
+        ("name", "Fix hints, then sort"), ("mono", "`suggestions::enrich`, `sort_findings`"),
         ("body", "deterministic order: type, severity,"), ("body", "trace, endpoint, template, …"),
     ])
-    fnd = f.node(rx, zb - 56, rw, [("name", "Vec<Finding>"), ("body", "then scoring, confidence and signature")],
+    fnd = f.node(rx, zb - 56, rw, [("name", "`Vec<Finding>`"), ("body", "then scoring, confidence and signature")],
                  kind="focal")
     rcx = rx + rw / 2
     f.wire([(rcx, crs[1] + crs[3]), (rcx, srt[1])])
@@ -156,19 +156,19 @@ def draw(theme, prefix, lang="en"):
     # Batch and daemon (pipeline.rs:96-98, daemon/event_loop.rs:1921-1924).
     by = zb + 56
     bat = f.node(c2, by, cw, [
-        ("tag", "Batch · analyze"), ("name", "Findings only"),
-        ("body", "the correlator never runs,"), ("body", "the correlations field stays empty"),
+        ("tag", "Batch · `analyze`"), ("name", "Findings only"),
+        ("body", "the correlator never runs,"), ("body", "the `correlations` field stays empty"),
     ])
     cor = f.node(rx, by, rw, [
         ("tag", "Daemon · opt-in"), ("name", "Cross-trace correlation"),
-        ("mono", "[daemon.correlation] enabled"),
+        ("mono", "`[daemon.correlation] enabled`"),
         ("body", "pairs findings of two services"), ("body", "that start at most 5 s apart,"),
         ("body", "over a 10-minute rolling window;"), ("body", "reports a pair seen 5 times or more"),
         ("body", "with confidence 0.7 or more (defaults)"), ("monom", "confidence = pairs / source findings"),
     ])
     dout = f.node(rx, cor[1] + cor[3] + 32, rw, [
-        ("name", "Findings and correlations"), ("mono", "Vec<CrossTraceCorrelation>"),
-        ("body", "served on /api/correlations"),
+        ("name", "Findings and correlations"), ("mono", "`Vec<CrossTraceCorrelation>`"),
+        ("body", "served on `/api/correlations`"),
     ])
     for i, s in enumerate(MODE_NOTE if lang == "en" else MODE_NOTE_FR):
         f.text(c1, by + 16 + 16 * i, s, "note", translated=True)

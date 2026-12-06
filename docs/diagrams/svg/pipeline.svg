@@ -25,7 +25,9 @@
           <text x="52" y="452" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">per trace, then across traces</text>
           <rect x="32" y="684" width="976" height="160" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
           <text x="52" y="710" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">4 · SCORE</text>
-          <text x="52" y="728" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">skipped when [green] enabled = false</text>
+          <text x="52" y="728" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">skipped when </text>
+          <rect x="129.11" y="718.54" width="159.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="133.11" y="728" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[green] enabled = false</text>
           <!-- wires -->
           <path d="M520,80 L520,112" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#pipeline-pipeline-arrow)"/>
           <path d="M520,272 L520,304" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#pipeline-pipeline-arrow)"/>
@@ -40,7 +42,8 @@
           <!-- nodes -->
           <rect x="400" y="24" width="240" height="56" rx="6" fill="#ffffff"/>
           <rect x="400" y="24" width="240" height="56" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="520" y="49.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" text-anchor="middle">Vec&lt;SpanEvent&gt;</text>
+          <rect x="469.8" y="40.04" width="100.4" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="473.8" y="49.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">Vec&lt;SpanEvent&gt;</text>
           <text x="520" y="65.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">SQL · HTTP · messaging</text>
           <rect x="52" y="176" width="296" height="72" rx="6" fill="#ffffff"/>
           <rect x="52" y="176" width="296" height="72" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
@@ -60,8 +63,11 @@
           <rect x="380" y="304" width="280" height="72" rx="6" fill="#ffffff"/>
           <rect x="380" y="304" width="280" height="72" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="396" y="326.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">2 · CORRELATE</text>
-          <text x="396" y="345.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Group by trace_id</text>
-          <text x="396" y="361.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">Vec&lt;Trace&gt;</text>
+          <text x="396" y="345.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" xml:space="preserve">Group by </text>
+          <rect x="457.72" y="336.04" width="60.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="461.72" y="345.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">trace_id</text>
+          <rect x="392" y="352.04" width="74" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="396" y="361.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">Vec&lt;Trace&gt;</text>
           <rect x="52" y="472" width="456" height="156" rx="6" fill="#ffffff"/>
           <rect x="52" y="472" width="456" height="156" rx="6" fill="#e3f3ec" stroke="#107a56" stroke-width="1.4"/>
           <text x="68" y="497.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Detection inside each trace</text>
@@ -104,8 +110,18 @@
           <rect x="300" y="876" width="440" height="120" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="316" y="898.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">5 · REPORT</text>
           <text x="316" y="917.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Report</text>
-          <text x="316" y="933.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">findings · green_summary · quality_gate</text>
+          <rect x="312" y="924.04" width="60.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="316" y="933.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">findings</text>
+          <text x="372.8" y="933.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve"> · </text>
+          <rect x="380.83" y="924.04" width="93.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="384.83" y="933.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">green_summary</text>
+          <text x="474.63" y="933.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve"> · </text>
+          <rect x="482.66" y="924.04" width="87.2" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="486.66" y="933.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">quality_gate</text>
           <text x="316" y="949.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">every finding stamped with its confidence and signature</text>
           <text x="316" y="965.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">interpretation bands on IIS and waste ratio</text>
-          <text x="316" y="981.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">text · JSON · SARIF · HTML (report)</text>
+          <text x="316" y="981.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" xml:space="preserve">text · JSON · SARIF · HTML (</text>
+          <rect x="500.8" y="972.04" width="47.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="504.8" y="981.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">report</text>
+          <text x="548.4" y="981.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve">)</text>
         </svg>

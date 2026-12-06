@@ -22,7 +22,10 @@
           <text x="404" y="68" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">un parent peut suivre son enfant dans la requête</text>
           <rect x="32" y="264" width="976" height="692" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
           <text x="52" y="290" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">PASSE 2 · CONVERTIR</text>
-          <text x="52" y="308" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">un bloc ResourceSpans à la fois ; le premier cas l'emporte</text>
+          <text x="52" y="308" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">un bloc </text>
+          <rect x="94.47" y="298.54" width="93.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="98.47" y="308" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ResourceSpans</text>
+          <text x="188.27" y="308" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> à la fois ; le premier cas l'emporte</text>
           <!-- wires -->
           <path d="M280,432 L280,460" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#otlp-conversion-fr-dark-otlp-conversion-fr-dark-arrow)"/>
           <path d="M280,512 L280,540" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#otlp-conversion-fr-dark-otlp-conversion-fr-dark-arrow)"/>
@@ -54,16 +57,28 @@
           <!-- nodes -->
           <rect x="32" y="88" width="320" height="108" rx="6" fill="#141a17"/>
           <rect x="32" y="88" width="320" height="108" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="48" y="113.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">ExportTraceServiceRequest</text>
+          <rect x="44" y="104.04" width="173" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="48" y="113.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ExportTraceServiceRequest</text>
           <text x="48" y="129.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">OTLP gRPC ou HTTP, fichiers OTLP JSON,</text>
           <text x="48" y="145.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Tempo, la recherche Jaeger v3</text>
-          <text x="48" y="165.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">capture contourne cette conversion :</text>
+          <rect x="44" y="156.04" width="54.2" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="48" y="165.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">capture</text>
+          <text x="98.2" y="165.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve"> contourne cette conversion :</text>
           <text x="48" y="181.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">elle écrit la requête telle quelle</text>
           <rect x="404" y="88" width="284" height="120" rx="6" fill="#141a17"/>
           <rect x="404" y="88" width="284" height="120" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="420" y="113.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Index des spans</text>
-          <text x="420" y="129.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">(trace_id, span_id)</text>
-          <text x="420" y="145.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">un par service.name, sur tous</text>
+          <text x="420" y="129.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve">(</text>
+          <rect x="424.1" y="120.04" width="60.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="428.1" y="129.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">trace_id</text>
+          <text x="484.9" y="129.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve">, </text>
+          <rect x="489.83" y="120.04" width="54.2" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="493.83" y="129.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">span_id</text>
+          <text x="544.03" y="129.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve">)</text>
+          <text x="420" y="145.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">un par </text>
+          <rect x="457.02" y="136.04" width="87.2" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="461.02" y="145.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">service.name</text>
+          <text x="544.22" y="145.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, sur tous</text>
           <text x="420" y="161.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">ses blocs ; un bloc sans nom</text>
           <text x="420" y="177.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">garde son propre index</text>
           <text x="420" y="193.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">au plus 100 000 spans par service</text>
@@ -79,64 +94,143 @@
           <text x="68" y="369.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Recoudre les spans SQL scindés</text>
           <text x="68" y="385.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">un span d'exécution sans requête prend</text>
           <text x="68" y="401.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">la requête de son jumeau de l'autre couche</text>
-          <text x="68" y="417.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le jumeau compte comme merged_db_span</text>
+          <text x="68" y="417.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">le jumeau compte comme </text>
+          <rect x="210.65" y="408.04" width="100.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="214.65" y="417.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">merged_db_span</text>
           <rect x="52" y="460" width="456" height="52" rx="6" fill="#141a17"/>
           <rect x="52" y="460" width="456" height="52" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="68" y="482" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Base non SQL</text>
           <text x="492" y="482" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">écarté</text>
-          <text x="68" y="498" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Redis, MongoDB, … selon db.system</text>
+          <text x="68" y="498" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">Redis, MongoDB, … selon </text>
+          <rect x="199.5" y="488.54" width="67.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="203.5" y="498" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">db.system</text>
           <rect x="52" y="540" width="456" height="52" rx="6" fill="#141a17"/>
           <rect x="52" y="540" width="456" height="52" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="68" y="562" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Requête SQL</text>
-          <text x="492" y="562" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">Sql</text>
-          <text x="68" y="578" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">db.statement, db.query.text, sinon dd.span.Resource</text>
+          <rect x="468.2" y="552.54" width="27.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="472.2" y="562" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">Sql</text>
+          <rect x="64" y="568.54" width="87.2" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="68" y="578" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">db.statement</text>
+          <text x="151.2" y="578" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, </text>
+          <rect x="156.35" y="568.54" width="93.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="160.35" y="578" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">db.query.text</text>
+          <text x="250.15" y="578" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, sinon </text>
+          <rect x="286.92" y="568.54" width="113.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="290.92" y="578" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">dd.span.Resource</text>
           <rect x="52" y="620" width="456" height="52" rx="6" fill="#141a17"/>
           <rect x="52" y="620" width="456" height="52" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="68" y="642" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">URL sortante, hors SERVER</text>
-          <text x="492" y="642" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">HttpOut</text>
-          <text x="68" y="658" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">http.url ou url.full, statut, taille de la réponse</text>
+          <rect x="441.8" y="632.54" width="54.2" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="445.8" y="642" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">HttpOut</text>
+          <rect x="64" y="648.54" width="60.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="68" y="658" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">http.url</text>
+          <text x="124.8" y="658" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> ou </text>
+          <rect x="144.33" y="648.54" width="60.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="148.33" y="658" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">url.full</text>
+          <text x="205.13" y="658" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, statut, taille de la réponse</text>
           <rect x="52" y="700" width="456" height="52" rx="6" fill="#141a17"/>
           <rect x="52" y="700" width="456" height="52" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="68" y="722" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">RPC, CLIENT seulement</text>
-          <text x="492" y="722" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">HttpOut</text>
-          <text x="68" y="738" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">cible rpc.service/rpc.method, sinon le nom du span</text>
+          <rect x="441.8" y="712.54" width="54.2" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="445.8" y="722" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">HttpOut</text>
+          <text x="68" y="738" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">cible </text>
+          <rect x="96.69" y="728.54" width="80.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="100.69" y="738" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">rpc.service</text>
+          <text x="177.29" y="738" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">/</text>
+          <rect x="181.8" y="728.54" width="74" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="185.8" y="738" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">rpc.method</text>
+          <text x="255.8" y="738" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, sinon le nom du span</text>
           <rect x="52" y="780" width="456" height="52" rx="6" fill="#141a17"/>
           <rect x="52" y="780" width="456" height="52" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="68" y="802" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Publication, PRODUCER seulement</text>
-          <text x="492" y="802" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">Messaging</text>
+          <rect x="428.6" y="792.54" width="67.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="432.6" y="802" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">Messaging</text>
           <text x="68" y="818" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">cible la destination, sinon le nom du span</text>
           <rect x="52" y="860" width="456" height="52" rx="6" fill="#141a17"/>
           <rect x="52" y="860" width="456" height="52" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="68" y="882" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Aucun de ces cas</text>
           <text x="492" y="882" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">filtré</text>
-          <text x="68" y="898" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">missing_db_statement, missing_http_url, not_io</text>
+          <rect x="64" y="888.54" width="140" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="68" y="898" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">missing_db_statement</text>
+          <text x="204" y="898" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve">, </text>
+          <rect x="208.93" y="888.54" width="113.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="212.93" y="898" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">missing_http_url</text>
+          <text x="322.53" y="898" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve">, </text>
+          <rect x="327.46" y="888.54" width="47.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="331.46" y="898" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">not_io</text>
           <rect x="556" y="560" width="432" height="252" rx="6" fill="#141a17"/>
           <rect x="556" y="560" width="432" height="252" rx="6" fill="#173a2d" stroke="#3ecf9d" stroke-width="1.4"/>
           <text x="572" y="585.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Compléter l'événement grâce à l'index</text>
+          <rect x="568" y="594.04" width="107" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="572" y="603.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">source.endpoint</text>
           <text x="572" y="619.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">route entrante la plus externe, sinon le frame</text>
-          <text x="572" y="635.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">code.* le plus externe, sinon le CONSUMER</text>
-          <text x="572" y="651.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le plus proche, sinon unknown</text>
+          <rect x="568" y="626.04" width="47.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="572" y="635.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">code.*</text>
+          <text x="615.6" y="635.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> le plus externe, sinon le CONSUMER</text>
+          <text x="572" y="651.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">le plus proche, sinon </text>
+          <rect x="684.1" y="642.04" width="54.2" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="688.1" y="651.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">unknown</text>
+          <rect x="568" y="658.04" width="93.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="572" y="667.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">source.method</text>
-          <text x="572" y="683.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">code.function du parent, sinon son nom</text>
+          <rect x="568" y="674.04" width="93.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="572" y="683.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">code.function</text>
+          <text x="661.8" y="683.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> du parent, sinon son nom</text>
+          <rect x="568" y="690.04" width="47.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="572" y="699.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">code.*</text>
           <text x="572" y="715.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">attributs du span, sinon ceux du parent le plus proche</text>
+          <rect x="568" y="722.04" width="93.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="572" y="731.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">link_trace_id</text>
           <text x="572" y="747.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">CONSUMER frère porteur du lien, sinon un ancêtre</text>
+          <rect x="568" y="754.04" width="87.2" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="572" y="763.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">cloud.region</text>
           <text x="572" y="779.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">attribut de la ressource, sinon celui du span</text>
           <text x="572" y="797.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">la remontée s'arrête au huitième ancêtre</text>
           <rect x="556" y="844" width="432" height="88" rx="6" fill="#141a17"/>
           <rect x="556" y="844" width="432" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="572" y="869.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Vec&lt;SpanEvent&gt;</text>
-          <text x="572" y="885.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">chacun nettoyé par sanitize_span_event,</text>
+          <rect x="568" y="860.04" width="100.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="572" y="869.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">Vec&lt;SpanEvent&gt;</text>
+          <text x="572" y="885.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">chacun nettoyé par </text>
+          <rect x="680" y="876.04" width="133.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="684" y="885.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">sanitize_span_event</text>
+          <text x="813.4" y="885.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">,</text>
           <text x="572" y="901.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">et le décompte des spans par motif</text>
-          <text x="572" y="917.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">SpanConversionStats</text>
+          <rect x="568" y="908.04" width="133.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="572" y="917.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">SpanConversionStats</text>
           <text x="556" y="340" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">Perf Sentinel lit les deux conventions :</text>
-          <text x="556" y="356" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">l'ancienne (db.statement, http.url, http.method,</text>
-          <text x="556" y="372" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">db.system) et la stable (db.query.text, url.full,</text>
-          <text x="556" y="388" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">http.request.method, db.system.name). dd-trace</text>
-          <text x="556" y="404" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">via le datadogreceiver : le SQL vient de</text>
-          <text x="556" y="420" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">dd.span.Resource, le moteur de db.type. Les noms</text>
+          <text x="556" y="356" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve">l'ancienne (</text>
+          <rect x="616.2" y="346.54" width="87.2" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="620.2" y="356" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">db.statement</text>
+          <text x="703.4" y="356" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve">, </text>
+          <rect x="708.55" y="346.54" width="60.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="712.55" y="356" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">http.url</text>
+          <text x="769.35" y="356" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve">, </text>
+          <rect x="774.51" y="346.54" width="80.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="778.51" y="356" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">http.method</text>
+          <text x="855.11" y="356" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve">,</text>
+          <rect x="552" y="362.54" width="67.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="556" y="372" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">db.system</text>
+          <text x="619.4" y="372" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve">) et la stable (</text>
+          <rect x="692.91" y="362.54" width="93.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="696.91" y="372" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">db.query.text</text>
+          <text x="786.71" y="372" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve">, </text>
+          <rect x="791.86" y="362.54" width="60.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="795.86" y="372" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">url.full</text>
+          <text x="852.66" y="372" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve">,</text>
+          <rect x="552" y="378.54" width="133.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="556" y="388" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">http.request.method</text>
+          <text x="685.4" y="388" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve">, </text>
+          <rect x="690.55" y="378.54" width="100.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="694.55" y="388" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">db.system.name</text>
+          <text x="790.95" y="388" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve">). dd-trace</text>
+          <text x="556" y="404" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve">via le </text>
+          <rect x="586.29" y="394.54" width="107" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="590.29" y="404" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">datadogreceiver</text>
+          <text x="693.29" y="404" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve"> : le SQL vient de</text>
+          <rect x="552" y="410.54" width="113.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="556" y="420" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">dd.span.Resource</text>
+          <text x="665.6" y="420" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve">, le moteur de </text>
+          <rect x="741.72" y="410.54" width="54.2" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="745.72" y="420" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">db.type</text>
+          <text x="795.92" y="420" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve">. Les noms</text>
           <text x="556" y="436" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">de moteur prennent une forme canonique partout.</text>
         </svg>

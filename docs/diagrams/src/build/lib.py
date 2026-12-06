@@ -7,9 +7,11 @@ boxes, orthogonal connectors with r=8 arcs, labels on opaque masks.
 from __future__ import annotations
 
 import html
+import json
+import pathlib
 import re
 
-SANS = "'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif"
+SANS ="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif"
 MONO = "'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace"
 
 # Perf Sentinel brand, read from report/html/html_template.html (dashboard
@@ -20,14 +22,25 @@ THEMES = {
         node_stroke="#7b8a81", ink="#20261f", muted="#4f6357", soft="#5f6b64",
         accent="#107a56", tint="#e3f3ec", link="#1f5e9e", conn="#4f6357",
         grid="#e3e8e5", band="#eef2ef", band_stroke="#9aa79f",
+        chip="#eef1ef", chip_stroke="#d3dad5",
     ),
     "dark": dict(
         paper="#141a17", zone="#1a211d", zone_stroke="#2b352e", node="#212a25",
         node_stroke="#7f9187", ink="#e8ede9", muted="#a9b9b0", soft="#97a59d",
         accent="#3ecf9d", tint="#173a2d", link="#8fc0f5", conn="#a9b9b0",
         grid="#27302b", band="#1f2723", band_stroke="#5f6f66",
+        chip="#2d3730", chip_stroke="#3b473f",
     ),
 }
+
+# Code spans: `...` in a label renders as a code chip, the dashboard's inline
+# code (surface-3 fill, border-2 hairline, mono ink). Never translated.
+CODE = re.compile(r"`([^`]*)`")
+CHIP_PAD = 4
+PUNCT = re.compile(r"[\s,;:/·()]*")
+# Advance widths in em of every label character in the four embedded faces,
+# measured by measure_fonts.mjs, so a chip lands right after the text before it.
+METRICS = json.loads((pathlib.Path(__file__).resolve().parent / "metrics.json").read_text())
 
 # Type ramp for figures read inside GitHub docs, where an <img> is scaled to
 # about 0.85 of its viewBox width.
@@ -57,6 +70,12 @@ def width(s: str, style: str) -> float:
     return len(s) * st["size"] * (em + st.get("ls", 0.0))
 
 
+def measure(s: str, font: str, weight: int, size: float, ls: float = 0.0) -> float:
+    """Rendered width in px, from the measured advances (kerning left out)."""
+    table = METRICS[f"{'DM Sans' if font == SANS else 'JetBrains Mono'}|{weight}"]
+    return sum(table.get(ch, 0.6) for ch in s) * size + len(s) * size * ls
+
+
 def fmt(v: float) -> str:
     return f"{v:.2f}".rstrip("0").rstrip(".")
 
@@ -79,18 +98,20 @@ class Fig:
 
     # -- language ---------------------------------------------------------
     def t(self, s: str) -> str:
-        """The French of an English label. Code identifiers and formulas, which
-        carry no translation, map to themselves in the module's table; a label
-        missing from it fails the build. French takes decimal commas."""
+        """The French of an English label. Formulas map to themselves in the
+        module's table and `code` spans are never translated, so a label made
+        of code spans and symbols needs no entry; any other label missing from
+        the table fails the build. French takes decimal commas, outside code."""
         if self.lang == "en":
             return s
         if s in self.fr:
             v = self.fr[s]
-        elif re.search(r"[A-Za-z]", s) is None:
+        elif re.search(r"[A-Za-z]", CODE.sub("", s)) is None:
             v = s
         else:
             raise KeyError(f"no French for {s!r}")
-        return DECIMAL.sub(r"\1,\2", v)
+        parts = CODE.split(v)
+        return "`".join(p if i % 2 else DECIMAL.sub(r"\1,\2", p) for i, p in enumerate(parts))
 
     def lines(self, lines):
         """Node lines in the figure's language, a translation holding a line
@@ -100,7 +121,10 @@ class Fig:
             if ln[0] == "gap":
                 out.append(ln)
             elif ln[0] == "row":
-                out.append(("row", ln[1], self.t(ln[2]), ln[3], self.t(ln[4])))
+                # A left text that wraps continues under the row, in its style.
+                first, *rest = self.t(ln[2]).split("\n")
+                out.append(("row", ln[1], first, ln[3], self.t(ln[4])))
+                out.extend((ln[1], part) for part in rest)
             else:
                 out.extend((ln[0], part) + tuple(ln[2:]) for part in self.t(ln[1]).split("\n"))
         return out
@@ -109,6 +133,8 @@ class Fig:
     def text(self, x, y, s, style, anchor="start", fill=None, layer="nodes", weight=None, translated=False):
         if not translated:
             s = self.t(s)
+        if "`" in s:
+            return self.code_text(x, y, s, style, anchor, fill, layer, weight)
         st = STYLES[style]
         s2 = s.upper() if st.get("upper") else s
         attrs = [
@@ -124,6 +150,55 @@ class Fig:
         if anchor != "start":
             attrs.append(f'text-anchor="{anchor}"')
         self.layers[layer].append(f"<text {' '.join(attrs)}>{esc(s2)}</text>")
+
+    def code_text(self, x, y, s, style, anchor, fill, layer, weight):
+        """A line mixing text and `code` spans. Each span is placed from the
+        measured widths of what precedes it; a code span sits on a chip, in
+        mono ink at most 11px, and is never uppercased."""
+        st = STYLES[style]
+        weight = weight or st["weight"]
+        csize = min(st["size"], 11)
+        parts = [(i % 2 == 1, p) for i, p in enumerate(CODE.split(s)) if p]
+        assert parts and "`" not in "".join(p for _, p in parts), f"unbalanced backticks in {s!r}"
+
+        def plain(t):
+            return t.upper() if st.get("upper") else t
+
+        def font_of(t):
+            # Between chips, bare punctuation in a mono line takes the sans face:
+            # a mono comma and space would leave wide gaps between the chips.
+            return SANS if st["font"] == MONO and PUNCT.fullmatch(t) else st["font"]
+
+        widths = [measure(p, MONO, 400, csize) + 2 * CHIP_PAD if code
+                  else measure(plain(p), font_of(p), weight if font_of(p) == st["font"] else 400,
+                               st["size"], st.get("ls", 0.0))
+                  for code, p in parts]
+        total = sum(widths)
+        # A chip at the edge keeps its text aligned with the lines around it.
+        lead = CHIP_PAD if parts[0][0] else 0
+        trail = CHIP_PAD if parts[-1][0] else 0
+        cx = {"start": x - lead, "end": x - total + trail, "middle": x - total / 2}[anchor]
+        for (code, p), w in zip(parts, widths):
+            if code:
+                self.layers[layer].append(
+                    f'<rect x="{fmt(cx)}" y="{fmt(y - csize * 0.86)}" width="{fmt(w)}" '
+                    f'height="{fmt(csize * 1.18)}" rx="3" fill="{self.c("chip")}" '
+                    f'stroke="{self.c("chip_stroke")}" stroke-width="0.8"/>')
+                self.layers[layer].append(
+                    f'<text x="{fmt(cx + CHIP_PAD)}" y="{fmt(y)}" fill="{self.c("ink")}" '
+                    f'font-family="{MONO}" font-size="{fmt(csize)}" font-weight="400">{esc(p)}</text>')
+            else:
+                face = font_of(p)
+                attrs = [f'x="{fmt(cx)}"', f'y="{fmt(y)}"', f'fill="{self.c(fill or st["fill"])}"',
+                         f'font-family="{face}"', f'font-size="{fmt(st["size"])}"',
+                         f'font-weight="{weight if face == st["font"] else 400}"']
+                if st.get("ls"):
+                    attrs.append(f'letter-spacing="{st["ls"]}em"')
+                if st.get("italic"):
+                    attrs.append('font-style="italic"')
+                # Edge spaces carry width only: keep them in the text so copy reads right.
+                self.layers[layer].append(f'<text {" ".join(attrs)} xml:space="preserve">{esc(plain(p))}</text>')
+            cx += w
 
     # -- containers -------------------------------------------------------
     def zone(self, x, y, w, h, title, sub=None, sub_style="body"):

@@ -1,13 +1,21 @@
-"""attributed-vs-saved: what Perf Sentinel reports against what a fix saves."""
-from lib import Fig, fmt, STYLES
+"""attributed-vs-saved: what Perf Sentinel reports against what a fix saves.
+
+The case drawn is a window whose energy includes idle power (cloud SPECpower,
+Redfish, a calibration factor). With the I/O proxy, Kepler or Alumet's usual
+attribution the idle power stays out and the share is close to the marginal one
+(docs/ENERGY.md, "What the numbers are not"). The figure says so at the top.
+"""
+from lib import Fig, fmt
 
 SLUG = "attributed-vs-saved"
 TITLE = "Attributed share against what a fix saves"
-DESC = ("Illustrative linear server power model with a 25.7 percent idle floor: at 60 percent load with "
-        "30 percent of the operations avoidable, Perf Sentinel reports 30 percent of the power, idle included "
-        "(21.1 percent of full load), while a fix saves only the dynamic drop of 13.4 percent unless freed "
-        "capacity is handed back.")
-W, H = 960, 572
+DESC = ("Illustrative linear server power model with a 25.7 percent idle floor, for a window whose energy includes "
+        "idle power (cloud SPECpower, Redfish, a calibration factor): at 60 percent load with 30 percent of the "
+        "operations avoidable, Perf Sentinel reports 30 percent of the power, idle included (21.1 percent of full "
+        "load), while a fix saves the dynamic drop of 13.4 percent and the idle share only if freed capacity is "
+        "handed back. With the I/O proxy, Kepler or Alumet's usual attribution, which leave idle power out, the "
+        "reported share is close to the marginal one.")
+W, H = 960, 620
 
 IDLE = 25.7          # percent of full-load power at zero load (SPECpower 2024 mean)
 LOAD = 60.0          # current load, percent of capacity
@@ -27,17 +35,20 @@ dyn_part = reported - idle_part
 assert abs(dyn_part - (p_now - p_after)) < 1e-9  # the fix saves exactly the dynamic part
 
 TITLE_FR = "Part attribuée et économie d'un correctif"
-DESC_FR = ("Modèle linéaire illustratif de la puissance d'un serveur avec une puissance au repos de 25,7 pour cent : "
-           "à 60 pour cent de charge et 30 pour cent d'opérations évitables, Perf Sentinel rapporte 30 pour cent de "
-           "la puissance, repos compris (21,1 pour cent de la pleine charge), alors qu'un correctif n'économise que "
-           "la baisse dynamique de 13,4 pour cent, sauf si la capacité libérée est rendue.")
+DESC_FR = ("Modèle linéaire illustratif de la puissance d'un serveur, avec une puissance au repos de 25,7 pour cent, "
+           "pour une fenêtre dont l'énergie inclut la puissance au repos (cloud SPECpower, Redfish, un facteur de "
+           "calibration) : à 60 pour cent de charge, avec 30 pour cent d'opérations évitables, Perf Sentinel "
+           "rapporte 30 pour cent de la puissance, repos compris (21,1 pour cent de la pleine charge), alors qu'un "
+           "correctif économise la baisse dynamique de 13,4 pour cent, et la part au repos seulement si la capacité "
+           "libérée est rendue. Avec le proxy I/O, Kepler ou l'attribution habituelle d'Alumet, qui laissent la "
+           "puissance au repos de côté, la part rapportée est proche de la part marginale.")
 # English label -> French label. Numbers take decimal commas on the way out.
 FR = {
     "Illustrative, not a measurement": "Illustratif, pas une mesure",
-    "Server power, % of full-load power": "Puissance du serveur, % de la puissance à pleine charge",
-    "Server load, % of capacity": "Charge du serveur, % de la capacité",
+    "Server power, % of full-load power": "Puissance du serveur, en % de la puissance à pleine charge",
+    "Server load, % of capacity": "Charge du serveur, en % de la capacité",
     "Idle floor": "Puissance au repos",
-    "25.7 % of full-load power, drawn at zero load": "25,7 % de la puissance à pleine charge, tirée à charge nulle",
+    "25.7 % of full-load power, drawn at zero load": "consommée à charge nulle : 25,7 % de la pleine charge",
     "Dynamic drop": "Baisse dynamique",
     f"{dyn_part:.1f} % of full load": f"{dyn_part:.1f} % de la pleine charge",
     f"Current load, {LOAD:.0f} %": f"Charge actuelle, {LOAD:.0f} %",
@@ -54,30 +65,47 @@ FR = {
     f"idle included: {reported:.1f} % of full load.": f"repos compris : {reported:.1f} % de la pleine charge.",
     "An attributional share of the energy.": "Une part attributionnelle de l'énergie.",
     "Saved by the fix": "Économisé par le correctif",
-    f"The dynamic drop, {dyn_part:.1f} %, always.": f"La baisse dynamique, {dyn_part:.1f} %, toujours.",
+    f"The dynamic drop, {dyn_part:.1f} %.": f"La baisse dynamique, {dyn_part:.1f} %.",
     f"The idle share, {idle_part:.1f} %, only if freed":
-        f"La part au repos, {idle_part:.1f} %, seulement si\nla capacité libérée est rendue :",
-    "capacity is handed back (fewer replicas).": "moins de répliques, par exemple.",
-    "Linear power model after Fan, Weber & Barroso (2007), illustrative. "
-    "Example: 30 % of the operations avoidable, load 60 % down to 42 %.":
-        "Modèle linéaire de puissance d'après Fan, Weber et Barroso (2007), illustratif. "
-        "Exemple : 30 % des opérations évitables, charge de 60 % à 42 %.",
-    "Idle floor: mean active-idle draw of the 2024 SPECpower results, "
-    "25.7 % of full-load power (Tröpgen et al. 2024).":
-        "Puissance au repos : 25,7 % de la puissance à pleine charge, en moyenne sur les "
-        "résultats SPECpower de 2024 (Tröpgen et al. 2024).",
+        f"La part au repos, {idle_part:.1f} %, seulement si la\ncapacité libérée est rendue, par exemple",
+    "capacity is handed back (fewer replicas).": "en retirant des répliques.",
+}
+# Free-standing lines, one tuple per language.
+SCOPE = {
+    "en": ("Case shown: the energy of the window includes idle power, as with cloud SPECpower, Redfish "
+           "or a calibration factor.",
+           "With the I/O proxy, Kepler or Alumet's usual attribution, which leave idle power out, "
+           "the reported share is close to the marginal one."),
+    "fr": ("Cas illustré : l'énergie de la fenêtre inclut la puissance au repos, comme avec cloud SPECpower, "
+           "Redfish ou un facteur de calibration.",
+           "Avec le proxy I/O, Kepler ou l'attribution habituelle d'Alumet, qui laissent le repos de côté, "
+           "la part rapportée est proche de la part marginale."),
+}
+# Fan, Weber, Barroso (ISCA 2007) for the utilization model, Tröpgen et al. 2024
+# for the idle value. Barroso and Hölzle 2007 stays in the prose of the docs.
+FOOT = {
+    "en": ("Linear simplification of the utilization model of Fan, Weber & Barroso (2007), illustrative.",
+           "Idle floor: mean active-idle draw of the 2024 SPECpower results, 25.7 % of full-load power "
+           "(Tröpgen et al. 2024).",
+           "Example: 30 % of the operations avoidable, load 60 % down to 42 %."),
+    "fr": ("Simplification linéaire du modèle d'utilisation de Fan, Weber et Barroso (2007), à titre d'illustration.",
+           "Puissance au repos : 25,7 % de la puissance à pleine charge, en moyenne sur les résultats SPECpower "
+           "de 2024 (Tröpgen et al. 2024).",
+           "Exemple : 30 % des opérations sont évitables, la charge passe de 60 % à 42 %."),
 }
 
 
 def draw(theme, prefix, lang="en"):
     f = Fig(theme, prefix, lang, FR)
-    x0, x1, base, top = 96, 536, 464, 104
+    x0, x1, base, top = 96, 536, 496, 136
     px = lambda load: x0 + (x1 - x0) * load / 100
     py = lambda p: base - (base - top) * p / 100
 
-    # Header line, inside the figure so the export keeps it.
+    # Header and scope, inside the figure so the export keeps them.
     f.text(40, 36, "Illustrative, not a measurement", "eyebrow", fill="ink", layer="top")
-    f.text(40, 80, "Server power, % of full-load power", "tag", layer="top")
+    for i, s in enumerate(SCOPE[lang]):
+        f.text(40, 60 + 16 * i, s, "body", layer="top", translated=True)
+    f.text(40, 112, "Server power, % of full-load power", "tag", layer="top")
     f.text(x1, base + 40, "Server load, % of capacity", "tag", anchor="end", layer="top")
 
     # Grid and idle floor, under everything.
@@ -98,7 +126,6 @@ def draw(theme, prefix, lang="en"):
         f.text(x0 - 8, py(p) + 3.5, lab, "monom", anchor="end", layer="under")
     for load in (0, 20, 40, 60, 80, 100):
         f.text(px(load), base + 18, f"{load} %", "monom", anchor="middle", layer="under")
-
 
     # Power line (linear model).
     f.raw(f'<line x1="{x0}" y1="{fmt(py(IDLE))}" x2="{x1}" y2="{fmt(py(100))}" stroke="{f.c("ink")}" '
@@ -158,11 +185,11 @@ def draw(theme, prefix, lang="en"):
     a_lines = [part for s in (f"{SHARE * 100:.0f} % of the power at the current load,",
                               f"idle included: {reported:.1f} % of full load.",
                               "An attributional share of the energy.") for part in f.t(s).split("\n")]
-    b_lines = [part for s in (f"The dynamic drop, {dyn_part:.1f} %, always.",
+    b_lines = [part for s in (f"The dynamic drop, {dyn_part:.1f} %.",
                               f"The idle share, {idle_part:.1f} %, only if freed",
                               "capacity is handed back (fewer replicas).") for part in f.t(s).split("\n")]
     # Anchored on the last line, which keeps clear of the column total below.
-    yb = 347 - 19 - 16 * (len(b_lines) - 1)
+    yb = base - 117 - 19 - 16 * (len(b_lines) - 1)
     ya = yb - 84 - 16 * (len(a_lines) - 3)
     f.raw(f'<rect x="{rx}" y="{ya - 10}" width="12" height="12" rx="2" fill="{f.c("accent")}"/>', "nodes")
     f.text(rx + 20, ya, "Reported as avoidable", "name")
@@ -173,12 +200,8 @@ def draw(theme, prefix, lang="en"):
     for i, s in enumerate(b_lines):
         f.text(rx + 20, yb + 19 + 16 * i, s, "body", translated=True)
 
-    # Source line.
+    # Sources and example.
     f.raw(f'<line x1="40" y1="{base + 60}" x2="920" y2="{base + 60}" stroke="{f.c("grid")}" stroke-width="1"/>', "top")
-    # Fan, Weber, Barroso (ISCA 2007) for the power-versus-utilisation model, Tröpgen
-    # et al. 2024 for the idle value. Barroso and Hölzle 2007 stays in the prose.
-    f.text(40, base + 78, "Linear power model after Fan, Weber & Barroso (2007), illustrative. "
-                    "Example: 30 % of the operations avoidable, load 60 % down to 42 %.", "body", layer="top")
-    f.text(40, base + 94, "Idle floor: mean active-idle draw of the 2024 SPECpower results, "
-                    "25.7 % of full-load power (Tröpgen et al. 2024).", "body", layer="top")
+    for i, s in enumerate(FOOT[lang]):
+        f.text(40, base + 78 + 16 * i, s, "body", layer="top", translated=True)
     return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

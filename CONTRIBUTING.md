@@ -322,7 +322,7 @@ When changing the underlying fixture (`tests/fixtures/report_realistic.json`), t
 
 ### Architecture diagrams
 
-Pipeline diagrams under `docs/diagrams/svg/` are committed SVGs hand-edited or exported from a draw tool. There is no automated regeneration pipeline. Update them manually when the pipeline architecture changes.
+The diagrams with a source in `docs/diagrams/src/` are generated: edit the figure's module under `docs/diagrams/src/build/` and rebuild the sources and the SVGs, English and French, with `build.py`, as [docs/diagrams/src/build/README.md](docs/diagrams/src/build/README.md) explains. The other SVGs under `docs/diagrams/svg/` are committed as hand-edited or exported from a draw tool, so update them by hand when the architecture they show changes.
 
 ### Running tests
 

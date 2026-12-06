@@ -14,71 +14,77 @@ DESC = ("Measure a reference workload's traces and energy, then perf-sentinel ca
         "at measured x w / mean_weight, old files falling back to the flat proxy, with a +cal model tag.")
 W = 1040
 
-TITLE_FR = "Processus de calibration"
+# Code constants the figure draws, checked against the Rust sources by build.py.
+PROXY_KWH = "1e-7"
+MIN_CALIBRATION_OPS = 1000
+RUST_INPUTS = {
+    "crates/sentinel-core/src/score/carbon.rs": {"ENERGY_PER_IO_OP_KWH": float(PROXY_KWH)},
+    "crates/sentinel-core/src/calibrate.rs": {"MIN_CALIBRATION_OPS": MIN_CALIBRATION_OPS},
+}
+L_WEIGHTED = f"weighted proxy energy (Σ {PROXY_KWH} × w)"
+L_FLAT = f"{PROXY_KWH} kWh × `factor`"
+L_MIN = f"warn under {MIN_CALIBRATION_OPS} ops (judgement)"
+
+TITLE_FR = "Workflow de calibration"
 DESC_FR = ("Mesurer les traces et l'énergie d'une charge de référence, puis perf-sentinel calibrate compte les "
            "opérations et l'énergie de chaque service sur le même intervalle, fixe factor = énergie mesurée sur "
            "énergie proxy pondérée, le valide et écrit le fichier TOML ; la configuration le charge et chiffre chaque "
            "opération d'un service calibré à mesuré x w / mean_weight, les anciens fichiers revenant au proxy fixe, "
            "avec un suffixe de modèle +cal.")
-# English label -> French label; identifiers map to themselves.
+# English label -> French label; `code` spans are never translated.
 # Numbers take decimal commas on the way out.
 FR = {
     "1 · Measure": "1 · Mesurer",
     "one reference run": "une exécution de référence",
     "2 · Calibrate": "2 · Calibrer",
-    "perf-sentinel calibrate": "perf-sentinel calibrate",
     "3 · Use": "3 · Utiliser",
     "while the file is configured": "tant que le fichier est configuré",
     "Run a workload": "Lancer une charge",
     "reference traffic": "trafic de référence",
     "Collect traces": "Recueillir les traces",
-    "perf-sentinel analyze": "perf-sentinel analyze",
     "or an OTLP export": "ou un export OTLP",
     "Collect energy": "Recueillir l'énergie",
     "Scaphandre CSV export": "export CSV de Scaphandre",
-    "or cloud monitoring": "ou supervision cloud",
+    "or cloud monitoring": "ou supervision du cloud",
     "Parse traces": "Analyser les traces",
     "I/O ops per service, each with": "opérations I/O par service,",
     "its per-verb weight w": "avec leur poids par verbe w",
     "Parse the energy CSV": "Analyser le CSV d'énergie",
-    "power_watts or energy_kwh": "power_watts ou energy_kwh",
+    "`power_watts` or `energy_kwh`": "`power_watts` ou `energy_kwh`",
     "format read from the header": "format lu dans l'en-tête",
     "Count over the same interval": "Compter sur le même intervalle",
     "ops and energy per service, same window;": "opérations et énergie par service,\nsur la même fenêtre ;",
-    "the first energy_kwh row opens the window": "la première ligne energy_kwh\nouvre la fenêtre",
+    "the first `energy_kwh` row opens the window": "la première ligne `energy_kwh`\nouvre la fenêtre",
     "Compute the factor": "Calculer le facteur",
-    "factor = measured energy /": "factor = énergie mesurée /",
-    "weighted proxy energy (Σ 1e-7 × w)": "énergie proxy pondérée (Σ 1e-7 × w)",
-    "w = 1 when per_operation_coefficients off": "w = 1 sans per_operation_coefficients",
+    "`factor` = measured energy /": "`factor` = énergie mesurée /",
+    L_WEIGHTED: f"énergie proxy pondérée (Σ {PROXY_KWH} × w)",
+    "w = 1 with `per_operation_coefficients` off": "w = 1 si `per_operation_coefficients`\nest désactivé",
     "Validate": "Valider",
     "reject negative values": "rejeter les valeurs négatives",
     "warn above 10× or below 0.1×": "avertir au-dessus de 10× ou sous 0.1×",
-    "warn under 1000 ops (judgement)": "avertir sous 1 000 opérations (jugement)",
-    "Write the TOML": "Écrire le TOML",
-    ".perf-sentinel-calibration.toml": ".perf-sentinel-calibration.toml",
-    "per service:": "par service :",
-    "factor, measured_energy_per_op_kwh,": "factor, measured_energy_per_op_kwh,",
-    "total_ops, total_energy_kwh, mean_weight": "total_ops, total_energy_kwh, mean_weight",
-    "and per_operation_coefficients": "et per_operation_coefficients",
-    "Point the config at it": "Déclarer le fichier",
-    "[green]": "[green]",
-    "calibration_file = path": "calibration_file = chemin",
+    L_MIN: f"avertir sous {MIN_CALIBRATION_OPS:,} opérations (jugement)".replace(",", " "),
+    "Write the TOML file": "Écrire le fichier TOML",
+    "in `[calibration]`:": "dans `[calibration]` :",
+    "per service, in `[calibration.services]`:": "par service, dans `[calibration.services]` :",
+    "Point the config at the file": "Déclarer le fichier",
+    "`calibration_file` = its path": "`calibration_file` = son chemin",
     "Load at startup": "Charger au démarrage",
-    "a file without mean_weight": "un fichier sans mean_weight",
+    "a file without `mean_weight`": "un fichier sans `mean_weight`",
     "loads with one warning": "se charge avec un avertissement",
     "Price each op of the service": "Chiffrer chaque opération",
-    "measured × w / mean_weight": "mesuré × w / mean_weight",
-    "weights off: measured per op": "sans poids : mesure par opération",
+    "measured × w / `mean_weight`": "mesuré × w / `mean_weight`",
+    "weights off: measured per op": "poids désactivés :\nmesure par opération",
     "old files: flat proxy,": "anciens fichiers : proxy fixe,",
-    "1e-7 kWh × factor": "1e-7 kWh × factor",
+    L_FLAT: L_FLAT,
     "Tag the model": "Marquer le modèle",
-    "+cal, e.g. io_proxy_v2+cal": "+cal, p. ex. io_proxy_v2+cal",
+    "`+cal`, e.g. `io_proxy_v2+cal`": "`+cal`, p. ex. `io_proxy_v2+cal`",
     "measured backends still win": "les sources mesurées priment",
-    "Readings cover the": "Les lectures couvrent le",
-    "service's own host only:": "seul hôte du service :",
-    "database and broker": "la puissance de la base",
-    "power belongs to their": "et du broker relève de",
-    "own [green] sections.": "leurs sections [green].",
+}
+NOTE = {
+    "en": ("Readings cover the", "service's own host only:", "database and broker",
+           "power belongs to their", "own `[green]` sections."),
+    "fr": ("Les lectures couvrent le", "seul hôte du service :", "la puissance de la base",
+           "et du broker relève de", "leurs sections `[green]`."),
 }
 
 
@@ -95,7 +101,7 @@ def draw(theme, prefix, lang="en"):
     # 1. Measure
     a = f.node(b1x, y0, b1w, [("name", "Run a workload"), ("body", "reference traffic")])
     b = f.node(b1x, a[1] + a[3] + 32, b1w, [
-        ("name", "Collect traces"), ("mono", "perf-sentinel analyze"), ("body", "or an OTLP export")])
+        ("name", "Collect traces"), ("mono", "`perf-sentinel analyze`"), ("body", "or an OTLP export")])
     c = f.node(b1x, b[1] + b[3] + 32, b1w, [
         ("name", "Collect energy"), ("body", "Scaphandre CSV export"), ("body", "or cloud monitoring")])
 
@@ -103,58 +109,62 @@ def draw(theme, prefix, lang="en"):
     pt = f.node(b2x, b[1], pw, [
         ("name", "Parse traces"), ("body", "I/O ops per service, each with"), ("body", "its per-verb weight w")])
     pc = f.node(b2x, c[1], pw, [
-        ("name", "Parse the energy CSV"), ("mono", "power_watts or energy_kwh"), ("body", "format read from the header")])
+        ("name", "Parse the energy CSV"), ("mono", "`power_watts` or `energy_kwh`"),
+        ("body", "format read from the header")])
     d = f.node(b2x, max(pc[1] + pc[3], c[1] + c[3]) + 32, b2w, [
         ("name", "Count over the same interval"),
         ("body", "ops and energy per service, same window;"),
-        ("body", "the first energy_kwh row opens the window"),
+        ("body", "the first `energy_kwh` row opens the window"),
     ])
     e = f.node(b2x, d[1] + d[3] + 28, b2w, [
         ("name", "Compute the factor"),
-        ("mono", "factor = measured energy /"),
-        ("mono", "weighted proxy energy (Σ 1e-7 × w)"),
-        ("body", "w = 1 when per_operation_coefficients off"),
+        ("mono", "`factor` = measured energy /"),
+        ("mono", L_WEIGHTED),
+        ("body", "w = 1 with `per_operation_coefficients` off"),
     ], kind="focal")
     v = f.node(b2x, e[1] + e[3] + 28, b2w, [
         ("name", "Validate"),
         ("body", "reject negative values"),
         ("body", "warn above 10× or below 0.1×"),
-        ("body", "warn under 1000 ops (judgement)"),
+        ("body", L_MIN),
     ])
+    # per_operation_coefficients and base_energy_per_io_op_kwh are keys of the
+    # [calibration] table, the five fields repeat per service (calibrate.rs).
     t = f.node(b2x, v[1] + v[3] + 28, b2w, [
-        ("name", "Write the TOML"),
-        ("mono", ".perf-sentinel-calibration.toml"),
-        ("body", "per service:"),
-        ("monom", "factor, measured_energy_per_op_kwh,"),
-        ("monom", "total_ops, total_energy_kwh, mean_weight"),
-        ("body", "and per_operation_coefficients"),
+        ("name", "Write the TOML file"),
+        ("mono", "`.perf-sentinel-calibration.toml`"),
+        ("body", "in `[calibration]`:"),
+        ("mono", "`base_energy_per_io_op_kwh`,"),
+        ("mono", "`per_operation_coefficients`"),
+        ("body", "per service, in `[calibration.services]`:"),
+        ("mono", "`factor`, `measured_energy_per_op_kwh`,"),
+        ("mono", "`total_ops`, `total_energy_kwh`,"),
+        ("mono", "`mean_weight`"),
     ])
 
     # 3. Use
     cfg = f.node(b3x, d[1], b3w, [
-        ("name", "Point the config at it"), ("mono", "[green]"), ("mono", "calibration_file = path")])
+        ("name", "Point the config at the file"), ("mono", "`[green]`"), ("mono", "`calibration_file` = its path")])
     ld = f.node(b3x, cfg[1] + cfg[3] + 28, b3w, [
-        ("name", "Load at startup"), ("body", "a file without mean_weight"), ("body", "loads with one warning")])
+        ("name", "Load at startup"), ("body", "a file without `mean_weight`"), ("body", "loads with one warning")])
     pr = f.node(b3x, ld[1] + ld[3] + 28, b3w, [
         ("name", "Price each op of the service"),
-        ("mono", "measured × w / mean_weight"),
+        ("mono", "measured × w / `mean_weight`"),
         ("body", "weights off: measured per op"),
         ("body", "old files: flat proxy,"),
-        ("mono", "1e-7 kWh × factor"),
+        ("mono", L_FLAT),
     ], kind="focal")
     tg = f.node(b3x, pr[1] + pr[3] + 28, b3w, [
-        ("name", "Tag the model"), ("mono", "+cal, e.g. io_proxy_v2+cal"), ("body", "measured backends still win")])
+        ("name", "Tag the model"), ("mono", "`+cal`, e.g. `io_proxy_v2+cal`"), ("body", "measured backends still win")])
 
     bottom = max(t[1] + t[3], tg[1] + tg[3]) + 24
     zh = bottom - zy
     f.zone(z1x, zy, z1w, zh, "1 · Measure", "one reference run")
-    f.zone(z2x, zy, z2w, zh, "2 · Calibrate", "perf-sentinel calibrate", sub_style="monom")
+    f.zone(z2x, zy, z2w, zh, "2 · Calibrate", "`perf-sentinel calibrate`")
     f.zone(z3x, zy, z3w, zh, "3 · Use", "while the file is configured")
     ny = c[1] + c[3] + 44
-    for i, s in enumerate(("Readings cover the", "service's own host only:",
-                           "database and broker", "power belongs to their",
-                           "own [green] sections.")):
-        f.text(b1x, ny + 16 * i, s, "note")
+    for i, s in enumerate(NOTE[lang]):
+        f.text(b1x, ny + 16 * i, s, "note", translated=True)
 
     mid = lambda n: n[1] + n[3] / 2
     cx = lambda n: n[0] + n[2] / 2

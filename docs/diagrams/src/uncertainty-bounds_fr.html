@@ -41,47 +41,51 @@
     <section>
       <h2>Figure claire</h2>
       <div class="diagram-container">
-        <svg viewBox="0 0 1040 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="uncertainty-bounds-fr-title uncertainty-bounds-fr-desc">
+        <svg viewBox="0 0 1040 644" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="uncertainty-bounds-fr-title uncertainty-bounds-fr-desc">
           <title id="uncertainty-bounds-fr-title">Bornes de carbone, dérivées terme par terme</title>
-          <desc id="uncertainty-bounds-fr-desc">Dans un terme, les facteurs d'énergie, de PUE et d'intensité se combinent comme des lognormales indépendantes, k = exp(sqrt(somme des (ln k_i)^2)) ; les termes d'une fenêtre (proxy I/O environ x/10,5, proxy calibré, mesuré environ x/1,9, embarqué x/3, transport /40 et x1,475, termes d'hôte asymétriques) additionnent ensuite leurs bornes basses et hautes côté par côté, si bien qu'une fenêtre pour moitié proxy et pour moitié RAPL obtient une borne haute d'environ x6,2.</desc>
+          <desc id="uncertainty-bounds-fr-desc">Dans un terme, les facteurs d'énergie, de PUE et d'intensité se combinent comme des lognormales indépendantes, leurs logarithmes s'ajoutant en quadrature, k = exp(sqrt(somme des (ln k_i)^2)) ; les termes d'une fenêtre (proxy I/O environ x/10,5, proxy calibré, mesuré environ x/1,9, embarqué x/3, transport /40 et x1,475, termes d'hôte asymétriques) additionnent ensuite leurs bornes basses entre elles et leurs bornes hautes entre elles, si bien qu'une fenêtre pour moitié proxy et pour moitié RAPL obtient une borne haute d'environ x6,2.</desc>
           <defs><marker id="uncertainty-bounds-fr-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f6357"/></marker><marker id="uncertainty-bounds-fr-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#107a56"/></marker></defs>
           <rect width="100%" height="100%" fill="#ffffff"/>
           <!-- zones -->
-          <rect x="32" y="32" width="264" height="496" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
+          <rect x="32" y="32" width="264" height="524" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
           <text x="52" y="58" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">RÈGLE 1 · DANS UN TERME</text>
-          <text x="52" y="76" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">facteurs lognormaux multipliés</text>
-          <rect x="336" y="32" width="336" height="496" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
+          <text x="52" y="76" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">logarithmes combinés en quadrature</text>
+          <rect x="336" y="32" width="336" height="524" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
           <text x="356" y="58" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">LES TERMES D'UNE FENÊTRE</text>
           <text x="356" y="76" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">facteur combiné de chaque terme</text>
-          <rect x="704" y="32" width="304" height="496" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
+          <rect x="704" y="32" width="304" height="524" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
           <text x="724" y="58" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">RÈGLE 2 · ENTRE LES TERMES</text>
-          <text x="724" y="76" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">les bornes s'additionnent, côté par côté</text>
+          <text x="724" y="76" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">chaque côté s'additionne à part</text>
           <!-- wires -->
-          <path d="M164,236 L164,268" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#uncertainty-bounds-fr-arrow)"/>
-          <path d="M276,306 L304,306 A8,8 0 0 0 312,298 L312,196 A8,8 0 0 1 320,188 L344,188" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#uncertainty-bounds-fr-arrow)"/>
-          <path d="M662,300 L676,300 A8,8 0 0 0 684,292 L684,160 A8,8 0 0 1 692,152 L724,152" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#uncertainty-bounds-fr-arrow)"/>
+          <path d="M164,284 L164,316" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#uncertainty-bounds-fr-arrow)"/>
+          <path d="M276,354 L304,354 A8,8 0 0 0 312,346 L312,196 A8,8 0 0 1 320,188 L344,188" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#uncertainty-bounds-fr-arrow)"/>
+          <path d="M662,310 L676,310 A8,8 0 0 0 684,302 L684,160 A8,8 0 0 1 692,152 L724,152" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#uncertainty-bounds-fr-arrow)"/>
           <path d="M856,216 L856,248" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#uncertainty-bounds-fr-arrow)"/>
           <!-- nodes -->
-          <rect x="52" y="88" width="224" height="148" rx="6" fill="#ffffff"/>
-          <rect x="52" y="88" width="224" height="148" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="68" y="114.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Un groupe d'énergie</text>
-          <text x="68" y="136.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500">E × PUE × I</text>
-          <text x="68" y="156.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">énergie</text>
-          <text x="260" y="156.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">k_E</text>
-          <text x="68" y="172.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">centre de données</text>
-          <text x="260" y="172.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">k_PUE</text>
-          <text x="68" y="188.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">intensité du réseau</text>
-          <text x="260" y="188.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">k_I</text>
-          <text x="68" y="204.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">k se lit de valeur ÷ k</text>
-          <text x="68" y="220.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">à valeur × k, environ 95 %</text>
-          <rect x="52" y="268" width="224" height="76" rx="6" fill="#ffffff"/>
-          <rect x="52" y="268" width="224" height="76" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="68" y="294" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Facteur combiné</text>
-          <text x="68" y="313" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500">k = exp(√Σ (ln k_i)²)</text>
-          <text x="68" y="329" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">côtés bas et haut séparés</text>
-          <text x="52" y="372" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">Un groupe réunit les spans qui</text>
-          <text x="52" y="388" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">partagent un coefficient d'énergie,</text>
-          <text x="52" y="404" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">avec les PUE et I les plus larges.</text>
+          <rect x="52" y="88" width="224" height="196" rx="6" fill="#ffffff"/>
+          <rect x="52" y="88" width="224" height="196" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <text x="68" y="113" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Un groupe du terme</text>
+          <text x="68" y="132" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">opérationnel</text>
+          <text x="68" y="154" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500">E × PUE × I</text>
+          <text x="68" y="174" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">énergie</text>
+          <text x="260" y="174" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">k_E</text>
+          <text x="68" y="190" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">surcoût du centre</text>
+          <text x="260" y="190" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">k_PUE</text>
+          <text x="68" y="206" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">de données</text>
+          <text x="68" y="222" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">intensité du réseau</text>
+          <text x="260" y="222" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">k_I</text>
+          <text x="68" y="238" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">k définit l'intervalle de</text>
+          <text x="68" y="254" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">valeur ÷ k à valeur × k,</text>
+          <text x="68" y="270" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">à 95 % environ</text>
+          <rect x="52" y="316" width="224" height="76" rx="6" fill="#ffffff"/>
+          <rect x="52" y="316" width="224" height="76" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <text x="68" y="342" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Facteur combiné</text>
+          <text x="68" y="361" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500">k = exp(√Σ (ln k_i)²)</text>
+          <text x="68" y="377" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">chaque côté calculé à part</text>
+          <text x="52" y="420" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">Un groupe réunit les spans qui</text>
+          <text x="52" y="436" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">partagent un coefficient d'énergie,</text>
+          <text x="52" y="452" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">avec les facteurs de PUE et</text>
+          <text x="52" y="468" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">d'intensité les plus larges.</text>
           <rect x="356" y="88" width="296" height="56" rx="6" fill="#ffffff"/>
           <rect x="356" y="88" width="296" height="56" rx="6" fill="#e3f3ec" stroke="#107a56" stroke-width="1.4"/>
           <text x="372" y="113.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Groupe du proxy I/O</text>
@@ -102,20 +106,21 @@
           <rect x="356" y="296" width="296" height="56" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="372" y="321.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Embarqué, M</text>
           <text x="636" y="321.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" text-anchor="end">×/÷3</text>
-          <text x="372" y="337.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">sourcé, enveloppe Boavizta</text>
+          <text x="372" y="337.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">sourcé, enveloppe de Boavizta</text>
           <rect x="356" y="360" width="296" height="56" rx="6" fill="#ffffff"/>
           <rect x="356" y="360" width="296" height="56" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="372" y="385.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Transport, T</text>
           <text x="636" y="385.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" text-anchor="end">÷40 / ×1,475</text>
           <text x="372" y="401.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">sourcé, de 0,001 à 0,059 kWh/Go</text>
-          <rect x="356" y="424" width="296" height="88" rx="6" fill="#ffffff"/>
-          <rect x="356" y="424" width="296" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="372" y="449.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Hôtes de base et de broker</text>
-          <text x="372" y="465.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">plafond déclaré ÷2,3 / ×1,6</text>
-          <text x="372" y="481.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Alumet, CPU seul ÷1,6 / ×2,3</text>
-          <text x="372" y="497.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">modèle SPECpower ×/÷2,3</text>
+          <rect x="356" y="424" width="296" height="108" rx="6" fill="#ffffff"/>
+          <rect x="356" y="424" width="296" height="108" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <text x="372" y="450" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Hôtes de base de données</text>
+          <text x="372" y="469" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">et de broker</text>
+          <text x="372" y="485" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">plafond déclaré ÷2,3 / ×1,6</text>
+          <text x="372" y="501" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Alumet, CPU seul ÷1,6 / ×2,3</text>
+          <text x="372" y="517" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">modèle SPECpower ×/÷2,3</text>
           <path d="M354,88 H346 V288 H354" fill="none" stroke="#4f6357" stroke-width="1.2"/>
-          <path d="M654,88 H662 V512 H654" fill="none" stroke="#4f6357" stroke-width="1.2"/>
+          <path d="M654,88 H662 V532 H654" fill="none" stroke="#4f6357" stroke-width="1.2"/>
           <rect x="724" y="88" width="264" height="128" rx="6" fill="#ffffff"/>
           <rect x="724" y="88" width="264" height="128" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="740" y="113" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500">low  = Σ low_j</text>
@@ -123,17 +128,22 @@
           <text x="740" y="154" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Les erreurs des termes peuvent</text>
           <text x="740" y="170" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">toutes aller dans le même sens :</text>
           <text x="740" y="186" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">la bande ne se resserre jamais</text>
-          <text x="740" y="202" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">quand un terme s'ajoute.</text>
+          <text x="740" y="202" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">quand on ajoute un terme.</text>
           <rect x="724" y="248" width="264" height="104" rx="6" fill="#ffffff"/>
           <rect x="724" y="248" width="264" height="104" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="740" y="273.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Bornes publiées</text>
-          <text x="740" y="289.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">co2.total, co2.avoidable</text>
-          <text x="740" y="305.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ghg_lognormal_bounds_v1</text>
+          <rect x="736" y="280.04" width="67.4" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="740" y="289.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">co2.total</text>
+          <text x="803.4" y="289.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve">, </text>
+          <rect x="808.33" y="280.04" width="93.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="812.33" y="289.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">co2.avoidable</text>
+          <rect x="736" y="296.04" width="159.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="740" y="305.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ghg_lognormal_bounds_v1</text>
           <text x="740" y="321.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">évitable : bornes opérationnelles</text>
           <text x="740" y="337.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">× ratio, plus les parts d'hôte</text>
           <rect x="724" y="376" width="264" height="100" rx="6" fill="#ffffff"/>
           <rect x="724" y="376" width="264" height="100" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1" stroke-dasharray="4,3"/>
-          <text x="740" y="398" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">EXEMPLE, SIMPLE ARITHMÉTIQUE</text>
+          <text x="740" y="398" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">EXEMPLE, SIMPLE CALCUL</text>
           <text x="740" y="414" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Carbone opérationnel pour moitié</text>
           <text x="740" y="430" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">proxy I/O, pour moitié RAPL :</text>
           <text x="740" y="446" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">high = (10,5 + 1,9) / 2 =</text>
@@ -141,56 +151,66 @@
           <text x="740" y="462" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">low =</text>
           <text x="972" y="462" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" text-anchor="end">÷3,2</text>
           <!-- top -->
-          <text x="32" y="556" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Facteurs combinés avec le PUE générique (×/÷1,3) et la table annuelle du réseau (×/÷1,5), les plus larges.</text>
-          <text x="32" y="572" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Arithmétique sur la table des facteurs, pas un résultat publié. Facteurs : FACTOR_TABLE dans score/uncertainty.rs.</text>
-          <text x="32" y="588" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Les lignes du terme embarqué et du transport sont sourcées, toutes les autres sont des jugements.</text>
+          <text x="32" y="584" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Facteurs combinés avec le PUE générique (×/÷1,3) et la table annuelle du réseau (×/÷1,5), les plus larges.</text>
+          <text x="32" y="600" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">Simple calcul sur la table des facteurs, pas un résultat publié. Facteurs : </text>
+          <rect x="414.87" y="590.54" width="87.2" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="418.87" y="600" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">FACTOR_TABLE</text>
+          <text x="502.07" y="600" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> dans </text>
+          <rect x="534.03" y="590.54" width="140" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="538.03" y="600" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">score/uncertainty.rs</text>
+          <text x="674.03" y="600" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">.</text>
+          <text x="32" y="616" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Les lignes du terme embarqué et du transport sont sourcées, toutes les autres relèvent du jugement.</text>
         </svg>
       </div>
     </section>
     <section>
       <h2>Figure sombre</h2>
       <div class="diagram-container">
-        <svg viewBox="0 0 1040 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="uncertainty-bounds-fr-dark-title uncertainty-bounds-fr-dark-desc">
+        <svg viewBox="0 0 1040 644" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="uncertainty-bounds-fr-dark-title uncertainty-bounds-fr-dark-desc">
           <title id="uncertainty-bounds-fr-dark-title">Bornes de carbone, dérivées terme par terme</title>
-          <desc id="uncertainty-bounds-fr-dark-desc">Dans un terme, les facteurs d'énergie, de PUE et d'intensité se combinent comme des lognormales indépendantes, k = exp(sqrt(somme des (ln k_i)^2)) ; les termes d'une fenêtre (proxy I/O environ x/10,5, proxy calibré, mesuré environ x/1,9, embarqué x/3, transport /40 et x1,475, termes d'hôte asymétriques) additionnent ensuite leurs bornes basses et hautes côté par côté, si bien qu'une fenêtre pour moitié proxy et pour moitié RAPL obtient une borne haute d'environ x6,2.</desc>
+          <desc id="uncertainty-bounds-fr-dark-desc">Dans un terme, les facteurs d'énergie, de PUE et d'intensité se combinent comme des lognormales indépendantes, leurs logarithmes s'ajoutant en quadrature, k = exp(sqrt(somme des (ln k_i)^2)) ; les termes d'une fenêtre (proxy I/O environ x/10,5, proxy calibré, mesuré environ x/1,9, embarqué x/3, transport /40 et x1,475, termes d'hôte asymétriques) additionnent ensuite leurs bornes basses entre elles et leurs bornes hautes entre elles, si bien qu'une fenêtre pour moitié proxy et pour moitié RAPL obtient une borne haute d'environ x6,2.</desc>
           <defs><marker id="uncertainty-bounds-fr-dark-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a9b9b0"/></marker><marker id="uncertainty-bounds-fr-dark-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3ecf9d"/></marker></defs>
           <rect width="100%" height="100%" fill="#141a17"/>
           <!-- zones -->
-          <rect x="32" y="32" width="264" height="496" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
+          <rect x="32" y="32" width="264" height="524" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
           <text x="52" y="58" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">RÈGLE 1 · DANS UN TERME</text>
-          <text x="52" y="76" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">facteurs lognormaux multipliés</text>
-          <rect x="336" y="32" width="336" height="496" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
+          <text x="52" y="76" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">logarithmes combinés en quadrature</text>
+          <rect x="336" y="32" width="336" height="524" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
           <text x="356" y="58" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">LES TERMES D'UNE FENÊTRE</text>
           <text x="356" y="76" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">facteur combiné de chaque terme</text>
-          <rect x="704" y="32" width="304" height="496" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
+          <rect x="704" y="32" width="304" height="524" rx="8" fill="#1a211d" stroke="#2b352e" stroke-width="1"/>
           <text x="724" y="58" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">RÈGLE 2 · ENTRE LES TERMES</text>
-          <text x="724" y="76" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">les bornes s'additionnent, côté par côté</text>
+          <text x="724" y="76" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">chaque côté s'additionne à part</text>
           <!-- wires -->
-          <path d="M164,236 L164,268" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#uncertainty-bounds-fr-dark-arrow)"/>
-          <path d="M276,306 L304,306 A8,8 0 0 0 312,298 L312,196 A8,8 0 0 1 320,188 L344,188" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#uncertainty-bounds-fr-dark-arrow)"/>
-          <path d="M662,300 L676,300 A8,8 0 0 0 684,292 L684,160 A8,8 0 0 1 692,152 L724,152" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#uncertainty-bounds-fr-dark-arrow)"/>
+          <path d="M164,284 L164,316" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#uncertainty-bounds-fr-dark-arrow)"/>
+          <path d="M276,354 L304,354 A8,8 0 0 0 312,346 L312,196 A8,8 0 0 1 320,188 L344,188" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#uncertainty-bounds-fr-dark-arrow)"/>
+          <path d="M662,310 L676,310 A8,8 0 0 0 684,302 L684,160 A8,8 0 0 1 692,152 L724,152" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#uncertainty-bounds-fr-dark-arrow)"/>
           <path d="M856,216 L856,248" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#uncertainty-bounds-fr-dark-arrow)"/>
           <!-- nodes -->
-          <rect x="52" y="88" width="224" height="148" rx="6" fill="#141a17"/>
-          <rect x="52" y="88" width="224" height="148" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="68" y="114.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Un groupe d'énergie</text>
-          <text x="68" y="136.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500">E × PUE × I</text>
-          <text x="68" y="156.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">énergie</text>
-          <text x="260" y="156.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">k_E</text>
-          <text x="68" y="172.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">centre de données</text>
-          <text x="260" y="172.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">k_PUE</text>
-          <text x="68" y="188.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">intensité du réseau</text>
-          <text x="260" y="188.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">k_I</text>
-          <text x="68" y="204.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">k se lit de valeur ÷ k</text>
-          <text x="68" y="220.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">à valeur × k, environ 95 %</text>
-          <rect x="52" y="268" width="224" height="76" rx="6" fill="#141a17"/>
-          <rect x="52" y="268" width="224" height="76" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="68" y="294" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Facteur combiné</text>
-          <text x="68" y="313" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500">k = exp(√Σ (ln k_i)²)</text>
-          <text x="68" y="329" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">côtés bas et haut séparés</text>
-          <text x="52" y="372" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">Un groupe réunit les spans qui</text>
-          <text x="52" y="388" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">partagent un coefficient d'énergie,</text>
-          <text x="52" y="404" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">avec les PUE et I les plus larges.</text>
+          <rect x="52" y="88" width="224" height="196" rx="6" fill="#141a17"/>
+          <rect x="52" y="88" width="224" height="196" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="68" y="113" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Un groupe du terme</text>
+          <text x="68" y="132" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">opérationnel</text>
+          <text x="68" y="154" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500">E × PUE × I</text>
+          <text x="68" y="174" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">énergie</text>
+          <text x="260" y="174" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">k_E</text>
+          <text x="68" y="190" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">surcoût du centre</text>
+          <text x="260" y="190" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">k_PUE</text>
+          <text x="68" y="206" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">de données</text>
+          <text x="68" y="222" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">intensité du réseau</text>
+          <text x="260" y="222" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="end">k_I</text>
+          <text x="68" y="238" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">k définit l'intervalle de</text>
+          <text x="68" y="254" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">valeur ÷ k à valeur × k,</text>
+          <text x="68" y="270" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">à 95 % environ</text>
+          <rect x="52" y="316" width="224" height="76" rx="6" fill="#141a17"/>
+          <rect x="52" y="316" width="224" height="76" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="68" y="342" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Facteur combiné</text>
+          <text x="68" y="361" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500">k = exp(√Σ (ln k_i)²)</text>
+          <text x="68" y="377" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">chaque côté calculé à part</text>
+          <text x="52" y="420" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">Un groupe réunit les spans qui</text>
+          <text x="52" y="436" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">partagent un coefficient d'énergie,</text>
+          <text x="52" y="452" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">avec les facteurs de PUE et</text>
+          <text x="52" y="468" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">d'intensité les plus larges.</text>
           <rect x="356" y="88" width="296" height="56" rx="6" fill="#141a17"/>
           <rect x="356" y="88" width="296" height="56" rx="6" fill="#173a2d" stroke="#3ecf9d" stroke-width="1.4"/>
           <text x="372" y="113.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Groupe du proxy I/O</text>
@@ -211,20 +231,21 @@
           <rect x="356" y="296" width="296" height="56" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="372" y="321.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Embarqué, M</text>
           <text x="636" y="321.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" text-anchor="end">×/÷3</text>
-          <text x="372" y="337.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">sourcé, enveloppe Boavizta</text>
+          <text x="372" y="337.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">sourcé, enveloppe de Boavizta</text>
           <rect x="356" y="360" width="296" height="56" rx="6" fill="#141a17"/>
           <rect x="356" y="360" width="296" height="56" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="372" y="385.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Transport, T</text>
           <text x="636" y="385.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" text-anchor="end">÷40 / ×1,475</text>
           <text x="372" y="401.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">sourcé, de 0,001 à 0,059 kWh/Go</text>
-          <rect x="356" y="424" width="296" height="88" rx="6" fill="#141a17"/>
-          <rect x="356" y="424" width="296" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="372" y="449.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Hôtes de base et de broker</text>
-          <text x="372" y="465.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">plafond déclaré ÷2,3 / ×1,6</text>
-          <text x="372" y="481.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Alumet, CPU seul ÷1,6 / ×2,3</text>
-          <text x="372" y="497.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">modèle SPECpower ×/÷2,3</text>
+          <rect x="356" y="424" width="296" height="108" rx="6" fill="#141a17"/>
+          <rect x="356" y="424" width="296" height="108" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="372" y="450" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Hôtes de base de données</text>
+          <text x="372" y="469" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">et de broker</text>
+          <text x="372" y="485" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">plafond déclaré ÷2,3 / ×1,6</text>
+          <text x="372" y="501" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Alumet, CPU seul ÷1,6 / ×2,3</text>
+          <text x="372" y="517" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">modèle SPECpower ×/÷2,3</text>
           <path d="M354,88 H346 V288 H354" fill="none" stroke="#a9b9b0" stroke-width="1.2"/>
-          <path d="M654,88 H662 V512 H654" fill="none" stroke="#a9b9b0" stroke-width="1.2"/>
+          <path d="M654,88 H662 V532 H654" fill="none" stroke="#a9b9b0" stroke-width="1.2"/>
           <rect x="724" y="88" width="264" height="128" rx="6" fill="#141a17"/>
           <rect x="724" y="88" width="264" height="128" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="740" y="113" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500">low  = Σ low_j</text>
@@ -232,17 +253,22 @@
           <text x="740" y="154" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Les erreurs des termes peuvent</text>
           <text x="740" y="170" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">toutes aller dans le même sens :</text>
           <text x="740" y="186" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">la bande ne se resserre jamais</text>
-          <text x="740" y="202" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">quand un terme s'ajoute.</text>
+          <text x="740" y="202" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">quand on ajoute un terme.</text>
           <rect x="724" y="248" width="264" height="104" rx="6" fill="#141a17"/>
           <rect x="724" y="248" width="264" height="104" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="740" y="273.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Bornes publiées</text>
-          <text x="740" y="289.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">co2.total, co2.avoidable</text>
-          <text x="740" y="305.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ghg_lognormal_bounds_v1</text>
+          <rect x="736" y="280.04" width="67.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="740" y="289.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">co2.total</text>
+          <text x="803.4" y="289.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve">, </text>
+          <rect x="808.33" y="280.04" width="93.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="812.33" y="289.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">co2.avoidable</text>
+          <rect x="736" y="296.04" width="159.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="740" y="305.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ghg_lognormal_bounds_v1</text>
           <text x="740" y="321.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">évitable : bornes opérationnelles</text>
           <text x="740" y="337.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">× ratio, plus les parts d'hôte</text>
           <rect x="724" y="376" width="264" height="100" rx="6" fill="#141a17"/>
           <rect x="724" y="376" width="264" height="100" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1" stroke-dasharray="4,3"/>
-          <text x="740" y="398" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">EXEMPLE, SIMPLE ARITHMÉTIQUE</text>
+          <text x="740" y="398" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">EXEMPLE, SIMPLE CALCUL</text>
           <text x="740" y="414" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Carbone opérationnel pour moitié</text>
           <text x="740" y="430" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">proxy I/O, pour moitié RAPL :</text>
           <text x="740" y="446" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">high = (10,5 + 1,9) / 2 =</text>
@@ -250,9 +276,15 @@
           <text x="740" y="462" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">low =</text>
           <text x="972" y="462" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" text-anchor="end">÷3,2</text>
           <!-- top -->
-          <text x="32" y="556" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Facteurs combinés avec le PUE générique (×/÷1,3) et la table annuelle du réseau (×/÷1,5), les plus larges.</text>
-          <text x="32" y="572" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Arithmétique sur la table des facteurs, pas un résultat publié. Facteurs : FACTOR_TABLE dans score/uncertainty.rs.</text>
-          <text x="32" y="588" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Les lignes du terme embarqué et du transport sont sourcées, toutes les autres sont des jugements.</text>
+          <text x="32" y="584" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Facteurs combinés avec le PUE générique (×/÷1,3) et la table annuelle du réseau (×/÷1,5), les plus larges.</text>
+          <text x="32" y="600" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">Simple calcul sur la table des facteurs, pas un résultat publié. Facteurs : </text>
+          <rect x="414.87" y="590.54" width="87.2" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="418.87" y="600" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">FACTOR_TABLE</text>
+          <text x="502.07" y="600" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> dans </text>
+          <rect x="534.03" y="590.54" width="140" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="538.03" y="600" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">score/uncertainty.rs</text>
+          <text x="674.03" y="600" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">.</text>
+          <text x="32" y="616" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Les lignes du terme embarqué et du transport sont sourcées, toutes les autres relèvent du jugement.</text>
         </svg>
       </div>
     </section>

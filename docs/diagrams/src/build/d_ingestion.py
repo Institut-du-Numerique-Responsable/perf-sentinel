@@ -26,46 +26,46 @@ FR = {
     "Rejected, in this order": "Dans cet ordre",
     "Guards": "Contrôles préalables",
     "empty or whitespace only": "vide, ou rien que des blancs",
-    "Empty": "Empty",
-    "above max_payload": "au-delà de max_payload",
-    "PayloadTooLarge": "PayloadTooLarge",
+    "`Empty`": "`Empty`",
+    "above `max_payload`": "au-delà de `max_payload`",
+    "`PayloadTooLarge`": "`PayloadTooLarge`",
     "nested deeper than 32": "imbrication au-delà de 32",
-    "PayloadTooDeep": "PayloadTooDeep",
-    "Empty: nothing was captured or exported": "Empty : aucune capture, aucun export",
+    "`PayloadTooDeep`": "`PayloadTooDeep`",
+    "`Empty`: nothing was captured or exported": "`Empty` : aucune capture, aucun export",
     "Detect the format": "Reconnaître le format",
     "first match wins, on the first 1 KiB": "le premier format reconnu l'emporte",
-    "if the root object has resourceSpans": "si resourceSpans est à la racine",
+    "if the root object has `resourceSpans`": "si `resourceSpans` est à la racine",
     "OTLP JSON": "OTLP JSON",
     "one request or an NDJSON stream": "une requête ou un flux NDJSON",
-    "convert_otlp_request": "convert_otlp_request",
-    "if the root has data, and spans": "si data est à la racine et que spans",
+    "`convert_otlp_request`": "`convert_otlp_request`",
+    "if the root has `data`, and `spans`": "si `data` est à la racine et que `spans`",
     "appears in the first 4 KiB": "figure dans les 4 premiers Kio",
     "Jaeger JSON": "Jaeger JSON",
-    "JaegerIngest": "JaegerIngest",
-    "if an array holds traceId": "si un tableau contient traceId",
-    "and localEndpoint": "et localEndpoint",
+    "`JaegerIngest`": "`JaegerIngest`",
+    "if an array holds `traceId`": "si un tableau contient `traceId`",
+    "and `localEndpoint`": "et `localEndpoint`",
     "Zipkin JSON v2": "Zipkin JSON v2",
-    "ZipkinIngest": "ZipkinIngest",
+    "`ZipkinIngest`": "`ZipkinIngest`",
     "otherwise": "sinon",
     "Native JSON": "JSON natif",
     "Perf Sentinel's own format": "le format propre à Perf Sentinel",
-    "an array of SpanEvent": "un tableau de SpanEvent",
+    "an array of `SpanEvent`": "un tableau de `SpanEvent`",
     "else": "sinon",
     "Every format": "Tous les formats",
     "Sanitize each event": "Nettoyer chaque événement",
-    "sanitize_span_event": "sanitize_span_event",
+    "`sanitize_span_event`": "`sanitize_span_event`",
     "length caps on every field": "chaque champ borné en longueur",
-    "blank service becomes unknown": "unknown pour un service vide",
-    "invalid cloud.region dropped": "cloud.region invalide écartée",
-    "Vec<SpanEvent>": "Vec<SpanEvent>",
+    "blank service becomes `unknown`": "`unknown` pour un service vide",
+    "invalid `cloud.region` dropped": "`cloud.region` invalide écartée",
+    "`Vec<SpanEvent>`": "`Vec<SpanEvent>`",
     "with the span tally, OTLP only": "et le décompte des spans (OTLP)",
-    "SpanConversionStats": "SpanConversionStats",
+    "`SpanConversionStats`": "`SpanConversionStats`",
 }
 NOTE = ("Detection reads the first 1 KiB", "(4 KiB for Jaeger) and only the root",
-        "object's own keys: resourceSpans in a", "span name or a tag value never",
+        "object's own keys: `resourceSpans` in a", "span name or a tag value never",
         "misroutes a Jaeger export.")
 NOTE_FR = ("La détection lit le premier Kio (4 Kio", "pour Jaeger) et seulement les clés",
-           "de l'objet racine : un resourceSpans", "dans un nom de span ou une valeur",
+           "de l'objet racine : un `resourceSpans`", "dans un nom de span ou une valeur",
            "de tag n'égare jamais un export Jaeger.")
 
 
@@ -77,11 +77,11 @@ def draw(theme, prefix, lang="en"):
         ("tag", "Rejected, in this order"),
         ("name", "Guards"),
         ("gap", 2),
-        ("row", "body", "empty or whitespace only", "mono", "Empty"),
-        ("row", "body", "above max_payload", "mono", "PayloadTooLarge"),
-        ("row", "body", "nested deeper than 32", "mono", "PayloadTooDeep"),
+        ("row", "body", "empty or whitespace only", "mono", "`Empty`"),
+        ("row", "body", "above `max_payload`", "mono", "`PayloadTooLarge`"),
+        ("row", "body", "nested deeper than 32", "mono", "`PayloadTooDeep`"),
         ("gap", 2),
-        ("body", "Empty: nothing was captured or exported"),
+        ("body", "`Empty`: nothing was captured or exported"),
     ])
     ny = grd[1] + grd[3] + 40
     for i, s in enumerate(NOTE if lang == "en" else NOTE_FR):
@@ -91,14 +91,14 @@ def draw(theme, prefix, lang="en"):
     zx, zw = 384, 328
     rx, rw = zx + 20, zw - 40
     rungs = [
-        [("name", "OTLP JSON"), ("bodyink", "if the root object has resourceSpans"),
-         ("body", "one request or an NDJSON stream"), ("monom", "convert_otlp_request")],
-        [("name", "Jaeger JSON"), ("bodyink", "if the root has data, and spans"),
-         ("bodyink", "appears in the first 4 KiB"), ("monom", "JaegerIngest")],
-        [("name", "Zipkin JSON v2"), ("bodyink", "if an array holds traceId"),
-         ("bodyink", "and localEndpoint"), ("monom", "ZipkinIngest")],
+        [("name", "OTLP JSON"), ("bodyink", "if the root object has `resourceSpans`"),
+         ("body", "one request or an NDJSON stream"), ("monom", "`convert_otlp_request`")],
+        [("name", "Jaeger JSON"), ("bodyink", "if the root has `data`, and `spans`"),
+         ("bodyink", "appears in the first 4 KiB"), ("monom", "`JaegerIngest`")],
+        [("name", "Zipkin JSON v2"), ("bodyink", "if an array holds `traceId`"),
+         ("bodyink", "and `localEndpoint`"), ("monom", "`ZipkinIngest`")],
         [("name", "Native JSON"), ("bodyink", "otherwise"),
-         ("body", "Perf Sentinel's own format"), ("body", "an array of SpanEvent")],
+         ("body", "Perf Sentinel's own format"), ("body", "an array of `SpanEvent`")],
     ]
     y = 88
     nodes = []
@@ -117,13 +117,13 @@ def draw(theme, prefix, lang="en"):
     san = f.node(sx, 232, sw, [
         ("tag", "Every format"),
         ("name", "Sanitize each event"),
-        ("mono", "sanitize_span_event"),
+        ("mono", "`sanitize_span_event`"),
         ("body", "length caps on every field"),
-        ("body", "blank service becomes unknown"),
-        ("body", "invalid cloud.region dropped"),
+        ("body", "blank service becomes `unknown`"),
+        ("body", "invalid `cloud.region` dropped"),
     ], kind="focal")
     out = f.node(sx, san[1] + san[3] + 32, sw, [
-        ("name", "Vec<SpanEvent>"), ("body", "with the span tally, OTLP only"), ("monom", "SpanConversionStats")])
+        ("name", "`Vec<SpanEvent>`"), ("body", "with the span tally, OTLP only"), ("monom", "`SpanConversionStats`")])
 
     f.wire([(192, raw[1] + raw[3]), (192, grd[1])])
     gy = nodes[0][1] + 44

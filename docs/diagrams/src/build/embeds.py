@@ -13,8 +13,8 @@ BASE = "https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf
 SUFFIX = {"en": "", "fr": "_fr"}
 
 ALT = {
-    ("attributed-vs-saved", "en"): "Illustrative server power model: the avoidable share Perf Sentinel reports includes idle power, a fix saves only the dynamic drop unless freed capacity is handed back",
-    ("attributed-vs-saved", "fr"): "Modèle illustratif de la puissance d'un serveur : la part évitable rapportée par Perf Sentinel inclut la puissance au repos, un correctif n'économise que la baisse dynamique sauf si la capacité libérée est rendue",
+    ("attributed-vs-saved", "en"): "Illustrative server power model, for a window whose energy includes idle power (cloud SPECpower, Redfish, a calibration factor): the avoidable share Perf Sentinel reports includes idle power, a fix saves only the dynamic drop unless freed capacity is handed back; with the I/O proxy, Kepler or Alumet's usual attribution, the share is close to the marginal one",
+    ("attributed-vs-saved", "fr"): "Modèle illustratif de la puissance d'un serveur, pour une fenêtre dont l'énergie inclut la puissance au repos (cloud SPECpower, Redfish, un facteur de calibration) : la part évitable rapportée par Perf Sentinel inclut la puissance au repos, un correctif n'économise que la baisse dynamique sauf si la capacité libérée est rendue ; avec le proxy I/O, Kepler ou l'attribution habituelle d'Alumet, la part est proche de la part marginale",
     ("uncertainty-bounds", "en"): "Carbon bounds derived term by term: factors combine inside a term, bounds add between terms",
     ("uncertainty-bounds", "fr"): "Bornes de carbone dérivées terme par terme : les facteurs se combinent dans un terme, les bornes s'additionnent entre les termes",
 }

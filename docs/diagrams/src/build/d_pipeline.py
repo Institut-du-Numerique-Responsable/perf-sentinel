@@ -21,7 +21,7 @@ DESC_FR = ("Les événements de span deviennent des templates, se regroupent en 
            "finding reçoit sa confiance et sa signature avant le rapport et la quality gate.")
 # English label -> French label; identifiers map to themselves.
 FR = {
-    "Vec<SpanEvent>": "Vec<SpanEvent>",
+    "`Vec<SpanEvent>`": "`Vec<SpanEvent>`",
     "SQL · HTTP · messaging": "SQL · HTTP · messaging",
     "1 · Normalize": "1 · Normaliser",
     "one template and its parameters per event": "un template et ses paramètres pour chaque événement",
@@ -35,8 +35,8 @@ FR = {
     "operation and destination,": "opération et destination,",
     "kept as they are": "reprises telles quelles",
     "2 · Correlate": "2 · Corréler",
-    "Group by trace_id": "Regrouper par trace_id",
-    "Vec<Trace>": "Vec<Trace>",
+    "Group by `trace_id`": "Regrouper par `trace_id`",
+    "`Vec<Trace>`": "`Vec<Trace>`",
     "3 · Detect": "3 · Détecter",
     "per trace, then across traces": "trace par trace, puis entre les traces",
     "Detection inside each trace": "Détection dans chaque trace",
@@ -58,7 +58,7 @@ FR = {
     "per template, across traces": "pour chaque template, toutes traces confondues",
     "findings": "findings",
     "4 · Score": "4 · Calculer les scores",
-    "skipped when [green] enabled = false": "étape sautée si [green] enabled = false",
+    "skipped when `[green] enabled = false`": "étape sautée si `[green] enabled = false`",
     "I/O intensity score": "Score d'intensité I/O",
     "IIS = I/O ops / call": "IIS = opérations I/O / appel",
     "per service and endpoint": "pour chaque service et endpoint",
@@ -70,17 +70,17 @@ FR = {
     "with low and high bounds": "avec bornes basse et haute",
     "5 · Report": "5 · Rapport",
     "Report": "Rapport",
-    "findings · green_summary · quality_gate": "findings · green_summary · quality_gate",
+    "`findings` · `green_summary` · `quality_gate`": "`findings` · `green_summary` · `quality_gate`",
     "every finding stamped with its confidence and signature": "chaque finding reçoit sa confiance et sa signature",
     "interpretation bands on IIS and waste ratio": "niveaux d'interprétation de l'IIS et du ratio de gaspillage",
-    "text · JSON · SARIF · HTML (report)": "texte · JSON · SARIF · HTML (report)",
+    "text · JSON · SARIF · HTML (`report`)": "texte · JSON · SARIF · HTML (`report`)",
 }
 
 
 def draw(theme, prefix, lang="en"):
     f = Fig(theme, prefix, lang, FR)
     cx = 520
-    inp = f.node(400, 24, 240, [("name", "Vec<SpanEvent>"), ("monom", "SQL · HTTP · messaging")], align="middle")
+    inp = f.node(400, 24, 240, [("name", "`Vec<SpanEvent>`"), ("monom", "SQL · HTTP · messaging")], align="middle")
 
     # 1. Normalize: one node per event type (normalize/mod.rs:40-67).
     z1 = inp[1] + inp[3] + 32
@@ -97,7 +97,7 @@ def draw(theme, prefix, lang="en"):
     f.zone(32, z1, 976, z1b - z1, "1 · Normalize", "one template and its parameters per event")
 
     # 2. Correlate.
-    cor = f.node(380, z1b + 32, 280, [("tag", "2 · Correlate"), ("name", "Group by trace_id"), ("monom", "Vec<Trace>")])
+    cor = f.node(380, z1b + 32, 280, [("tag", "2 · Correlate"), ("name", "Group by `trace_id`"), ("monom", "`Vec<Trace>`")])
     cor_b = cor[1] + cor[3]
 
     # 3. Detect: per trace, then across traces (detect/mod.rs:749-791).
@@ -133,15 +133,15 @@ def draw(theme, prefix, lang="en"):
     for i, lines in enumerate(scores):
         f.node(52 + 320 * i, sy, 296, lines, h=sh)
     z4b = sy + sh + 24
-    f.zone(32, z4, 976, z4b - z4, "4 · Score", "skipped when [green] enabled = false")
+    f.zone(32, z4, 976, z4b - z4, "4 · Score", "skipped when `[green] enabled = false`")
 
     # 5. Report: stamps, gate, sinks (pipeline.rs:67-112).
     rep = f.node(300, z4b + 32, 440, [
         ("tag", "5 · Report"), ("name", "Report"),
-        ("mono", "findings · green_summary · quality_gate"),
+        ("mono", "`findings` · `green_summary` · `quality_gate`"),
         ("body", "every finding stamped with its confidence and signature"),
         ("body", "interpretation bands on IIS and waste ratio"),
-        ("monom", "text · JSON · SARIF · HTML (report)"),
+        ("monom", "text · JSON · SARIF · HTML (`report`)"),
     ])
 
     f.wire([(cx, inp[1] + inp[3]), (cx, z1)])
