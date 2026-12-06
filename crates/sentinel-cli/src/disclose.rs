@@ -1465,8 +1465,7 @@ mod tests {
         let mut report: serde_json::Value =
             serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
         if bounded {
-            report["green_summary"]["co2"]["uncertainty_model"] =
-                sentinel_core::score::uncertainty::UNCERTAINTY_MODEL.into();
+            report["green_summary"]["co2"]["uncertainty_model"] = UNCERTAINTY_MODEL.into();
             let tier = serde_json::json!({
                 "n_plus_one_threshold": 2, "avoidable_io_ops": 0, "avoidable_kwh": 0.0,
                 "avoidable_gco2": 0.0, "avoidable_gco2_low": 0.0, "avoidable_gco2_high": 0.0,

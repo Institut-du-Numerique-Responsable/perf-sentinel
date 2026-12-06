@@ -1143,32 +1143,29 @@ fn a_split_page_budget_counts_the_grouping() {
 
 #[test]
 fn dirty_days_send_a_signature_summed_over_its_groupings() {
-    let ledger = ledger_at(3, true);
-    ledger.record(&[grouped("a", "ns-a", 1)], 3 * DAY_MS);
-    ledger.ack_day(3, ledger.dirty_days(false)[0].rev);
-    ledger.record(&[grouped("a", "ns-b", 1), finding("b", 1)], 3 * DAY_MS);
-    let dirty = ledger.dirty_days(false);
-    let rows: Vec<_> = dirty[0]
-        .rows
-        .iter()
-        .map(|r| (r.signature.as_str(), &*r.grouping, r.detections))
-        .collect();
-    assert_eq!(rows, [("a", "", 2), ("b", "", 1)], "the Hub keeps the max");
+    // The Hub keeps the max, so the unsplit row carries the summed count.
+    assert_dirty_rows_after_a_second_grouping(false, &[("a", "", 2), ("b", "", 1)]);
 }
 
 #[test]
 fn split_dirty_days_send_only_the_changed_grouping_rows() {
+    assert_dirty_rows_after_a_second_grouping(true, &[("a", "ns-b", 1), ("b", "", 1)]);
+}
+
+/// Records `a` under `ns-a`, acks the day, then records `a` under `ns-b`
+/// and `b`, and checks the dirty day's `(signature, grouping, detections)`.
+fn assert_dirty_rows_after_a_second_grouping(split: bool, expected: &[(&str, &str, u64)]) {
     let ledger = ledger_at(3, true);
     ledger.record(&[grouped("a", "ns-a", 1)], 3 * DAY_MS);
-    ledger.ack_day(3, ledger.dirty_days(true)[0].rev);
+    ledger.ack_day(3, ledger.dirty_days(split)[0].rev);
     ledger.record(&[grouped("a", "ns-b", 1), finding("b", 1)], 3 * DAY_MS);
-    let dirty = ledger.dirty_days(true);
+    let dirty = ledger.dirty_days(split);
     let rows: Vec<_> = dirty[0]
         .rows
         .iter()
         .map(|r| (r.signature.as_str(), &*r.grouping, r.detections))
         .collect();
-    assert_eq!(rows, [("a", "ns-b", 1), ("b", "", 1)]);
+    assert_eq!(rows, expected, "split {split}");
 }
 
 #[test]

@@ -2762,7 +2762,7 @@ fn endpoints_seen_stays_at_the_cap_when_folding_and_merging() {
 fn bounded_window(total: (f64, f64), canonical: (f64, f64)) -> Report {
     let mut r = make_report(10, 100, 5, &[("svc-a", "/api", 100)], vec![]);
     let co2 = r.green_summary.co2.as_mut().unwrap();
-    co2.uncertainty_model = crate::score::uncertainty::UNCERTAINTY_MODEL.to_string();
+    co2.uncertainty_model = UNCERTAINTY_MODEL.to_string();
     co2.total.low = total.0;
     co2.total.mid = f64::midpoint(total.0, total.1);
     co2.total.high = total.1;

@@ -717,7 +717,7 @@ mod tests {
         assert_eq!(1, count(&seen, "/api/import/detections/by-grouping"));
         let pages = unsplit_bodies(&seen);
         assert_eq!(2, pages.len(), "both retained days, unsplit");
-        let mut pushed = std::collections::BTreeMap::new();
+        let mut pushed = BTreeMap::new();
         for page in &pages {
             assert!(page.get("split").is_none());
             for row in page["counts"].as_array().expect("counts") {
@@ -729,7 +729,7 @@ mod tests {
                 *pushed.entry(key).or_insert(0) += row["detections"].as_u64().expect("n");
             }
         }
-        let held: std::collections::BTreeMap<_, _> = ledger
+        let held: BTreeMap<_, _> = ledger
             .page(None, None, 5000, false)
             .counts
             .iter()
@@ -841,10 +841,8 @@ mod tests {
     }
 
     /// The detections a set of pages carries, per (day, signature, grouping).
-    fn pushed(
-        pages: &[serde_json::Value],
-    ) -> std::collections::BTreeMap<(u64, String, String), u64> {
-        let mut pushed = std::collections::BTreeMap::new();
+    fn pushed(pages: &[serde_json::Value]) -> BTreeMap<(u64, String, String), u64> {
+        let mut pushed = BTreeMap::new();
         for page in pages {
             for row in page["counts"].as_array().expect("counts") {
                 let key = (

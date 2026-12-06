@@ -574,7 +574,7 @@ mod layout_and_pages {
 
     #[test]
     fn a_total_outside_its_bounds_stays_on_the_band_and_a_bad_bound_centres_it() {
-        assert!((band_of(Some(0.2), 0.1, Some(9.0)).position()).abs() < f64::EPSILON);
+        assert!(band_of(Some(0.2), 0.1, Some(9.0)).position().abs() < f64::EPSILON);
         assert!((band_of(Some(0.2), 20.0, Some(9.0)).position() - 1.0).abs() < f64::EPSILON);
         for (low, mid, high) in [
             (0.0, 1.0, 4.0),

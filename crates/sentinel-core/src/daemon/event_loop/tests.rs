@@ -503,7 +503,7 @@ async fn the_ledger_counts_the_traces_of_every_scored_batch() {
         // Every span of these batches comes from the `test` service.
         assert_eq!(
             row.traces_by_service,
-            std::collections::BTreeMap::from([("test".to_string(), expected)]),
+            BTreeMap::from([("test".to_string(), expected)]),
             "green {green_enabled}"
         );
     }
