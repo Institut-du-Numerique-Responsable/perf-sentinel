@@ -572,12 +572,14 @@ a.shell-identity[aria-current="page"] {
 /* Only on click. A re-resolution caused by the OS must not animate, or the
    theme spins by itself at sunset. It settles on the language pill's ease-out
    rather than overshooting past the glyph's rest and bouncing back. */
-.shell-theme[data-spin="a"] .shell-theme-glyph svg {
-    animation: psSpinA .44s cubic-bezier(.22, 1, .36, 1);
-}
+@media (prefers-reduced-motion: no-preference) {
+    .shell-theme[data-spin="a"] .shell-theme-glyph svg {
+        animation: psSpinA .44s cubic-bezier(.22, 1, .36, 1);
+    }
 
-.shell-theme[data-spin="b"] .shell-theme-glyph svg {
-    animation: psSpinB .44s cubic-bezier(.22, 1, .36, 1);
+    .shell-theme[data-spin="b"] .shell-theme-glyph svg {
+        animation: psSpinB .44s cubic-bezier(.22, 1, .36, 1);
+    }
 }
 
 @keyframes psSpinA {
@@ -988,10 +990,6 @@ a.shell-identity[aria-current="page"] {
 /* Under reduced motion the badge holds at full opacity: it still reads
    "running", so the pulse carried no information of its own. */
 @media (prefers-reduced-motion: reduce) {
-    .shell-theme-glyph svg {
-        animation: none !important;
-    }
-
     .refresh-ring-fill {
         animation: none;
     }
@@ -1008,7 +1006,6 @@ a.shell-identity[aria-current="page"] {
     /* Still, the band stays as a full line: it says loading without moving. */
     .report-loading-band::after {
         width: 100%;
-        animation: none;
         opacity: .6;
     }
 }
@@ -1534,6 +1531,14 @@ a.shell-identity[aria-current="page"] {
     color: var(--text);
     font-family: var(--font-mono);
     font-size: 13px;
+}
+
+/* The spin buttons a number field shows on hover sit against the content box's
+   end, which on a pill is inside the curve: on Windows they are a full-height
+   block and squared the pill's end. Half the height keeps them on the straight. */
+.input[type="number"],
+.input-qty[type="number"] {
+    padding-inline-end: 17px;
 }
 
 .input-narrow {
@@ -2484,7 +2489,12 @@ body[data-screen="report"] .shell-footer {
     left: 0;
     width: 30%;
     background: var(--brand);
-    animation: psSlide 1.4s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .report-loading-band::after {
+        animation: psSlide 1.4s cubic-bezier(.4, 0, .2, 1) infinite;
+    }
 }
 
 @keyframes psSlide {
