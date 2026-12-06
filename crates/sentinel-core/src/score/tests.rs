@@ -4241,7 +4241,7 @@ fn score_n_plus_one_window(ctx: &CarbonContext) -> GreenSummary {
 
 /// Four spans of `order-svc` and four of `billing-svc`, all in eu-west-3,
 /// scored under `ctx`.
-fn score_order_and_billing_window(ctx: &CarbonContext) -> GreenSummary {
+fn score_two_service_window(ctx: &CarbonContext) -> GreenSummary {
     let event = |i: usize, service: &str| {
         let mut e = make_sql_event(
             "t1",
@@ -4262,7 +4262,7 @@ fn score_order_and_billing_window(ctx: &CarbonContext) -> GreenSummary {
 /// `order-svc` measured by Alumet, `billing-svc` on the proxy.
 fn score_measured_and_proxy_window() -> GreenSummary {
     let snapshot = HashMap::from([("order-svc".to_string(), carbon::EnergyEntry::alumet(5e-7))]);
-    score_order_and_billing_window(&CarbonContext {
+    score_two_service_window(&CarbonContext {
         energy_snapshot: Some(snapshot),
         ..bounds_ctx()
     })
@@ -4343,7 +4343,7 @@ fn measured_and_proxy_services_form_two_groups() {
 #[test]
 fn calibrated_and_plain_proxy_services_form_two_groups() {
     // order-svc is calibrated, billing-svc stays on the plain proxy.
-    let summary = score_order_and_billing_window(&CarbonContext {
+    let summary = score_two_service_window(&CarbonContext {
         calibration: Some(calibration_with_one_service("order-svc", 1.5)),
         ..bounds_ctx()
     });
