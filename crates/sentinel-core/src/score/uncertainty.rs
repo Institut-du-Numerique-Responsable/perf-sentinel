@@ -8,8 +8,11 @@
 //!
 //! 1. Inside a term, factors multiply as independent log-normal variables,
 //!    so `ln k = sqrt(sum (ln k_i)^2)`. This is the operational term
-//!    `E * PUE * I`. See [`combine`]. Low and high sides combine apart, which
-//!    lets a one-sided factor such as a declared ceiling stay one-sided.
+//!    `E * PUE * I`. See [`combine`]. Low and high sides combine apart, so a
+//!    one-sided energy factor such as a declared ceiling adds nothing on its
+//!    tight side. The symmetric PUE and intensity factors still widen the
+//!    combined result, which is why [`host_factor`] of a declared host has a
+//!    high side of about 1.62 and not 1.
 //! 2. Between terms, bounds add: `low = sum low_j` and `high = sum high_j`.
 //!    See [`Bounds::plus`]. This assumes the errors of the terms may all go
 //!    the same way. It is conservative, the band never narrows when a term is
@@ -38,8 +41,8 @@ pub const UNCERTAINTY_MODEL: &str = "ghg_lognormal_bounds_v1";
 
 /// Energy factor of the I/O proxy, a bracket of `/10` and `x10`.
 /// Judgement: the docs already call the coefficient an order of magnitude and
-/// no study validates a per-operation coefficient. Moawad 2026 and Spanergy
-/// 2026 (preprints) show wide gaps.
+/// no study validates a per-operation coefficient. Moawad 2026 (preprint) and
+/// Spanergy 2026 (preprint) show wide gaps.
 pub const K_E_IO_PROXY: f64 = 10.0;
 
 /// Energy factor of the I/O proxy once calibrated against a measurement.
@@ -61,12 +64,13 @@ pub const K_E_REDFISH_BMC: f64 = 1.5;
 
 /// Energy factor of the cloud `SPECpower` table.
 /// Judgement informed by a utilisation model that is not calibrated per
-/// machine, the CCF memory coefficient (up to +55 percent, Moawad 2026) and
-/// `McCullough` 2011.
+/// machine, the CCF memory coefficient (up to +55 percent, Moawad 2026
+/// (preprint)) and `McCullough` 2011.
 pub const K_E_CLOUD_SPECPOWER: f64 = 2.0;
 
 /// PUE factor of a provider value. Basis: Google reports campuses from 1.04 to
-/// 1.15 around a fleet at 1.09.
+/// 1.15 around a fleet at 1.09. That spread is extended by analogy to every
+/// provider PUE.
 pub const K_PUE_PROVIDER: f64 = 1.05;
 
 /// PUE factor of the generic value.
@@ -92,7 +96,8 @@ pub const K_I_ANNUAL_TABLE: f64 = 1.5;
 /// per request.
 pub const K_EMBODIED: f64 = 3.0;
 
-/// A multiplicative factor with one value per side. Both are at least 1 and
+/// A multiplicative factor with one value per side. Both are at least 1 (checked
+/// in debug builds by [`Factor::symmetric`], [`combine`] and [`Bounds::of`]) and
 /// the bounds read `low = mid / factor.low` and `high = mid * factor.high`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Factor {
@@ -110,7 +115,13 @@ impl Factor {
     /// The same factor `k` on both sides.
     #[must_use]
     pub const fn symmetric(k: f64) -> Self {
+        debug_assert!(k >= 1.0, "a factor is at least 1");
         Self { low: k, high: k }
+    }
+
+    /// Whether both sides are at least 1, false for NaN.
+    const fn is_valid(self) -> bool {
+        self.low >= 1.0 && self.high >= 1.0
     }
 }
 
@@ -123,8 +134,9 @@ pub const HOST_MEASURED: Factor = Factor {
 };
 
 /// Factor of a host figure built from a declared `SPECpower` ceiling. The
-/// ceiling is an upper bound, so nothing sits above it, and the `/2` is
-/// judgement.
+/// ceiling is an upper bound, so this energy factor adds nothing above it, and
+/// the `/2` is judgement. The symmetric PUE and intensity factors that
+/// [`host_factor`] combines with it still widen the high side to about 1.62.
 pub const HOST_DECLARED: Factor = Factor {
     low: 2.0,
     high: 1.0,
@@ -138,6 +150,10 @@ pub const HOST_MODELED: Factor = Factor::symmetric(K_E_CLOUD_SPECPOWER);
 /// variables, side by side. An empty slice gives [`Factor::ONE`].
 #[must_use]
 pub fn combine(factors: &[Factor]) -> Factor {
+    debug_assert!(
+        factors.iter().all(|f| f.is_valid()),
+        "a factor is at least 1"
+    );
     let side = |pick: fn(&Factor) -> f64| {
         factors
             .iter()
@@ -164,6 +180,7 @@ impl Bounds {
     /// The bounds of `mid` under the factor `f`.
     #[must_use]
     pub fn of(mid: f64, f: Factor) -> Self {
+        debug_assert!(f.is_valid(), "a factor is at least 1");
         Self {
             low: mid / f.low,
             mid,
@@ -217,14 +234,16 @@ pub fn intensity_factor(source: IntensitySource) -> Factor {
     })
 }
 
-/// The PUE factor: the generic one when `pue` is the generic PUE, else the
-/// provider one.
+/// The PUE factor: the provider one for a finite PUE other than the generic
+/// PUE, the generic one otherwise. A PUE that is not finite (NaN or infinite)
+/// takes the generic factor, the wider and so the prudent one.
 #[must_use]
 pub fn pue_factor(pue: f64) -> Factor {
-    Factor::symmetric(if (pue - GENERIC_PUE).abs() < 1e-9 {
-        K_PUE_GENERIC
-    } else {
+    let is_provider = pue.is_finite() && (pue - GENERIC_PUE).abs() >= 1e-9;
+    Factor::symmetric(if is_provider {
         K_PUE_PROVIDER
+    } else {
+        K_PUE_GENERIC
     })
 }
 
@@ -305,7 +324,7 @@ pub const FACTOR_TABLE: [FactorRow; 15] = [
         "energy_io_proxy",
         Factor::symmetric(K_E_IO_PROXY),
         Basis::Judgement,
-        "Moawad 2026; Spanergy 2026",
+        "Moawad 2026 (preprint); Spanergy 2026 (preprint)",
     ),
     table_row(
         "energy_io_proxy_calibrated",
@@ -329,13 +348,13 @@ pub const FACTOR_TABLE: [FactorRow; 15] = [
         "energy_cloud_specpower",
         Factor::symmetric(K_E_CLOUD_SPECPOWER),
         Basis::Judgement,
-        "Moawad 2026; McCullough 2011",
+        "Moawad 2026 (preprint); McCullough 2011",
     ),
     table_row(
         "pue_provider",
         Factor::symmetric(K_PUE_PROVIDER),
         Basis::Sourced,
-        "Google data center efficiency",
+        "Google data center efficiency (campus spread extended by analogy to every provider)",
     ),
     table_row(
         "pue_generic",
@@ -367,13 +386,13 @@ pub const FACTOR_TABLE: [FactorRow; 15] = [
         Basis::Sourced,
         "Boavizta #214",
     ),
-    // 40 and 1.475 are DEFAULT / LOW and HIGH / DEFAULT of the network
-    // coefficients, pinned against `carbon.rs` by a test.
+    // The same ratios `transport_bounds` applies, from the `carbon.rs` network
+    // coefficients, 40 and 1.475.
     table_row(
         "transport",
         Factor {
-            low: 40.0,
-            high: 1.475,
+            low: DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH / NETWORK_ENERGY_PER_BYTE_KWH_LOW,
+            high: NETWORK_ENERGY_PER_BYTE_KWH_HIGH / DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH,
         },
         Basis::Sourced,
         "Cloud Carbon Footprint; Sustainable Web Design v4",
@@ -384,7 +403,7 @@ pub const FACTOR_TABLE: [FactorRow; 15] = [
         "host_modeled_specpower",
         HOST_MODELED,
         Basis::Judgement,
-        "Moawad 2026; McCullough 2011",
+        "Moawad 2026 (preprint); McCullough 2011",
     ),
 ];
 
@@ -494,11 +513,26 @@ mod tests {
     }
 
     #[test]
-    fn the_transport_row_follows_the_network_coefficients() {
+    fn the_transport_row_is_exactly_forty_and_one_point_four_seven_five() {
         let row = FACTOR_TABLE.iter().find(|r| r.term == "transport").unwrap();
-        let low = DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH / NETWORK_ENERGY_PER_BYTE_KWH_LOW;
-        let high = NETWORK_ENERGY_PER_BYTE_KWH_HIGH / DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH;
-        assert!((row.low_factor - low).abs() < 1e-9 && (row.high_factor - high).abs() < 1e-9);
+        assert_eq!((row.low_factor, row.high_factor), (40.0, 1.475));
+    }
+
+    #[test]
+    fn a_pue_that_is_not_finite_takes_the_wider_generic_factor() {
+        for pue in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert_eq!(pue_factor(pue), Factor::symmetric(K_PUE_GENERIC));
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    #[should_panic(expected = "a factor is at least 1")]
+    fn a_factor_below_one_is_rejected_in_debug_builds() {
+        let _ = combine(&[Factor {
+            low: 0.5,
+            high: 2.0,
+        }]);
     }
 
     #[test]
