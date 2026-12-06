@@ -172,7 +172,7 @@ In Perf Sentinel:
 pub const ENERGY_PER_IO_OP_KWH: f64 = 0.000_000_1; // 0.1 mWh per I/O op
 ```
 
-This is a rough order-of-magnitude approximation, not a measured value. Every rung of the ladder, the I/O proxy included, prices the emitting service's own host for each operation it issues: CPU, memory and network stack on that host. The callee (database server, broker, downstream service) is never in it. Database and broker host energy enters a report only through a declared or measured source: `[green.alumet.database]`, `[green.database_static]`, `[green.alumet.broker]` or `[green.broker_static]`. SQL verb weights and HTTP tiers are relative weights that rank operation classes. Their ratios come from database-server benchmarks, but they bill no database host. The [Cloud Carbon Footprint project](https://www.cloudcarbonfootprint.org/docs/methodology/) uses a similar approach of estimating energy from resource usage rather than direct measurement.
+This is a rough order-of-magnitude approximation, not a measured value. Every rung of the ladder, the I/O proxy included, prices the emitting service's own host for each operation it issues: CPU, memory and network stack on that host. The callee (database server, broker, downstream service) is never in it. Database and broker host energy enters a report only through a declared or measured source: `[green.alumet.database]`, `[green.database_static]`, `[green.alumet.broker]` or `[green.broker_static]`. SQL verb weights and HTTP tiers rank operation classes. They are relative weights set by judgement, not measured ratios, and they bill no database host. The [Cloud Carbon Footprint project](https://www.cloudcarbonfootprint.org/docs/methodology/) uses a similar approach of estimating energy from resource usage rather than direct measurement.
 
 The value must be disclosed as methodology per SCI requirements. It is documented in the code, in [LIMITATIONS.md](../LIMITATIONS.md) and here.
 
@@ -224,14 +224,17 @@ Both sides of the ratio leave out the operations whose span resolved no region. 
 
 The denominator `accounted_io_ops` excludes the synthetic `unknown` bucket so the ratio is consistent with `operational_gco2` (which also excludes it). This keeps the numerator and denominator on the same accounting basis.
 
-Uncertainty bracket (2× multiplicative, not arithmetic ±50%):
+Low and high bounds, derived term by term (see "Uncertainty: bounds derived term by term" below), with `k_g` the combined factor of energy group `g` and the host terms counting zero when absent:
 ```
-total.low  = total.mid × 0.5    // mid divided by 2
-total.high = total.mid × 2.0    // mid multiplied by 2
-(same for avoidable.low / avoidable.high)
+operational.low  = Σ_g gco2_g / k_g.low
+operational.high = Σ_g gco2_g × k_g.high
+total.low        = operational.low  + embodied_gco2 / 3 + transport_gco2 / 40    + host lows
+total.high       = operational.high + embodied_gco2 × 3 + transport_gco2 × 1.475 + host highs
+avoidable.low    = operational.low  × (accounted_avoidable_io_ops / accounted_io_ops) + host avoidable lows
+avoidable.high   = operational.high × (accounted_avoidable_io_ops / accounted_io_ops) + host avoidable highs
 ```
 
-This is a **log-symmetric interval**: the geometric mean of `low` and `high` equals `mid`. The 2× framing matches the order-of-magnitude uncertainty of the I/O proxy model better than a symmetric ±50% window would. See "Uncertainty framing" below.
+The bounds can sit asymmetrically around `mid`, since transport and the host terms carry one-sided or asymmetric factors.
 
 Where:
 - `carbon_intensity` = gCO₂eq/kWh for the region's electricity grid
@@ -271,7 +274,7 @@ Instead, Perf Sentinel computes:
 avoidable.mid = operational_gco2 × (accounted_avoidable_io_ops / accounted_io_ops)
 ```
 
-This preserves the relative scale (a 50% waste reduction yields a 50% drop in avoidable CO₂) without requiring per-finding region attribution. The trade-off is that when avoidable ops are concentrated in a high-intensity region, this ratio slightly under-attributes the savings. The simplification is documented as a known limitation and tagged at the data layer via `methodology: "sci_v1_operational_ratio"`.
+This preserves the relative scale (a 50% waste reduction yields a 50% drop in avoidable CO₂) without requiring per-finding region attribution. The trade-off is that when avoidable ops are concentrated in a high-intensity region, this ratio slightly under-attributes the avoidable carbon. The result is an attributional share of the window's carbon, not a forecast of what a fix saves (see [METHODOLOGY.md](../METHODOLOGY.md#avoidable-energy-is-an-attributional-share)). The simplification is documented as a known limitation and tagged at the data layer via `methodology: "sci_v1_operational_ratio"`.
 
 **The ratio counts operations, not their energy.** The same op-count ratio scales `co2.avoidable` and both disclosure waste tiers (operational and canonical). An avoidable SELECT weighs one operation although its proxy verb weight is 0.5x, every operation of a service shares one energy per op on a measured backend, and a slow query weighs one operation because `duration_us` is never read. Avoidable carbon is therefore overstated when the avoidable operations are cheaper than the accounted mix, and understated when they are heavier.
 
@@ -279,7 +282,7 @@ This preserves the relative scale (a 50% waste reduction yields a 50% drop in av
 
 ### Database and broker host terms
 
-A measured or declared database or broker figure (`[green.alumet.database]`, `[green.database_static]`, `[green.alumet.broker]`, `[green.broker_static]`) enters the numerator as host terms beside transport, `G_db` and `G_msg`, and its kWh joins `energy_kwh`. `fold_host_terms` in `score/mod.rs` runs once per window after the region loop. A figure enters when its model is not `estimated`, its `energy_gco2` converted and `co2` is `Some`, so the energy and carbon perimeters always agree. It then sets `in_totals` on the figure and writes `co2.database_gco2` or `co2.messaging_gco2`. `total`, `avoidable` and `sci_per_trace` are rescaled once, keeping the 2x bracket:
+A measured or declared database or broker figure (`[green.alumet.database]`, `[green.database_static]`, `[green.alumet.broker]`, `[green.broker_static]`) enters the numerator as host terms beside transport, `G_db` and `G_msg`, and its kWh joins `energy_kwh`. `fold_host_terms` in `score/mod.rs` runs once per window after the region loop. A figure enters when its model is not `estimated`, its `energy_gco2` converted and `co2` is `Some`, so the energy and carbon perimeters always agree. It then sets `in_totals` on the figure and writes `co2.database_gco2` or `co2.messaging_gco2`. `total`, `avoidable` and `sci_per_trace` are recomputed once, each host term adding its own bounds under its host factor:
 
 ```
 energy_kwh    = Σ per-service energy + D + B
@@ -305,41 +308,41 @@ Spans with no resolvable region land in a synthetic `"unknown"` bucket: zero ope
 
 **TopOffender scalar CO₂ in multi-region mode.** When multi-region scoring is active (either `[green.service_regions]` is non-empty or any span carries `cloud.region`), the `top_offenders[].co2_grams` scalar is set to `None` across the board. Computing it from `default_region` only would be inconsistent with the per-region breakdown. Users should rely on `green_summary.regions[]` for per-region attribution in multi-region deployments.
 
-### Uncertainty framing: 2× multiplicative, not ±50%
+### Uncertainty: bounds derived term by term
 
 Every CO₂ estimate is reported as `{ low, mid, high }`:
 
 ```rust
 pub struct CarbonEstimate {
-    pub low: f64,           // mid × 0.5
-    pub mid: f64,           // best estimate
-    pub high: f64,          // mid × 2.0
-    pub model: &'static str,       // "io_proxy_v1"
-    pub methodology: &'static str, // "sci_v1_numerator+transport[+hosts]", "sci_v1_intensity" or "sci_v1_operational_ratio[+hosts]"
+    pub low: f64,            // derived term by term
+    pub mid: f64,            // best estimate
+    pub high: f64,           // derived term by term
+    pub model: String,       // "io_proxy_v1", a measured tag, ...
+    pub methodology: String, // "sci_v1_numerator+transport[+hosts]", "sci_v1_intensity" or "sci_v1_operational_ratio[+hosts]"
 }
 ```
 
-The factors `0.5` and `2.0` encode a **2× multiplicative uncertainty bracket** around the midpoint:
+`CarbonReport.uncertainty_model` names the model behind every bound of the report, `ghg_lognormal_bounds_v1` (`score::uncertainty::UNCERTAINTY_MODEL`), and `CarbonReport.energy_models` lists the energy groups of the window. `operational_gco2_low` and `operational_gco2_high` carry the bounds of the operational term alone.
 
-```
-geometric_mean(low, high) = sqrt(low × high) = sqrt(mid² × 0.5 × 2.0) = mid
-```
+**Form.** `score/uncertainty.rs` gives each term a multiplicative factor `k`, read as an approximate 95% geometric interval `[value / k, value × k]` with `k = GSD²`, the lognormal convention of the GHG Protocol guidance *Quantitative Inventory Uncertainty*. A `Factor` has a low side and a high side, both at least 1, so one-sided and asymmetric terms need no special case.
 
-This is a **log-symmetric interval**: the mid is the geometric center, not the arithmetic center. The spread between `low` and `high` is a factor of 4 (high/low = 4), which is wider than a symmetric ±50% window (which would give high/low = 3).
+**Rule 1, inside a term.** The factors of one term multiply as independent lognormal variables, `ln k = sqrt(Σ (ln k_i)²)`, side by side (`uncertainty::combine`). This is the operational term `E × PUE × I`. A one-sided energy factor adds nothing on its tight side, but the symmetric PUE and intensity factors still widen that side.
 
-**Why 2× and not ±50%?** The I/O proxy model has order-of-magnitude uncertainty at each step:
-- `ENERGY_PER_IO_OP_KWH = 0.1 mWh/op` is an order-of-magnitude approximation.
-- Grid intensity values from CCF/Electricity Maps are annual averages, while real-time intensity varies 2-3× over a day.
-- PUE values are provider averages, while individual datacenters vary.
-- Embodied carbon assumes a conservative server-lifecycle figure that may be off by an order of magnitude for specific hardware.
+**Rule 2, between terms.** Bounds add component by component, `low = Σ low_j` and `high = Σ high_j` (`Bounds::plus`). This assumes the errors of the terms may all go the same way. It is conservative: the band never narrows when a term is added, it grows with the share of each term, and it admits the asymmetric bounds of transport and of declared hosts. A weighted combination of squared shares (delta method) was rejected: with factors as wide as 10 it narrows the band, and it is not monotone. On a window half proxy and half measured it gave about ×3.4, while the proxy half alone already reaches about ×5.3. The disclosure aggregator sums the bounds of the windows of a period by the same rule.
 
-A symmetric ±50% window (giving high = 1.5 × mid) would understate this uncertainty. The 2× multiplicative framing states that the true value is within a factor of 2 of `mid`, in either direction.
+**Groups.** Spans that share an energy coefficient form a group and are bounded as one term, never as independent terms: the uncalibrated proxy, the calibrated proxy (`+cal`), and each measured model (`alumet_rapl`, `scaphandre_rapl`, `kepler_ebpf`, `redfish_bmc`, `cloud_specpower`). `GroupAccumulator` in `carbon_compute.rs` keeps per group the operational gCO₂ and the widest PUE and intensity factors seen among its spans, by their high side, a prudent choice. The embodied term, the transport term and each in-total host term are terms of their own. A host figure does not keep the path that converted it, so `host_factor` combines its energy factor with the generic PUE and annual intensity factors: about ÷1.6 and ×2.3 for an Alumet measurement (a CPU-only lower bound), ÷2.3 and ×1.6 for a declared ceiling (an upper bound), ×/÷2.3 for hosts priced on their CPU.
 
-The bounds reflect aggregate model uncertainty, **not** per-endpoint variance. The model doesn't have enough resolution to distinguish per-endpoint precision.
+**Avoidable.** `co2.avoidable` takes the operational bounds scaled by the avoidable ratio, plus the avoidable share of each in-total host term under its own factor. The count ratio adds no modeled factor. Its own limit, a count that weighs a cheap SELECT like a heavy write, is documented in [LIMITATIONS.md](../LIMITATIONS.md).
+
+**Factors.** The constants of `score/uncertainty.rs` each cite their basis or say "judgement" in their doc comment, and `FACTOR_TABLE` republishes them, one row per term, as `methodology.uncertainty_factors` in a disclosure. [SCHEMA.md](../SCHEMA.md#carbon-bounds-v19) lists the rows. A test pins the table to its model identifier, so changing any row requires a new `UNCERTAINTY_MODEL`. Moawad et al. 2026 and Spanergy 2026, cited by the energy rows, are preprints.
+
+**Orders of magnitude**, arithmetic on the table and not a published result: about ×/÷10.5 for a group on the uncalibrated proxy (annual table, generic PUE), about ×/÷1.8 to ×/÷1.9 for a RAPL group (annual table, provider or generic PUE), and a high bound of about (10.5 + 1.9) / 2 ≈ ×6.2 for a window split half and half between the two. [METHODOLOGY.md](../METHODOLOGY.md#carbon-bounds) tabulates the other paths. While energy comes from the proxy, a finer intensity source barely narrows the result: a live feed in place of the annual table moves the proxy group from about ×/÷10.4 to about ×/÷10.1.
+
+The bounds reflect the uncertainty of the coefficients, **not** per-endpoint variance. The model doesn't have enough resolution to distinguish per-endpoint precision.
 
 ### Model versioning
 
-The `model` field versions the estimation methodology (`io_proxy_v1` for the flat annual proxy, `io_proxy_v2` and `io_proxy_v3` for hourly carbon profiles, a measured tag such as `scaphandre_rapl` for RAPL), allowing downstream consumers to track which methodology produced a given report.
+The `model` field versions the estimation methodology (`io_proxy_v1` for the flat annual proxy, `io_proxy_v2` and `io_proxy_v3` for hourly carbon profiles, a measured tag such as `scaphandre_rapl` for RAPL), allowing downstream consumers to track which methodology produced a given report. The bounds are versioned apart, by `uncertainty_model`.
 
 ### Region lookup
 
@@ -368,7 +371,7 @@ static REGION_MAP: LazyLock<HashMap<&'static str, (f64, Provider)>> =
 
 PUE (Power Usage Effectiveness) measures the ratio of total datacenter energy to IT equipment energy. A PUE of 1.15 means 15% overhead for cooling, lighting and infrastructure. The industry average is ~1.58 (Uptime Institute), and hyperscale cloud providers achieve significantly lower values, GCP's 1.09 being below the symbolic 10% overhead floor.
 
-The table holds one PUE per provider, not per datacenter, even where the provider publishes the finer grain. OVHcloud's 1.19 to 1.36 spread is an 8% swing around its group average, well inside the 2x bracket the whole estimate carries, so a per-region column would add a maintenance surface without moving a figure anyone reads.
+The table holds one PUE per provider, not per datacenter, even where the provider publishes the finer grain. OVHcloud's per-datacenter values (1.19 to 1.36) sit within ÷1.04 and ×1.10 of its group average of 1.24. The high side exceeds the ×/÷1.05 provider PUE factor of the carbon bounds, but it stays small next to every energy factor, so a per-region column would add a maintenance surface for a gap the bounds of any figure already dwarf.
 
 ### Carbon intensity data
 
@@ -416,7 +419,7 @@ When the dispatch selects the hourly path for a region, the region's `RegionBrea
 
 ## Scaphandre per-process energy integration
 
-The proxy model uses a fixed `ENERGY_PER_IO_OP_KWH` constant (0.1 mWh per op). This is a two-order-of-magnitude approximation and it treats all services and all workload shapes identically. Perf Sentinel offers opt-in support for replacing the proxy with a measured service-level coefficient derived from [Scaphandre's](https://github.com/hubblo-org/scaphandre) per-process power readings.
+The proxy model uses a fixed `ENERGY_PER_IO_OP_KWH` constant (0.1 mWh per op). This is an order-of-magnitude approximation, ×/÷10 in the carbon bounds, and it treats all services and all workload shapes identically. Perf Sentinel offers opt-in support for replacing the proxy with a measured service-level coefficient derived from [Scaphandre's](https://github.com/hubblo-org/scaphandre) per-process power readings.
 
 **How it fits the architecture.** Scaphandre is an external, user-installed process. Perf Sentinel does NOT bundle or fork Scaphandre. It scrapes the Prometheus `/metrics` endpoint Scaphandre already exposes. The `score/scaphandre/` module owns:
 
@@ -708,7 +711,7 @@ The proxy model uses a single `ENERGY_PER_IO_OP_KWH` constant (0.1 mWh) for ever
 | Large        | 2.0x       | > 1 MB           |
 | Unknown      | 1.0x       | attribute absent |
 
-**Messaging spans are unweighted (1.0x).** A publish is not given the HTTP tiers, even though `messaging.message.body.size` is ingested into the same `response_size_bytes` field. The tier boundaries encode a web payload distribution: 1 MB is Kafka's default `max.message.bytes`, a protocol ceiling rather than a large message, so under a default broker configuration nearly every message would land in the 0.8x tier. The result would be a near-constant 20% discount rather than a size-sensitive model. None of the three sources below measured a broker, so borrowing their ratios would extend their authority to a domain they never covered. The size attribute is ingested so a measured coefficient can be calibrated later through `calibrate` against an Alumet run on a broker bench, the same path that produced the SQL ratios.
+**Messaging spans are unweighted (1.0x).** A publish is not given the HTTP tiers, even though `messaging.message.body.size` is ingested into the same `response_size_bytes` field. The tier boundaries encode a web payload distribution: 1 MB is Kafka's default `max.message.bytes`, a protocol ceiling rather than a large message, so under a default broker configuration nearly every message would land in the 0.8x tier. The result would be a near-constant 20% discount rather than a size-sensitive model. None of the three sources below measured a broker, and none gives a per-operation ratio to borrow. The size attribute is ingested so a measured coefficient can be calibrated later through `calibrate` against an Alumet run on a broker bench. No such run exists yet, and the SQL weights did not come from one either: they are set by judgement.
 
 **Why no per-publish coefficient can be a measurement.** The stronger reason is not the absence of a published figure but that a broker's power does not track its message rate. An ACM/SPEC ICPE 2026 study measured Kafka and Redpanda with Scaphandre over RAPL (3 brokers, replication factor 3, 4 KiB messages, 60 partitions per broker, on NVMe, SSD and HDD clusters). It reports that "Kafka exhibits a linear increase in power consumption up to about 20% of maximum throughput, after which it remains relatively stable regardless of additional load", attributing it to fixed thread pools, against roughly 50 % for Redpanda. The marginal energy of one publish therefore falls towards zero past that knee, and any per-operation coefficient is an amortized allocation of mostly fixed power rather than a measurement of marginal work. An older wattmeter study points the same way at the storage layer: on the Filebench Web workload, XFS sustains far more operations than Ext2 for only 29 % more power, roughly 6.75x less energy per operation for identical application work (Sehgal, Tarasov, Zadok, "Evaluating Performance and Energy in File System Server Workloads", USENIX FAST 2010). Energy per operation is dominated by fixed power and by the software stack, not by the content of the operation. This bounds what the whole proxy model can claim, SQL and HTTP coefficients included, and it is why the messaging coefficient asserts nothing.
 
@@ -732,7 +735,7 @@ When measured energy is available (any measured backend), the coefficient is NOT
 
 **Hot path detail.** The `energy_coefficient()` function is `#[inline]` and avoids allocation: it uses `split_ascii_whitespace().next()` (lazy, stops at the first space) for verb extraction and `eq_ignore_ascii_case` for matching instead of lowercasing. The most common verb (SELECT) matches on the first comparison.
 
-**Config toggle.** `[green] per_operation_coefficients = true` (default). Set to `false` to use the flat constant. The model tag stays `io_proxy_v1` or `io_proxy_v2` regardless of this toggle. The per-operation coefficients are a refinement of the proxy model, not a new model class.
+**Config toggle.** `[green] per_operation_coefficients = true` (default). Set to `false` to use the flat constant. The model tag stays `io_proxy_v1`, `io_proxy_v2` or `io_proxy_v3` regardless of this toggle. The per-operation coefficients are a refinement of the proxy model, not a new model class.
 
 ## Network transport energy
 
@@ -745,7 +748,7 @@ energy_transport_kwh = bytes_transferred * ENERGY_PER_BYTE_KWH
 transport_co2        = energy_transport_kwh * source_region_intensity * source_pue
 ```
 
-The default coefficient is `4e-11 kWh/byte` (0.04 kWh/GB), a conservative default below recent whole-network averages. The Sustainable Web Design Model v4 (2024) uses 0.059 kWh/GB operational (plus 0.013 embodied) for networks, a figure that includes access networks which cross-region server traffic does not traverse. Inter-datacenter coefficients run as low as 0.001 kWh/GB (the Cloud Carbon Footprint networking coefficient, applied to gigabytes in their estimator). Mytton, Lunden and Malmodin (2024, "Network energy use not directly proportional to data volume", Journal of Industrial Ecology 28(4):966-980, doi:10.1111/jiec.13512) demonstrate that the kWh/GB model is only valid for retrospective allocation: network equipment has significant fixed baseload power, so energy does not scale linearly with data volume (their Table 2 puts the Shift Project 2019 fixed-wired intensity at 0.53 kWh/GB for 2015 and 0.31 for 2020, against Telefónica's actual 0.39 and 0.07, and the resulting projection at 26.8 TWh against the 6.2 TWh Telefónica actually consumed in 2020). By the paper's own criterion, a per-request kWh/GB term like this one falls outside that valid use, which is why it ships as a directional figure with a low-high bracket. The default is therefore an upper bound for cross-region server traffic. Since 0.9.25 the coefficient is fixed rather than configurable, so every disclosure scales transport identically, and the disclosure publishes the term under the sourced bracket too: 0.001 kWh/GB low (Cloud Carbon Footprint) and 0.059 kWh/GB high (SWDM v4 network segment), as `transport_kgco2eq_low` / `transport_kgco2eq_high`.
+The default coefficient is `4e-11 kWh/byte` (0.04 kWh/GB), a conservative default below recent whole-network averages. The Sustainable Web Design Model v4 (2024) uses 0.059 kWh/GB operational (plus 0.013 embodied) for networks, a figure that includes access networks which cross-region server traffic does not traverse. Inter-datacenter coefficients run as low as 0.001 kWh/GB (the Cloud Carbon Footprint networking coefficient, applied to gigabytes in their estimator). Mytton, Lunden and Malmodin (2024, "Network energy use not directly proportional to data volume", Journal of Industrial Ecology 28(4):966-980, doi:10.1111/jiec.13512) demonstrate that the kWh/GB model is only valid for retrospective allocation: network equipment has significant fixed baseload power, so energy does not scale linearly with data volume (their Table 2 puts the Shift Project 2019 fixed-wired intensity at 0.53 kWh/GB for 2015 and 0.31 for 2020, against Telefónica's actual 0.39 and 0.07, and the resulting projection at 26.8 TWh against the 6.2 TWh Telefónica actually consumed in 2020). By the paper's own criterion, a per-request kWh/GB term like this one falls outside that valid use, which is why it ships as a directional figure with low and high bounds. The default is therefore an upper bound for cross-region server traffic. Since 0.9.25 the coefficient is fixed rather than configurable, so every disclosure scales transport identically, and the disclosure publishes the term with bounds from the sourced range too: 0.001 kWh/GB low (Cloud Carbon Footprint) and 0.059 kWh/GB high (SWDM v4 network segment), as `transport_kgco2eq_low` / `transport_kgco2eq_high`.
 
 The carbon intensity and PUE of the **source** region (where the data originates) are used, since the network infrastructure serving the request is co-located with the source.
 
@@ -807,12 +810,14 @@ The planned consumer is perf-lint, a companion IDE integration (not yet publishe
 
 ## Calibrating the proxy against a real wattmeter
 
-`calibrate.rs` backs the `calibrate` subcommand, which turns a measured power CSV into per-service multipliers for the I/O proxy. It closes the gap between "a directional coefficient" and "a directional coefficient anchored on your hardware" without requiring an agent at runtime.
+`calibrate.rs` backs the `calibrate` subcommand, which turns a measured power CSV into per-service calibration entries for the I/O proxy. It closes the gap between "a directional coefficient" and "a directional coefficient anchored on your hardware" without requiring an agent at runtime.
 
-The arithmetic is plain: for each service present in both the traces and the readings, `energy_per_op = total_energy / total_ops`, and the emitted factor is that divided by the default proxy coefficient. A service with zero ops in the observation window is skipped rather than assigned a factor, since dividing by it would manufacture a number out of no evidence.
+For each service present in both the traces and the readings, the ops and the energy are counted over the same interval, the service's own window. The factor is measured against the weighted proxy: with `per_operation_coefficients` on, `factor = total_energy_kwh / (ENERGY_PER_IO_OP_KWH × Σ w_i)`, `w_i` being the per-verb weight of each op, and with it off, `factor = measured_energy_per_op_kwh / ENERGY_PER_IO_OP_KWH`. Each entry also records `measured_energy_per_op_kwh`, `total_ops`, `total_energy_kwh` and `mean_weight = Σ w_i / total_ops`, and the `[calibration]` table records `per_operation_coefficients`. At load time the weighting of the running config decides: a service with `mean_weight` is priced `measured_energy_per_op_kwh × weight / mean_weight` with weights on and `measured_energy_per_op_kwh` with weights off, so it is billed its measured energy in total whatever its verb mix. A file written before `mean_weight` prices its services on the flat proxy, `ENERGY_PER_IO_OP_KWH × factor` with the weights ignored for them, which is what its factor meant, and loads with a single warning asking to recalibrate. A service with zero ops in its window is skipped rather than assigned a factor, since dividing by it would manufacture a number out of no evidence.
 
 Readings must cover the service's own host share only. Database or broker power belongs to `[green.alumet.database]`, `[green.database_static]`, `[green.alumet.broker]` or `[green.broker_static]`, and folding it into a service's reading counts it twice once a host source is declared.
 
-Two input shapes are accepted and auto-detected from the CSV header. `timestamp,service,power_watts` is integrated into energy using the interval between consecutive readings per service, so interleaved services do not corrupt each other's intervals. `timestamp,service,energy_kwh` is taken as-is. Comment lines starting with `#` are skipped, because wattmeter exports routinely carry a preamble.
+Two input shapes are accepted and auto-detected from the CSV header. `timestamp,service,power_watts` is integrated into energy over the interval between consecutive readings of the same service, so interleaved services do not corrupt each other's intervals. A `timestamp,service,energy_kwh` row covers the interval since the previous row of its service. The first `energy_kwh` row of a service only opens the window: it does not say since when it runs, so its energy is not counted, and a service needs at least two rows. The ops counted are those timestamped from the start of the window to the last row, inclusive. Comment lines starting with `#` are skipped, because wattmeter exports routinely carry a preamble.
 
-This does not make the figure a measurement. The result still depends on the count-based ratio and still carries a model tag (`io_proxy_*+cal`) saying it is a calibrated model rather than a reading. A calibration derived on one workload mix and applied to another inherits that mix's assumptions, which is why the factor is per service and not global.
+The factor is a mean energy per op over the window, host idle power included. It is an attributional share of the host, not the marginal energy of one more op (see [METHODOLOGY.md](../METHODOLOGY.md#avoidable-energy-is-an-attributional-share)). `calibrate` warns for a service calibrated on fewer than 1,000 ops (`MIN_CALIBRATION_OPS`). The threshold is a judgement, not a statistical bound.
+
+This does not make the figure a measurement. The result still depends on the count-based ratio and still carries a model tag (`io_proxy_*+cal`) saying it is a calibrated model rather than a reading, with an energy factor of ×/÷2 in the carbon bounds (a judgement covering the calibration measurement and its extrapolation to the current traffic). A calibration derived on one workload mix and applied to another inherits that mix's assumptions, which is why the factor is per service and not global.

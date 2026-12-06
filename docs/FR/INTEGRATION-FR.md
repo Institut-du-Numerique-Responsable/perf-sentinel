@@ -69,7 +69,7 @@ default_region = "eu-west-3"       # optionnel : active les estimations gCO2eq
 # "api-asia" = "ap-southeast-1"
 ```
 
-La sortie CO₂ est structurée (`green_summary.co2.total.{low,mid,high}` plus un tag de méthodologie SCI v1.0, incertitude multiplicative 2×). Le scoring multi-région s'active automatiquement quand les spans portent l'attribut `cloud.region`. Voir `docs/FR/CONFIGURATION-FR.md` et [docs/FR/LIMITATIONS-FR.md](LIMITATIONS-FR.md#précision-des-estimations-carbone).
+La sortie CO₂ est structurée (`green_summary.co2.total.{low,mid,high}` plus un tag de méthodologie SCI v1.0, avec une borne basse et une borne haute dérivées terme à terme sous `co2.uncertainty_model`). Le scoring multi-région s'active automatiquement quand les spans portent l'attribut `cloud.region`. Voir `docs/FR/CONFIGURATION-FR.md` et [docs/FR/LIMITATIONS-FR.md](LIMITATIONS-FR.md#précision-des-estimations-carbone).
 
 ### Collecter les traces
 

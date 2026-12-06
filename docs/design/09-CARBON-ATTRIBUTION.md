@@ -54,7 +54,7 @@ The per-window `energy_model` reuses the existing `select_co2_model_tag` from `s
 electricity_maps_api > grid_operator_api > alumet_rapl > scaphandre_rapl > kepler_ebpf > redfish_bmc > cloud_specpower > io_proxy_v3 > io_proxy_v2 > io_proxy_v1
 ```
 
-with the optional `+cal` suffix when calibration data is active. The tag reflects the highest-fidelity model present in the window. No per-service breakdown of model tags is exposed: a transparent global tag is more useful than a per-service map that consumers would have to fold anyway.
+with the optional `+cal` suffix when calibration data is active. The tag reflects the highest-fidelity model present in the window. The per-service view lives next to it: `per_service_energy_model` names, for each service, the best measured model that priced at least one of its spans, or the window-level proxy tag when none did, and `per_service_measured_ratio` gives the share of its spans that a measured model priced (see "Backward compatibility" below).
 
 ## Embodied carbon stays at the global level
 

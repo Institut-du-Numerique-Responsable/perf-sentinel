@@ -487,7 +487,7 @@ No infrastructure prerequisite: the I/O proxy model and the embedded grid tables
 
 | Your infrastructure                                          | Energy refinement                           | Precision                      |
 |--------------------------------------------------------------|---------------------------------------------|--------------------------------|
-| Any, zero setup                                              | I/O proxy model (default)                   | directional, ~2x bracket       |
+| Any, zero setup                                              | I/O proxy model (default)                   | directional, energy ×/÷10      |
 | Cloud VMs (AWS, GCP, Azure)                                  | Cloud SPECpower (CPU% + instance type)      | tracks CPU, error unquantified |
 | Linux hosts with RAPL, on Kubernetes or not                  | Kepler (RAPL, per container or process)     | good, active CPU power only    |
 | Bare metal x86 (incl. AWS `*.metal`, OVH, Hetzner, Scaleway) | Alumet (recommended) or Scaphandre (RAPL)   | highest tier                   |
@@ -498,7 +498,7 @@ No infrastructure prerequisite: the I/O proxy model and the embedded grid tables
 >
 > It is suitable as a primary data source for a horizontal carbon accounting platform, or as an internal controlling tool for software-emissions KPIs and RGESN conformance.
 >
-> It is **not yet third-party verified** for standalone CSRD / GHG Protocol Scope 2/3 inventory reporting, which requires audit by a qualified body and integration with non-IT scopes. CO₂ figures carry a `~2×` uncertainty bracket in the default proxy mode (tighter with any measured-energy source: Alumet RAPL, Scaphandre RAPL, Kepler RAPL, Redfish BMC, or cloud SPECpower + calibration). Methodology, sources and bounds: [docs/LIMITATIONS.md#carbon-estimates-accuracy](docs/LIMITATIONS.md#carbon-estimates-accuracy) and [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
+> It is **not yet third-party verified** for standalone CSRD / GHG Protocol Scope 2/3 inventory reporting, which requires audit by a qualified body and integration with non-IT scopes. CO₂ totals carry low and high bounds derived term by term, about ×/÷10 on the operational term in the default proxy mode (tighter with a calibration or any measured-energy source: Alumet RAPL, Scaphandre RAPL, Kepler RAPL, Redfish BMC, or cloud SPECpower). Methodology, sources and bounds: [docs/LIMITATIONS.md#carbon-estimates-accuracy](docs/LIMITATIONS.md#carbon-estimates-accuracy) and [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
 >
 > For a plain-language walk-through of how counts become kWh and gCO₂ per configured option, see [docs/ENERGY.md](docs/ENERGY.md).
 

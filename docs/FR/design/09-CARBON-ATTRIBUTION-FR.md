@@ -54,7 +54,7 @@ Le tag `energy_model` par fenêtre réutilise la fonction existante `select_co2_
 electricity_maps_api > grid_operator_api > alumet_rapl > scaphandre_rapl > kepler_ebpf > redfish_bmc > cloud_specpower > io_proxy_v3 > io_proxy_v2 > io_proxy_v1
 ```
 
-avec le suffixe `+cal` optionnel quand les données de calibration sont actives. Le tag reflète le modèle de plus haute fidélité présent dans la fenêtre. Aucune répartition par service des tags n'est exposée : un tag global transparent est plus utile qu'une map par service que les consommateurs devraient agréger de toute façon.
+avec le suffixe `+cal` optionnel quand les données de calibration sont actives. Le tag reflète le modèle de plus haute fidélité présent dans la fenêtre. La vue par service se trouve à côté : `per_service_energy_model` nomme, pour chaque service, le meilleur modèle mesuré qui a chiffré au moins une de ses spans, ou le tag proxy de la fenêtre quand aucun ne l'a fait, et `per_service_measured_ratio` donne la part de ses spans qu'un modèle mesuré a chiffrées (voir "Rétrocompatibilité" ci-dessous).
 
 ## L'embarqué reste au niveau global
 

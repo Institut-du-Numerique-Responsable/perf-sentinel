@@ -92,7 +92,8 @@ unchanged. The processor letters `a`, `g`, `i` and the AWS `z` and `e`
 modifiers are never dropped, so `m5zn` and `x2iedn` stay unknown. The
 strip is approximate where a modifier changes the CPU generation: `c5n`
 is a Skylake part while the `c5` rows are Cascade Lake, a gap inside the
-2x bracket. A class whose base family has no row stays unknown.
+×/÷2 energy factor the carbon bounds give cloud SPECpower. A class whose
+base family has no row stays unknown.
 
 Graviton 2 (`m6g`, `c6g`, `r6g`, `t4g`) and memory-optimized Graviton
 (`r6g`, `r7g`, `r8g`) have rows, so `db.r6g.large`, `cache.t4g.micro` or
@@ -167,8 +168,9 @@ pas le processeur. Les lettres de processeur `a`, `g`, `i` et les
 modificateurs AWS `z` et `e` ne sont jamais retirés, donc `m5zn` et
 `x2iedn` restent inconnus. Le retrait est approximatif quand un
 modificateur change la génération de CPU : `c5n` est une puce Skylake
-alors que les lignes `c5` sont Cascade Lake, un écart qui reste dans la
-fourchette 2x. Une classe dont la famille de base n'a pas de ligne reste
+alors que les lignes `c5` sont Cascade Lake, un écart qui reste dans le
+facteur d'énergie de ×/÷2 que les bornes de carbone donnent au cloud
+SPECpower. Une classe dont la famille de base n'a pas de ligne reste
 inconnue.
 
 Graviton 2 (`m6g`, `c6g`, `r6g`, `t4g`) et les Graviton optimisés mémoire

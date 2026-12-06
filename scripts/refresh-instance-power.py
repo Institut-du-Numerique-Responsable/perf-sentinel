@@ -197,8 +197,8 @@ SCALEWAY_CATALOG = (
 # Exact CPU string from the catalog -> (CCF csv provider, architecture).
 # The AWS CSV is the reference for every Scaleway row: CCF publishes no
 # Scaleway file, and its AWS and GCP figures for one architecture differ
-# by about 6% on max watts, far inside the 2x bracket the estimate
-# carries. An unmapped CPU is skipped rather than guessed, so a new
+# by about 6% on max watts, far inside the factor of 2 the carbon bounds
+# give cloud SPECpower energy. An unmapped CPU is skipped rather than guessed, so a new
 # Scaleway generation is absent until a line lands here.
 SCALEWAY_CPU_ARCH = {
     "AMD EPYC 7281": ("aws", "EPYC 1st Gen"),

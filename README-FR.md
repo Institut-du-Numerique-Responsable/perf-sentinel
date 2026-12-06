@@ -487,7 +487,7 @@ Aucun prérequis d'infrastructure : le modèle proxy I/O et les tables de résea
 
 | Votre infrastructure                                        | Raffinement énergie                            | Précision                       |
 |-------------------------------------------------------------|------------------------------------------------|---------------------------------|
-| N'importe laquelle, zéro installation                       | Modèle proxy I/O (défaut)                      | directionnelle, encadrement ~2x |
+| N'importe laquelle, zéro installation                       | Modèle proxy I/O (défaut)                      | directionnelle, énergie ×/÷10   |
 | VMs cloud (AWS, GCP, Azure)                                 | Cloud SPECpower (CPU% + type d'instance)       | suit le CPU, erreur inconnue    |
 | Hôtes Linux avec RAPL, sous Kubernetes ou non               | Kepler (RAPL, par conteneur ou processus)      | bonne, puissance active seule   |
 | Bare metal x86 (dont AWS `*.metal`, OVH, Hetzner, Scaleway) | Alumet (recommandé) ou Scaphandre (RAPL)       | palier le plus élevé            |
@@ -498,7 +498,7 @@ Aucun prérequis d'infrastructure : le modèle proxy I/O et les tables de résea
 >
 > Il convient comme source primaire de données pour une plateforme de comptabilité carbone horizontale, ou comme outil de contrôle interne pour les KPI d'émissions logicielles et la conformité RGESN.
 >
-> Il n'est **pas encore vérifié par un tiers** pour un reporting CSRD / GHG Protocol Scope 2/3 autonome, qui exige un audit par un organisme qualifié et l'intégration des scopes non-IT. Les chiffres CO₂ portent un encadrement `~2×` en mode proxy par défaut (plus serré avec une source d'énergie mesurée : Alumet RAPL, Scaphandre RAPL, Kepler RAPL, Redfish BMC ou SPECpower cloud + calibration). Méthodologie, sources et bornes : [docs/FR/LIMITATIONS-FR.md#précision-des-estimations-carbone](docs/FR/LIMITATIONS-FR.md#précision-des-estimations-carbone) et [docs/FR/METHODOLOGY-FR.md](docs/FR/METHODOLOGY-FR.md).
+> Il n'est **pas encore vérifié par un tiers** pour un reporting CSRD / GHG Protocol Scope 2/3 autonome, qui exige un audit par un organisme qualifié et l'intégration des scopes non-IT. Les totaux de CO₂ portent une borne basse et une borne haute dérivées terme à terme, environ ×/÷10 sur le terme opérationnel en mode proxy par défaut (plus serrées avec une calibration ou une source d'énergie mesurée : Alumet RAPL, Scaphandre RAPL, Kepler RAPL, Redfish BMC ou SPECpower cloud). Méthodologie, sources et bornes : [docs/FR/LIMITATIONS-FR.md#précision-des-estimations-carbone](docs/FR/LIMITATIONS-FR.md#précision-des-estimations-carbone) et [docs/FR/METHODOLOGY-FR.md](docs/FR/METHODOLOGY-FR.md).
 >
 > Pour un parcours vulgarisé de la transformation des comptages en kWh et gCO₂ selon les options choisies, voir [docs/FR/ENERGY-FR.md](docs/FR/ENERGY-FR.md).
 

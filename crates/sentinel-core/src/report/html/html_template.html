@@ -1663,7 +1663,7 @@
       ["What tunes it", "`[detection] serialized_min_sequential`."],
       ["Limits", "Always info on purpose: the trace cannot see a data dependency between the calls, so a legitimate pipeline looks identical to a missed parallelization."]
     ]},
-    total_co2: { t: "Total CO2", u: METHO_URL + "#uncertainty-bracket", s: [
+    total_co2: { t: "Total CO2", u: METHO_URL + "#carbon-bounds", s: [
       ["What it measures", "Everything the analyzed traffic emitted, by the SCI v1.0 numerator: operational `(E x I)` plus embodied `M` plus network transport `T`, summed over traces and scored per region when spans carry `cloud.region`."],
       ["How the bounds work", "low and high add up the bounds of each term (`ghg_lognormal_bounds_v1`): operational energy x PUE x intensity per energy source, embodied, transport and host terms. The operational term spans about x10 where energy comes from the uncalibrated I/O model and under x2 where RAPL or a BMC measures it. Embodied adds x3 and transport is asymmetric, so the total band depends on their share. The estimate is trusted to a factor, not to a percent. The model tag after it is the window's carbon model: an energy backend (`kepler_ebpf` is Kepler, RAPL, active power only, the name is historical), the I/O proxy with its grid intensity (`io_proxy_v3` monthly x hourly, `v2` hourly, `v1` annual) or `electricity_maps_api` (Electricity Maps) and `grid_operator_api` (a grid operator feed) for live grid intensity, `+cal` when calibration rescaled the I/O model. The Energy card says how the energy figure was obtained, by an energy backend or from I/O counts."],
       ["Limits", "A directional estimate for comparing runs and finding waste, not a wattmeter reading, and the project says so in its methodology."]
@@ -1683,10 +1683,11 @@
       ["How it is computed", "`[green] embodied_carbon_per_request_gco2` (strictly positive, no hardware has zero embodied carbon) times the number of requests. The applied coefficient is published with every disclosure."],
       ["Limits", "Real but irreducible by fixing an anti-pattern: it shrinks by serving more with less hardware, not by removing a query."]
     ]},
-    avoidable_co2: { t: "Avoidable", u: METHO_URL + "#aggregation-over-a-period", s: [
-      ["What it measures", "The slice of operational carbon your team can actually delete by fixing the avoidable anti-patterns (N+1, redundant calls)."],
+    avoidable_co2: { t: "Avoidable", u: METHO_URL + "#avoidable-energy-is-an-attributional-share", s: [
+      ["What it measures", "The share of operational carbon that the avoidable anti-patterns (N+1, redundant calls) account for, in proportion to their operation count."],
       ["How it is computed", "Operational carbon times the ratio of avoidable I/O operations over accounted ones, the `sci_v1_operational_ratio` methodology. Region-blind and excluding embodied by construction."],
-      ["Why it matters", "This is the number a fix shrinks, and the honest one to celebrate: the total also moves with traffic, this one moves with code quality."]
+      ["Why it matters", "This is the number a fix shrinks: the total also moves with traffic, this one moves with code quality."],
+      ["Limits", "An attributional share, not a forecast of the energy a fix saves. Idle power and embodied carbon drop only when the fix frees capacity that is then handed back."]
     ]},
     waste_ratio: { t: "I/O waste ratio", u: METHO_URL + "#io-intensity-score-iis", s: [
       ["What it measures", "Which share of all I/O operations (SQL, outbound HTTP, publishes) belongs to avoidable anti-patterns."],
