@@ -201,7 +201,7 @@
 <p class="ps-p">Une fois les trois workflows en place, chaque PR obtient son propre rapport interactif à une URL stable :</p>
 <div class="ps-code"><pre><code>https://&lt;owner&gt;.github.io/&lt;repo&gt;/perf-sentinel-reports/pr-&lt;N&gt;/</code></pre></div>
 <p class="ps-p">Le baseline est rafraîchi à chaque push vers <code class="ps-ic">main</code>, donc l'onglet Diff compare toujours les traces de la PR contre le dernier état fusionné.</p>
-<figure class="ps-fig"><img class="ps-diagram" data-diagram="light" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/baseline-flow.svg" alt="" loading="lazy"><img class="ps-diagram" data-diagram="dark" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/baseline-flow_dark.svg" alt="" loading="lazy"></figure>
+<figure class="ps-fig"><img class="ps-diagram" data-diagram="light" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/baseline-flow_fr.svg" alt="" loading="lazy"><img class="ps-diagram" data-diagram="dark" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/baseline-flow_fr_dark.svg" alt="" loading="lazy"></figure>
 <p class="ps-p">Deux propriétés découlent de ce flux. Le premier passage sur le tronc est l'événement d'amorçage : avant lui, la récupération renvoie 404 et le rapport s'affiche sans onglet Diff, et un scénario tout neuf reste de même en Nouveau jusqu'à son premier run de tronc. Et rien n'est transporté entre deux pushes d'une même PR : chaque exécution se compare au baseline du tronc, donc le Diff montre tout le delta qu'introduit la PR, pas celui de son dernier commit.</p>
 <p class="ps-p">Le workflow baseline se termine par <code class="ps-ic">analyze --ci</code>, après la publication. Les deux étapes répondent à des questions différentes :</p>
 <ul>
@@ -285,7 +285,7 @@
 <h2 id="détection-de-régressions-sur-pr-sous-commande-diff" class="ps-h2">Détection de régressions sur PR (sous-commande <code class="ps-ic">diff</code>)</h2>
 <p class="ps-p">La sous-commande <code class="ps-ic">diff</code> compare deux jeux de traces et émet un rapport delta qui liste les findings nouveaux, les findings résolus, les changements de sévérité et les deltas de comptage I/O par endpoint. L'usage naturel est une vérification de PR qui compare les traces de la branche PR à celles de la branche de base.</p>
 <p class="ps-p">La comparaison est une différence d'ensembles sur les identités de findings, pas une comparaison d'exécutions de tests. Rien ne lui indique quels scénarios chaque côté a exécutés, donc le sens d'une colonne dépend de ce que les deux campagnes ont couvert :</p>
-<figure class="ps-fig"><img class="ps-diagram" data-diagram="light" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/diff-classification.svg" alt="" loading="lazy"><img class="ps-diagram" data-diagram="dark" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/diff-classification_dark.svg" alt="" loading="lazy"></figure>
+<figure class="ps-fig"><img class="ps-diagram" data-diagram="light" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/diff-classification_fr.svg" alt="" loading="lazy"><img class="ps-diagram" data-diagram="dark" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/diff-classification_fr_dark.svg" alt="" loading="lazy"></figure>
 <p class="ps-p">Trois conséquences :</p>
 <ul>
 <li>Un finding présent des deux côtés ne tombe dans aucune colonne, donc une PR n'est jamais accusée d'une régression héritée.</li>
@@ -310,7 +310,7 @@
 <span style="color:var(--code-sub)">  diff</span>:
 <span style="color:var(--code-sub)">    runs-on</span>: ubuntu-latest
 <span style="color:var(--code-sub)">    env</span>:
-<span style="color:var(--code-sub)">      PERF_SENTINEL_VERSION</span>: "0.50.3"
+<span style="color:var(--code-sub)">      PERF_SENTINEL_VERSION</span>: "0.51.0"
 <span style="color:var(--code-sub)">    steps</span>:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
 <span style="color:var(--code-sub)">        with</span>:
