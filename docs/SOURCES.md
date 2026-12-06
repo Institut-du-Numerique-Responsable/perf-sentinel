@@ -36,7 +36,10 @@ An entry follows this template. The heading is the author-year key, identical in
 
 Add the entry under its domain with the template above and a status from the list. The "Read" line says what was actually read and when, and the "Establishes" line repeats nothing the reader did not see in the source. A dataset read through a refresh script or an API reads "via <script or API>, checked <YYYY-MM>". Add the same entry, with the same heading and the same identifiers, to the French registry [FR/SOURCES-FR.md](FR/SOURCES-FR.md). `scripts/check-sources.sh` fails when a DOI or an arXiv id cited in `docs/` or `crates/` is missing here, or when an id of this file is missing from the French registry.
 
-<!-- sources-map -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_dark.svg">
+  <img alt="Sources map: the six stages of the chain, from ingestion to the Hub statistics, each tied to the registry domain behind it and to the status most of its entries carry. Energy E rests on peer-reviewed work, intensity I and PUE on datasets, embodied M on standards and guidance. Ingestion has no domain, detection and the Hub statistics have no entry yet, and the judgement factors feed every stage but ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map.svg">
+</picture>
 
 ## Energy measurement and power models
 

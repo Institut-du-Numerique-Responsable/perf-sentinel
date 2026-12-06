@@ -36,7 +36,10 @@ Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans 
 
 Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris dans la liste. La ligne « Lecture » dit ce qui a réellement été lu et quand, et la ligne « Établit » ne reprend rien que le lecteur n'ait vu dans la source. Un jeu de données lu par un script de rafraîchissement ou une API s'écrit « via <script ou API>, vérifié en <AAAA-MM> ». Ajoutez la même entrée, avec le même titre et les mêmes identifiants, au registre anglais [SOURCES.md](../SOURCES.md). `scripts/check-sources.sh` échoue quand un DOI ou un identifiant arXiv cité dans `docs/` ou `crates/` manque au registre anglais, ou quand un identifiant du registre anglais manque à celui-ci.
 
-<!-- sources-map -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr_dark.svg">
+  <img alt="Carte des sources : les six étapes de la chaîne, de l'ingestion aux statistiques du Hub, chacune reliée au domaine du registre qui la soutient et au statut que portent la plupart de ses entrées. L'énergie E s'appuie sur des travaux relus par les pairs, l'intensité I et le PUE sur des jeux de données, le carbone incorporé M sur des normes et des guides. L'ingestion n'a pas de domaine, la détection et les statistiques du Hub n'ont pas encore d'entrée, et les facteurs de jugement alimentent toutes les étapes sauf l'ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr.svg">
+</picture>
 
 ## Mesure de l'énergie et modèles de puissance
 
