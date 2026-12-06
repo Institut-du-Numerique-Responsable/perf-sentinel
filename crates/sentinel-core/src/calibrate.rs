@@ -11,12 +11,11 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
-use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
 use crate::event::SpanEvent;
-use crate::score::carbon::ENERGY_PER_IO_OP_KWH;
+use crate::score::carbon::{ENERGY_PER_IO_OP_KWH, energy_coefficient};
 
 // ---------------------------------------------------------------
 // Error type
@@ -81,6 +80,10 @@ pub struct EnergyReading {
     pub timestamp_ms: u64,
     pub service: String,
     pub energy_kwh: f64,
+    /// Start of the interval `energy_kwh` covers. `Some(previous timestamp
+    /// of the service)` for `power_watts` rows, `None` for `energy_kwh`
+    /// rows, which do not say since when they run.
+    pub interval_start_ms: Option<u64>,
 }
 
 /// Parse an ISO 8601 UTC timestamp into milliseconds since epoch.
@@ -117,6 +120,7 @@ pub fn parse_energy_csv(content: &str) -> Result<Vec<EnergyReading>, Calibration
                 timestamp_ms: ts,
                 service,
                 energy_kwh,
+                interval_start_ms: None,
             })
             .collect()),
         CsvFormat::PowerWatts => convert_power_to_energy(raw_rows),
@@ -228,6 +232,7 @@ fn convert_power_to_energy(
                     timestamp_ms: *ts,
                     service: service.clone(),
                     energy_kwh,
+                    interval_start_ms: Some(prev_ts),
                 });
             }
         }
@@ -254,47 +259,109 @@ pub struct CalibrationResult {
     pub energy_per_op_kwh: f64,
     pub default_energy_per_op_kwh: f64,
     pub factor: f64,
+    /// Mean per-verb weight of the counted ops. Recorded whether or not the
+    /// weights drive `factor`, so a file can be priced under either setting.
+    pub mean_weight: f64,
 }
 
-/// Run calibration: correlate trace I/O ops with energy measurements.
-///
-/// For each service that appears in both traces and energy readings, compute:
-/// - total I/O ops from the traces
-/// - total energy from the readings
-/// - energy per op = total energy / total ops
-/// - calibration factor = energy per op / default proxy energy
-///
-/// Services with zero ops in the observation window are skipped.
-///
-/// # Errors
-///
-/// Returns `CalibrationError::EmptyData` if the readings slice is empty.
-pub fn calibrate(
-    events: &[SpanEvent],
-    readings: &[EnergyReading],
-) -> Result<Vec<CalibrationResult>, CalibrationError> {
-    if readings.is_empty() {
-        return Err(CalibrationError::EmptyData);
+/// Fewest ops a service should be calibrated on. A judgement threshold, not
+/// a statistical bound: below it the per-op figure rests on too few ops to
+/// trust.
+pub const MIN_CALIBRATION_OPS: u64 = 1_000;
+
+/// One service's observation window, the energy counted over it and the
+/// ops (with their summed weights) counted inside it.
+struct ServiceWindow {
+    start_ms: u64,
+    end_ms: u64,
+    energy_kwh: f64,
+    ops: u64,
+    weight_sum: f64,
+}
+
+impl ServiceWindow {
+    fn into_result(self, service: &str, per_operation_coefficients: bool) -> CalibrationResult {
+        let ops = self.ops as f64;
+        let energy_per_op_kwh = self.energy_kwh / ops;
+        let factor = if per_operation_coefficients {
+            self.energy_kwh / (ENERGY_PER_IO_OP_KWH * self.weight_sum)
+        } else {
+            energy_per_op_kwh / ENERGY_PER_IO_OP_KWH
+        };
+        CalibrationResult {
+            service: service.to_string(),
+            total_ops: self.ops,
+            total_energy_kwh: self.energy_kwh,
+            energy_per_op_kwh,
+            default_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH,
+            factor,
+            mean_weight: self.weight_sum / ops,
+        }
     }
+}
 
-    // Determine the observation window from the energy readings
-    let window_start = readings.iter().map(|r| r.timestamp_ms).min().unwrap_or(0);
-    let window_end = readings.iter().map(|r| r.timestamp_ms).max().unwrap_or(0);
+/// Build one window per service from its readings, so the energy and the
+/// ops are counted over the same interval. A service left with no energy
+/// to count is dropped with a warning.
+fn service_windows(readings: &[EnergyReading]) -> BTreeMap<&str, ServiceWindow> {
+    let mut rows_by_service: BTreeMap<&str, Vec<&EnergyReading>> = BTreeMap::new();
+    for reading in readings {
+        rows_by_service
+            .entry(&reading.service)
+            .or_default()
+            .push(reading);
+    }
+    let mut windows = BTreeMap::new();
+    for (service, mut rows) in rows_by_service {
+        rows.sort_by_key(|r| r.timestamp_ms);
+        if let Some(window) = window_from_rows(service, &rows) {
+            windows.insert(service, window);
+        }
+    }
+    windows
+}
 
-    // Count I/O ops per service within the observation window. Keying on
-    // Arc<str> lets us amortize the per-event clone via Arc::clone (O(1))
-    // instead of allocating a String per event.
-    let mut ops_per_service: HashMap<Arc<str>, u64> = HashMap::new();
+/// Window of one service from its readings sorted by timestamp. An
+/// `energy_kwh` row does not say since when it runs, so the first one opens
+/// the window and its energy is not counted. A `power_watts` row carries its
+/// interval start, so every row counts.
+fn window_from_rows(service: &str, rows: &[&EnergyReading]) -> Option<ServiceWindow> {
+    let (first, last) = (rows.first()?, rows.last()?);
+    let counted = if first.interval_start_ms.is_some() {
+        rows
+    } else {
+        &rows[1..]
+    };
+    if counted.is_empty() {
+        tracing::warn!(
+            service = %crate::text_safety::sanitize_for_terminal(service),
+            "a service needs at least two energy readings to open a window and count energy, skipping"
+        );
+        return None;
+    }
+    Some(ServiceWindow {
+        start_ms: first.interval_start_ms.unwrap_or(first.timestamp_ms),
+        end_ms: last.timestamp_ms,
+        energy_kwh: counted.iter().map(|r| r.energy_kwh).sum(),
+        ops: 0,
+        weight_sum: 0.0,
+    })
+}
+
+/// Count each event inside its own service's window, with its per-verb weight.
+fn count_ops_in_windows(events: &[SpanEvent], windows: &mut BTreeMap<&str, ServiceWindow>) {
     let mut skipped = 0usize;
     for event in events {
+        let Some(window) = windows.get_mut(&*event.service) else {
+            continue;
+        };
         let Ok(ts) = parse_timestamp_ms(&event.timestamp) else {
             skipped += 1;
             continue;
         };
-        if ts >= window_start && ts <= window_end {
-            *ops_per_service
-                .entry(Arc::clone(&event.service))
-                .or_default() += 1;
+        if (window.start_ms..=window.end_ms).contains(&ts) {
+            window.ops += 1;
+            window.weight_sum += energy_coefficient(event);
         }
     }
     if skipped > 0 {
@@ -303,43 +370,48 @@ pub fn calibrate(
             "skipped events with unparsable timestamps during calibration"
         );
     }
+}
 
-    // Sum energy per service. Readings come from disk (CalibrationResult /
-    // EnergyReading store String), so keying on String matches the join.
-    let mut energy_per_service: HashMap<String, f64> = HashMap::new();
-    for reading in readings {
-        *energy_per_service
-            .entry(reading.service.clone())
-            .or_default() += reading.energy_kwh;
+/// Run calibration: correlate trace I/O ops with energy measurements.
+///
+/// For each service that appears in both traces and energy readings, over
+/// that service's own window (see [`EnergyReading::interval_start_ms`]):
+/// - total I/O ops and their summed per-verb weights from the traces
+/// - total energy from the readings
+/// - energy per op = total energy / total ops
+/// - calibration factor: with `per_operation_coefficients`, total energy over
+///   the proxy energy of the same ops (`ENERGY_PER_IO_OP_KWH` times the summed
+///   weights), so the service is billed its measured energy once weights
+///   apply. Without, energy per op over the flat proxy energy.
+///
+/// Services with zero ops in their window are skipped.
+///
+/// # Errors
+///
+/// Returns `CalibrationError::EmptyData` if the readings slice is empty.
+pub fn calibrate(
+    events: &[SpanEvent],
+    readings: &[EnergyReading],
+    per_operation_coefficients: bool,
+) -> Result<Vec<CalibrationResult>, CalibrationError> {
+    if readings.is_empty() {
+        return Err(CalibrationError::EmptyData);
     }
+    let mut windows = service_windows(readings);
+    count_ops_in_windows(events, &mut windows);
 
-    // Compute calibration results for services with both measurements
-    let mut results: Vec<CalibrationResult> = Vec::new();
-    for (service, total_energy_kwh) in &energy_per_service {
-        let total_ops = ops_per_service.get(service.as_str()).copied().unwrap_or(0);
-        if total_ops == 0 {
+    // BTreeMap iteration is sorted by service name: deterministic output.
+    let mut results = Vec::with_capacity(windows.len());
+    for (service, window) in windows {
+        if window.ops == 0 {
             tracing::warn!(
                 service = %crate::text_safety::sanitize_for_terminal(service),
                 "no I/O ops found for service in the observation window, skipping"
             );
             continue;
         }
-        let energy_per_op_kwh = total_energy_kwh / total_ops as f64;
-        let factor = energy_per_op_kwh / ENERGY_PER_IO_OP_KWH;
-
-        results.push(CalibrationResult {
-            service: service.clone(),
-            total_ops,
-            total_energy_kwh: *total_energy_kwh,
-            energy_per_op_kwh,
-            default_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH,
-            factor,
-        });
+        results.push(window.into_result(service, per_operation_coefficients));
     }
-
-    // Sort by service name for deterministic output
-    results.sort_by(|a, b| a.service.cmp(&b.service));
-
     Ok(results)
 }
 
@@ -348,11 +420,14 @@ pub fn calibrate(
 // ---------------------------------------------------------------
 
 /// Generate a calibration TOML file from calibration results.
+/// `per_operation_coefficients` records the weighting setting the factors
+/// were computed under.
 #[must_use]
 pub fn write_calibration_toml(
     results: &[CalibrationResult],
     traces_path: &str,
     energy_path: &str,
+    per_operation_coefficients: bool,
 ) -> String {
     let now = chrono_like_now();
     let mut out = String::new();
@@ -362,6 +437,10 @@ pub fn write_calibration_toml(
     out.push('\n');
     out.push_str("[calibration]\n");
     let _ = writeln!(out, "base_energy_per_io_op_kwh = {ENERGY_PER_IO_OP_KWH}");
+    let _ = writeln!(
+        out,
+        "per_operation_coefficients = {per_operation_coefficients}"
+    );
     out.push('\n');
     out.push_str("[calibration.services]\n");
     for r in results {
@@ -375,8 +454,9 @@ pub fn write_calibration_toml(
             .replace('\r', "\\r");
         let _ = writeln!(
             out,
-            "\"{escaped}\" = {{ factor = {:.2}, measured_energy_per_op_kwh = {:.10} }}",
-            r.factor, r.energy_per_op_kwh
+            "\"{escaped}\" = {{ factor = {:.2}, measured_energy_per_op_kwh = {:.10}, \
+             total_ops = {}, total_energy_kwh = {:.10}, mean_weight = {:.6} }}",
+            r.factor, r.energy_per_op_kwh, r.total_ops, r.total_energy_kwh, r.mean_weight
         );
     }
     out
@@ -394,11 +474,22 @@ fn chrono_like_now() -> String {
 // Calibration data loading (for config integration)
 // ---------------------------------------------------------------
 
-/// Per-service calibration factor loaded from a calibration TOML file.
+/// Per-service calibration entry loaded from a calibration TOML file. The
+/// last three fields are absent from files written before per-verb
+/// weighting.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ServiceCalibration {
     pub factor: f64,
     pub measured_energy_per_op_kwh: f64,
+    /// Ops the service was calibrated on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_ops: Option<u64>,
+    /// Energy counted over the calibration window.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_energy_kwh: Option<f64>,
+    /// Mean per-verb weight of the calibrated ops.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mean_weight: Option<f64>,
 }
 
 /// Calibration data loaded from a `.perf-sentinel-calibration.toml` file.
@@ -411,17 +502,37 @@ pub struct CalibrationData {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CalibrationSection {
     pub base_energy_per_io_op_kwh: f64,
+    /// Weighting setting the factors were computed under.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub per_operation_coefficients: Option<bool>,
     #[serde(default)]
     pub services: HashMap<String, ServiceCalibration>,
 }
 
 impl CalibrationData {
-    /// Look up the calibration factor for a service.
+    /// Proxy energy (kWh) of one op of `service` whose per-verb weight is
+    /// `weight`, or `None` if the service has no calibration entry.
     ///
-    /// Returns `None` if the service has no calibration entry.
+    /// An entry with a mean weight bills the measured energy per op: scaled
+    /// by `weight / mean_weight` when `weights_active`, so the service's
+    /// total stays its measurement, flat otherwise. An entry without one
+    /// (a file written before per-verb weighting) prices the flat proxy by
+    /// its factor and ignores the weights.
     #[must_use]
-    pub fn factor_for(&self, service: &str) -> Option<f64> {
-        self.calibration.services.get(service).map(|s| s.factor)
+    pub fn proxy_energy_kwh(
+        &self,
+        service: &str,
+        weight: f64,
+        weights_active: bool,
+    ) -> Option<f64> {
+        let entry = self.calibration.services.get(service)?;
+        Some(match entry.mean_weight {
+            Some(mean) if weights_active && mean > 0.0 => {
+                entry.measured_energy_per_op_kwh * weight / mean
+            }
+            Some(_) => entry.measured_energy_per_op_kwh,
+            None => ENERGY_PER_IO_OP_KWH * entry.factor,
+        })
     }
 }
 
@@ -431,47 +542,84 @@ impl CalibrationData {
 ///
 /// Returns `CalibrationError::Io` if the file cannot be read,
 /// `CalibrationError::TomlParse` if parsing fails, or
-/// `CalibrationError::Validation` for invalid factor values.
+/// `CalibrationError::Validation` for invalid factor, energy or weight values.
 pub fn load_calibration_file(path: &str) -> Result<CalibrationData, CalibrationError> {
     let content = std::fs::read_to_string(path)?;
     let data: CalibrationData = toml::from_str(&content)?;
 
     for (service, cal) in &data.calibration.services {
-        if !cal.factor.is_finite() || cal.factor < 0.0 {
-            return Err(CalibrationError::Validation(format!(
-                "service '{service}' has invalid calibration factor: {}",
-                cal.factor
-            )));
-        }
-        if !cal.measured_energy_per_op_kwh.is_finite() || cal.measured_energy_per_op_kwh < 0.0 {
-            return Err(CalibrationError::Validation(format!(
-                "service '{service}' has invalid measured_energy_per_op_kwh: {}",
-                cal.measured_energy_per_op_kwh
-            )));
-        }
-        if cal.factor == 0.0 {
-            tracing::warn!(
-                service = %service,
-                "calibration factor is 0.0, service will have zero carbon impact"
-            );
-        }
-        if cal.factor > 10.0 {
-            tracing::warn!(
-                service = %service,
-                factor = cal.factor,
-                "calibration factor > 10x default, possible measurement error"
-            );
-        }
-        if cal.factor > 0.0 && cal.factor < 0.1 {
-            tracing::warn!(
-                service = %service,
-                factor = cal.factor,
-                "calibration factor < 0.1x default, possible measurement error"
-            );
-        }
+        validate_service_calibration(service, cal)?;
+        warn_on_extreme_factor(service, cal);
+    }
+    if data
+        .calibration
+        .services
+        .values()
+        .any(|cal| cal.mean_weight.is_none())
+    {
+        tracing::warn!(
+            "calibration file predates per-verb weighting: its factors price the flat proxy of \
+             the calibrated services, re-run `perf-sentinel calibrate`"
+        );
     }
 
     Ok(data)
+}
+
+fn validate_service_calibration(
+    service: &str,
+    cal: &ServiceCalibration,
+) -> Result<(), CalibrationError> {
+    if !cal.factor.is_finite() || cal.factor < 0.0 {
+        return Err(CalibrationError::Validation(format!(
+            "service '{service}' has invalid calibration factor: {}",
+            cal.factor
+        )));
+    }
+    if !cal.measured_energy_per_op_kwh.is_finite() || cal.measured_energy_per_op_kwh < 0.0 {
+        return Err(CalibrationError::Validation(format!(
+            "service '{service}' has invalid measured_energy_per_op_kwh: {}",
+            cal.measured_energy_per_op_kwh
+        )));
+    }
+    if let Some(energy) = cal.total_energy_kwh
+        && (!energy.is_finite() || energy < 0.0)
+    {
+        return Err(CalibrationError::Validation(format!(
+            "service '{service}' has invalid total_energy_kwh: {energy}"
+        )));
+    }
+    if let Some(mean) = cal.mean_weight
+        && (!mean.is_finite() || mean <= 0.0)
+    {
+        return Err(CalibrationError::Validation(format!(
+            "service '{service}' has invalid mean_weight: {mean} (must be finite and positive)"
+        )));
+    }
+    Ok(())
+}
+
+fn warn_on_extreme_factor(service: &str, cal: &ServiceCalibration) {
+    if cal.factor == 0.0 {
+        tracing::warn!(
+            service = %service,
+            "calibration factor is 0.0, service will have zero carbon impact"
+        );
+    }
+    if cal.factor > 10.0 {
+        tracing::warn!(
+            service = %service,
+            factor = cal.factor,
+            "calibration factor > 10x default, possible measurement error"
+        );
+    }
+    if cal.factor > 0.0 && cal.factor < 0.1 {
+        tracing::warn!(
+            service = %service,
+            factor = cal.factor,
+            "calibration factor < 0.1x default, possible measurement error"
+        );
+    }
 }
 
 /// Validate calibration results for sanity.
@@ -489,6 +637,13 @@ pub fn validate_results(results: &[CalibrationResult]) -> Vec<String> {
             warnings.push(format!(
                 "{}: factor {:.1}x is < 0.1x default, possible measurement error",
                 r.service, r.factor
+            ));
+        }
+        if r.total_ops < MIN_CALIBRATION_OPS {
+            warnings.push(format!(
+                "service '{}' was calibrated on {} ops, under {MIN_CALIBRATION_OPS} \
+                 (judgement threshold): its factor is noisy",
+                r.service, r.total_ops
             ));
         }
     }
@@ -537,6 +692,7 @@ mod tests {
     use super::*;
     use crate::event::{EventSource, EventType};
     use core::assert_matches;
+    use std::sync::Arc;
 
     fn make_event(service: &str, timestamp: &str) -> SpanEvent {
         SpanEvent {
@@ -679,19 +835,22 @@ mod tests {
                 timestamp_ms: parse_timestamp_ms("2025-07-10T14:00:00Z").unwrap(),
                 service: "svc-a".to_string(),
                 energy_kwh: 0.000_000_2, // 2e-7
+                interval_start_ms: None,
             },
             EnergyReading {
                 timestamp_ms: parse_timestamp_ms("2025-07-10T14:00:05Z").unwrap(),
                 service: "svc-a".to_string(),
                 energy_kwh: 0.000_000_2,
+                interval_start_ms: None,
             },
         ];
 
-        let results = calibrate(&events, &readings).unwrap();
+        let results = calibrate(&events, &readings, false).unwrap();
         assert_eq!(results.len(), 1);
         assert_eq!(results[0].service, "svc-a");
         assert_eq!(results[0].total_ops, 4);
-        let expected_energy = 0.000_000_4; // sum of readings
+        // The first energy_kwh row opens the window and is not counted.
+        let expected_energy = 0.000_000_2;
         assert!((results[0].total_energy_kwh - expected_energy).abs() < 1e-15);
         let expected_per_op = expected_energy / 4.0;
         assert!((results[0].energy_per_op_kwh - expected_per_op).abs() < 1e-15);
@@ -705,20 +864,16 @@ mod tests {
             make_event("svc-a", "2025-07-10T14:00:02Z"),
             make_event("svc-b", "2025-07-10T14:00:01Z"),
         ];
+        let t0 = parse_timestamp_ms("2025-07-10T14:00:00Z").unwrap();
+        let t5 = parse_timestamp_ms("2025-07-10T14:00:05Z").unwrap();
         let readings = vec![
-            EnergyReading {
-                timestamp_ms: parse_timestamp_ms("2025-07-10T14:00:00Z").unwrap(),
-                service: "svc-a".to_string(),
-                energy_kwh: 0.000_001,
-            },
-            EnergyReading {
-                timestamp_ms: parse_timestamp_ms("2025-07-10T14:00:05Z").unwrap(),
-                service: "svc-b".to_string(),
-                energy_kwh: 0.000_000_5,
-            },
+            reading("svc-a", t0, 0.000_001),
+            reading("svc-a", t5, 0.000_001),
+            reading("svc-b", t0, 0.000_000_5),
+            reading("svc-b", t5, 0.000_000_5),
         ];
 
-        let results = calibrate(&events, &readings).unwrap();
+        let results = calibrate(&events, &readings, false).unwrap();
         assert_eq!(results.len(), 2);
         assert_eq!(results[0].service, "svc-a");
         assert_eq!(results[0].total_ops, 2);
@@ -729,20 +884,17 @@ mod tests {
     #[test]
     fn calibrate_skips_zero_ops_service() {
         let events = vec![make_event("svc-a", "2025-07-10T14:00:01Z")];
+        let t0 = parse_timestamp_ms("2025-07-10T14:00:00Z").unwrap();
+        let t5 = parse_timestamp_ms("2025-07-10T14:00:05Z").unwrap();
+        // svc-b has readings but no ops in its window.
         let readings = vec![
-            EnergyReading {
-                timestamp_ms: parse_timestamp_ms("2025-07-10T14:00:00Z").unwrap(),
-                service: "svc-a".to_string(),
-                energy_kwh: 0.0001,
-            },
-            EnergyReading {
-                timestamp_ms: parse_timestamp_ms("2025-07-10T14:00:05Z").unwrap(),
-                service: "svc-b".to_string(), // no ops for svc-b
-                energy_kwh: 0.0001,
-            },
+            reading("svc-a", t0, 0.0001),
+            reading("svc-a", t5, 0.0001),
+            reading("svc-b", t0, 0.0001),
+            reading("svc-b", t5, 0.0001),
         ];
 
-        let results = calibrate(&events, &readings).unwrap();
+        let results = calibrate(&events, &readings, false).unwrap();
         assert_eq!(results.len(), 1);
         assert_eq!(results[0].service, "svc-a");
     }
@@ -758,9 +910,10 @@ mod tests {
             energy_per_op_kwh: 0.000_000_1,
             default_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH,
             factor: 1.0,
+            mean_weight: 0.5,
         }];
 
-        let toml_str = write_calibration_toml(&results, "traces.json", "energy.csv");
+        let toml_str = write_calibration_toml(&results, "traces.json", "energy.csv", false);
         assert!(toml_str.contains("[calibration]"));
         assert!(toml_str.contains("[calibration.services]"));
         assert!(toml_str.contains("svc-a"));
@@ -797,27 +950,30 @@ base_energy_per_io_op_kwh = 0.000_000_1
         let results = vec![
             CalibrationResult {
                 service: "normal".to_string(),
-                total_ops: 100,
+                total_ops: MIN_CALIBRATION_OPS,
                 total_energy_kwh: 0.00001,
                 energy_per_op_kwh: ENERGY_PER_IO_OP_KWH,
                 default_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH,
                 factor: 1.0,
+                mean_weight: 0.5,
             },
             CalibrationResult {
                 service: "too-high".to_string(),
-                total_ops: 100,
+                total_ops: MIN_CALIBRATION_OPS,
                 total_energy_kwh: 0.001,
                 energy_per_op_kwh: ENERGY_PER_IO_OP_KWH * 15.0,
                 default_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH,
                 factor: 15.0,
+                mean_weight: 0.5,
             },
             CalibrationResult {
                 service: "too-low".to_string(),
-                total_ops: 100,
+                total_ops: MIN_CALIBRATION_OPS,
                 total_energy_kwh: 0.000_000_1,
                 energy_per_op_kwh: ENERGY_PER_IO_OP_KWH * 0.05,
                 default_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH,
                 factor: 0.05,
+                mean_weight: 0.5,
             },
         ];
         let warnings = validate_results(&results);
@@ -831,6 +987,7 @@ base_energy_per_io_op_kwh = 0.000_000_1
             timestamp_ms,
             service: service.to_string(),
             energy_kwh,
+            interval_start_ms: None,
         }
     }
 
@@ -1029,7 +1186,7 @@ base_energy_per_io_op_kwh = 0.000_000_1
     #[test]
     fn calibrate_rejects_empty_readings() {
         let events = vec![make_event("svc-a", "2025-07-10T14:00:00Z")];
-        let err = calibrate(&events, &[]).unwrap_err();
+        let err = calibrate(&events, &[], false).unwrap_err();
         assert_matches!(err, CalibrationError::EmptyData);
     }
 
@@ -1046,14 +1203,16 @@ base_energy_per_io_op_kwh = 0.000_000_1
                 timestamp_ms: parse_timestamp_ms("2025-07-10T14:00:00Z").unwrap(),
                 service: "svc-a".to_string(),
                 energy_kwh: 0.000_000_2,
+                interval_start_ms: None,
             },
             EnergyReading {
                 timestamp_ms: parse_timestamp_ms("2025-07-10T14:00:10Z").unwrap(),
                 service: "svc-a".to_string(),
                 energy_kwh: 0.000_000_2,
+                interval_start_ms: None,
             },
         ];
-        let results = calibrate(&events, &readings).unwrap();
+        let results = calibrate(&events, &readings, false).unwrap();
         assert_eq!(results.len(), 1);
         assert_eq!(results[0].total_ops, 1, "bad-timestamp event was skipped");
     }
@@ -1135,5 +1294,220 @@ base_energy_per_io_op_kwh = 0.0000001
         );
         let data = load_calibration_file(path.to_str().unwrap()).unwrap();
         assert_eq!(data.calibration.services.len(), 4);
+    }
+
+    // --- Weighted calibration over the same interval ---
+
+    #[test]
+    fn calibration_counts_ops_over_the_same_interval_as_the_energy() {
+        let csv = "timestamp,service,power_watts\n\
+                   2026-01-01T00:00:00Z,svc,100\n\
+                   2026-01-01T00:00:10Z,svc,100\n\
+                   2026-01-01T00:00:20Z,svc,100\n";
+        let readings = parse_energy_csv(csv).unwrap();
+        let events: Vec<_> = (0..20)
+            .map(|i| make_event("svc", &format!("2026-01-01T00:00:{i:02}.500Z")))
+            .collect();
+        let r = &calibrate(&events, &readings, false).unwrap()[0];
+        assert_eq!(r.total_ops, 20); // the old global window started at 10 s and kept 10
+        assert!((r.total_energy_kwh - 100.0 * 20.0 / 3_600_000.0).abs() < 1e-15);
+    }
+
+    #[test]
+    fn energy_rows_open_the_window_with_their_first_row() {
+        let csv = "timestamp,service,energy_kwh\n\
+                   2026-01-01T00:00:00Z,svc,0.001\n\
+                   2026-01-01T00:00:10Z,svc,0.001\n\
+                   2026-01-01T00:00:20Z,svc,0.001\n";
+        let readings = parse_energy_csv(csv).unwrap();
+        let events: Vec<_> = (0..20)
+            .map(|i| make_event("svc", &format!("2026-01-01T00:00:{i:02}.500Z")))
+            .collect();
+        let r = &calibrate(&events, &readings, false).unwrap()[0];
+        assert!((r.total_energy_kwh - 0.002).abs() < 1e-15);
+        assert_eq!(r.total_ops, 20);
+    }
+
+    #[test]
+    fn a_single_energy_row_leaves_no_energy_to_count() {
+        let readings = vec![reading("svc", 1_000, 0.001)];
+        let events = vec![make_event("svc", "1970-01-01T00:00:01Z")];
+        assert!(calibrate(&events, &readings, false).unwrap().is_empty());
+    }
+
+    #[test]
+    fn each_service_keeps_its_own_window() {
+        let t = |s: &str| parse_timestamp_ms(s).unwrap();
+        let readings = vec![
+            reading("early", t("2026-01-01T00:00:00Z"), 0.001),
+            reading("early", t("2026-01-01T00:00:10Z"), 0.001),
+            reading("late", t("2026-01-01T00:01:00Z"), 0.001),
+            reading("late", t("2026-01-01T00:01:10Z"), 0.001),
+        ];
+        let events = vec![
+            make_event("early", "2026-01-01T00:00:05Z"),
+            make_event("early", "2026-01-01T00:01:05Z"), // outside early's window
+            make_event("late", "2026-01-01T00:00:05Z"),  // outside late's window
+            make_event("late", "2026-01-01T00:01:05Z"),
+        ];
+        let results = calibrate(&events, &readings, false).unwrap();
+        assert_eq!(results.len(), 2);
+        assert!(results.iter().all(|r| r.total_ops == 1));
+    }
+
+    /// 1000 SELECT ops (weight 0.5) between two `power_watts` rows framing
+    /// 2e-4 kWh, calibrated with weights on or off.
+    fn select_only_result(weights: bool) -> CalibrationResult {
+        let csv = "timestamp,service,power_watts\n\
+                   2026-01-01T00:00:00Z,svc,72\n\
+                   2026-01-01T00:00:10Z,svc,72\n";
+        let readings = parse_energy_csv(csv).unwrap();
+        let events: Vec<_> = (0..1000)
+            .map(|_| make_event("svc", "2026-01-01T00:00:05Z"))
+            .collect();
+        calibrate(&events, &readings, weights).unwrap().remove(0)
+    }
+
+    fn calibration_data(
+        service: &str,
+        factor: f64,
+        measured: f64,
+        mean_weight: Option<f64>,
+    ) -> CalibrationData {
+        let entry = ServiceCalibration {
+            factor,
+            measured_energy_per_op_kwh: measured,
+            total_ops: None,
+            total_energy_kwh: None,
+            mean_weight,
+        };
+        CalibrationData {
+            calibration: CalibrationSection {
+                base_energy_per_io_op_kwh: ENERGY_PER_IO_OP_KWH,
+                per_operation_coefficients: None,
+                services: HashMap::from([(service.to_string(), entry)]),
+            },
+        }
+    }
+
+    #[test]
+    fn weighted_factor_restores_the_measured_energy_of_a_select_only_service() {
+        // 1000 SELECT ops (weight 0.5) over a 2e-4 kWh reading: 2e-7 kWh per op.
+        let r = select_only_result(true);
+        assert_eq!(r.total_ops, 1000);
+        assert!((r.mean_weight - 0.5).abs() < 1e-12);
+        assert!((r.factor - 4.0).abs() < 1e-9); // 2e-7 / (1e-7 × 0.5)
+    }
+
+    #[test]
+    fn flat_factor_when_weights_are_off() {
+        let r = select_only_result(false);
+        assert!((r.factor - 2.0).abs() < 1e-9);
+        assert!((r.mean_weight - 0.5).abs() < 1e-12); // recorded either way
+    }
+
+    #[test]
+    fn validate_warns_under_the_minimum_ops() {
+        let mut r = select_only_result(true);
+        r.total_ops = 999;
+        let warnings = validate_results(&[r]);
+        assert!(
+            warnings
+                .iter()
+                .any(|w| w.contains("999") && w.contains("1000"))
+        );
+    }
+
+    #[test]
+    fn validate_is_quiet_at_the_minimum_ops() {
+        assert_eq!(
+            validate_results(&[select_only_result(true)]),
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn calibration_toml_round_trips_the_new_fields() {
+        let toml = write_calibration_toml(&[select_only_result(true)], "t.json", "e.csv", true);
+        let data: CalibrationData = toml::from_str(&toml).unwrap();
+        assert_eq!(data.calibration.per_operation_coefficients, Some(true));
+        let s = &data.calibration.services["svc"];
+        assert_eq!(s.total_ops, Some(1000));
+        assert!((s.total_energy_kwh.unwrap() - 2e-4).abs() < 1e-9);
+        assert!((s.mean_weight.unwrap() - 0.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn old_file_without_mean_weight_prices_the_flat_proxy() {
+        let data = calibration_data("svc", 2.0, 2e-7, None);
+        assert_eq!(data.proxy_energy_kwh("svc", 0.5, true), Some(2e-7));
+        assert_eq!(data.proxy_energy_kwh("other", 0.5, true), None);
+    }
+
+    #[test]
+    fn new_file_restores_the_measured_energy_with_weights() {
+        let data = calibration_data("svc", 4.0, 2e-7, Some(0.5));
+        assert!((data.proxy_energy_kwh("svc", 0.5, true).unwrap() - 2e-7).abs() < 1e-18);
+        assert!((data.proxy_energy_kwh("svc", 1.5, true).unwrap() - 6e-7).abs() < 1e-18);
+        assert!((data.proxy_energy_kwh("svc", 1.5, false).unwrap() - 2e-7).abs() < 1e-18);
+    }
+
+    #[test]
+    fn load_calibration_file_rejects_a_non_positive_mean_weight() {
+        for bad in ["0.0", "-1.0", "nan"] {
+            let (_dir, path) = write_temp_toml(
+                "mw.toml",
+                &format!(
+                    "[calibration]\n\
+                     base_energy_per_io_op_kwh = 0.0000001\n\
+                     \n\
+                     [calibration.services]\n\
+                     \"svc\" = {{ factor = 1.0, measured_energy_per_op_kwh = 0.0000001, \
+                     mean_weight = {bad} }}\n"
+                ),
+            );
+            let err = load_calibration_file(path.to_str().unwrap()).unwrap_err();
+            assert_matches!(err, CalibrationError::Validation(_), "mean_weight = {bad}");
+        }
+    }
+
+    #[test]
+    fn load_calibration_file_rejects_an_invalid_total_energy() {
+        for bad in ["-0.5", "nan"] {
+            let (_dir, path) = write_temp_toml(
+                "te.toml",
+                &format!(
+                    "[calibration]\n\
+                     base_energy_per_io_op_kwh = 0.0000001\n\
+                     \n\
+                     [calibration.services]\n\
+                     \"svc\" = {{ factor = 1.0, measured_energy_per_op_kwh = 0.0000001, \
+                     total_energy_kwh = {bad} }}\n"
+                ),
+            );
+            let err = load_calibration_file(path.to_str().unwrap()).unwrap_err();
+            assert_matches!(
+                err,
+                CalibrationError::Validation(_),
+                "total_energy_kwh = {bad}"
+            );
+        }
+    }
+
+    #[test]
+    fn load_calibration_file_reads_the_new_fields() {
+        let (_dir, path) = write_temp_toml(
+            "new.toml",
+            "[calibration]\n\
+             base_energy_per_io_op_kwh = 0.0000001\n\
+             per_operation_coefficients = true\n\
+             \n\
+             [calibration.services]\n\
+             \"svc\" = { factor = 4.0, measured_energy_per_op_kwh = 0.0000002, \
+             total_ops = 1000, total_energy_kwh = 0.0002, mean_weight = 0.5 }\n",
+        );
+        let data = load_calibration_file(path.to_str().unwrap()).unwrap();
+        assert_eq!(data.calibration.per_operation_coefficients, Some(true));
+        assert_eq!(data.calibration.services["svc"].mean_weight, Some(0.5));
     }
 }

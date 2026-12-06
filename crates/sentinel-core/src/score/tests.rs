@@ -2708,11 +2708,15 @@ fn calibration_with_one_service(service: &str, factor: f64) -> crate::calibrate:
         crate::calibrate::ServiceCalibration {
             factor,
             measured_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH * factor,
+            total_ops: None,
+            total_energy_kwh: None,
+            mean_weight: None,
         },
     );
     crate::calibrate::CalibrationData {
         calibration: crate::calibrate::CalibrationSection {
             base_energy_per_io_op_kwh: ENERGY_PER_IO_OP_KWH,
+            per_operation_coefficients: None,
             services,
         },
     }
@@ -2915,6 +2919,7 @@ fn per_service_energy_model_inherits_cal_suffix_when_proxy() {
     let cal_data = crate::calibrate::CalibrationData {
         calibration: crate::calibrate::CalibrationSection {
             base_energy_per_io_op_kwh: ENERGY_PER_IO_OP_KWH,
+            per_operation_coefficients: None,
             services: {
                 let mut m = HashMap::new();
                 m.insert(
@@ -2922,6 +2927,9 @@ fn per_service_energy_model_inherits_cal_suffix_when_proxy() {
                     crate::calibrate::ServiceCalibration {
                         factor: 1.5,
                         measured_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH * 1.5,
+                        total_ops: None,
+                        total_energy_kwh: None,
+                        mean_weight: None,
                     },
                 );
                 m
@@ -3645,6 +3653,7 @@ fn calibration_factor_scales_proxy_energy() {
     let cal_data = crate::calibrate::CalibrationData {
         calibration: crate::calibrate::CalibrationSection {
             base_energy_per_io_op_kwh: ENERGY_PER_IO_OP_KWH,
+            per_operation_coefficients: None,
             services: {
                 let mut m = HashMap::new();
                 m.insert(
@@ -3652,6 +3661,9 @@ fn calibration_factor_scales_proxy_energy() {
                     crate::calibrate::ServiceCalibration {
                         factor: 2.0,
                         measured_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH * 2.0,
+                        total_ops: None,
+                        total_energy_kwh: None,
+                        mean_weight: None,
                     },
                 );
                 m
@@ -3674,12 +3686,64 @@ fn calibration_factor_scales_proxy_energy() {
     );
 }
 
+/// Score the 4-SELECT `order-svc` trace with weights on and the given
+/// calibration entry, and return the energy booked on `order-svc`.
+fn order_svc_energy_with_weights(entry: crate::calibrate::ServiceCalibration) -> f64 {
+    let ctx = CarbonContext {
+        default_region: None,
+        use_hourly_profiles: false,
+        per_operation_coefficients: true,
+        calibration: Some(crate::calibrate::CalibrationData {
+            calibration: crate::calibrate::CalibrationSection {
+                base_energy_per_io_op_kwh: ENERGY_PER_IO_OP_KWH,
+                per_operation_coefficients: Some(true),
+                services: HashMap::from([("order-svc".to_string(), entry)]),
+            },
+        }),
+        ..CarbonContext::default()
+    };
+    let trace = make_trace_with_region("t", "eu-west-3", 4);
+    let (_, summary, _) = score_green(&[trace], vec![], Some(&ctx));
+    summary.per_service_energy_kwh["order-svc"]
+}
+
+#[test]
+fn calibrated_select_only_service_scores_its_measured_energy() {
+    // The calibration measured 3e-7 kWh per op on a SELECT-only service
+    // (mean weight 0.5): with weights on, each SELECT is billed that
+    // measurement, not half of it, whatever the stored factor says (3.0 is
+    // the flat one, a weighted run would store 6.0).
+    let energy = order_svc_energy_with_weights(crate::calibrate::ServiceCalibration {
+        factor: 3.0,
+        measured_energy_per_op_kwh: 3e-7,
+        total_ops: Some(4_000),
+        total_energy_kwh: Some(1.2e-3),
+        mean_weight: Some(0.5),
+    });
+    assert!((energy - 4.0 * 3e-7).abs() < 1e-15, "{energy}");
+}
+
+#[test]
+fn old_calibration_file_scores_the_measured_energy_with_weights_on() {
+    // A file written before per-verb weighting has no mean weight: its
+    // factor prices the flat proxy, weights ignored for that service.
+    let energy = order_svc_energy_with_weights(crate::calibrate::ServiceCalibration {
+        factor: 3.0,
+        measured_energy_per_op_kwh: 3e-7,
+        total_ops: None,
+        total_energy_kwh: None,
+        mean_weight: None,
+    });
+    assert!((energy - 4.0 * 3e-7).abs() < 1e-15, "{energy}");
+}
+
 #[test]
 fn calibration_appends_cal_suffix_to_model_tag() {
     let trace = make_trace_with_region("trace-1", "eu-west-3", 4);
     let cal_data = crate::calibrate::CalibrationData {
         calibration: crate::calibrate::CalibrationSection {
             base_energy_per_io_op_kwh: ENERGY_PER_IO_OP_KWH,
+            per_operation_coefficients: None,
             services: {
                 let mut m = HashMap::new();
                 m.insert(
@@ -3687,6 +3751,9 @@ fn calibration_appends_cal_suffix_to_model_tag() {
                     crate::calibrate::ServiceCalibration {
                         factor: 1.5,
                         measured_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH * 1.5,
+                        total_ops: None,
+                        total_energy_kwh: None,
+                        mean_weight: None,
                     },
                 );
                 m
@@ -3719,6 +3786,7 @@ fn calibration_not_applied_when_scaphandre_overrides() {
     let cal_data = crate::calibrate::CalibrationData {
         calibration: crate::calibrate::CalibrationSection {
             base_energy_per_io_op_kwh: ENERGY_PER_IO_OP_KWH,
+            per_operation_coefficients: None,
             services: {
                 let mut m = HashMap::new();
                 m.insert(
@@ -3726,6 +3794,9 @@ fn calibration_not_applied_when_scaphandre_overrides() {
                     crate::calibrate::ServiceCalibration {
                         factor: 3.0,
                         measured_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH * 3.0,
+                        total_ops: None,
+                        total_energy_kwh: None,
+                        mean_weight: None,
                     },
                 );
                 m

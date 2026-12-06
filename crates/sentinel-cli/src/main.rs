@@ -1571,7 +1571,11 @@ fn cmd_calibrate(
         }
     };
 
-    let results = match sentinel_core::calibrate::calibrate(&events, &readings) {
+    let results = match sentinel_core::calibrate::calibrate(
+        &events,
+        &readings,
+        config.green.per_operation_coefficients,
+    ) {
         Ok(r) => r,
         Err(e) => {
             eprintln!(
@@ -1590,7 +1594,11 @@ fn cmd_calibrate(
     }
 
     let window_secs = {
-        let min_ts = readings.iter().map(|r| r.timestamp_ms).min().unwrap_or(0);
+        let min_ts = readings
+            .iter()
+            .map(|r| r.interval_start_ms.unwrap_or(r.timestamp_ms))
+            .min()
+            .unwrap_or(0);
         let max_ts = readings.iter().map(|r| r.timestamp_ms).max().unwrap_or(0);
         max_ts.saturating_sub(min_ts) as f64 / 1000.0
     };
@@ -1622,6 +1630,7 @@ fn cmd_calibrate(
         &results,
         &traces_path.display().to_string(),
         &energy_path.display().to_string(),
+        config.green.per_operation_coefficients,
     );
     match write_file_no_follow(output_path, toml_content.as_bytes()) {
         Ok(()) => {

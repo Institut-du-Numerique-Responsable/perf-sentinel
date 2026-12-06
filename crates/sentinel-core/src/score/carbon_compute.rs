@@ -586,26 +586,22 @@ fn resolve_span_intensity<'a>(
 /// factor was applied. A measured entry replaces the proxy model
 /// (calibrated or not) on the same perimeter, the emitting service's host.
 /// If no snapshot entry exists, the proxy model is used with optional
-/// per-operation weighting and optional per-service calibration factor.
+/// per-operation weighting, or a calibrated per-service figure that
+/// replaces it (see `CalibrationData::proxy_energy_kwh`).
 fn resolve_span_energy(
     span: &crate::normalize::NormalizedEvent,
     ctx: &CarbonContext,
 ) -> (f64, Option<&'static str>, bool) {
-    let mut proxy_energy_kwh = if ctx.per_operation_coefficients {
-        ENERGY_PER_IO_OP_KWH * energy_coefficient(&span.event)
+    let weight = if ctx.per_operation_coefficients {
+        energy_coefficient(&span.event)
     } else {
-        ENERGY_PER_IO_OP_KWH
+        1.0
     };
-    let calibrated = if let Some(ref cal) = ctx.calibration {
-        if let Some(factor) = cal.factor_for(&span.event.service) {
-            proxy_energy_kwh *= factor;
-            true
-        } else {
-            false
-        }
-    } else {
-        false
-    };
+    let calibrated_energy_kwh = ctx.calibration.as_ref().and_then(|cal| {
+        cal.proxy_energy_kwh(&span.event.service, weight, ctx.per_operation_coefficients)
+    });
+    let calibrated = calibrated_energy_kwh.is_some();
+    let proxy_energy_kwh = calibrated_energy_kwh.unwrap_or(ENERGY_PER_IO_OP_KWH * weight);
     let (energy_kwh, measured_model) = match &ctx.energy_snapshot {
         Some(snapshot) => match snapshot.get(span.event.service.as_ref()) {
             Some(entry) => (entry.energy_per_op_kwh, Some(entry.model_tag)),

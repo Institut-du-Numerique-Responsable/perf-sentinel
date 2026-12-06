@@ -90,7 +90,7 @@ sort avec le code 2 avant la lecture de tout fichier.
 | `report`       | Dashboard HTML single-file pour l'exploration post-mortem dans n'importe quel navigateur. Accepte un fichier de traces, un Report JSON pré-calculé, ou stdin via `--input -` (auto-détecte array-d'events vs objet Report, tolérant au BOM) |
 | `tempo`        | Récupère des traces depuis une API HTTP Grafana Tempo (par ID de trace ou par recherche service puis récupération) et les fait passer dans le pipeline d'analyse. Conditionné à la feature `tempo`                                          |
 | `jaeger-query` | Récupère des traces depuis n'importe quel backend qui parle l'API de requête Jaeger (Jaeger, Victoria Traces) et les fait passer dans le pipeline d'analyse. Conditionné à la feature `jaeger-query`                                        |
-| `calibrate`    | Corrèle un fichier de traces avec des mesures d'énergie prises sur l'hôte propre de chaque service (Scaphandre, CSV cloud monitoring) et émet un TOML de coefficients I/O-vers-énergie à charger via `[green] calibration_file`. Une série portée par plusieurs services (mêmes horodatages et mêmes valeurs) est signalée, car chaque facteur chiffrerait la lecture entière : la garder sur un seul service ou la répartir avant |
+| `calibrate`    | Corrèle un fichier de traces avec des mesures d'énergie prises sur l'hôte propre de chaque service (Scaphandre, CSV cloud monitoring) et émet un TOML de coefficients I/O-vers-énergie à charger via `[green] calibration_file`. Une série portée par plusieurs services (mêmes horodatages et mêmes valeurs) est signalée, car chaque facteur chiffrerait la lecture entière : la garder sur un seul service ou la répartir avant. L'énergie et les ops sont comptées sur le même intervalle de chaque service, et le facteur suit `[green] per_operation_coefficients` (voir `[green] calibration_file`) |
 
 ## Sections
 
@@ -815,12 +815,28 @@ Perf Sentinel est un logiciel AGPL-3.0, et les divulgations qu'il produit sont p
 
 #### `[green] calibration_file` (optionnel)
 
-Chemin vers un fichier TOML de calibration généré par `perf-sentinel calibrate`. Quand il est présent, les facteurs de calibration par service sont chargés avec la configuration et multiplient l'énergie du modèle proxy par opération. Sans effet sur l'énergie de n'importe quel backend mesuré. À côté d'une source de base ou de broker (`[green.database_static]`, `[green.broker_static]`, `[green.alumet.database]` ou `[green.alumet.broker]`), le chargement émet un avertissement : les lectures fournies à `calibrate` doivent exclure ces hôtes, dont l'énergie entre déjà dans les totaux comme un terme d'hôte, sinon elle compte deux fois.
+Chemin vers un fichier TOML de calibration généré par `perf-sentinel calibrate`. Quand il est présent, les entrées par service sont chargées avec la configuration et chiffrent l'énergie du modèle proxy par opération des services qu'elles listent. Sans effet sur l'énergie de n'importe quel backend mesuré. À côté d'une source de base ou de broker (`[green.database_static]`, `[green.broker_static]`, `[green.alumet.database]` ou `[green.alumet.broker]`), le chargement émet un avertissement : les lectures fournies à `calibrate` doivent exclure ces hôtes, dont l'énergie entre déjà dans les totaux comme un terme d'hôte, sinon elle compte deux fois.
 
 ```toml
 [green]
 calibration_file = ".perf-sentinel-calibration.toml"
 ```
+
+**Contenu du fichier.** La table `[calibration]` porte `per_operation_coefficients`, la pondération avec laquelle les facteurs ont été calculés. Chaque entrée de service porte `factor`, `measured_energy_per_op_kwh`, `total_ops`, `total_energy_kwh` et `mean_weight`, le poids moyen par verbe des ops calibrées (enregistré que les poids soient actifs ou non). Avec `[green] per_operation_coefficients` actif, `factor` est l'énergie mesurée rapportée à l'énergie proxy des mêmes ops (`total_energy_kwh` sur `ENERGY_PER_IO_OP_KWH` fois la somme de leurs poids). Inactif, c'est le rapport à plat `measured_energy_per_op_kwh` sur `ENERGY_PER_IO_OP_KWH`.
+
+**Comment un service calibré est chiffré.** C'est la pondération de la configuration en cours qui décide, pas celle de la calibration. `weight` est le poids par verbe du span (verbe SQL ou palier de taille de réponse HTTP).
+
+| Entrée                                                         | `per_operation_coefficients` | Énergie d'une op                                                                |
+|----------------------------------------------------------------|------------------------------|---------------------------------------------------------------------------------|
+| `mean_weight` présent                                          | actif                        | `measured_energy_per_op_kwh × weight / mean_weight`                             |
+| `mean_weight` présent                                          | inactif                      | `measured_energy_per_op_kwh`                                                    |
+| pas de `mean_weight` (fichier écrit avant les poids par verbe) | actif ou inactif             | `ENERGY_PER_IO_OP_KWH × factor`, le proxy à plat, poids ignorés pour le service |
+
+Un service est donc facturé à son énergie mesurée en total, quel que soit son mélange de verbes. Avant, un service qui ne faisait que des SELECT était facturé environ moitié moins avec les poids actifs, parce que le facteur à plat était multiplié par le poids 0,5 d'un SELECT. Un fichier sans `mean_weight` se charge avec un seul avertissement qui demande de relancer `perf-sentinel calibrate`.
+
+**Fenêtre de calibration.** Les ops et l'énergie sont comptées sur le même intervalle, service par service. Une ligne `power_watts` couvre l'intervalle depuis la ligne précédente du même service. Une ligne `energy_kwh` couvre elle aussi l'intervalle depuis la ligne précédente de son service, et la première ligne d'un service ne fait qu'ouvrir la fenêtre : elle ne dit pas depuis quand elle court, son énergie n'est donc pas comptée. Un service demande ainsi au moins deux lignes `energy_kwh`, sinon il est ignoré avec un avertissement. Les ops comptées sont celles horodatées entre le début de la fenêtre et la dernière ligne, bornes comprises.
+
+**Lire le facteur.** Le facteur est une énergie moyenne par op sur la fenêtre, puissance au repos de l'hôte comprise. C'est une part attributionnelle de l'hôte, pas l'énergie marginale d'une op de plus. Un service calibré sur moins de 1 000 ops reçoit un avertissement à l'exécution de `calibrate`. Ce seuil est un jugement, pas une borne statistique : en dessous, le chiffre par op repose sur trop peu d'ops pour qu'on s'y fie.
 
 **Limites de taille d'entrée pour `perf-sentinel calibrate`.** Les deux entrées sont plafonnées pour éviter une consommation mémoire incontrôlée : le fichier `--traces` est plafonné à 1 Gio (plafond batch fixe depuis 0.8.7, identique à `analyze`) et le CSV `--measured-energy` est plafonné à 64 Mio. Calibrate termine avec une erreur claire si l'un des fichiers dépasse sa limite. 64 Mio est généreux pour des milliers d'échantillons RAPL par minute. Si vous avez besoin de plus, ouvrez une issue décrivant la charge de travail.
 
