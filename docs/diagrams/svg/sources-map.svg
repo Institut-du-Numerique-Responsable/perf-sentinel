@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="960" height="770" viewBox="0 0 960 770" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sources-map-title sources-map-desc" id="sources-map-root">
+<svg width="960" height="786" viewBox="0 0 960 786" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sources-map-title sources-map-desc" id="sources-map-root">
           <title id="sources-map-title">Sources behind each stage of the chain</title>
           <desc id="sources-map-desc">Six stages, from ingestion to the Hub statistics, each tied to the domain of docs/SOURCES.md that backs it and to the status most of that domain's entries carry. Ingestion and normalization have no domain. Energy E rests on peer-reviewed work on energy measurement, power models and database energy. Intensity I and PUE rest on datasets, the PUE values on provider and Uptime Institute reports. Embodied M rests on standards and guidance, the Boavizta envelope on tool documentation. Detection quality and Hub statistics have no entry yet. Judgement factors, Perf Sentinel's own choices, feed detection, E, I and PUE, M and the Hub incident rules.</desc>
           <defs>
@@ -72,7 +72,7 @@
           <circle cx="600" cy="546" r="4.5" fill="#ffffff" stroke="#4f6357" stroke-width="1.2" stroke-dasharray="2,2"/>
           <text x="614" y="549.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">NO ENTRY YET</text>
           <text x="614" y="567" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Statistics: correlation, rates and proportions</text>
-          <rect x="40" y="84" width="248" height="484" rx="6" fill="#ffffff" stroke="#107a56" stroke-width="1.4"/>
+          <rect x="40" y="84" width="248" height="500" rx="6" fill="#ffffff" stroke="#107a56" stroke-width="1.4"/>
           <text x="56" y="112" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Judgement factors</text>
           <polygon points="266,101 272,107 266,113 260,107" fill="#107a56"/>
           <text x="56" y="132" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Perf Sentinel's own choices,</text>
@@ -82,6 +82,7 @@
           <text x="56" y="374" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">I and PUE factors</text>
           <text x="56" y="462" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">M factor and allocation</text>
           <text x="56" y="550" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">incident link rules</text>
+          <text x="56" y="566" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">(heuristics)</text>
           <!-- top -->
           <text x="40" y="40" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Each stage, the domain of the sources registry behind it, and the status most of that domain's entries carry.</text>
           <line x1="40" y1="610.0" x2="920" y2="610.0" stroke="#e3e8e5" stroke-width="1"/>
@@ -99,8 +100,9 @@
           <path d="M40,678 L72,678" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#sources-map-sources-map-arrow)"/>
           <text x="82" y="682" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">CHAIN</text>
           <path d="M149,678 L181,678" fill="none" stroke="#4f6357" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#sources-map-sources-map-arrow)"/>
-          <text x="191" y="682" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">BACKED BY</text>
-          <text x="40" y="714" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">The domains also hold preprints, theses, industry reports and tool documentation.</text>
-          <text x="40" y="730" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Reference frameworks (RGESN crosswalk, share-card equivalences) sit outside this chain.</text>
-          <text x="40" y="746" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Every entry and every judgement factor is listed below.</text>
+          <text x="191" y="682" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">FEEDS</text>
+          <text x="40" y="714" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">A status gives the standing of a domain's sources, not proof of the figures Perf Sentinel draws from them.</text>
+          <text x="40" y="730" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">The domains also hold preprints, theses, industry reports and tool documentation.</text>
+          <text x="40" y="746" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Reference frameworks (RGESN crosswalk, share-card equivalences) sit outside this chain.</text>
+          <text x="40" y="762" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Every entry and every judgement factor is listed below.</text>
         </svg>

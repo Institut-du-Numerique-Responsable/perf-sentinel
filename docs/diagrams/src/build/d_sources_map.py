@@ -26,7 +26,7 @@ W = 960
 TITLE_FR = "Les sources de chaque étape de la chaîne"
 DESC_FR = ("Six étapes, de l'ingestion aux statistiques du Hub, chacune reliée au domaine de docs/SOURCES.md qui "
            "la soutient et au statut que portent la plupart de ses entrées. L'ingestion et la normalisation "
-           "n'ont pas de domaine. L'énergie E s'appuie sur des travaux relus par les pairs : mesure de l'énergie, "
+           "n'ont pas de domaine. L'énergie E s'appuie sur des travaux à comité de lecture : mesure de l'énergie, "
            "modèles de puissance, énergie des bases de données. L'intensité I et le PUE s'appuient sur des jeux "
            "de données, les valeurs de PUE sur des rapports des fournisseurs et de l'Uptime Institute. Le carbone "
            "incorporé M s'appuie sur des normes et des guides, l'enveloppe Boavizta sur une documentation d'outil. "
@@ -47,8 +47,13 @@ GRID = "Grid carbon intensity, PUE and grid data"
 LIFE = "Life cycle, embodied carbon and accounting frameworks"
 DETECT_Q = "Detection quality and developer feedback"
 STATS = "Statistics: correlation, rates and proportions"
-# Domain -> drawn class, "none" for a domain with no entry yet.
+# Domain -> drawn class, "none" for a domain with no entry yet. The drawing
+# takes its marks and status labels from here, check_registry() holds it to
+# the registry.
 DRAWN = {ENERGY: "peer", DATABASE: "peer", GRID: "data", LIFE: "guide", DETECT_Q: "none", STATS: "none"}
+LABEL = {"peer": "Peer-reviewed", "guide": "Standard or guidance", "data": "Dataset", "none": "No entry yet"}
+# English domain names too long for one line of the annotation column.
+EN_BREAK = {LIFE: "Life cycle, embodied carbon\nand accounting frameworks"}
 
 
 def registry_statuses() -> dict[str, list[str]]:
@@ -63,12 +68,16 @@ def registry_statuses() -> dict[str, list[str]]:
 
 
 def check_registry():
-    """The drawn class of each domain is the most common status of its entries."""
+    """The drawn class of each domain is the most common status of its entries,
+    and no other status ties with it."""
     found = registry_statuses()
     for domain, drawn in DRAWN.items():
         assert domain in found, f"{SLUG}: no `## {domain}` in docs/SOURCES.md"
         counts = collections.Counter(CLASS.get(s, s) for s in found[domain])
-        top = counts.most_common(1)[0][0] if counts else "none"
+        ranked = counts.most_common(2)
+        assert len(ranked) < 2 or ranked[0][1] > ranked[1][1], \
+            f"{SLUG}: {domain} has no single dominant status ({dict(counts)})"
+        top = ranked[0][0] if ranked else "none"
         assert top == drawn, f"{SLUG}: {domain} is drawn {drawn}, its entries are mostly {top} ({dict(counts)})"
 
 
@@ -88,26 +97,25 @@ FR = {
     "E factors and operation weights": "facteurs et poids de E",
     "I and PUE factors": "facteurs de I et du PUE",
     "M factor and allocation": "facteur et allocation de M",
-    "incident link rules": "règles de liaison d'incidents",
+    "incident link rules\n(heuristics)": "règles de liaison d'incidents\n(heuristiques)",
     "No registry domain": "Aucun domaine au registre",
     "formats parsed, nothing estimated": "des formats lus, aucune estimation",
     "No entry yet": "Pas encore d'entrée",
-    "Peer-reviewed": "Relu par les pairs",
+    "Peer-reviewed": "À comité de lecture",
     "Dataset": "Jeu de données",
     "Standard or guidance": "Norme ou guide",
     "Judgement": "Jugement",
     ENERGY: "Mesure de l'énergie et modèles de puissance",
     DATABASE: "Énergie des bases de données et du logiciel",
     GRID: "Intensité carbone du réseau, PUE\net données du réseau électrique",
-    "Life cycle, embodied carbon": "Cycle de vie, carbone incorporé",
-    "and accounting frameworks": "et cadres comptables",
+    LIFE: "Cycle de vie, carbone incorporé\net cadres comptables",
     DETECT_Q: "Qualité de la détection\net retours des développeurs",
     STATS: "Statistiques : corrélation,\ntaux et proportions",
     "PUE values: provider and Uptime reports": "PUE : rapports des fournisseurs et d'Uptime",
     "Boavizta envelope: tool documentation": "Enveloppe Boavizta : documentation d'outil",
     "Dominant status of the domain": "Statut dominant du domaine",
     "chain": "chaîne",
-    "backed by": "appuyé sur",
+    "feeds": "alimente",
 }
 HEAD = {
     "en": ("Each stage, the domain of the sources registry behind it, and the status most of that domain's "
@@ -116,27 +124,38 @@ HEAD = {
            "plupart des entrées de ce domaine.",),
 }
 FOOT = {
-    "en": ("The domains also hold preprints, theses, industry reports and tool documentation.",
+    "en": ("A status gives the standing of a domain's sources, not proof of the figures Perf Sentinel draws "
+           "from them.",
+           "The domains also hold preprints, theses, industry reports and tool documentation.",
            "Reference frameworks (RGESN crosswalk, share-card equivalences) sit outside this chain.",
            "Every entry and every judgement factor is listed below."),
-    "fr": ("Les domaines comptent aussi des prépublications, des thèses, des rapports d'industrie et des "
+    "fr": ("Un statut dit le niveau de relecture des sources d'un domaine, il ne prouve pas les chiffres que "
+           "Perf Sentinel en tire.",
+           "Les domaines comptent aussi des prépublications, des thèses, des rapports d'industrie et des "
            "documentations d'outil.",
            "Les référentiels (correspondance RGESN, équivalences des cartes à partager) restent hors de cette "
            "chaîne.",
            "Chaque entrée et chaque facteur de jugement sont détaillés plus bas."),
 }
 
-# Stage, its domain annotation (glyph, status, lines, note), and the judgement
-# values it holds, None when the judgement table has none for it.
+# Stage, its registry domains, a note under them, and the judgement values it
+# holds (None when the judgement table has none for it).
 STAGES = [
-    ("Ingestion and normalization", (None, "No registry domain", [], "formats parsed, nothing estimated"), None),
-    ("Detection", ("none", "No entry yet", [DETECT_Q], None), "detection thresholds"),
-    ("Energy E", ("peer", "Peer-reviewed", [ENERGY, DATABASE], None), "E factors and operation weights"),
-    ("Intensity I and PUE", ("data", "Dataset", [GRID], "PUE values: provider and Uptime reports"), "I and PUE factors"),
-    ("Embodied M", ("guide", "Standard or guidance", ["Life cycle, embodied carbon", "and accounting frameworks"],
-                    "Boavizta envelope: tool documentation"), "M factor and allocation"),
-    ("Hub statistics", ("none", "No entry yet", [STATS], None), "incident link rules"),
+    ("Ingestion and normalization", [], "formats parsed, nothing estimated", None),
+    ("Detection", [DETECT_Q], None, "detection thresholds"),
+    ("Energy E", [ENERGY, DATABASE], None, "E factors and operation weights"),
+    ("Intensity I and PUE", [GRID], "PUE values: provider and Uptime reports", "I and PUE factors"),
+    ("Embodied M", [LIFE], "Boavizta envelope: tool documentation", "M factor and allocation"),
+    ("Hub statistics", [STATS], None, "incident link rules\n(heuristics)"),
 ]
+
+
+def stage_kind(domains):
+    """The drawn class of a stage, from its domains, which must agree; None
+    for a stage with no registry domain."""
+    kinds = {DRAWN[d] for d in domains}
+    assert len(kinds) <= 1, f"{SLUG}: the domains {domains} of one stage disagree on their status ({kinds})"
+    return kinds.pop() if kinds else None
 
 
 def glyph(f, kind, x, y):
@@ -162,7 +181,10 @@ def draw(theme, prefix, lang="en"):
     sx, sw, sh, pitch, top = 328, 224, 44, 88, 84
     gx, tx = 600, 614
     centres = []
-    for i, (name, (kind, status, lines, note), _) in enumerate(STAGES):
+    for i, (name, domains, note, _) in enumerate(STAGES):
+        kind = stage_kind(domains)
+        status = LABEL[kind] if kind else "No registry domain"
+        lines = [EN_BREAK.get(d, d) if lang == "en" else f.t(d) for d in domains]
         y = top + i * pitch
         cy = y + sh / 2
         centres.append(cy)
@@ -175,7 +197,7 @@ def draw(theme, prefix, lang="en"):
             f.wire([(gx - 10, cy), (sx + sw, cy)], dashed=True)
             f.raw(glyph(f, kind, gx, cy), "nodes")
         f.text(tx, cy + 3.5, status, "tag", fill="ink")
-        body = [part for s in lines for part in f.t(s).split("\n")]
+        body = [part for s in lines for part in s.split("\n")]
         yb = f.text_lines(tx, cy + 21, body, "bodyink")
         if note:
             f.text(tx, yb + 16 if body else yb, note, "body")
@@ -183,16 +205,17 @@ def draw(theme, prefix, lang="en"):
     # Judgement factors: the accent node, one line per stage that holds a value
     # of the registry's judgement table, level with its wire.
     jx, jw = 40, 248
-    jy, jh = top, centres[-1] + sh / 2 - top
+    # The last item takes two lines: the node runs 16 px past the chain for it.
+    jy, jh = top, centres[-1] + sh / 2 + 16 - top
     # Accent border on the node fill: a tinted slab this tall outweighs the chain.
     f.raw(f'<rect x="{jx}" y="{jy}" width="{jw}" height="{fmt(jh)}" rx="6" fill="{f.c("node")}" '
           f'stroke="{f.c("accent")}" stroke-width="1.4"/>', "nodes")
     f.text(jx + 16, jy + 28, "Judgement factors", "name")
     f.raw(glyph(f, "judgement", jx + jw - 22, jy + 23), "nodes")
     f.text_lines(jx + 16, jy + 48, [f.t("Perf Sentinel's own choices,"), f.t("no source sets their value")], "body")
-    for (_, _, judged), cy in zip(STAGES, centres):
+    for (*_, judged), cy in zip(STAGES, centres):
         if judged:
-            f.text(jx + 16, cy + 4, judged, "bodyink")
+            f.text_lines(jx + 16, cy + 4, f.t(judged).split("\n"), "bodyink")
             f.wire([(jx + jw, cy), (sx, cy)], dashed=True)
 
     # Legend.
@@ -201,14 +224,14 @@ def draw(theme, prefix, lang="en"):
     f.text(40, ly, "Dominant status of the domain", "eyebrow", layer="top")
     lx = 40
     row = ly + 24
-    for kind, label in (("peer", "Peer-reviewed"), ("guide", "Standard or guidance"), ("data", "Dataset"),
-                        ("judgement", "Judgement"), ("none", "No entry yet")):
+    for kind, label in [(k, LABEL[k]) for k in ("peer", "guide", "data")] + [("judgement", "Judgement"),
+                                                                             ("none", LABEL["none"])]:
         f.raw(glyph(f, kind, lx + 6, row - 4), "top")
         f.text(lx + 18, row, label, "tag", fill="ink", layer="top")
         lx += 18 + len(f.t(label)) * 10 * 0.70 + 28
     lx = 40
     row += 24
-    for dashed, label in ((False, "chain"), (True, "backed by")):
+    for dashed, label in ((False, "chain"), (True, "feeds")):
         f.wire([(lx, row - 4), (lx + 32, row - 4)], dashed=dashed, layer="top")
         f.text(lx + 42, row, label, "tag", fill="ink", layer="top")
         lx += 42 + len(f.t(label)) * 10 * 0.70 + 32
