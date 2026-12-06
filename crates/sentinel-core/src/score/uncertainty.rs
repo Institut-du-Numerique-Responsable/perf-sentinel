@@ -45,6 +45,30 @@ use crate::report::is_declared_model;
 /// factor, a term or one of these rules requires a new identifier.
 pub const UNCERTAINTY_MODEL: &str = "ghg_lognormal_bounds_v1";
 
+/// The note the CLI and the TUI print under the CO₂ figures, keyed on the
+/// `uncertainty_model` of the report they read. A report from before the
+/// bounds carries the old nominal x2 band. The model id comes from the input,
+/// so an unknown one is never echoed.
+#[must_use]
+pub fn bounds_note(uncertainty_model: &str) -> &'static str {
+    match uncertainty_model {
+        UNCERTAINTY_MODEL => {
+            "Note: CO\u{2082} low and high bounds add up the multiplicative uncertainty of each \
+             term (ghg_lognormal_bounds_v1). The operational term spans about \u{00d7}10 on the \
+             uncalibrated I/O proxy. See docs/LIMITATIONS.md."
+        }
+        "" => {
+            "Note: this report predates per-term bounds. CO\u{2082} low and high are a nominal \
+             \u{00d7}2 band (low = mid/2, high = mid\u{00d7}2), not a derived bound. \
+             See docs/LIMITATIONS.md."
+        }
+        _ => {
+            "Note: CO\u{2082} low and high bounds come from an uncertainty model this version \
+             does not describe. See docs/LIMITATIONS.md."
+        }
+    }
+}
+
 /// Energy factor of the I/O proxy, a bracket of `/10` and `x10`.
 /// Judgement: the docs already call the coefficient an order of magnitude and
 /// no study validates a per-operation coefficient. Moawad 2026 (preprint) and
@@ -435,6 +459,17 @@ pub const FACTOR_TABLE: [FactorRow; 15] = [
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Each kind of report gets the note of its own bounds, and the model id
+    /// of an unknown model is not echoed back.
+    #[test]
+    fn the_bounds_note_follows_the_model_of_the_report() {
+        assert!(bounds_note(UNCERTAINTY_MODEL).contains(UNCERTAINTY_MODEL));
+        assert!(bounds_note("").contains("nominal"));
+        let other = bounds_note("\u{1b}[2Jinjected_v9");
+        assert!(other.contains("does not describe"), "{other}");
+        assert!(!other.contains("injected"), "{other}");
+    }
 
     fn k(values: &[f64]) -> Factor {
         combine(

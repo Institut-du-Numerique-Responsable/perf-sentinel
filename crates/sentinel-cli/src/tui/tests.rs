@@ -477,27 +477,38 @@ fn analyze_view_renders_gate_and_offenders() {
     assert!(text.contains("fixed heuristic thresholds"), "got: {text}");
 }
 
+/// The mandatory note follows the model of the bounds: a report from before
+/// them reads as the old nominal x2 band, a current one as per-term bounds.
 #[test]
 fn analyze_view_renders_carbon_block_and_uncertainty_note() {
-    let green_summary: GreenSummary = serde_json::from_str(
-        r#"{"total_io_ops":100,"avoidable_io_ops":42,"io_waste_ratio":0.42,"io_waste_ratio_band":"high","top_offenders":[],"co2":{"total":{"low":0.5,"mid":1.0,"high":2.0,"model":"io_proxy_v3","methodology":"sci_v1"},"avoidable":{"low":0.2,"mid":0.4,"high":0.8,"model":"io_proxy_v3","methodology":"sci_v1"},"operational_gco2":0.9,"embodied_gco2":0.1}}"#,
-    )
-    .unwrap();
-    let quality_gate: QualityGate = serde_json::from_str(r#"{"passed":true,"rules":[]}"#).unwrap();
-    let analysis: Analysis =
-        serde_json::from_str(r#"{"duration_ms":1,"events_processed":1,"traces_analyzed":1}"#)
-            .unwrap();
-    let app = make_test_app().with_summary(AnalyzeSummary {
-        green_summary,
-        quality_gate,
-        analysis,
-    });
-    let text = line_text(&app.build_analyze_lines());
-    assert!(text.contains("Est. CO"), "carbon block missing: {text}");
-    assert!(
-        text.contains("multiplicative uncertainty"),
-        "mandatory uncertainty note missing: {text}"
-    );
+    for (model_field, note) in [
+        ("", "nominal"),
+        (
+            r#","uncertainty_model":"ghg_lognormal_bounds_v1""#,
+            "multiplicative uncertainty",
+        ),
+    ] {
+        let green_summary: GreenSummary = serde_json::from_str(&format!(
+            r#"{{"total_io_ops":100,"avoidable_io_ops":42,"io_waste_ratio":0.42,"io_waste_ratio_band":"high","top_offenders":[],"co2":{{"total":{{"low":0.5,"mid":1.0,"high":2.0,"model":"io_proxy_v3","methodology":"sci_v1"}},"avoidable":{{"low":0.2,"mid":0.4,"high":0.8,"model":"io_proxy_v3","methodology":"sci_v1"}},"operational_gco2":0.9,"embodied_gco2":0.1{model_field}}}}}"#
+        ))
+        .unwrap();
+        let quality_gate: QualityGate =
+            serde_json::from_str(r#"{"passed":true,"rules":[]}"#).unwrap();
+        let analysis: Analysis =
+            serde_json::from_str(r#"{"duration_ms":1,"events_processed":1,"traces_analyzed":1}"#)
+                .unwrap();
+        let app = make_test_app().with_summary(AnalyzeSummary {
+            green_summary,
+            quality_gate,
+            analysis,
+        });
+        let text = line_text(&app.build_analyze_lines());
+        assert!(text.contains("Est. CO"), "carbon block missing: {text}");
+        assert!(
+            text.contains(note),
+            "mandatory uncertainty note missing ({note}): {text}"
+        );
+    }
 }
 
 #[test]

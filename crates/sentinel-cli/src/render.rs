@@ -1262,15 +1262,13 @@ fn print_green_summary(
     }
 
     // Mandatory disclaimer: only shown when CO₂ estimates were emitted,
-    // to avoid noise when green scoring is disabled.
-    // The bounds come from `score::uncertainty`. Only the operational term
-    // has a fixed span to quote: about x10 on the uncalibrated I/O proxy.
-    if summary.co2.is_some() {
+    // to avoid noise when green scoring is disabled. Its text follows the
+    // model of the bounds, so a `--input` report from before them reads right.
+    if let Some(co2) = &summary.co2 {
         println!();
         println!(
-            "  {dim}Note: CO\u{2082} low and high bounds add up the multiplicative uncertainty \
-             of each term (ghg_lognormal_bounds_v1). The operational term spans about \
-             \u{00d7}10 on the uncalibrated I/O proxy. See docs/LIMITATIONS.md.{reset}"
+            "  {dim}{}{reset}",
+            sentinel_core::score::uncertainty::bounds_note(&co2.uncertainty_model)
         );
     }
 

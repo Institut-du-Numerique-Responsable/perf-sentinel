@@ -1665,7 +1665,8 @@
     ]},
     total_co2: { t: "Total CO2", u: METHO_URL + "#carbon-bounds", s: [
       ["What it measures", "Everything the analyzed traffic emitted, by the SCI v1.0 numerator: operational `(E x I)` plus embodied `M` plus network transport `T`, summed over traces and scored per region when spans carry `cloud.region`."],
-      ["How the bounds work", "low and high add up the bounds of each term (`ghg_lognormal_bounds_v1`): operational energy x PUE x intensity per energy source, embodied, transport and host terms. The operational term spans about x10 where energy comes from the uncalibrated I/O model and under x2 where RAPL or a BMC measures it. Embodied adds x3 and transport is asymmetric, so the total band depends on their share. The estimate is trusted to a factor, not to a percent. The model tag after it is the window's carbon model: an energy backend (`kepler_ebpf` is Kepler, RAPL, active power only, the name is historical), the I/O proxy with its grid intensity (`io_proxy_v3` monthly x hourly, `v2` hourly, `v1` annual) or `electricity_maps_api` (Electricity Maps) and `grid_operator_api` (a grid operator feed) for live grid intensity, `+cal` when calibration rescaled the I/O model. The Energy card says how the energy figure was obtained, by an energy backend or from I/O counts."],
+      ["How the bounds work", "low and high add up the bounds of each term (`ghg_lognormal_bounds_v1`): operational energy x PUE x intensity per energy source, embodied, transport and host terms. The operational term spans about x10 where energy comes from the uncalibrated I/O model and under x2 where RAPL or a BMC measures it. Embodied adds x3 and transport is asymmetric, so the total band depends on their share. The estimate is trusted to a factor, not to a percent."],
+      ["The model tag", "The tag after the bounds is the window's carbon model: an energy backend (`kepler_ebpf` is Kepler, RAPL, active power only, the name is historical), the I/O proxy with its grid intensity (`io_proxy_v3` monthly x hourly, `v2` hourly, `v1` annual) or `electricity_maps_api` (Electricity Maps) and `grid_operator_api` (a grid operator feed) for live grid intensity, `+cal` when calibration rescaled the I/O model. The Energy card says how the energy figure was obtained, by an energy backend or from I/O counts."],
       ["Limits", "A directional estimate for comparing runs and finding waste, not a wattmeter reading, and the project says so in its methodology."]
     ]},
     energy: { t: "Energy", u: METHO_URL + "#energy-per-operation", s: [
@@ -3724,7 +3725,18 @@
     var t = tag.endsWith("+cal") ? tag.slice(0, -4) : tag;
     return ENERGY_TAG_RE.test(t) ? t : null;
   }
-  // The bracket plus co2.total.model, as the CLI's Est. CO2 line prints
+  // The reading of the CO2 bounds when the report was not written under this
+  // version's model, as score::uncertainty::bounds_note words it: a report
+  // from before the bounds carries the old nominal x2 band. Null under the
+  // current model, whose texts stand. An unknown model id is not echoed.
+  var BOUNDS_MODEL = "ghg_lognormal_bounds_v1";
+  function otherBoundsReading(model) {
+    if (model === BOUNDS_MODEL) return null;
+    return model
+      ? "These bounds come from an uncertainty model this version does not describe: a directional estimate, not a wattmeter reading."
+      : "This report predates per-term bounds: low is half the mid value and high is double, a nominal x2 band, not a derived bound. A directional estimate, not a wattmeter reading.";
+  }
+  // The bounds plus co2.total.model, as the CLI's Est. CO2 line prints
   // it: an energy backend, the I/O proxy's intensity tier or
   // electricity_maps_api, +cal kept. A tag failing the gate is dropped.
   // total.model names the application part, so each in-total host term
@@ -3835,6 +3847,8 @@
       return;
     }
     var co2 = greenSummary.co2;
+    var otherBounds = otherBoundsReading(co2.uncertainty_model);
+    if (otherBounds) HELP_DEEP.total_co2.s[1] = ["How the bounds work", otherBounds];
 
     var metrics = document.getElementById("green-metrics");
     metrics.appendChild(greenCard(
@@ -3842,7 +3856,8 @@
       formatGco2(co2.total.mid),
       co2TotalSub(co2.total, greenSummary),
       null,
-      "The SCI v1.0 numerator summed over analyzed traces: operational `(E x I)` + embodied `M` + network transport `T`, plus the database and broker host terms when their host energy is in the totals. The low and high bounds add up the bounds of each term (`ghg_lognormal_bounds_v1`): a directional estimate, not a wattmeter reading.",
+      "The SCI v1.0 numerator summed over analyzed traces: operational `(E x I)` + embodied `M` + network transport `T`, plus the database and broker host terms when their host energy is in the totals. " +
+        (otherBounds || "The low and high bounds add up the bounds of each term (`ghg_lognormal_bounds_v1`): a directional estimate, not a wattmeter reading."),
       "total_co2"
     ));
     metrics.appendChild(buildEnergyCard(greenSummary));

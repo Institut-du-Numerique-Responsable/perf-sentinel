@@ -428,6 +428,12 @@ fn help_icons_open_a_plain_language_method_sheet() {
     ] {
         assert!(html.contains(needle), "method sheet missing: {needle}");
     }
+    // The dashboard tells the current bounds from older ones by this id.
+    let bounds_model = format!(
+        r#"var BOUNDS_MODEL = "{}";"#,
+        crate::score::uncertainty::UNCERTAINTY_MODEL
+    );
+    assert!(html.contains(&bounds_model), "{bounds_model}");
 }
 
 #[test]
