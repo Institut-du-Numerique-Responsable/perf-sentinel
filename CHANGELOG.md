@@ -4,6 +4,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.51.0] - 2026-12-06
+
 ### Added
 
 - `co2.uncertainty_model` (`ghg_lognormal_bounds_v1`) names the model behind the bounds, `co2.operational_gco2_low` and `operational_gco2_high` bound the operational term, and `co2.energy_models` lists the energy models of the window's groups, sorted. The archived avoidable tiers carry both bounds. `docs/CONFIGURATION.md` and its French mirror describe them.
