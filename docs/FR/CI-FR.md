@@ -313,8 +313,8 @@ Le baseline est rafraîchi à chaque push vers `main`, donc l'onglet Diff
 compare toujours les traces de la PR contre le dernier état fusionné.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/baseline-flow_dark.svg">
-  <img alt="Baseline et placement du gate en CI" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/baseline-flow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/baseline-flow_fr_dark.svg">
+  <img alt="Baseline et placement du gate en CI" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/baseline-flow_fr.svg">
 </picture>
 
 Deux propriétés découlent de ce flux. Le premier passage sur le tronc
@@ -712,8 +712,8 @@ La sous-commande `diff` compare deux jeux de traces et émet un rapport delta qu
 La comparaison est une différence d'ensembles sur les identités de findings, pas une comparaison d'exécutions de tests. Rien ne lui indique quels scénarios chaque côté a exécutés, donc le sens d'une colonne dépend de ce que les deux campagnes ont couvert :
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/diff-classification_dark.svg">
-  <img alt="Classement d'un finding par le Diff" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/diff-classification.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/diff-classification_fr_dark.svg">
+  <img alt="Classement d'un finding par le Diff" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/diff-classification_fr.svg">
 </picture>
 
 Trois conséquences :

@@ -322,7 +322,7 @@ When changing the underlying fixture (`tests/fixtures/report_realistic.json`), t
 
 ### Architecture diagrams
 
-The diagrams with a source in `docs/diagrams/src/` are generated: edit the figure's module under `docs/diagrams/src/build/` and rebuild the sources and the SVGs, English and French, with `build.py`, as [docs/diagrams/src/build/README.md](docs/diagrams/src/build/README.md) explains. The other SVGs under `docs/diagrams/svg/` are committed as hand-edited or exported from a draw tool, so update them by hand when the architecture they show changes.
+The diagrams with a source in `docs/diagrams/src/` are generated: edit the figure's module under `docs/diagrams/src/build/` and rebuild the sources and the SVGs, English and French, with `build.py`, as [docs/diagrams/src/build/README.md](docs/diagrams/src/build/README.md) explains. The one exception is `docs/diagrams/svg/cli-commands.svg`, drawn by hand in Figma from the outline in `docs/diagrams/mmd/cli-commands.mmd`, the only file left in that folder: update both by hand when the commands change.
 
 ### Running tests
 
