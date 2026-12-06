@@ -107,7 +107,7 @@ Comme `process_traces` reçoit déjà la valeur `per_endpoint_io_ops` de `score_
 
 ### Palier évitable canonique à l'archivage (1.1+)
 
-Le `n_plus_one_threshold` de l'opérateur décide quels patterns N+1 deviennent des findings, donc un seuil relâché réduit l'énergie/carbone évitable que la divulgation déclarerait. `disclose` ne fait que sommer des chiffres déjà archivés et ne peut pas re-détecter (les findings supprimés par un seuil élevé sont absents de l'archive). Le chiffre non manipulable doit donc être produit là où les traces brutes existent encore : le chemin d'archivage du daemon.
+Le `n_plus_one_threshold` de l'opérateur décide quels patterns N+1 deviennent des findings, donc un seuil relâché réduit l'énergie/carbone évitable que la divulgation déclarerait. `disclose` ne fait que sommer des chiffres déjà archivés et ne peut pas re-détecter (les findings supprimés par un seuil élevé sont absents de l'archive). Le chiffre que le seuil N+1 ne peut pas réduire doit donc être produit là où les traces brutes existent encore : le chemin d'archivage du daemon.
 
 `score::canonical::compute_disclosure_waste` exécute une passe N+1 + redondant supplémentaire au seuil épinglé dans le binaire `DISCLOSURE_N_PLUS_ONE_THRESHOLD` (`2`) et remet à l'échelle l'énergie/carbone évitable depuis `operational_gco2` et `accounted_io_ops` du résumé opérationnel (pas de second calcul carbone complet). Il renvoie les deux paliers, archivés sur `Report.disclosure_waste` : `canonical` au seuil épinglé et `operational` à celui de l'opérateur. Le tableau de bord live et `findings_store` gardent la sémantique opérationnelle, donc seule l'archive de divulgation porte le palier canonique. L'agrégateur regroupe les deux paliers dans `aggregate.canonical_waste` / `operational_waste`, les champs plats évitables étant des alias du palier canonique. La passe supplémentaire n'est payée que quand l'archivage est activé.
 
@@ -263,7 +263,7 @@ Le seuil équilibre deux modes de défaillance.
 
 Le choix de 75% repose sur trois arguments. Ils sont raisonnés, pas mesurés sur des rapports de terrain.
 
-- Une migration opérateur typique (déploiement de Scaphandre sur une flotte, passage de on-prem à cloud SPECpower, redéploiement du daemon avec une nouvelle config) prend une à deux semaines. Sur un trimestre civil de 90 jours, cela représente 11 à 22% de la période. Un seuil à 75% accommode ce type de migration sans rejeter le rapport produit.
+- Une migration opérateur typique (déploiement de Scaphandre sur une flotte, passage de on-prem à cloud SPECpower, redéploiement du daemon avec une nouvelle config) prend une à deux semaines. Sur un trimestre civil de 90 jours, cela représente 7,8 à 15,6% de la période, bien en dessous des 25% qu'un seuil à 75% tolère. Une telle migration ne fait pas rejeter le rapport produit.
 - En dessous de 75%, le repli proxy contribue à plus d'un quart de l'estimation énergétique totale. Le proxy est uniforme entre services et régions, sa part dilue donc à la fois le total attribué à l'exécution et l'attribution par service. Un rapport où le proxy porte plus d'un quart du signal n'est pas fidèlement décrit comme "attribué à l'exécution".
 - Le seuil de 75% s'aligne sur `MIN_DAYS_COVERED = 30` de manière heuristique. Sur un trimestre, une fenêtre de 30 jours avec couverture complète représente un tiers de la période. Combiné à l'exigence que le reste soit majoritairement calibré pour rester au-dessus de 75%, le gate dessine une forme cohérente de "assez de données, assez de calibration".
 
@@ -315,7 +315,7 @@ La v1.9 publie l'incertitude des chiffres de carbone : `aggregate.total_carbon_k
 
 Les bornes sont dans le corps haché : le `content_hash` d'un rapport v1.9 les couvre. Un rapport écrit sans elles se re-hache à l'identique parce que chaque nouveau champ est omis quand il est absent.
 
-## Paliers canoniques : rendre le chiffre public non manipulable
+## Paliers canoniques : un chiffre public que le seuil N+1 ne peut pas réduire
 
 `score/canonical.rs` existe à cause d'un conflit d'intérêts intégré à l'outil. L'opérateur règle `n_plus_one_threshold`, qui décide combien de répétitions deviennent un finding. L'augmenter est un réglage légitime en CI, où le but est un rapport signal sur bruit sur lequel une équipe agira. Mais l'énergie et le carbone évitables qu'une divulgation publie dérivent de ces mêmes findings : le bouton qui calme la CI réduit aussi le chiffre que l'organisation divulgue.
 

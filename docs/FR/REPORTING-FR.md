@@ -97,7 +97,7 @@ La prévisualisation nécessite un terminal interactif. Rediriger sa sortie (pas
 
 Un rapport porte l'énergie et le carbone opérationnels totaux de la charge (dérivés des spans, non réglables) plus deux niveaux de gaspillage évitable :
 
-- **Canonique** (`aggregate.canonical_waste`). Calculé à un seuil N+1 fixe épinglé dans le binaire (`2`), indépendamment du `[detection] n_plus_one_min_occurrences` de l'opérateur. C'est le chiffre non manipulable : relever votre propre seuil ne peut pas le réduire. C'est le chiffre évitable de référence, et au seuil opérateur par défaut de `5` il est typiquement plus grand que ce que le tableau de bord de l'opérateur affiche.
+- **Canonique** (`aggregate.canonical_waste`). Calculé à un seuil N+1 fixe épinglé dans le binaire (`2`), indépendamment du `[detection] n_plus_one_min_occurrences` de l'opérateur. Relever votre propre seuil N+1 ne peut pas le réduire, tandis que la fenêtre de détection, le mode sanitizer et `sanitizer_aware_min_cv` s'appliquent tels qu'ils sont configurés. C'est le chiffre évitable de référence, et au seuil opérateur par défaut de `5` il est typiquement plus grand que ce que le tableau de bord de l'opérateur affiche.
 - **Opérationnel** (`aggregate.operational_waste`). Calculé au seuil configuré par l'opérateur et enregistré avec ce seuil.
 
 Publier les deux permet à un lecteur de les comparer et de voir combien de gaspillage évitable un seuil opérateur relâché masquerait. Pour `intent = official`, le validateur refuse un rapport dont le `canonical_waste.n_plus_one_threshold` n'est pas la valeur canonique du binaire.

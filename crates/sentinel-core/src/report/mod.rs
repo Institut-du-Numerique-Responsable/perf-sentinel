@@ -171,7 +171,8 @@ pub struct AvoidableTier {
 }
 
 /// The two avoidable tiers archived with a daemon window: `canonical` at the
-/// binary-pinned threshold (non-manipulable), `operational` at the operator's.
+/// binary-pinned threshold (the operator's N+1 threshold cannot lower it),
+/// `operational` at the operator's.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct DisclosureWaste {
     pub canonical: AvoidableTier,

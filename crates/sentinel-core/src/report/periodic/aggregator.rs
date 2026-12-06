@@ -1892,7 +1892,7 @@ impl Builder {
         let state = self.state;
         let total_requests = state.total_requests;
         let total_carbon = state.total_carbon_kgco2eq;
-        // Flat avoidable fields alias the canonical (non-manipulable) tier.
+        // Flat avoidable fields alias the canonical tier.
         let canonical_waste = make_waste_tier(&state.canonical_waste, state.total_io_ops);
         let operational_waste = make_waste_tier(&state.operational_waste, state.total_io_ops);
         let anti_patterns_count: u64 = state

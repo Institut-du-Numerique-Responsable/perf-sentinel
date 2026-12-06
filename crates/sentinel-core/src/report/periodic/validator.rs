@@ -963,7 +963,7 @@ fn validate_temporal_coverage(
 
 /// Validate the canonical/operational avoidable tiers. The canonical tier
 /// must carry the binary-pinned threshold, else the figure was not computed
-/// at the non-manipulable threshold. The operational threshold is the
+/// at the binary-pinned threshold. The operational threshold is the
 /// operator's recorded choice and is not range-checked, because this tier
 /// exists to surface a loose operator threshold.
 fn validate_waste_tiers(agg: &Aggregate, errors: &mut Vec<ValidationError>) {

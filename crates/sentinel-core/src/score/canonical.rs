@@ -2,7 +2,7 @@
 //!
 //! The operator's `n_plus_one_threshold` decides which N+1 patterns become
 //! findings, so raising it shrinks the avoidable energy/carbon a disclosure
-//! would report. To keep the public figure non-manipulable, the daemon
+//! would report. To keep that knob from lowering the public figure, the daemon
 //! archives the avoidable at a fixed canonical threshold
 //! ([`DISCLOSURE_N_PLUS_ONE_THRESHOLD`]) alongside the
 //! operator-threshold one. Daemon-only (the `disclose` subcommand reads

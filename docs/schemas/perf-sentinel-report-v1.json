@@ -551,7 +551,7 @@
         },
         "canonical_waste": {
           "$ref": "#/$defs/WasteTier",
-          "description": "Avoidable energy/carbon at the binary-pinned canonical N+1 threshold (non-manipulable by operator config). The flat aggregate_* and estimated_optimization_potential_kgco2eq fields alias this tier. v1.1+."
+          "description": "Avoidable energy/carbon at the binary-pinned canonical N+1 threshold (the operator's N+1 threshold cannot lower it). The flat aggregate_* and estimated_optimization_potential_kgco2eq fields alias this tier. v1.1+."
         },
         "operational_waste": {
           "$ref": "#/$defs/WasteTier",

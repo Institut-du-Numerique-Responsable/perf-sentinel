@@ -721,7 +721,7 @@ pub struct Aggregate {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub carbon_breakdown: Option<CarbonBreakdown>,
     /// Period efficiency. Since v1.1 this aliases `canonical_waste.efficiency_score`
-    /// (the non-manipulable tier). Pre-v1.1 it carried the operator-threshold value.
+    /// (the canonical tier). Pre-v1.1 it carried the operator-threshold value.
     pub aggregate_efficiency_score: f64,
     /// Period waste ratio. Since v1.1 this aliases `canonical_waste.waste_ratio`.
     pub aggregate_waste_ratio: f64,
@@ -738,8 +738,8 @@ pub struct Aggregate {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub estimated_optimization_potential_kgco2eq_high: Option<f64>,
     /// Avoidable energy/carbon at the binary-pinned canonical N+1 threshold.
-    /// Non-manipulable by operator config: this is the headline disclosure
-    /// figure. `Default` (all zeros, threshold 0) for v1.0 reports.
+    /// The operator's N+1 threshold cannot lower it: this is the headline
+    /// disclosure figure. `Default` (all zeros, threshold 0) for v1.0 reports.
     /// `skip_serializing_if` omits the default so a v1.0 report re-hashed on
     /// a v1.1 binary keeps the same `content_hash`.
     #[serde(default, skip_serializing_if = "WasteTier::is_default")]

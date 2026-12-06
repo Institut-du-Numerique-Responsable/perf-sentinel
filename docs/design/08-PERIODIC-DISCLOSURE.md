@@ -107,7 +107,7 @@ The aggregator needs `green_summary` (for energy/carbon) and `per_endpoint_io_op
 
 ### Canonical avoidable tier at archive time (1.1+)
 
-The operator's `n_plus_one_threshold` decides which N+1 patterns become findings, so a loose threshold shrinks the avoidable energy/carbon the disclosure would report. `disclose` only sums pre-archived figures and cannot re-detect (findings suppressed by a high threshold are absent from the archive). The non-manipulable figure therefore has to be produced where the raw traces still exist: the daemon archive path.
+The operator's `n_plus_one_threshold` decides which N+1 patterns become findings, so a loose threshold shrinks the avoidable energy/carbon the disclosure would report. `disclose` only sums pre-archived figures and cannot re-detect (findings suppressed by a high threshold are absent from the archive). The figure the N+1 threshold cannot lower therefore has to be produced where the raw traces still exist: the daemon archive path.
 
 `score::canonical::compute_disclosure_waste` runs one extra N+1 + redundant pass at the binary-pinned `DISCLOSURE_N_PLUS_ONE_THRESHOLD` (`2`) and rescales the avoidable energy/carbon from the operational summary's `operational_gco2` and `accounted_io_ops` (no second full carbon pass). It returns both tiers, archived on `Report.disclosure_waste`: `canonical` at the pinned threshold and `operational` at the operator's. The live dashboard and `findings_store` keep operational semantics, so only the disclosure archive carries the canonical tier. The aggregator folds both tiers into `aggregate.canonical_waste` / `operational_waste`, with the flat avoidable fields aliasing the canonical tier. The extra pass is paid only when archiving is enabled.
 
@@ -263,7 +263,7 @@ The threshold balances two failure modes.
 
 The 75% choice rests on three arguments. They are reasoned, not measured on field reports.
 
-- A typical operator migration (rolling out Scaphandre across a fleet, switching from on-prem to cloud SPECpower, redeploying the daemon with a new config) completes within one to two weeks. On a 90-day calendar quarter, that represents 11 to 22% of the period. A threshold at 75% accommodates such a migration without rejecting the resulting report.
+- A typical operator migration (rolling out Scaphandre across a fleet, switching from on-prem to cloud SPECpower, redeploying the daemon with a new config) completes within one to two weeks. On a 90-day calendar quarter, that represents 7.8 to 15.6% of the period, well under the 25% a threshold at 75% tolerates. Such a migration does not reject the resulting report.
 - Below 75%, the proxy fallback contributes more than a quarter of the total energy estimate. The proxy is uniform across services and regions, so its share dilutes both the runtime-attributed total and the per-service attribution. A report where the proxy carries more than a quarter of the signal is not accurately described as "runtime-attributed".
 - The 75% threshold aligns with `MIN_DAYS_COVERED = 30` heuristically. On a quarter, a 30-day window with full coverage represents one-third of the period. Combined with the requirement that the rest must be at least mostly calibrated to stay above 75%, the gate forms a consistent shape of "enough data, enough calibration".
 
@@ -315,7 +315,7 @@ v1.9 publishes the uncertainty of the carbon figures: `aggregate.total_carbon_kg
 
 The bounds sit in the hashed body, so a v1.9 report's `content_hash` covers them. A report written without them re-hashes identically because every new field is skipped when absent.
 
-## Canonical tiers: making the public figure non-manipulable
+## Canonical tiers: a public figure the N+1 threshold cannot lower
 
 `score/canonical.rs` exists because of a conflict of interest built into the tool. The operator sets `n_plus_one_threshold`, which decides how many repetitions become a finding. Raising it is a legitimate tuning move in CI, where the goal is a signal-to-noise ratio a team will act on. But the avoidable energy and carbon a disclosure publishes derive from those same findings, so the same knob that quiets CI also shrinks the number the organisation discloses.
 
