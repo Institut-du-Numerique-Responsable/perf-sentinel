@@ -41,6 +41,10 @@ PUNCT = re.compile(r"[\s,;:/·()]*")
 # Advance widths in em of every label character in the four embedded faces,
 # measured by measure_fonts.mjs, so a chip lands right after the text before it.
 METRICS = json.loads((pathlib.Path(__file__).resolve().parent / "metrics.json").read_text())
+# Ink extent of the chip face over printable ASCII, in em (tallest `$`, `(`,
+# `/`, `[`; deepest `g`, `p`, `y`), and the margin left above and below it.
+CHIP_INK = METRICS["JetBrains Mono|400|ink"]
+CHIP_PAD_V = 0.14
 
 # Type ramp for figures read inside GitHub docs, where an <img> is scaled to
 # about 0.85 of its viewBox width.
@@ -178,11 +182,15 @@ class Fig:
         lead = CHIP_PAD if parts[0][0] else 0
         trail = CHIP_PAD if parts[-1][0] else 0
         cx = {"start": x - lead, "end": x - total + trail, "middle": x - total / 2}[anchor]
+        # The chip wraps the face's ink extent with the same margin above and
+        # below, so tall glyphs (`/`, `*`, brackets) never touch its border.
+        chip_top = y - (CHIP_INK["ascent"] + CHIP_PAD_V) * csize
+        chip_h = (CHIP_INK["ascent"] + CHIP_INK["descent"] + 2 * CHIP_PAD_V) * csize
         for (code, p), w in zip(parts, widths):
             if code:
                 self.layers[layer].append(
-                    f'<rect x="{fmt(cx)}" y="{fmt(y - csize * 0.86)}" width="{fmt(w)}" '
-                    f'height="{fmt(csize * 1.18)}" rx="3" fill="{self.c("chip")}" '
+                    f'<rect x="{fmt(cx)}" y="{fmt(chip_top)}" width="{fmt(w)}" '
+                    f'height="{fmt(chip_h)}" rx="3" fill="{self.c("chip")}" '
                     f'stroke="{self.c("chip_stroke")}" stroke-width="0.8"/>')
                 self.layers[layer].append(
                     f'<text x="{fmt(cx + CHIP_PAD)}" y="{fmt(y)}" fill="{self.c("ink")}" '

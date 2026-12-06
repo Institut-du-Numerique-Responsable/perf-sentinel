@@ -36,8 +36,18 @@ const table = await page.evaluate(async ({ faces, chars }) => {
     for (const ch of [...chars].sort()) row[ch] = Math.round(ctx.measureText(ch).width) / 1000;
     out[`${fam}|${w}`] = row;
   }
+  // Ink extent of the code chips' face over printable ASCII (code spans are
+  // never translated), in em: lib.py centres the chip text on it.
+  ctx.font = "400 1000px 'JetBrains Mono'";
+  let ascent = 0, descent = 0;
+  for (let c = 0x21; c < 0x7f; c++) {
+    const m = ctx.measureText(String.fromCodePoint(c));
+    ascent = Math.max(ascent, m.actualBoundingBoxAscent);
+    descent = Math.max(descent, m.actualBoundingBoxDescent);
+  }
+  out['JetBrains Mono|400|ink'] = { ascent: Math.round(ascent) / 1000, descent: Math.round(descent) / 1000 };
   return out;
 }, { faces, chars: [...chars] });
 await browser.close();
 fs.writeFileSync(path.join(here, 'metrics.json'), JSON.stringify(table, null, 0) + '\n');
-console.log(`metrics.json: ${Object.keys(table).length} faces, ${chars.size} characters`);
+console.log(`metrics.json: ${faces.length} faces, ${chars.size} characters, chip ink extent`);

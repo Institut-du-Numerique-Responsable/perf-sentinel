@@ -65,7 +65,7 @@
           <!-- nodes -->
           <rect x="420" y="24" width="200" height="56" rx="6" fill="#141a17"/>
           <rect x="420" y="24" width="200" height="56" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <rect x="486.3" y="40.04" width="67.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="486.3" y="38.39" width="67.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="490.3" y="49.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">SpanEvent</text>
           <text x="520" y="65.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" text-anchor="middle">service · région · opération</text>
           <rect x="52" y="216" width="352" height="188" rx="6" fill="#141a17"/>
@@ -73,21 +73,21 @@
           <text x="68" y="238.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">SI L'INSTANTANÉ D'ÉNERGIE CONTIENT LE SERVICE</text>
           <text x="68" y="257.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Énergie mesurée par opération</text>
           <text x="68" y="275.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Alumet, RAPL par cgroup</text>
-          <rect x="311.4" y="266.04" width="80.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="311.4" y="264.39" width="80.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="315.4" y="275.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">alumet_rapl</text>
           <text x="68" y="291.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Scaphandre, RAPL par processus</text>
-          <rect x="285" y="282.04" width="107" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="285" y="280.39" width="107" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="289" y="291.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">scaphandre_rapl</text>
           <text x="68" y="307.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Kepler, RAPL, puissance active</text>
-          <rect x="311.4" y="298.04" width="80.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="311.4" y="296.39" width="80.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="315.4" y="307.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">kepler_ebpf</text>
           <text x="68" y="323.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">seulement</text>
           <text x="68" y="339.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Redfish, puissance du châssis</text>
-          <rect x="311.4" y="330.04" width="80.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="311.4" y="328.39" width="80.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="315.4" y="339.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">redfish_bmc</text>
           <text x="68" y="355.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">lue par le BMC</text>
           <text x="68" y="371.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Table SPECpower du cloud</text>
-          <rect x="285" y="362.04" width="107" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="285" y="360.39" width="107" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="289" y="371.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">cloud_specpower</text>
           <text x="68" y="389.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">RAPL : x86 · Redfish : serveurs physiques</text>
           <rect x="52" y="440" width="352" height="120" rx="6" fill="#141a17"/>
@@ -95,17 +95,17 @@
           <text x="68" y="462.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">SI LE SERVICE EST CALIBRÉ</text>
           <text x="68" y="481.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Proxy calibré</text>
           <text x="68" y="497.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" xml:space="preserve">mesuré × w / </text>
-          <rect x="153.8" y="488.04" width="80.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="153.8" y="486.39" width="80.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="157.8" y="497.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">mean_weight</text>
           <text x="68" y="513.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">poids désactivés : mesure par opération</text>
           <text x="68" y="529.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">fichier sans </text>
-          <rect x="131.93" y="520.04" width="80.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="131.93" y="518.39" width="80.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="135.93" y="529.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">mean_weight</text>
           <text x="212.53" y="529.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> : 1e-7 kWh × </text>
-          <rect x="282.49" y="520.04" width="47.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="282.49" y="518.39" width="47.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="286.49" y="529.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">factor</text>
           <text x="68" y="545.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">suffixe </text>
-          <rect x="106.24" y="536.04" width="34.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="106.24" y="534.39" width="34.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="110.24" y="545.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">+cal</text>
           <text x="140.64" y="545.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> du modèle</text>
           <rect x="52" y="596" width="352" height="88" rx="6" fill="#141a17"/>
@@ -113,17 +113,17 @@
           <text x="68" y="618.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">SINON</text>
           <text x="68" y="637.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Proxy I/O</text>
           <text x="68" y="653.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">1e-7 kWh × w</text>
-          <rect x="64" y="660.04" width="140" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="64" y="658.39" width="140" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="68" y="669.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ENERGY_PER_IO_OP_KWH</text>
           <rect x="636" y="216" width="352" height="88" rx="6" fill="#141a17"/>
           <rect x="636" y="216" width="352" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="652" y="238.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">SI UN FLUX EN DIRECT COUVRE LA RÉGION</text>
           <text x="652" y="257.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Intensité en temps réel</text>
           <text x="652" y="273.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Electricity Maps ou un gestionnaire de réseau</text>
-          <rect x="648" y="280.04" width="113.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="648" y="278.39" width="113.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="652" y="289.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">intensity_source</text>
           <text x="761.6" y="289.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve"> : </text>
-          <rect x="769.67" y="280.04" width="67.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="769.67" y="278.39" width="67.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="773.67" y="289.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">real_time</text>
           <rect x="636" y="340" width="352" height="108" rx="6" fill="#141a17"/>
           <rect x="636" y="340" width="352" height="108" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
@@ -131,24 +131,24 @@
           <text x="652" y="382.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Profil horaire</text>
           <text x="652" y="398.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">personnalisé d'abord, puis embarqué</text>
           <text x="652" y="416.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">variante mensuelle, 288 valeurs</text>
-          <rect x="875.6" y="407.04" width="100.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="875.6" y="405.39" width="100.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="879.6" y="416.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">monthly_hourly</text>
           <text x="652" y="432.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">sinon, 24 valeurs</text>
-          <rect x="928.4" y="423.04" width="47.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="928.4" y="421.39" width="47.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="932.4" y="432.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">hourly</text>
           <rect x="636" y="484" width="352" height="88" rx="6" fill="#141a17"/>
           <rect x="636" y="484" width="352" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="652" y="506.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">SINON</text>
           <text x="652" y="525.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Table annuelle</text>
           <text x="652" y="541.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">gCO2/kWh fixe par région</text>
-          <rect x="648" y="548.04" width="113.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="648" y="546.39" width="113.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="652" y="557.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">intensity_source</text>
           <text x="761.6" y="557.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve"> : </text>
-          <rect x="769.67" y="548.04" width="47.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="769.67" y="546.39" width="47.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="773.67" y="557.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">annual</text>
           <text x="52" y="182" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">w : poids par verbe (SELECT 0,5×, INSERT 1,5×, paliers</text>
           <text x="52" y="198" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve">HTTP), 1 si </text>
-          <rect x="107.09" y="188.54" width="179.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="107.09" y="186.89" width="179.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="111.09" y="198" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">per_operation_coefficients</text>
           <text x="286.69" y="198" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic" xml:space="preserve"> est désactivé</text>
           <rect x="392" y="732" width="256" height="72" rx="6" fill="#141a17"/>
@@ -161,51 +161,51 @@
           <text x="452" y="629.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">PUE</text>
           <text x="452" y="645.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">par fournisseur et</text>
           <text x="452" y="661.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">par région, sinon</text>
-          <rect x="448" y="668.04" width="80.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="448" y="666.39" width="80.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="452" y="677.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GENERIC_PUE</text>
           <text x="528.6" y="677.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400" xml:space="preserve"> 1,5</text>
           <rect x="392" y="896" width="256" height="152" rx="6" fill="#141a17"/>
           <rect x="392" y="896" width="256" height="152" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="408" y="921.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Évitable</text>
-          <rect x="404" y="928.04" width="93.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="404" y="926.39" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="408" y="937.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">co2.avoidable</text>
           <text x="408" y="953.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">opérationnel × ratio, où ratio =</text>
           <text x="408" y="969.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">opérations évitables /</text>
           <text x="408" y="985.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">opérations comptabilisées,</text>
           <text x="408" y="1001.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">plus les parts d'hôte</text>
           <text x="408" y="1017.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">éventuelles</text>
-          <rect x="404" y="1024.04" width="166.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="404" y="1022.39" width="166.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="408" y="1033.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">sci_v1_operational_ratio</text>
           <rect x="72" y="908" width="240" height="88" rx="6" fill="#141a17"/>
           <rect x="72" y="908" width="240" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="88" y="933.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Opérationnel</text>
-          <rect x="84" y="940.04" width="113.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="84" y="938.39" width="113.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="88" y="949.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">operational_gco2</text>
           <text x="88" y="965.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">somme sur les opérations</text>
           <text x="88" y="981.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">dont la région est connue</text>
           <rect x="392" y="1072" width="256" height="136" rx="6" fill="#141a17"/>
           <rect x="392" y="1072" width="256" height="136" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="408" y="1097.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Total</text>
-          <rect x="404" y="1104.04" width="67.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="404" y="1102.39" width="67.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="408" y="1113.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">co2.total</text>
           <text x="408" y="1129.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">opérationnel + embarqué</text>
           <text x="408" y="1145.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">+ transport</text>
-          <rect x="404" y="1152.04" width="179.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="404" y="1150.39" width="179.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="408" y="1161.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">sci_v1_numerator+transport</text>
-          <rect x="404" y="1168.04" width="47.6" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="404" y="1166.39" width="47.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="408" y="1177.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">+hosts</text>
           <text x="451.6" y="1177.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> si une source d'hôte</text>
           <text x="408" y="1193.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">est déclarée</text>
           <rect x="72" y="1104" width="240" height="72" rx="6" fill="#141a17"/>
           <rect x="72" y="1104" width="240" height="72" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="88" y="1129.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Embarqué, M</text>
-          <rect x="84" y="1136.04" width="93.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="84" y="1134.39" width="93.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="88" y="1145.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">embodied_gco2</text>
           <text x="88" y="1161.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">traces × M par requête</text>
           <rect x="72" y="1200" width="240" height="88" rx="6" fill="#141a17"/>
           <rect x="72" y="1200" width="240" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="88" y="1225.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Transport, T</text>
-          <rect x="84" y="1232.04" width="100.4" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="84" y="1230.39" width="100.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="88" y="1241.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">transport_gco2</text>
           <text x="88" y="1257.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">0,04 kWh/Go × octets reçus,</text>
           <text x="88" y="1273.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">HTTP entre régions uniquement</text>
@@ -213,7 +213,7 @@
           <rect x="728" y="932.0" width="240" height="248" rx="6" fill="#173a2d" stroke="#3ecf9d" stroke-width="1.4"/>
           <text x="744" y="992.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">BORNES BASSE ET HAUTE</text>
           <text x="744" y="1011.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Bornes d'incertitude</text>
-          <rect x="740" y="1018.04" width="159.8" height="12.98" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <rect x="740" y="1016.39" width="159.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="744" y="1027.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ghg_lognormal_bounds_v1</text>
           <text x="744" y="1047.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">par terme : chaque groupe</text>
           <text x="744" y="1063.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">d'énergie, M, T et les termes</text>

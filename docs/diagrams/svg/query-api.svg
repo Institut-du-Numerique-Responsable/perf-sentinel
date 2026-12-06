@@ -20,14 +20,14 @@
           <rect x="32" y="24" width="976" height="268" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
           <text x="52" y="50" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">CLIENTS</text>
           <text x="52" y="68" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">every call goes to </text>
-          <rect x="148.84" y="58.54" width="41" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="148.84" y="56.89" width="41" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="152.84" y="68" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">:4318</text>
           <rect x="32" y="324" width="976" height="436" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
           <text x="52" y="350" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em" xml:space="preserve">HTTP SERVER ON </text>
-          <rect x="174.1" y="340.54" width="41" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="174.1" y="338.89" width="41" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="178.1" y="350" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">:4318</text>
           <text x="52" y="368" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">a </text>
-          <rect x="61.31" y="358.54" width="34.4" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="61.31" y="356.89" width="34.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="65.31" y="368" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">Host</text>
           <text x="95.72" y="368" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> check in front of every route, one-minute timeout</text>
           <rect x="32" y="792" width="976" height="236" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
@@ -42,177 +42,177 @@
           <!-- nodes -->
           <rect x="52" y="88" width="216" height="88" rx="6" fill="#ffffff"/>
           <rect x="52" y="88" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <rect x="64" y="104.04" width="133.4" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="102.39" width="133.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="113.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">perf-sentinel query</text>
-          <rect x="64" y="120.04" width="60.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="118.39" width="60.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="129.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">findings</text>
           <text x="124.8" y="129.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, </text>
-          <rect x="129.95" y="120.04" width="54.2" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="129.95" y="118.39" width="54.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="133.95" y="129.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">explain</text>
           <text x="184.15" y="129.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">,</text>
-          <rect x="64" y="136.04" width="87.2" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="134.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="145.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">correlations</text>
           <text x="151.2" y="145.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, </text>
-          <rect x="156.35" y="136.04" width="47.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="156.35" y="134.39" width="47.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="160.35" y="145.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">status</text>
           <text x="203.95" y="145.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">,</text>
-          <rect x="64" y="152.04" width="67.4" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="150.39" width="67.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="161.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">incidents</text>
           <text x="131.4" y="161.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">: text or JSON</text>
           <rect x="292" y="88" width="216" height="88" rx="6" fill="#ffffff"/>
           <rect x="292" y="88" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <rect x="304" y="112.04" width="93.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="304" y="110.39" width="93.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="308" y="121.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">query inspect</text>
           <text x="308" y="137.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">TUI on </text>
-          <rect x="344.21" y="128.04" width="126.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="344.21" y="126.39" width="126.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="348.21" y="137.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/export/report</text>
           <text x="471.01" y="137.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">;</text>
           <text x="308" y="153.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">key </text>
-          <rect x="329.78" y="144.04" width="14.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="329.78" y="142.39" width="14.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="333.78" y="153.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">a</text>
           <text x="344.38" y="153.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> acks, </text>
-          <rect x="377" y="144.04" width="14.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="377" y="142.39" width="14.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="381" y="153.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">u</text>
           <text x="391.6" y="153.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> revokes</text>
           <rect x="532" y="88" width="216" height="88" rx="6" fill="#ffffff"/>
           <rect x="532" y="88" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <rect x="544" y="104.04" width="93.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="544" y="102.39" width="93.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="548" y="113.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">query monitor</text>
           <text x="548" y="129.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">TUI on status, config,</text>
           <text x="548" y="145.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">energy, acks, incidents,</text>
           <text x="548" y="161.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">findings and the export</text>
           <rect x="772" y="88" width="216" height="88" rx="6" fill="#ffffff"/>
           <rect x="772" y="88" width="216" height="88" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <rect x="784" y="120.04" width="74" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="784" y="118.39" width="74" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="788" y="129.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">ack create</text>
           <text x="858" y="129.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" xml:space="preserve">, </text>
-          <rect x="864.12" y="120.04" width="47.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="864.12" y="118.39" width="47.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="868.12" y="129.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">revoke</text>
           <text x="911.72" y="129.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" xml:space="preserve">, </text>
-          <rect x="917.85" y="120.04" width="34.4" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="917.85" y="118.39" width="34.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="921.85" y="129.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">list</text>
           <text x="788" y="145.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">CLI on the ack routes</text>
           <rect x="52" y="196" width="216" height="72" rx="6" fill="#ffffff"/>
           <rect x="52" y="196" width="216" height="72" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="68" y="221.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">HTML live mode</text>
-          <rect x="64" y="228.04" width="133.4" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="226.39" width="133.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="237.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">report --daemon-url</text>
           <text x="68" y="253.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Ack and Revoke buttons</text>
           <rect x="292" y="196" width="216" height="72" rx="6" fill="#ffffff"/>
           <rect x="292" y="196" width="216" height="72" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="308" y="221.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Snapshot to HTML</text>
-          <rect x="304" y="228.04" width="113.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="304" y="226.39" width="113.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="308" y="237.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">report --input -</text>
           <text x="308" y="253.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">fed by </text>
-          <rect x="345.36" y="244.04" width="126.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="345.36" y="242.39" width="126.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="349.36" y="253.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/export/report</text>
           <rect x="532" y="196" width="216" height="72" rx="6" fill="#ffffff"/>
           <rect x="532" y="196" width="216" height="72" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="548" y="221.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Alert webhook</text>
-          <rect x="544" y="228.04" width="133.4" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="544" y="226.39" width="133.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="548" y="237.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">POST /api/incidents</text>
           <text x="548" y="253.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">freezes a window of findings</text>
           <rect x="772" y="196" width="216" height="72" rx="6" fill="#ffffff"/>
           <rect x="772" y="196" width="216" height="72" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="788" y="221.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Prometheus, probes</text>
-          <rect x="784" y="228.04" width="87.2" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="784" y="226.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="788" y="237.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /metrics</text>
-          <rect x="784" y="244.04" width="80.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="784" y="242.39" width="80.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="788" y="253.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /health</text>
           <rect x="52" y="388" width="560" height="220" rx="6" fill="#ffffff"/>
           <rect x="52" y="388" width="560" height="220" rx="6" fill="#e3f3ec" stroke="#107a56" stroke-width="1.4"/>
           <text x="68" y="414.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Reads</text>
-          <rect x="64" y="423.04" width="120.2" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="421.39" width="120.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="432.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /api/findings</text>
-          <rect x="425.63" y="423.04" width="93.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="425.63" y="421.39" width="93.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="429.63" y="432.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">FindingsStore</text>
           <text x="519.43" y="432.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, 1000 at most</text>
-          <rect x="64" y="439.04" width="192.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="437.39" width="192.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="448.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /api/findings/{trace_id}</text>
-          <rect x="506.2" y="439.04" width="93.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="506.2" y="437.39" width="93.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="510.2" y="448.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">FindingsStore</text>
-          <rect x="64" y="455.04" width="186.2" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="453.39" width="186.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="464.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /api/explain/{trace_id}</text>
-          <rect x="455.37" y="455.04" width="80.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="455.37" y="453.39" width="80.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="459.37" y="464.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">TraceWindow</text>
           <text x="535.97" y="464.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, live traces</text>
-          <rect x="64" y="471.04" width="146.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="469.39" width="146.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="480.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /api/correlations</text>
           <text x="596" y="480.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">correlator</text>
-          <rect x="64" y="487.04" width="133.4" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="485.39" width="133.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="496.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /api/detections</text>
           <text x="596" y="496.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">ledger, pages of 1000</text>
-          <rect x="64" y="503.04" width="153.2" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="501.39" width="153.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="512.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /api/export/report</text>
           <text x="596" y="512.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">every store; 503 until a batch</text>
-          <rect x="64" y="519.04" width="107" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="517.39" width="107" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="528.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /api/status</text>
-          <rect x="512.8" y="519.04" width="87.2" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="512.8" y="517.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="516.8" y="528.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">MetricsState</text>
-          <rect x="64" y="535.04" width="107" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="533.39" width="107" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="544.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /api/config</text>
           <text x="488.82" y="544.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">effective </text>
-          <rect x="539.2" y="535.04" width="60.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="539.2" y="533.39" width="60.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="543.2" y="544.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon]</text>
-          <rect x="64" y="551.04" width="107" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="549.39" width="107" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="560.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /api/energy</text>
           <text x="596" y="560.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">energy backends, health</text>
-          <rect x="64" y="567.04" width="93.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="565.39" width="93.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="576.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /api/acks</text>
-          <rect x="438.02" y="567.04" width="60.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="438.02" y="565.39" width="60.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="442.02" y="576.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">AckStore</text>
           <text x="498.82" y="576.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">, TOML on request</text>
-          <rect x="64" y="583.04" width="126.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="581.39" width="126.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="592.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /api/incidents</text>
-          <rect x="506.2" y="583.04" width="93.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="506.2" y="581.39" width="93.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="510.2" y="592.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">IncidentStore</text>
           <rect x="52" y="628" width="560" height="108" rx="6" fill="#ffffff"/>
           <rect x="52" y="628" width="560" height="108" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="68" y="654.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Always on</text>
           <text x="68" y="670.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">outside the query API</text>
-          <rect x="64" y="679.04" width="107" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="677.39" width="107" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="688.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">POST /v1/traces</text>
           <text x="596" y="688.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">OTLP ingest</text>
-          <rect x="64" y="695.04" width="87.2" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="693.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="704.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /metrics</text>
           <text x="596" y="704.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">Prometheus</text>
-          <rect x="64" y="711.04" width="80.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="709.39" width="80.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="720.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">GET /health</text>
           <text x="596" y="720.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" text-anchor="end">liveness</text>
           <rect x="636" y="388" width="352" height="128" rx="6" fill="#ffffff"/>
           <rect x="636" y="388" width="352" height="128" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="652" y="414.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Writes</text>
-          <rect x="648" y="423.04" width="34.4" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="648" y="421.39" width="34.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="652" y="432.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">POST</text>
           <text x="682.4" y="432.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="400" xml:space="preserve">, </text>
-          <rect x="687.33" y="423.04" width="47.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="687.33" y="421.39" width="47.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="691.33" y="432.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">DELETE</text>
-          <rect x="648" y="439.04" width="199.4" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="648" y="437.39" width="199.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="652" y="448.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/findings/{signature}/ack</text>
-          <rect x="648" y="455.04" width="60.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="648" y="453.39" width="60.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="652" y="464.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">AckStore</text>
-          <rect x="648" y="475.04" width="133.4" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="648" y="473.39" width="133.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="652" y="484.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">POST /api/incidents</text>
-          <rect x="648" y="491.04" width="93.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="648" y="489.39" width="93.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="652" y="500.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">IncidentStore</text>
           <rect x="636" y="536" width="352" height="168" rx="6" fill="#ffffff"/>
           <rect x="636" y="536" width="352" height="168" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="652" y="561.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Gates</text>
-          <rect x="648" y="568.04" width="133.4" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="648" y="566.39" width="133.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="652" y="577.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">api_enabled = false</text>
           <text x="781.4" y="577.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> drops </text>
-          <rect x="818.77" y="568.04" width="47.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="818.77" y="566.39" width="47.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="822.77" y="577.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/*</text>
           <text x="652" y="593.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">write keys: </text>
-          <rect x="711.77" y="584.04" width="140" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="711.77" y="582.39" width="140" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="715.77" y="593.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.ack] api_key</text>
           <text x="851.77" y="593.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">,</text>
-          <rect x="648" y="600.04" width="179.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="648" y="598.39" width="179.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="652" y="609.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.incidents] api_key</text>
-          <rect x="648" y="616.04" width="87.2" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="648" y="614.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="652" y="625.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">read_api_key</text>
           <text x="735.2" y="625.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">: reads, no writes</text>
-          <rect x="648" y="632.04" width="113.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="648" y="630.39" width="113.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="652" y="641.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">require_read_key</text>
           <text x="761.6" y="641.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">: every GET keyed</text>
           <text x="652" y="657.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">8 large reads at once, then 503</text>
@@ -220,47 +220,47 @@
           <text x="652" y="689.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">correlations, export</text>
           <rect x="52" y="856" width="216" height="56" rx="6" fill="#ffffff"/>
           <rect x="52" y="856" width="216" height="56" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <rect x="64" y="872.04" width="93.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="870.39" width="93.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="881.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">FindingsStore</text>
           <text x="68" y="897.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">ring, </text>
-          <rect x="93.19" y="888.04" width="146.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="93.19" y="886.39" width="146.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="97.19" y="897.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">max_retained_findings</text>
           <rect x="292" y="856" width="216" height="56" rx="6" fill="#ffffff"/>
           <rect x="292" y="856" width="216" height="56" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <rect x="304" y="872.04" width="80.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="304" y="870.39" width="80.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="308" y="881.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">TracesStore</text>
           <text x="308" y="897.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">masked span trees</text>
           <rect x="532" y="856" width="216" height="56" rx="6" fill="#ffffff"/>
           <rect x="532" y="856" width="216" height="56" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <rect x="544" y="872.04" width="80.6" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="544" y="870.39" width="80.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="548" y="881.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">TraceWindow</text>
           <text x="548" y="897.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">live traces, LRU and TTL</text>
           <rect x="772" y="856" width="216" height="56" rx="6" fill="#ffffff"/>
           <rect x="772" y="856" width="216" height="56" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1" stroke-dasharray="4,3"/>
-          <rect x="784" y="872.04" width="140" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="784" y="870.39" width="140" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="788" y="881.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">CrossTraceCorrelator</text>
-          <rect x="784" y="888.04" width="140" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="784" y="886.39" width="140" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="788" y="897.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.correlation]</text>
           <rect x="52" y="932" width="216" height="72" rx="6" fill="#ffffff"/>
           <rect x="52" y="932" width="216" height="72" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="68" y="965.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Detection ledger</text>
-          <rect x="64" y="972.04" width="133.4" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="64" y="970.39" width="133.4" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="68" y="981.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.detections]</text>
           <rect x="292" y="932" width="216" height="72" rx="6" fill="#ffffff"/>
           <rect x="292" y="932" width="216" height="72" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <rect x="304" y="948.04" width="60.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="304" y="946.39" width="60.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="308" y="957.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">AckStore</text>
           <text x="308" y="973.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">JSONL, 10,000 active at most</text>
           <text x="308" y="989.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">plus the TOML acks, TOML wins</text>
           <rect x="532" y="932" width="216" height="72" rx="6" fill="#ffffff"/>
           <rect x="532" y="932" width="216" height="72" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1" stroke-dasharray="4,3"/>
-          <rect x="544" y="956.04" width="93.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="544" y="954.39" width="93.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="548" y="965.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">IncidentStore</text>
-          <rect x="544" y="972.04" width="126.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="544" y="970.39" width="126.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="548" y="981.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">[daemon.incidents]</text>
           <rect x="772" y="932" width="216" height="72" rx="6" fill="#ffffff"/>
           <rect x="772" y="932" width="216" height="72" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <rect x="784" y="956.04" width="87.2" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <rect x="784" y="954.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="788" y="965.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">MetricsState</text>
           <text x="788" y="981.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">counters, gauges, uptime</text>
         </svg>
