@@ -22,7 +22,7 @@ use crate::detect::{DetectConfig, Finding};
 use crate::event::MAX_SERVICE_LENGTH;
 use crate::report::metrics::MetricsState;
 
-use super::event_loop::{MAX_SERVICE_CARDINALITY, SERVICE_OVERFLOW_LABEL};
+use super::event_loop::SERVICE_OVERFLOW_LABEL;
 
 pub(crate) const DAY_MS: u64 = 86_400_000;
 /// Longer signatures are counted in the day's overflow, never tracked.
@@ -32,6 +32,12 @@ pub(crate) const MAX_PAGE_BYTES: usize = 4 * 1024 * 1024;
 /// Estimated JSON bytes of a `CountRow` beside its signature.
 /// Room for `below_threshold_passes` and a split row's `"grouping":"",` key.
 const ROW_OVERHEAD_BYTES: usize = 144;
+/// Service names a day's `traces_by_service` keeps apart, the traces of the
+/// others adding up under `_other`. Lower than the 1024 of the service metrics
+/// on purpose: 256 names of at most 256 bytes keep a day row near 75 KB, so
+/// the 31 days a ledger can retain take about 2.3 MB and fit one page of
+/// [`MAX_PAGE_BYTES`] even when no count row lets that page be cut.
+pub(crate) const MAX_TRACES_BY_SERVICE: usize = 256;
 /// Estimated JSON bytes of a `DayRow` beside its models and services: the
 /// fixed keys with every number at its widest.
 const DAY_ROW_OVERHEAD_BYTES: usize = 1024;
@@ -180,7 +186,7 @@ pub(crate) struct DayBucket {
     pub(crate) energy_models: BTreeSet<String>,
     /// Traces scored this day, after sampling, with or without carbon.
     pub(crate) traces_analyzed: u64,
-    /// Traces each service appears in, at most [`MAX_SERVICE_CARDINALITY`]
+    /// Traces each service appears in, at most [`MAX_TRACES_BY_SERVICE`]
     /// names and the [`SERVICE_OVERFLOW_LABEL`] key for the rest.
     pub(crate) traces_by_service: BTreeMap<String, u64>,
     /// Bumped on every mutation, compared to `acked_rev` by the Hub push,
@@ -211,14 +217,14 @@ impl DayBucket {
     }
 
     /// Adds `traces` to `service`, or to the overflow key when the name is
-    /// not trackable or the day already holds [`MAX_SERVICE_CARDINALITY`]
+    /// not trackable or the day already holds [`MAX_TRACES_BY_SERVICE`]
     /// other names, so the sum over the keys stays exact while the map and
     /// its keys stay bounded.
     fn add_service_traces(&mut self, service: &str, traces: u64) {
         let names = self.traces_by_service.len()
             - usize::from(self.traces_by_service.contains_key(SERVICE_OVERFLOW_LABEL));
         let admitted = is_trackable_service(service)
-            && (names < MAX_SERVICE_CARDINALITY || self.traces_by_service.contains_key(service));
+            && (names < MAX_TRACES_BY_SERVICE || self.traces_by_service.contains_key(service));
         let key = if admitted {
             service
         } else {

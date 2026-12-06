@@ -1,5 +1,4 @@
 use super::*;
-use crate::daemon::event_loop::MAX_SERVICE_CARDINALITY;
 use crate::detect::{FindingType, Severity};
 use crate::event::MAX_SERVICE_LENGTH;
 use crate::test_helpers::make_finding;
@@ -519,19 +518,20 @@ fn traces_are_counted_per_day_and_per_service() {
 
 #[test]
 fn services_past_the_day_cap_count_under_other() {
+    assert_eq!(MAX_TRACES_BY_SERVICE, 256, "docs/QUERY-API.md states it");
     let ledger = ledger_at(3, true);
-    let names: Vec<String> = (0..=MAX_SERVICE_CARDINALITY)
+    let names: Vec<String> = (0..=MAX_TRACES_BY_SERVICE)
         .map(|i| format!("svc-{i:05}"))
         .collect();
     let batch: BTreeMap<Arc<str>, u64> = names.iter().map(|n| (Arc::from(&**n), 1)).collect();
     ledger.record_traces(batch.len() as u64, &batch, 3 * DAY_MS);
     let row = day_row(&ledger, 3);
-    assert_eq!(row.traces_analyzed, MAX_SERVICE_CARDINALITY as u64 + 1);
-    assert_eq!(row.traces_by_service.len(), MAX_SERVICE_CARDINALITY + 1);
+    assert_eq!(row.traces_analyzed, MAX_TRACES_BY_SERVICE as u64 + 1);
+    assert_eq!(row.traces_by_service.len(), MAX_TRACES_BY_SERVICE + 1);
     assert_eq!(row.traces_by_service["_other"], 1);
     assert!(
         !row.traces_by_service
-            .contains_key(&names[MAX_SERVICE_CARDINALITY])
+            .contains_key(&names[MAX_TRACES_BY_SERVICE])
     );
 
     // A service already counted keeps its own key, a new one joins `_other`.
@@ -543,10 +543,10 @@ fn services_past_the_day_cap_count_under_other() {
     let row = day_row(&ledger, 3);
     assert_eq!(row.traces_by_service["svc-00000"], 2);
     assert_eq!(row.traces_by_service["_other"], 2);
-    assert_eq!(row.traces_by_service.len(), MAX_SERVICE_CARDINALITY + 1);
+    assert_eq!(row.traces_by_service.len(), MAX_TRACES_BY_SERVICE + 1);
     assert_eq!(
         row.traces_by_service.values().sum::<u64>(),
-        MAX_SERVICE_CARDINALITY as u64 + 3,
+        MAX_TRACES_BY_SERVICE as u64 + 3,
         "the cap folds names, it never loses a trace"
     );
 }
@@ -589,7 +589,7 @@ fn long_services(count: usize) -> BTreeMap<Arc<str>, u64> {
 #[test]
 fn the_day_row_estimate_never_undercounts_the_serialized_row() {
     let ledger = ledger_at(3, true);
-    let mut services = long_services(MAX_SERVICE_CARDINALITY + 1);
+    let mut services = long_services(MAX_TRACES_BY_SERVICE + 1);
     services.insert(Arc::from("quote\"and\\slash"), 7);
     ledger.record_traces(9, &services, 3 * DAY_MS);
     ledger.record_avoidable(
@@ -625,6 +625,8 @@ fn walk(ledger: &DetectionLedger) -> Vec<DetectionsPage> {
     panic!("the walk did not end");
 }
 
+/// A ledger of `days`, each with 1025 services of 256 bytes and, when
+/// `with_rows` says so, 80 count rows of 1000-byte signatures.
 fn ledger_of_big_days(
     days: std::ops::Range<u32>,
     with_rows: impl Fn(u32) -> bool,
@@ -636,21 +638,32 @@ fn ledger_of_big_days(
         DayThresholds::default(),
         u64::from(days.start) * DAY_MS,
     );
-    let services = long_services(MAX_SERVICE_CARDINALITY + 1);
+    let services = long_services(MAX_TRACES_BY_SERVICE + 1);
+    let findings: Vec<Finding> = (0..80)
+        .map(|i| finding(&format!("{i:03}{}", "x".repeat(997)), 1))
+        .collect();
     for day in days {
         let now_ms = u64::from(day) * DAY_MS;
         if with_rows(day) {
-            ledger.record(&[finding(&format!("sig-{day}"), 1)], now_ms);
+            ledger.record(&findings, now_ms);
         }
         ledger.record_traces(services.len() as u64, &services, now_ms);
     }
     ledger
 }
 
+fn walked_days(pages: &[DetectionsPage]) -> Vec<u32> {
+    pages
+        .iter()
+        .flat_map(|p| p.days.iter().map(|d| d.day))
+        .collect()
+}
+
 #[test]
 fn day_rows_count_in_the_page_size_bound() {
-    // 20 days of about 287 KB each: one page would carry about 5.7 MB.
-    let ledger = ledger_of_big_days(3..23, |_| true);
+    // 31 days of 80 rows (about 2.8 MB) and a day row near 73 KB (about
+    // 2.3 MB): the rows alone fit one page, the rows and the day rows do not.
+    let ledger = ledger_of_big_days(3..34, |_| true);
     let pages = walk(&ledger);
     assert!(pages.len() >= 2, "the bound must cut the walk");
     for page in &pages {
@@ -658,35 +671,53 @@ fn day_rows_count_in_the_page_size_bound() {
         assert!(body.len() <= MAX_PAGE_BYTES, "{} bytes", body.len());
     }
     // The cursor resumes with no day and no row lost or repeated.
-    let days: Vec<u32> = pages
+    assert_eq!(walked_days(&pages), (3..34).collect::<Vec<_>>());
+    let rows: Vec<(u32, String)> = pages
         .iter()
-        .flat_map(|p| p.days.iter().map(|d| d.day))
+        .flat_map(|p| p.counts.iter().map(|r| (r.day, r.signature.clone())))
         .collect();
-    assert_eq!(days, (3..23).collect::<Vec<_>>());
-    let rows: Vec<String> = pages
-        .iter()
-        .flat_map(|p| p.counts.iter().map(|r| r.signature.clone()))
+    let expected: Vec<(u32, String)> = (3..34)
+        .flat_map(|day| (0..80).map(move |i| (day, format!("{i:03}{}", "x".repeat(997)))))
         .collect();
-    assert_eq!(
-        rows,
-        (3..23).map(|d| format!("sig-{d}")).collect::<Vec<_>>()
-    );
+    assert_eq!(rows, expected);
     assert!(pages.last().is_some_and(|p| p.next_after.is_none()));
 }
 
 #[test]
-fn a_run_of_days_without_rows_still_walks_to_the_end() {
-    // The first ten days have no count row, so no cursor can cut the page
-    // before them: they ride together, the walk goes on past them.
-    let ledger = ledger_of_big_days(3..23, |day| day >= 13);
+fn the_retained_days_at_the_service_cap_fit_one_page_without_any_count_row() {
+    // No count row means no cursor, so such a page cannot be cut: the day
+    // rows alone must stay under the bound.
+    let ledger = ledger_of_big_days(3..34, |_| false);
     let pages = walk(&ledger);
-    let days: Vec<u32> = pages
-        .iter()
-        .flat_map(|p| p.days.iter().map(|d| d.day))
+    assert_eq!(pages.len(), 1);
+    assert!(pages[0].counts.is_empty());
+    assert_eq!(walked_days(&pages), (3..34).collect::<Vec<_>>());
+    let body = serde_json::to_vec(&pages[0]).expect("serialize");
+    assert!(body.len() < MAX_PAGE_BYTES, "{} bytes", body.len());
+}
+
+#[test]
+fn service_names_that_are_all_escapes_still_fit_the_retained_days_in_one_page() {
+    // The widest JSON for a 256-byte name: nearly every byte is a quote and
+    // takes two bytes, which doubles the day rows to about 130 KB.
+    let ledger = DetectionLedger::new(
+        &cfg(31, 10_000),
+        true,
+        1.0,
+        DayThresholds::default(),
+        3 * DAY_MS,
+    );
+    let services: BTreeMap<Arc<str>, u64> = (0..=MAX_TRACES_BY_SERVICE)
+        .map(|i| (Arc::from(format!("{i:03}{}", "\"".repeat(253))), 1))
         .collect();
-    assert_eq!(days, (3..23).collect::<Vec<_>>());
-    let rows: usize = pages.iter().map(|p| p.counts.len()).sum();
-    assert_eq!(rows, 10);
+    for day in 3..34_u64 {
+        ledger.record_traces(services.len() as u64, &services, day * DAY_MS);
+    }
+    let pages = walk(&ledger);
+    assert_eq!(pages.len(), 1);
+    assert_eq!(walked_days(&pages), (3..34).collect::<Vec<_>>());
+    let body = serde_json::to_vec(&pages[0]).expect("serialize");
+    assert!(body.len() < MAX_PAGE_BYTES, "{} bytes", body.len());
 }
 
 #[test]

@@ -1420,7 +1420,7 @@ Each `days` object:
 | `total_io_ops`          | number  | Total I/O of the same batches (`green_summary.total_io_ops`). `avoidable_io_ops / total_io_ops` is the day's waste ratio, which does not move with traffic the way an absolute volume does |
 | `energy_models`         | array   | The energy model tags of the day's batches (`green_summary.co2.energy_models`: `io_proxy_v1`, `io_proxy_v2`, `io_proxy_v3`, `io_proxy_v3+cal`, `alumet_rapl`, `scaphandre_rapl`, `kepler_ebpf`, `redfish_bmc`, `cloud_specpower`), sorted and without duplicates. A new tag inside a trend marks a change of method. Absent until a batch brings carbon |
 | `traces_analyzed`       | number  | Traces the analysis scored that day, after sampling, whether or not a batch brought carbon. Always present, `0` on a day with none. Dividing a day's figures by it normalizes a trend by traffic |
-| `traces_by_service`     | object  | Traces each service appears in that day, as `{"service": count}`, a service counted once per trace. A day keeps at most 1024 service names and the traces of the later ones add up under the key `_other`, as do those of a name that is empty, longer than 256 bytes or holding a control character. Absent while empty |
+| `traces_by_service`     | object  | Traces each service appears in that day, as `{"service": count}`, a service counted once per trace. A day keeps at most 256 service names, fewer than the metrics do, so a day object stays small, and the traces of the later ones add up under the key `_other`, as do those of a name that is empty, longer than 256 bytes or holding a control character. Absent while empty |
 
 The five carbon fields are present together or absent together. Their
 ratio, `avoidable_gco2 / avoidable_io_ops`, is the day's grams per
