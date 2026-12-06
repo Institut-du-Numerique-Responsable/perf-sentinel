@@ -366,8 +366,8 @@ pub struct GreenSummary {
     /// the stability contract.
     pub io_waste_ratio_band: InterpretationLevel,
     pub top_offenders: Vec<TopOffender>,
-    /// Structured CO₂ report. Includes 2× multiplicative uncertainty
-    /// bracket, SCI v1.0 methodology tags, and operational + embodied terms.
+    /// Structured CO₂ report. Includes low and high bounds derived term by
+    /// term, SCI v1.0 methodology tags, and operational + embodied terms.
     /// `None` when green scoring is disabled or when no events were analyzed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub co2: Option<CarbonReport>,

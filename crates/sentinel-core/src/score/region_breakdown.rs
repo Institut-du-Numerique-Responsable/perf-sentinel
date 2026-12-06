@@ -11,6 +11,7 @@ use super::carbon::{
     REGION_STATUS_KNOWN, REGION_STATUS_OUT_OF_TABLE, REGION_STATUS_UNRESOLVED, RealTimeProvider,
     RegionBreakdown, UNKNOWN_REGION, lookup_region_lower,
 };
+use super::uncertainty::{Bounds, Factor, K_EMBODIED, UNCERTAINTY_MODEL, transport_bounds};
 
 /// Per-region CO₂ accumulator. `intensity_sum_per_op / total_ops`
 /// gives the ops-weighted mean intensity for the breakdown row.
@@ -78,6 +79,12 @@ impl ReportFlags {
     /// real-time tag.
     pub(super) const fn any_calibrated(self) -> bool {
         self.any_calibrated
+    }
+
+    /// The proxy model tag of the window's intensity profile, calibrated or
+    /// not, the label of a proxy energy group.
+    pub(super) fn proxy_tag(self, calibrated: bool) -> &'static str {
+        select_proxy_co2_model_tag(self.any_monthly_hourly, self.any_hourly, calibrated)
     }
 }
 
@@ -333,9 +340,19 @@ pub(crate) fn avoidable_share(
     }
 }
 
+/// The uncertainty side of a window, built by the span loop of
+/// `carbon_compute`: the bounds of the operational term, `mid` equal to
+/// `operational_gco2`, and the energy model tags of its groups.
+pub(super) struct UncertaintyInputs {
+    pub(super) operational: Bounds,
+    pub(super) energy_models: Vec<String>,
+}
+
 /// Final assembly of the [`CarbonReport`] struct: SCI v1.0 numerator
 /// (E × I + M + T), avoidable CO₂ via region-blind ratio, and the
 /// methodology tag that records network transport in the numerator.
+/// The bounds of the operational, embodied and transport terms add up into
+/// `total`, and `avoidable` takes the operational bounds at its ratio.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn finalize_carbon_report(
     traces_len: usize,
@@ -346,23 +363,30 @@ pub(super) fn finalize_carbon_report(
     unknown_ops: usize,
     embodied_per_request_gco2: f64,
     model: &'static str,
+    uncertainty: UncertaintyInputs,
 ) -> CarbonReport {
+    let UncertaintyInputs {
+        operational,
+        energy_models,
+    } = uncertainty;
     // SCI v1.0 embodied carbon term M = traces × per-trace constant.
     // Region-independent, emitted unconditionally when we have at least
     // one trace (empty case is early-returned in the caller).
     let embodied_gco2 = traces_len as f64 * embodied_per_request_gco2;
 
-    // Total = SCI v1.0 numerator (E × I) + M, summed over all analyzed
-    // traces. NOT the SCI per-R intensity: consumers compute that
-    // themselves as total_mid / traces.len() if needed.
-    let total_mid = operational_gco2 + embodied_gco2 + total_transport_gco2;
+    // Total = SCI v1.0 numerator (E × I) + M + T, summed over all analyzed
+    // traces. NOT the SCI per-R intensity, that is `sci_per_trace` below.
+    let total = operational
+        .plus(Bounds::of(embodied_gco2, Factor::symmetric(K_EMBODIED)))
+        .plus(transport_bounds(total_transport_gco2));
 
     // Avoidable CO₂ via region-blind ratio. Numerator and denominator both
     // exclude the unknown bucket (operational_gco2 already excludes it).
     // Embodied is NOT included in avoidable: hardware emissions are fixed
     // regardless of whether the application does N+1 queries.
     let accounted_io_ops = total_io_ops.saturating_sub(unknown_ops);
-    let avoidable_mid = avoidable_share(operational_gco2, avoidable_io_ops, accounted_io_ops);
+    let ratio = avoidable_share(1.0, avoidable_io_ops, accounted_io_ops);
+    let avoidable = operational.scaled(ratio);
 
     let transport_gco2 = if total_transport_gco2 > 0.0 {
         Some(total_transport_gco2)
@@ -375,23 +399,31 @@ pub(super) fn finalize_carbon_report(
     // R = 1 trace. This is the SCI score proper. traces_len >= 1 here (the
     // empty case is early-returned in the caller), but guard defensively.
     let sci_per_trace = (traces_len > 0).then(|| {
-        CarbonEstimate::new_with_model(
-            total_mid / traces_len as f64,
+        CarbonEstimate::from_bounds(
+            total.scaled(1.0 / traces_len as f64),
             model,
             carbon::METHODOLOGY_SCI_INTENSITY,
         )
     });
 
     CarbonReport {
-        total: CarbonEstimate::new_with_model(total_mid, model, total_methodology),
-        avoidable: CarbonEstimate::operational_ratio_with_model(avoidable_mid, model),
+        total: CarbonEstimate::from_bounds(total, model, total_methodology),
+        avoidable: CarbonEstimate::from_bounds(
+            avoidable,
+            model,
+            carbon::METHODOLOGY_OPERATIONAL_RATIO,
+        ),
         operational_gco2,
+        operational_gco2_low: Some(operational.low),
+        operational_gco2_high: Some(operational.high),
         embodied_gco2,
         transport_gco2,
         database_gco2: None,
         messaging_gco2: None,
         sci_per_trace,
         functional_unit: "trace".to_string(),
+        uncertainty_model: UNCERTAINTY_MODEL.to_string(),
+        energy_models,
     }
 }
 

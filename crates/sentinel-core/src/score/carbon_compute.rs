@@ -18,9 +18,10 @@ use super::carbon::{
 };
 use super::carbon_profiles;
 use super::region_breakdown::{
-    RegionAccumulator, build_region_breakdowns, finalize_carbon_report, select_co2_model_tag,
-    sort_regions_by_co2_desc,
+    RegionAccumulator, UncertaintyInputs, build_region_breakdowns, finalize_carbon_report,
+    select_co2_model_tag, sort_regions_by_co2_desc,
 };
+use super::uncertainty::{Bounds, Factor, combine, energy_factor, intensity_factor, pue_factor};
 
 /// `trace_id` to service to the number of that service's spans left in the
 /// unknown bucket (no region, or folded by the region cap), per I/O kind in
@@ -72,6 +73,108 @@ struct CarbonRunState {
     /// `messaging_waste`.
     messaging_energy_kwh: f64,
     messaging_gco2: f64,
+    /// Operational gCO₂ of the region-resolved spans per energy group, the
+    /// input of the operational bounds.
+    uncertainty: GroupAccumulator,
+}
+
+/// The energy path of a span. Spans of one group share the energy
+/// coefficient, so their errors move together and the group is bounded as
+/// one term.
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+enum EnergyGroup {
+    Proxy,
+    ProxyCalibrated,
+    Measured(&'static str),
+}
+
+/// Operational gCO₂ of one group, with the widest PUE and intensity factors
+/// seen among its spans.
+struct GroupSums {
+    gco2: f64,
+    intensity: Factor,
+    pue: Factor,
+}
+
+/// Widest of two factors, by their high side.
+fn wider(a: Factor, b: Factor) -> Factor {
+    if b.high > a.high { b } else { a }
+}
+
+/// Per-group sums of a window. At most seven keys (two proxy groups and
+/// the five measured tags), so one lookup per span stays cheap.
+#[derive(Default)]
+struct GroupAccumulator(BTreeMap<EnergyGroup, GroupSums>);
+
+impl GroupAccumulator {
+    /// Add one region-resolved span to its group.
+    fn record(
+        &mut self,
+        measured_model: Option<&'static str>,
+        calibrated: bool,
+        op_co2: f64,
+        intensity: &SpanIntensity<'_>,
+        pue: f64,
+    ) {
+        let group = match measured_model {
+            Some(tag) => EnergyGroup::Measured(tag),
+            None if calibrated => EnergyGroup::ProxyCalibrated,
+            None => EnergyGroup::Proxy,
+        };
+        let sums = self.0.entry(group).or_insert(GroupSums {
+            gco2: 0.0,
+            intensity: Factor::ONE,
+            pue: Factor::ONE,
+        });
+        sums.gco2 += op_co2;
+        sums.intensity = wider(sums.intensity, intensity_factor(intensity.source));
+        sums.pue = wider(sums.pue, pue_factor(pue));
+    }
+
+    /// Bounds of the operational term: each group bounded by its combined
+    /// energy, PUE and intensity factor, the groups summed. `mid` is the
+    /// window's `operational_gco2`, which sums the same spans per region.
+    fn operational_bounds(&self, operational_gco2: f64) -> Bounds {
+        let sum = self
+            .0
+            .iter()
+            .map(|(group, sums)| {
+                let (measured, calibrated) = match *group {
+                    EnergyGroup::Proxy => (None, false),
+                    EnergyGroup::ProxyCalibrated => (None, true),
+                    EnergyGroup::Measured(tag) => (Some(tag), false),
+                };
+                let k = combine(&[
+                    energy_factor(measured, calibrated),
+                    sums.pue,
+                    sums.intensity,
+                ]);
+                Bounds::of(sums.gco2, k)
+            })
+            .fold(Bounds::default(), Bounds::plus);
+        Bounds {
+            mid: operational_gco2,
+            ..sum
+        }
+    }
+
+    /// Energy model tags of the groups, sorted and without duplicates. A
+    /// proxy group takes `proxy_tag(calibrated)`.
+    fn energy_models(&self, proxy_tag: impl Fn(bool) -> &'static str) -> Vec<String> {
+        let mut tags: Vec<String> = self
+            .0
+            .keys()
+            .map(|group| match *group {
+                EnergyGroup::Proxy => proxy_tag(false),
+                EnergyGroup::ProxyCalibrated => proxy_tag(true),
+                EnergyGroup::Measured(tag) => tag,
+            })
+            .map(str::to_string)
+            .collect();
+        tags.sort_unstable();
+        tags.dedup();
+        tags
+    }
 }
 
 /// Per-service energy and carbon accumulated during scoring. Feeds
@@ -247,6 +350,12 @@ pub(super) fn compute_carbon_report(
     let (mut regions, flags, operational_gco2) =
         build_region_breakdowns(state.per_region, state.unknown_ops);
     let model = select_co2_model_tag(flags);
+    let uncertainty = UncertaintyInputs {
+        operational: state.uncertainty.operational_bounds(operational_gco2),
+        energy_models: state
+            .uncertainty
+            .energy_models(|calibrated| flags.proxy_tag(calibrated)),
+    };
     let report = finalize_carbon_report(
         traces.len(),
         operational_gco2,
@@ -256,6 +365,7 @@ pub(super) fn compute_carbon_report(
         state.unknown_ops,
         ctx.embodied_per_request_gco2,
         model,
+        uncertainty,
     );
     sort_regions_by_co2_desc(&mut regions);
     CarbonComputeOutputs {
@@ -297,6 +407,13 @@ fn process_span_for_carbon(
     };
     let intensity = resolve_span_intensity(span, &region_ctx, ctx);
     let op_co2 = per_op_gco2(energy_kwh, intensity.value, region_ctx.pue);
+    state.uncertainty.record(
+        measured_model,
+        calibrated,
+        op_co2,
+        &intensity,
+        region_ctx.pue,
+    );
     // SQL share for the estimated database_waste, accumulated after the
     // region gate so it covers the same population as `energy_kwh` and
     // `co2` and stays a true subset of the report totals.

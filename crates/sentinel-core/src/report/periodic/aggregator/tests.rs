@@ -59,12 +59,16 @@ fn make_report(
             methodology: "operational_ratio".to_string(),
         },
         operational_gco2: 0.8,
+        operational_gco2_low: None,
+        operational_gco2_high: None,
         embodied_gco2: 0.2,
         transport_gco2: None,
         database_gco2: None,
         messaging_gco2: None,
         sci_per_trace: None,
         functional_unit: String::new(),
+        uncertainty_model: String::new(),
+        energy_models: Vec::new(),
     };
     let waste_ratio = if total_io == 0 {
         0.0
@@ -681,12 +685,16 @@ fn transport_bracket_needs_every_window_to_declare_the_fixed_coefficient() {
         total: estimate(),
         avoidable: estimate(),
         operational_gco2: 0.0,
+        operational_gco2_low: None,
+        operational_gco2_high: None,
         embodied_gco2: 0.0,
         transport_gco2: Some(gco2),
         database_gco2: None,
         messaging_gco2: None,
         sci_per_trace: None,
         functional_unit: String::new(),
+        uncertainty_model: String::new(),
+        energy_models: Vec::new(),
     };
     let coefficient = |v: Option<f64>| ScoringConfig {
         network_energy_per_byte_kwh: v,

@@ -43,12 +43,13 @@
 //! ~4 GB/vCPU of DRAM and compute-optimized families (`c*`) carry
 //! ~2 GB/vCPU. Neither receives the DRAM premium under the current
 //! rule, so their idle is under-counted by ~6-8 percent and ~3-4
-//! percent respectively. Both stay inside the 2x uncertainty bracket.
+//! percent respectively. Both stay inside the x2 energy factor of the
+//! cloud `SPECpower` path (`K_E_CLOUD_SPECPOWER` in `score::uncertainty`).
 //! EPYC 5th Gen Turin (AWS `m8a` / `c8a`) is proxied to Genoa instead
 //! of importing the CCF row verbatim (the CCF Turin coefficient is
 //! ~5x higher than neighbouring architectures, likely measured at chip
 //! granularity by an upstream `SPECpower` submission). See
-//! `docs/LIMITATIONS.md` for both rationale and uncertainty brackets.
+//! `docs/LIMITATIONS.md` for both rationale and uncertainty bounds.
 //!
 //! Managed database, cache, broker and search class names, and AWS or
 //! Azure names carrying a storage or network modifier, resolve to the

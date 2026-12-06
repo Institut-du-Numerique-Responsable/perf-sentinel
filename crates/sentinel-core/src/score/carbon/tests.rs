@@ -425,13 +425,19 @@ fn per_op_gco2_single_source() {
 }
 
 #[test]
-fn carbon_estimate_with_model_tags() {
-    // The `_with_model` constructors must carry the
-    // supplied model tag all the way through.
-    let e = CarbonEstimate::sci_numerator_with_model(0.001, CO2_MODEL_V2);
+fn carbon_estimate_from_bounds_keeps_its_tags_and_bounds() {
+    // `from_bounds` carries the supplied tags and bounds all the way
+    // through, and `bounds` reads them back unchanged.
+    let b = Bounds {
+        low: 0.0005,
+        mid: 0.001,
+        high: 0.004,
+    };
+    let e = CarbonEstimate::from_bounds(b, CO2_MODEL_V2, METHODOLOGY_SCI_NUMERATOR);
     assert_eq!(e.model, "io_proxy_v2");
     assert_eq!(e.methodology, "sci_v1_numerator");
-    let e = CarbonEstimate::operational_ratio_with_model(0.001, CO2_MODEL_SCAPHANDRE);
+    assert_eq!(e.bounds(), b);
+    let e = CarbonEstimate::from_bounds(b, CO2_MODEL_SCAPHANDRE, METHODOLOGY_OPERATIONAL_RATIO);
     assert_eq!(e.model, "scaphandre_rapl");
     assert_eq!(e.methodology, "sci_v1_operational_ratio");
 }
@@ -639,9 +645,7 @@ fn make_event(service: &str, cloud_region: Option<&str>) -> SpanEvent {
 #[test]
 fn carbon_estimate_sci_numerator_labels() {
     let est = CarbonEstimate::sci_numerator(0.000_100);
-    assert!((est.mid - 0.000_100).abs() < f64::EPSILON);
-    assert!((est.low - 0.000_050).abs() < f64::EPSILON);
-    assert!((est.high - 0.000_200).abs() < f64::EPSILON);
+    assert_eq!(est.bounds(), Bounds::of(0.000_100, proxy_path_factor()));
     assert_eq!(est.model, "io_proxy_v1");
     assert_eq!(est.methodology, "sci_v1_numerator");
 }
@@ -649,9 +653,7 @@ fn carbon_estimate_sci_numerator_labels() {
 #[test]
 fn carbon_estimate_operational_ratio_labels() {
     let est = CarbonEstimate::operational_ratio(0.000_050);
-    assert!((est.mid - 0.000_050).abs() < f64::EPSILON);
-    assert!((est.low - 0.000_025).abs() < f64::EPSILON);
-    assert!((est.high - 0.000_100).abs() < f64::EPSILON);
+    assert_eq!(est.bounds(), Bounds::of(0.000_050, proxy_path_factor()));
     assert_eq!(est.model, "io_proxy_v1");
     assert_eq!(est.methodology, "sci_v1_operational_ratio");
 }
@@ -679,20 +681,19 @@ fn carbon_estimate_from_zero_midpoint() {
 }
 
 #[test]
-fn confidence_interval_factors_are_2x_multiplicative() {
-    // The constants encode a 2× multiplicative uncertainty bracket
-    // (not a symmetric ±50% window): low = mid/2, high = mid×2.
-    // The geometric mean of low and high equals mid, making the
-    // interval log-symmetric around the midpoint.
+fn sci_numerator_uses_the_widest_proxy_path_factor() {
+    // A bare figure cannot say which energy path produced it, so its
+    // bounds take the I/O proxy with the widest PUE and intensity.
     let mid = 12.34_f64;
-    let est = CarbonEstimate::sci_numerator(mid);
-    assert!((est.low - mid * CO2_LOW_FACTOR).abs() < f64::EPSILON);
-    assert!((est.high - mid * CO2_HIGH_FACTOR).abs() < f64::EPSILON);
-    assert!((CO2_LOW_FACTOR - 0.5).abs() < f64::EPSILON);
-    assert!((CO2_HIGH_FACTOR - 2.0).abs() < f64::EPSILON);
-    // Geometric mean of low and high ≈ mid (log-symmetric).
-    let geo_mean = (est.low * est.high).sqrt();
-    assert!((geo_mean - mid).abs() < 1e-9);
+    let k = proxy_path_factor();
+    for est in [
+        CarbonEstimate::sci_numerator(mid),
+        CarbonEstimate::operational_ratio(mid),
+    ] {
+        assert_eq!(est.high, mid * k.high);
+        assert_eq!(est.low, mid / k.low);
+        assert_eq!(est.mid, mid);
+    }
 }
 
 #[test]

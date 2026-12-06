@@ -264,8 +264,8 @@ fn cli_demo_shows_carbon_disclaimer() {
         .expect("failed to execute perf-sentinel demo");
 
     let stdout = String::from_utf8_lossy(&output.stdout);
-    // The disclaimer is framed as 2x multiplicative uncertainty,
-    // matching the constants: low = mid/2, high = mid*2.
+    // The disclaimer frames the per-term multiplicative uncertainty
+    // behind the low and high bounds.
     assert!(
         stdout.contains("multiplicative uncertainty"),
         "demo output should include CO2 disclaimer with new framing, got: {stdout}"

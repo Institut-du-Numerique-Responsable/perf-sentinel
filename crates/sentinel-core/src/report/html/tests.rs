@@ -419,7 +419,7 @@ fn help_icons_open_a_plain_language_method_sheet() {
         "How it is computed",
         "the classic lazy-loading",
         "weighted interval scheduling",
-        "log-symmetric bracket",
+        "ghg_lognormal_bounds_v1",
         "https://perf-sentinel.dev/docs/METHODOLOGY.html",
         "https://perf-sentinel.dev/docs/ENERGY.html",
         "Full methodology",

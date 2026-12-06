@@ -1263,13 +1263,14 @@ fn print_green_summary(
 
     // Mandatory disclaimer: only shown when CO₂ estimates were emitted,
     // to avoid noise when green scoring is disabled.
-    // The "2× multiplicative uncertainty" framing matches the constants:
-    // low = mid/2, high = mid×2 (log-symmetric interval, geometric mean = mid).
+    // The bounds come from `score::uncertainty`, about x10 on the I/O
+    // proxy group (`proxy_path_factor`).
     if summary.co2.is_some() {
         println!();
         println!(
-            "  {dim}Note: CO\u{2082} estimates have ~2\u{00d7} multiplicative uncertainty \
-             (low = mid/2, high = mid\u{00d7}2). See docs/LIMITATIONS.md.{reset}"
+            "  {dim}Note: CO\u{2082} low and high bounds add the multiplicative uncertainty \
+             of each term (ghg_lognormal_bounds_v1), about \u{00d7}10 where energy comes \
+             from the I/O proxy. See docs/LIMITATIONS.md.{reset}"
         );
     }
 

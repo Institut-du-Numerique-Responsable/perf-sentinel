@@ -180,8 +180,8 @@ fn endpoint_stats_to_per_endpoint_io_ops(
 ///
 /// When `carbon` is `Some`, additionally computes operational CO₂ per
 /// region (SCI `O = E × I`, bucketed via [`resolve_region`]), embodied
-/// CO₂ (SCI `M`, `traces.len() × embodied_per_request_gco2`), 2×
-/// multiplicative confidence intervals, and avoidable CO₂
+/// CO₂ (SCI `M`, `traces.len() × embodied_per_request_gco2`), low and
+/// high bounds derived term by term ([`uncertainty`]), and avoidable CO₂
 /// (`operational × accounted_avoidable_io_ops / accounted_io_ops`, both
 /// sides excluding the synthetic unknown bucket). When `None`, the deprecated scalar fields
 /// and the `co2` / `regions` fields are all left empty.
@@ -531,13 +531,23 @@ impl WasteFigure {
     }
 }
 
-/// One in-total host term: its kWh, its gCO₂, and that gCO₂ times the
-/// subsystem waste ratio.
-#[derive(Default)]
+/// One in-total host term: its kWh, its gCO₂, that gCO₂ times the
+/// subsystem waste ratio, and the uncertainty factor of its model.
 struct HostTerm {
     kwh: f64,
     gco2: f64,
     avoidable_gco2: f64,
+    factor: uncertainty::Factor,
+}
+
+impl HostTerm {
+    /// No host term: zero everywhere, so its bounds add nothing.
+    const NONE: Self = Self {
+        kwh: 0.0,
+        gco2: 0.0,
+        avoidable_gco2: 0.0,
+        factor: uncertainty::Factor::ONE,
+    };
 }
 
 /// Put a measured or declared host figure inside the totals. It enters
@@ -547,13 +557,13 @@ struct HostTerm {
 /// `slot` (`co2.database_gco2` or `co2.messaging_gco2`).
 fn fold_host_term(slot: Option<&mut Option<f64>>, figure: Option<&mut WasteFigure>) -> HostTerm {
     let (Some(slot), Some(figure)) = (slot, figure) else {
-        return HostTerm::default();
+        return HostTerm::NONE;
     };
     let Some(gco2) = figure.energy_gco2 else {
-        return HostTerm::default();
+        return HostTerm::NONE;
     };
     if figure.model == crate::report::DB_WASTE_MODEL_ESTIMATED {
-        return HostTerm::default();
+        return HostTerm::NONE;
     }
     figure.in_totals = true;
     *slot = Some(gco2);
@@ -561,36 +571,54 @@ fn fold_host_term(slot: Option<&mut Option<f64>>, figure: Option<&mut WasteFigur
         kwh: figure.energy_kwh,
         gco2,
         avoidable_gco2: figure.waste_gco2.unwrap_or(0.0),
+        factor: uncertainty::host_factor(&figure.model),
     }
 }
 
 /// Fold the database then the broker figure into the carbon report and
-/// return the host kWh they add to `energy_kwh`. `total`, `avoidable`
-/// and `sci_per_trace` are rescaled once, and a window scored with a host
-/// source configured carries the `+hosts` tags, zero included.
-/// `operational_gco2`, `regions` and the per-service maps stay
-/// application-only.
+/// return the host kWh they add to `energy_kwh`. Each host term adds its
+/// bounds to `total` and `avoidable`, `sci_per_trace` follows `total`, and
+/// a window scored with a host source configured carries the `+hosts`
+/// tags, zero included. `operational_gco2`, its bounds, `regions` and the
+/// per-service maps stay application-only.
 fn fold_host_terms(
     carbon: Option<&CarbonContext>,
     mut co2: Option<&mut carbon::CarbonReport>,
     [database, messaging]: [Option<&mut WasteFigure>; 2],
     traces_len: usize,
 ) -> f64 {
+    use uncertainty::Bounds;
     let db = fold_host_term(co2.as_deref_mut().map(|c| &mut c.database_gco2), database);
     let msg = fold_host_term(co2.as_deref_mut().map(|c| &mut c.messaging_gco2), messaging);
     let hosts_configured =
         carbon.is_some_and(|ctx| ctx.db_energy.is_some() || ctx.broker_energy.is_some());
     if let Some(report) = co2.filter(|_| hosts_configured) {
-        let total = report.total.mid + db.gco2 + msg.gco2;
-        report.total = report.total.rescaled(total);
-        report.total.methodology = carbon::METHODOLOGY_SCI_NUMERATOR_TRANSPORT_HOSTS.to_string();
-        report.avoidable = report
+        let total = report
+            .total
+            .bounds()
+            .plus(Bounds::of(db.gco2, db.factor))
+            .plus(Bounds::of(msg.gco2, msg.factor));
+        report.total = carbon::CarbonEstimate::from_bounds(
+            total,
+            &report.total.model,
+            carbon::METHODOLOGY_SCI_NUMERATOR_TRANSPORT_HOSTS,
+        );
+        let avoidable = report
             .avoidable
-            .rescaled(report.avoidable.mid + db.avoidable_gco2 + msg.avoidable_gco2);
-        report.avoidable.methodology = carbon::METHODOLOGY_OPERATIONAL_RATIO_HOSTS.to_string();
+            .bounds()
+            .plus(Bounds::of(db.avoidable_gco2, db.factor))
+            .plus(Bounds::of(msg.avoidable_gco2, msg.factor));
+        report.avoidable = carbon::CarbonEstimate::from_bounds(
+            avoidable,
+            &report.avoidable.model,
+            carbon::METHODOLOGY_OPERATIONAL_RATIO_HOSTS,
+        );
         #[allow(clippy::cast_precision_loss)] // trace counts, far below 2^53
-        let per_trace = total / traces_len.max(1) as f64;
-        report.sci_per_trace = report.sci_per_trace.as_ref().map(|s| s.rescaled(per_trace));
+        let per_trace = total.scaled(1.0 / traces_len.max(1) as f64);
+        report.sci_per_trace = report
+            .sci_per_trace
+            .as_ref()
+            .map(|s| carbon::CarbonEstimate::from_bounds(per_trace, &s.model, &s.methodology));
     }
     db.kwh + msg.kwh
 }
