@@ -36,7 +36,10 @@ const ROW_OVERHEAD_BYTES: usize = 144;
 /// others adding up under `_other`. Lower than the 1024 of the service metrics
 /// on purpose: 256 names of at most 256 bytes keep a day row near 75 KB, so
 /// the 31 days a ledger can retain take about 2.3 MB and fit one page of
-/// [`MAX_PAGE_BYTES`] even when no count row lets that page be cut.
+/// [`MAX_PAGE_BYTES`] even when no count row lets that page be cut. Names
+/// made of JSON escapes double that, about 4.1 MB for the 31 days, which
+/// still fits although its estimate reads above the bound: a page therefore
+/// never refuses its first count row on an estimate.
 pub(crate) const MAX_TRACES_BY_SERVICE: usize = 256;
 /// Estimated JSON bytes of a `DayRow` beside its models and services: the
 /// fixed keys with every number at its widest.
@@ -830,7 +833,12 @@ impl DetectionLedger {
             for (signature, grouping, tally) in merged_rows(rows, split, &state.no_grouping) {
                 let size =
                     json_string_len(signature) + json_string_len(grouping) + ROW_OVERHEAD_BYTES;
-                if page.counts.len() >= limit || bytes + size > MAX_PAGE_BYTES {
+                // The first row always gets in: the day rows reserved ahead of it
+                // may already read above the bound, and a page with no count row
+                // cannot be cut, it would end the walk without a cursor.
+                if page.counts.len() >= limit
+                    || (bytes + size > MAX_PAGE_BYTES && !page.counts.is_empty())
+                {
                     cut_after_last_row(&mut page, split);
                     return page;
                 }

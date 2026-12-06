@@ -625,7 +625,7 @@ fn walk(ledger: &DetectionLedger) -> Vec<DetectionsPage> {
     panic!("the walk did not end");
 }
 
-/// A ledger of `days`, each with 1025 services of 256 bytes and, when
+/// A ledger of `days`, each with 257 services of 256 bytes and, when
 /// `with_rows` says so, 80 count rows of 1000-byte signatures.
 fn ledger_of_big_days(
     days: std::ops::Range<u32>,
@@ -696,10 +696,11 @@ fn the_retained_days_at_the_service_cap_fit_one_page_without_any_count_row() {
     assert!(body.len() < MAX_PAGE_BYTES, "{} bytes", body.len());
 }
 
-#[test]
-fn service_names_that_are_all_escapes_still_fit_the_retained_days_in_one_page() {
-    // The widest JSON for a 256-byte name: nearly every byte is a quote and
-    // takes two bytes, which doubles the day rows to about 130 KB.
+/// The 31 retained days, each with 257 services of 256 bytes that are almost
+/// all quotes: the widest JSON for such a name, which doubles the day rows to
+/// about 130 KB and makes their estimate (about 4.29 MB for the 31) read above
+/// the page bound.
+fn ledger_of_escaped_days() -> DetectionLedger {
     let ledger = DetectionLedger::new(
         &cfg(31, 10_000),
         true,
@@ -713,9 +714,31 @@ fn service_names_that_are_all_escapes_still_fit_the_retained_days_in_one_page() 
     for day in 3..34_u64 {
         ledger.record_traces(services.len() as u64, &services, day * DAY_MS);
     }
-    let pages = walk(&ledger);
+    ledger
+}
+
+#[test]
+fn service_names_that_are_all_escapes_still_fit_the_retained_days_in_one_page() {
+    let pages = walk(&ledger_of_escaped_days());
     assert_eq!(pages.len(), 1);
     assert_eq!(walked_days(&pages), (3..34).collect::<Vec<_>>());
+    let body = serde_json::to_vec(&pages[0]).expect("serialize");
+    assert!(body.len() < MAX_PAGE_BYTES, "{} bytes", body.len());
+}
+
+#[test]
+fn the_first_count_row_of_a_page_is_admitted_whatever_the_reserved_day_rows() {
+    // The day rows ahead of the only count row already estimate above the
+    // bound. A page cut there would have no cursor and end the walk, losing
+    // the row and its day.
+    let ledger = ledger_of_escaped_days();
+    ledger.record(&[finding("last", 1)], 33 * DAY_MS);
+    let pages = walk(&ledger);
+    assert_eq!(pages.len(), 1);
+    assert_eq!(pages[0].counts.len(), 1);
+    assert_eq!(pages[0].counts[0].signature, "last");
+    assert_eq!(walked_days(&pages), (3..34).collect::<Vec<_>>());
+    assert!(pages[0].next_after.is_none());
     let body = serde_json::to_vec(&pages[0]).expect("serialize");
     assert!(body.len() < MAX_PAGE_BYTES, "{} bytes", body.len());
 }
