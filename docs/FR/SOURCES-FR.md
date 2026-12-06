@@ -69,7 +69,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 ### Schöne et al. 2021
 
-- **Référence :** R. Schöne, T. Ilsche, M. Bielert, M. Velten, M. Schmidl, D. Hackenberg, "Energy Efficiency Aspects of the AMD Zen 2 Architecture", IEEE Cluster 2021. doi:10.1109/Cluster48925.2021.00087 (prépublication arXiv:2108.00808v2).
+- **Référence :** R. Schöne, T. Ilsche, M. Bielert, M. Velten, M. Schmidl, D. Hackenberg, "Energy Efficiency Aspects of the AMD Zen 2 Architecture", IEEE Cluster 2021, p. 562-571. doi:10.1109/Cluster48925.2021.00087 (prépublication arXiv:2108.00808v2).
 - **Statut :** conférence à comité de lecture
 - **Lecture :** texte intégral de la v2 arXiv, vérifié en 2026-12. La version IEEE n'a pas été lue (connexion requise).
 - **Établit :** Sur un serveur Zen 2 EPYC 7502 face à un analyseur de puissance externe, les valeurs RAPL d'AMD sont modélisées et non mesurées, il n'y a pas de domaine DRAM, l'énergie des accès mémoire n'est pas entièrement captée, et les lectures « should be considered inaccurate ».
@@ -123,7 +123,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 ### Guan et al. 2023
 
 - **Référence :** X. Guan, N. Bashir, D. Irwin, P. Shenoy, "WattScope: Non-intrusive Application-level Power Disaggregation in Datacenters", IFIP Performance 2023, publié dans Performance Evaluation 162, art. 102369, 2023. doi:10.1016/j.peva.2023.102369 (prépublication arXiv:2309.12612).
-- **Statut :** conférence à comité de lecture
+- **Statut :** revue à comité de lecture
 - **Lecture :** section 2 et figure 1 de la v1 arXiv, vérifié en 2026-12.
 - **Établit :** Sur un serveur classique d'un maximum de 175 W, mesuré par un wattmètre externe, RAPL ne capte que 30 à 40 % de la puissance totale du serveur, avec des erreurs de 75 à 110 W selon l'utilisation.
 - **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, ce que couvre une attribution purement logicielle](LIMITATIONS-FR.md#ce-que-couvre-une-attribution-purement-logicielle), [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité) et [statut des sources](ENERGY-FR.md#statut-des-sources).
@@ -143,7 +143,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Référence :** Y. Moawad, K. West, V. Bountris, P. Thamm, Y. Elkhatib, L. Thamsen, "How Accurately Can the Energy Use of Spark Applications Be Estimated Based on Resource Utilisation?", 2026. arXiv:2608.09359
 - **Statut :** prépublication non relue
 - **Lecture :** texte intégral de la v1 arXiv, vérifié en 2026-12.
-- **Établit :** Face à l'énergie RAPL du package et de la DRAM pour Spark sur Kubernetes, des modèles linéaires d'utilisation sous-estiment l'énergie du package de 16 à 30 %, avec des écarts-types de 10 à 16 points. Le coefficient mémoire de Cloud Carbon Footprint se trompe d'environ -2 % sur du bare metal AWS et de +55 % sur un cluster sur site.
+- **Établit :** Face à l'énergie RAPL du package et de la DRAM pour Spark sur Kubernetes, des modèles linéaires d'utilisation sous-estiment l'énergie du package de 16 à 30 %, avec des écarts-types de 10 à 16 points. Le coefficient mémoire de Cloud Carbon Footprint se trompe d'environ -1,5 % sur du bare metal AWS et de +55 % sur un cluster sur site.
 - **Utilisée dans Perf Sentinel pour :** `K_E_IO_PROXY`, `K_E_CLOUD_SPECPOWER` et `HOST_MODELED` dans `score/uncertainty.rs`, [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone).
 - **Ne soutient pas :** une erreur par rapport à la puissance à la prise (la référence est RAPL), un coefficient par opération I/O.
 
@@ -152,7 +152,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Référence :** C. Perdigão Batista, D. Conan, S. Chabridon, "Spanergy: Energy-Aware Distributed Tracing for Microservices", IEEE CCGrid 2026, p. 276-286. doi:10.1109/CCGrid68966.2026.00036 (prépublication arXiv:2607.24902).
 - **Statut :** conférence à comité de lecture
 - **Lecture :** résumé, méthode, validation et résultats de la v1 arXiv, vérifié en 2026-12. La version CCGrid n'a pas été lue.
-- **Établit :** Spanergy attribue aux spans d'une trace la puissance mesurée de chaque microservice. Sa validation vérifie la conservation de l'énergie, pas un compteur indépendant par requête, et la puissance de requête attribuée aux spans corrèle avec le wattmètre à r = 0,32 à 0,61. L'activation du tracing OpenTelemetry a augmenté l'énergie de l'expérience de 59,1 %.
+- **Établit :** Spanergy attribue aux spans d'une trace la puissance mesurée de chaque microservice. Sa validation vérifie la conservation de l'énergie, pas un compteur indépendant par requête, et les signaux de sa matrice de corrélation corrèlent avec le wattmètre à r = 0,32 à 0,61 (section V-F). L'activation du tracing OpenTelemetry a augmenté l'énergie de l'expérience de 59,1 %.
 - **Utilisée dans Perf Sentinel pour :** `K_E_IO_PROXY` dans `score/uncertainty.rs`, [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone).
 - **Ne soutient pas :** un coefficient d'énergie par opération ni son erreur.
 
@@ -647,13 +647,13 @@ Les chemins de fichiers du moteur sont relatifs à `crates/sentinel-core/src/`.
 
 ## Corrections
 
-Erreurs dans des sources publiées ou dans l'usage qu'en faisait Perf Sentinel, trouvées puis corrigées.
+Erreurs dans les citations ou les chiffres de Perf Sentinel, trouvées puis corrigées.
 
 | Date ou version | Ce qui était publié | Ce qui est corrigé | Commit ou version |
 |---|---|---|---|
 | 0.8.7 (2026-06-10) | Une citation sur l'énergie des bases de données renvoyant à un article VLDB 2010 qui n'existe pas | Remplacée par l'article réel, [Xu et al. 2010](#xu-et-al-2010), ICDE 2010 | `5aeb5124` |
 | 0.8.7 (2026-06-10) | La valeur par défaut de 0,04 kWh/Go présentée comme le milieu d'une fourchette attribuée à Mytton et al. 2024 et au modèle Sustainable Web Design, fourchette que l'article ne contient pas | La valeur par défaut est désormais une valeur prudente sous le chiffre de 0,059 kWh/Go de Sustainable Web Design v4 | `38048510` |
-| 0.8.7 (2026-06-10) | Une intensité réseau du Shift Project mal citée | Remplacée par les chiffres du Shift Project cités d'après le tableau 2 de Mytton et al. 2024 | `38048510` |
+| 0.8.7 (2026-06-10) | Une intensité réseau du Shift Project mal citée | La valeur mal citée a été retirée. Les chiffres du Shift Project qui l'ont remplacée n'ont pas pu être vérifiés et sont retirés des docs | `38048510` |
 | 0.8.7 (2026-06-10) | `GENERIC_PUE` à 1,2 | 1,5, la moyenne pondérée de l'enquête de l'Uptime Institute | `5861e648` |
 | 0.8.7 | Un profil horaire de l'Allemagne figé à son niveau de 2022 (environ 431 gCO2eq/kWh) | Recalé au niveau 2024 d'Electricity Maps (environ 341) | CHANGELOG 0.8.7 |
 | 0.8.7 | Les lignes Paris 56, São Paulo 62, Belgique 187 gCO2eq/kWh | Paris 41, São Paulo 96, Belgique 165 | CHANGELOG 0.8.7 |

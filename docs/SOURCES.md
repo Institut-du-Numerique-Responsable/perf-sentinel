@@ -69,7 +69,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 ### Schöne et al. 2021
 
-- **Citation:** R. Schöne, T. Ilsche, M. Bielert, M. Velten, M. Schmidl, D. Hackenberg, "Energy Efficiency Aspects of the AMD Zen 2 Architecture", IEEE Cluster 2021. doi:10.1109/Cluster48925.2021.00087 (preprint arXiv:2108.00808v2).
+- **Citation:** R. Schöne, T. Ilsche, M. Bielert, M. Velten, M. Schmidl, D. Hackenberg, "Energy Efficiency Aspects of the AMD Zen 2 Architecture", IEEE Cluster 2021, pp. 562-571. doi:10.1109/Cluster48925.2021.00087 (preprint arXiv:2108.00808v2).
 - **Status:** peer-reviewed conference
 - **Read:** full text of arXiv v2, checked 2026-12. The IEEE version was not read (sign-in required).
 - **Establishes:** On a Zen 2 EPYC 7502 server against an external power analyzer, AMD RAPL values are modeled rather than measured, there is no DRAM domain, memory-access energy is not fully captured, and the readings "should be considered inaccurate".
@@ -123,7 +123,7 @@ Add the entry under its domain with the template above and a status from the lis
 ### Guan et al. 2023
 
 - **Citation:** X. Guan, N. Bashir, D. Irwin, P. Shenoy, "WattScope: Non-intrusive Application-level Power Disaggregation in Datacenters", IFIP Performance 2023, published in Performance Evaluation 162, art. 102369, 2023. doi:10.1016/j.peva.2023.102369 (preprint arXiv:2309.12612).
-- **Status:** peer-reviewed conference
+- **Status:** peer-reviewed journal
 - **Read:** section 2 and figure 1 of arXiv v1, checked 2026-12.
 - **Establishes:** On one traditional server with a 175 W maximum, measured against an external power meter, RAPL captures only 30 to 40 % of the server's total power, with errors of 75 to 110 W depending on utilization.
 - **Used in Perf Sentinel for:** [LIMITATIONS.md, what software-only attribution covers](LIMITATIONS.md#what-software-only-attribution-covers), [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder) and [source standing](ENERGY.md#source-standing).
@@ -143,7 +143,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Citation:** Y. Moawad, K. West, V. Bountris, P. Thamm, Y. Elkhatib, L. Thamsen, "How Accurately Can the Energy Use of Spark Applications Be Estimated Based on Resource Utilisation?", 2026. arXiv:2608.09359
 - **Status:** preprint, not peer-reviewed
 - **Read:** full text of arXiv v1, checked 2026-12.
-- **Establishes:** Against RAPL package and DRAM energy for Spark on Kubernetes, linear utilisation models underestimate package energy by 16 to 30 % with standard deviations of 10 to 16 points. The Cloud Carbon Footprint memory coefficient errs by about -2 % on AWS bare metal and +55 % on an on-premises cluster.
+- **Establishes:** Against RAPL package and DRAM energy for Spark on Kubernetes, linear utilisation models underestimate package energy by 16 to 30 % with standard deviations of 10 to 16 points. The Cloud Carbon Footprint memory coefficient errs by about -1.5 % on AWS bare metal and +55 % on an on-premises cluster.
 - **Used in Perf Sentinel for:** `K_E_IO_PROXY`, `K_E_CLOUD_SPECPOWER` and `HOST_MODELED` in `score/uncertainty.rs`, [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds).
 - **Does not support:** an error against wall power (the reference is RAPL), a coefficient per I/O operation.
 
@@ -152,7 +152,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Citation:** C. Perdigão Batista, D. Conan, S. Chabridon, "Spanergy: Energy-Aware Distributed Tracing for Microservices", IEEE CCGrid 2026, pp. 276-286. doi:10.1109/CCGrid68966.2026.00036 (preprint arXiv:2607.24902).
 - **Status:** peer-reviewed conference
 - **Read:** abstract, method, validation and results of arXiv v1, checked 2026-12. The CCGrid version was not read.
-- **Establishes:** Spanergy attributes per-microservice measured power to trace spans. Its validation checks energy conservation, not an independent per-request meter, and span-attributed request power correlates with the wall meter at r = 0.32 to 0.61. Enabling OpenTelemetry tracing raised experiment energy by 59.1 %.
+- **Establishes:** Spanergy attributes per-microservice measured power to trace spans. Its validation checks energy conservation, not an independent per-request meter, and the signals of its correlation matrix correlate with the wall meter at r = 0.32 to 0.61 (section V-F). Enabling OpenTelemetry tracing raised experiment energy by 59.1 %.
 - **Used in Perf Sentinel for:** `K_E_IO_PROXY` in `score/uncertainty.rs`, [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds).
 - **Does not support:** a per-operation energy coefficient or its error.
 
@@ -647,13 +647,13 @@ File paths of the engine are relative to `crates/sentinel-core/src/`.
 
 ## Corrections
 
-Errors in published sources or in how Perf Sentinel used them, found and corrected.
+Errors in Perf Sentinel's citations or figures, found and corrected.
 
 | Date or version | What was published | What is corrected | Commit or version |
 |---|---|---|---|
 | 0.8.7 (2026-06-10) | A database-energy citation to a VLDB 2010 paper that does not exist | Replaced by the real paper, [Xu et al. 2010](#xu-et-al-2010), ICDE 2010 | `5aeb5124` |
 | 0.8.7 (2026-06-10) | The 0.04 kWh/GB default presented as the midpoint of a range attributed to Mytton et al. 2024 and the Sustainable Web Design model, a range the paper does not contain | The default is now a conservative value below the Sustainable Web Design v4 figure of 0.059 kWh/GB | `38048510` |
-| 0.8.7 (2026-06-10) | A misquoted Shift Project network intensity | Replaced by the Shift Project figures quoted from table 2 of Mytton et al. 2024 | `38048510` |
+| 0.8.7 (2026-06-10) | A misquoted Shift Project network intensity | The misquoted value was withdrawn. The Shift Project figures that replaced it could not be verified and are removed from the docs | `38048510` |
 | 0.8.7 (2026-06-10) | `GENERIC_PUE` at 1.2 | 1.5, the Uptime Institute survey weighted average | `5861e648` |
 | 0.8.7 | A Germany hourly profile frozen at its 2022 level (about 431 gCO2eq/kWh) | Rescaled to the Electricity Maps 2024 level (about 341) | CHANGELOG 0.8.7 |
 | 0.8.7 | Table rows Paris 56, São Paulo 62, Belgium 187 gCO2eq/kWh | Paris 41, São Paulo 96, Belgium 165 | CHANGELOG 0.8.7 |
