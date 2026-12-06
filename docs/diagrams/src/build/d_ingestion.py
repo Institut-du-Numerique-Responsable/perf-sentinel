@@ -8,7 +8,7 @@ from lib import Fig
 
 SLUG = "ingestion"
 TITLE = "Auto-format detection"
-DESC = ("Raw bytes from a file or stdin pass three guards (empty input, payload above max_payload, nesting deeper "
+DESC = ("Raw bytes from a file or stdin pass three guards (empty input, payload above the size cap, nesting deeper "
         "than 32), then the first matching format among OTLP JSON, Jaeger, Zipkin and native JSON parses them, and "
         "every event goes through sanitize_span_event before the span events, with the span tally for OTLP, "
         "come out.")
@@ -16,18 +16,20 @@ W = 1040
 
 TITLE_FR = "Détection automatique du format"
 DESC_FR = ("Les octets bruts, lus dans un fichier ou sur l'entrée standard, passent trois contrôles (entrée vide, "
-           "taille au-delà de max_payload, imbrication au-delà de 32), puis le premier format reconnu parmi OTLP JSON, "
+           "taille au-delà du plafond, imbrication au-delà de 32), puis le premier format reconnu parmi OTLP JSON, "
            "Jaeger, Zipkin et le JSON natif les lit, et chaque événement passe par sanitize_span_event avant de "
            "sortir, avec le décompte des spans pour l'OTLP.")
 # English label -> French label; identifiers map to themselves.
 FR = {
     "Raw bytes": "Octets bruts",
     "a file or stdin": "un fichier ou l'entrée standard",
-    "Rejected, in this order": "Dans cet ordre",
+    "Rejected, in this order": "Rejetés, dans cet ordre",
     "Guards": "Contrôles préalables",
     "empty or whitespace only": "vide, ou rien que des blancs",
     "`Empty`": "`Empty`",
-    "above `max_payload`": "au-delà de `max_payload`",
+    "above the size cap": "au-delà du plafond",
+    "size cap: `MAX_BATCH_INPUT_BYTES` (CLI),": "plafond : `MAX_BATCH_INPUT_BYTES` (CLI),",
+    "`max_payload_size` (daemon)": "`max_payload_size` (daemon)",
     "`PayloadTooLarge`": "`PayloadTooLarge`",
     "nested deeper than 32": "imbrication au-delà de 32",
     "`PayloadTooDeep`": "`PayloadTooDeep`",
@@ -37,7 +39,8 @@ FR = {
     "if the root object has `resourceSpans`": "si `resourceSpans` est à la racine",
     "OTLP JSON": "OTLP JSON",
     "one request or an NDJSON stream": "une requête ou un flux NDJSON",
-    "`convert_otlp_request`": "`convert_otlp_request`",
+    "converted like an OTLP export": "converti comme un export OTLP",
+    "invalid `cloud.region` dropped": "`cloud.region` invalide écartée",
     "if the root has `data`, and `spans`": "si `data` est à la racine et que `spans`",
     "appears in the first 4 KiB": "figure dans les 4 premiers Kio",
     "Jaeger JSON": "Jaeger JSON",
@@ -56,17 +59,19 @@ FR = {
     "`sanitize_span_event`": "`sanitize_span_event`",
     "length caps on every field": "chaque champ borné en longueur",
     "blank service becomes `unknown`": "`unknown` pour un service vide",
-    "invalid `cloud.region` dropped": "`cloud.region` invalide écartée",
     "`Vec<SpanEvent>`": "`Vec<SpanEvent>`",
-    "with the span tally, OTLP only": "et le décompte des spans (OTLP)",
+    "with the span tally, OTLP only": "et le décompte des spans\n(OTLP seulement)",
     "`SpanConversionStats`": "`SpanConversionStats`",
 }
-NOTE = ("Detection reads the first 1 KiB", "(4 KiB for Jaeger) and only the root",
-        "object's own keys: `resourceSpans` in a", "span name or a tag value never",
-        "misroutes a Jaeger export.")
-NOTE_FR = ("La détection lit le premier Kio (4 Kio", "pour Jaeger) et seulement les clés",
-           "de l'objet racine : un `resourceSpans`", "dans un nom de span ou une valeur",
-           "de tag n'égare jamais un export Jaeger.")
+NOTE = ("Detection reads the first 1 KiB, and 4 KiB", "for Jaeger's `spans`. OTLP and Jaeger are",
+        "told apart by the root object's own keys:", "`resourceSpans` in a span name or a tag",
+        "value never misroutes a Jaeger export.", "Zipkin is matched by a text search in",
+        "a payload that opens with `[`.")
+NOTE_FR = ("La détection lit le premier Kio, et 4 Kio", "pour le `spans` de Jaeger. OTLP et Jaeger",
+           "se distinguent par les clés propres de", "l'objet racine : un `resourceSpans` dans",
+           "un nom de span ou une valeur de tag ne", "fait jamais prendre un export Jaeger",
+           "pour de l'OTLP. Zipkin se reconnaît par", "une recherche de texte dans une charge",
+           "qui commence par `[`.")
 
 
 def draw(theme, prefix, lang="en"):
@@ -78,13 +83,16 @@ def draw(theme, prefix, lang="en"):
         ("name", "Guards"),
         ("gap", 2),
         ("row", "body", "empty or whitespace only", "mono", "`Empty`"),
-        ("row", "body", "above `max_payload`", "mono", "`PayloadTooLarge`"),
+        ("row", "body", "above the size cap", "mono", "`PayloadTooLarge`"),
         ("row", "body", "nested deeper than 32", "mono", "`PayloadTooDeep`"),
         ("gap", 2),
         ("body", "`Empty`: nothing was captured or exported"),
+        ("body", "size cap: `MAX_BATCH_INPUT_BYTES` (CLI),"),
+        ("body", "`max_payload_size` (daemon)"),
     ])
     ny = grd[1] + grd[3] + 40
-    for i, s in enumerate(NOTE if lang == "en" else NOTE_FR):
+    note = NOTE if lang == "en" else NOTE_FR
+    for i, s in enumerate(note):
         f.text(32, ny + 16 * i, s, "note", translated=True)
 
     # Column 2: format ladder, first match wins (json.rs:454-490).
@@ -92,13 +100,15 @@ def draw(theme, prefix, lang="en"):
     rx, rw = zx + 20, zw - 40
     rungs = [
         [("name", "OTLP JSON"), ("bodyink", "if the root object has `resourceSpans`"),
-         ("body", "one request or an NDJSON stream"), ("monom", "`convert_otlp_request`")],
+         ("body", "one request or an NDJSON stream"), ("body", "converted like an OTLP export"),
+         ("body", "invalid `cloud.region` dropped")],
         [("name", "Jaeger JSON"), ("bodyink", "if the root has `data`, and `spans`"),
          ("bodyink", "appears in the first 4 KiB"), ("monom", "`JaegerIngest`")],
         [("name", "Zipkin JSON v2"), ("bodyink", "if an array holds `traceId`"),
          ("bodyink", "and `localEndpoint`"), ("monom", "`ZipkinIngest`")],
         [("name", "Native JSON"), ("bodyink", "otherwise"),
-         ("body", "Perf Sentinel's own format"), ("body", "an array of `SpanEvent`")],
+         ("body", "Perf Sentinel's own format"), ("body", "an array of `SpanEvent`"),
+         ("body", "invalid `cloud.region` dropped")],
     ]
     y = 88
     nodes = []
@@ -120,7 +130,6 @@ def draw(theme, prefix, lang="en"):
         ("mono", "`sanitize_span_event`"),
         ("body", "length caps on every field"),
         ("body", "blank service becomes `unknown`"),
-        ("body", "invalid `cloud.region` dropped"),
     ], kind="focal")
     out = f.node(sx, san[1] + san[3] + 32, sw, [
         ("name", "`Vec<SpanEvent>`"), ("body", "with the span tally, OTLP only"), ("monom", "`SpanConversionStats`")])
@@ -133,5 +142,5 @@ def draw(theme, prefix, lang="en"):
     scx = sx + sw / 2
     f.wire([(scx, san[1] + san[3]), (scx, out[1])])
 
-    H = max(zb, out[1] + out[3], ny + 16 * 4) + 24
+    H = max(zb, out[1] + out[3], ny + 16 * (len(note) - 1)) + 24
     return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

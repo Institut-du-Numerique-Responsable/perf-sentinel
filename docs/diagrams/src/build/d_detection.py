@@ -24,8 +24,8 @@ FR = {
     "`Vec<Trace>`": "`Vec<Trace>`",
     "one per `trace_id`": "une par `trace_id`",
     "Per trace": "Dans chaque trace",
-    "each detector splits the spans by grouping, such as `k8s.namespace.name`":
-        "chaque détecteur sépare les spans par regroupement, `k8s.namespace.name` par exemple",
+    "most detectors split the spans by grouping, such as `k8s.namespace.name`":
+        "la plupart des détecteurs séparent les spans par regroupement (`k8s.namespace.name`)",
     "N+1": "N+1",
     "same template, distinct params,": "même template, paramètres distincts,",
     "`threshold` or more within `window_ms`": "au moins `threshold` fois en `window_ms`",
@@ -68,7 +68,7 @@ FR = {
     "daemon": "daemon",
     "Batch · `analyze`": "Batch · `analyze`",
     "Findings only": "Findings seuls",
-    "the correlator never runs,": "le corrélateur ne tourne pas,",
+    "the correlator never runs,": "le corrélateur ne tourne jamais,",
     "the `correlations` field stays empty": "le champ `correlations` reste vide",
     "Daemon · opt-in": "Daemon · à activer",
     "Cross-trace correlation": "Corrélation entre traces",
@@ -79,15 +79,15 @@ FR = {
     "over a 10-minute rolling window;": "sur une fenêtre glissante de 10 min ;",
     "reports a pair seen 5 times or more": "retient une paire vue au moins 5 fois",
     "with confidence 0.7 or more (defaults)": "avec une confiance d'au moins 0.7\n(valeurs par défaut)",
-    "confidence = pairs / source findings": "confiance = paires / findings de la source",
+    "`confidence` = pairs / source findings": "`confidence` = paires / findings de la source",
     "Findings and correlations": "Findings et corrélations",
     "`Vec<CrossTraceCorrelation>`": "`Vec<CrossTraceCorrelation>`",
     "served on `/api/correlations`": "exposées sur `/api/correlations`",
 }
-INDEX_NOTE = ("Fanout and serialized calls share", "the parent and child indices, built",
-              "once for each trace.")
-INDEX_NOTE_FR = ("Fanout et appels sérialisés partagent", "les index parent-enfant, construits",
-                 "une fois pour chaque trace.")
+INDEX_NOTE = ("Fanout and serialized calls group by", "parent instead, through the parent and",
+              "child indices built once for each trace.")
+INDEX_NOTE_FR = ("Fanout et appels sérialisés regroupent", "plutôt par parent, grâce aux index",
+                 "parent-enfant construits une fois", "pour chaque trace.")
 MODE_NOTE = ("Batch and daemon share these", "detectors. Only the daemon keeps",
              "findings long enough to pair them", "across traces.")
 MODE_NOTE_FR = ("Le batch et le daemon partagent ces", "détecteurs. Seul le daemon garde les",
@@ -131,7 +131,7 @@ def draw(theme, prefix, lang="en"):
     for i, s in enumerate(INDEX_NOTE if lang == "en" else INDEX_NOTE_FR):
         f.text(c2, ser[1] + 20 + 16 * i, s, "note", translated=True)
     zb = ser[1] + ser[3] + 24
-    f.zone(zx, zy, zw, zb - zy, "Per trace", "each detector splits the spans by grouping, such as `k8s.namespace.name`")
+    f.zone(zx, zy, zw, zb - zy, "Per trace", "most detectors split the spans by grouping, such as `k8s.namespace.name`")
     ny = npo[1] + npo[3] / 2
     f.wire([(c1 + cw, ny), (c2, ny)])
 
@@ -164,7 +164,7 @@ def draw(theme, prefix, lang="en"):
         ("mono", "`[daemon.correlation] enabled`"),
         ("body", "pairs findings of two services"), ("body", "that start at most 5 s apart,"),
         ("body", "over a 10-minute rolling window;"), ("body", "reports a pair seen 5 times or more"),
-        ("body", "with confidence 0.7 or more (defaults)"), ("monom", "confidence = pairs / source findings"),
+        ("body", "with confidence 0.7 or more (defaults)"), ("body", "`confidence` = pairs / source findings"),
     ])
     dout = f.node(rx, cor[1] + cor[3] + 32, rw, [
         ("name", "Findings and correlations"), ("mono", "`Vec<CrossTraceCorrelation>`"),

@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/otlp-conversion_fr_dark.svg">
-  <img alt="Conversion OTLP deux passes" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/otlp-conversion_fr.svg">
+  <img alt="Conversion des spans OTLP en deux passes" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/otlp-conversion_fr.svg">
 </picture>
 
 ### Conception en deux passes

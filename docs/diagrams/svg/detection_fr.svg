@@ -19,10 +19,10 @@
           <!-- zones -->
           <rect x="32" y="112" width="640" height="500" rx="8" fill="#f4f7f5" stroke="#dfe6e1" stroke-width="1"/>
           <text x="52" y="138" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="500" letter-spacing="0.14em">DANS CHAQUE TRACE</text>
-          <text x="52" y="156" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">chaque détecteur sépare les spans par regroupement, </text>
-          <rect x="345.74" y="146.54" width="126.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="349.74" y="156" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">k8s.namespace.name</text>
-          <text x="472.54" y="156" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> par exemple</text>
+          <text x="52" y="156" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">la plupart des détecteurs séparent les spans par regroupement (</text>
+          <rect x="398.07" y="146.54" width="126.8" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="402.07" y="156" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">k8s.namespace.name</text>
+          <text x="524.87" y="156" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">)</text>
           <!-- wires -->
           <path d="M336,220 L368,220" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#detection-fr-detection-fr-arrow)"/>
           <path d="M856,280 L856,392" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#detection-fr-detection-fr-arrow)"/>
@@ -112,9 +112,10 @@
           <text x="219.56" y="541.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> spans frères</text>
           <text x="68" y="557.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">qui ne se chevauchent jamais</text>
           <text x="68" y="573.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">template unique : cas laissé au N+1</text>
-          <text x="368" y="520" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">Fanout et appels sérialisés partagent</text>
-          <text x="368" y="536" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">les index parent-enfant, construits</text>
-          <text x="368" y="552" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">une fois pour chaque trace.</text>
+          <text x="368" y="520" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">Fanout et appels sérialisés regroupent</text>
+          <text x="368" y="536" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">plutôt par parent, grâce aux index</text>
+          <text x="368" y="552" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">parent-enfant construits une fois</text>
+          <text x="368" y="568" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">pour chaque trace.</text>
           <rect x="704" y="176" width="304" height="104" rx="6" fill="#ffffff"/>
           <rect x="704" y="176" width="304" height="104" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="720" y="198.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">À PARTIR DE 2 TRACES</text>
@@ -145,7 +146,7 @@
           <rect x="438.4" y="681.9" width="50" height="11.8" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="442.4" y="690.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="400">analyze</text>
           <text x="384" y="709.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Findings seuls</text>
-          <text x="384" y="725.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le corrélateur ne tourne pas,</text>
+          <text x="384" y="725.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">le corrélateur ne tourne jamais,</text>
           <text x="384" y="741.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">le champ </text>
           <rect x="436.11" y="732.04" width="87.2" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="440.11" y="741.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">correlations</text>
@@ -162,7 +163,9 @@
           <text x="720" y="789.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">retient une paire vue au moins 5 fois</text>
           <text x="720" y="805.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">avec une confiance d'au moins 0,7</text>
           <text x="720" y="821.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">(valeurs par défaut)</text>
-          <text x="720" y="837.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">confiance = paires / findings de la source</text>
+          <rect x="716" y="828.04" width="74" height="12.98" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="720" y="837.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">confidence</text>
+          <text x="790" y="837.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> = paires / findings de la source</text>
           <rect x="704" y="884" width="304" height="72" rx="6" fill="#ffffff"/>
           <rect x="704" y="884" width="304" height="72" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="720" y="909.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Findings et corrélations</text>

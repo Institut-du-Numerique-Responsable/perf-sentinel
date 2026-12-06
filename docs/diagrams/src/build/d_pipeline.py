@@ -15,10 +15,11 @@ DESC = ("Span events are normalized into templates, grouped into traces by trace
 W = 1040
 
 TITLE_FR = "Architecture du pipeline en mode batch"
-DESC_FR = ("Les événements de span deviennent des templates, se regroupent en traces par trace_id, passent par sept "
-           "détecteurs propres à chaque trace et par une détection de lenteur entre traces, reçoivent un score "
-           "d'intensité I/O, un ratio de gaspillage et un bilan carbone sauf si le volet green est coupé, puis chaque "
-           "finding reçoit sa confiance et sa signature avant le rapport et la quality gate.")
+DESC_FR = ("Les événements de span deviennent des templates, puis se regroupent en traces selon leur trace_id. "
+           "Sept détecteurs examinent chaque trace, et une détection de lenteur compare les traces entre elles. "
+           "Sauf si le volet green est désactivé, le pipeline calcule ensuite le score d'intensité I/O, le ratio "
+           "de gaspillage et le bilan carbone. Chaque finding reçoit enfin sa confiance et sa signature, "
+           "avant le rapport et la quality gate.")
 # English label -> French label; identifiers map to themselves.
 FR = {
     "`Vec<SpanEvent>`": "`Vec<SpanEvent>`",
@@ -72,7 +73,7 @@ FR = {
     "Report": "Rapport",
     "`findings` · `green_summary` · `quality_gate`": "`findings` · `green_summary` · `quality_gate`",
     "every finding stamped with its confidence and signature": "chaque finding reçoit sa confiance et sa signature",
-    "interpretation bands on IIS and waste ratio": "niveaux d'interprétation de l'IIS et du ratio de gaspillage",
+    "interpretation bands on IIS and waste ratio": "bandes d'interprétation de l'IIS et du ratio de gaspillage",
     "text · JSON · SARIF · HTML (`report`)": "texte · JSON · SARIF · HTML (`report`)",
 }
 

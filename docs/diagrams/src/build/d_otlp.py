@@ -44,7 +44,7 @@ FR = {
     "one `ResourceSpans` block at a time; first match wins":
         "un bloc `ResourceSpans` à la fois ; le premier cas l'emporte",
     "each span": "chaque span",
-    "lookups": "lectures",
+    "lookups": "consultations",
     "Per block, before the spans": "Pour chaque bloc, avant les spans",
     "Stitch split SQL spans": "Recoudre les spans SQL scindés",
     "a statement-less execute span takes": "un span d'exécution sans requête prend",
@@ -55,13 +55,14 @@ FR = {
     "Redis, MongoDB, … by `db.system`": "Redis, MongoDB, … selon `db.system`",
     "SQL statement": "Requête SQL",
     "`Sql`": "`Sql`",
-    "`db.statement`, `db.query.text`, else `dd.span.Resource`": "`db.statement`, `db.query.text`, sinon `dd.span.Resource`",
+    "`db.statement`, `db.query.text`, else `dd.span.Resource`\non a SQL engine, non-blank, with no HTTP signal":
+        "`db.statement`, `db.query.text`, sinon `dd.span.Resource`\nsur un moteur SQL, non vide, sans signal HTTP",
     "Outbound URL, not SERVER": "URL sortante, hors SERVER",
     "`HttpOut`": "`HttpOut`",
     "`http.url` or `url.full`, status, response size": "`http.url` ou `url.full`, statut, taille de la réponse",
     "RPC, CLIENT only": "RPC, CLIENT seulement",
     "target `rpc.service`/`rpc.method`, else the span name": "cible `rpc.service`/`rpc.method`, sinon le nom du span",
-    "Message publish, PRODUCER only": "Publication, PRODUCER seulement",
+    "Message publish, PRODUCER only": "Publication de messages, PRODUCER seulement",
     "`Messaging`": "`Messaging`",
     "target the destination, else the span name": "cible la destination, sinon le nom du span",
     "None of these": "Aucun de ces cas",
@@ -70,9 +71,9 @@ FR = {
     "else": "sinon",
     "Fill the event from the index": "Compléter l'événement grâce à l'index",
     "`source.endpoint`": "`source.endpoint`",
-    "outermost inbound route, else outermost": "route entrante la plus externe, sinon le frame",
+    "outermost inbound route, else outermost": "route entrante la plus externe, sinon la frame",
     "`code.*` frame, else nearest consumer, else `unknown`":
-        "`code.*` le plus externe, sinon le CONSUMER\nle plus proche, sinon `unknown`",
+        "`code.*` la plus externe, sinon le CONSUMER\nle plus proche, sinon `unknown`",
     "`source.method`": "`source.method`",
     "the parent's `code.function`, else its name": "`code.function` du parent, sinon son nom",
     "`code.*`": "`code.*`",
@@ -93,8 +94,9 @@ NOTE = (
     "and stable `db.query.text`, `url.full`,",
     "`http.request.method`, `db.system.name`. dd-trace",
     "through the `datadogreceiver`: SQL from",
-    "`dd.span.Resource`, engine from `db.type`. Engine",
-    "names take one canonical form in every format.",
+    "`dd.span.Resource` on SQL engines only,",
+    "engine from `db.type`. Engine names take",
+    "one canonical form in every format.",
 )
 NOTE_FR = (
     "Perf Sentinel lit les deux conventions :",
@@ -102,8 +104,9 @@ NOTE_FR = (
     "`db.system`) et la stable (`db.query.text`, `url.full`,",
     "`http.request.method`, `db.system.name`). dd-trace",
     "via le `datadogreceiver` : le SQL vient de",
-    "`dd.span.Resource`, le moteur de `db.type`. Les noms",
-    "de moteur prennent une forme canonique partout.",
+    "`dd.span.Resource` (moteurs SQL seulement),",
+    "le moteur de `db.type`. Les noms de moteur",
+    "prennent une forme canonique partout.",
 )
 
 
@@ -143,7 +146,8 @@ def draw(theme, prefix, lang="en"):
     ])
     rungs = [
         ("Non-SQL datastore", "dropped", "Redis, MongoDB, … by `db.system`"),
-        ("SQL statement", "`Sql`", "`db.statement`, `db.query.text`, else `dd.span.Resource`"),
+        ("SQL statement", "`Sql`",
+         "`db.statement`, `db.query.text`, else `dd.span.Resource`\non a SQL engine, non-blank, with no HTTP signal"),
         ("Outbound URL, not SERVER", "`HttpOut`", "`http.url` or `url.full`, status, response size"),
         ("RPC, CLIENT only", "`HttpOut`", "target `rpc.service`/`rpc.method`, else the span name"),
         ("Message publish, PRODUCER only", "`Messaging`", "target the destination, else the span name"),
