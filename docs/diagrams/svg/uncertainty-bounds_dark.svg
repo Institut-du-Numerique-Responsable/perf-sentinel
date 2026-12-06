@@ -72,7 +72,7 @@
           <rect x="356" y="296" width="296" height="56" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="372" y="321.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Embodied, M</text>
           <text x="636" y="321.5" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" text-anchor="end">×/÷3</text>
-          <text x="372" y="337.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">sourced, Boavizta envelope</text>
+          <text x="372" y="337.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">judgement, Boavizta envelope</text>
           <rect x="356" y="360" width="296" height="56" rx="6" fill="#141a17"/>
           <rect x="356" y="360" width="296" height="56" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="372" y="385.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Transport, T</text>
@@ -122,5 +122,5 @@
           <text x="164.92" y="580" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> in </text>
           <rect x="180.4" y="568.89" width="140" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="184.4" y="579.78" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">score/uncertainty.rs</text>
-          <text x="320.4" y="580" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">. The embodied and transport rows are sourced, every other row is judgement.</text>
+          <text x="320.4" y="580" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">. The transport row is sourced, every other row is judgement.</text>
         </svg>

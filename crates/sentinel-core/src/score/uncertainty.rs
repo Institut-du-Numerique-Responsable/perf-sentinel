@@ -38,8 +38,11 @@ use crate::report::is_declared_model;
 
 /// Identifier of the uncertainty model, published next to the bounds.
 /// The disclosure publishes [`FACTOR_TABLE`] under this identifier and
-/// readers rely on that pairing, so any change to a row of the table, a
-/// factor or a term, requires a new identifier.
+/// readers rely on that pairing. The identifier also covers the combination
+/// rules: rule 1 inside a term, rule 2 across terms, the widest PUE and
+/// intensity factors per energy group, and the host and proxy path factors
+/// ([`host_factor`], [`proxy_path_factor`]). Changing a row of the table, a
+/// factor, a term or one of these rules requires a new identifier.
 pub const UNCERTAINTY_MODEL: &str = "ghg_lognormal_bounds_v1";
 
 /// Energy factor of the I/O proxy, a bracket of `/10` and `x10`.
@@ -100,9 +103,9 @@ pub const K_I_HOURLY_PROFILE: f64 = 1.35;
 /// kgCO2eq/MWh).
 pub const K_I_ANNUAL_TABLE: f64 = 1.5;
 
-/// Factor of the embodied carbon term. Basis: the Boavizta configuration
-/// envelope x0.40 to x3.16 (issue 214). No source exists for the allocation
-/// per request.
+/// Factor of the embodied carbon term.
+/// Judgement informed by the Boavizta configuration envelope x0.40 to x3.16
+/// (issue 214). No source exists for the allocation per request.
 pub const K_EMBODIED: f64 = 3.0;
 
 /// A multiplicative factor with one value per side. Both are at least 1 (checked
@@ -405,8 +408,8 @@ pub const FACTOR_TABLE: [FactorRow; 15] = [
     table_row(
         "embodied",
         Factor::symmetric(K_EMBODIED),
-        Basis::Sourced,
-        "Boavizta #214",
+        Basis::Judgement,
+        "Boavizta #214 (configuration envelope, per-request allocation unsourced)",
     ),
     // The same ratios `transport_bounds` applies, from the `carbon.rs` network
     // coefficients, 40 and 1.475.
@@ -503,7 +506,13 @@ mod tests {
                 Basis::Judgement,
                 "Miller 2022; Tranberg 2019",
             ),
-            ("embodied", 3.0, 3.0, Basis::Sourced, "Boavizta #214"),
+            (
+                "embodied",
+                3.0,
+                3.0,
+                Basis::Judgement,
+                "Boavizta #214 (configuration envelope, per-request allocation unsourced)",
+            ),
             (
                 "transport",
                 40.0,

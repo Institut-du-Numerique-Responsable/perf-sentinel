@@ -104,7 +104,7 @@ FR = {
     L_RAPL_SUB: f"RAPL ou Redfish, E ×/÷{g(K_E_RAPL)}",
     L_SPEC_SUB: f"un par modèle ; SPECpower ×/÷{SPEC:.1f}",
     "Embodied, M": "Embarqué, M",
-    "sourced, Boavizta envelope": "sourcé, enveloppe de Boavizta",
+    "judgement, Boavizta envelope": "jugement, enveloppe de Boavizta",
     "Transport, T": "Transport, T",
     L_TRANS_SUB: f"sourcé, de {g(NET_LOW * GB)} à {g(NET_HIGH * GB)} kWh/Go",
     "Database and broker hosts": "Hôtes de base de données\net de broker",
@@ -139,13 +139,13 @@ NOTE = {
 FOOT = {
     "en": (f"Combined factors with the generic PUE (×/÷{g(K_PUE_GENERIC)}) and the annual grid table (×/÷{g(K_I_ANNUAL_TABLE)}), "
            "the widest. Arithmetic on the factor table, not a published result.",
-           "Factors: `FACTOR_TABLE` in `score/uncertainty.rs`. The embodied and transport rows are "
+           "Factors: `FACTOR_TABLE` in `score/uncertainty.rs`. The transport row is "
            "sourced, every other row is judgement."),
     "fr": (f"Facteurs combinés avec le PUE générique (×/÷{gf(K_PUE_GENERIC)}) et la table annuelle du réseau (×/÷{gf(K_I_ANNUAL_TABLE)}), "
            "les plus larges.",
            "Simple calcul sur la table des facteurs, pas un résultat publié. Facteurs : `FACTOR_TABLE` "
            "dans `score/uncertainty.rs`.",
-           "Les lignes du terme embarqué et du transport sont sourcées, toutes les autres relèvent du jugement."),
+           "La ligne du transport est sourcée, toutes les autres relèvent du jugement."),
 }
 
 
@@ -177,7 +177,7 @@ def draw(theme, prefix, lang="en"):
         ("focal", "I/O proxy group", f"×/÷{PROXY:.1f}", [L_PROXY_SUB]),
         ("step", "Calibrated proxy group", f"×/÷{CAL:.1f}", [L_CAL_SUB]),
         ("step", "Measured groups", f"×/÷{RAPL:.1f}", [L_RAPL_SUB, L_SPEC_SUB]),
-        ("step", "Embodied, M", f"×/÷{g(K_EMBODIED)}", ["sourced, Boavizta envelope"]),
+        ("step", "Embodied, M", f"×/÷{g(K_EMBODIED)}", ["judgement, Boavizta envelope"]),
         ("step", "Transport, T", L_TRANS, [L_TRANS_SUB]),
         ("step", "Database and broker hosts", None, [L_DECL, L_ALUMET, L_MODEL]),
     ]

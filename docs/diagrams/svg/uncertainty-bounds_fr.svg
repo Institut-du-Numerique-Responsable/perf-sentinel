@@ -76,7 +76,7 @@
           <rect x="356" y="296" width="296" height="56" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="372" y="321.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Embarqué, M</text>
           <text x="636" y="321.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="500" text-anchor="end">×/÷3</text>
-          <text x="372" y="337.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">sourcé, enveloppe de Boavizta</text>
+          <text x="372" y="337.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">jugement, enveloppe de Boavizta</text>
           <rect x="356" y="360" width="296" height="56" rx="6" fill="#ffffff"/>
           <rect x="356" y="360" width="296" height="56" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="372" y="385.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Transport, T</text>
@@ -129,5 +129,5 @@
           <rect x="534.03" y="588.89" width="140" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="538.03" y="599.78" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">score/uncertainty.rs</text>
           <text x="674.03" y="600" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">.</text>
-          <text x="32" y="616" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Les lignes du terme embarqué et du transport sont sourcées, toutes les autres relèvent du jugement.</text>
+          <text x="32" y="616" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">La ligne du transport est sourcée, toutes les autres relèvent du jugement.</text>
         </svg>
