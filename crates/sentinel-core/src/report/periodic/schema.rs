@@ -350,7 +350,7 @@ impl StandardCrosswalk {
             ],
             caveats: vec![
                 "Interpretive crosswalk, not a certification or an audited inventory.".to_string(),
-                "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v1), see aggregate.total_carbon_kgco2eq_low and _high.".to_string(),
+                "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v1) when the period publishes aggregate.total_carbon_kgco2eq_low and _high.".to_string(),
                 "Scope is IT compute only. It covers neither non-IT scopes nor the market-based Scope 2 figure.".to_string(),
             ],
         }
@@ -1588,7 +1588,7 @@ mod tests {
     fn the_crosswalk_points_at_the_bounds_not_at_a_flat_bracket() {
         let caveats = StandardCrosswalk::esrs_e1().caveats;
         assert!(caveats.iter().any(|c| c
-            == "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v1), see aggregate.total_carbon_kgco2eq_low and _high."));
+            == "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v1) when the period publishes aggregate.total_carbon_kgco2eq_low and _high."));
         assert!(caveats.iter().all(|c| !c.contains("2x")), "{caveats:?}");
     }
 
