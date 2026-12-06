@@ -2,6 +2,7 @@
 """Build the documentation diagrams: HTML sources, skill checks, SVG exports.
 
 Usage: DIAGRAM_DESIGN_SKILL=<skill dir> python3 docs/diagrams/src/build/build.py [slug ...]
+       python3 docs/diagrams/src/build/build.py --check-constants
 See README.md next to this file.
 """
 from __future__ import annotations
@@ -216,8 +217,17 @@ def build_lang(mod, slug, lang, suffix, headings, skill, tmp) -> bool:
     return ok
 
 
+def check_constants() -> bool:
+    """The Rust constant check of every figure, alone: no skill, no export."""
+    ok = all([check_rust_inputs(importlib.import_module(m)) for m in MODULES.values()])
+    print("constants: ok" if ok else "constants: drift found")
+    return ok
+
+
 if __name__ == "__main__":
     sys.path.insert(0, str(HERE))
+    if sys.argv[1:] == ["--check-constants"]:
+        sys.exit(0 if check_constants() else 1)
     skill = skill_dir()
     with tempfile.TemporaryDirectory() as tmp:
         results = [build(s, skill, pathlib.Path(tmp)) for s in (sys.argv[1:] or MODULES)]

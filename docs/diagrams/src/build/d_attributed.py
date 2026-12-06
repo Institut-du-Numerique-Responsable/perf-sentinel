@@ -1,9 +1,10 @@
 """attributed-vs-saved: what Perf Sentinel reports against what a fix saves.
 
 The case drawn is a window whose energy includes idle power (cloud SPECpower,
-Redfish, a calibration factor). With the I/O proxy, Kepler or Alumet's usual
-attribution the idle power stays out and the share is close to the marginal one
-(docs/ENERGY.md, "What the numbers are not"). The figure says so at the top.
+Redfish, a calibration factor). With package-only RAPL readings (Kepler active
+power, Alumet's usual attribution, Scaphandre) the share is, by inference, close
+to the marginal one. The I/O proxy is left out: its coefficient does not say
+whether it includes idle power. The figure says so at the top.
 """
 from lib import Fig, fmt
 
@@ -13,8 +14,9 @@ DESC = ("Illustrative linear server power model with a 25.7 percent idle floor, 
         "idle power (cloud SPECpower, Redfish, a calibration factor): at 60 percent load with 30 percent of the "
         "operations avoidable, Perf Sentinel reports 30 percent of the power, idle included (21.1 percent of full "
         "load), while a fix saves the dynamic drop of 13.4 percent and the idle share only if freed capacity is "
-        "handed back. With the I/O proxy, Kepler or Alumet's usual attribution, which leave idle power out, the "
-        "reported share is close to the marginal one.")
+        "handed back. With package-only RAPL readings (Kepler active power, Alumet's usual attribution, "
+        "Scaphandre), the reported share is, by inference, close to the marginal one. The coefficient of the I/O "
+        "proxy does not say whether it includes idle power.")
 W, H = 960, 620
 
 IDLE = 25.7          # percent of full-load power at zero load (SPECpower 2024 mean)
@@ -40,8 +42,9 @@ DESC_FR = ("Modèle linéaire illustratif de la puissance d'un serveur, avec une
            "calibration) : à 60 pour cent de charge, avec 30 pour cent d'opérations évitables, Perf Sentinel "
            "rapporte 30 pour cent de la puissance, repos compris (21,1 pour cent de la pleine charge), alors qu'un "
            "correctif économise la baisse dynamique de 13,4 pour cent, et la part au repos seulement si la capacité "
-           "libérée est rendue. Avec le proxy I/O, Kepler ou l'attribution habituelle d'Alumet, qui laissent la "
-           "puissance au repos de côté, la part rapportée est proche de la part marginale.")
+           "libérée est rendue. Avec une lecture RAPL du seul package (puissance active de Kepler, attribution "
+           "habituelle d'Alumet, Scaphandre), on en déduit une part rapportée proche de la part marginale. Le "
+           "coefficient du proxy I/O ne dit pas s'il inclut la puissance au repos.")
 # English label -> French label. Numbers take decimal commas on the way out.
 FR = {
     "Illustrative, not a measurement": "Illustratif, pas une mesure",
@@ -74,12 +77,12 @@ FR = {
 SCOPE = {
     "en": ("Case shown: the energy of the window includes idle power, as with cloud SPECpower, Redfish "
            "or a calibration factor.",
-           "With the I/O proxy, Kepler or Alumet's usual attribution, which leave idle power out, "
-           "the reported share is close to the marginal one."),
+           "With package-only RAPL readings (Kepler active power, Alumet's usual attribution, Scaphandre), "
+           "the share is, by inference, close to the marginal one."),
     "fr": ("Cas illustré : l'énergie de la fenêtre inclut la puissance au repos, comme avec cloud SPECpower, "
            "Redfish ou un facteur de calibration.",
-           "Avec le proxy I/O, Kepler ou l'attribution habituelle d'Alumet, qui laissent le repos de côté, "
-           "la part rapportée est proche de la part marginale."),
+           "Avec une lecture RAPL du seul package (puissance active de Kepler, attribution habituelle "
+           "d'Alumet, Scaphandre), on en déduit une part proche de la part marginale."),
 }
 # Fan, Weber, Barroso (ISCA 2007) for the utilization model, Tröpgen et al. 2024
 # for the idle value. Barroso and Hölzle 2007 stays in the prose of the docs.

@@ -1,0 +1,44 @@
+name: Diagram constants
+
+# The documentation figures draw constants of the engine: uncertainty
+# factors, carbon coefficients, daemon limits. `build.py --check-constants`
+# reads them back from the Rust sources and fails when one drifted from the
+# value a figure draws. It runs on the Python standard library alone, without
+# the diagram-design skill. ci.yml skips changes under docs/, so this workflow
+# carries the check for both sides: a figure module and the Rust code it
+# draws.
+#
+# It reads the repository only: no secret, no network call.
+on:
+  pull_request:
+    paths:
+      - 'docs/diagrams/src/build/**'
+      - 'crates/sentinel-core/src/**'
+      - '.github/workflows/diagram-constants.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/diagrams/src/build/**'
+      - 'crates/sentinel-core/src/**'
+      - '.github/workflows/diagram-constants.yml'
+
+permissions:
+  contents: read
+
+# PRs get re-pushed often. Cancel the stale run, but never one on main.
+concurrency:
+  group: diagram-constants-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check-constants:
+    name: Diagram constants
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the constants the figures draw
+        run: python3 docs/diagrams/src/build/build.py --check-constants
