@@ -96,9 +96,9 @@ def draw(theme, prefix, lang="en"):
     r2 = r1 + fetch[3] + 48
     tests = f.node(cols[0], r2, cw, [("name", "Integration tests"), ("body", "the branch's own suite,"),
                                      ("body", "run under `capture`")])
-    gate = f.node(cols[1], r2, cw, [("name", "`analyze --ci`"), ("body", "absolute thresholds,"),
+    f.node(cols[1], r2, cw, [("name", "`analyze --ci`"), ("body", "absolute thresholds,"),
                                     ("body", "no baseline")], kind="focal", h=tests[3])
-    block = f.node(cols[2], r2, cw, [("name", "Blocks the merge")], h=tests[3])
+    f.node(cols[2], r2, cw, [("name", "Blocks the merge")], h=tests[3])
     pzb = r2 + tests[3] + 24
     f.zone(32, pz, 976, pzb - pz, "Pull request", "every push")
     f.text_lines(cols[0], r1 + 12, NOTE if lang == "en" else NOTE_FR, "note")
@@ -119,5 +119,5 @@ def draw(theme, prefix, lang="en"):
     f.wire([(cols[0] + cw, tm), (cols[1], tm)])
     f.wire([(cols[1] + cw, tm), (cols[2], tm)])
 
-    H = pzb + 24
-    return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))
+    fig_h = pzb + 24
+    return f.svg(W, fig_h, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

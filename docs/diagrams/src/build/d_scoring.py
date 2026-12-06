@@ -282,5 +282,5 @@ def draw(theme, prefix, lang="en"):
     f.wire([(rx, amid), (mx + 256, amid)], color="accent")
     f.wire([(rx, tmid), (mx + 256, tmid)], color="accent")
 
-    H = zone_bot + 24
-    return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))
+    fig_h = zone_bot + 24
+    return f.svg(W, fig_h, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

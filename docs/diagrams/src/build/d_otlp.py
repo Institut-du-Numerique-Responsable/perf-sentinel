@@ -207,5 +207,5 @@ def draw(theme, prefix, lang="en"):
     f.label(950, (z2 + 64 + fill[1]) / 2, "lookups", anchor="end", bg="zone")
 
     f.text_lines(rx, st[1] + 12, NOTE if lang == "en" else NOTE_FR, "note")
-    H = z2b + 24
-    return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))
+    fig_h = z2b + 24
+    return f.svg(W, fig_h, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

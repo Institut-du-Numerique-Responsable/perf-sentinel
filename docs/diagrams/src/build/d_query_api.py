@@ -239,5 +239,5 @@ def draw(theme, prefix, lang="en"):
     f.wire([(860, z2b), (860, z3)])
     f.label(850, (z2b + z3) / 2, "reads, writes", anchor="end")
 
-    H = z3b + 24
-    return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))
+    fig_h = z3b + 24
+    return f.svg(W, fig_h, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

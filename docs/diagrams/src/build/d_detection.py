@@ -182,5 +182,5 @@ def draw(theme, prefix, lang="en"):
     f.wire([(488, trc[1] + trc[3]), (488, 96), (zx + zw / 2, 96), (zx + zw / 2, zy)])
     f.wire([(552, trc[1] + trc[3]), (552, 96), (rcx, 96), (rcx, crs[1])])
 
-    H = max(dout[1] + dout[3], bat[1] + bat[3]) + 24
-    return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))
+    fig_h = max(dout[1] + dout[3], bat[1] + bat[3]) + 24
+    return f.svg(W, fig_h, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

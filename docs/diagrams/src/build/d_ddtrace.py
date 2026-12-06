@@ -152,5 +152,5 @@ def draw(theme, prefix, lang="en"):
     eh = max(f.height(reads_l), f.height(loses_l))
     f.node(32, zcb + 32, 400, reads_l, h=eh)
     f.node(452, zcb + 32, 556, loses_l, h=eh)
-    H = zcb + 32 + eh + 24
-    return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))
+    fig_h = zcb + 32 + eh + 24
+    return f.svg(W, fig_h, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

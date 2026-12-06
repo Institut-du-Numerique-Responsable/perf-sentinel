@@ -189,5 +189,5 @@ def draw(theme, prefix, lang="en"):
     for up, dn in ((cfg, ld), (ld, pr), (pr, tg)):
         f.wire([(cx(up), up[1] + up[3]), (cx(up), dn[1])])
 
-    H = bottom + 24
-    return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))
+    fig_h = bottom + 24
+    return f.svg(W, fig_h, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

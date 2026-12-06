@@ -101,8 +101,8 @@ FOOT = {
 def draw(theme, prefix, lang="en"):
     f = Fig(theme, prefix, lang, FR)
     x0, x1, base, top = 96, 536, 496, 136
-    px = lambda load: x0 + (x1 - x0) * load / 100
-    py = lambda p: base - (base - top) * p / 100
+    px = lambda pct: x0 + (x1 - x0) * pct / 100
+    py = lambda pct: base - (base - top) * pct / 100
 
     # Header and scope, inside the figure so the export keeps them.
     f.text(40, 36, "Illustrative, not a measurement", "eyebrow", fill="ink", layer="top")

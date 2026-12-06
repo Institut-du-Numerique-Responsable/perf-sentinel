@@ -118,5 +118,5 @@ def draw(theme, prefix, lang="en"):
 
     ny = zb + 32
     f.text_lines(ax, ny, NOTE if lang == "en" else NOTE_FR, "note")
-    H = ny + 16 + 24
-    return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))
+    fig_h = ny + 16 + 24
+    return f.svg(W, fig_h, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

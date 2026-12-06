@@ -141,5 +141,5 @@ def draw(theme, prefix, lang="en"):
     scx = sx + sw / 2
     f.wire([(scx, san[1] + san[3]), (scx, out[1])])
 
-    H = max(zb, out[1] + out[3], ny + 16 * (len(note) - 1)) + 24
-    return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))
+    fig_h = max(zb, out[1] + out[3], ny + 16 * (len(note) - 1)) + 24
+    return f.svg(W, fig_h, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

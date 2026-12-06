@@ -103,7 +103,7 @@ def draw(theme, prefix, lang="en"):
                  ("body", "a severity change if the"), ("body", "worst severity moved")]
     resolved_l = [("name", "Resolved"), ("body", "a fix only if this run"), ("body", "exercised the endpoint")]
     h1 = max(f.height(neither_l), f.height(resolved_l))
-    neither = f.node(c1, row1, cw, neither_l, h=h1)
+    f.node(c1, row1, cw, neither_l, h=h1)
     resolved = f.node(c2, row1, cw, resolved_l, h=h1)
     row2 = row1 + h1 + 20
     new_l = [("name", "New"), ("body", "a first observation,"), ("body", "or a new endpoint")]
@@ -153,5 +153,5 @@ def draw(theme, prefix, lang="en"):
 
     ny = lzb + 32
     f.text_lines(32, ny, NOTE if lang == "en" else NOTE_FR, "note")
-    H = ny + 16 + 24
-    return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))
+    fig_h = ny + 16 + 24
+    return f.svg(W, fig_h, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

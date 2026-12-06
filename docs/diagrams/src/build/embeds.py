@@ -20,11 +20,11 @@ ALT = {
 }
 
 
-def pic(name, lang):
-    file = name + SUFFIX[lang]
+def pic(figure, language):
+    file = figure + SUFFIX[language]
     return (f'<picture>\n'
             f'  <source media="(prefers-color-scheme: dark)" srcset="{BASE}/{file}_dark.svg">\n'
-            f'  <img alt="{ALT[(name, lang)]}" src="{BASE}/{file}.svg">\n'
+            f'  <img alt="{ALT[(figure, language)]}" src="{BASE}/{file}.svg">\n'
             f'</picture>\n')
 
 

@@ -164,7 +164,8 @@ class Fig:
         if not translated:
             s = self.t(s)
         if "`" in s:
-            return self.code_text(x, y, s, style, anchor, fill, layer, weight)
+            self.code_text(x, y, s, style, anchor, fill, layer, weight)
+            return
         st = STYLES[style]
         s2 = s.upper() if st.get("upper") else s
         attrs = [
@@ -247,8 +248,8 @@ class Fig:
 
     # -- containers -------------------------------------------------------
     def zone(self, x, y, w, h, title, sub=None, sub_style="body"):
-        L = self.layers["zones"]
-        L.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" '
+        zones = self.layers["zones"]
+        zones.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" '
                  f'fill="{self.c("zone")}" stroke="{self.c("zone_stroke")}" stroke-width="1"/>')
         # Zone captions are painted with the zones, before any wire.
         self.text(x + 20, y + 26, title, "eyebrow", layer="zones")
@@ -286,15 +287,15 @@ class Fig:
             h = self.height(lines, pad)
         lines = self.lines(lines)
         content = self.content(lines)
-        L = self.layers["nodes"]
+        nodes = self.layers["nodes"]
         fill, stroke, sw = {
             "step": (self.c("node"), self.c("node_stroke"), 1),
             "focal": (self.c("tint"), self.c("accent"), 1.4),
             "soft": (self.c("node"), self.c("node_stroke"), 1),
         }[kind]
         dash = ' stroke-dasharray="4,3"' if kind == "soft" else ""
-        L.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{self.c("paper")}"/>')
-        L.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{fill}" '
+        nodes.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{self.c("paper")}"/>')
+        nodes.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{fill}" '
                  f'stroke="{stroke}" stroke-width="{sw}"{dash}/>')
         cy = y + (h - content) / 2
         for ln, (extra, _) in zip(lines, self.pitches(lines)):
@@ -318,15 +319,15 @@ class Fig:
                 else:
                     self.text(x + pad + 4, base, s, style, fill=fill_override, translated=True)
             cy += lh
-        return (x, y, w, h)
+        return x, y, w, h
 
     # -- connectors -------------------------------------------------------
-    def wire(self, pts, color="conn", dashed=False, arrow=True, r=8, width=1.2, layer="wires"):
+    def wire(self, pts, color="conn", dashed=False, arrow=True, r=8, stroke_width=1.2, layer="wires"):
         d = rounded(pts, r)
         marker = f' marker-end="url(#{self.p}-arrow{"-accent" if color == "accent" else ""})"' if arrow else ""
         dash = ' stroke-dasharray="5,4"' if dashed else ""
         self.layers[layer].append(
-            f'<path d="{d}" fill="none" stroke="{self.c(color)}" stroke-width="{width}"{dash}{marker}/>')
+            f'<path d="{d}" fill="none" stroke="{self.c(color)}" stroke-width="{stroke_width}"{dash}{marker}/>')
 
     def label(self, x, y, s, anchor="middle", bg="paper", style="alabel"):
         """Arrow label centred on (x, y) baseline-adjusted, on an opaque mask."""
@@ -348,7 +349,7 @@ class Fig:
         self.layers[layer].append(s)
 
     # -- output -----------------------------------------------------------
-    def svg(self, W, H, title, desc):
+    def svg(self, w, h, title, desc):
         p = self.p
         defs = (
             f'<marker id="{p}-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">'
@@ -363,7 +364,7 @@ class Fig:
                 body.extend(self.layers[k])
         inner = "\n          ".join(body)
         return (
-            f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" role="img" '
+            f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" role="img" '
             f'aria-labelledby="{p}-title {p}-desc">\n'
             f'          <title id="{p}-title">{esc(title)}</title>\n'
             f'          <desc id="{p}-desc">{esc(desc)}</desc>\n'

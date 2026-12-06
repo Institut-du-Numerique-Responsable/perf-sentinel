@@ -224,11 +224,15 @@ def check_constants() -> bool:
     return ok
 
 
-if __name__ == "__main__":
+def main() -> int:
     sys.path.insert(0, str(HERE))
     if sys.argv[1:] == ["--check-constants"]:
-        sys.exit(0 if check_constants() else 1)
+        return 0 if check_constants() else 1
     skill = skill_dir()
     with tempfile.TemporaryDirectory() as tmp:
         results = [build(s, skill, pathlib.Path(tmp)) for s in (sys.argv[1:] or MODULES)]
-    sys.exit(0 if all(results) else 1)
+    return 0 if all(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

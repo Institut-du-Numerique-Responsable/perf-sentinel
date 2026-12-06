@@ -244,5 +244,5 @@ def draw(theme, prefix, lang="en"):
     # Source lines, three in French where the sentences run longer.
     sy = zy + zh + 28
     f.text_lines(32, sy, FOOT[lang], "body", layer="top")
-    H = sy + 16 * (len(FOOT[lang]) - 1) + 28
-    return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))
+    fig_h = sy + 16 * (len(FOOT[lang]) - 1) + 28
+    return f.svg(W, fig_h, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))

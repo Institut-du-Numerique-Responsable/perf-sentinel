@@ -155,5 +155,5 @@ def draw(theme, prefix, lang="en"):
     f.label(pcx + 10, (z3b + z4) / 2, "findings", anchor="start")
     f.wire([(cx, z4b), (cx, rep[1])])
 
-    H = rep[1] + rep[3] + 24
-    return f.svg(W, H, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))
+    fig_h = rep[1] + rep[3] + 24
+    return f.svg(W, fig_h, *((TITLE, DESC) if lang == "en" else (TITLE_FR, DESC_FR)))
