@@ -172,8 +172,8 @@ impl std::hash::Hash for PairKey {
 ///
 /// Uses reservoir sampling to bound memory per pair: a hot pair firing
 /// thousands of times only keeps `MAX_LAG_SAMPLES` values for median
-/// computation. The estimate is unbiased since every observed lag has
-/// equal probability of being in the reservoir.
+/// computation. The reservoir is a uniform sample of the observed lags,
+/// since every one has equal probability of being in it.
 const MAX_LAG_SAMPLES: usize = 64;
 
 /// Defense-in-depth cap on stored trace ids, matching the upstream
@@ -269,7 +269,7 @@ impl PairState {
             return;
         }
         // Algorithm R: draw r uniform in `[0, n)`. When `r < k`, use r
-        // itself as the slot index. This is unbiased because, conditional
+        // itself as the slot index. This is a uniform pick because, conditional
         // on `r < k`, `r` is uniform in `[0, k)`, the uniform slot we
         // need. Saves a second PRNG draw versus sampling the slot
         // independently.

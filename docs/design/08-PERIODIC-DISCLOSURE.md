@@ -259,9 +259,9 @@ The threshold balances two failure modes.
 - **Too strict** (e.g. 95%): rejects legitimate migrations. An operator deploying Scaphandre mid-quarter would never produce an official report for that quarter, even though three quarters of the data are correctly calibrated.
 - **Too permissive** (e.g. 50%): allows reports where half the data is proxy fallback. Aggregate energy and per-service attribution would silently understate or distort the period total for half the windows.
 
-### Empirical rationale
+### Rationale (judgement)
 
-The 75% choice reflects three observations.
+The 75% choice rests on three arguments. They are reasoned, not measured on field reports.
 
 - A typical operator migration (rolling out Scaphandre across a fleet, switching from on-prem to cloud SPECpower, redeploying the daemon with a new config) completes within one to two weeks. On a 90-day calendar quarter, that represents 11 to 22% of the period. A threshold at 75% accommodates such a migration without rejecting the resulting report.
 - Below 75%, the proxy fallback contributes more than a quarter of the total energy estimate. The proxy is uniform across services and regions, so its share dilutes both the runtime-attributed total and the per-service attribution. A report where the proxy carries more than a quarter of the signal is not accurately described as "runtime-attributed".
@@ -319,7 +319,7 @@ The bounds sit in the hashed body, so a v1.9 report's `content_hash` covers them
 
 `score/canonical.rs` exists because of a conflict of interest built into the tool. The operator sets `n_plus_one_threshold`, which decides how many repetitions become a finding. Raising it is a legitimate tuning move in CI, where the goal is a signal-to-noise ratio a team will act on. But the avoidable energy and carbon a disclosure publishes derive from those same findings, so the same knob that quiets CI also shrinks the number the organisation discloses.
 
-Every archived window therefore carries two avoidable tiers. The operational tier uses the operator's configured threshold and is what the CLI, the gate and the dashboards show. The canonical tier uses `DISCLOSURE_N_PLUS_ONE_THRESHOLD`, pinned in the binary, and is what the disclosure publishes. Turning the knob moves the first and cannot move the second.
+Every archived window therefore carries two avoidable tiers. The operational tier uses the operator's configured threshold and is what the CLI, the gate and the dashboards show. The canonical tier uses `DISCLOSURE_N_PLUS_ONE_THRESHOLD`, pinned in the binary, and is what the disclosure publishes. Turning the knob moves the first and cannot move the second. Only the N+1 threshold is pinned. The detection window, the sanitizer mode and `sanitizer_aware_min_cv` stay configurable and feed the canonical figure as configured, and the disclosure does not record them. Two operators who set those three differently can publish different canonical figures from the same traffic.
 
 Three consequences follow.
 

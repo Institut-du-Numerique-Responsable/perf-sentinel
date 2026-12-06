@@ -521,7 +521,7 @@ The `analyze --ci` quality gate is not duplicated on `diff`: the diff itself is 
 
 `report/interpret.rs` turns two raw metrics into a `healthy | moderate | high | critical` label. The labels are a rendering aid, but three of the thresholds behind them are not arbitrary, and the difference matters to anyone tempted to tune them.
 
-- `IIS_HIGH` (5.0) is anchored on the N+1 detector's default `n_plus_one_threshold`. An endpoint reaching it is arithmetically at the point where `detect_n_plus_one` starts emitting.
+- `IIS_HIGH` (5.0) is equal by choice to the N+1 detector's default `n_plus_one_threshold`, and a drift-guard test keeps the two values together. They do not count the same thing: the IIS averages every I/O op per request, the detector counts repetitions of one normalized template, so an IIS of 5 does not imply an N+1 finding.
 - `IIS_CRITICAL` (10.0) is mechanically anchored on `detect::n_plus_one::CRITICAL_OCCURRENCE_THRESHOLD`, with a drift-guard test that fails the build if either value moves without the other.
 - `IIS_MODERATE` (2.0) is a rule of thumb, not empirical: the intuition that a typical CRUD endpoint makes one or two I/O ops per request. Expect many legitimate endpoints to land here.
 - `WASTE_RATIO_HIGH` (0.30) is anchored on the default `io_waste_ratio_max`, not on the operator's configured value. The gate is user policy, the interpretation is a fixed heuristic, and a reader comparing two reports needs the second to mean the same thing in both.

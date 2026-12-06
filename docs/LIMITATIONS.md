@@ -183,7 +183,7 @@ The CLI renders a `(healthy / moderate / high / critical)` qualifier next to `io
 | Band              | Anchor |
 |-------------------|--------|
 | IIS_MODERATE 2.0  | Rule of thumb, typical CRUD endpoint does 1-2 I/O ops |
-| IIS_HIGH 5.0      | Default `n_plus_one_threshold`, the point where `detect_n_plus_one` starts emitting findings |
+| IIS_HIGH 5.0      | Equal by choice to the default `n_plus_one_threshold`, but not the same count: the IIS averages every I/O op per request, the detector counts repetitions of one normalized template, so an IIS of 5 does not imply an N+1 finding |
 | IIS_CRITICAL 10.0 | The `indices.len() >= 10` severity escalation in `detect::n_plus_one`, same number tags `Severity::Critical` |
 | WASTE_HIGH 0.30   | Matches the default `io_waste_ratio_max`. The gate is user policy and the interpretation is a fixed heuristic. They stay independent so a relaxed gate does not silently mute the signal |
 | WASTE_CRITICAL 0.50 | At least half of analyzed I/O is avoidable waste |
@@ -283,7 +283,7 @@ This is Perf Sentinel's own sampling knob, applied after ingestion, distinct fro
 
 For accurate detection, use `sampling_rate = 1.0` (the default) or sample at the collector level where you have more control.
 
-Unlike upstream sampling, this one the daemon can see. Below 1.0 it emits a `tuning` entry in `Report.warning_details` on every `/api/export/report` call, naming the rate and stating which numbers describe a sample. What that covers is narrower than it first looks. The drop is a uniform hash over trace ids with no policy bias, so a ratio built from sampled traces on both sides (the I/O waste ratio in particular) stays an unbiased estimate. So does the database waste, which is host energy multiplied by such a ratio. The absolute counts are what shrink, along with coverage. An aggressive rate is still the wrong setting for a report you intend to publish, because a pattern that never gets sampled contributes nothing to either.
+Unlike upstream sampling, this one the daemon can see. Below 1.0 it emits a `tuning` entry in `Report.warning_details` on every `/api/export/report` call, naming the rate and stating which numbers describe a sample. What that covers is narrower than it first looks. The drop is a uniform hash over trace ids with no policy bias, so a ratio built from sampled traces on both sides (the I/O waste ratio in particular) stays a consistent estimate, a ratio of sums over a uniform trace sample. So does the database waste, which is host energy multiplied by such a ratio. The absolute counts are what shrink, along with coverage. Spans an SDK or an exporter loses under load shrink them further, so every count is a lower bound. An aggressive rate is still the wrong setting for a report you intend to publish, because a pattern that never gets sampled contributes nothing to either.
 
 ## Maximum events per trace
 
@@ -884,7 +884,7 @@ Cross-trace temporal correlation (`[daemon.correlation]`) requires daemon mode (
 
 Limitations:
 
-- **Cold start.** The correlator needs time to accumulate enough observations. With `min_co_occurrences = 3` and a 10-minute window, you need at least 3 co-occurrences within 10 minutes before a correlation surfaces. Low-traffic environments may never reach this threshold.
+- **Cold start.** The correlator needs time to accumulate enough observations. With the default `min_co_occurrences` of 5 and a 10-minute window, you need at least 5 co-occurrences within 10 minutes before a correlation surfaces. Low-traffic environments may never reach this threshold.
 - **Batch mode not supported.** The `analyze` command does not run the correlator. Cross-trace correlation is inherently a streaming concern.
 - **Cardinality.** The `max_tracked_pairs` cap (default 10000) prevents unbounded memory growth. If you have many distinct finding types across many services, some pairs may be evicted before reaching the co-occurrence threshold. Eviction drops the lowest-count pairs first, then the stalest.
 - **Distinct endpoints.** Every distinct endpoint (finding type, service, grouping, template) seen in the window is kept until the window forgets it, with no cap. A service whose templates do not normalize well (literals left in SQL or URLs) keeps each variant for the whole `window_minutes`.

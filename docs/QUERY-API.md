@@ -1444,16 +1444,17 @@ as below:
 | `chatty_threshold`          | `chatty_service_min_calls`             | At most that many calls                               |
 | `pool_saturation_threshold` | `pool_saturation_concurrent_threshold` | Fewer than that many concurrent queries               |
 | `serialized_min_calls`      | `serialized_min_sequential`            | A chain shorter than that                             |
-| `n_plus_one_threshold`      | `n_plus_one_min_occurrences`           | Fewer than that many occurrences with distinct params |
+| `n_plus_one_threshold`      | `n_plus_one_min_occurrences`           | Not watched, see below                                |
 | `n_plus_one_window_ms`      | `window_duration_ms`                   | Not a threshold, see below                            |
 
 The engine has one slow knob, so both slow keys carry it, and
 `slow_messaging` compares against `slow_query_threshold_ms`. The
 redundant detectors flag from 2 occurrences, a fixed value, so they have no
-key. `n_plus_one_window_ms` is the window the N+1 occurrences are counted
-in, not a threshold. A change of either N+1 key between two days of a
-trend means the detections of those days were measured under different
-settings.
+key. N+1 is not a watched type, so no pass is counted below
+`n_plus_one_threshold`. `n_plus_one_window_ms` is the window the N+1
+occurrences are counted in, not a threshold. A change of either N+1 key
+between two days of a trend means the detections of those days were
+measured under different settings.
 
 A detection goes to its day's overflow when its signature is new past
 `[daemon.detections] max_signatures_per_day`, longer than 1024 bytes, or

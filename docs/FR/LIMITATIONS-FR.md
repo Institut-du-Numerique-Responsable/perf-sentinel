@@ -184,7 +184,7 @@ La CLI affiche un qualificatif `(healthy / moderate / high / critical)` à côt�
 | Bande             | Ancrage |
 |-------------------|--------|
 | IIS_MODERATE 2.0  | Règle approximative, un endpoint CRUD typique fait 1-2 opérations I/O |
-| IIS_HIGH 5.0      | `n_plus_one_threshold` par défaut, le point où `detect_n_plus_one` commence à émettre des findings |
+| IIS_HIGH 5.0      | Égal par choix au `n_plus_one_threshold` par défaut, mais pas le même compte : l'IIS fait la moyenne de toutes les opérations d'I/O par requête, le détecteur compte les répétitions d'un même gabarit normalisé, donc un IIS de 5 n'implique pas un finding N+1 |
 | IIS_CRITICAL 10.0 | L'escalade de sévérité `indices.len() >= 10` dans `detect::n_plus_one`, le même nombre déclenche `Severity::Critical` |
 | WASTE_HIGH 0.30   | Correspond à la valeur par défaut de `io_waste_ratio_max`. La gate est une politique utilisateur et l'interprétation une heuristique fixe. Elles restent indépendantes pour qu'une gate relâchée ne masque pas silencieusement le signal |
 | WASTE_CRITICAL 0.50 | Au moins la moitié de l'I/O analysée est du gaspillage évitable |
@@ -292,7 +292,7 @@ Ceci est le réglage d'échantillonnage propre à Perf Sentinel, appliqué aprè
 
 Pour une détection précise, utilisez `sampling_rate = 1.0` (le défaut) ou échantillonnez au niveau du collecteur où vous avez plus de contrôle.
 
-Contrairement à l'échantillonnage amont, celui-ci, le daemon le voit. Sous 1.0 il émet une entrée `tuning` dans `Report.warning_details` à chaque appel `/api/export/report`, qui nomme le taux et indique quels nombres décrivent un échantillon. Le périmètre est plus étroit qu'il n'y paraît. La suppression est un hachage uniforme sur les trace ids, sans biais de politique, donc un ratio construit des deux côtés sur des traces échantillonnées (le ratio de gaspillage I/O en particulier) reste un estimateur non biaisé. Il en va de même du gaspillage BDD, qui est l'énergie de l'hôte multipliée par un tel ratio. Ce qui rétrécit, ce sont les comptes absolus, et la couverture. Un taux agressif reste le mauvais réglage pour un rapport destiné à être publié, parce qu'un pattern jamais échantillonné ne contribue ni à l'un ni à l'autre.
+Contrairement à l'échantillonnage amont, celui-ci, le daemon le voit. Sous 1.0 il émet une entrée `tuning` dans `Report.warning_details` à chaque appel `/api/export/report`, qui nomme le taux et indique quels nombres décrivent un échantillon. Le périmètre est plus étroit qu'il n'y paraît. La suppression est un hachage uniforme sur les trace ids, sans biais de politique, donc un ratio construit des deux côtés sur des traces échantillonnées (le ratio de gaspillage I/O en particulier) reste un estimateur convergent, un ratio de sommes sur un échantillon uniforme de traces. Il en va de même du gaspillage BDD, qui est l'énergie de l'hôte multipliée par un tel ratio. Ce qui rétrécit, ce sont les comptes absolus, et la couverture. Les spans qu'un SDK ou un exporteur perd sous charge les réduisent encore, si bien que tout compte est une borne basse. Un taux agressif reste le mauvais réglage pour un rapport destiné à être publié, parce qu'un pattern jamais échantillonné ne contribue ni à l'un ni à l'autre.
 
 ## Nombre maximum d'événements par trace
 
@@ -893,7 +893,7 @@ La corrélation temporelle cross-trace (`[daemon.correlation]`) nécessite le mo
 
 Limitations :
 
-- **Démarrage à froid.** Le corrélateur a besoin de temps pour accumuler suffisamment d'observations. Avec `min_co_occurrences = 3` et une fenêtre de 10 minutes, il faut au moins 3 co-occurrences en 10 minutes avant qu'une corrélation remonte. Les environnements à faible trafic peuvent ne jamais atteindre ce seuil.
+- **Démarrage à froid.** Le corrélateur a besoin de temps pour accumuler suffisamment d'observations. Avec le défaut `min_co_occurrences` de 5 et une fenêtre de 10 minutes, il faut au moins 5 co-occurrences en 10 minutes avant qu'une corrélation remonte. Les environnements à faible trafic peuvent ne jamais atteindre ce seuil.
 - **Mode batch non pris en charge.** La commande `analyze` ne lance pas le corrélateur. La corrélation cross-trace est intrinsèquement une préoccupation du streaming.
 - **Cardinalité.** Le plafond `max_tracked_pairs` (défaut 10000) empêche la croissance mémoire non bornée. Si vous avez de nombreux types de findings distincts sur de nombreux services, certaines paires peuvent être évincées avant d'atteindre le seuil de co-occurrences. L'éviction retire d'abord les paires au compteur le plus bas, puis les plus anciennes.
 - **Endpoints distincts.** Chaque endpoint distinct (type de finding, service, regroupement, template) vu dans la fenêtre est conservé jusqu'à ce que la fenêtre l'oublie, sans plafond. Un service dont les templates se normalisent mal (littéraux restés dans le SQL ou les URL) garde chaque variante pendant tout `window_minutes`.

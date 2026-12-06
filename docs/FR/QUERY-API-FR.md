@@ -1504,14 +1504,16 @@ passage compte comme en dessous :
 | `chatty_threshold`          | `chatty_service_min_calls`             | Au plus ce nombre d'appels                               |
 | `pool_saturation_threshold` | `pool_saturation_concurrent_threshold` | Moins que ce nombre de requêtes concurrentes             |
 | `serialized_min_calls`      | `serialized_min_sequential`            | Une chaîne plus courte que ce nombre                     |
-| `n_plus_one_threshold`      | `n_plus_one_min_occurrences`           | Moins que ce nombre d'occurrences à paramètres distincts |
+| `n_plus_one_threshold`      | `n_plus_one_min_occurrences`           | Non surveillé, voir plus bas                             |
 | `n_plus_one_window_ms`      | `window_duration_ms`                   | Pas un seuil, voir plus bas                              |
 
 Le moteur n'a qu'un réglage de lenteur, les deux clés lentes le portent
 donc, et `slow_messaging` se compare à `slow_query_threshold_ms`. Les
 détecteurs de redondance signalent dès 2 occurrences, une valeur fixe,
-et n'ont donc pas de clé. `n_plus_one_window_ms` est la fenêtre dans
-laquelle les occurrences N+1 sont comptées, pas un seuil. Un changement
+et n'ont donc pas de clé. Le N+1 n'est pas un type surveillé, aucun
+passage n'est donc compté sous `n_plus_one_threshold`.
+`n_plus_one_window_ms` est la fenêtre dans laquelle les occurrences N+1
+sont comptées, pas un seuil. Un changement
 de l'une ou l'autre clé N+1 entre deux jours d'une tendance signifie
 que les détections de ces jours ont été mesurées sous des réglages
 différents.

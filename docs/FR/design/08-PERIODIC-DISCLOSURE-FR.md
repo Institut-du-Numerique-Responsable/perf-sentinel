@@ -259,9 +259,9 @@ Le seuil équilibre deux modes de défaillance.
 - **Trop strict** (par exemple 95%) : rejette les migrations légitimes. Un opérateur qui déploie Scaphandre en milieu de trimestre ne produirait jamais un rapport officiel pour ce trimestre, même si trois quarts des données sont correctement calibrées.
 - **Trop permissif** (par exemple 50%) : autorise des rapports où la moitié des données vient du repli proxy. L'énergie agrégée et l'attribution par service sous-estimeraient ou déformeraient silencieusement le total de la période pour la moitié des fenêtres.
 
-### Justification empirique
+### Justification (jugement)
 
-Le choix de 75% reflète trois observations.
+Le choix de 75% repose sur trois arguments. Ils sont raisonnés, pas mesurés sur des rapports de terrain.
 
 - Une migration opérateur typique (déploiement de Scaphandre sur une flotte, passage de on-prem à cloud SPECpower, redéploiement du daemon avec une nouvelle config) prend une à deux semaines. Sur un trimestre civil de 90 jours, cela représente 11 à 22% de la période. Un seuil à 75% accommode ce type de migration sans rejeter le rapport produit.
 - En dessous de 75%, le repli proxy contribue à plus d'un quart de l'estimation énergétique totale. Le proxy est uniforme entre services et régions, sa part dilue donc à la fois le total attribué à l'exécution et l'attribution par service. Un rapport où le proxy porte plus d'un quart du signal n'est pas fidèlement décrit comme "attribué à l'exécution".
@@ -319,7 +319,7 @@ Les bornes sont dans le corps haché : le `content_hash` d'un rapport v1.9 les c
 
 `score/canonical.rs` existe à cause d'un conflit d'intérêts intégré à l'outil. L'opérateur règle `n_plus_one_threshold`, qui décide combien de répétitions deviennent un finding. L'augmenter est un réglage légitime en CI, où le but est un rapport signal sur bruit sur lequel une équipe agira. Mais l'énergie et le carbone évitables qu'une divulgation publie dérivent de ces mêmes findings : le bouton qui calme la CI réduit aussi le chiffre que l'organisation divulgue.
 
-Chaque fenêtre archivée porte donc deux paliers d'évitable. Le palier opérationnel utilise le seuil configuré par l'opérateur et alimente la CLI, la porte et les tableaux de bord. Le palier canonique utilise `DISCLOSURE_N_PLUS_ONE_THRESHOLD`, figé dans le binaire, et alimente la divulgation. Tourner le bouton déplace le premier et ne peut pas déplacer le second.
+Chaque fenêtre archivée porte donc deux paliers d'évitable. Le palier opérationnel utilise le seuil configuré par l'opérateur et alimente la CLI, la porte et les tableaux de bord. Le palier canonique utilise `DISCLOSURE_N_PLUS_ONE_THRESHOLD`, figé dans le binaire, et alimente la divulgation. Tourner le bouton déplace le premier et ne peut pas déplacer le second. Seul le seuil N+1 est figé. La fenêtre de détection, le mode sanitizer et `sanitizer_aware_min_cv` restent configurables et alimentent le chiffre canonique tels qu'ils sont configurés, et la divulgation ne les enregistre pas. Deux opérateurs qui règlent ces trois valeurs différemment peuvent publier des chiffres canoniques différents à partir du même trafic.
 
 Il en découle trois conséquences.
 
