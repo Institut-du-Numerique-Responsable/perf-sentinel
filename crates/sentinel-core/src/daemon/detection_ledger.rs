@@ -19,6 +19,7 @@ use serde::{Serialize, Serializer};
 use crate::config::DaemonDetectionsConfig;
 use crate::detect::below_threshold::WatchIndex;
 use crate::detect::{DetectConfig, Finding};
+use crate::event::MAX_SERVICE_LENGTH;
 use crate::report::metrics::MetricsState;
 
 use super::event_loop::{MAX_SERVICE_CARDINALITY, SERVICE_OVERFLOW_LABEL};
@@ -31,11 +32,28 @@ pub(crate) const MAX_PAGE_BYTES: usize = 4 * 1024 * 1024;
 /// Estimated JSON bytes of a `CountRow` beside its signature.
 /// Room for `below_threshold_passes` and a split row's `"grouping":"",` key.
 const ROW_OVERHEAD_BYTES: usize = 144;
+/// Estimated JSON bytes of a `DayRow` beside its models and services: the
+/// fixed keys with every number at its widest.
+const DAY_ROW_OVERHEAD_BYTES: usize = 1024;
+/// Estimated JSON bytes of a `traces_by_service` entry beside its name: the
+/// quotes, the colon, the comma and a `u64` at its widest.
+const SERVICE_ENTRY_OVERHEAD_BYTES: usize = 24;
 
-/// The JSON length of a tracked signature. Control characters never reach a
-/// key (they go to the overflow), so `"` and `\` are the only escapes.
+/// The JSON length of a tracked signature or service name. Control characters
+/// never reach a key (they go to the overflow), so `"` and `\` are the only
+/// escapes.
 fn json_string_len(s: &str) -> usize {
     s.len() + s.bytes().filter(|b| matches!(b, b'"' | b'\\')).count()
+}
+
+/// Estimated JSON bytes of `bucket`'s `DayRow`, never below its real size.
+fn day_row_bytes(bucket: &DayBucket) -> usize {
+    let models = bucket.energy_models.iter().map(|m| json_string_len(m) + 3);
+    let services = bucket
+        .traces_by_service
+        .keys()
+        .map(|s| json_string_len(s) + SERVICE_ENTRY_OVERHEAD_BYTES);
+    DAY_ROW_OVERHEAD_BYTES + models.chain(services).sum::<usize>()
 }
 
 /// A count row's key, `(signature, grouping)`, looked up by borrowed parts so
@@ -192,14 +210,16 @@ impl DayBucket {
         }
     }
 
-    /// Adds `traces` to `service`, or to the overflow key once the day holds
-    /// [`MAX_SERVICE_CARDINALITY`] other names, so the sum over the keys
-    /// stays exact while the map stays bounded.
+    /// Adds `traces` to `service`, or to the overflow key when the name is
+    /// not trackable or the day already holds [`MAX_SERVICE_CARDINALITY`]
+    /// other names, so the sum over the keys stays exact while the map and
+    /// its keys stay bounded.
     fn add_service_traces(&mut self, service: &str, traces: u64) {
         let names = self.traces_by_service.len()
             - usize::from(self.traces_by_service.contains_key(SERVICE_OVERFLOW_LABEL));
-        let key = if names < MAX_SERVICE_CARDINALITY || self.traces_by_service.contains_key(service)
-        {
+        let admitted = is_trackable_service(service)
+            && (names < MAX_SERVICE_CARDINALITY || self.traces_by_service.contains_key(service));
+        let key = if admitted {
             service
         } else {
             SERVICE_OVERFLOW_LABEL
@@ -443,6 +463,18 @@ pub(crate) struct DetectionLedger {
     state: Mutex<LedgerState>,
 }
 
+/// Ends `page` at its last count row, which becomes the cursor of the next
+/// one. A page with no count row has no cursor to give and is left whole.
+fn cut_after_last_row(page: &mut DetectionsPage, split: bool) {
+    if let Some(last) = page.counts.last() {
+        // Empty days past the cursor ride the next page, not both.
+        let last_day = last.day;
+        page.days.retain(|d| d.day <= last_day);
+        page.next_after = Some(format!("{}:{}", last.day, last.signature));
+        page.next_after_grouping = split.then(|| last.grouping.to_string());
+    }
+}
+
 fn day_of(now_ms: u64) -> u32 {
     u32::try_from(now_ms / DAY_MS).unwrap_or(u32::MAX)
 }
@@ -458,7 +490,17 @@ fn holds_signature(bucket: &DayBucket, signature: &str) -> bool {
 }
 
 fn is_trackable(signature: &str) -> bool {
-    signature.len() <= MAX_TRACKED_SIGNATURE_BYTES && !signature.chars().any(char::is_control)
+    is_trackable_within(signature, MAX_TRACKED_SIGNATURE_BYTES)
+}
+
+fn is_trackable_within(key: &str, max_bytes: usize) -> bool {
+    key.len() <= max_bytes && !key.chars().any(char::is_control)
+}
+
+/// A service name that keeps its own key in `traces_by_service`: not empty,
+/// at most the ingest limit and free of control characters.
+fn is_trackable_service(service: &str) -> bool {
+    !service.is_empty() && is_trackable_within(service, MAX_SERVICE_LENGTH)
 }
 
 impl DetectionLedger {
@@ -756,6 +798,15 @@ impl DetectionLedger {
         };
         let mut bytes = 0;
         for (&day, bucket) in state.days.range(start..) {
+            // The day's row is held back until its last count row is in, so its
+            // room is reserved from the first one. A page with no count row yet
+            // keeps the day whatever its size: only a count row can be a cursor.
+            let day_bytes = day_row_bytes(bucket);
+            if bytes + day_bytes > MAX_PAGE_BYTES && !page.counts.is_empty() {
+                cut_after_last_row(&mut page, split);
+                return page;
+            }
+            bytes += day_bytes;
             let cursor = after.filter(|c| c.day == day);
             // Unsplit, the walk resumes past every grouping of the signature.
             let probe =
@@ -774,13 +825,7 @@ impl DetectionLedger {
                 let size =
                     json_string_len(signature) + json_string_len(grouping) + ROW_OVERHEAD_BYTES;
                 if page.counts.len() >= limit || bytes + size > MAX_PAGE_BYTES {
-                    if let Some(last) = page.counts.last() {
-                        // Empty days past the cursor ride the next page, not both.
-                        let last_day = last.day;
-                        page.days.retain(|d| d.day <= last_day);
-                        page.next_after = Some(format!("{}:{}", last.day, last.signature));
-                        page.next_after_grouping = split.then(|| last.grouping.to_string());
-                    }
+                    cut_after_last_row(&mut page, split);
                     return page;
                 }
                 bytes += size;

@@ -1,6 +1,7 @@
 use super::*;
 use crate::daemon::event_loop::MAX_SERVICE_CARDINALITY;
 use crate::detect::{FindingType, Severity};
+use crate::event::MAX_SERVICE_LENGTH;
 use crate::test_helpers::make_finding;
 
 fn cfg(retained_days: u32, max_signatures_per_day: usize) -> DaemonDetectionsConfig {
@@ -310,7 +311,8 @@ fn page_stops_at_the_byte_budget() {
         .collect();
     ledger.record(&batch, 3 * DAY_MS);
     let page = ledger.page(None, None, 5000, false);
-    let fits = MAX_PAGE_BYTES / (1000 + ROW_OVERHEAD_BYTES);
+    // The room the day's row will need is kept out of the budget.
+    let fits = (MAX_PAGE_BYTES - DAY_ROW_OVERHEAD_BYTES) / (1000 + ROW_OVERHEAD_BYTES);
     assert_eq!(page.counts.len(), fits);
     assert!(page.days.is_empty(), "day 3 has rows left");
     let last = &page.counts[fits - 1].signature;
@@ -547,6 +549,144 @@ fn services_past_the_day_cap_count_under_other() {
         MAX_SERVICE_CARDINALITY as u64 + 3,
         "the cap folds names, it never loses a trace"
     );
+}
+
+#[test]
+fn a_service_name_that_is_not_trackable_counts_under_other() {
+    let ledger = ledger_at(3, true);
+    let longest = "s".repeat(MAX_SERVICE_LENGTH);
+    let too_long = "s".repeat(MAX_SERVICE_LENGTH + 1);
+    ledger.record_traces(
+        5,
+        &service_traces(&[
+            ("order-svc", 1),
+            (longest.as_str(), 1),
+            (too_long.as_str(), 1),
+            ("bad\nname", 1),
+            ("", 1),
+        ]),
+        3 * DAY_MS,
+    );
+    let row = day_row(&ledger, 3);
+    assert_eq!(
+        row.traces_by_service,
+        BTreeMap::from([
+            ("_other".to_string(), 3),
+            (longest, 1),
+            ("order-svc".to_string(), 1),
+        ])
+    );
+    assert_eq!(row.traces_analyzed, 5);
+}
+
+/// `count` distinct services of 256 bytes each, one trace apiece.
+fn long_services(count: usize) -> BTreeMap<Arc<str>, u64> {
+    (0..count)
+        .map(|i| (Arc::from(format!("{i:05}{}", "s".repeat(251))), 1))
+        .collect()
+}
+
+#[test]
+fn the_day_row_estimate_never_undercounts_the_serialized_row() {
+    let ledger = ledger_at(3, true);
+    let mut services = long_services(MAX_SERVICE_CARDINALITY + 1);
+    services.insert(Arc::from("quote\"and\\slash"), 7);
+    ledger.record_traces(9, &services, 3 * DAY_MS);
+    ledger.record_avoidable(
+        with_high(1.0),
+        &models(&["alumet_rapl", "io_proxy_v3+cal"]),
+        3 * DAY_MS,
+    );
+    let estimate = bucket(&ledger, 3, day_row_bytes);
+    let actual = serde_json::to_vec(&day_row(&ledger, 3)).expect("serialize");
+    assert!(estimate >= actual.len(), "{estimate} < {}", actual.len());
+    // Tight enough to be a budget: within a tenth of the real size.
+    assert!(
+        estimate * 10 <= actual.len() * 11,
+        "{estimate} vs {}",
+        actual.len()
+    );
+}
+
+/// Every page of a walk, each resumed from the cursor of the one before.
+fn walk(ledger: &DetectionLedger) -> Vec<DetectionsPage> {
+    let mut pages = Vec::new();
+    let mut after = None;
+    while pages.len() < 100 {
+        let page = ledger.page(None, after.as_ref(), 5000, false);
+        let next = page.next_after.clone();
+        pages.push(page);
+        let Some(next) = next else {
+            return pages;
+        };
+        let (day, signature) = next.split_once(':').expect("a <day>:<signature> cursor");
+        after = Some(at(day.parse().expect("a day"), signature));
+    }
+    panic!("the walk did not end");
+}
+
+fn ledger_of_big_days(
+    days: std::ops::Range<u32>,
+    with_rows: impl Fn(u32) -> bool,
+) -> DetectionLedger {
+    let ledger = DetectionLedger::new(
+        &cfg(31, 10_000),
+        true,
+        1.0,
+        DayThresholds::default(),
+        u64::from(days.start) * DAY_MS,
+    );
+    let services = long_services(MAX_SERVICE_CARDINALITY + 1);
+    for day in days {
+        let now_ms = u64::from(day) * DAY_MS;
+        if with_rows(day) {
+            ledger.record(&[finding(&format!("sig-{day}"), 1)], now_ms);
+        }
+        ledger.record_traces(services.len() as u64, &services, now_ms);
+    }
+    ledger
+}
+
+#[test]
+fn day_rows_count_in_the_page_size_bound() {
+    // 20 days of about 287 KB each: one page would carry about 5.7 MB.
+    let ledger = ledger_of_big_days(3..23, |_| true);
+    let pages = walk(&ledger);
+    assert!(pages.len() >= 2, "the bound must cut the walk");
+    for page in &pages {
+        let body = serde_json::to_vec(page).expect("serialize");
+        assert!(body.len() <= MAX_PAGE_BYTES, "{} bytes", body.len());
+    }
+    // The cursor resumes with no day and no row lost or repeated.
+    let days: Vec<u32> = pages
+        .iter()
+        .flat_map(|p| p.days.iter().map(|d| d.day))
+        .collect();
+    assert_eq!(days, (3..23).collect::<Vec<_>>());
+    let rows: Vec<String> = pages
+        .iter()
+        .flat_map(|p| p.counts.iter().map(|r| r.signature.clone()))
+        .collect();
+    assert_eq!(
+        rows,
+        (3..23).map(|d| format!("sig-{d}")).collect::<Vec<_>>()
+    );
+    assert!(pages.last().is_some_and(|p| p.next_after.is_none()));
+}
+
+#[test]
+fn a_run_of_days_without_rows_still_walks_to_the_end() {
+    // The first ten days have no count row, so no cursor can cut the page
+    // before them: they ride together, the walk goes on past them.
+    let ledger = ledger_of_big_days(3..23, |day| day >= 13);
+    let pages = walk(&ledger);
+    let days: Vec<u32> = pages
+        .iter()
+        .flat_map(|p| p.days.iter().map(|d| d.day))
+        .collect();
+    assert_eq!(days, (3..23).collect::<Vec<_>>());
+    let rows: usize = pages.iter().map(|p| p.counts.len()).sum();
+    assert_eq!(rows, 10);
 }
 
 #[test]
@@ -941,7 +1081,7 @@ fn a_split_page_budget_counts_the_grouping() {
     let page = ledger.page(None, None, 5000, true);
     assert_eq!(
         page.counts.len(),
-        MAX_PAGE_BYTES / (1000 + ROW_OVERHEAD_BYTES)
+        (MAX_PAGE_BYTES - DAY_ROW_OVERHEAD_BYTES) / (1000 + ROW_OVERHEAD_BYTES)
     );
     // Without the grouping a row fits twice, so the limit cuts first.
     assert_eq!(ledger.page(None, None, 5000, false).counts.len(), 5000);
