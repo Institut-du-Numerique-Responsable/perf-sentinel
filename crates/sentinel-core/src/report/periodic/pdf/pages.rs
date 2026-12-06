@@ -1072,7 +1072,14 @@ impl CarbonBand {
         if !usable {
             return 0.5;
         }
-        ((self.mid / self.low).ln() / (self.high / self.low).ln()).clamp(0.0, 1.0)
+        // A bound too small to divide by overflows both ratios to infinity,
+        // which makes the quotient NaN, and `clamp` would keep it.
+        let t = (self.mid / self.low).ln() / (self.high / self.low).ln();
+        if t.is_finite() {
+            t.clamp(0.0, 1.0)
+        } else {
+            0.5
+        }
     }
 
     fn explanation(&self) -> &'static str {

@@ -582,6 +582,7 @@ mod layout_and_pages {
             (2.0, 3.0, 2.0),
             (2.0, 3.0, 1.0),
             (1.0, 0.0, 4.0),
+            (5e-324, 1.0, 2.0),
         ] {
             let position = band_of(Some(low), mid, Some(high)).position();
             assert!((position - 0.5).abs() < f64::EPSILON, "{low} {mid} {high}");
