@@ -390,7 +390,9 @@ pub struct Methodology {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub uncertainty_model: Option<String>,
     /// The factor of every term of that model, in the table the bounds were
-    /// derived from. Empty exactly when `uncertainty_model` is absent. v1.9.
+    /// derived from. A row never changes under one `uncertainty_model`
+    /// identifier, so two reports with the same identifier carry the same
+    /// table. Empty exactly when `uncertainty_model` is absent. v1.9.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub uncertainty_factors: Vec<UncertaintyFactor>,
 }

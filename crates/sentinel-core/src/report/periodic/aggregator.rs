@@ -265,9 +265,10 @@ struct WindowMetrics {
     runtime_attribution: bool,
     /// `(low, high)` of the window total in kgCO2eq, and of its canonical
     /// avoidable tier. Both `Some((0.0, 0.0))` for a window without carbon.
-    /// Both `None` for a window archived under another or no uncertainty
-    /// model, or whose tier carries no bounds, or whose bounds are not
-    /// finite non-negative numbers: such a window cannot be summed.
+    /// Either pair is `None` for a window archived under another or no
+    /// uncertainty model, or whose tier carries no bounds, or whose bounds
+    /// are not finite non-negative numbers, and the window is then not
+    /// summed.
     carbon_bounds_kg: Option<BoundsKg>,
     canonical_bounds_kg: Option<BoundsKg>,
 }

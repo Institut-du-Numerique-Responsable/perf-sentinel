@@ -97,7 +97,7 @@ Ces plafonds reflètent le plafond `MAX_REGIONS` côté runtime dans `score::car
 
 Les sept nouveaux champs d'attribution `GreenSummary` portent tous `#[serde(default)]` : `energy_kwh` et `energy_model` au niveau fenêtre, plus les maps par service `per_service_carbon_kgco2eq`, `per_service_energy_kwh`, `per_service_region`, `per_service_energy_model` et `per_service_measured_ratio`. Une ligne d'archive écrite sans attribution énergétique runtime se désérialise avec `energy_kwh = 0.0`, `energy_model = ""` et des maps vides. L'agrégateur détecte ce cas et se rabat sur le proxy.
 
-Ce changement n'a pas incrémenté à lui seul la version de schéma. Les champs ajoutés sont des extensions `#[serde(default)]`, donc les consommateurs qui lisent uniquement l'ensemble documenté de base continuent à fonctionner, et ceux qui adoptent les nouveaux champs obtiennent automatiquement les valeurs calibrées au runtime.
+Ce changement n'a pas incrémenté à lui seul la version de schéma. Les champs ajoutés sont des extensions `#[serde(default)]`, donc les consommateurs qui lisent uniquement l'ensemble documenté de base continuent à fonctionner, et ceux qui adoptent les nouveaux champs obtiennent automatiquement les valeurs attribuées à l'exécution.
 
 ## Ce qu'on n'a pas fait
 

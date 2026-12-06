@@ -128,7 +128,7 @@ The carbon figures carry bounds derived term by term, where earlier reports disc
 
 The bounds are published together or not at all. When any window of the period was archived before the model, the four bounds and the two methodology fields are omitted and `notes.disclaimers` says "Carbon bounds are omitted: some windows predate the per-term uncertainty model." Summing only the windows that carry bounds would give a band that does not frame the published total. To publish bounds for a period that spans an upgrade, restrict it to the windows written by a binary that archives them, with `--period-type custom --from <first day>`. A daily rollup written before v1.9 counts as such a window.
 
-For `intent = official`, the validator checks that every published bound is a finite number `>= 0`, that each low bound is at most its figure and each high bound at least it, and that `methodology.uncertainty_model` is present exactly when a bound is.
+For `intent = official`, the validator checks that every published bound is a finite number `>= 0`, that each low bound is at most its figure and each high bound at least it, and that the six fields come together: all four bounds, `methodology.uncertainty_model` and a non-empty `methodology.uncertainty_factors`, or none of them.
 
 ## ESRS E1 crosswalk (v1.3)
 

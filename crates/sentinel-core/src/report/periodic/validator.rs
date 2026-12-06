@@ -455,25 +455,72 @@ fn validate_carbon_bounds(report: &PeriodicReport, errors: &mut Vec<ValidationEr
             false,
         ),
     ];
-    let mut published = false;
+    let mut present = 0;
     for (field, bound, mid, is_low) in bounds {
         if let Some(bound) = bound {
-            published = true;
+            present += 1;
             validate_carbon_bound(field, bound, mid, is_low, errors);
         }
     }
-    let model = report.methodology.uncertainty_model.is_some();
-    if published && !model {
-        errors.push(ValidationError::Methodology {
-            field: "uncertainty_model",
-            reason: "is required when the aggregate publishes carbon bounds".to_string(),
-        });
-    } else if model && !published {
-        errors.push(ValidationError::Methodology {
-            field: "uncertainty_model",
-            reason: "is set but the aggregate publishes no carbon bounds".to_string(),
-        });
+    // The four bounds come together: a period sums every window's pairs or
+    // publishes none, so a partial set is a forged or hand-edited report.
+    if present > 0 {
+        errors.extend(
+            bounds
+                .iter()
+                .filter(|(_, bound, ..)| bound.is_none())
+                .map(|(field, ..)| ValidationError::Aggregate {
+                    field,
+                    reason:
+                        "is required when another carbon bound is published, the four come together"
+                            .to_string(),
+                }),
+        );
     }
+    validate_uncertainty_model(&report.methodology, present > 0, errors);
+}
+
+/// The model and its factor table come with the bounds they derived, never
+/// without them and never alone: the six v1.9 fields are all present or all
+/// absent.
+fn validate_uncertainty_model(
+    meth: &Methodology,
+    bounds_published: bool,
+    errors: &mut Vec<ValidationError>,
+) {
+    let model = meth.uncertainty_model.is_some();
+    let factors = !meth.uncertainty_factors.is_empty();
+    let found = [
+        (
+            bounds_published && !model,
+            "uncertainty_model",
+            "is required when the aggregate publishes carbon bounds",
+        ),
+        (
+            model && !bounds_published,
+            "uncertainty_model",
+            "is set but the aggregate publishes no carbon bounds",
+        ),
+        (
+            model && !factors,
+            "uncertainty_factors",
+            "must list the factors of the model when uncertainty_model is set",
+        ),
+        (
+            factors && !model,
+            "uncertainty_factors",
+            "is set but uncertainty_model is absent",
+        ),
+    ];
+    errors.extend(
+        found
+            .into_iter()
+            .filter(|(wrong, ..)| *wrong)
+            .map(|(_, field, reason)| ValidationError::Methodology {
+                field,
+                reason: reason.to_string(),
+            }),
+    );
 }
 
 /// One bound against `mid`, the published figure it frames. A `mid` that is
@@ -2040,23 +2087,91 @@ mod tests {
         }
     }
 
-    #[test]
-    fn bounds_and_their_model_come_together() {
-        let mut r = bounded_report();
-        r.methodology.uncertainty_model = None;
-        assert_eq!(rejected_fields(&r), ["uncertainty_model"]);
-        let mut r = bounded_report();
+    fn without_bounds(r: &mut PeriodicReport) {
         r.aggregate.total_carbon_kgco2eq_low = None;
         r.aggregate.total_carbon_kgco2eq_high = None;
         r.aggregate.estimated_optimization_potential_kgco2eq_low = None;
         r.aggregate.estimated_optimization_potential_kgco2eq_high = None;
+    }
+
+    #[test]
+    fn bounds_and_their_model_come_together() {
+        // Bounds without the model, and the factor table left without it.
+        let mut r = bounded_report();
+        r.methodology.uncertainty_model = None;
+        assert_eq!(
+            rejected_fields(&r),
+            ["uncertainty_model", "uncertainty_factors"]
+        );
+        // The model and its table without any bound.
+        let mut r = bounded_report();
+        without_bounds(&mut r);
         assert_eq!(rejected_fields(&r), ["uncertainty_model"]);
-        // A single bound is enough to demand the model.
+        // A single bound is enough to demand the model, and the other three.
         let mut r = bounded_report();
         r.aggregate.total_carbon_kgco2eq_high = None;
         r.aggregate.estimated_optimization_potential_kgco2eq_low = None;
         r.aggregate.estimated_optimization_potential_kgco2eq_high = None;
         r.methodology.uncertainty_model = None;
-        assert_eq!(rejected_fields(&r), ["uncertainty_model"]);
+        r.methodology.uncertainty_factors.clear();
+        assert_eq!(
+            rejected_fields(&r),
+            [
+                "total_carbon_kgco2eq_high",
+                "estimated_optimization_potential_kgco2eq_low",
+                "estimated_optimization_potential_kgco2eq_high",
+                "uncertainty_model",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_partial_set_of_bounds_is_rejected_even_with_the_model() {
+        // One of four.
+        let mut r = bounded_report();
+        r.aggregate.total_carbon_kgco2eq_high = None;
+        r.aggregate.estimated_optimization_potential_kgco2eq_low = None;
+        r.aggregate.estimated_optimization_potential_kgco2eq_high = None;
+        assert_eq!(
+            rejected_fields(&r),
+            [
+                "total_carbon_kgco2eq_high",
+                "estimated_optimization_potential_kgco2eq_low",
+                "estimated_optimization_potential_kgco2eq_high",
+            ]
+        );
+        // Three of four, each one missing in turn.
+        for missing in [
+            "total_carbon_kgco2eq_low",
+            "total_carbon_kgco2eq_high",
+            "estimated_optimization_potential_kgco2eq_low",
+            "estimated_optimization_potential_kgco2eq_high",
+        ] {
+            let mut r = bounded_report();
+            let a = &mut r.aggregate;
+            match missing {
+                "total_carbon_kgco2eq_low" => a.total_carbon_kgco2eq_low = None,
+                "total_carbon_kgco2eq_high" => a.total_carbon_kgco2eq_high = None,
+                "estimated_optimization_potential_kgco2eq_low" => {
+                    a.estimated_optimization_potential_kgco2eq_low = None;
+                }
+                _ => a.estimated_optimization_potential_kgco2eq_high = None,
+            }
+            assert_eq!(rejected_fields(&r), [missing]);
+            assert!(validate_official(&r).is_err(), "{missing}");
+        }
+    }
+
+    #[test]
+    fn the_factor_table_comes_with_the_model() {
+        let mut r = bounded_report();
+        r.methodology.uncertainty_factors.clear();
+        assert_eq!(rejected_fields(&r), ["uncertainty_factors"]);
+        assert!(validate_official(&r).is_err());
+        // A table left behind once the model and the bounds are gone.
+        let mut r = bounded_report();
+        without_bounds(&mut r);
+        r.methodology.uncertainty_model = None;
+        assert_eq!(rejected_fields(&r), ["uncertainty_factors"]);
     }
 }

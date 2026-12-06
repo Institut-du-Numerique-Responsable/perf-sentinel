@@ -2756,16 +2756,19 @@ fn endpoints_seen_stays_at_the_cap_when_folding_and_merging() {
 
 /// A window archived under the uncertainty model. `total` and `canonical`
 /// are the `(low, high)` bounds of the window total and of its canonical
-/// avoidable tier, in gCO2eq.
+/// avoidable tier, in gCO2eq. The mid figures sit at the middle of their
+/// bounds, so a period built from these windows orders low <= mid <= high
+/// the way the validator demands.
 fn bounded_window(total: (f64, f64), canonical: (f64, f64)) -> Report {
     let mut r = make_report(10, 100, 5, &[("svc-a", "/api", 100)], vec![]);
     let co2 = r.green_summary.co2.as_mut().unwrap();
     co2.uncertainty_model = crate::score::uncertainty::UNCERTAINTY_MODEL.to_string();
     co2.total.low = total.0;
+    co2.total.mid = f64::midpoint(total.0, total.1);
     co2.total.high = total.1;
     let tier = crate::report::AvoidableTier {
         n_plus_one_threshold: 2,
-        avoidable_gco2: 3.0,
+        avoidable_gco2: f64::midpoint(canonical.0, canonical.1),
         avoidable_gco2_low: Some(canonical.0),
         avoidable_gco2_high: Some(canonical.1),
         ..Default::default()
@@ -2804,8 +2807,15 @@ fn period_bounds_sum_the_window_bounds() {
     assert_close(agg.total_carbon_kgco2eq_high, 0.070);
     assert_close(agg.estimated_optimization_potential_kgco2eq_low, 0.0005);
     assert_close(agg.estimated_optimization_potential_kgco2eq_high, 0.006);
-    // The mid figures are untouched by the bounds.
-    assert_close(Some(agg.total_carbon_kgco2eq), 0.002);
+    // The mid figures are untouched by the bounds, and sit between them.
+    assert_close(Some(agg.total_carbon_kgco2eq), 0.0365);
+    assert_close(Some(agg.estimated_optimization_potential_kgco2eq), 0.00325);
+    let [total_low, total_high, potential_low, potential_high] = bounds_of(agg).map(Option::unwrap);
+    assert!(total_low <= agg.total_carbon_kgco2eq && agg.total_carbon_kgco2eq <= total_high);
+    assert!(
+        potential_low <= agg.estimated_optimization_potential_kgco2eq
+            && agg.estimated_optimization_potential_kgco2eq <= potential_high
+    );
 }
 
 #[test]
@@ -2826,7 +2836,7 @@ fn period_bounds_are_omitted_when_a_window_predates_the_model() {
     assert_eq!(out.windows_aggregated, 3);
     assert_eq!(bounds_of(&out.aggregate), [None; 4]);
     // The old window only costs the bounds, never the rest of the figures.
-    assert_close(Some(out.aggregate.total_carbon_kgco2eq), 0.003);
+    assert_close(Some(out.aggregate.total_carbon_kgco2eq), 0.032);
     // Same outcome whichever side of the new windows the old one sits on.
     let first = aggregate_windows(&[(day(10, 9), old.clone()), (day(11, 9), new())]);
     assert_eq!(bounds_of(&first.aggregate), [None; 4]);
@@ -2857,13 +2867,30 @@ fn a_window_with_a_tier_missing_its_bounds_omits_the_period_bounds() {
 #[test]
 fn a_non_finite_or_negative_bound_omits_the_period_bounds() {
     // Folded in memory: JSON has no NaN or infinity, a file would carry null.
+    // Only the bound is bad, the mid figures stay as the window carried them.
+    let bad_total_high = |bad: f64| {
+        let mut r = bounded_window((1.0, 30.0), (0.5, 6.0));
+        r.green_summary.co2.as_mut().unwrap().total.high = bad;
+        r
+    };
+    let bad_tier_low = |bad: f64| {
+        let mut r = bounded_window((1.0, 30.0), (0.5, 6.0));
+        r.disclosure_waste
+            .as_mut()
+            .unwrap()
+            .canonical
+            .avoidable_gco2_low = Some(bad);
+        r
+    };
     for bad in [f64::NAN, f64::INFINITY, -1.0] {
         let total = folded(&[
             (day(10, 9), bounded_window((1.0, 30.0), (0.5, 6.0))),
-            (day(11, 9), bounded_window((1.0, bad), (0.5, 6.0))),
+            (day(11, 9), bad_total_high(bad)),
         ]);
+        assert_eq!(total.windows_aggregated(), 2, "{bad}");
         assert_eq!(total.period_bounds(), None, "{bad}");
-        let tier = folded(&[(day(10, 9), bounded_window((1.0, 30.0), (bad, 6.0)))]);
+        let tier = folded(&[(day(10, 9), bad_tier_low(bad))]);
+        assert_eq!(tier.windows_aggregated(), 1, "{bad}");
         assert_eq!(tier.period_bounds(), None, "{bad}");
     }
 }

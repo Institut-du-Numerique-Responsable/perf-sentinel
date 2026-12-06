@@ -37,6 +37,9 @@ use super::carbon::{
 use crate::report::is_declared_model;
 
 /// Identifier of the uncertainty model, published next to the bounds.
+/// The disclosure publishes [`FACTOR_TABLE`] under this identifier and
+/// readers rely on that pairing, so any change to a row of the table, a
+/// factor or a term, requires a new identifier.
 pub const UNCERTAINTY_MODEL: &str = "ghg_lognormal_bounds_v1";
 
 /// Energy factor of the I/O proxy, a bracket of `/10` and `x10`.
@@ -331,6 +334,8 @@ const fn table_row(term: &'static str, f: Factor, basis: Basis, source: &'static
 }
 
 /// The factors applied, one row per term, as published in the disclosure.
+/// The table is published under [`UNCERTAINTY_MODEL`], so any change to a
+/// row requires a new model identifier.
 pub const FACTOR_TABLE: [FactorRow; 15] = [
     table_row(
         "energy_io_proxy",
