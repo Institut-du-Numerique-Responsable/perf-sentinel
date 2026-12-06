@@ -38,8 +38,8 @@ Une fois le pod prêt, pointez votre OpenTelemetry Collector vers `perf-sentinel
 Le chart est sentinel-only. Les utilisateurs composent Perf Sentinel avec le chart upstream [open-telemetry/opentelemetry-collector](https://github.com/open-telemetry/opentelemetry-helm-charts) plutôt que d'embarquer un collector qui dériverait des releases upstream.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/helm-topology_dark.svg">
-  <img alt="Topologie du déploiement Helm" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/helm-topology.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/helm-topology_fr_dark.svg">
+  <img alt="Topologie du déploiement Helm" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/helm-topology_fr.svg">
 </picture>
 
 ### Sampling du collector et ce qui atteint le daemon

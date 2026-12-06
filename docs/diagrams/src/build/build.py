@@ -31,6 +31,10 @@ MODULES = {
     "ingestion": "d_ingestion",
     "otlp-conversion": "d_otlp",
     "detection": "d_detection",
+    "daemon": "d_daemon",
+    "query-api": "d_query_api",
+    "ack-stores": "d_ack_stores",
+    "helm-topology": "d_helm",
 }
 FACES = {("DM Sans", "400"), ("DM Sans", "600"), ("JetBrains Mono", "400"), ("JetBrains Mono", "500")}
 # Language -> file suffix and the source page's two section headings.
