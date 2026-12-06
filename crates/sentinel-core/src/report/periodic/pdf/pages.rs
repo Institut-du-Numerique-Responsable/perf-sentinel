@@ -743,6 +743,7 @@ fn cover_cards(w: &mut Writer, report: &PeriodicReport) {
         None => format!("{} requests measured", grouped(scope.requests_measured)),
     };
     let carbon = aggregate.total_carbon_kgco2eq;
+    let band = CarbonBand::of(aggregate);
     let canonical = &aggregate.canonical_waste;
     let avoidable = if canonical.is_default() {
         format!("the canonical reading is {}", NOT_REPORTED.to_lowercase())
@@ -766,9 +767,14 @@ fn cover_cards(w: &mut Writer, report: &PeriodicReport) {
                 value: format!("{carbon:.2}"),
                 unit: "kgCO₂eq",
                 note: format!(
-                    "a directional estimate, true value likely between {:.2} and {:.2}",
-                    carbon / 2.0,
-                    carbon * 2.0
+                    "a directional estimate, {} {:.2} to {:.2}",
+                    if band.derived {
+                        "derived bounds"
+                    } else {
+                        "nominal 2x range"
+                    },
+                    band.low,
+                    band.high
                 ),
             },
             Card {
@@ -976,12 +982,8 @@ fn at_a_glance(w: &mut Writer, report: &PeriodicReport) {
         ],
     );
     w.heading("The carbon figure and its uncertainty");
-    w.para(
-        8.5,
-        TEXT_2,
-        "The method is a directional estimate with a ~2x bracket. The true value is likely to sit anywhere in the shaded band.",
-    );
-    uncertainty_band(w, carbon);
+    w.para(8.5, TEXT_2, CarbonBand::of(aggregate).explanation());
+    uncertainty_band(w, aggregate);
     if let Some(text) = aggregate
         .carbon_breakdown
         .as_ref()
@@ -1029,8 +1031,48 @@ fn at_a_glance(w: &mut Writer, report: &PeriodicReport) {
     crosswalk(w, report);
 }
 
-/// The 2x band, drawn at fixed places around the total, not to scale.
-fn uncertainty_band(w: &mut Writer, carbon: f64) {
+/// The range printed around the carbon total.
+struct CarbonBand {
+    low: f64,
+    high: f64,
+    /// `true` for the published bounds, `false` for the nominal 2x range of
+    /// a report that predates them.
+    derived: bool,
+}
+
+impl CarbonBand {
+    fn of(aggregate: &Aggregate) -> Self {
+        let carbon = aggregate.total_carbon_kgco2eq;
+        match (
+            aggregate.total_carbon_kgco2eq_low,
+            aggregate.total_carbon_kgco2eq_high,
+        ) {
+            (Some(low), Some(high)) => Self {
+                low,
+                high,
+                derived: true,
+            },
+            _ => Self {
+                low: carbon / 2.0,
+                high: carbon * 2.0,
+                derived: false,
+            },
+        }
+    }
+
+    fn explanation(&self) -> &'static str {
+        if self.derived {
+            "The band runs from the low to the high bound derived term by term (GHG Protocol lognormal convention, bounds summed across terms). Its width comes mostly from the I/O proxy when energy is not measured."
+        } else {
+            "This report predates per-term bounds: the band is a nominal 2x range, not a derived bound."
+        }
+    }
+}
+
+/// The band around the total, drawn at fixed places, not to scale.
+fn uncertainty_band(w: &mut Writer, aggregate: &Aggregate) {
+    let carbon = aggregate.total_carbon_kgco2eq;
+    let band = CarbonBand::of(aggregate);
     w.ensure(36.0);
     let top = w.y + 4.0;
     w.boxed(MARGIN, top, CONTENT_WIDTH, 11.0, 5.5, Some(TRACK), None);
@@ -1059,7 +1101,7 @@ fn uncertainty_band(w: &mut Writer, carbon: f64) {
         Face::Mono,
         7.5,
         TEXT_2,
-        &format!("{:.2}", carbon / 2.0),
+        &format!("{:.2}", band.low),
     );
     w.line_centred(
         centre,
@@ -1075,7 +1117,7 @@ fn uncertainty_band(w: &mut Writer, carbon: f64) {
         Face::Mono,
         7.5,
         TEXT_2,
-        &format!("{:.2}", carbon * 2.0),
+        &format!("{:.2}", band.high),
     );
     w.y = base + 6.0;
 }

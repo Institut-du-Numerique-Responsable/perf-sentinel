@@ -471,6 +471,45 @@ mod layout_and_pages {
             .expect("at a glance page")
     }
 
+    #[test]
+    fn the_band_prints_the_published_bounds() {
+        let (mut report, _) = baked_report();
+        report.aggregate.total_carbon_kgco2eq_low = Some(0.21);
+        report.aggregate.total_carbon_kgco2eq_high = Some(9.87);
+        let text = at_a_glance_text(&report);
+        assert!(text.contains("0.21"), "{text}");
+        assert!(text.contains("9.87"), "{text}");
+        assert!(text.contains("derived term by term"), "{text}");
+        assert!(!text.contains("nominal 2x"), "{text}");
+        let cover = texts(&layout_pages(&PageContext::for_report(&report)))[0].clone();
+        assert!(cover.contains("derived bounds 0.21 to 9.87"), "{cover}");
+    }
+
+    #[test]
+    fn a_report_without_bounds_prints_the_nominal_band_note() {
+        let (report, _) = baked_report();
+        let carbon = report.aggregate.total_carbon_kgco2eq;
+        assert!(report.aggregate.total_carbon_kgco2eq_low.is_none());
+        let (low, high) = (
+            format!("{:.2}", carbon / 2.0),
+            format!("{:.2}", carbon * 2.0),
+        );
+        let text = at_a_glance_text(&report);
+        assert!(
+            text.contains(
+                "This report predates per-term bounds: the band is a nominal 2x range, not a derived bound."
+            ),
+            "{text}"
+        );
+        assert!(text.contains(&low) && text.contains(&high), "{text}");
+        assert!(!text.contains("derived term by term"), "{text}");
+        let cover = texts(&layout_pages(&PageContext::for_report(&report)))[0].clone();
+        assert!(
+            cover.contains(&format!("nominal 2x range {low} to {high}")),
+            "{cover}"
+        );
+    }
+
     fn in_total_block(kwh: f64) -> crate::report::periodic::schema::DatabaseWasteAggregate {
         crate::report::periodic::schema::DatabaseWasteAggregate {
             energy_kwh: kwh,
@@ -766,6 +805,40 @@ mod layout_and_pages {
         );
         assert!(
             all.contains("aggregate.period_coverage not reported"),
+            "{all}"
+        );
+    }
+
+    #[test]
+    fn the_annex_prints_the_bounds_and_their_factor_table() {
+        let (mut report, _) = baked_report();
+        report.aggregate.total_carbon_kgco2eq_low = Some(0.21);
+        report.aggregate.total_carbon_kgco2eq_high = Some(9.87);
+        report.methodology.uncertainty_model = Some("ghg_lognormal_bounds_v1".to_string());
+        report.methodology.uncertainty_factors =
+            crate::report::periodic::schema::UncertaintyFactor::published();
+        let all = texts(&layout_pages(&PageContext::for_report(&report))).join(" ");
+        assert!(
+            all.contains("aggregate.total_carbon_kgco2eq_high 9.87"),
+            "{all}"
+        );
+        assert!(
+            all.contains("methodology.uncertainty_model ghg_lognormal_bounds_v1"),
+            "{all}"
+        );
+        assert!(
+            all.contains("methodology.uncertainty_factors[0].term energy_io_proxy"),
+            "{all}"
+        );
+        assert!(
+            all.contains("methodology.uncertainty_factors[14].basis"),
+            "{all}"
+        );
+        // A v1.8 report keeps the rows and prints them as not reported.
+        let (older, _) = baked_report();
+        let all = texts(&layout_pages(&PageContext::for_report(&older))).join(" ");
+        assert!(
+            all.contains("aggregate.total_carbon_kgco2eq_low not reported"),
             "{all}"
         );
     }
