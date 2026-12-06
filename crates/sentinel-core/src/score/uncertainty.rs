@@ -68,8 +68,9 @@ pub const K_E_REDFISH_BMC: f64 = 1.5;
 /// (preprint)) and `McCullough` 2011.
 pub const K_E_CLOUD_SPECPOWER: f64 = 2.0;
 
-/// PUE factor of a provider value. Basis: Google reports campuses from 1.04 to
-/// 1.15 around a fleet at 1.09. That spread is extended by analogy to every
+/// PUE factor of a provider value.
+/// Judgement informed by Google, which reports campuses from 1.04 to 1.15
+/// around a fleet at 1.09. That spread is extended by analogy to every
 /// provider PUE.
 pub const K_PUE_PROVIDER: f64 = 1.05;
 
@@ -353,7 +354,7 @@ pub const FACTOR_TABLE: [FactorRow; 15] = [
     table_row(
         "pue_provider",
         Factor::symmetric(K_PUE_PROVIDER),
-        Basis::Sourced,
+        Basis::Judgement,
         "Google data center efficiency (campus spread extended by analogy to every provider)",
     ),
     table_row(

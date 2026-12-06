@@ -10,3 +10,6 @@
 *.tpl linguist-detectable=false
 Dockerfile linguist-detectable=false
 scripts/hooks/pre-commit linguist-detectable=false
+
+# These frozen signed card fixtures must keep their exact bytes (a CRLF checkout would break the content signature).
+tests/fixtures/card/v1/* -text

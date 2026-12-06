@@ -292,6 +292,7 @@ impl Figures {
     }
 
     /// Both bounds, for the card that prints a range.
+    /// Returns None for a format 1 payload and must not be used to render a parsed v1 card.
     pub(crate) fn co2_range(&self) -> Option<(u64, u64)> {
         let (low, high) = self.co2_bounds();
         Some((low?, high?))
