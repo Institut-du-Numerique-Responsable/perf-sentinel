@@ -1,0 +1,574 @@
+//! Per-term uncertainty bounds for the carbon estimate.
+//!
+//! Each term of the estimate carries a multiplicative factor `k` read as a
+//! 95 percent geometric interval, `[value / k, value * k]`, with `k = GSD^2`.
+//! This follows the log-normal convention of the GHG Protocol guidance
+//! "Quantitative Inventory Uncertainty". Two rules combine the factors, each
+//! in its own place.
+//!
+//! 1. Inside a term, factors multiply as independent log-normal variables,
+//!    so `ln k = sqrt(sum (ln k_i)^2)`. This is the operational term
+//!    `E * PUE * I`. See [`combine`]. Low and high sides combine apart, which
+//!    lets a one-sided factor such as a declared ceiling stay one-sided.
+//! 2. Between terms, bounds add: `low = sum low_j` and `high = sum high_j`.
+//!    See [`Bounds::plus`]. This assumes the errors of the terms may all go
+//!    the same way. It is conservative, the band never narrows when a term is
+//!    added, and it grows with the share of each term. It also admits
+//!    asymmetric bounds, which the transport term and the declared host
+//!    ceilings need. A weighted combination of squared shares (delta method)
+//!    was rejected: with factors as wide as 10 it narrows the band and it is
+//!    not monotone.
+//!
+//! Terms that share a coefficient form a group and are combined as one,
+//! never as independent terms. The factors are constants of this module, and
+//! each one cites its basis or says "judgement". [`FACTOR_TABLE`] republishes
+//! them with the same labels.
+
+use serde::Serialize;
+
+use super::carbon::{
+    CO2_MODEL_ALUMET, CO2_MODEL_CLOUD_SPECPOWER, CO2_MODEL_KEPLER, CO2_MODEL_REDFISH,
+    CO2_MODEL_SCAPHANDRE, DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH, GENERIC_PUE, IntensitySource,
+    NETWORK_ENERGY_PER_BYTE_KWH_HIGH, NETWORK_ENERGY_PER_BYTE_KWH_LOW,
+};
+use crate::report::is_declared_model;
+
+/// Identifier of the uncertainty model, published next to the bounds.
+pub const UNCERTAINTY_MODEL: &str = "ghg_lognormal_bounds_v1";
+
+/// Energy factor of the I/O proxy, a bracket of `/10` and `x10`.
+/// Judgement: the docs already call the coefficient an order of magnitude and
+/// no study validates a per-operation coefficient. Moawad 2026 and Spanergy
+/// 2026 (preprints) show wide gaps.
+pub const K_E_IO_PROXY: f64 = 10.0;
+
+/// Energy factor of the I/O proxy once calibrated against a measurement.
+/// Judgement: the calibration measurement (1.5), plus the extrapolation of the
+/// calibration window to the current traffic (load, verb mix).
+pub const K_E_IO_PROXY_CALIBRATED: f64 = 2.0;
+
+/// Energy factor of RAPL readings (Alumet, Scaphandre, Kepler).
+/// Judgement informed by Hackenberg 2015 (near perfect correlation, absolute
+/// calibration not confirmed), Jay 2023 (offset not constant, slope 1.17) and
+/// `McCullough` 2011 (subsystems at 10 to 14 percent). AMD caveat: Schöne 2021,
+/// the values are modeled.
+pub const K_E_RAPL: f64 = 1.5;
+
+/// Energy factor of Redfish BMC readings.
+/// Judgement. The reading is taken at the chassis, and Khan 2018 finds IPMI
+/// power readings imprecise machine by machine.
+pub const K_E_REDFISH_BMC: f64 = 1.5;
+
+/// Energy factor of the cloud `SPECpower` table.
+/// Judgement informed by a utilisation model that is not calibrated per
+/// machine, the CCF memory coefficient (up to +55 percent, Moawad 2026) and
+/// `McCullough` 2011.
+pub const K_E_CLOUD_SPECPOWER: f64 = 2.0;
+
+/// PUE factor of a provider value. Basis: Google reports campuses from 1.04 to
+/// 1.15 around a fleet at 1.09.
+pub const K_PUE_PROVIDER: f64 = 1.05;
+
+/// PUE factor of the generic value.
+/// Judgement. Uptime 2024 gives a mean of 1.56 and 1.47 weighted by capacity,
+/// with no published dispersion.
+pub const K_PUE_GENERIC: f64 = 1.3;
+
+/// Intensity factor of a live feed (Electricity Maps and grid operator feeds).
+/// Judgement.
+pub const K_I_REAL_TIME: f64 = 1.2;
+
+/// Intensity factor of an hourly profile. Basis: Miller 2022, the annual
+/// accounting departs from the hourly one by up to 35 percent (abstract).
+pub const K_I_HOURLY_PROFILE: f64 = 1.35;
+
+/// Intensity factor of the annual table. Basis: Miller 2022, plus Tranberg
+/// 2019 where production against consumption differs by up to x1.8 on
+/// interconnected grids.
+pub const K_I_ANNUAL_TABLE: f64 = 1.5;
+
+/// Factor of the embodied carbon term. Basis: the Boavizta configuration
+/// envelope x0.40 to x3.16 (issue 214). No source exists for the allocation
+/// per request.
+pub const K_EMBODIED: f64 = 3.0;
+
+/// A multiplicative factor with one value per side. Both are at least 1 and
+/// the bounds read `low = mid / factor.low` and `high = mid * factor.high`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Factor {
+    pub low: f64,
+    pub high: f64,
+}
+
+impl Factor {
+    /// No uncertainty on either side.
+    pub const ONE: Self = Self {
+        low: 1.0,
+        high: 1.0,
+    };
+
+    /// The same factor `k` on both sides.
+    #[must_use]
+    pub const fn symmetric(k: f64) -> Self {
+        Self { low: k, high: k }
+    }
+}
+
+/// Factor of a host figure measured by Alumet. The measurement covers the CPU
+/// only, so it is a lower bound and the truth sits above it. The `x2` is
+/// judgement.
+pub const HOST_MEASURED: Factor = Factor {
+    low: 1.0,
+    high: 2.0,
+};
+
+/// Factor of a host figure built from a declared `SPECpower` ceiling. The
+/// ceiling is an upper bound, so nothing sits above it, and the `/2` is
+/// judgement.
+pub const HOST_DECLARED: Factor = Factor {
+    low: 2.0,
+    high: 1.0,
+};
+
+/// Factor of a host figure modeled from the `SPECpower` table, same as the
+/// cloud `SPECpower` energy factor.
+pub const HOST_MODELED: Factor = Factor::symmetric(K_E_CLOUD_SPECPOWER);
+
+/// Rule 1: the factors of one term multiply as independent log-normal
+/// variables, side by side. An empty slice gives [`Factor::ONE`].
+#[must_use]
+pub fn combine(factors: &[Factor]) -> Factor {
+    let side = |pick: fn(&Factor) -> f64| {
+        factors
+            .iter()
+            .map(|f| pick(f).ln().powi(2))
+            .sum::<f64>()
+            .sqrt()
+            .exp()
+    };
+    Factor {
+        low: side(|f| f.low),
+        high: side(|f| f.high),
+    }
+}
+
+/// A value with its low and high bounds. The default is all zeros.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Bounds {
+    pub low: f64,
+    pub mid: f64,
+    pub high: f64,
+}
+
+impl Bounds {
+    /// The bounds of `mid` under the factor `f`.
+    #[must_use]
+    pub fn of(mid: f64, f: Factor) -> Self {
+        Self {
+            low: mid / f.low,
+            mid,
+            high: mid * f.high,
+        }
+    }
+
+    /// Rule 2: bounds of two terms add component by component.
+    #[must_use]
+    pub fn plus(self, other: Self) -> Self {
+        Self {
+            low: self.low + other.low,
+            mid: self.mid + other.mid,
+            high: self.high + other.high,
+        }
+    }
+
+    /// The same bounds scaled by `s`, for a share of a term.
+    #[must_use]
+    pub fn scaled(self, s: f64) -> Self {
+        Self {
+            low: self.low * s,
+            mid: self.mid * s,
+            high: self.high * s,
+        }
+    }
+}
+
+/// The energy factor of a group. `measured_model` is the model tag of a
+/// measured source, or `None` for the I/O proxy. An unknown measured tag takes
+/// the proxy factor, the cautious choice.
+#[must_use]
+pub fn energy_factor(measured_model: Option<&str>, calibrated: bool) -> Factor {
+    let k = match measured_model {
+        Some(CO2_MODEL_ALUMET | CO2_MODEL_SCAPHANDRE | CO2_MODEL_KEPLER) => K_E_RAPL,
+        Some(CO2_MODEL_REDFISH) => K_E_REDFISH_BMC,
+        Some(CO2_MODEL_CLOUD_SPECPOWER) => K_E_CLOUD_SPECPOWER,
+        None if calibrated => K_E_IO_PROXY_CALIBRATED,
+        _ => K_E_IO_PROXY,
+    };
+    Factor::symmetric(k)
+}
+
+/// The intensity factor of the source that produced the grid intensity.
+#[must_use]
+pub fn intensity_factor(source: IntensitySource) -> Factor {
+    Factor::symmetric(match source {
+        IntensitySource::RealTime => K_I_REAL_TIME,
+        IntensitySource::Hourly | IntensitySource::MonthlyHourly => K_I_HOURLY_PROFILE,
+        IntensitySource::Annual => K_I_ANNUAL_TABLE,
+    })
+}
+
+/// The PUE factor: the generic one when `pue` is the generic PUE, else the
+/// provider one.
+#[must_use]
+pub fn pue_factor(pue: f64) -> Factor {
+    Factor::symmetric(if (pue - GENERIC_PUE).abs() < 1e-9 {
+        K_PUE_GENERIC
+    } else {
+        K_PUE_PROVIDER
+    })
+}
+
+/// The bounds of the transport term, from the sourced network coefficients of
+/// `carbon.rs` so the two ranges can never diverge.
+#[must_use]
+pub fn transport_bounds(transport_gco2: f64) -> Bounds {
+    Bounds {
+        low: transport_gco2 * NETWORK_ENERGY_PER_BYTE_KWH_LOW / DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH,
+        mid: transport_gco2,
+        high: transport_gco2 * NETWORK_ENERGY_PER_BYTE_KWH_HIGH
+            / DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH,
+    }
+}
+
+/// The factor of a host figure (database or broker) taken as a whole. The host
+/// figure does not keep the path that converted it, so the PUE and the
+/// intensity take their widest values.
+#[must_use]
+pub fn host_factor(model: &str) -> Factor {
+    let energy = if is_declared_model(model) {
+        HOST_DECLARED
+    } else if model == CO2_MODEL_ALUMET {
+        HOST_MEASURED
+    } else {
+        HOST_MODELED
+    };
+    combine(&[
+        energy,
+        Factor::symmetric(K_PUE_GENERIC),
+        Factor::symmetric(K_I_ANNUAL_TABLE),
+    ])
+}
+
+/// The factor of the I/O proxy path with the widest PUE and intensity, for a
+/// figure that cannot say which energy path produced it.
+#[must_use]
+pub fn proxy_path_factor() -> Factor {
+    combine(&[
+        Factor::symmetric(K_E_IO_PROXY),
+        Factor::symmetric(K_PUE_GENERIC),
+        Factor::symmetric(K_I_ANNUAL_TABLE),
+    ])
+}
+
+/// Whether a factor rests on a published source or on judgement.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Basis {
+    Sourced,
+    Judgement,
+}
+
+/// One published row of the factor table.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct FactorRow {
+    pub term: &'static str,
+    pub low_factor: f64,
+    pub high_factor: f64,
+    pub basis: Basis,
+    /// The references behind the row. Empty only for a pure judgement.
+    pub source: &'static str,
+}
+
+const fn table_row(term: &'static str, f: Factor, basis: Basis, source: &'static str) -> FactorRow {
+    FactorRow {
+        term,
+        low_factor: f.low,
+        high_factor: f.high,
+        basis,
+        source,
+    }
+}
+
+/// The factors applied, one row per term, as published in the disclosure.
+pub const FACTOR_TABLE: [FactorRow; 15] = [
+    table_row(
+        "energy_io_proxy",
+        Factor::symmetric(K_E_IO_PROXY),
+        Basis::Judgement,
+        "Moawad 2026; Spanergy 2026",
+    ),
+    table_row(
+        "energy_io_proxy_calibrated",
+        Factor::symmetric(K_E_IO_PROXY_CALIBRATED),
+        Basis::Judgement,
+        "",
+    ),
+    table_row(
+        "energy_rapl",
+        Factor::symmetric(K_E_RAPL),
+        Basis::Judgement,
+        "Hackenberg 2015; Jay 2023; McCullough 2011",
+    ),
+    table_row(
+        "energy_redfish_bmc",
+        Factor::symmetric(K_E_REDFISH_BMC),
+        Basis::Judgement,
+        "Khan 2018",
+    ),
+    table_row(
+        "energy_cloud_specpower",
+        Factor::symmetric(K_E_CLOUD_SPECPOWER),
+        Basis::Judgement,
+        "Moawad 2026; McCullough 2011",
+    ),
+    table_row(
+        "pue_provider",
+        Factor::symmetric(K_PUE_PROVIDER),
+        Basis::Sourced,
+        "Google data center efficiency",
+    ),
+    table_row(
+        "pue_generic",
+        Factor::symmetric(K_PUE_GENERIC),
+        Basis::Judgement,
+        "Uptime 2024",
+    ),
+    table_row(
+        "intensity_real_time",
+        Factor::symmetric(K_I_REAL_TIME),
+        Basis::Judgement,
+        "",
+    ),
+    table_row(
+        "intensity_hourly_profile",
+        Factor::symmetric(K_I_HOURLY_PROFILE),
+        Basis::Sourced,
+        "Miller 2022",
+    ),
+    table_row(
+        "intensity_annual_table",
+        Factor::symmetric(K_I_ANNUAL_TABLE),
+        Basis::Sourced,
+        "Miller 2022; Tranberg 2019",
+    ),
+    table_row(
+        "embodied",
+        Factor::symmetric(K_EMBODIED),
+        Basis::Sourced,
+        "Boavizta #214",
+    ),
+    // 40 and 1.475 are DEFAULT / LOW and HIGH / DEFAULT of the network
+    // coefficients, pinned against `carbon.rs` by a test.
+    table_row(
+        "transport",
+        Factor {
+            low: 40.0,
+            high: 1.475,
+        },
+        Basis::Sourced,
+        "Cloud Carbon Footprint",
+    ),
+    table_row("host_measured_alumet", HOST_MEASURED, Basis::Judgement, ""),
+    table_row("host_declared_ceiling", HOST_DECLARED, Basis::Judgement, ""),
+    table_row(
+        "host_modeled_specpower",
+        HOST_MODELED,
+        Basis::Judgement,
+        "Moawad 2026; McCullough 2011",
+    ),
+];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn k(values: &[f64]) -> Factor {
+        combine(
+            &values
+                .iter()
+                .map(|&v| Factor::symmetric(v))
+                .collect::<Vec<_>>(),
+        )
+    }
+
+    #[test]
+    fn proxy_group_spans_about_ten_and_a_half() {
+        assert!((k(&[10.0, 1.05, 1.5]).high - 10.3659).abs() < 1e-3);
+        assert!((k(&[10.0, 1.3, 1.5]).high - 10.5138).abs() < 1e-3);
+        assert!((k(&[10.0, 1.3, 1.5]).low - 10.5138).abs() < 1e-3);
+    }
+
+    #[test]
+    fn measured_group_spans_1_8_with_provider_pue_and_1_9_with_generic() {
+        assert!((k(&[1.5, 1.05, 1.5]).high - 1.7780).abs() < 1e-3);
+        assert!((k(&[1.5, 1.3, 1.5]).high - 1.8787).abs() < 1e-3);
+    }
+
+    #[test]
+    fn half_proxy_half_measured_window_high_is_about_6_2() {
+        let b = Bounds::of(50.0, k(&[10.0, 1.3, 1.5])).plus(Bounds::of(50.0, k(&[1.5, 1.3, 1.5])));
+        assert!((b.high / b.mid - 6.1962).abs() < 1e-3);
+        assert!((b.low / b.mid - 0.31370).abs() < 1e-4);
+    }
+
+    #[test]
+    fn embodied_alone_is_times_three() {
+        let b = Bounds::of(6.0, Factor::symmetric(K_EMBODIED));
+        assert_eq!((b.low, b.high), (2.0, 18.0));
+    }
+
+    #[test]
+    fn transport_alone_matches_the_published_transport_bounds() {
+        let b = transport_bounds(0.04);
+        assert!((b.low - 0.001).abs() < 1e-12 && (b.high - 0.059).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_declared_ceiling_adds_nothing_above_itself() {
+        assert_eq!(HOST_DECLARED.high, 1.0);
+        let f = host_factor(crate::report::DB_WASTE_MODEL_SPECPOWER);
+        assert!((f.high - k(&[1.3, 1.5]).high).abs() < 1e-12); // 1.6208
+        assert!((f.low - 2.3275).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_measured_alumet_host_is_a_lower_bound() {
+        let f = host_factor("alumet_rapl");
+        assert!((f.low - 1.6208).abs() < 1e-3 && (f.high - 2.3275).abs() < 1e-3);
+    }
+
+    #[test]
+    fn high_over_mid_grows_with_the_proxy_share() {
+        let mut last = 0.0;
+        for p in 0..=10 {
+            let proxy = f64::from(p) * 10.0;
+            let b = Bounds::of(proxy, k(&[10.0, 1.3, 1.5]))
+                .plus(Bounds::of(100.0 - proxy, k(&[1.5, 1.3, 1.5])));
+            assert!(b.high / b.mid >= last);
+            last = b.high / b.mid;
+        }
+    }
+
+    #[test]
+    fn adding_a_term_never_lowers_high_nor_narrows_the_band() {
+        let base = Bounds::of(80.0, k(&[10.0, 1.3, 1.5]));
+        for term in [
+            Bounds::of(20.0, k(&[1.5, 1.05, 1.2])),
+            transport_bounds(3.0),
+            Bounds::of(5.0, HOST_DECLARED),
+        ] {
+            let sum = base.plus(term);
+            assert!(sum.high >= base.high);
+            assert!(sum.high - sum.low >= base.high - base.low);
+        }
+    }
+
+    #[test]
+    fn zero_mid_gives_zero_bounds_and_an_empty_combine_is_one() {
+        assert_eq!(Bounds::of(0.0, k(&[10.0])), Bounds::default());
+        assert_eq!(combine(&[]), Factor::ONE);
+    }
+
+    #[test]
+    fn the_factor_table_matches_the_constants() {
+        let row = |t: &str| FACTOR_TABLE.iter().find(|r| r.term == t).unwrap();
+        assert_eq!(row("energy_io_proxy").high_factor, K_E_IO_PROXY);
+        assert_eq!(row("transport").low_factor, 40.0);
+        assert_eq!(row("host_declared_ceiling").high_factor, 1.0);
+        // sourced rows always name their source; judgement rows may name the references that inform them
+        assert!(
+            FACTOR_TABLE
+                .iter()
+                .all(|r| r.basis == Basis::Judgement || !r.source.is_empty())
+        );
+    }
+
+    #[test]
+    fn the_transport_row_follows_the_network_coefficients() {
+        let row = FACTOR_TABLE.iter().find(|r| r.term == "transport").unwrap();
+        let low = DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH / NETWORK_ENERGY_PER_BYTE_KWH_LOW;
+        let high = NETWORK_ENERGY_PER_BYTE_KWH_HIGH / DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH;
+        assert!((row.low_factor - low).abs() < 1e-9 && (row.high_factor - high).abs() < 1e-9);
+    }
+
+    #[test]
+    fn each_energy_path_takes_its_factor() {
+        for model in [CO2_MODEL_ALUMET, CO2_MODEL_SCAPHANDRE, CO2_MODEL_KEPLER] {
+            assert_eq!(
+                energy_factor(Some(model), false),
+                Factor::symmetric(K_E_RAPL)
+            );
+        }
+        assert_eq!(
+            energy_factor(Some(CO2_MODEL_REDFISH), false),
+            Factor::symmetric(K_E_REDFISH_BMC)
+        );
+        assert_eq!(
+            energy_factor(Some(CO2_MODEL_CLOUD_SPECPOWER), true),
+            Factor::symmetric(K_E_CLOUD_SPECPOWER)
+        );
+        assert_eq!(
+            energy_factor(None, true),
+            Factor::symmetric(K_E_IO_PROXY_CALIBRATED)
+        );
+        assert_eq!(energy_factor(None, false), Factor::symmetric(K_E_IO_PROXY));
+        // an unknown measured tag falls back to the proxy, even when calibrated
+        assert_eq!(
+            energy_factor(Some("unknown"), true),
+            Factor::symmetric(K_E_IO_PROXY)
+        );
+    }
+
+    #[test]
+    fn intensity_and_pue_factors_follow_their_source() {
+        assert_eq!(
+            intensity_factor(IntensitySource::RealTime),
+            Factor::symmetric(K_I_REAL_TIME)
+        );
+        assert_eq!(
+            intensity_factor(IntensitySource::Hourly),
+            Factor::symmetric(K_I_HOURLY_PROFILE)
+        );
+        assert_eq!(
+            intensity_factor(IntensitySource::MonthlyHourly),
+            Factor::symmetric(K_I_HOURLY_PROFILE)
+        );
+        assert_eq!(
+            intensity_factor(IntensitySource::Annual),
+            Factor::symmetric(K_I_ANNUAL_TABLE)
+        );
+        assert_eq!(pue_factor(GENERIC_PUE), Factor::symmetric(K_PUE_GENERIC));
+        assert_eq!(pue_factor(1.15), Factor::symmetric(K_PUE_PROVIDER));
+    }
+
+    #[test]
+    fn a_modeled_host_and_the_proxy_path_take_their_widest_group() {
+        let modeled = host_factor("cloud_specpower");
+        assert!((modeled.low - modeled.high).abs() < 1e-12);
+        assert!((modeled.high - k(&[2.0, 1.3, 1.5]).high).abs() < 1e-12);
+        assert!((proxy_path_factor().high - k(&[10.0, 1.3, 1.5]).high).abs() < 1e-12);
+    }
+
+    #[test]
+    fn scaled_bounds_scale_every_component() {
+        let b = Bounds::of(10.0, Factor::symmetric(2.0)).scaled(0.5);
+        assert_eq!(
+            b,
+            Bounds {
+                low: 2.5,
+                mid: 5.0,
+                high: 10.0
+            }
+        );
+    }
+}

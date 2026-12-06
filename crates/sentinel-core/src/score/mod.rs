@@ -34,6 +34,7 @@ pub(crate) mod ops_snapshot_diff;
 pub mod prom_parser;
 pub mod redfish;
 pub mod scaphandre;
+pub mod uncertainty;
 
 // Daemon-only: the canonical avoidable pass runs at archive time. The
 // `disclose` subcommand reads pre-computed tiers and never recomputes them.
