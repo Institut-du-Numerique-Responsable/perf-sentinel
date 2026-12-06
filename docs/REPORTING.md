@@ -14,7 +14,7 @@ The subcommand is added in v0.6.x and supersedes earlier ad-hoc disclosure recip
 
 `audited` is reserved for a future release. The JSON schema accepts the value for forward compatibility, but the CLI exits with code 2 ("audited intent is reserved for a future release, use 'internal' or 'official' instead") and the daemon refuses to start with `intent = "audited"` configured.
 
-For `official` intent, the validator also rejects reports below 75% runtime-calibration coverage. The denominator is `runtime_windows_count + fallback_windows_count`: each scoring window the daemon archived in the requested period is classified as runtime (per-service energy attribution present) or fallback (proxy I/O share used as a substitute). A coverage below 75% means more than a quarter of the period's windows did not carry per-service attribution, so the proxy share starts dominating the totals and the "official" claim loses meaningful per-service coverage. The empirical rationale for the exact 75% bar (versus 50% or 90%) is documented in [docs/design/08-PERIODIC-DISCLOSURE.md](design/08-PERIODIC-DISCLOSURE.md#the-75-runtime-calibration-threshold).
+For `official` intent, the validator also rejects reports below 75% runtime-calibration coverage. The denominator is `runtime_windows_count + fallback_windows_count`: each scoring window the daemon archived in the requested period is classified as runtime (per-service energy attribution present) or fallback (proxy I/O share used as a substitute). A coverage below 75% means more than a quarter of the period's windows did not carry per-service attribution, so the proxy share starts dominating the totals and the "official" claim loses meaningful per-service coverage. The rationale for the exact 75% bar (versus 50% or 90%) is a judgement, not a measured result, and is documented in [docs/design/08-PERIODIC-DISCLOSURE.md](design/08-PERIODIC-DISCLOSURE.md#the-75-runtime-calibration-threshold).
 
 ### Temporal coverage and other warnings (v1.2)
 
@@ -97,7 +97,7 @@ The preview needs an interactive terminal. Piping its output (no TTY) exits with
 
 A report carries the total operational energy and carbon of the workload (span-derived, not tunable) plus two tiers of avoidable waste:
 
-- **Canonical** (`aggregate.canonical_waste`). Computed at a fixed N+1 threshold pinned in the binary (`2`), regardless of the operator's `[detection] n_plus_one_min_occurrences`. This is the non-manipulable figure: raising your own threshold cannot shrink it. It is the headline avoidable number, and at the default operator threshold of `5` it is typically larger than what the operator's own dashboard shows.
+- **Canonical** (`aggregate.canonical_waste`). Computed at a fixed N+1 threshold pinned in the binary (`2`), regardless of the operator's `[detection] n_plus_one_min_occurrences`. Raising your own N+1 threshold cannot shrink it, while the detection window, the sanitizer mode and `sanitizer_aware_min_cv` still apply as configured. It is the headline avoidable number, and at the default operator threshold of `5` it is typically larger than what the operator's own dashboard shows.
 - **Operational** (`aggregate.operational_waste`). Computed at the operator's configured threshold and recorded with that threshold.
 
 Publishing both lets a reader compare the two and see how much avoidable waste a loose operator threshold would otherwise hide. For `intent = official`, the validator rejects a report whose `canonical_waste.n_plus_one_threshold` is not the binary's canonical value.
@@ -120,6 +120,16 @@ Every report states this perimeter three times:
 
 For `intent = official`, the validator checks the perimeter: the two host carbon terms are finite and >= 0, the five breakdown terms add up to `total_carbon_kgco2eq` within 1e-6 relative (skipped when `carbon_methodologies` holds the legacy `sci_v1_numerator` tag), and the applications' `energy_kwh` plus both in-total host shares fit in `total_energy_kwh`.
 
+## Carbon bounds (v1.9)
+
+The carbon figures carry bounds derived term by term, where earlier reports disclaimed a flat 2x bracket. `aggregate.total_carbon_kgco2eq_low` and `total_carbon_kgco2eq_high` frame `total_carbon_kgco2eq`, and `estimated_optimization_potential_kgco2eq_low` and `estimated_optimization_potential_kgco2eq_high` frame the optimization potential. Each is the sum over the period of the bounds the daemon archives with every window, added the way the mid figures are.
+
+`methodology.uncertainty_model` names the model, `ghg_lognormal_bounds_v1`, and `methodology.uncertainty_factors` lists the factor of every term with its basis, `sourced` or `judgement`, and the references behind it. A factor reads as a 95 percent geometric interval around the figure. Factors inside one term combine as independent lognormal variables and the bounds of the terms add, following the GHG Protocol guidance on inventory uncertainty. The I/O proxy factor, 10, dominates whenever energy is not measured. The rules and the factor table are in [SCHEMA.md](SCHEMA.md#carbon-bounds-v19).
+
+The bounds are published together or not at all. When any window of the period was archived before the model or under another one, or carries bounds that are not usable (not finite, negative or out of order), the four bounds and the two methodology fields are omitted and `notes.disclaimers` says "Carbon bounds are omitted: some windows carry no usable per-term bounds (archived before the model or under another one, or malformed)." Summing only the windows that carry bounds would give a band that does not frame the published total. To publish bounds for a period that spans an upgrade, restrict it to the windows written by a binary that archives them, with `--period-type custom --from <first day>`. A daily rollup written before v1.9 counts as such a window.
+
+For `intent = official`, the validator checks that every published bound is a finite number `>= 0`, that each low bound is at most its figure and each high bound at least it, and that the six fields come together: all four bounds, `methodology.uncertainty_model` and a non-empty `methodology.uncertainty_factors`, or none of them.
+
 ## ESRS E1 crosswalk (v1.3)
 
 Every report carries `methodology.standard_crosswalk`, an interpretive map from its figures to the EU climate-reporting standard ESRS E1 (Delegated Regulation (EU) 2023/5303):
@@ -128,7 +138,7 @@ Every report carries `methodology.standard_crosswalk`, an interpretive map from 
 - the operational, database and broker carbon terms feed **E1-6 Scope 2** on a location-based basis. ESRS also requires a market-based Scope 2 figure, which SCI excludes, so this is a partial input.
 - embodied carbon (the SCI `M` term, aggregate only) feeds **E1-6 Scope 3** (categories 1 and 2). ESRS admits estimates and proxy data for Scope 3.
 
-This is a **mapping aid, not a certification**. It does not make a report a CSRD submission: the figures keep their 2x directional uncertainty bracket, the scope is IT compute only, and an audited inventory by a qualified body is still required. The same caveats ship in-band under `standard_crosswalk.caveats` and in `notes.disclaimers`.
+This is a **mapping aid, not a certification**. It does not make a report a CSRD submission: the figures keep their uncertainty bounds, the scope is IT compute only, and an audited inventory by a qualified body is still required. The same caveats ship in-band under `standard_crosswalk.caveats` and in `notes.disclaimers`.
 
 ## Inputs
 
@@ -794,4 +804,4 @@ Exit codes:
 
 ## Scope and limitations
 
-The disclosure is a directional estimate with a `2x` multiplicative uncertainty bracket. It is not regulatory-grade and not suitable for CSRD or GHG Protocol Scope 3 reporting. See `docs/METHODOLOGY.md` for the full calculation chain and the calibration sources that can tighten the bracket (Scaphandre RAPL, cloud SPECpower, Electricity Maps).
+The disclosure is a directional estimate whose carbon figures carry per-term uncertainty bounds (see [Carbon bounds](#carbon-bounds-v19)). It is not regulatory-grade and not suitable for CSRD or GHG Protocol Scope 3 reporting. See `docs/METHODOLOGY.md` for the full calculation chain and the measurement sources that narrow the bounds (Scaphandre RAPL, cloud SPECpower, Electricity Maps).

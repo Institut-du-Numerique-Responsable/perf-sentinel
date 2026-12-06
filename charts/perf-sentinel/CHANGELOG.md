@@ -10,6 +10,19 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.51.0]
+
+### Changed
+
+- **`appVersion` moves to `0.51.0`.** Carbon low and high bounds are derived
+  term by term (energy per source, PUE, grid intensity, embodied, transport,
+  database and broker hosts) and can be asymmetric, in place of half and
+  double the central value. The rows of `/api/detections` and the detection
+  push to the Hub carry new per-day fields, disclosures are written as
+  schema v1.9 and share cards as format 2. A calibration file written by an
+  earlier version keeps pricing the flat proxy until `calibrate` runs again.
+  No chart value or template changes.
+
 ## [0.50.3]
 
 ### Changed

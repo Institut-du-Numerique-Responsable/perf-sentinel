@@ -1315,10 +1315,10 @@ impl App {
 
         // Mandatory uncertainty disclaimer whenever CO2 estimates are shown,
         // matching the CLI report.
-        if gs.co2.is_some() {
+        if let Some(co2) = &gs.co2 {
             lines.push(Line::from(""));
             lines.push(Line::from(Span::styled(
-                "Note: CO\u{2082} estimates have ~2\u{00d7} multiplicative uncertainty (low = mid/2, high = mid\u{00d7}2). See docs/LIMITATIONS.md.".to_string(),
+                sentinel_core::score::uncertainty::bounds_note(&co2.uncertainty_model),
                 dim,
             )));
         }

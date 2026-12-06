@@ -19,7 +19,10 @@ use serde::{Serialize, Serializer};
 use crate::config::DaemonDetectionsConfig;
 use crate::detect::below_threshold::WatchIndex;
 use crate::detect::{DetectConfig, Finding};
+use crate::event::MAX_SERVICE_LENGTH;
 use crate::report::metrics::MetricsState;
+
+use super::event_loop::SERVICE_OVERFLOW_LABEL;
 
 pub(crate) const DAY_MS: u64 = 86_400_000;
 /// Longer signatures are counted in the day's overflow, never tracked.
@@ -29,11 +32,37 @@ pub(crate) const MAX_PAGE_BYTES: usize = 4 * 1024 * 1024;
 /// Estimated JSON bytes of a `CountRow` beside its signature.
 /// Room for `below_threshold_passes` and a split row's `"grouping":"",` key.
 const ROW_OVERHEAD_BYTES: usize = 144;
+/// Service names a day's `traces_by_service` keeps apart, the traces of the
+/// others adding up under `_other`. Lower than the 1024 of the service metrics
+/// on purpose: 256 names of at most 256 bytes keep a day row near 75 KB, so
+/// the 31 days a ledger can retain take about 2.3 MB and fit one page of
+/// [`MAX_PAGE_BYTES`] even when no count row lets that page be cut. Names
+/// made of JSON escapes double that, about 4.1 MB for the 31 days, which
+/// still fits although its estimate reads above the bound: a page therefore
+/// never refuses its first count row on an estimate.
+pub(crate) const MAX_TRACES_BY_SERVICE: usize = 256;
+/// Estimated JSON bytes of a `DayRow` beside its models and services: the
+/// fixed keys with every number at its widest.
+const DAY_ROW_OVERHEAD_BYTES: usize = 1024;
+/// Estimated JSON bytes of a `traces_by_service` entry beside its name: the
+/// quotes, the colon, the comma and a `u64` at its widest.
+const SERVICE_ENTRY_OVERHEAD_BYTES: usize = 24;
 
-/// The JSON length of a tracked signature. Control characters never reach a
-/// key (they go to the overflow), so `"` and `\` are the only escapes.
+/// The JSON length of a tracked signature or service name. Control characters
+/// never reach a key (they go to the overflow), so `"` and `\` are the only
+/// escapes.
 fn json_string_len(s: &str) -> usize {
     s.len() + s.bytes().filter(|b| matches!(b, b'"' | b'\\')).count()
+}
+
+/// Estimated JSON bytes of `bucket`'s `DayRow`, never below its real size.
+fn day_row_bytes(bucket: &DayBucket) -> usize {
+    let models = bucket.energy_models.iter().map(|m| json_string_len(m) + 3);
+    let services = bucket
+        .traces_by_service
+        .keys()
+        .map(|s| json_string_len(s) + SERVICE_ENTRY_OVERHEAD_BYTES);
+    DAY_ROW_OVERHEAD_BYTES + models.chain(services).sum::<usize>()
 }
 
 /// A count row's key, `(signature, grouping)`, looked up by borrowed parts so
@@ -135,6 +164,7 @@ fn merged_rows<'a>(
 pub(crate) struct DayCarbon {
     pub(crate) gco2_mid: f64,
     pub(crate) gco2_low: f64,
+    pub(crate) gco2_high: f64,
     pub(crate) avoidable_io_ops: u64,
     pub(crate) total_io_ops: u64,
 }
@@ -154,6 +184,14 @@ pub(crate) struct DayBucket {
     pub(crate) sampling_rate: f64,
     /// The day's sums, `None` until a scored batch brings them.
     pub(crate) avoidable: Option<DayCarbon>,
+    /// The energy model tags of the batches summed in `avoidable`, kept
+    /// apart from [`DayCarbon`] so that stays `Copy`.
+    pub(crate) energy_models: BTreeSet<String>,
+    /// Traces scored this day, after sampling, with or without carbon.
+    pub(crate) traces_analyzed: u64,
+    /// Traces each service appears in, at most [`MAX_TRACES_BY_SERVICE`]
+    /// names and the [`SERVICE_OVERFLOW_LABEL`] key for the rest.
+    pub(crate) traces_by_service: BTreeMap<String, u64>,
     /// Bumped on every mutation, compared to `acked_rev` by the Hub push,
     /// which sends only the rows whose own `rev` passed `acked_rev`.
     pub(crate) rev: u64,
@@ -172,9 +210,34 @@ impl DayBucket {
             ingest_rejected: 0,
             sampling_rate,
             avoidable: None,
+            energy_models: BTreeSet::new(),
+            traces_analyzed: 0,
+            traces_by_service: BTreeMap::new(),
             // A new day is unsent, so it starts ahead of `acked_rev`.
             rev: 1,
             acked_rev: 0,
+        }
+    }
+
+    /// Adds `traces` to `service`, or to the overflow key when the name is
+    /// not trackable or the day already holds [`MAX_TRACES_BY_SERVICE`]
+    /// other names, so the sum over the keys stays exact while the map and
+    /// its keys stay bounded. A service really named `_other` shares the
+    /// overflow key, as in the service metrics.
+    fn add_service_traces(&mut self, service: &str, traces: u64) {
+        let names = self.traces_by_service.len()
+            - usize::from(self.traces_by_service.contains_key(SERVICE_OVERFLOW_LABEL));
+        let admitted = is_trackable_service(service)
+            && (names < MAX_TRACES_BY_SERVICE || self.traces_by_service.contains_key(service));
+        let key = if admitted {
+            service
+        } else {
+            SERVICE_OVERFLOW_LABEL
+        };
+        if let Some(sum) = self.traces_by_service.get_mut(key) {
+            *sum += traces;
+        } else {
+            self.traces_by_service.insert(key.to_string(), traces);
         }
     }
 }
@@ -340,9 +403,17 @@ pub(crate) struct DayRow {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) avoidable_gco2_low: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) avoidable_gco2_high: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) avoidable_io_ops: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) total_io_ops: Option<u64>,
+    /// Sorted and without duplicates, absent until a scored batch brings one.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) energy_models: Vec<String>,
+    pub(crate) traces_analyzed: u64,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub(crate) traces_by_service: BTreeMap<String, u64>,
 }
 
 /// The detection thresholds the daemon applies, sent with every day so the
@@ -355,6 +426,8 @@ pub(crate) struct DayThresholds {
     pub(crate) chatty_threshold: u32,
     pub(crate) pool_saturation_threshold: u32,
     pub(crate) serialized_min_calls: u32,
+    pub(crate) n_plus_one_threshold: u32,
+    pub(crate) n_plus_one_window_ms: u64,
 }
 
 impl From<&DetectConfig> for DayThresholds {
@@ -367,6 +440,8 @@ impl From<&DetectConfig> for DayThresholds {
             chatty_threshold: cfg.chatty_service_min_calls,
             pool_saturation_threshold: cfg.pool_saturation_concurrent_threshold,
             serialized_min_calls: cfg.serialized_min_sequential,
+            n_plus_one_threshold: cfg.n_plus_one_threshold,
+            n_plus_one_window_ms: cfg.window_ms,
         }
     }
 }
@@ -398,6 +473,18 @@ pub(crate) struct DetectionLedger {
     state: Mutex<LedgerState>,
 }
 
+/// Ends `page` at its last count row, which becomes the cursor of the next
+/// one. A page with no count row has no cursor to give and is left whole.
+fn cut_after_last_row(page: &mut DetectionsPage, split: bool) {
+    if let Some(last) = page.counts.last() {
+        // Empty days past the cursor ride the next page, not both.
+        let last_day = last.day;
+        page.days.retain(|d| d.day <= last_day);
+        page.next_after = Some(format!("{}:{}", last.day, last.signature));
+        page.next_after_grouping = split.then(|| last.grouping.to_string());
+    }
+}
+
 fn day_of(now_ms: u64) -> u32 {
     u32::try_from(now_ms / DAY_MS).unwrap_or(u32::MAX)
 }
@@ -413,7 +500,17 @@ fn holds_signature(bucket: &DayBucket, signature: &str) -> bool {
 }
 
 fn is_trackable(signature: &str) -> bool {
-    signature.len() <= MAX_TRACKED_SIGNATURE_BYTES && !signature.chars().any(char::is_control)
+    is_trackable_within(signature, MAX_TRACKED_SIGNATURE_BYTES)
+}
+
+fn is_trackable_within(key: &str, max_bytes: usize) -> bool {
+    key.len() <= max_bytes && !key.chars().any(char::is_control)
+}
+
+/// A service name that keeps its own key in `traces_by_service`: not empty,
+/// at most the ingest limit and free of control characters.
+fn is_trackable_service(service: &str) -> bool {
+    !service.is_empty() && is_trackable_within(service, MAX_SERVICE_LENGTH)
 }
 
 impl DetectionLedger {
@@ -540,13 +637,13 @@ impl DetectionLedger {
         }
     }
 
-    /// Adds one scored batch's avoidable carbon to its day, which the push
-    /// then resends.
-    pub(crate) fn record_avoidable(&self, batch: DayCarbon, now_ms: u64) {
+    /// Adds one scored batch's avoidable carbon and energy model tags to its
+    /// day, which the push then resends.
+    pub(crate) fn record_avoidable(&self, batch: DayCarbon, models: &[String], now_ms: u64) {
         // NaN serializes as JSON `null` and the sums must only grow.
-        if !(batch.gco2_mid.is_finite() && batch.gco2_low.is_finite())
-            || batch.gco2_mid < 0.0
-            || batch.gco2_low < 0.0
+        if ![batch.gco2_mid, batch.gco2_low, batch.gco2_high]
+            .iter()
+            .all(|g| g.is_finite() && *g >= 0.0)
         {
             return;
         }
@@ -557,9 +654,30 @@ impl DetectionLedger {
         bucket.avoidable = Some(DayCarbon {
             gco2_mid: sum.gco2_mid + batch.gco2_mid,
             gco2_low: sum.gco2_low + batch.gco2_low,
+            gco2_high: sum.gco2_high + batch.gco2_high,
             avoidable_io_ops: sum.avoidable_io_ops + batch.avoidable_io_ops,
             total_io_ops: sum.total_io_ops + batch.total_io_ops,
         });
+        bucket.energy_models.extend(models.iter().cloned());
+        bucket.rev += 1;
+    }
+
+    /// Adds one scored batch's traces to its day, in total and per service
+    /// (`by_service`, each service once per trace it appears in), which the
+    /// push then resends.
+    pub(crate) fn record_traces(
+        &self,
+        traces: u64,
+        by_service: &BTreeMap<Arc<str>, u64>,
+        now_ms: u64,
+    ) {
+        let mut state = self.lock();
+        let day = state.effective_day(now_ms);
+        let bucket = state.bucket(day, self.sampling_rate);
+        bucket.traces_analyzed += traces;
+        for (service, &n) in by_service {
+            bucket.add_service_traces(service, n);
+        }
         bucket.rev += 1;
     }
 
@@ -690,6 +808,15 @@ impl DetectionLedger {
         };
         let mut bytes = 0;
         for (&day, bucket) in state.days.range(start..) {
+            // The day's row is held back until its last count row is in, so its
+            // room is reserved from the first one. A page with no count row yet
+            // keeps the day whatever its size: only a count row can be a cursor.
+            let day_bytes = day_row_bytes(bucket);
+            if bytes + day_bytes > MAX_PAGE_BYTES && !page.counts.is_empty() {
+                cut_after_last_row(&mut page, split);
+                return page;
+            }
+            bytes += day_bytes;
             let cursor = after.filter(|c| c.day == day);
             // Unsplit, the walk resumes past every grouping of the signature.
             let probe =
@@ -707,14 +834,13 @@ impl DetectionLedger {
             for (signature, grouping, tally) in merged_rows(rows, split, &state.no_grouping) {
                 let size =
                     json_string_len(signature) + json_string_len(grouping) + ROW_OVERHEAD_BYTES;
-                if page.counts.len() >= limit || bytes + size > MAX_PAGE_BYTES {
-                    if let Some(last) = page.counts.last() {
-                        // Empty days past the cursor ride the next page, not both.
-                        let last_day = last.day;
-                        page.days.retain(|d| d.day <= last_day);
-                        page.next_after = Some(format!("{}:{}", last.day, last.signature));
-                        page.next_after_grouping = split.then(|| last.grouping.to_string());
-                    }
+                // The first row always gets in: the day rows reserved ahead of it
+                // may already read above the bound, and a page with no count row
+                // cannot be cut, it would end the walk without a cursor.
+                if page.counts.len() >= limit
+                    || (bytes + size > MAX_PAGE_BYTES && !page.counts.is_empty())
+                {
+                    cut_after_last_row(&mut page, split);
                     return page;
                 }
                 bytes += size;
@@ -822,8 +948,12 @@ impl DetectionLedger {
             thresholds: self.thresholds,
             avoidable_gco2: bucket.avoidable.map(|c| c.gco2_mid),
             avoidable_gco2_low: bucket.avoidable.map(|c| c.gco2_low),
+            avoidable_gco2_high: bucket.avoidable.map(|c| c.gco2_high),
             avoidable_io_ops: bucket.avoidable.map(|c| c.avoidable_io_ops),
             total_io_ops: bucket.avoidable.map(|c| c.total_io_ops),
+            energy_models: bucket.energy_models.iter().cloned().collect(),
+            traces_analyzed: bucket.traces_analyzed,
+            traces_by_service: bucket.traces_by_service.clone(),
         }
     }
 

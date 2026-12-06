@@ -1044,12 +1044,14 @@ fn print_carbon_summary(
     carbon: &sentinel_core::score::carbon::CarbonReport,
     gs: &sentinel_core::report::GreenSummary,
 ) {
+    // Free strings from `--input` JSON, sanitized as the TUI does.
+    let model = sanitize_for_terminal(&carbon.total.model);
+    let methodology = sanitize_for_terminal(&carbon.total.methodology);
     println!(
-        "  Est. CO\u{2082}:          {:.6} g (low {:.6}, high {:.6}, model {}{})",
+        "  Est. CO\u{2082}:          {:.6} g (low {:.6}, high {:.6}, model {model}{})",
         carbon.total.mid,
         carbon.total.low,
         carbon.total.high,
-        carbon.total.model,
         gs.host_model_suffix(),
     );
     println!(
@@ -1057,8 +1059,8 @@ fn print_carbon_summary(
         carbon.avoidable.mid, carbon.avoidable.low, carbon.avoidable.high,
     );
     println!(
-        "  Operational:       {:.6} g    Embodied: {:.6} g    Methodology: {}",
-        carbon.operational_gco2, carbon.embodied_gco2, carbon.total.methodology,
+        "  Operational:       {:.6} g    Embodied: {:.6} g    Methodology: {methodology}",
+        carbon.operational_gco2, carbon.embodied_gco2,
     );
     if let Some(transport) = carbon.transport_gco2 {
         println!("  Transport:         {transport:.6} g    (cross-region network bytes)");
@@ -1262,14 +1264,13 @@ fn print_green_summary(
     }
 
     // Mandatory disclaimer: only shown when CO₂ estimates were emitted,
-    // to avoid noise when green scoring is disabled.
-    // The "2× multiplicative uncertainty" framing matches the constants:
-    // low = mid/2, high = mid×2 (log-symmetric interval, geometric mean = mid).
-    if summary.co2.is_some() {
+    // to avoid noise when green scoring is disabled. Its text follows the
+    // model of the bounds, so a `--input` report from before them reads right.
+    if let Some(co2) = &summary.co2 {
         println!();
         println!(
-            "  {dim}Note: CO\u{2082} estimates have ~2\u{00d7} multiplicative uncertainty \
-             (low = mid/2, high = mid\u{00d7}2). See docs/LIMITATIONS.md.{reset}"
+            "  {dim}{}{reset}",
+            sentinel_core::score::uncertainty::bounds_note(&co2.uncertainty_model)
         );
     }
 

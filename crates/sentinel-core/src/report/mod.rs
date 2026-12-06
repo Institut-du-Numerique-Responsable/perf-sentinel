@@ -154,17 +154,25 @@ pub struct AcknowledgedFinding {
 /// `avoidable_kwh`/`avoidable_gco2` are the energy/carbon shares of the
 /// avoidable I/O ops. The aggregator sums these and derives ratio/efficiency
 /// into the period-aggregate `periodic::schema::WasteTier` (gCO₂ converted
-/// to kg there).
+/// to kg there). `avoidable_gco2_low` and `avoidable_gco2_high` bound
+/// `avoidable_gco2` under the uncertainty model of the window's carbon
+/// report. They are `None` when the window has no such bounds, and on
+/// archives that predate them.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct AvoidableTier {
     pub n_plus_one_threshold: u32,
     pub avoidable_io_ops: usize,
     pub avoidable_kwh: f64,
     pub avoidable_gco2: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub avoidable_gco2_low: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub avoidable_gco2_high: Option<f64>,
 }
 
 /// The two avoidable tiers archived with a daemon window: `canonical` at the
-/// binary-pinned threshold (non-manipulable), `operational` at the operator's.
+/// binary-pinned threshold (the operator's N+1 threshold cannot lower it),
+/// `operational` at the operator's.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct DisclosureWaste {
     pub canonical: AvoidableTier,
@@ -366,8 +374,8 @@ pub struct GreenSummary {
     /// the stability contract.
     pub io_waste_ratio_band: InterpretationLevel,
     pub top_offenders: Vec<TopOffender>,
-    /// Structured CO₂ report. Includes 2× multiplicative uncertainty
-    /// bracket, SCI v1.0 methodology tags, and operational + embodied terms.
+    /// Structured CO₂ report. Includes low and high bounds derived term by
+    /// term, SCI v1.0 methodology tags, and operational + embodied terms.
     /// `None` when green scoring is disabled or when no events were analyzed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub co2: Option<CarbonReport>,
@@ -389,7 +397,7 @@ pub struct GreenSummary {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scoring_config: Option<ScoringConfig>,
     /// Total energy consumed by the workload during the scoring window
-    /// in kWh, runtime-calibrated: the sum of the per-service energy
+    /// in kWh, runtime-attributed: the sum of the per-service energy
     /// (measured when service-level measurement is available, the
     /// operational proxy `total_io_ops × ENERGY_PER_IO_OP_KWH` when not),
     /// plus the database and broker host energy of the waste figures
@@ -981,6 +989,22 @@ pub trait ReportSink {
 mod tests {
     use super::*;
     use crate::score::carbon::CarbonEstimate;
+
+    #[test]
+    fn an_archived_tier_from_before_the_bounds_reads_none() {
+        let tier: AvoidableTier = serde_json::from_str(
+            r#"{"n_plus_one_threshold":5,"avoidable_io_ops":3,"avoidable_kwh":0.1,"avoidable_gco2":2.0}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            (tier.avoidable_gco2_low, tier.avoidable_gco2_high),
+            (None, None)
+        );
+        // None is not written back, so an old archive round-trips unchanged.
+        let json = serde_json::to_string(&tier).unwrap();
+        assert!(!json.contains("avoidable_gco2_low"), "{json}");
+        assert!(!json.contains("avoidable_gco2_high"), "{json}");
+    }
 
     #[test]
     fn green_summary_pre_0512_baseline_loads_without_scoring_config() {

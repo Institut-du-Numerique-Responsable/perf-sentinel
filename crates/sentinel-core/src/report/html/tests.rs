@@ -419,7 +419,7 @@ fn help_icons_open_a_plain_language_method_sheet() {
         "How it is computed",
         "the classic lazy-loading",
         "weighted interval scheduling",
-        "log-symmetric bracket",
+        "ghg_lognormal_bounds_v1",
         "https://perf-sentinel.dev/docs/METHODOLOGY.html",
         "https://perf-sentinel.dev/docs/ENERGY.html",
         "Full methodology",
@@ -428,6 +428,12 @@ fn help_icons_open_a_plain_language_method_sheet() {
     ] {
         assert!(html.contains(needle), "method sheet missing: {needle}");
     }
+    // The dashboard tells the current bounds from older ones by this id.
+    let bounds_model = format!(
+        r#"var BOUNDS_MODEL = "{}";"#,
+        crate::score::uncertainty::UNCERTAINTY_MODEL
+    );
+    assert!(html.contains(&bounds_model), "{bounds_model}");
 }
 
 #[test]

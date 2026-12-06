@@ -21,13 +21,15 @@ use sentinel_core::report::periodic::schema::{
     Confidentiality, CoverageBasis, DatabaseWasteAggregate, DisabledPattern, ExcludedApp,
     ExcludedEnv, Integrity, IntegrityLevel, Methodology, Notes, OrgIdentifiers, Organisation,
     Period, PeriodType, PeriodicReport, ReportIntent, ReportMetadata, SCHEMA_VERSION,
-    ScopeManifest, SourceChain, StandardCrosswalk, TemporalCoverage, core_patterns_required,
+    ScopeManifest, SourceChain, StandardCrosswalk, TemporalCoverage, UncertaintyFactor,
+    core_patterns_required,
 };
 use sentinel_core::report::periodic::{
     LOW_TEMPORAL_COVERAGE_WARN_THRESHOLD, MIN_PERIOD_COVERAGE_FOR_OFFICIAL, binary_hash,
     compute_content_hash, validate_official,
 };
 use sentinel_core::score::host_static::Subsystem;
+use sentinel_core::score::uncertainty::UNCERTAINTY_MODEL;
 use sentinel_core::text_safety::sanitize_for_terminal;
 use std::collections::BTreeMap;
 use uuid::Uuid;
@@ -410,6 +412,9 @@ pub(crate) fn build_report(
         let requests = aggregate.aggregate.total_requests;
         (requests > 0).then(|| total / requests as f64)
     });
+    // The model and its factors are published exactly with the bounds they
+    // derived, so a reader never gets one without the other.
+    let bounded = aggregate.aggregate.total_carbon_kgco2eq_low.is_some();
     let methodology = Methodology {
         sci_specification: org.methodology.sci_specification.clone(),
         perf_sentinel_version: env!("CARGO_PKG_VERSION").to_string(),
@@ -444,6 +449,12 @@ pub(crate) fn build_report(
             embodied_gco2_per_request: embodied_per_request,
         },
         standard_crosswalk: Some(StandardCrosswalk::esrs_e1()),
+        uncertainty_model: bounded.then(|| UNCERTAINTY_MODEL.to_string()),
+        uncertainty_factors: if bounded {
+            UncertaintyFactor::published()
+        } else {
+            Vec::new()
+        },
     };
 
     let measured_services_count = aggregate
@@ -497,11 +508,12 @@ pub(crate) fn build_report(
     } else {
         org.notes.disclaimers.clone()
     };
-    let disclaimers = augment_disclaimers_for_coverage(
+    let disclaimers = augment_disclaimers_for_carbon_bounds(
         base_disclaimers,
-        intent,
-        aggregate.aggregate.period_coverage,
+        aggregate.windows_aggregated > 0 && !bounded,
     );
+    let disclaimers =
+        augment_disclaimers_for_coverage(disclaimers, intent, aggregate.aggregate.period_coverage);
     let disclaimers =
         augment_disclaimers_for_binary_versions(disclaimers, &aggregate.aggregate.binary_versions);
     let disclaimers =
@@ -564,6 +576,21 @@ pub(crate) fn build_report(
             reference_urls: org.notes.reference_urls.clone(),
         },
     }
+}
+
+/// Append the reason the carbon bounds are missing from a period that holds
+/// windows. A period without windows has nothing to explain.
+fn augment_disclaimers_for_carbon_bounds(
+    mut disclaimers: Vec<String>,
+    bounds_omitted: bool,
+) -> Vec<String> {
+    if bounds_omitted {
+        disclaimers.push(
+            "Carbon bounds are omitted: some windows carry no usable per-term bounds (archived before the model or under another one, or malformed)."
+                .to_string(),
+        );
+    }
+    disclaimers
 }
 
 /// Append a disclaimer when the period had at least one window with
@@ -886,10 +913,10 @@ fn build_anti_pattern_details(
 fn default_disclaimers() -> Vec<String> {
     vec![
         "Directional estimate, not regulatory-grade.".to_string(),
-        "Approximate uncertainty bracket: ~2x multiplicative.".to_string(),
+        "Carbon bounds follow the GHG Protocol lognormal convention inside each term and are summed across terms (ghg_lognormal_bounds_v1). When the period publishes bounds, each factor is listed under methodology.uncertainty_factors, sourced or marked judgement. The I/O proxy factor dominates whenever energy is not measured.".to_string(),
         "Optimization potential excludes embodied hardware emissions (SCI M term).".to_string(),
         "Per-service carbon includes operational emissions only; embodied carbon (SCI M term) is reported in the aggregate total but not attributed per service.".to_string(),
-        "Energy and carbon attribution per service is runtime-calibrated when the window's energy_model is non-empty; archives written before this feature shipped fall back to proportional I/O share.".to_string(),
+        "Energy and carbon attribution per service is runtime-attributed when the window's energy_model is non-empty, and archives written before this feature shipped fall back to the proportional I/O share.".to_string(),
         "Not suitable for CSRD or GHG Protocol Scope 3 reporting.".to_string(),
         "Methodology: ISO/IEC 21031:2024 (SCI).".to_string(),
         "An ESRS E1 datapoint crosswalk is provided under methodology.standard_crosswalk as a mapping aid, not a substitute for an audited CSRD inventory.".to_string(),
@@ -1429,5 +1456,166 @@ mod tests {
                 .embodied_gco2_per_request,
             Some(0.0001)
         );
+    }
+
+    /// A daemon window, bounded or archived before the uncertainty model.
+    fn archived_window(bounded: bool) -> serde_json::Value {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/periodic/window-report.json");
+        let mut report: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        if bounded {
+            report["green_summary"]["co2"]["uncertainty_model"] = UNCERTAINTY_MODEL.into();
+            let tier = serde_json::json!({
+                "n_plus_one_threshold": 2, "avoidable_io_ops": 0, "avoidable_kwh": 0.0,
+                "avoidable_gco2": 0.0, "avoidable_gco2_low": 0.0, "avoidable_gco2_high": 0.0,
+            });
+            report["disclosure_waste"] = serde_json::json!({
+                "canonical": tier.clone(), "operational": tier,
+            });
+        }
+        report
+    }
+
+    /// The report `disclose` builds from an archive of these windows, read
+    /// through the real aggregation.
+    fn disclosure_of(windows: &[(&str, serde_json::Value)]) -> PeriodicReport {
+        let dir = tempfile::tempdir().unwrap();
+        let archive = dir.path().join("archive.ndjson");
+        let lines: Vec<String> = windows
+            .iter()
+            .map(|(ts, report)| serde_json::json!({ "ts": ts, "report": report }).to_string())
+            .collect();
+        std::fs::write(&archive, lines.join("\n") + "\n").unwrap();
+        let period = Period {
+            from_date: jiff::civil::date(2026, 1, 1),
+            to_date: jiff::civil::date(2026, 1, 31),
+            period_type: PeriodType::Custom,
+            days_covered: 31,
+        };
+        let aggregate = aggregate_from_paths(&[archive], &period, false).unwrap();
+        build_report(
+            &example_org(),
+            period,
+            ReportIntent::Internal,
+            Confidentiality::Internal,
+            "test".to_string(),
+            aggregate,
+        )
+    }
+
+    const OMITTED: &str = "Carbon bounds are omitted: some windows carry no usable per-term bounds (archived before the model or under another one, or malformed).";
+
+    #[test]
+    fn a_period_of_bounded_windows_publishes_the_bounds_and_their_model() {
+        let report = disclosure_of(&[
+            ("2026-01-10T09:00:00Z", archived_window(true)),
+            ("2026-01-11T09:00:00Z", archived_window(true)),
+        ]);
+        assert_eq!(report.schema_version, "perf-sentinel-report/v1.9");
+        let agg = &report.aggregate;
+        assert!(agg.total_carbon_kgco2eq_low.is_some() && agg.total_carbon_kgco2eq_high.is_some());
+        assert!(agg.estimated_optimization_potential_kgco2eq_high.is_some());
+        let methodology = &report.methodology;
+        assert_eq!(
+            methodology.uncertainty_model.as_deref(),
+            Some("ghg_lognormal_bounds_v1")
+        );
+        assert_eq!(
+            methodology.uncertainty_factors.len(),
+            sentinel_core::score::uncertainty::FACTOR_TABLE.len()
+        );
+        let notes = &report.notes.disclaimers;
+        assert!(
+            notes
+                .iter()
+                .any(|n| n.starts_with("Carbon bounds follow the GHG Protocol"))
+        );
+        assert!(!notes.iter().any(|n| n == OMITTED), "{notes:?}");
+        assert!(!notes.iter().any(|n| n.contains("2x")), "{notes:?}");
+    }
+
+    #[test]
+    fn period_bounds_are_omitted_when_a_window_predates_the_model() {
+        // The archive mixes a window written before the model with new ones.
+        let report = disclosure_of(&[
+            ("2026-01-10T09:00:00Z", archived_window(true)),
+            ("2026-01-11T09:00:00Z", archived_window(false)),
+            ("2026-01-12T09:00:00Z", archived_window(true)),
+        ]);
+        let agg = &report.aggregate;
+        assert_eq!(
+            [
+                agg.total_carbon_kgco2eq_low,
+                agg.total_carbon_kgco2eq_high,
+                agg.estimated_optimization_potential_kgco2eq_low,
+                agg.estimated_optimization_potential_kgco2eq_high,
+            ],
+            [None; 4]
+        );
+        assert_eq!(report.methodology.uncertainty_model, None);
+        assert_eq!(report.methodology.uncertainty_factors.len(), 0);
+        let notes = &report.notes.disclaimers;
+        assert!(notes.iter().any(|n| n == OMITTED), "{notes:?}");
+        // The general bounds statement stays: it describes the method, and
+        // does not claim a factor table the report left out.
+        let method = notes
+            .iter()
+            .find(|n| n.starts_with("Carbon bounds follow the GHG Protocol"))
+            .expect("the bounds statement");
+        assert!(
+            method.contains("When the period publishes bounds, each factor is listed"),
+            "{method}"
+        );
+        // The omission leaves no trace in the serialized report either.
+        let json = serde_json::to_value(&report).unwrap();
+        assert!(json["methodology"].get("uncertainty_model").is_none());
+        assert!(json["methodology"].get("uncertainty_factors").is_none());
+        assert!(json["aggregate"].get("total_carbon_kgco2eq_low").is_none());
+    }
+
+    #[test]
+    fn an_empty_period_has_no_bounds_and_nothing_to_explain() {
+        let report = one_day_report(&example_org(), 1);
+        assert_eq!(report.aggregate.total_carbon_kgco2eq_low, None);
+        assert_eq!(report.methodology.uncertainty_model, None);
+        assert!(!report.notes.disclaimers.iter().any(|n| n == OMITTED));
+    }
+
+    #[test]
+    fn the_omission_note_survives_custom_org_disclaimers() {
+        let mut org = example_org();
+        org.notes.disclaimers = vec!["Our own wording.".to_string()];
+        let aggregate = AggregateInputs {
+            windows_aggregated: 3,
+            ..Default::default()
+        };
+        let day = jiff::civil::date(2026, 1, 1);
+        let report = build_report(
+            &org,
+            Period {
+                from_date: day,
+                to_date: day,
+                period_type: PeriodType::Custom,
+                days_covered: 1,
+            },
+            ReportIntent::Internal,
+            Confidentiality::Internal,
+            "test".to_string(),
+            aggregate,
+        );
+        let notes = &report.notes.disclaimers;
+        assert_eq!(notes[0], "Our own wording.");
+        assert!(notes.iter().any(|n| n == OMITTED), "{notes:?}");
+    }
+
+    #[test]
+    fn the_default_disclaimers_name_the_bounds_model_and_no_longer_a_flat_bracket() {
+        let notes = default_disclaimers();
+        assert!(notes.iter().any(|n| n
+            == "Carbon bounds follow the GHG Protocol lognormal convention inside each term and are summed across terms (ghg_lognormal_bounds_v1). When the period publishes bounds, each factor is listed under methodology.uncertainty_factors, sourced or marked judgement. The I/O proxy factor dominates whenever energy is not measured."));
+        assert!(notes.iter().all(|n| !n.contains("2x")), "{notes:?}");
+        assert!(notes.iter().all(|n| !n.contains("calibrated")), "{notes:?}");
+        assert!(notes.iter().any(|n| n.contains("runtime-attributed")));
     }
 }

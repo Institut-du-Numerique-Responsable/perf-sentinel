@@ -107,7 +107,7 @@ The aggregator needs `green_summary` (for energy/carbon) and `per_endpoint_io_op
 
 ### Canonical avoidable tier at archive time (1.1+)
 
-The operator's `n_plus_one_threshold` decides which N+1 patterns become findings, so a loose threshold shrinks the avoidable energy/carbon the disclosure would report. `disclose` only sums pre-archived figures and cannot re-detect (findings suppressed by a high threshold are absent from the archive). The non-manipulable figure therefore has to be produced where the raw traces still exist: the daemon archive path.
+The operator's `n_plus_one_threshold` decides which N+1 patterns become findings, so a loose threshold shrinks the avoidable energy/carbon the disclosure would report. `disclose` only sums pre-archived figures and cannot re-detect (findings suppressed by a high threshold are absent from the archive). The figure the N+1 threshold cannot lower therefore has to be produced where the raw traces still exist: the daemon archive path.
 
 `score::canonical::compute_disclosure_waste` runs one extra N+1 + redundant pass at the binary-pinned `DISCLOSURE_N_PLUS_ONE_THRESHOLD` (`2`) and rescales the avoidable energy/carbon from the operational summary's `operational_gco2` and `accounted_io_ops` (no second full carbon pass). It returns both tiers, archived on `Report.disclosure_waste`: `canonical` at the pinned threshold and `operational` at the operator's. The live dashboard and `findings_store` keep operational semantics, so only the disclosure archive carries the canonical tier. The aggregator folds both tiers into `aggregate.canonical_waste` / `operational_waste`, with the flat avoidable fields aliasing the canonical tier. The extra pass is paid only when archiving is enabled.
 
@@ -127,7 +127,7 @@ With `[daemon.archive]` configured, the writer task now also writes daily rollup
 
 Every field is additive: it merges by the operation its window fold uses, and each operation is commutative and associative.
 
-- Sums: requests, I/O ops, energy, carbon terms, window counts, avoidable figures per tier, database and messaging waste.
+- Sums: requests, I/O ops, energy, carbon terms, window counts, avoidable figures per tier, database and messaging waste, the window bounds of the total and of the canonical tier with the count of windows that carried them.
 - Per-service accumulators: themselves sums and set unions.
 - Set unions: energy models, binary versions, carbon methodologies, scoring coefficients, per-service energy models, observed days.
 - Minimum and maximum: `first_seen` and `last_seen` per `(service, pattern)`, the tiers' N+1 threshold.
@@ -244,7 +244,7 @@ Both sections are optional. Their absence leaves Perf Sentinel in its prior beha
 
 ## v1.0 limitations carried as disclaimers
 
-- **Runtime-calibrated energy + per-service carbon when present.** `Builder::process_window` reads the source window's `green_summary.energy_kwh` and `per_service_carbon_kgco2eq` / `per_service_energy_kwh` / `per_service_region` maps when they are populated, and falls back to the I/O proxy + share distribution when they are not (proxy-only archives). The aggregator surfaces the observed `energy_model` tags under `methodology.calibration_inputs.energy_source_models`. See `docs/design/09-CARBON-ATTRIBUTION.md`.
+- **Runtime-attributed energy + per-service carbon when present.** `Builder::process_window` reads the source window's `green_summary.energy_kwh` and `per_service_carbon_kgco2eq` / `per_service_energy_kwh` / `per_service_region` maps when they are populated, and falls back to the I/O proxy + share distribution when they are not (proxy-only archives). The aggregator surfaces the observed `energy_model` tags under `methodology.calibration_inputs.energy_source_models`. See `docs/design/09-CARBON-ATTRIBUTION.md`.
 - **Optimization potential excludes embodied.** `estimated_optimization_potential_kgco2eq` sums `co2.avoidable.mid` only. `total_carbon_kgco2eq` is the full `co2.total.mid` (operational + embodied). The default disclaimers spell this out.
 - **`_unattributed` co-routes findings.** A window with no `per_endpoint_io_ops` and no runtime per-service maps lands both its energy/carbon and its findings under `_unattributed`. Without this routing, a service with N+1 findings could publish at `efficiency_score = 100` when its `total_io_ops` happened to be zero in the same window.
 
@@ -256,15 +256,15 @@ The `MIN_PERIOD_COVERAGE_FOR_OFFICIAL` constant in `report::periodic::validator`
 
 The threshold balances two failure modes.
 
-- **Too strict** (e.g. 95%): rejects legitimate migrations. An operator deploying Scaphandre mid-quarter would never produce an official report for that quarter, even though three quarters of the data are correctly calibrated.
+- **Too strict** (e.g. 95%): rejects legitimate migrations. An operator who rolls out Scaphandre during the first two weeks of a 90-day quarter would never produce an official report for that quarter, even though at least 84% of the period is correctly calibrated.
 - **Too permissive** (e.g. 50%): allows reports where half the data is proxy fallback. Aggregate energy and per-service attribution would silently understate or distort the period total for half the windows.
 
-### Empirical rationale
+### Rationale (judgement)
 
-The 75% choice reflects three observations.
+The 75% choice rests on three arguments. They are reasoned, not measured on field reports.
 
-- A typical operator migration (rolling out Scaphandre across a fleet, switching from on-prem to cloud SPECpower, redeploying the daemon with a new config) completes within one to two weeks. On a 90-day calendar quarter, that represents 11 to 22% of the period. A threshold at 75% accommodates such a migration without rejecting the resulting report.
-- Below 75%, the proxy fallback contributes more than a quarter of the total energy estimate. The proxy is uniform across services and regions, so its share dilutes both the runtime-calibrated total and the per-service attribution. A report where the proxy carries more than a quarter of the signal is not accurately described as "runtime-calibrated".
+- A typical operator migration (rolling out Scaphandre across a fleet, switching from on-prem to cloud SPECpower, redeploying the daemon with a new config) completes within one to two weeks. On a 90-day calendar quarter, that represents 7.8 to 15.6% of the period, well under the 25% a threshold at 75% tolerates. Such a migration does not reject the resulting report.
+- Below 75%, the proxy fallback contributes more than a quarter of the total energy estimate. The proxy is uniform across services and regions, so its share dilutes both the runtime-attributed total and the per-service attribution. A report where the proxy carries more than a quarter of the signal is not accurately described as "runtime-attributed".
 - The 75% threshold aligns with `MIN_DAYS_COVERED = 30` heuristically. On a quarter, a 30-day window with full coverage represents one-third of the period. Combined with the requirement that the rest must be at least mostly calibrated to stay above 75%, the gate forms a consistent shape of "enough data, enough calibration".
 
 ### When to revisit
@@ -273,7 +273,7 @@ This threshold is not normative. It should be tuned if field feedback from opera
 
 ## Temporal coverage (v1.2)
 
-`period_coverage` (above) answers "how much of the period was runtime-calibrated", not "how much of the period was measured at all". The two are independent: a daemon that ran only three days out of a declared 90 can still report `period_coverage = 1.0` if those three days were fully calibrated. Nothing in the v1.1 schema surfaced that gap. `days_covered` is pure calendar arithmetic (`(to - from) + 1`), so it describes the operator's declared window, not the daemon's actual activity.
+`period_coverage` (above) answers "how much of the period was runtime-attributed", not "how much of the period was measured at all". The two are independent: a daemon that ran only three days out of a declared 90 can still report `period_coverage = 1.0` if those three days were fully calibrated. Nothing in the v1.1 schema surfaced that gap. `days_covered` is pure calendar arithmetic (`(to - from) + 1`), so it describes the operator's declared window, not the daemon's actual activity.
 
 `aggregate.temporal_coverage` closes that gap. The aggregator tracks the set of distinct UTC calendar days carrying at least one folded window (`Builder.observed_days`, inserted in `process_window` right after the window is committed, so it stays aligned with `windows_aggregated`). `finalize` divides that count by `period.days_covered` and also records `observed_days`, `days_in_period`, and `largest_gap_days` (longest run of consecutive in-period days with no windows).
 
@@ -303,11 +303,23 @@ v1.4 adds `aggregate.database_waste` and v1.5 its messaging twin `aggregate.mess
 
 **Invariants the fold preserves.** A provenance tag outside the `is_valid_model_tag` charset drops the whole block before any figure reaches the sums, rather than publishing a partial one. `None` and `0.0` stay distinct on the carbon legs: an absent conversion must never read as an affirmative zero-carbon claim. `windows_with_carbon <= windows_with_figure` marks a partial carbon picture. The validator tolerates an all-zero split, which is what a report predating the fields looks like.
 
-## Canonical tiers: making the public figure non-manipulable
+## Carbon bounds (v1.9)
+
+v1.9 publishes the uncertainty of the carbon figures: `aggregate.total_carbon_kgco2eq_low` and `high`, `estimated_optimization_potential_kgco2eq_low` and `high`, `methodology.uncertainty_model` and `methodology.uncertainty_factors` (a copy of `score::uncertainty::FACTOR_TABLE`). The wire reference and the factor table live in `docs/SCHEMA.md`, the derivation in `score/uncertainty.rs`.
+
+**Sums, not a new estimate.** The period bound is the sum of the window bounds, each archived by the daemon next to the figure it frames (`co2.total.low` and `high`, `avoidable_gco2_low` and `high` on the canonical tier). `PeriodState` keeps four sums (`carbon_low_kg`, `carbon_high_kg`, `canonical_low_kg`, `canonical_high_kg`) and `windows_with_bounds`, the number of windows that fed them. A window without a carbon figure adds exact zeros and counts. A window whose `co2.uncertainty_model` is not `UNCERTAINTY_MODEL`, whose canonical tier lacks a bound, or whose bound is not a finite number `>= 0` adds nothing and does not count.
+
+**All or nothing.** `finalize` publishes the four bounds only when `windows_with_bounds == windows_aggregated` on a non-empty period. A sum over some of the windows would sit under the published total, which sums all of them, so a partial sum is never published. `disclose` then leaves the two methodology fields out too and appends "Carbon bounds are omitted: some windows carry no usable per-term bounds (archived before the model or under another one, or malformed)." The validator reads the same coupling back: the four bounds, the model and a non-empty factor table are all present or all absent, and each bound sits on its side of the figure it frames. A change to any factor row ships under a new `UNCERTAINTY_MODEL` identifier, which is what lets a reader trust the published table to be the one the bounds came from.
+
+**Why the count is `windows_with_bounds` and not its complement.** A daily rollup line written before v1.9 has none of the new fields. With a counter of windows without bounds it would read as zero such windows, and the period would publish bounds of zero or bounds missing its days. With a counter of windows with bounds it reads as zero of N, and the period omits the bounds. `merge` adds the sums through `sanitize_f64` and the count through `saturating_add`, the guards of every rollup field.
+
+The bounds sit in the hashed body, so a v1.9 report's `content_hash` covers them. A report written without them re-hashes identically because every new field is skipped when absent.
+
+## Canonical tiers: a public figure the N+1 threshold cannot lower
 
 `score/canonical.rs` exists because of a conflict of interest built into the tool. The operator sets `n_plus_one_threshold`, which decides how many repetitions become a finding. Raising it is a legitimate tuning move in CI, where the goal is a signal-to-noise ratio a team will act on. But the avoidable energy and carbon a disclosure publishes derive from those same findings, so the same knob that quiets CI also shrinks the number the organisation discloses.
 
-Every archived window therefore carries two avoidable tiers. The operational tier uses the operator's configured threshold and is what the CLI, the gate and the dashboards show. The canonical tier uses `DISCLOSURE_N_PLUS_ONE_THRESHOLD`, pinned in the binary, and is what the disclosure publishes. Turning the knob moves the first and cannot move the second.
+Every archived window therefore carries two avoidable tiers. The operational tier uses the operator's configured threshold and is what the CLI, the gate and the dashboards show. The canonical tier uses `DISCLOSURE_N_PLUS_ONE_THRESHOLD`, pinned in the binary, and is what the disclosure publishes. Turning the knob moves the first and cannot move the second. Only the N+1 threshold is pinned. The detection window, the sanitizer mode and `sanitizer_aware_min_cv` stay configurable and feed the canonical figure as configured, and the disclosure does not record them. Two operators who set those three differently can publish different canonical figures from the same traffic.
 
 Three consequences follow.
 
@@ -315,7 +327,7 @@ Three consequences follow.
 - **The canonical figure is not "the right one" and the operational one "wrong".** They answer different questions: what this team decided to chase, versus what a fixed public yardstick counts. The disclosure carries the threshold that produced each tier so the difference is auditable rather than implicit.
 - **The waste figures rescale from a ratio-independent base.** `messaging_waste` and `database_waste` scale their canonical leg off the window's own `energy_gco2`, not off the operational waste, so an operator threshold that zeroes the operational figure cannot zero the canonical carbon.
 
-The anti-gaming invariants are tested under the `daemon` feature, since that is the only mode that produces both tiers.
+The invariants that the N+1 threshold cannot move the canonical figure are tested under the `daemon` feature, since that is the only mode that produces both tiers.
 
 ## Future revisions
 

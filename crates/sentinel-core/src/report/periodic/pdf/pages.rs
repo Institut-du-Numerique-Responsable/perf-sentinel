@@ -743,6 +743,7 @@ fn cover_cards(w: &mut Writer, report: &PeriodicReport) {
         None => format!("{} requests measured", grouped(scope.requests_measured)),
     };
     let carbon = aggregate.total_carbon_kgco2eq;
+    let band = CarbonBand::of(aggregate);
     let canonical = &aggregate.canonical_waste;
     let avoidable = if canonical.is_default() {
         format!("the canonical reading is {}", NOT_REPORTED.to_lowercase())
@@ -766,9 +767,14 @@ fn cover_cards(w: &mut Writer, report: &PeriodicReport) {
                 value: format!("{carbon:.2}"),
                 unit: "kgCO₂eq",
                 note: format!(
-                    "a directional estimate, true value likely between {:.2} and {:.2}",
-                    carbon / 2.0,
-                    carbon * 2.0
+                    "a directional estimate, {} {:.2} to {:.2}",
+                    if band.derived {
+                        "derived bounds"
+                    } else {
+                        "nominal 2x range"
+                    },
+                    band.low,
+                    band.high
                 ),
             },
             Card {
@@ -976,12 +982,8 @@ fn at_a_glance(w: &mut Writer, report: &PeriodicReport) {
         ],
     );
     w.heading("The carbon figure and its uncertainty");
-    w.para(
-        8.5,
-        TEXT_2,
-        "The method is a directional estimate with a ~2x bracket. The true value is likely to sit anywhere in the shaded band.",
-    );
-    uncertainty_band(w, carbon);
+    w.para(8.5, TEXT_2, CarbonBand::of(aggregate).explanation());
+    uncertainty_band(w, aggregate);
     if let Some(text) = aggregate
         .carbon_breakdown
         .as_ref()
@@ -1013,7 +1015,7 @@ fn at_a_glance(w: &mut Writer, report: &PeriodicReport) {
     w.para(
         8.5,
         TEXT_2,
-        "The canonical figure uses a threshold fixed in the measuring binary, so the operator cannot shrink it by tuning. The operational figure uses the operator's own threshold and is what their dashboard shows. Both are published so a reader can compare.",
+        "The canonical figure uses an N+1 threshold fixed in the measuring binary, so the operator cannot lower it through that threshold. The operational figure uses the operator's own threshold and is what their dashboard shows. Both are published so a reader can compare.",
     );
     w.heading(&format!(
         "How much of the {} was actually measured",
@@ -1029,23 +1031,89 @@ fn at_a_glance(w: &mut Writer, report: &PeriodicReport) {
     crosswalk(w, report);
 }
 
-/// The 2x band, drawn at fixed places around the total, not to scale.
-fn uncertainty_band(w: &mut Writer, carbon: f64) {
+/// The range printed around the carbon total.
+pub(super) struct CarbonBand {
+    low: f64,
+    mid: f64,
+    high: f64,
+    /// `true` for the published bounds, `false` for the nominal 2x range of
+    /// a report that predates them.
+    derived: bool,
+}
+
+impl CarbonBand {
+    pub(super) fn of(aggregate: &Aggregate) -> Self {
+        let mid = aggregate.total_carbon_kgco2eq;
+        match (
+            aggregate.total_carbon_kgco2eq_low,
+            aggregate.total_carbon_kgco2eq_high,
+        ) {
+            (Some(low), Some(high)) => Self {
+                low,
+                mid,
+                high,
+                derived: true,
+            },
+            _ => Self {
+                low: mid / 2.0,
+                mid,
+                high: mid * 2.0,
+                derived: false,
+            },
+        }
+    }
+
+    /// Where the total sits between the bounds, 0 at the low one and 1 at
+    /// the high one, on a logarithmic scale because the bounds are
+    /// multiplicative. The nominal band is centred by construction, and a
+    /// bound that cannot sit on a log scale leaves the total at the centre.
+    pub(super) fn position(&self) -> f64 {
+        let usable = self.derived && self.low > 0.0 && self.high > self.low && self.mid > 0.0;
+        if !usable {
+            return 0.5;
+        }
+        // A bound too small to divide by overflows both ratios to infinity,
+        // which makes the quotient NaN, and `clamp` would keep it.
+        let t = (self.mid / self.low).ln() / (self.high / self.low).ln();
+        if t.is_finite() {
+            t.clamp(0.0, 1.0)
+        } else {
+            0.5
+        }
+    }
+
+    fn explanation(&self) -> &'static str {
+        if self.derived {
+            "The band runs from the low to the high bound derived term by term (GHG Protocol lognormal convention, bounds summed across terms). Its width comes mostly from the I/O proxy when energy is not measured."
+        } else {
+            "This report carries no per-term bounds: the band is a nominal 2x range, not a derived bound."
+        }
+    }
+}
+
+/// The band around the total, drawn at fixed places, not to scale.
+fn uncertainty_band(w: &mut Writer, aggregate: &Aggregate) {
+    let carbon = aggregate.total_carbon_kgco2eq;
+    let band = CarbonBand::of(aggregate);
     w.ensure(36.0);
     let top = w.y + 4.0;
     w.boxed(MARGIN, top, CONTENT_WIDTH, 11.0, 5.5, Some(TRACK), None);
     let band_x = MARGIN + CONTENT_WIDTH * 0.18;
     let band_w = CONTENT_WIDTH * 0.64;
-    w.boxed(
-        band_x,
-        top,
-        band_w,
-        11.0,
-        5.5,
-        Some(ACCENT_BG),
-        Some(solid(ACCENT_BD, 0.6)),
-    );
-    let centre = MARGIN + CONTENT_WIDTH * 0.5;
+    // A dashed edge marks the nominal range, as it marks a declared level on
+    // the cover: the band stands for a rule of thumb, not for a derivation.
+    let edge = if band.derived {
+        solid(ACCENT_BD, 0.6)
+    } else {
+        Outline {
+            color: DASH,
+            width: 0.8,
+            dashed: true,
+        }
+    };
+    w.boxed(band_x, top, band_w, 11.0, 5.5, Some(ACCENT_BG), Some(edge));
+    #[allow(clippy::cast_possible_truncation)] // a ratio in [0, 1]
+    let centre = band_x + band_w * band.position() as f32;
     w.push(Op::Circle {
         cx: centre,
         cy: top + 5.5,
@@ -1053,31 +1121,39 @@ fn uncertainty_band(w: &mut Writer, carbon: f64) {
         fill: BRAND,
     });
     let base = top + 25.0;
+    let low = format!("{:.2}", band.low);
+    let high = format!("{:.2}", band.high);
+    let total = format!("{carbon:.2} kgCO₂eq");
+    // The total's label slides along the row until it clears the end labels,
+    // so a total close to a bound never prints over it. The marker keeps its
+    // true place.
+    let half = |text: &str| text_width(Face::Mono, 7.5, &plain(text)) / 2.0;
+    let near = band_x + half(&low) + half(&total) + LABEL_GAP;
+    let far = band_x + band_w - half(&high) - half(&total) - LABEL_GAP;
+    w.line_centred(band_x, base, Face::Mono, 7.5, TEXT_2, &low);
     w.line_centred(
-        band_x,
-        base,
-        Face::Mono,
-        7.5,
-        TEXT_2,
-        &format!("{:.2}", carbon / 2.0),
-    );
-    w.line_centred(
-        centre,
+        kept_clear(centre, near, far),
         base,
         Face::Mono,
         7.5,
         TEXT,
-        &format!("{carbon:.2} kgCO₂eq"),
+        &total,
     );
-    w.line_centred(
-        band_x + band_w,
-        base,
-        Face::Mono,
-        7.5,
-        TEXT_2,
-        &format!("{:.2}", carbon * 2.0),
-    );
+    w.line_centred(band_x + band_w, base, Face::Mono, 7.5, TEXT_2, &high);
     w.y = base + 6.0;
+}
+
+/// Space kept between the total's label and the end labels of the band.
+const LABEL_GAP: f32 = 6.0;
+
+/// `centre` moved into `[near, far]`, or left alone when the labels leave no
+/// room at all.
+pub(super) fn kept_clear(centre: f32, near: f32, far: f32) -> f32 {
+    if near <= far {
+        centre.clamp(near, far)
+    } else {
+        centre
+    }
 }
 
 fn waste_value(tier: &WasteTier) -> String {

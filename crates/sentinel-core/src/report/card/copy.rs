@@ -1,11 +1,12 @@
 //! The words a card prints: one table per language with the same keys,
-//! and the formatters that round every figure down, so a card never
-//! prints more than was measured. French puts U+00A0 between a figure
-//! and its unit and before `:` and `%`.
+//! and the formatters that round every figure toward the safe side: a
+//! low bound down and a high bound up, so a range never narrows what was
+//! estimated. French puts U+00A0 between a figure and its unit and before
+//! `:` and `%`.
 
 use super::payload::{Angle, Figures, FullPayload, Lang, PeriodKind, StoryFigures};
 use crate::detect::FindingType;
-use crate::score::equivalence::printed_co2_ug;
+use crate::score::equivalence::{printed_co2_high_ug, printed_co2_ug};
 use crate::time::{epoch_day_to_iso_date, parse_iso_date_to_epoch_day};
 
 pub(crate) const RENDERED_LANGS: &[Lang] = &[Lang::En, Lang::Fr];
@@ -92,8 +93,14 @@ pub(crate) struct Words {
     unnecessary: Forms,
     /// Before a noun counted in millions or more ("d'" in French).
     of_many: &'static str,
-    at_least: &'static str,
-    equal_to: &'static str,
+    /// The CO2 range, with `{low}` and `{high}`.
+    between: &'static str,
+    /// The CO2 when both ends print alike, with `{co2}`.
+    about: &'static str,
+    /// The equivalence range, with `{n_low}`, `{n_high}` and `{unit}`.
+    equal_to_range: &'static str,
+    /// The equivalence when both ends print alike, with `{n}` and `{unit}`.
+    equal_to_about: &'static str,
     factor: &'static str,
     source: &'static str,
 
@@ -206,8 +213,10 @@ const EN: Words = Words {
     operation: ["operation", "operations"],
     unnecessary: ["unnecessary operation", "unnecessary operations"],
     of_many: "",
-    at_least: ", at least {co2} CO2e (estimate)",
-    equal_to: "Equal to at least {n} {unit}",
+    between: ", {low} to {high} CO2e (estimate)",
+    about: ", about {co2} CO2e (estimate)",
+    equal_to_range: "Equal to {n_low} to {n_high} {unit}",
+    equal_to_about: "Equal to about {n} {unit}",
     factor: "1 {unit} = {factor} CO2e.",
     source: "Source: {source}, {vintage}",
 
@@ -326,8 +335,10 @@ const FR: Words = Words {
     operation: ["opération", "opérations"],
     unnecessary: ["opération inutile", "opérations inutiles"],
     of_many: "d'",
-    at_least: ", au moins {co2} CO2e (estimation)",
-    equal_to: "L'équivalent d'au moins {n} {unit}",
+    between: ", {low} à {high} CO2e (estimation)",
+    about: ", environ {co2} CO2e (estimation)",
+    equal_to_range: "L'équivalent de {n_low} à {n_high} {unit}",
+    equal_to_about: "L'équivalent d'environ {n} {unit}",
     factor: "1 {unit} = {factor} CO2e.",
     source: "Source\u{a0}: {source}, {vintage}",
 
@@ -436,30 +447,35 @@ fn exact(value: u64, unit: u64, lang: Lang) -> String {
     format!("{int}{}{}", words(lang).decimal, frac.trim_end_matches('0'))
 }
 
-/// `n` rounded down to two significant figures.
-fn floor_two(n: u64) -> u64 {
-    let mut scale = 1;
-    while n / scale >= 100 {
-        scale *= 10;
-    }
-    n / scale * scale
-}
-
-/// Exact below 10 000, else two significant figures rounded down in
-/// thousands, millions or billions.
-pub(crate) fn format_count_floor(n: u64, lang: Lang) -> String {
+/// Exact below 10 000, else `round`ed to two significant figures in
+/// thousands, millions or billions (the rounding is the printed CO2's, which
+/// works on any integer). The unit follows the rounded figure, so a round-up
+/// to a million reads "1 million".
+fn format_count(n: u64, round: fn(u64) -> u64, lang: Lang) -> String {
     if n < 10_000 {
         return grouped(n, lang);
     }
     let w = words(lang);
-    let (scale, forms) = match n {
+    let rounded = round(n);
+    let (scale, forms) = match rounded {
         1_000_000_000.. => (1_000_000_000, w.billion),
         1_000_000.. => (1_000_000, w.million),
         _ => (1_000, w.thousand),
     };
-    let floored = floor_two(n);
-    let word = form(forms, lang, floored == scale, floored < 2 * scale);
-    format!("{}{}{word}", exact(floored, scale, lang), w.gap)
+    let word = form(forms, lang, rounded == scale, rounded < 2 * scale);
+    format!("{}{}{word}", exact(rounded, scale, lang), w.gap)
+}
+
+/// The low end of a count: exact below 10 000, else two significant
+/// figures rounded down.
+pub(crate) fn format_count_floor(n: u64, lang: Lang) -> String {
+    format_count(n, printed_co2_ug, lang)
+}
+
+/// The high end of a count: exact below 10 000, else two significant
+/// figures rounded up.
+pub(crate) fn format_count_ceil(n: u64, lang: Lang) -> String {
+    format_count(n, printed_co2_high_ug, lang)
 }
 
 /// A mass in µg, written exactly in t, kg or g.
@@ -472,9 +488,14 @@ fn format_mass(ug: u64, lang: Lang) -> String {
     format!("{}{}{symbol}", exact(ug, unit, lang), words(lang).gap)
 }
 
-/// The CO2 a card prints: [`printed_co2_ug`] with its unit.
+/// The low CO2 a card prints: [`printed_co2_ug`] with its unit.
 pub(crate) fn format_co2_floor(ug: u64, lang: Lang) -> String {
     format_mass(printed_co2_ug(ug), lang)
+}
+
+/// The high CO2 a card prints: [`printed_co2_high_ug`] with its unit.
+pub(crate) fn format_co2_ceil(ug: u64, lang: Lang) -> String {
+    format_mass(printed_co2_high_ug(ug), lang)
 }
 
 /// Whole milliseconds below 100 ms, else seconds with one decimal
@@ -765,11 +786,11 @@ pub(crate) fn co2_parts(payload: &FullPayload) -> Option<(String, String, String
             .as_ref()
             .map(|range| capitalize(&in_period(payload.period.kind, &range.from, lang)))
     };
-    let (lead, ops, unnecessary, co2) = match &payload.figures {
+    let (lead, ops, unnecessary) = match &payload.figures {
         Figures::Story(f) => {
             let ops = f.before_fix_ops?;
             let lead = fill(w.before_fix, &[("before", &before()?)]);
-            (lead, ops, true, f.co2_low_ug)
+            (lead, ops, true)
         }
         Figures::Curve(f) => {
             let lead = fill(
@@ -779,7 +800,7 @@ pub(crate) fn co2_parts(payload: &FullPayload) -> Option<(String, String, String
                     &in_period(payload.period.kind, &payload.period.from, lang),
                 )],
             );
-            (lead, f.avoidable_ops, false, f.co2_low_ug)
+            (lead, f.avoidable_ops, false)
         }
         Figures::Collective(f) => {
             let ops = f.before_fix_ops?;
@@ -789,7 +810,7 @@ pub(crate) fn co2_parts(payload: &FullPayload) -> Option<(String, String, String
                 template,
                 &[("before", &before()?), ("n", &fixes.to_string())],
             );
-            (lead, ops, true, f.co2_low_ug)
+            (lead, ops, true)
         }
     };
     let noun = count_form(
@@ -802,14 +823,44 @@ pub(crate) fn co2_parts(payload: &FullPayload) -> Option<(String, String, String
         lang,
     );
     let of = if ops >= 1_000_000 { w.of_many } else { "" };
-    let tail = co2.map_or_else(String::new, |ug| {
-        fill(w.at_least, &[("co2", &format_co2_floor(ug, lang))])
-    });
+    let tail = co2_range_text(&payload.figures, lang);
     Some((
         format!("{lead}{}", w.colon),
         format_count_floor(ops, lang),
         format!("{of}{noun}{tail}"),
     ))
+}
+
+/// The tail of the CO2 line, "12 kg to 27 kg" and its unit words, or one
+/// figure when both ends print alike. Empty when the card prices no CO2.
+fn co2_range_text(figures: &Figures, lang: Lang) -> String {
+    figures.co2_range().map_or_else(String::new, |(low, high)| {
+        let (low, high) = (format_co2_floor(low, lang), format_co2_ceil(high, lang));
+        if low == high {
+            fill(words(lang).about, &[("co2", &low)])
+        } else {
+            fill(words(lang).between, &[("low", &low), ("high", &high)])
+        }
+    })
+}
+
+/// "Equal to 5 to 14 meals", or one count when both ends print alike. The
+/// unit agrees with the high count.
+fn count_text(id: &str, n_low: u64, n_high: u64, lang: Lang) -> String {
+    let w = words(lang);
+    let (low, high) = (
+        format_count_floor(n_low, lang),
+        format_count_ceil(n_high, lang),
+    );
+    let unit = equivalence_unit(id, n_high, lang);
+    if low == high {
+        fill(w.equal_to_about, &[("n", &low), ("unit", unit)])
+    } else {
+        fill(
+            w.equal_to_range,
+            &[("n_low", &low), ("n_high", &high), ("unit", unit)],
+        )
+    }
 }
 
 /// What the CO2 figure measures and over which period, `None` when the
@@ -818,26 +869,19 @@ pub(crate) fn co2_line(payload: &FullPayload) -> Option<String> {
     co2_parts(payload).map(|(lead, figure, rest)| format!("{lead} {figure} {rest}"))
 }
 
-/// The count line, then the factor and its source, from the signed
-/// equivalence on the CO2 as printed.
+/// The count range line, then the factor and its source, from the signed
+/// equivalence on the CO2 as printed: the low count rounds down from the
+/// low bound, the high count up from the high bound.
 pub(crate) fn equivalence_lines(payload: &FullPayload) -> Option<(String, String)> {
     co2_line(payload)?;
     let e = payload.equivalence.as_ref()?;
-    let co2 = match &payload.figures {
-        Figures::Story(f) => f.co2_low_ug,
-        Figures::Curve(f) => f.co2_low_ug,
-        Figures::Collective(f) => f.co2_low_ug,
-    }?;
+    let (low, high) = payload.figures.co2_range()?;
     let lang = payload.lang;
     let w = words(lang);
-    let count = printed_co2_ug(co2) / e.per_unit_ug.max(1);
-    let count_line = fill(
-        w.equal_to,
-        &[
-            ("n", &format_count_floor(count, lang)),
-            ("unit", equivalence_unit(&e.id, count, lang)),
-        ],
-    );
+    let per_unit = e.per_unit_ug.max(1);
+    let n_low = printed_co2_ug(low) / per_unit;
+    let n_high = printed_co2_high_ug(high).div_ceil(per_unit);
+    let count_line = count_text(&e.id, n_low, n_high, lang);
     let factor = fill(
         w.factor,
         &[
@@ -1079,6 +1123,9 @@ mod tests {
     use crate::report::card::test_fixtures::{
         collective_input, curve_input, full_payload, story_input, story_input_with_threshold,
     };
+    use crate::score::equivalence::{
+        equivalence_count, equivalence_count_high, find_equivalence, printed_co2_high_ug,
+    };
     use serde_json::{Value, json};
 
     const LANGS: [Lang; 2] = [Lang::En, Lang::Fr];
@@ -1155,6 +1202,46 @@ mod tests {
         ] {
             assert_eq!(format_co2_floor(ug, Lang::En), en, "{ug}");
             assert_eq!(format_co2_floor(ug, Lang::Fr), fr, "{ug}");
+        }
+    }
+
+    #[test]
+    fn co2_high_rounds_up_with_its_unit() {
+        for (ug, en, fr) in [
+            (26_700_000_000, "27 kg", "27\u{a0}kg"),
+            (12_000_000_000, "12 kg", "12\u{a0}kg"),
+            (999_999, "1 g", "1\u{a0}g"),
+            (990_000_000, "990 g", "990\u{a0}g"),
+            (991_000_000, "1 kg", "1\u{a0}kg"),
+            (1_510_000_000_000, "1.6 t", "1,6\u{a0}t"),
+        ] {
+            assert_eq!(format_co2_ceil(ug, Lang::En), en, "{ug}");
+            assert_eq!(format_co2_ceil(ug, Lang::Fr), fr, "{ug}");
+        }
+    }
+
+    #[test]
+    fn counts_round_up_to_two_significant_figures() {
+        for (n, text) in [
+            (41, "41"),
+            (9_999, "9,999"),
+            (10_001, "11 thousand"),
+            (12_345, "13 thousand"),
+            (999_001, "1 million"),
+            (1_937_000, "2 million"),
+            (1_940_000, "2 million"),
+            (2_310_000_000, "2.4 billion"),
+        ] {
+            assert_eq!(format_count_ceil(n, Lang::En), text, "{n}");
+        }
+        for (n, text) in [
+            (1_937_000, "2\u{a0}millions"),
+            (1_284, "1\u{a0}284"),
+            (12_345, "13\u{a0}mille"),
+            (999_001, "1\u{a0}million"),
+            (2_310_000_000, "2,4\u{a0}milliards"),
+        ] {
+            assert_eq!(format_count_ceil(n, Lang::Fr), text, "{n}");
         }
     }
 
@@ -1349,18 +1436,18 @@ mod tests {
         for (input, en, fr) in [
             (
                 story(),
-                "In July 2026, before the fix: 1.9 million unnecessary operations, at least 12 kg CO2e (estimate)",
-                "En juillet 2026, avant la correction\u{a0}: 1,9\u{a0}million d'opérations inutiles, au moins 12\u{a0}kg CO2e (estimation)",
+                "In July 2026, before the fix: 1.9 million unnecessary operations, 12 kg to 27 kg CO2e (estimate)",
+                "En juillet 2026, avant la correction\u{a0}: 1,9\u{a0}million d'opérations inutiles, 12\u{a0}kg à 27\u{a0}kg CO2e (estimation)",
             ),
             (
                 curve_input(),
-                "Avoidable in September 2026: 2.4 million operations, at least 15 kg CO2e (estimate)",
-                "Évitable en septembre 2026\u{a0}: 2,4\u{a0}millions d'opérations, au moins 15\u{a0}kg CO2e (estimation)",
+                "Avoidable in September 2026: 2.4 million operations, 15 kg to 35 kg CO2e (estimate)",
+                "Évitable en septembre 2026\u{a0}: 2,4\u{a0}millions d'opérations, 15\u{a0}kg à 35\u{a0}kg CO2e (estimation)",
             ),
             (
                 collective_input(),
-                "In August 2026, before the 4 fixes of work done more than once: 3.1 million unnecessary operations, at least 19 kg CO2e (estimate)",
-                "En août 2026, avant les 4 corrections de travail fait plusieurs fois\u{a0}: 3,1\u{a0}millions d'opérations inutiles, au moins 19\u{a0}kg CO2e (estimation)",
+                "In August 2026, before the 4 fixes of work done more than once: 3.1 million unnecessary operations, 19 kg to 44 kg CO2e (estimate)",
+                "En août 2026, avant les 4 corrections de travail fait plusieurs fois\u{a0}: 3,1\u{a0}millions d'opérations inutiles, 19\u{a0}kg à 44\u{a0}kg CO2e (estimation)",
             ),
         ] {
             assert_eq!(
@@ -1369,7 +1456,7 @@ mod tests {
             );
             assert_eq!(co2_line(&payload(input, Lang::Fr)).as_deref(), Some(fr));
             for line in [en, fr] {
-                for word in ["saved", "avoided", "₂"] {
+                for word in ["saved", "avoided", "₂", "at least", "au moins"] {
                     assert!(!line.contains(word), "{word} in {line}");
                 }
             }
@@ -1382,11 +1469,137 @@ mod tests {
     }
 
     #[test]
+    fn cards_print_the_co2_range() {
+        let story = story_input(FindingType::NPlusOneSql);
+        for (input, low, high) in [
+            (story, 12_400_000_000_u64, 26_700_000_000_u64),
+            (curve_input(), 15_800_000_000, 34_800_000_000),
+            (collective_input(), 19_800_000_000, 43_600_000_000),
+        ] {
+            let en = co2_line(&payload(input.clone(), Lang::En)).expect("a CO2 line");
+            let range = format!(
+                "{} to {} CO2e (estimate)",
+                format_co2_floor(low, Lang::En),
+                format_co2_ceil(high, Lang::En)
+            );
+            assert!(en.ends_with(&format!(", {range}")), "{en}");
+            let fr = co2_line(&payload(input, Lang::Fr)).expect("a CO2 line");
+            let range = format!(
+                "{} à {} CO2e (estimation)",
+                format_co2_floor(low, Lang::Fr),
+                format_co2_ceil(high, Lang::Fr)
+            );
+            assert!(fr.ends_with(&format!(", {range}")), "{fr}");
+        }
+    }
+
+    #[test]
+    fn a_range_that_crosses_a_unit_prints_each_bound_in_its_own() {
+        let mut input = story_input(FindingType::NPlusOneSql);
+        input["figures"]["co2_low_ug"] = json!(990_000_000_u64);
+        input["figures"]["co2_high_ug"] = json!(2_010_000_000_000_u64);
+        assert!(
+            co2_line(&payload(input, Lang::En))
+                .expect("a CO2 line")
+                .ends_with(", 990 g to 2.1 t CO2e (estimate)")
+        );
+    }
+
+    #[test]
+    fn equivalence_prints_a_count_range() {
+        let meal = find_equivalence("meal").expect("meal row");
+        for (input, low, high) in [
+            (
+                story_input(FindingType::NPlusOneSql),
+                12_400_000_000,
+                26_700_000_000,
+            ),
+            (curve_input(), 15_800_000_000, 34_800_000_000),
+            (collective_input(), 19_800_000_000, 43_600_000_000),
+        ] {
+            let n_low = equivalence_count(meal, printed_co2_ug(low));
+            let n_high = equivalence_count_high(meal, printed_co2_high_ug(high));
+            assert!(n_low < n_high, "{low} {high}");
+            let en = equivalence_lines(&payload(input.clone(), Lang::En)).expect("a count line");
+            assert_eq!(
+                en.0,
+                format!(
+                    "Equal to {} to {} {}",
+                    format_count_floor(n_low, Lang::En),
+                    format_count_ceil(n_high, Lang::En),
+                    equivalence_unit("meal", n_high, Lang::En)
+                )
+            );
+            let fr = equivalence_lines(&payload(input, Lang::Fr)).expect("a count line");
+            assert_eq!(
+                fr.0,
+                format!(
+                    "L'équivalent de {} à {} {}",
+                    format_count_floor(n_low, Lang::Fr),
+                    format_count_ceil(n_high, Lang::Fr),
+                    equivalence_unit("meal", n_high, Lang::Fr)
+                )
+            );
+            assert!(!en.0.contains("at least") && !fr.0.contains("au moins"));
+        }
+    }
+
+    /// The story fixture with both CO2 bounds set to `co2_ug`.
+    fn story_with_one_co2(co2_ug: u64) -> Value {
+        let mut input = story_input(FindingType::NPlusOneSql);
+        input["figures"]["co2_low_ug"] = json!(co2_ug);
+        input["figures"]["co2_high_ug"] = json!(co2_ug);
+        input
+    }
+
+    #[test]
+    fn bounds_that_print_alike_give_one_co2_figure() {
+        for (lang, end) in [
+            (Lang::En, ", about 12 kg CO2e (estimate)"),
+            (Lang::Fr, ", environ 12\u{a0}kg CO2e (estimation)"),
+        ] {
+            let line =
+                co2_line(&payload(story_with_one_co2(12_000_000_000), lang)).expect("a CO2 line");
+            assert!(line.ends_with(end), "{line}");
+            assert!(!line.contains(" to ") && !line.contains(" à "), "{line}");
+        }
+        // Bounds that print differently stay a range, even a close one.
+        let mut close = story_with_one_co2(12_000_000_000);
+        close["figures"]["co2_high_ug"] = json!(12_100_000_000_u64);
+        let line = co2_line(&payload(close, Lang::En)).expect("a CO2 line");
+        assert!(line.ends_with(", 12 kg to 13 kg CO2e (estimate)"), "{line}");
+    }
+
+    #[test]
+    fn counts_that_print_alike_give_one_count() {
+        // 51 kg is 25 meals of 2.04 kg, exactly: the floor and the ceiling meet.
+        let one = story_with_one_co2(51_000_000_000);
+        for (lang, expected) in [
+            (Lang::En, "Equal to about 25 average meals in France"),
+            (Lang::Fr, "L'équivalent d'environ 25 repas moyens en France"),
+        ] {
+            let (count, _) = equivalence_lines(&payload(one.clone(), lang)).expect("a count line");
+            assert_eq!(count, expected);
+        }
+        // 12 kg prints alike but its counts do not (5.88 floors to 5, ceils to 6):
+        // the CO2 is one figure, the count stays a range.
+        let twelve = story_with_one_co2(12_000_000_000);
+        for (lang, expected) in [
+            (Lang::En, "Equal to 5 to 6 average meals in France"),
+            (Lang::Fr, "L'équivalent de 5 à 6 repas moyens en France"),
+        ] {
+            let (count, _) =
+                equivalence_lines(&payload(twelve.clone(), lang)).expect("a count line");
+            assert_eq!(count, expected);
+        }
+    }
+
+    #[test]
     fn the_equivalence_line_prints_its_factor_source_and_vintage() {
         assert_eq!(
             equivalence_lines(&payload(story_input(FindingType::NPlusOneSql), Lang::En)),
             Some((
-                "Equal to at least 5 average meals in France".to_owned(),
+                "Equal to 5 to 14 average meals in France".to_owned(),
                 "1 average meal in France = 2.04 kg CO2e. Source: ADEME, Base Carbone, V23.6 (2025-07-03)"
                     .to_owned()
             ))
@@ -1394,7 +1607,7 @@ mod tests {
         assert_eq!(
             equivalence_lines(&payload(story_input(FindingType::NPlusOneSql), Lang::Fr)),
             Some((
-                "L'équivalent d'au moins 5 repas moyens en France".to_owned(),
+                "L'équivalent de 5 à 14 repas moyens en France".to_owned(),
                 "1 repas moyen en France = 2,04\u{a0}kg CO2e. Source\u{a0}: ADEME, Base Carbone, V23.6 (2025-07-03)"
                     .to_owned()
             ))
@@ -1406,11 +1619,11 @@ mod tests {
         };
         assert_eq!(
             count_line(curve_input()),
-            "Equal to at least 7 average meals in France"
+            "Equal to 7 to 18 average meals in France"
         );
         assert_eq!(
             count_line(collective_input()),
-            "Equal to at least 9 average meals in France"
+            "Equal to 9 to 22 average meals in France"
         );
     }
 
@@ -1610,7 +1823,7 @@ mod tests {
         assert_eq!(
             equivalence_lines(&payload(input, Lang::En)),
             Some((
-                "Equal to at least 30 miles driven by an average US car, tailpipe only".to_owned(),
+                "Equal to 30 to 69 miles driven by an average US car, tailpipe only".to_owned(),
                 "1 mile driven by an average US car, tailpipe only = 393 g CO2e. Source: US EPA, GHG Equivalencies Calculator, 2024-10".to_owned()
             ))
         );

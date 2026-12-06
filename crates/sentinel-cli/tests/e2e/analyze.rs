@@ -546,7 +546,7 @@ fn cli_analyze_with_config_region_shows_co2() {
     let stdout = String::from_utf8_lossy(&output.stdout);
     let report: Value = serde_json::from_str(&stdout).expect("should be valid JSON");
 
-    // Structured `co2` object: 2x multiplicative uncertainty interval
+    // Structured `co2` object: derived low and high bounds, their model,
     // and SCI methodology tags, distinct for total vs avoidable.
     let co2 = &report["green_summary"]["co2"];
     assert!(co2.is_object(), "co2 should be a structured object");
@@ -557,7 +557,11 @@ fn cli_analyze_with_config_region_shows_co2() {
     assert_eq!(co2["total"]["methodology"], "sci_v1_numerator+transport");
     assert_eq!(co2["avoidable"]["methodology"], "sci_v1_operational_ratio");
     assert!(co2["operational_gco2"].is_number());
+    assert!(co2["operational_gco2_low"].is_number());
+    assert!(co2["operational_gco2_high"].is_number());
     assert!(co2["embodied_gco2"].is_number());
+    assert_eq!(co2["uncertainty_model"], "ghg_lognormal_bounds_v1");
+    assert_eq!(co2["energy_models"], serde_json::json!(["io_proxy_v1"]));
 
     let regions = &report["green_summary"]["regions"];
     assert!(regions.is_array());

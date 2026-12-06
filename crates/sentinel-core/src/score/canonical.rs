@@ -2,7 +2,7 @@
 //!
 //! The operator's `n_plus_one_threshold` decides which N+1 patterns become
 //! findings, so raising it shrinks the avoidable energy/carbon a disclosure
-//! would report. To keep the public figure non-manipulable, the daemon
+//! would report. To keep that knob from lowering the public figure, the daemon
 //! archives the avoidable at a fixed canonical threshold
 //! ([`DISCLOSURE_N_PLUS_ONE_THRESHOLD`]) alongside the
 //! operator-threshold one. Daemon-only (the `disclose` subcommand reads
@@ -17,6 +17,7 @@ use crate::score::host_static::HostPlacement;
 use super::AvoidableIoOps;
 use super::UnaccountedSpans;
 use super::region_breakdown::avoidable_share;
+use super::uncertainty::{Bounds, UNCERTAINTY_MODEL, host_factor};
 use super::{accounted_avoidable_io_ops, dedup_avoidable_io_ops_by_service};
 
 /// Re-run N+1 at [`DISCLOSURE_N_PLUS_ONE_THRESHOLD`] (then redundant against
@@ -72,6 +73,14 @@ fn unknown_by_kind(unaccounted: &UnaccountedSpans) -> [usize; 3] {
 /// database or broker host at its own subsystem ratio (SQL or messaging),
 /// the canonical legs at the canonical threshold, so a host is never
 /// priced at the ratio of operations it does not serve.
+///
+/// Bounds, under [`UNCERTAINTY_MODEL`] only: the operational tier takes the
+/// low and high of `co2.avoidable`. The canonical tier rescales
+/// `operational_gco2_low` and `_high` at the canonical share and adds each
+/// in-total host leg at the factor of its model ([`CanonicalHostLegs`]).
+/// A summary without carbon, from before the bounds, under another model or
+/// missing an operational bound leaves the canonical bounds `None`, and the
+/// first three leave the operational ones `None` too.
 #[must_use]
 pub(crate) fn compute_disclosure_waste(
     traces: &[Trace],
@@ -104,46 +113,75 @@ pub(crate) fn compute_disclosure_waste(
             canonical_accounted.messaging,
         ),
     );
-    let hosts = HostLegs::of([database.as_ref(), messaging.as_ref()]);
+    let hosts = CanonicalHostLegs::of([database.as_ref(), messaging.as_ref()]);
+    // Bounds exist only under the uncertainty model this binary publishes.
+    let bounded_co2 = operational
+        .co2
+        .as_ref()
+        .filter(|r| r.uncertainty_model == UNCERTAINTY_MODEL);
+    let canonical_bounds = bounded_co2.and_then(|r| {
+        let share = |gco2: f64| avoidable_share(gco2, canonical_accounted.total, accounted);
+        Some((
+            share(r.operational_gco2_low?) + hosts.gco2_low,
+            share(r.operational_gco2_high?) + hosts.gco2_high,
+        ))
+    });
+    let (canonical_low, canonical_high) = canonical_bounds.unzip();
+    let (operational_low, operational_high) = bounded_co2
+        .map(|r| (r.avoidable.low, r.avoidable.high))
+        .unzip();
 
     DisclosureWaste {
         canonical: AvoidableTier {
             n_plus_one_threshold: DISCLOSURE_N_PLUS_ONE_THRESHOLD,
             avoidable_io_ops: canonical_io,
             avoidable_kwh: avoidable_share(app_energy, canonical_accounted.total, accounted)
-                + hosts.canonical_kwh,
+                + hosts.kwh,
             avoidable_gco2: avoidable_share(operational_gco2, canonical_accounted.total, accounted)
-                + hosts.canonical_gco2,
+                + hosts.gco2,
+            avoidable_gco2_low: canonical_low,
+            avoidable_gco2_high: canonical_high,
         },
         operational: AvoidableTier {
             n_plus_one_threshold: detect_config.n_plus_one_threshold,
             avoidable_io_ops: operational.avoidable_io_ops,
             avoidable_kwh: operational.avoidable_energy_kwh(),
             avoidable_gco2: operational_avoidable_gco2,
+            avoidable_gco2_low: operational_low,
+            avoidable_gco2_high: operational_high,
         },
         database,
         messaging,
     }
 }
 
-/// Sum of the canonical waste legs of the host blocks inside the totals.
-/// The operational legs are already in `co2.avoidable` and
-/// [`GreenSummary::avoidable_energy_kwh`].
+/// Sum of the canonical waste legs of the host blocks inside the totals, and
+/// the bounds of the carbon leg. Each host block bounds its own leg by the
+/// factor of its model, and the bounds of the hosts add up. The operational
+/// legs are already in `co2.avoidable` and [`GreenSummary::avoidable_energy_kwh`].
 #[derive(Default)]
-struct HostLegs {
-    canonical_kwh: f64,
-    canonical_gco2: f64,
+struct CanonicalHostLegs {
+    kwh: f64,
+    gco2: f64,
+    gco2_low: f64,
+    gco2_high: f64,
 }
 
-impl HostLegs {
+impl CanonicalHostLegs {
     fn of(blocks: [Option<&DisclosureDbWaste>; 2]) -> Self {
         blocks
             .into_iter()
             .flatten()
             .filter(|b| b.in_totals)
-            .fold(Self::default(), |acc, b| Self {
-                canonical_kwh: acc.canonical_kwh + b.canonical_waste_kwh,
-                canonical_gco2: acc.canonical_gco2 + b.canonical_waste_gco2.unwrap_or(0.0),
+            .fold(Self::default(), |acc, b| {
+                let gco2 = b.canonical_waste_gco2.unwrap_or(0.0);
+                let bounds = Bounds::of(gco2, host_factor(&b.model));
+                Self {
+                    kwh: acc.kwh + b.canonical_waste_kwh,
+                    gco2: acc.gco2 + gco2,
+                    gco2_low: acc.gco2_low + bounds.low,
+                    gco2_high: acc.gco2_high + bounds.high,
+                }
             })
     }
 }
@@ -311,12 +349,16 @@ mod tests {
                 total: CarbonEstimate::sci_numerator(12.0),
                 avoidable: CarbonEstimate::operational_ratio(0.0),
                 operational_gco2: 12.0,
+                operational_gco2_low: None,
+                operational_gco2_high: None,
                 embodied_gco2: 0.0,
                 transport_gco2: None,
                 database_gco2: None,
                 messaging_gco2: None,
                 sci_per_trace: None,
                 functional_unit: String::new(),
+                uncertainty_model: String::new(),
+                energy_models: Vec::new(),
             }),
             ..GreenSummary::disabled(0)
         };
@@ -412,12 +454,16 @@ mod tests {
                 total: CarbonEstimate::sci_numerator(21.0),
                 avoidable: CarbonEstimate::operational_ratio(12.95),
                 operational_gco2: 12.0,
+                operational_gco2_low: None,
+                operational_gco2_high: None,
                 embodied_gco2: 0.0,
                 transport_gco2: None,
                 database_gco2: Some(6.0),
                 messaging_gco2: Some(3.0),
                 sci_per_trace: None,
                 functional_unit: String::new(),
+                uncertainty_model: String::new(),
+                energy_models: Vec::new(),
             }),
             database_waste: Some(db.clone()),
             messaging_waste: Some(crate::report::MessagingWaste {
@@ -459,6 +505,184 @@ mod tests {
         assert!((waste.canonical.avoidable_kwh - 1.0).abs() < 1e-9);
         assert!((waste.canonical.avoidable_gco2 - 6.0).abs() < 1e-9);
         assert!((waste.operational.avoidable_kwh - 1.2).abs() < 1e-9);
+    }
+
+    /// A window with one declared database host, for the bounds tests. The 6
+    /// SQL spans of the N+1 make the canonical ratio 5 / 6, so the host's
+    /// canonical carbon leg is 5 gCO2 of its 6.
+    fn bounded_summary(in_totals: bool, uncertainty_model: &str) -> GreenSummary {
+        use crate::report::DB_WASTE_MODEL_SPECPOWER;
+        let mut avoidable = CarbonEstimate::operational_ratio(8.0);
+        avoidable.low = 0.7;
+        avoidable.high = 30.0;
+        GreenSummary {
+            total_io_ops: 6,
+            accounted_io_ops: 6,
+            total_sql_io_ops: 6,
+            energy_kwh: 2.0,
+            co2: Some(CarbonReport {
+                total: CarbonEstimate::sci_numerator(18.0),
+                avoidable,
+                operational_gco2: 10.0,
+                operational_gco2_low: Some(1.0),
+                operational_gco2_high: Some(100.0),
+                embodied_gco2: 0.0,
+                transport_gco2: None,
+                database_gco2: Some(6.0),
+                messaging_gco2: None,
+                sci_per_trace: None,
+                functional_unit: String::new(),
+                uncertainty_model: uncertainty_model.to_string(),
+                energy_models: Vec::new(),
+            }),
+            database_waste: Some(crate::report::DatabaseWaste {
+                energy_kwh: 1.2,
+                waste_kwh: 0.2,
+                waste_gco2: Some(1.0),
+                energy_gco2: Some(6.0),
+                region: Some("eu-west-3".to_string()),
+                sql_waste_ratio: 0.0,
+                model: DB_WASTE_MODEL_SPECPOWER.to_string(),
+                in_totals,
+                placement: Some(HostPlacement::Dedicated),
+            }),
+            ..GreenSummary::disabled(0)
+        }
+    }
+
+    fn bounds_of(tier: &AvoidableTier) -> (f64, f64) {
+        (
+            tier.avoidable_gco2_low.expect("low bound"),
+            tier.avoidable_gco2_high.expect("high bound"),
+        )
+    }
+
+    /// The operational tier takes the bounds of `co2.avoidable` as scored.
+    /// The canonical tier rescales the operational bounds at the canonical
+    /// share, then adds each in-total host leg divided or multiplied by the
+    /// factor of that host's model, so a declared host keeps its one-sided
+    /// ceiling.
+    #[test]
+    fn canonical_tier_bounds_scale_the_operational_bounds_and_add_host_legs() {
+        use crate::report::DB_WASTE_MODEL_SPECPOWER;
+        let traces = vec![make_trace(make_n_plus_one_events())];
+        let operational = bounded_summary(true, UNCERTAINTY_MODEL);
+
+        let waste = compute_disclosure_waste(&traces, &operational, &detect_config(2));
+
+        let factor = host_factor(DB_WASTE_MODEL_SPECPOWER);
+        let db_canonical = waste
+            .database
+            .as_ref()
+            .and_then(|db| db.canonical_waste_gco2)
+            .expect("database carbon leg");
+        let (low, high) = bounds_of(&waste.canonical);
+        // The canonical ratio is 5 of 6 accounted ops on the application pool.
+        assert!(
+            (low - (avoidable_share(1.0, 5, 6) + db_canonical / factor.low)).abs() < 1e-9,
+            "{low}"
+        );
+        assert!(
+            (high - (avoidable_share(100.0, 5, 6) + db_canonical * factor.high)).abs() < 1e-9,
+            "{high}"
+        );
+        // The declared ceiling widens the low side more than the high side.
+        assert!(factor.low > factor.high);
+        let mid = waste.canonical.avoidable_gco2;
+        assert!(low <= mid && mid <= high, "{low} {mid} {high}");
+
+        // The operational tier is the avoidable estimate of the report.
+        assert_eq!(bounds_of(&waste.operational), (0.7, 30.0));
+
+        // A host outside the totals adds no leg to either bound.
+        let outside = bounded_summary(false, UNCERTAINTY_MODEL);
+        let waste = compute_disclosure_waste(&traces, &outside, &detect_config(2));
+        let (low, high) = bounds_of(&waste.canonical);
+        assert!((low - avoidable_share(1.0, 5, 6)).abs() < 1e-9, "{low}");
+        assert!((high - avoidable_share(100.0, 5, 6)).abs() < 1e-9, "{high}");
+    }
+
+    /// Without bounds of the current model the tiers carry none, rather than
+    /// a bracket made up from the mid value: no carbon report, a report from
+    /// before the bounds, another model, or a report missing either
+    /// operational bound.
+    #[test]
+    fn a_window_without_bounds_archives_none() {
+        let traces = vec![make_trace(make_n_plus_one_events())];
+        let no_co2 = GreenSummary {
+            co2: None,
+            ..bounded_summary(true, UNCERTAINTY_MODEL)
+        };
+        let without = |strip: fn(&mut CarbonReport)| {
+            let mut summary = bounded_summary(true, UNCERTAINTY_MODEL);
+            strip(summary.co2.as_mut().unwrap());
+            summary
+        };
+        // The operational tier reads `co2.avoidable`, so a report missing an
+        // operational bound still bounds it (`Some`), and the others do not.
+        let windows = [
+            ("no co2", no_co2, None),
+            ("empty model", bounded_summary(true, ""), None),
+            (
+                "other model",
+                bounded_summary(true, "another_model_v2"),
+                None,
+            ),
+            (
+                "no operational low",
+                without(|co2| co2.operational_gco2_low = None),
+                Some((0.7, 30.0)),
+            ),
+            (
+                "no operational high",
+                without(|co2| co2.operational_gco2_high = None),
+                Some((0.7, 30.0)),
+            ),
+        ];
+        for (name, operational, operational_bounds) in &windows {
+            let waste = compute_disclosure_waste(&traces, operational, &detect_config(2));
+            assert_eq!(waste.canonical.avoidable_gco2_low, None, "{name}");
+            assert_eq!(waste.canonical.avoidable_gco2_high, None, "{name}");
+            let (low, high) = operational_bounds.unzip();
+            assert_eq!(waste.operational.avoidable_gco2_low, low, "{name}");
+            assert_eq!(waste.operational.avoidable_gco2_high, high, "{name}");
+        }
+    }
+
+    /// The canonical host legs add up host by host, each bounded by the
+    /// factor of its own model: a measured Alumet host keeps a low bound
+    /// close to its figure and widens the high side, a declared broker the
+    /// reverse. A host outside the totals adds nothing.
+    #[test]
+    fn canonical_host_legs_add_each_host_at_its_own_factor() {
+        use crate::report::BROKER_WASTE_MODEL_SPECPOWER;
+        use crate::score::carbon::CO2_MODEL_ALUMET;
+        let host = |model: &str, gco2: f64, in_totals: bool| DisclosureDbWaste {
+            model: model.to_string(),
+            canonical_waste_kwh: gco2 / 10.0,
+            canonical_waste_gco2: Some(gco2),
+            in_totals,
+            ..DisclosureDbWaste::default()
+        };
+        let database = host(CO2_MODEL_ALUMET, 4.0, true);
+        let broker = host(BROKER_WASTE_MODEL_SPECPOWER, 2.0, true);
+        let measured = host_factor(CO2_MODEL_ALUMET);
+        let declared = host_factor(BROKER_WASTE_MODEL_SPECPOWER);
+        assert!(measured.low < measured.high, "{measured:?}");
+        assert!(declared.low > declared.high, "{declared:?}");
+
+        let legs = CanonicalHostLegs::of([Some(&database), Some(&broker)]);
+        assert!((legs.kwh - 0.6).abs() < 1e-12);
+        assert!((legs.gco2 - 6.0).abs() < 1e-12);
+        let low = 4.0 / measured.low + 2.0 / declared.low;
+        let high = 4.0 * measured.high + 2.0 * declared.high;
+        assert!((legs.gco2_low - low).abs() < 1e-12, "{}", legs.gco2_low);
+        assert!((legs.gco2_high - high).abs() < 1e-12, "{}", legs.gco2_high);
+
+        let outside = host(BROKER_WASTE_MODEL_SPECPOWER, 2.0, false);
+        let legs = CanonicalHostLegs::of([Some(&database), Some(&outside)]);
+        assert!((legs.gco2_low - 4.0 / measured.low).abs() < 1e-12);
+        assert!((legs.gco2_high - 4.0 * measured.high).abs() < 1e-12);
     }
 
     #[test]

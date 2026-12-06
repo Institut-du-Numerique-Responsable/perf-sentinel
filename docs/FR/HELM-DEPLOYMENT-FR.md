@@ -38,8 +38,8 @@ Une fois le pod prêt, pointez votre OpenTelemetry Collector vers `perf-sentinel
 Le chart est sentinel-only. Les utilisateurs composent Perf Sentinel avec le chart upstream [open-telemetry/opentelemetry-collector](https://github.com/open-telemetry/opentelemetry-helm-charts) plutôt que d'embarquer un collector qui dériverait des releases upstream.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/helm-topology_dark.svg">
-  <img alt="Topologie du déploiement Helm" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/helm-topology.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/helm-topology_fr_dark.svg">
+  <img alt="Topologie du déploiement Helm" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/helm-topology_fr.svg">
 </picture>
 
 ### Sampling du collector et ce qui atteint le daemon
@@ -58,7 +58,7 @@ Ce qui survit au sampling et ce qui n'y survit pas :
 | Détecteurs par trace (`n_plus_one`, `chatty_service`, `excessive_fanout`, `serialized_calls`, `pool_saturation`) | **Intacts sur les traces qui arrivent.** Les politiques head comme tail gardent ou jettent des traces entières, donc une trace conservée contient toujours sa boucle N+1 complète.                                              |
 | Couverture                                                                                                       | Dégradée. Un pattern présent sur une petite part du trafic peut être entièrement écarté et ne jamais remonter.                                                                                                                  |
 | Comptes absolus (findings, occurrences, totaux Prometheus)                                                       | Sous-estimés, silencieusement. Ils décrivent l'échantillon, et rien ne les remet à l'échelle.                                                                                                                                   |
-| Ratios (ratio de gaspillage I/O, et les chiffres GreenOps qui en dérivent)                                       | Non biaisés sous un sampler uniforme, qui touche numérateur et dénominateur de la même façon. Les politiques `errors` et `slow` d'un tail sampler biaisent la rétention vers les traces lourdes, et le ratio dérive avec elles. |
+| Ratios (ratio de gaspillage I/O, et les chiffres GreenOps qui en dérivent)                                       | Convergents (un ratio de sommes sur un échantillon uniforme de traces) sous un sampler uniforme, qui touche numérateur et dénominateur de la même façon. Les politiques `errors` et `slow` d'un tail sampler biaisent la rétention vers les traces lourdes, et le ratio dérive avec elles. |
 | Corrélation cross-trace                                                                                          | De fait inactive. `[daemon.correlation] min_co_occurrences` exige qu'une paire se répète dans la fenêtre, ce qui survit rarement à un échantillon de 10%.                                                                       |
 
 **Donnez à Perf Sentinel son propre pipeline non samplé.** Le sampling

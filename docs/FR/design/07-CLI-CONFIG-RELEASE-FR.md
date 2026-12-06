@@ -522,7 +522,7 @@ Le quality gate `analyze --ci` n'est pas dupliqué sur `diff` : le diff lui-mêm
 
 `report/interpret.rs` transforme deux métriques brutes en une étiquette `healthy | moderate | high | critical`. Les étiquettes sont une aide au rendu, mais trois des seuils derrière elles ne sont pas arbitraires, et la différence compte pour qui serait tenté de les régler.
 
-- `IIS_HIGH` (5.0) est ancré sur le `n_plus_one_threshold` par défaut du détecteur N+1. Un endpoint qui l'atteint est arithmétiquement au point où `detect_n_plus_one` commence à émettre.
+- `IIS_HIGH` (5.0) est égal par choix au `n_plus_one_threshold` par défaut du détecteur N+1, et un test garde-fou garde les deux valeurs ensemble. Elles ne comptent pas la même chose : l'IIS fait la moyenne de toutes les opérations d'I/O par requête, le détecteur compte les répétitions d'un même gabarit normalisé, donc un IIS de 5 n'implique pas un finding N+1.
 - `IIS_CRITICAL` (10.0) est mécaniquement ancré sur `detect::n_plus_one::CRITICAL_OCCURRENCE_THRESHOLD`, avec un test garde-fou qui casse le build si l'une des deux valeurs bouge sans l'autre.
 - `IIS_MODERATE` (2.0) est une règle empirique, pas une mesure : l'intuition qu'un endpoint CRUD typique fait une ou deux opérations d'I/O par requête. Attendez-vous à y voir beaucoup d'endpoints légitimes.
 - `WASTE_RATIO_HIGH` (0.30) est ancré sur l'`io_waste_ratio_max` par défaut, pas sur la valeur configurée par l'opérateur. La gate est une politique utilisateur, l'interprétation est une heuristique fixe, et un lecteur qui compare deux rapports a besoin que le second veuille dire la même chose dans les deux.

@@ -1402,7 +1402,7 @@ avec un nouveau `ledger_id`, dont le premier jour est un `gap`.
 - `limit` : lignes par page, 1000 par défaut. Aucune page ne porte plus
   de 5000 lignes, et un `limit` à 0 ou au-delà de 5000 répond `400`. Une
   page s'arrête aussi vers 4 Mio de JSON, avant `limit` quand les
-  signatures sont longues.
+  signatures sont longues ou les objets de jour volumineux.
 
 **Forme de la réponse :** un objet :
 
@@ -1473,11 +1473,15 @@ Chaque objet de `days` :
 | `sampling_rate`         | number  | `[daemon] sampling_rate` : les comptes couvrent cette part des traces                        |
 | `thresholds`            | object  | Les seuils appliqués par le daemon, constants pour un `ledger_id`, voir plus bas             |
 | `avoidable_gco2`        | number  | CO₂ évitable des lots analysés du jour, en gCO₂eq : l'estimation opérationnelle de `green_summary.co2.avoidable.mid`. Absent quand le scoring green est coupé, qu'aucun lot n'a résolu de région ou qu'aucun lot ne l'a apporté |
-| `avoidable_gco2_low`    | number  | La borne basse de la même estimation (`green_summary.co2.avoidable.low`), pour un chiffre prudent de type "au moins" |
+| `avoidable_gco2_low`    | number  | La borne basse de la fourchette dérivée de la même estimation (`green_summary.co2.avoidable.low`), pas un minimum prouvé |
+| `avoidable_gco2_high`   | number  | La borne haute de la même fourchette (`green_summary.co2.avoidable.high`), sommée sur les lots du jour comme les deux autres. Absente avec elles |
 | `avoidable_io_ops`      | number  | I/O évitables des mêmes lots, dédupliquées par lot comme `green_summary.avoidable_io_ops` |
 | `total_io_ops`          | number  | I/O totales des mêmes lots (`green_summary.total_io_ops`). `avoidable_io_ops / total_io_ops` est le ratio de gaspillage du jour, qui ne bouge pas avec le trafic comme un volume absolu |
+| `energy_models`         | array   | Les étiquettes de modèle d'énergie des lots du jour (`green_summary.co2.energy_models` : `io_proxy_v1`, `io_proxy_v2`, `io_proxy_v3`, `io_proxy_v3+cal`, `alumet_rapl`, `scaphandre_rapl`, `kepler_ebpf`, `redfish_bmc`, `cloud_specpower`), triées et sans doublon. Une nouvelle étiquette au milieu d'une tendance marque un changement de méthode. Absent tant qu'aucun lot n'a apporté de carbone |
+| `traces_analyzed`       | number  | Traces que l'analyse a scorées ce jour-là, après échantillonnage, qu'un lot ait apporté du carbone ou non. Toujours présent, `0` un jour sans trace. Diviser les chiffres du jour par lui normalise une tendance par le trafic |
+| `traces_by_service`     | object  | Traces dans lesquelles chaque service apparaît ce jour-là, sous la forme `{"service": nombre}`, un service étant compté une fois par trace. Un jour garde au plus 256 noms de service, moins que les métriques, pour qu'un objet de jour reste petit, et les traces des suivants s'additionnent sous la clé `_other`, comme celles d'un nom vide, de plus de 256 octets ou portant un caractère de contrôle. Absent tant qu'il est vide |
 
-Les quatre champs carbone sont présents ensemble ou absents ensemble.
+Les cinq champs carbone sont présents ensemble ou absents ensemble.
 Leur rapport, `avoidable_gco2 / avoidable_io_ops`, donne les grammes par
 opération d'I/O évitable du jour, en moyenne sur toutes les opérations
 évitables : une opération dont la span n'a résolu aucune région ne porte
@@ -1485,24 +1489,34 @@ pas de carbone applicatif dans `avoidable_gco2`, et un jour qui en compte
 lit donc moins par opération. Appliqué au `extra_io_ops` d'une
 signature, il ne donne qu'un ordre de grandeur, puisque `extra_io_ops`
 n'est pas dédupliqué entre findings comme le `avoidable_io_ops` d'un
-lot. Comme les compteurs, les quatre sommes couvrent la part
-`sampling_rate` des traces : les rapports valent tels quels, un chiffre
-absolu se divise par `sampling_rate`.
+lot. Comme les compteurs, les cinq sommes et `traces_analyzed`
+couvrent la part `sampling_rate` des traces : les rapports valent tels
+quels, un chiffre absolu se divise par `sampling_rate`.
 
 Les clés de `thresholds`, leur réglage `[detection]` et quand un
 passage compte comme en dessous :
 
-| Clé                         | Réglage                                | En dessous                                   |
-|-----------------------------|----------------------------------------|----------------------------------------------|
-| `slow_query_threshold_ms`   | `slow_query_threshold_ms`              | Au plus ce nombre de ms                      |
-| `slow_http_threshold_ms`    | `slow_query_threshold_ms`              | Au plus ce nombre de ms                      |
-| `max_fanout`                | `max_fanout`                           | Au plus ce nombre d'enfants                  |
-| `chatty_threshold`          | `chatty_service_min_calls`             | Au plus ce nombre d'appels                   |
-| `pool_saturation_threshold` | `pool_saturation_concurrent_threshold` | Moins que ce nombre de requêtes concurrentes |
-| `serialized_min_calls`      | `serialized_min_sequential`            | Une chaîne plus courte que ce nombre         |
+| Clé                         | Réglage                                | En dessous                                               |
+|-----------------------------|----------------------------------------|----------------------------------------------------------|
+| `slow_query_threshold_ms`   | `slow_query_threshold_ms`              | Au plus ce nombre de ms                                  |
+| `slow_http_threshold_ms`    | `slow_query_threshold_ms`              | Au plus ce nombre de ms                                  |
+| `max_fanout`                | `max_fanout`                           | Au plus ce nombre d'enfants                              |
+| `chatty_threshold`          | `chatty_service_min_calls`             | Au plus ce nombre d'appels                               |
+| `pool_saturation_threshold` | `pool_saturation_concurrent_threshold` | Moins que ce nombre de requêtes concurrentes             |
+| `serialized_min_calls`      | `serialized_min_sequential`            | Une chaîne plus courte que ce nombre                     |
+| `n_plus_one_threshold`      | `n_plus_one_min_occurrences`           | Non surveillé, voir plus bas                             |
+| `n_plus_one_window_ms`      | `window_duration_ms`                   | Pas un seuil, voir plus bas                              |
 
 Le moteur n'a qu'un réglage de lenteur, les deux clés lentes le portent
-donc, et `slow_messaging` se compare à `slow_query_threshold_ms`.
+donc, et `slow_messaging` se compare à `slow_query_threshold_ms`. Les
+détecteurs de redondance signalent dès 2 occurrences, une valeur fixe,
+et n'ont donc pas de clé. Le N+1 n'est pas un type surveillé, aucun
+passage n'est donc compté sous `n_plus_one_threshold`.
+`n_plus_one_window_ms` est la fenêtre dans laquelle les occurrences N+1
+sont comptées, pas un seuil. Un changement
+de l'une ou l'autre clé N+1 entre deux jours d'une tendance signifie
+que les détections de ces jours ont été mesurées sous des réglages
+différents.
 
 Une détection va dans le débordement de son jour quand sa signature est
 nouvelle au-delà de `[daemon.detections] max_signatures_per_day`, dépasse
@@ -1589,11 +1603,15 @@ curl -sS -G http://127.0.0.1:4318/api/detections --data-urlencode limit=2 \
       "shed_traces": 0,
       "ingest_rejected": 0,
       "sampling_rate": 1.0,
-      "thresholds": {"slow_query_threshold_ms": 500, "slow_http_threshold_ms": 500, "max_fanout": 20, "chatty_threshold": 15, "pool_saturation_threshold": 10, "serialized_min_calls": 3},
+      "thresholds": {"slow_query_threshold_ms": 500, "slow_http_threshold_ms": 500, "max_fanout": 20, "chatty_threshold": 15, "pool_saturation_threshold": 10, "serialized_min_calls": 3, "n_plus_one_threshold": 5, "n_plus_one_window_ms": 500},
       "avoidable_gco2": 0.0042,
       "avoidable_gco2_low": 0.0021,
+      "avoidable_gco2_high": 0.0105,
       "avoidable_io_ops": 55,
-      "total_io_ops": 610
+      "total_io_ops": 610,
+      "energy_models": ["io_proxy_v3"],
+      "traces_analyzed": 1840,
+      "traces_by_service": {"billing-svc": 610, "order-svc": 1230}
     }
   ],
   "next_after": "20754:n_plus_one_sql:order-svc:_api_v1_orders:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -1623,11 +1641,15 @@ La troisième page clôt le parcours, `next_after` vaut `null` :
       "shed_traces": 0,
       "ingest_rejected": 0,
       "sampling_rate": 1.0,
-      "thresholds": {"slow_query_threshold_ms": 500, "slow_http_threshold_ms": 500, "max_fanout": 20, "chatty_threshold": 15, "pool_saturation_threshold": 10, "serialized_min_calls": 3},
+      "thresholds": {"slow_query_threshold_ms": 500, "slow_http_threshold_ms": 500, "max_fanout": 20, "chatty_threshold": 15, "pool_saturation_threshold": 10, "serialized_min_calls": 3, "n_plus_one_threshold": 5, "n_plus_one_window_ms": 500},
       "avoidable_gco2": 0.0025,
       "avoidable_gco2_low": 0.0012,
+      "avoidable_gco2_high": 0.0062,
       "avoidable_io_ops": 31,
-      "total_io_ops": 402
+      "total_io_ops": 402,
+      "energy_models": ["io_proxy_v3"],
+      "traces_analyzed": 960,
+      "traces_by_service": {"billing-svc": 310, "order-svc": 650}
     }
   ],
   "next_after": null

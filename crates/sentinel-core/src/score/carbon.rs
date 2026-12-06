@@ -15,6 +15,7 @@ use crate::event::SpanEvent;
 use crate::score::electricity_maps::config::{
     ApiVersion, ElectricityMapsConfig, EmissionFactorType, TemporalGranularity,
 };
+use crate::score::uncertainty::{Bounds, proxy_path_factor};
 
 pub use super::carbon_profiles::HourlyProfile;
 pub(crate) use super::carbon_profiles::HourlyProfileRef;
@@ -65,13 +66,6 @@ pub const NETWORK_ENERGY_PER_BYTE_KWH_LOW: f64 = 0.000_000_000_001;
 /// Bracket high bound, 0.059 kWh/GB (Sustainable Web Design Model v4
 /// operational network segment, includes access networks, a ceiling).
 pub const NETWORK_ENERGY_PER_BYTE_KWH_HIGH: f64 = 0.000_000_000_059;
-
-/// Lower bound factor for the CO₂ confidence interval (`low = mid × 0.5`).
-/// 2x multiplicative uncertainty, log-symmetric.
-pub const CO2_LOW_FACTOR: f64 = 0.5;
-
-/// Upper bound factor for the CO₂ confidence interval (`high = mid × 2.0`).
-pub const CO2_HIGH_FACTOR: f64 = 2.0;
 
 /// Carbon estimation model: flat annual proxy.
 pub const CO2_MODEL: &str = "io_proxy_v1";
@@ -270,7 +264,8 @@ impl EnergyEntry {
     }
 }
 
-/// CO₂ point estimate with 2x multiplicative uncertainty interval.
+/// CO₂ point estimate with its low and high bounds, derived term by term
+/// by [`crate::score::uncertainty`].
 ///
 /// `model` and `methodology` are `String` (not `&'static str`) so the
 /// struct can be round-tripped through serde. In-process construction
@@ -286,51 +281,48 @@ pub struct CarbonEstimate {
 }
 
 impl CarbonEstimate {
-    /// Derive `low`/`high` from midpoint using multiplicative factors.
-    pub(crate) fn new_with_model(mid: f64, model: &'static str, methodology: &'static str) -> Self {
+    /// An estimate carrying already derived bounds.
+    pub(crate) fn from_bounds(bounds: Bounds, model: &str, methodology: &str) -> Self {
         Self {
-            low: mid * CO2_LOW_FACTOR,
-            mid,
-            high: mid * CO2_HIGH_FACTOR,
+            low: bounds.low,
+            mid: bounds.mid,
+            high: bounds.high,
             model: model.to_string(),
             methodology: methodology.to_string(),
         }
     }
 
-    /// Same model and methodology at a new midpoint, with the bracket
-    /// rebuilt from the same factors.
-    pub(crate) fn rescaled(&self, mid: f64) -> Self {
-        Self {
-            low: mid * CO2_LOW_FACTOR,
-            mid,
-            high: mid * CO2_HIGH_FACTOR,
-            model: self.model.clone(),
-            methodology: self.methodology.clone(),
+    /// The low, mid and high values of this estimate.
+    #[must_use]
+    pub fn bounds(&self) -> Bounds {
+        Bounds {
+            low: self.low,
+            mid: self.mid,
+            high: self.high,
         }
     }
 
-    /// SCI v1.0 numerator estimate with default proxy v1 model.
+    /// SCI v1.0 numerator estimate with default proxy v1 model. A bare
+    /// figure does not say which energy path produced it, so its bounds take
+    /// [`proxy_path_factor`], the widest group.
     #[must_use]
     pub fn sci_numerator(mid: f64) -> Self {
-        Self::new_with_model(mid, CO2_MODEL, METHODOLOGY_SCI_NUMERATOR)
+        Self::from_bounds(
+            Bounds::of(mid, proxy_path_factor()),
+            CO2_MODEL,
+            METHODOLOGY_SCI_NUMERATOR,
+        )
     }
 
-    /// Avoidable CO₂ estimate with default proxy v1 model.
+    /// Avoidable CO₂ estimate with default proxy v1 model, bounded like
+    /// [`Self::sci_numerator`].
     #[must_use]
     pub fn operational_ratio(mid: f64) -> Self {
-        Self::new_with_model(mid, CO2_MODEL, METHODOLOGY_OPERATIONAL_RATIO)
-    }
-
-    /// SCI v1.0 numerator estimate with explicit model tag.
-    #[must_use]
-    pub fn sci_numerator_with_model(mid: f64, model: &'static str) -> Self {
-        Self::new_with_model(mid, model, METHODOLOGY_SCI_NUMERATOR)
-    }
-
-    /// Avoidable CO₂ estimate with explicit model tag.
-    #[must_use]
-    pub fn operational_ratio_with_model(mid: f64, model: &'static str) -> Self {
-        Self::new_with_model(mid, model, METHODOLOGY_OPERATIONAL_RATIO)
+        Self::from_bounds(
+            Bounds::of(mid, proxy_path_factor()),
+            CO2_MODEL,
+            METHODOLOGY_OPERATIONAL_RATIO,
+        )
     }
 }
 
@@ -339,7 +331,8 @@ impl CarbonEstimate {
 /// Carries the per-run carbon estimate with two SCI-aligned views:
 /// `total` is the SCI numerator `(E × I) + M` summed over analyzed traces,
 /// `avoidable` is the region-blind operational ratio approximation.
-/// Each estimate carries a 2× multiplicative uncertainty bracket.
+/// Each estimate carries low and high bounds derived term by term under
+/// [`Self::uncertainty_model`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CarbonReport {
     /// Total estimated CO₂ (operational + embodied + transport, plus the
@@ -354,6 +347,13 @@ pub struct CarbonReport {
     pub avoidable: CarbonEstimate,
     /// SCI `O = E × I` term: operational emissions from running the workload.
     pub operational_gco2: f64,
+    /// Low bound of `operational_gco2`, the sum of the low bounds of its
+    /// energy model groups. Absent only on reports older than the bounds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub operational_gco2_low: Option<f64>,
+    /// High bound of `operational_gco2`, the twin of `operational_gco2_low`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub operational_gco2_high: Option<f64>,
     /// SCI `M` term: embodied hardware emissions amortized per request.
     /// Region-independent.
     pub embodied_gco2: f64,
@@ -383,6 +383,15 @@ pub struct CarbonReport {
     /// database read-or-write functional unit. Empty only on old baselines.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub functional_unit: String,
+    /// Identifier of the model behind every low and high bound of this
+    /// report ([`crate::score::uncertainty::UNCERTAINTY_MODEL`]). Empty only
+    /// on reports older than the bounds.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub uncertainty_model: String,
+    /// Energy model tags of the window's operational groups, sorted and
+    /// without duplicates. Empty when no span resolved a region.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub energy_models: Vec<String>,
 }
 
 /// Whether a region row used the flat annual, 24-hour, monthly x hourly profile,
@@ -823,9 +832,9 @@ impl Provider {
 }
 
 /// Hand-refreshed rows: regions on subnational grids. The refresh
-/// source (Ember) is national-only and these grids diverge beyond the
-/// 2x uncertainty bracket (us-west-2 = 89, hydro Oregon, vs ~370 US
-/// national). Values: CCF and Electricity Maps 2023-2024
+/// source (Ember) is national-only and these grids diverge from the
+/// national value by more than the x1.5 intensity factor of the annual
+/// table (us-west-2 = 89, hydro Oregon, vs ~370 US national). Values: CCF and Electricity Maps 2023-2024
 /// consumption-based averages. The `ca` rows carry a hydro-dominant
 /// zone value and the `br` rows the BR-CS (Central-South) zone value
 /// containing Sao Paulo. Both hourly profiles are normalized to those

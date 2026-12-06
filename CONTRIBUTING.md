@@ -198,7 +198,7 @@ The [references page](https://perf-sentinel.dev/references#figurer) names an org
 ### Language
 
 - All code, comments, doc comments, error messages and CLI output must be in **English**.
-- French is used only in `README-FR.md`, `site-data/technologies-fr.json`, the `docs/FR/` mirror, the `examples/FR/` dashboards and the translation table of `scripts/translate-dashboards-fr.py` that generates them.
+- French is used only in `README-FR.md`, `site-data/technologies-fr.json`, the `docs/FR/` mirror, the `examples/FR/` dashboards with the translation table of `scripts/translate-dashboards-fr.py` that generates them, the `FR` wording table of the share cards in `crates/sentinel-core/src/report/card/copy.rs`, and the French diagrams: the `_fr` sources and SVGs under `docs/diagrams/`, with the `FR` label tables of `docs/diagrams/src/build/` that generate them.
 
 ### Commit messages
 
@@ -322,7 +322,7 @@ When changing the underlying fixture (`tests/fixtures/report_realistic.json`), t
 
 ### Architecture diagrams
 
-Pipeline diagrams under `docs/diagrams/svg/` are committed SVGs hand-edited or exported from a draw tool. There is no automated regeneration pipeline. Update them manually when the pipeline architecture changes.
+The diagrams with a source in `docs/diagrams/src/` are generated: edit the figure's module under `docs/diagrams/src/build/` and rebuild the sources and the SVGs, English and French, with `build.py`, as [docs/diagrams/src/build/README.md](docs/diagrams/src/build/README.md) explains. The one exception is `docs/diagrams/svg/cli-commands.svg`, drawn by hand in Figma from the outline in `docs/diagrams/mmd/cli-commands.mmd`, the only file left in that folder: update both by hand when the commands change.
 
 ### Running tests
 

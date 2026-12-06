@@ -7,6 +7,10 @@ use crate::score::carbon::{
     CO2_MODEL_ALUMET, CO2_MODEL_EMAPS, CO2_MODEL_SCAPHANDRE, CarbonContext, DbEnergyContext,
     ENERGY_PER_IO_OP_KWH, IntensitySource, RealTimeIntensityEntry, UNKNOWN_REGION, db_waste_gco2,
 };
+use crate::score::uncertainty::{
+    Bounds, Factor, K_E_IO_PROXY, K_E_IO_PROXY_CALIBRATED, K_E_RAPL, K_EMBODIED, K_I_ANNUAL_TABLE,
+    K_PUE_PROVIDER, combine, host_factor,
+};
 use crate::test_helpers::{make_http_event, make_sql_event, make_trace};
 
 #[test]
@@ -796,9 +800,24 @@ fn score_with(ctx: &CarbonContext) -> GreenSummary {
     score_green(&traces, findings, Some(ctx)).1
 }
 
-fn assert_bracket(e: &carbon::CarbonEstimate) {
-    assert!((e.low - e.mid * 0.5).abs() < 1e-12, "{e:?}");
-    assert!((e.high - e.mid * 2.0).abs() < 1e-12, "{e:?}");
+/// `e` is `base` plus the bounds of each host term `gco2` under `f`.
+fn assert_hosts_add_bounds(
+    e: &carbon::CarbonEstimate,
+    base: &carbon::CarbonEstimate,
+    gco2: [f64; 2],
+    f: Factor,
+) {
+    let expected = gco2
+        .iter()
+        .fold(base.bounds(), |b, &g| b.plus(Bounds::of(g, f)));
+    let got = e.bounds();
+    for (a, b) in [
+        (got.low, expected.low),
+        (got.mid, expected.mid),
+        (got.high, expected.high),
+    ] {
+        assert!((a - b).abs() < 1e-12, "{e:?} vs {expected:?}");
+    }
 }
 
 #[test]
@@ -831,16 +850,18 @@ fn measured_hosts_enter_the_window_totals() {
     let transport = co2.transport_gco2.unwrap_or(0.0);
     let expected_total = co2.operational_gco2 + co2.embodied_gco2 + transport + g_db + g_msg;
     assert!((co2.total.mid - expected_total).abs() < 1e-12);
-    assert_bracket(&co2.total);
+    // Each measured host adds its own bounds to the application ones.
+    let f = host_factor(CO2_MODEL_ALUMET);
+    let bare_co2 = bare.co2.as_ref().unwrap();
+    assert_hosts_add_bounds(&co2.total, &bare_co2.total, [g_db, g_msg], f);
     let r_sql = 5.0 / 6.0;
     let r_msg = 3.0 / 4.0;
-    let bare_co2 = bare.co2.as_ref().unwrap();
     let expected_avoidable = bare_co2.avoidable.mid + g_db * r_sql + g_msg * r_msg;
     assert!((co2.avoidable.mid - expected_avoidable).abs() < 1e-12);
-    assert_bracket(&co2.avoidable);
+    let waste = [db.waste_gco2.unwrap(), mw.waste_gco2.unwrap()];
+    assert_hosts_add_bounds(&co2.avoidable, &bare_co2.avoidable, waste, f);
     let sci = co2.sci_per_trace.as_ref().unwrap();
-    assert!((sci.mid - co2.total.mid).abs() < 1e-12, "one trace");
-    assert_bracket(sci);
+    assert_eq!(sci.bounds(), co2.total.bounds(), "one trace");
     assert_eq!(co2.total.methodology, "sci_v1_numerator+transport+hosts");
     assert_eq!(co2.avoidable.methodology, "sci_v1_operational_ratio+hosts");
     assert_eq!(sci.methodology, "sci_v1_intensity");
@@ -1135,9 +1156,11 @@ fn co2_computed_when_region_set() {
     // Distinct methodology values for total (numerator) vs avoidable (ratio).
     assert_eq!(co2.total.methodology, "sci_v1_numerator+transport");
     assert_eq!(co2.avoidable.methodology, "sci_v1_operational_ratio");
-    // 2× multiplicative uncertainty bracket.
-    assert!((co2.total.low - co2.total.mid * 0.5).abs() < f64::EPSILON);
-    assert!((co2.total.high - co2.total.mid * 2.0).abs() < f64::EPSILON);
+    // No embodied and no transport here, so the bounds of the total are
+    // those of the operational term.
+    assert_eq!(co2.operational_gco2_low, Some(co2.total.low));
+    assert_eq!(co2.operational_gco2_high, Some(co2.total.high));
+    assert!(co2.total.low < co2.total.mid && co2.total.mid < co2.total.high);
 
     // SCI per-R intensity emitted. With a single trace R=1, so the
     // intensity equals the numerator footprint. Methodology and functional
@@ -1183,8 +1206,10 @@ fn sci_per_trace_divides_numerator_by_trace_count() {
 
     let co2 = summary.co2.as_ref().expect("co2 should be present");
     let sci = co2.sci_per_trace.as_ref().expect("sci_per_trace present");
-    // Intensity = numerator / R, with R = 2 traces.
+    // Intensity = numerator / R, with R = 2 traces, bounds included.
     assert!((sci.mid - co2.total.mid / 2.0).abs() < f64::EPSILON);
+    assert!((sci.low - co2.total.low / 2.0).abs() < f64::EPSILON);
+    assert!((sci.high - co2.total.high / 2.0).abs() < f64::EPSILON);
     assert_eq!(sci.methodology, "sci_v1_intensity");
     assert_eq!(co2.functional_unit, "trace");
 }
@@ -1668,12 +1693,13 @@ fn confidence_interval_factors_match_constants() {
     let (_, summary, _) = score_green(&[trace], vec![], Some(&ctx));
     let co2 = summary.co2.as_ref().unwrap();
 
-    // Total
-    assert!((co2.total.low - co2.total.mid * 0.5).abs() < f64::EPSILON);
-    assert!((co2.total.high - co2.total.mid * 2.0).abs() < f64::EPSILON);
+    // Total: one proxy group under the provider PUE and the annual table,
+    // no embodied and no transport.
+    let k = group_factor(K_E_IO_PROXY);
+    assert!((co2.total.low - co2.total.mid / k.low).abs() < 1e-12);
+    assert!((co2.total.high - co2.total.mid * k.high).abs() < 1e-12);
     // Avoidable (with no findings, mid is 0, so low and high are 0 too)
-    assert!((co2.avoidable.low - co2.avoidable.mid * 0.5).abs() < f64::EPSILON);
-    assert!((co2.avoidable.high - co2.avoidable.mid * 2.0).abs() < f64::EPSILON);
+    assert_eq!(co2.avoidable.bounds(), Bounds::default());
 }
 
 #[test]
@@ -2708,11 +2734,15 @@ fn calibration_with_one_service(service: &str, factor: f64) -> crate::calibrate:
         crate::calibrate::ServiceCalibration {
             factor,
             measured_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH * factor,
+            total_ops: None,
+            total_energy_kwh: None,
+            mean_weight: None,
         },
     );
     crate::calibrate::CalibrationData {
         calibration: crate::calibrate::CalibrationSection {
             base_energy_per_io_op_kwh: ENERGY_PER_IO_OP_KWH,
+            per_operation_coefficients: None,
             services,
         },
     }
@@ -2915,6 +2945,7 @@ fn per_service_energy_model_inherits_cal_suffix_when_proxy() {
     let cal_data = crate::calibrate::CalibrationData {
         calibration: crate::calibrate::CalibrationSection {
             base_energy_per_io_op_kwh: ENERGY_PER_IO_OP_KWH,
+            per_operation_coefficients: None,
             services: {
                 let mut m = HashMap::new();
                 m.insert(
@@ -2922,6 +2953,9 @@ fn per_service_energy_model_inherits_cal_suffix_when_proxy() {
                     crate::calibrate::ServiceCalibration {
                         factor: 1.5,
                         measured_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH * 1.5,
+                        total_ops: None,
+                        total_energy_kwh: None,
+                        mean_weight: None,
                     },
                 );
                 m
@@ -3645,6 +3679,7 @@ fn calibration_factor_scales_proxy_energy() {
     let cal_data = crate::calibrate::CalibrationData {
         calibration: crate::calibrate::CalibrationSection {
             base_energy_per_io_op_kwh: ENERGY_PER_IO_OP_KWH,
+            per_operation_coefficients: None,
             services: {
                 let mut m = HashMap::new();
                 m.insert(
@@ -3652,6 +3687,9 @@ fn calibration_factor_scales_proxy_energy() {
                     crate::calibrate::ServiceCalibration {
                         factor: 2.0,
                         measured_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH * 2.0,
+                        total_ops: None,
+                        total_energy_kwh: None,
+                        mean_weight: None,
                     },
                 );
                 m
@@ -3674,12 +3712,66 @@ fn calibration_factor_scales_proxy_energy() {
     );
 }
 
+/// Score the 4-SELECT `order-svc` trace with weights on and the given
+/// calibration entry, and return the energy booked on `order-svc`.
+fn order_svc_energy_with_weights(entry: crate::calibrate::ServiceCalibration) -> f64 {
+    let ctx = CarbonContext {
+        default_region: None,
+        use_hourly_profiles: false,
+        per_operation_coefficients: true,
+        calibration: Some(crate::calibrate::CalibrationData {
+            calibration: crate::calibrate::CalibrationSection {
+                base_energy_per_io_op_kwh: ENERGY_PER_IO_OP_KWH,
+                per_operation_coefficients: Some(true),
+                services: HashMap::from([("order-svc".to_string(), entry)]),
+            },
+        }),
+        ..CarbonContext::default()
+    };
+    let trace = make_trace_with_region("t", "eu-west-3", 4);
+    let (_, summary, _) = score_green(&[trace], vec![], Some(&ctx));
+    summary.per_service_energy_kwh["order-svc"]
+}
+
+#[test]
+fn calibrated_select_only_service_scores_its_measured_energy() {
+    // The calibration measured 3e-7 kWh per op on a SELECT-only service
+    // (mean weight 0.5): with weights on, each SELECT is billed that
+    // measurement, not half of it, whatever the stored factor says (3.0 is
+    // the flat one, a weighted run would store 6.0).
+    let energy = order_svc_energy_with_weights(crate::calibrate::ServiceCalibration {
+        factor: 3.0,
+        measured_energy_per_op_kwh: 3e-7,
+        total_ops: Some(4_000),
+        total_energy_kwh: Some(1.2e-3),
+        mean_weight: Some(0.5),
+    });
+    assert!((energy - 4.0 * 3e-7).abs() < 1e-15, "{energy}");
+}
+
+#[test]
+fn old_calibration_file_scores_the_measured_energy_with_weights_on() {
+    // A file written before per-verb weighting has no mean weight: its
+    // factor prices the flat proxy, weights ignored for that service. The
+    // pair is deliberately inconsistent (5e-7 is not 2.0 x the 1e-7 base) so
+    // the test pins ENERGY_PER_IO_OP_KWH x factor and not the measured figure.
+    let energy = order_svc_energy_with_weights(crate::calibrate::ServiceCalibration {
+        factor: 2.0,
+        measured_energy_per_op_kwh: 5e-7,
+        total_ops: None,
+        total_energy_kwh: None,
+        mean_weight: None,
+    });
+    assert!((energy - 4.0 * 2e-7).abs() < 1e-15, "{energy}");
+}
+
 #[test]
 fn calibration_appends_cal_suffix_to_model_tag() {
     let trace = make_trace_with_region("trace-1", "eu-west-3", 4);
     let cal_data = crate::calibrate::CalibrationData {
         calibration: crate::calibrate::CalibrationSection {
             base_energy_per_io_op_kwh: ENERGY_PER_IO_OP_KWH,
+            per_operation_coefficients: None,
             services: {
                 let mut m = HashMap::new();
                 m.insert(
@@ -3687,6 +3779,9 @@ fn calibration_appends_cal_suffix_to_model_tag() {
                     crate::calibrate::ServiceCalibration {
                         factor: 1.5,
                         measured_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH * 1.5,
+                        total_ops: None,
+                        total_energy_kwh: None,
+                        mean_weight: None,
                     },
                 );
                 m
@@ -3719,6 +3814,7 @@ fn calibration_not_applied_when_scaphandre_overrides() {
     let cal_data = crate::calibrate::CalibrationData {
         calibration: crate::calibrate::CalibrationSection {
             base_energy_per_io_op_kwh: ENERGY_PER_IO_OP_KWH,
+            per_operation_coefficients: None,
             services: {
                 let mut m = HashMap::new();
                 m.insert(
@@ -3726,6 +3822,9 @@ fn calibration_not_applied_when_scaphandre_overrides() {
                     crate::calibrate::ServiceCalibration {
                         factor: 3.0,
                         measured_energy_per_op_kwh: ENERGY_PER_IO_OP_KWH * 3.0,
+                        total_ops: None,
+                        total_energy_kwh: None,
+                        mean_weight: None,
                     },
                 );
                 m
@@ -4109,4 +4208,284 @@ fn a_pair_mixing_spans_with_and_without_a_region_loses_at_most_its_unknown_spans
     assert_eq!(summary.avoidable_io_ops, 9);
     assert_eq!(summary.accounted_io_ops, 10);
     assert_eq!(summary.accounted_avoidable_io_ops, 8);
+}
+
+// --- derived carbon bounds ---
+
+/// Base context of the bound tests: flat annual intensity, flat proxy
+/// coefficient, 0.001 g embodied per trace. Spans carry their region.
+fn bounds_ctx() -> CarbonContext {
+    CarbonContext {
+        embodied_per_request_gco2: 0.001,
+        use_hourly_profiles: false,
+        per_operation_coefficients: false,
+        ..CarbonContext::default()
+    }
+}
+
+/// Six proxy spans in eu-west-3 (provider PUE 1.15), no finding.
+fn score_proxy_window() -> carbon::CarbonReport {
+    let trace = make_trace_with_region("t1", "eu-west-3", 6);
+    score_green(&[trace], vec![], Some(&bounds_ctx()))
+        .1
+        .co2
+        .expect("co2")
+}
+
+/// Six spans in eu-west-3 with one N+1 finding over them (5 avoidable).
+fn score_n_plus_one_window(ctx: &CarbonContext) -> GreenSummary {
+    let trace = make_trace_with_region("trace-1", "eu-west-3", 6);
+    let finding = crate::test_helpers::make_finding(FindingType::NPlusOneSql, Severity::Warning);
+    score_green(&[trace], vec![finding], Some(ctx)).1
+}
+
+/// Four spans of `order-svc` and four of `billing-svc`, all in eu-west-3,
+/// scored under `ctx`.
+fn score_two_service_window(ctx: &CarbonContext) -> GreenSummary {
+    let event = |i: usize, service: &str| {
+        let mut e = make_sql_event(
+            "t1",
+            &format!("span-{service}-{i}"),
+            &format!("SELECT * FROM t WHERE id = {i}"),
+            &format!("2025-07-10T14:32:01.{:03}Z", i * 50),
+        );
+        e.cloud_region = Some(Arc::from("eu-west-3"));
+        e.service = Arc::from(service);
+        e
+    };
+    let events = (1..=4)
+        .flat_map(|i| [event(i, "order-svc"), event(i, "billing-svc")])
+        .collect();
+    score_green(&[make_trace(events)], vec![], Some(ctx)).1
+}
+
+/// `order-svc` measured by Alumet, `billing-svc` on the proxy.
+fn score_measured_and_proxy_window() -> GreenSummary {
+    let snapshot = HashMap::from([("order-svc".to_string(), carbon::EnergyEntry::alumet(5e-7))]);
+    score_two_service_window(&CarbonContext {
+        energy_snapshot: Some(snapshot),
+        ..bounds_ctx()
+    })
+}
+
+/// The base context with a declared database ceiling of 2 kWh in eu-west-3.
+fn declared_db_ctx() -> CarbonContext {
+    CarbonContext {
+        db_energy: Some(DbEnergyContext {
+            window_kwh: 2.0,
+            region: Some("eu-west-3".to_string()),
+            model: crate::report::DB_WASTE_MODEL_SPECPOWER,
+            placement: Some(host_static::HostPlacement::Dedicated),
+        }),
+        ..bounds_ctx()
+    }
+}
+
+/// The factor of an operational group under the provider PUE and the
+/// annual intensity table, the eu-west-3 path of the base context.
+fn group_factor(energy: f64) -> Factor {
+    combine(&[
+        Factor::symmetric(energy),
+        Factor::symmetric(K_PUE_PROVIDER),
+        Factor::symmetric(K_I_ANNUAL_TABLE),
+    ])
+}
+
+fn close(a: f64, b: f64) -> bool {
+    (a - b).abs() < 1e-12
+}
+
+#[test]
+fn proxy_window_bounds_combine_energy_pue_and_intensity_then_add_embodied() {
+    let co2 = score_proxy_window();
+    let k = group_factor(K_E_IO_PROXY);
+    let high = co2.operational_gco2 * k.high + co2.embodied_gco2 * K_EMBODIED;
+    let low = co2.operational_gco2 / k.low + co2.embodied_gco2 / K_EMBODIED;
+    assert!(
+        close(co2.total.high, high) && close(co2.total.low, low),
+        "{:?}",
+        co2.total
+    );
+    assert!(close(
+        co2.operational_gco2_high.unwrap(),
+        co2.operational_gco2 * k.high
+    ));
+    assert!(close(
+        co2.operational_gco2_low.unwrap(),
+        co2.operational_gco2 / k.low
+    ));
+    assert_eq!(co2.uncertainty_model, "ghg_lognormal_bounds_v1");
+    assert_eq!(co2.energy_models, vec!["io_proxy_v1".to_string()]);
+}
+
+#[test]
+fn measured_and_proxy_services_form_two_groups() {
+    let summary = score_measured_and_proxy_window();
+    let co2 = summary.co2.as_ref().unwrap();
+    assert_eq!(
+        co2.energy_models,
+        vec!["alumet_rapl".to_string(), "io_proxy_v1".to_string()]
+    );
+    let g = |service: &str| summary.per_service_carbon_kgco2eq[service] * 1000.0;
+    let (measured, proxy) = (g("order-svc"), g("billing-svc"));
+    assert!(measured > 0.0 && proxy > 0.0);
+    let (k_m, k_p) = (group_factor(K_E_RAPL), group_factor(K_E_IO_PROXY));
+    assert!(close(
+        co2.operational_gco2_high.unwrap(),
+        measured * k_m.high + proxy * k_p.high
+    ));
+    assert!(close(
+        co2.operational_gco2_low.unwrap(),
+        measured / k_m.low + proxy / k_p.low
+    ));
+}
+
+#[test]
+fn calibrated_and_plain_proxy_services_form_two_groups() {
+    // order-svc is calibrated, billing-svc stays on the plain proxy.
+    let summary = score_two_service_window(&CarbonContext {
+        calibration: Some(calibration_with_one_service("order-svc", 1.5)),
+        ..bounds_ctx()
+    });
+    let co2 = summary.co2.as_ref().unwrap();
+    assert_eq!(
+        co2.energy_models,
+        vec!["io_proxy_v1".to_string(), "io_proxy_v1+cal".to_string()]
+    );
+    let g = |service: &str| summary.per_service_carbon_kgco2eq[service] * 1000.0;
+    let (calibrated, proxy) = (g("order-svc"), g("billing-svc"));
+    assert!(calibrated > 0.0 && proxy > 0.0);
+    let (k_c, k_p) = (
+        group_factor(K_E_IO_PROXY_CALIBRATED),
+        group_factor(K_E_IO_PROXY),
+    );
+    assert!(close(
+        co2.operational_gco2_high.unwrap(),
+        calibrated * k_c.high + proxy * k_p.high
+    ));
+    assert!(close(
+        co2.operational_gco2_low.unwrap(),
+        calibrated / k_c.low + proxy / k_p.low
+    ));
+}
+
+#[test]
+fn avoidable_bounds_are_the_operational_bounds_times_the_avoidable_ratio() {
+    let summary = score_n_plus_one_window(&bounds_ctx());
+    let co2 = summary.co2.as_ref().unwrap();
+    assert!(co2.avoidable.mid > 0.0);
+    assert!(close(co2.avoidable.mid / co2.operational_gco2, 5.0 / 6.0));
+    assert!(close(
+        co2.avoidable.high / co2.avoidable.mid,
+        co2.operational_gco2_high.unwrap() / co2.operational_gco2
+    ));
+    assert!(close(
+        co2.avoidable.low / co2.avoidable.mid,
+        co2.operational_gco2_low.unwrap() / co2.operational_gco2
+    ));
+}
+
+#[test]
+fn declared_database_host_adds_its_bounds_to_total_and_avoidable() {
+    let summary = score_n_plus_one_window(&declared_db_ctx());
+    let co2 = summary.co2.as_ref().unwrap();
+    assert_eq!(co2.transport_gco2, None);
+    let db = summary.database_waste.as_ref().unwrap();
+    assert!(db.in_totals);
+    let g_db = co2.database_gco2.expect("declared host in the totals");
+    let f = host_factor(crate::report::DB_WASTE_MODEL_SPECPOWER);
+    let (op_low, op_high) = (
+        co2.operational_gco2_low.unwrap(),
+        co2.operational_gco2_high.unwrap(),
+    );
+    assert!(close(
+        co2.total.high,
+        op_high + co2.embodied_gco2 * K_EMBODIED + g_db * f.high
+    ));
+    assert!(close(
+        co2.total.low,
+        op_low + co2.embodied_gco2 / K_EMBODIED + g_db / f.low
+    ));
+    let waste = db.waste_gco2.unwrap();
+    let ratio = 5.0 / 6.0;
+    assert!(close(co2.avoidable.high, op_high * ratio + waste * f.high));
+    assert!(close(co2.avoidable.low, op_low * ratio + waste / f.low));
+    let sci = co2.sci_per_trace.as_ref().unwrap();
+    assert_eq!(sci.bounds(), co2.total.bounds(), "one trace");
+}
+
+/// Finite, `0 <= low <= mid <= high`, and all three at zero when `mid` is.
+fn assert_ordered(e: &carbon::CarbonEstimate) {
+    assert!(
+        [e.low, e.mid, e.high].iter().all(|v| v.is_finite()),
+        "{e:?}"
+    );
+    assert!(0.0 <= e.low && e.low <= e.mid && e.mid <= e.high, "{e:?}");
+    assert!(e.mid > 0.0 || e.bounds() == Bounds::default(), "{e:?}");
+}
+
+#[test]
+fn every_estimate_orders_low_mid_high() {
+    let no_finding = make_trace_with_region("t1", "eu-west-3", 6);
+    let zero_op = Trace {
+        trace_id: "t0".to_string(),
+        spans: Vec::new(),
+    };
+    let zero_mid_ctx = CarbonContext {
+        embodied_per_request_gco2: 0.0,
+        ..bounds_ctx()
+    };
+    let windows = [
+        score_green(&[no_finding], vec![], Some(&bounds_ctx())).1,
+        score_n_plus_one_window(&bounds_ctx()),
+        score_measured_and_proxy_window(),
+        score_n_plus_one_window(&declared_db_ctx()),
+        score_green(&[zero_op], vec![], Some(&bounds_ctx())).1,
+        score_green(
+            &[make_trace_with_region_no_cloud("t2", 3)],
+            vec![],
+            Some(&zero_mid_ctx),
+        )
+        .1,
+    ];
+    for summary in &windows {
+        let co2 = summary.co2.as_ref().expect("co2");
+        let sci = co2.sci_per_trace.as_ref().expect("sci_per_trace");
+        for e in [&co2.total, &co2.avoidable, sci] {
+            assert_ordered(e);
+        }
+    }
+    // Zero avoidable, and a window whose every term is zero.
+    let no_finding = windows[0].co2.as_ref().unwrap();
+    assert_eq!(no_finding.avoidable.bounds(), Bounds::default());
+    let zero = windows[5].co2.as_ref().unwrap();
+    assert_eq!(zero.total.bounds(), Bounds::default());
+    assert_eq!(
+        zero.sci_per_trace.as_ref().unwrap().bounds(),
+        Bounds::default()
+    );
+}
+
+#[test]
+fn unresolved_region_window_has_no_nan_bounds() {
+    // No span carries a region and none is configured. The finding makes
+    // the avoidable numerator non-zero over a zero accounted denominator.
+    let trace = make_trace_with_region_no_cloud("trace-1", 6);
+    let finding = crate::test_helpers::make_finding(FindingType::NPlusOneSql, Severity::Warning);
+    let summary = score_green(&[trace], vec![finding], Some(&bounds_ctx())).1;
+    let co2 = summary.co2.as_ref().expect("co2");
+    assert_eq!(summary.accounted_io_ops, 0);
+    let sci = co2.sci_per_trace.as_ref().unwrap();
+    for e in [&co2.total, &co2.avoidable, sci] {
+        assert_ordered(e);
+    }
+    // No phantom operational or avoidable bounds: only the embodied term.
+    assert_eq!(co2.operational_gco2_low, Some(0.0));
+    assert_eq!(co2.operational_gco2_high, Some(0.0));
+    assert_eq!(co2.avoidable.bounds(), Bounds::default());
+    assert_eq!(
+        co2.total.bounds(),
+        Bounds::of(co2.embodied_gco2, Factor::symmetric(K_EMBODIED))
+    );
+    assert_eq!(co2.energy_models, Vec::<String>::new());
 }

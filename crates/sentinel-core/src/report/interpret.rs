@@ -25,7 +25,7 @@ pub enum InterpretationLevel {
     Moderate,
     /// Signal is at or above the action threshold. Worth investigating.
     High,
-    /// Signal is at or above the critical threshold. Very likely a bug.
+    /// Strong signal: at or above the critical threshold.
     Critical,
 }
 
@@ -35,9 +35,10 @@ pub enum InterpretationLevel {
 /// CRUD baseline (1 SQL + maybe 1 cache). **Heuristic**, not empirical.
 pub const IIS_MODERATE: f64 = 2.0;
 
-/// High threshold, anchored on `Config::default().n_plus_one_threshold = 5`.
-/// An endpoint whose IIS reaches 5.0 is arithmetically at the point where
-/// `detect_n_plus_one` starts emitting findings.
+/// High threshold, equal by choice to `Config::default().n_plus_one_threshold`
+/// (5). The two do not count the same thing: the IIS averages every I/O op of
+/// a request, the detector counts the repetitions of one normalized template.
+/// An IIS of 5 therefore does not imply an N+1 finding.
 pub const IIS_HIGH: f64 = 5.0;
 
 /// Critical threshold, mechanically anchored on
@@ -247,7 +248,9 @@ mod tests {
             (IIS_HIGH - threshold_f64).abs() < f64::EPSILON,
             "IIS_HIGH ({IIS_HIGH}) drifted away from \
              Config::default().n_plus_one_threshold ({default_threshold}); \
-             update both or neither"
+             update both or neither (equal by choice, not the same count: \
+             the IIS averages all I/O ops per request, the detector counts \
+             repetitions of one template)"
         );
     }
 

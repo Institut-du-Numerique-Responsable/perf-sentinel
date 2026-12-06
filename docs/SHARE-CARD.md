@@ -156,15 +156,17 @@ Every text is trimmed (a value that differs from its trim is refused, never trim
 
 `figures` by angle:
 
-| Angle                                                                              | Keys                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Story, N+1 and redundant types                                                     | `cited_ops`, `before_fix_ops` (optional, the volume in the before-fix period), `co2_low_ug` (optional, only with `before_fix_ops`). No threshold (`threshold_not_applicable`).                                                                                                                                                                                                                                           |
-| Story, `slow_*` types                                                              | `cited_ms`, `threshold_ms` (optional).                                                                                                                                                                                                                                                                                                                                                                                   |
-| Story, `excessive_fanout`, `chatty_service`, `pool_saturation`, `serialized_calls` | `cited_ops`, `threshold_ops` (optional).                                                                                                                                                                                                                                                                                                                                                                                 |
-| Curve                                                                              | `waste_permille` (2 to 12 values of at most 1000, oldest first, the card's period last), `avoidable_ops` and `co2_low_ug` (optional) for the card's period.                                                                                                                                                                                                                                                              |
-| Collective                                                                         | `confirmed_fixes_count` (at least 1), `previous_fixes_count` (optional, absent when the Hub cannot count the previous period honestly), `services_count` (1 to `confirmed_fixes_count`), `fixes_by_family_count` (`extra_calls`, `slow_calls`, `call_architecture`, adding up to `confirmed_fixes_count`), `before_fix_ops` (optional, needs an `extra_calls` fix), `co2_low_ug` (optional, only with `before_fix_ops`). |
+| Angle                                                                              | Keys                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+|------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Story, N+1 and redundant types                                                     | `cited_ops`, `before_fix_ops` (optional, the volume in the before-fix period), `co2_low_ug` and `co2_high_ug` (optional, together, only with `before_fix_ops`). No threshold (`threshold_not_applicable`).                                                                                                                                                                                                                                           |
+| Story, `slow_*` types                                                              | `cited_ms`, `threshold_ms` (optional).                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Story, `excessive_fanout`, `chatty_service`, `pool_saturation`, `serialized_calls` | `cited_ops`, `threshold_ops` (optional).                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Curve                                                                              | `waste_permille` (2 to 12 values of at most 1000, oldest first, the card's period last), `avoidable_ops`, `co2_low_ug` and `co2_high_ug` (optional, together) for the card's period.                                                                                                                                                                                                                                                                 |
+| Collective                                                                         | `confirmed_fixes_count` (at least 1), `previous_fixes_count` (optional, absent when the Hub cannot count the previous period honestly), `services_count` (1 to `confirmed_fixes_count`), `fixes_by_family_count` (`extra_calls`, `slow_calls`, `call_architecture`, adding up to `confirmed_fixes_count`), `before_fix_ops` (optional, needs an `extra_calls` fix), `co2_low_ug` and `co2_high_ug` (optional, together, only with `before_fix_ops`). |
 
 Only N+1 and redundant findings have an avoidable volume: `before_fix_ops` on any other story type is `volume_not_avoidable`. On a collective, `before_fix_ops` sums the volume before the N+1 and redundant fixes only, and the card names that subset.
+
+`co2_low_ug` and `co2_high_ug` are the two ends of one estimate and come together, see [Format 2](#format-2).
 
 The three fixtures of `tests/fixtures/card/` are complete examples: `story.json` (an N+1 with its volume and CO2), `curve.json` (three months) and `collective.json` (seven fixes, four of them N+1 or redundant).
 
@@ -174,7 +176,7 @@ The three fixtures of `tests/fixtures/card/` are complete examples: `story.json`
   "lang": "en",
   "period": { "kind": "month", "from": "2026-09-01", "to": "2026-09-30" },
   "scope": { "environment": "production", "sources": ["prod-eu"], "covered_days": 30, "restart_days": 0, "sampled_permille": 1000 },
-  "figures": { "cited_ops": 41, "before_fix_ops": 1937000, "co2_low_ug": 12400000000 },
+  "figures": { "cited_ops": 41, "before_fix_ops": 1937000, "co2_low_ug": 12400000000, "co2_high_ug": 26700000000 },
   "story": { "finding_type": "n_plus_one_sql", "service": "shop", "endpoint": "GET /cart/{id}", "observed_at": "2026-08-20", "done_at": "2026-08-28" },
   "before_fix_period": { "from": "2026-07-01", "to": "2026-07-31" },
   "free": {},
@@ -195,24 +197,24 @@ Anything else is `malformed_input`.
 
 ### The full payload
 
-The full payload is what the PNG and the PDF carry. It holds `card.json` with three changes: `v` (1), the resolved `equivalence` object, and the key.
+The full payload is what the PNG and the PDF carry. It holds `card.json` with three changes: `v` (2), the resolved `equivalence` object, and the key.
 
-| Key                                                                                                           | Content                                                                                       |
-|---------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
-| `v`                                                                                                           | The format version, `1`. A higher value is `unsupported_version`.                             |
-| `angle`, `lang`, `period`, `scope`, `figures`, `story`, `before_fix_period`, `free`, `org`, `generated_at_ms` | As in `card.json`.                                                                            |
-| `equivalence`                                                                                                 | `{"id","per_unit_ug","unit","source","vintage"}`, absent when the card prints no equivalence. |
-| `key`                                                                                                         | The fingerprint of the signing key.                                                           |
-| `public_key`                                                                                                  | The raw 32-byte Ed25519 public key, base64url.                                                |
+| Key                                                                                                           | Content                                                                                                               |
+|---------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| `v`                                                                                                           | The format version, `2`. Format 1 is still read, see [Format 2](#format-2). Any other value is `unsupported_version`. |
+| `angle`, `lang`, `period`, `scope`, `figures`, `story`, `before_fix_period`, `free`, `org`, `generated_at_ms` | As in `card.json`.                                                                                                    |
+| `equivalence`                                                                                                 | `{"id","per_unit_ug","unit","source","vintage"}`, absent when the card prints no equivalence.                         |
+| `key`                                                                                                         | The fingerprint of the signing key.                                                                                   |
+| `public_key`                                                                                                  | The raw 32-byte Ed25519 public key, base64url.                                                                        |
 
 The equivalence object is the same for every country. The country is not signed apart: it reads in the `id`, which is unique across the tables, and in `source`. `equivalence_country` only selects the row, so a verifier never needs it.
 
-The verifier applies the `card.json` rules to a signed payload too, since anyone can make a key. The equivalence is checked on its own terms (non-empty strings, a factor above 0, a count of at least 2 on the printed CO2), never against the embedded table, so a card stays verifiable after a Base Carbone refresh.
+The verifier applies the `card.json` rules to a signed payload too, since anyone can make a key. The equivalence is checked on its own terms (non-empty strings, a factor above 0, a count of at least 2 on the printed low CO2), never against the embedded table, so a card stays verifiable after a Base Carbone refresh.
 
 The story fixture signs as:
 
 ```json
-{"angle":"story","before_fix_period":{"from":"2026-07-01","to":"2026-07-31"},"equivalence":{"id":"meal","per_unit_ug":2040000000,"source":"ADEME, Base Carbone","unit":"meal","vintage":"V23.6 (2025-07-03)"},"figures":{"before_fix_ops":1937000,"cited_ops":41,"co2_low_ug":12400000000},"free":{},"generated_at_ms":1790856000000,"key":"ps1:BjFPvCKhcizo9T39wJxfhA","lang":"en","org":{"domain":"acme.fr","name":"Acme"},"period":{"from":"2026-09-01","kind":"month","to":"2026-09-30"},"public_key":"ZFvd2BCZpTwhC04R9ptRGgO7rGWHkq5gtL4Zb1oXdDc","scope":{"covered_days":30,"environment":"production","restart_days":0,"sampled_permille":1000,"sources":["prod-eu"]},"story":{"done_at":"2026-08-28","endpoint":"GET /cart/{id}","finding_type":"n_plus_one_sql","observed_at":"2026-08-20","service":"shop"},"v":1}
+{"angle":"story","before_fix_period":{"from":"2026-07-01","to":"2026-07-31"},"equivalence":{"id":"meal","per_unit_ug":2040000000,"source":"ADEME, Base Carbone","unit":"meal","vintage":"V23.6 (2025-07-03)"},"figures":{"before_fix_ops":1937000,"cited_ops":41,"co2_high_ug":26700000000,"co2_low_ug":12400000000},"free":{},"generated_at_ms":1790856000000,"key":"ps1:BjFPvCKhcizo9T39wJxfhA","lang":"en","org":{"domain":"acme.fr","name":"Acme"},"period":{"from":"2026-09-01","kind":"month","to":"2026-09-30"},"public_key":"ZFvd2BCZpTwhC04R9ptRGgO7rGWHkq5gtL4Zb1oXdDc","scope":{"covered_days":30,"environment":"production","restart_days":0,"sampled_permille":1000,"sources":["prod-eu"]},"story":{"done_at":"2026-08-28","endpoint":"GET /cart/{id}","finding_type":"n_plus_one_sql","observed_at":"2026-08-20","service":"shop"},"v":2}
 ```
 
 ### The compact payload
@@ -221,7 +223,7 @@ The compact payload is what the QR code carries: the angle, the period, the figu
 
 | Key | Content                                                                                                                                            |
 |-----|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| `v` | `1`.                                                                                                                                               |
+| `v` | `2`, or `1` on a format 1 card.                                                                                                                    |
 | `a` | The angle: `s` story, `c` curve, `k` collective.                                                                                                   |
 | `p` | `[kind, from, to]`: the kind letter, then the period's first and last epoch days. Kinds: `w` week, `m` month, `q` quarter, `h` semester, `y` year. |
 | `f` | The figures, see below.                                                                                                                            |
@@ -239,7 +241,7 @@ The compact payload is what the QR code carries: the angle, the period, the figu
 The story fixture's compact payload:
 
 ```json
-{"a":"s","d":"acme.fr","f":{"b":1937000,"o":41},"g":20727,"k":"ZFvd2BCZpTwhC04R9ptRGgO7rGWHkq5gtL4Zb1oXdDc","p":["m",20697,20726],"r":[20635,20665],"v":1}
+{"a":"s","d":"acme.fr","f":{"b":1937000,"o":41},"g":20727,"k":"ZFvd2BCZpTwhC04R9ptRGgO7rGWHkq5gtL4Zb1oXdDc","p":["m",20697,20726],"r":[20635,20665],"v":2}
 ```
 
 ### Envelopes
@@ -314,6 +316,21 @@ The addendum of 2026-10-30 left some points open, which this engine settles:
 - A curve compares the card's period with the one right before it (`x`).
 - A file carries the JSON envelope, the URL carries the `<payload>.<signature>` token.
 
+### Format 2
+
+A card used to print "at least {co2}", but `co2_low_ug` is the low end of an assumed bracket, not a proven minimum. Format 2 signs both ends and prints the range. Format 1 cards stay verifiable under the rules they were signed under.
+
+- **`co2_high_ug`.** An integer in micrograms of CO2e, with the unit and the conditions of `co2_low_ug`, on the same three angles. It is the high end of the estimate that `co2_low_ug` starts.
+- **Presence.** The two come together, in a `card.json` and in a format 2 payload. One without the other is `malformed_input` ("co2_low_ug and co2_high_ug come together"), and so is a `co2_high_ug` under `co2_low_ug`. The two may be equal. `card render` always writes format 2, so a `card.json` that gives `co2_low_ug` must give `co2_high_ug`.
+- **Compact payload.** It carries no CO2 figure, so its keys do not change. Its `v` is the full payload's.
+- **Versions.** A payload with `v` 1 or 2 is read. Any other value is `unsupported_version`.
+
+**Rounding.** Each end is rounded to two significant figures on the side that widens the range: the low end down, the high end up. 12.4 kg prints "12 kg" and 26.7 kg prints "27 kg". The equivalence follows. The low count is the printed low CO2 divided by the factor, rounded down. The high count is the printed high CO2 divided by the factor, rounded up. A count of 10 000 or more keeps two significant figures with the same rule, so the high count rounds up there too. The minimum count of 2, and the 2 to 1000 of a chosen equivalence, apply to the low count only. The unit agrees with the high count.
+
+**Printed text.** The CO2 line ends with `, {low} to {high} CO2e (estimate)` and the equivalence line reads `Equal to {n_low} to {n_high} {unit}`, see [Card wording](#card-wording). Each end of the CO2 range takes its own unit, so a range can read "990 g to 2.1 t CO2e (estimate)". When the two ends print alike, the card prints one figure instead: `, about {co2} CO2e (estimate)` and `Equal to about {n} {unit}`. The CO2 can print alike while the counts do not: 12 kg on both ends gives "about 12 kg" and "5 to 6 average meals".
+
+**Format 1 cards.** A format 1 payload holds `co2_low_ug` alone, with `v` 1, and keeps every rule it was signed under. One that holds `co2_high_ug` is `malformed_input` ("co2_high_ug needs card format 2"), since format 1 never signed that key. `verify-card` reads both formats, and the compact payload keeps its keys, so the QR code of either format verifies the same way. `tests/fixtures/card/v1/` holds a card a format 1 binary signed (`story.svg` and its verify URL `story.url`), and the tests verify it on every build. This engine writes format 2 only, and a format 1 card keeps the "at least" text it was drawn with.
+
 ## Key publication
 
 An organization ties its keys to its domain in two places, either or both. The Hub prints both forms, ready to copy.
@@ -368,7 +385,7 @@ The equivalences come from three official sources: the ADEME Base Carbone (Franc
 
 The `equivalence_country` key of `card.json` (`fr`, `gb` or `us`, `fr` by default) selects the rows a card may use. Other countries: use `fr`, and every row that holds only for France names France in its label, so the card never passes a French factor off as a local one. The smartphone row, from the ADEME, is in all three tables: its 39.1 kg is almost all raw materials and has no use phase, so it does not depend on the French electricity grid.
 
-The `tgv_km` row is never picked by the engine. A card prints it only when `card.json` names `"equivalence":"tgv_km"` and the country is `fr`. So the smallest saving that prints an equivalence is two units of the lightest row the engine picks, counted on the printed CO2 (two significant figures, rounded down): 520 g in France (two kilometres by average car), 80 g in the UK (two kilometres by train), 790 g in the US (two miles by average car). Under it the card prints no equivalence.
+The `tgv_km` row is never picked by the engine. A card prints it only when `card.json` names `"equivalence":"tgv_km"` and the country is `fr`. So the smallest saving that prints an equivalence is two units of the lightest row the engine picks, counted on the printed low CO2 (two significant figures, rounded down): 520 g in France (two kilometres by average car), 80 g in the UK (two kilometres by train), 790 g in the US (two miles by average car). Under it the card prints no equivalence.
 
 <!-- equivalences:begin -->
 Embedded vintages: Base Carbone `V23.6 (2025-07-03)`, DESNZ `2026, v1.2`, US EPA `2024-10`.
@@ -399,9 +416,9 @@ Base Carbone keeps a row `Valide générique` after its validity period has laps
 
 ### How the count is computed
 
-The count uses the CO2 as the card prints it, never the raw measurement. The printed CO2 keeps two significant figures, rounded down, and the count is a floor division of that figure by the factor. A saving of 12.4 kg prints "12 kg" and 5 average meals (12 ÷ 2.04 = 5.88), where the raw 12.4 kg would have given 6. Both roundings go down, so the card never claims more than was measured.
+The count uses the CO2 as the card prints it, never the raw estimate. The printed low CO2 keeps two significant figures, rounded down, and the low count is a floor division of that figure by the factor. The printed high CO2 keeps two significant figures, rounded up, and the high count is a ceiling division. A card whose CO2 runs from 12.4 kg to 26.7 kg prints "12 kg to 27 kg" and "5 to 14 average meals" (12 ÷ 2.04 = 5.88 rounds down to 5, 27 ÷ 2.04 = 13.24 rounds up to 14), where the raw 12.4 kg would have given 6. Both roundings widen the range, so the card never narrows what was estimated.
 
-When the caller does not choose an equivalence, the card takes the largest auto row of the card's country whose factor still counts at least 2. A chosen equivalence must belong to that country's table and count between 2 and 1000.
+When the caller does not choose an equivalence, the card takes the largest auto row of the card's country whose factor still counts at least 2. A chosen equivalence must belong to that country's table and have a low count between 2 and 1000.
 
 ### Attribution and licence
 
@@ -445,10 +462,12 @@ The other lines:
 | Where                     | Line                                                                                                                                                                                                                                                                 |
 |---------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Story, under the sentence | `Seen on {date}.` (when `observed_at` is set), then `Not detected since {date}.` (without a threshold)                                                                                                                                                               |
-| Story CO2 line            | `{before}, before the fix: {n} unnecessary operations, at least {co2} CO2e (estimate)`                                                                                                                                                                               |
-| Curve CO2 line            | `Avoidable in {period}: {n} operations, at least {co2} CO2e (estimate)`                                                                                                                                                                                              |
+| Story CO2 line            | `{before}, before the fix: {n} unnecessary operations, {low} to {high} CO2e (estimate)`                                                                                                                                                                              |
+| Curve CO2 line            | `Avoidable in {period}: {n} operations, {low} to {high} CO2e (estimate)`                                                                                                                                                                                             |
 | Collective CO2 line       | `{before}, before the fix of work done more than once: ...` with one N+1 or redundant fix, `{before}, before the {n} fixes of work done more than once: ...` with several                                                                                            |
-| Equivalence               | `Equal to at least {n} {unit}`, then `1 {unit} = {factor} CO2e. Source: {source}, {vintage}`                                                                                                                                                                         |
+| CO2 line, both ends alike | `, about {co2} CO2e (estimate)` in place of `, {low} to {high} CO2e (estimate)`                                                                                                                                                                                      |
+| Equivalence               | `Equal to {n_low} to {n_high} {unit}`, then `1 {unit} = {factor} CO2e. Source: {source}, {vintage}`                                                                                                                                                                  |
+| Equivalence, counts alike | `Equal to about {n} {unit}`                                                                                                                                                                                                                                          |
 | Collective                | `{n} fixes confirmed by measurement, across {s} services`, with a trailing comma and then `against {p} the month before` (or week, quarter, half-year, year) when the Hub counted the previous period                                                                |
 | Collective families       | `What was fixed`: `Work done more than once`, `Slow steps`, `How the work was ordered`                                                                                                                                                                               |
 | Curve                     | `Share of the work that was avoidable`, `in {period}, against {x} in {previous period}`, `The lower, the better.`, and the legend `Share of the work that was avoidable, month by month` (or week by week, quarter by quarter, half-year by half-year, year by year) |
@@ -463,7 +482,7 @@ The other lines:
 
 In the `Measured with` line, the two names Perf Sentinel and Institut du Numérique Responsable print in bold, underlined, in the brand green `#107a56`, and each stays whole on one line. The words are the same as in the table.
 
-Every figure is rounded down: counts are exact below 10 000, then two significant figures ("1.9 million"), durations in whole milliseconds below 100 ms, then seconds with one decimal, and a share under 0.1 % reads "under 0.1%". The units an equivalence counts are `average meal(s) in France`, `km by high-speed train in France`, `km driven by an average car in France`, `smartphone(s)`, `km by train in the UK`, `km driven by an average car in the UK` and `mile(s) driven by an average US car, tailpipe only`.
+Every figure is rounded toward the safe side, a low bound or a measure down and a high bound up: counts are exact below 10 000, then two significant figures ("1.9 million"), durations in whole milliseconds below 100 ms, then seconds with one decimal, and a share under 0.1 % reads "under 0.1%". The units an equivalence counts are `average meal(s) in France`, `km by high-speed train in France`, `km driven by an average car in France`, `smartphone(s)`, `km by train in the UK`, `km driven by an average car in the UK` and `mile(s) driven by an average US car, tailpipe only`.
 
 A story CO2 line covers the before-fix period only, a curve's covers the card's period, and a collective's covers the before-fix period of its N+1 and redundant fixes only. A curve's scope line counts the days of every period it shows, from the first bar to the last.
 

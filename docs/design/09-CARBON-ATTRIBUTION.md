@@ -1,12 +1,12 @@
 # Per-service carbon attribution
 
-Design notes for the runtime-calibrated per-service energy and carbon attribution surfaced in `GreenSummary` and consumed by the periodic disclosure aggregator. Pairs with `docs/METHODOLOGY.md` (operator-facing) and `docs/design/08-PERIODIC-DISCLOSURE.md` (aggregator + wire schema).
+Design notes for the runtime-attributed per-service energy and carbon attribution surfaced in `GreenSummary` and consumed by the periodic disclosure aggregator. Pairs with `docs/METHODOLOGY.md` (operator-facing) and `docs/design/08-PERIODIC-DISCLOSURE.md` (aggregator + wire schema).
 
 ## Why
 
 The first disclosure release recomputed `aggregate.total_energy_kwh` via a proxy at aggregate time, even when the underlying daemon had measured energy through Scaphandre or cloud SPECpower. It also distributed window-level CO2 to services proportionally to per-service I/O ops, ignoring that two services in different regions emit at very different grid intensities.
 
-The fix is to compute and serialise per-service energy + carbon at scoring time, so the aggregator can sum directly. Per-service values are runtime-calibrated end to end: the daemon sees the real region for each service and the real energy backend tag.
+The fix is to compute and serialise per-service energy + carbon at scoring time, so the aggregator can sum directly. Per-service values are runtime-attributed end to end: the daemon sees the real region for each service and the real energy backend tag.
 
 ## Algorithm
 
@@ -54,7 +54,7 @@ The per-window `energy_model` reuses the existing `select_co2_model_tag` from `s
 electricity_maps_api > grid_operator_api > alumet_rapl > scaphandre_rapl > kepler_ebpf > redfish_bmc > cloud_specpower > io_proxy_v3 > io_proxy_v2 > io_proxy_v1
 ```
 
-with the optional `+cal` suffix when calibration data is active. The tag reflects the highest-fidelity model present in the window. No per-service breakdown of model tags is exposed: a transparent global tag is more useful than a per-service map that consumers would have to fold anyway.
+with the optional `+cal` suffix when calibration data is active. The tag reflects the highest-fidelity model present in the window. The per-service view lives next to it: `per_service_energy_model` names, for each service, the best measured model that priced at least one of its spans, or the window-level proxy tag when none did, and `per_service_measured_ratio` gives the share of its spans that a measured model priced (see "Backward compatibility" below).
 
 ## Embodied carbon stays at the global level
 
@@ -97,7 +97,7 @@ These caps mirror the runtime-side `MAX_REGIONS` cap in `score::carbon_compute`.
 
 All seven new `GreenSummary` attribution fields carry `#[serde(default)]`: window-level `energy_kwh` and `energy_model`, plus the per-service maps `per_service_carbon_kgco2eq`, `per_service_energy_kwh`, `per_service_region`, `per_service_energy_model` and `per_service_measured_ratio`. An archive line written without runtime energy attribution deserialises with `energy_kwh = 0.0`, `energy_model = ""`, and empty maps. The aggregator detects this and falls back to the proxy.
 
-This change did not bump the schema version on its own. The added fields are `#[serde(default)]` extensions, so consumers that read only the documented baseline set keep working, and consumers that opt into the new fields gain runtime-calibrated values automatically.
+This change did not bump the schema version on its own. The added fields are `#[serde(default)]` extensions, so consumers that read only the documented baseline set keep working, and consumers that opt into the new fields gain runtime-attributed values automatically.
 
 ## What we did not do
 

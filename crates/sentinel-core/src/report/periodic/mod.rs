@@ -56,7 +56,7 @@ pub use schema::{
     CoverageBasis, CrossPeriodLogRef, DisabledPattern, ExcludedApp, ExcludedEnv, Integrity,
     IntegrityLevel, Methodology, Notes, OrgIdentifiers, Organisation, Period, PeriodType,
     PeriodicReport, ReportIntent, ReportMetadata, SCHEMA_VERSION, ScopeManifest, SignatureMetadata,
-    SourceChain, TemporalCoverage, core_patterns_required,
+    SourceChain, TemporalCoverage, UncertaintyFactor, core_patterns_required,
 };
 pub use validator::{
     LOW_TEMPORAL_COVERAGE_WARN_THRESHOLD, MIN_PERIOD_COVERAGE_FOR_OFFICIAL, validate_content_hash,

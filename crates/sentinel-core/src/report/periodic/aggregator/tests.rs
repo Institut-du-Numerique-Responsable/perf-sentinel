@@ -59,12 +59,16 @@ fn make_report(
             methodology: "operational_ratio".to_string(),
         },
         operational_gco2: 0.8,
+        operational_gco2_low: None,
+        operational_gco2_high: None,
         embodied_gco2: 0.2,
         transport_gco2: None,
         database_gco2: None,
         messaging_gco2: None,
         sci_per_trace: None,
         functional_unit: String::new(),
+        uncertainty_model: String::new(),
+        energy_models: Vec::new(),
     };
     let waste_ratio = if total_io == 0 {
         0.0
@@ -681,12 +685,16 @@ fn transport_bracket_needs_every_window_to_declare_the_fixed_coefficient() {
         total: estimate(),
         avoidable: estimate(),
         operational_gco2: 0.0,
+        operational_gco2_low: None,
+        operational_gco2_high: None,
         embodied_gco2: 0.0,
         transport_gco2: Some(gco2),
         database_gco2: None,
         messaging_gco2: None,
         sci_per_trace: None,
         functional_unit: String::new(),
+        uncertainty_model: String::new(),
+        energy_models: Vec::new(),
     };
     let coefficient = |v: Option<f64>| ScoringConfig {
         network_energy_per_byte_kwh: v,
@@ -821,12 +829,14 @@ fn aggregator_surfaces_both_waste_tiers() {
             avoidable_io_ops: 200,
             avoidable_kwh: 0.5,
             avoidable_gco2: 300.0,
+            ..Default::default()
         },
         operational: crate::report::AvoidableTier {
             n_plus_one_threshold: 5,
             avoidable_io_ops: 50,
             avoidable_kwh: 0.1,
             avoidable_gco2: 80.0,
+            ..Default::default()
         },
     });
 
@@ -861,6 +871,7 @@ fn a_declared_database_window_lands_in_the_declared_bucket() {
         avoidable_io_ops: 10,
         avoidable_kwh: 0.1,
         avoidable_gco2: 1.0,
+        ..Default::default()
     };
     let mut r = make_report(100, 1_000, 50, &[("svc-a", "/api", 1_000)], vec![]);
     r.disclosure_waste = Some(crate::report::DisclosureWaste {
@@ -890,6 +901,7 @@ fn aggregator_sums_messaging_waste_and_splits_provenance() {
         avoidable_io_ops: 10,
         avoidable_kwh: 0.1,
         avoidable_gco2: 1.0,
+        ..Default::default()
     };
     let mut r1 = make_report(100, 1_000, 50, &[("svc-a", "/api", 1_000)], vec![]);
     r1.disclosure_waste = Some(crate::report::DisclosureWaste {
@@ -953,6 +965,7 @@ fn aggregator_sums_database_waste_across_windows() {
         avoidable_io_ops: 10,
         avoidable_kwh: 0.1,
         avoidable_gco2: 1.0,
+        ..Default::default()
     };
     let mut r1 = make_report(100, 1_000, 50, &[("svc-a", "/api", 1_000)], vec![]);
     r1.disclosure_waste = Some(crate::report::DisclosureWaste {
@@ -2131,6 +2144,7 @@ fn legacy_windows_are_counted_not_silently_folded() {
         avoidable_io_ops: 10,
         avoidable_kwh: 0.1,
         avoidable_gco2: 1.0,
+        ..Default::default()
     };
     let mut canonical = make_report(100, 1_000, 50, &[("svc-a", "/api", 1_000)], vec![]);
     canonical.disclosure_waste = Some(crate::report::DisclosureWaste {
@@ -2347,6 +2361,7 @@ fn window_pool() -> Vec<Report> {
         avoidable_io_ops: 10,
         avoidable_kwh: 0.1,
         avoidable_gco2: 1.0,
+        ..Default::default()
     };
     let mut with_waste = make_report(
         40,
@@ -2737,4 +2752,293 @@ fn endpoints_seen_stays_at_the_cap_when_folding_and_merging() {
     assert_eq!(state.per_service["svc-a"].endpoints_seen.len(), cap);
     state.merge(folded(&[(day(11, 9), endpoint_flood("b", cap))]));
     assert_eq!(state.per_service["svc-a"].endpoints_seen.len(), cap);
+}
+
+/// A window archived under the uncertainty model. `total` and `canonical`
+/// are the `(low, high)` bounds of the window total and of its canonical
+/// avoidable tier, in gCO2eq. The mid figures sit at the middle of their
+/// bounds, so a period built from these windows orders low <= mid <= high
+/// the way the validator demands.
+fn bounded_window(total: (f64, f64), canonical: (f64, f64)) -> Report {
+    let mut r = make_report(10, 100, 5, &[("svc-a", "/api", 100)], vec![]);
+    let co2 = r.green_summary.co2.as_mut().unwrap();
+    co2.uncertainty_model = UNCERTAINTY_MODEL.to_string();
+    co2.total.low = total.0;
+    co2.total.mid = f64::midpoint(total.0, total.1);
+    co2.total.high = total.1;
+    let tier = crate::report::AvoidableTier {
+        n_plus_one_threshold: 2,
+        avoidable_gco2: f64::midpoint(canonical.0, canonical.1),
+        avoidable_gco2_low: Some(canonical.0),
+        avoidable_gco2_high: Some(canonical.1),
+        ..Default::default()
+    };
+    r.disclosure_waste = Some(crate::report::DisclosureWaste {
+        canonical: tier.clone(),
+        operational: tier,
+        database: None,
+        messaging: None,
+    });
+    r
+}
+
+fn assert_close(actual: Option<f64>, expected: f64) {
+    let actual = actual.expect("a published bound");
+    assert!((actual - expected).abs() < 1e-12, "{actual} != {expected}");
+}
+
+fn bounds_of(agg: &Aggregate) -> [Option<f64>; 4] {
+    [
+        agg.total_carbon_kgco2eq_low,
+        agg.total_carbon_kgco2eq_high,
+        agg.estimated_optimization_potential_kgco2eq_low,
+        agg.estimated_optimization_potential_kgco2eq_high,
+    ]
+}
+
+#[test]
+fn period_bounds_sum_the_window_bounds() {
+    let out = aggregate_windows(&[
+        (day(10, 9), bounded_window((1.0, 30.0), (0.5, 6.0))),
+        (day(11, 9), bounded_window((2.0, 40.0), (0.0, 0.0))),
+    ]);
+    let agg = &out.aggregate;
+    assert_close(agg.total_carbon_kgco2eq_low, 0.003);
+    assert_close(agg.total_carbon_kgco2eq_high, 0.070);
+    assert_close(agg.estimated_optimization_potential_kgco2eq_low, 0.0005);
+    assert_close(agg.estimated_optimization_potential_kgco2eq_high, 0.006);
+    // The mid figures are untouched by the bounds, and sit between them.
+    assert_close(Some(agg.total_carbon_kgco2eq), 0.0365);
+    assert_close(Some(agg.estimated_optimization_potential_kgco2eq), 0.00325);
+    let [total_low, total_high, potential_low, potential_high] = bounds_of(agg).map(Option::unwrap);
+    assert!(total_low <= agg.total_carbon_kgco2eq && agg.total_carbon_kgco2eq <= total_high);
+    assert!(
+        potential_low <= agg.estimated_optimization_potential_kgco2eq
+            && agg.estimated_optimization_potential_kgco2eq <= potential_high
+    );
+}
+
+#[test]
+fn period_bounds_are_omitted_when_a_window_predates_the_model() {
+    // A window archived before the model: its co2 carries no
+    // uncertainty_model, so no sum can honestly cover the period.
+    let old = plain_window();
+    assert_eq!(
+        old.green_summary.co2.as_ref().unwrap().uncertainty_model,
+        ""
+    );
+    let new = || bounded_window((1.0, 30.0), (0.5, 6.0));
+    let out = aggregate_windows(&[
+        (day(10, 9), new()),
+        (day(11, 9), old.clone()),
+        (day(12, 9), new()),
+    ]);
+    assert_eq!(out.windows_aggregated, 3);
+    assert_eq!(bounds_of(&out.aggregate), [None; 4]);
+    // The old window only costs the bounds, never the rest of the figures.
+    assert_close(Some(out.aggregate.total_carbon_kgco2eq), 0.032);
+    // Same outcome whichever side of the new windows the old one sits on.
+    let first = aggregate_windows(&[(day(10, 9), old.clone()), (day(11, 9), new())]);
+    assert_eq!(bounds_of(&first.aggregate), [None; 4]);
+    let only_old = aggregate_windows(&[(day(10, 9), old)]);
+    assert_eq!(bounds_of(&only_old.aggregate), [None; 4]);
+}
+
+#[test]
+fn a_window_with_a_tier_missing_its_bounds_omits_the_period_bounds() {
+    let mut no_high = bounded_window((1.0, 30.0), (0.5, 6.0));
+    no_high
+        .disclosure_waste
+        .as_mut()
+        .unwrap()
+        .canonical
+        .avoidable_gco2_high = None;
+    let mut no_tier = bounded_window((1.0, 30.0), (0.5, 6.0));
+    no_tier.disclosure_waste = None;
+    for broken in [no_high, no_tier] {
+        let out = aggregate_windows(&[
+            (day(10, 9), bounded_window((1.0, 30.0), (0.5, 6.0))),
+            (day(11, 9), broken),
+        ]);
+        assert_eq!(bounds_of(&out.aggregate), [None; 4]);
+    }
+}
+
+#[test]
+fn a_non_finite_or_negative_bound_omits_the_period_bounds() {
+    // Folded in memory: JSON has no NaN or infinity, a file would carry null.
+    // Only the bound is bad, the mid figures stay as the window carried them.
+    let bad_total_high = |bad: f64| {
+        let mut r = bounded_window((1.0, 30.0), (0.5, 6.0));
+        r.green_summary.co2.as_mut().unwrap().total.high = bad;
+        r
+    };
+    let bad_tier_low = |bad: f64| {
+        let mut r = bounded_window((1.0, 30.0), (0.5, 6.0));
+        r.disclosure_waste
+            .as_mut()
+            .unwrap()
+            .canonical
+            .avoidable_gco2_low = Some(bad);
+        r
+    };
+    for bad in [f64::NAN, f64::INFINITY, -1.0] {
+        let total = folded(&[
+            (day(10, 9), bounded_window((1.0, 30.0), (0.5, 6.0))),
+            (day(11, 9), bad_total_high(bad)),
+        ]);
+        assert_eq!(total.windows_aggregated(), 2, "{bad}");
+        assert_eq!(total.period_bounds(), None, "{bad}");
+        let tier = folded(&[(day(10, 9), bad_tier_low(bad))]);
+        assert_eq!(tier.windows_aggregated(), 1, "{bad}");
+        assert_eq!(tier.period_bounds(), None, "{bad}");
+    }
+}
+
+#[test]
+fn bounds_that_do_not_frame_their_figure_omit_the_period_bounds() {
+    // Finite and non-negative, but on the wrong side of the mid figure.
+    let total_low_above_mid = {
+        let mut r = bounded_window((1.0, 30.0), (0.5, 6.0));
+        r.green_summary.co2.as_mut().unwrap().total.low = 20.0;
+        r
+    };
+    let tier_high_below_mid = {
+        let mut r = bounded_window((1.0, 30.0), (0.5, 6.0));
+        r.disclosure_waste
+            .as_mut()
+            .unwrap()
+            .canonical
+            .avoidable_gco2_high = Some(1.0);
+        r
+    };
+    for broken in [total_low_above_mid, tier_high_below_mid] {
+        let state = folded(&[
+            (day(10, 9), bounded_window((1.0, 30.0), (0.5, 6.0))),
+            (day(11, 9), broken),
+        ]);
+        assert_eq!(state.windows_aggregated(), 2);
+        assert_eq!(state.period_bounds(), None);
+    }
+    // A bound equal to its figure still frames it.
+    let tight = bounded_window((15.5, 15.5), (3.25, 3.25));
+    assert!(folded(&[(day(10, 9), tight)]).period_bounds().is_some());
+}
+
+#[test]
+fn a_window_without_carbon_adds_exact_zero_bounds() {
+    let mut no_co2 = make_report(10, 100, 5, &[("svc-a", "/api", 100)], vec![]);
+    no_co2.green_summary.co2 = None;
+    let out = aggregate_windows(&[
+        (day(10, 9), bounded_window((1.0, 30.0), (0.5, 6.0))),
+        (day(11, 9), no_co2),
+    ]);
+    assert_close(out.aggregate.total_carbon_kgco2eq_low, 0.001);
+    assert_close(out.aggregate.total_carbon_kgco2eq_high, 0.030);
+    assert_close(
+        out.aggregate.estimated_optimization_potential_kgco2eq_high,
+        0.006,
+    );
+}
+
+fn bounded_pool() -> Vec<Report> {
+    vec![
+        bounded_window((1.0, 30.0), (0.5, 6.0)),
+        bounded_window((2.0, 40.0), (0.0, 0.0)),
+        bounded_window((0.25, 9.0), (0.1, 1.5)),
+        bounded_window((4.0, 12.0), (1.0, 2.0)),
+    ]
+}
+
+#[test]
+fn rollup_merge_keeps_the_bounds() {
+    let lines: Vec<(Timestamp, Report)> = bounded_pool()
+        .into_iter()
+        .zip(10..)
+        .map(|(report, d)| (day(d, 9), report))
+        .collect();
+    let whole = folded(&lines);
+    let mut merged = folded(&lines[..3]);
+    merged.merge(folded(&lines[3..]));
+    let fields = |s: &PeriodState| {
+        [
+            s.carbon_low_kg,
+            s.carbon_high_kg,
+            s.canonical_low_kg,
+            s.canonical_high_kg,
+        ]
+    };
+    for (a, b) in fields(&merged).into_iter().zip(fields(&whole)) {
+        assert!((a - b).abs() < 1e-12, "{a} != {b}");
+    }
+    assert_eq!(merged.windows_with_bounds, 4);
+    assert_eq!(merged.windows_with_bounds, whole.windows_with_bounds);
+    let [low, high, c_low, c_high] = merged.period_bounds().expect("every window is bounded");
+    assert!((low - 0.00725).abs() < 1e-12);
+    assert!((high - 0.091).abs() < 1e-12);
+    assert!((c_low - 0.0016).abs() < 1e-12);
+    assert!((c_high - 0.0095).abs() < 1e-12);
+}
+
+#[test]
+fn a_rollup_state_without_the_bounds_never_publishes_them() {
+    // A daily rollup written before schema v1.9 carries no bound sums.
+    // Defaulting them to zero must not read as "bounds of zero": the
+    // period it joins publishes no bounds at all.
+    let state = folded(&[(day(10, 9), bounded_window((1.0, 30.0), (0.5, 6.0)))]);
+    let mut json = serde_json::to_value(&state).unwrap();
+    let map = json.as_object_mut().unwrap();
+    for key in [
+        "carbon_low_kg",
+        "carbon_high_kg",
+        "canonical_low_kg",
+        "canonical_high_kg",
+        "windows_with_bounds",
+    ] {
+        assert!(map.remove(key).is_some(), "{key}");
+    }
+    let mut older: PeriodState = serde_json::from_value(json).unwrap();
+    assert_eq!(older.windows_aggregated(), 1);
+    assert_eq!(older.period_bounds(), None);
+    older.merge(folded(&[(
+        day(11, 9),
+        bounded_window((2.0, 40.0), (0.0, 0.0)),
+    )]));
+    assert_eq!(older.windows_aggregated(), 2);
+    assert_eq!(older.period_bounds(), None);
+}
+
+#[test]
+fn a_tampered_rollup_cannot_push_a_bound_below_zero() {
+    let mut incoming = folded(&[(day(10, 9), bounded_window((1.0, 30.0), (0.5, 6.0)))]);
+    incoming.carbon_low_kg = f64::NAN;
+    incoming.carbon_high_kg = f64::NEG_INFINITY;
+    incoming.canonical_low_kg = -5.0;
+    let mut state = PeriodState::default();
+    state.merge(incoming);
+    let bounds = state
+        .period_bounds()
+        .expect("the window counts still match");
+    assert!(bounds.iter().all(|v| v.is_finite() && *v >= 0.0));
+}
+
+#[test]
+fn rollups_publish_the_bounds_the_windows_do() {
+    let mut lines: Vec<(Timestamp, Report)> = bounded_pool()
+        .into_iter()
+        .zip((10..).step_by(2))
+        .map(|(report, d)| (day(d, 9), report))
+        .collect();
+    lines.push((day(30, 9), bounded_window((3.0, 7.0), (0.2, 0.4))));
+    let (_wdir, window_path) = write_chained_archive(&lines);
+    let rdir = TempDir::new().unwrap();
+    let rollup_paths = write_rollups(rdir.path(), "archive", &lines);
+    let from_windows = aggregate_from_paths(&[window_path], &q1_2026(), false).unwrap();
+    let from_rollups = aggregate_from_paths(&rollup_paths, &q1_2026(), false).unwrap();
+    assert!(
+        bounds_of(&from_windows.aggregate)
+            .iter()
+            .all(Option::is_some)
+    );
+    assert_same_figures(&from_windows, &from_rollups);
 }

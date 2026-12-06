@@ -69,7 +69,7 @@ default_region = "eu-west-3"       # optional: enables gCO2eq estimates
 # "api-asia" = "ap-southeast-1"
 ```
 
-CO₂ output is structured (`green_summary.co2.total.{low,mid,high}` plus an SCI v1.0 methodology tag, 2× multiplicative uncertainty). Multi-region scoring activates automatically when spans carry the `cloud.region` attribute. See `CONFIGURATION.md` and [docs/LIMITATIONS.md](LIMITATIONS.md#carbon-estimates-accuracy).
+CO₂ output is structured (`green_summary.co2.total.{low,mid,high}` plus an SCI v1.0 methodology tag, with low and high bounds derived term by term under `co2.uncertainty_model`). Multi-region scoring activates automatically when spans carry the `cloud.region` attribute. See `CONFIGURATION.md` and [docs/LIMITATIONS.md](LIMITATIONS.md#carbon-estimates-accuracy).
 
 ### Collect traces
 
@@ -554,9 +554,9 @@ When neither Scaphandre nor cloud energy are available but you have reference en
 
 **1. Measure.** Run a reference workload and collect both traces (standard Perf Sentinel JSON format) and energy measurements (CSV with `timestamp,service,power_watts` or `timestamp,service,energy_kwh` columns, auto-detected from the header).
 
-**2. Calibrate.** Run `perf-sentinel calibrate --traces traces.json --measured-energy energy.csv --output calibration.toml`. The subcommand correlates I/O ops with energy readings per service and time window, computes `factor = measured_per_op / default_proxy` and writes a TOML file. Factors > 10x or < 0.1x emit warnings (likely measurement error).
+**2. Calibrate.** Run `perf-sentinel calibrate --traces traces.json --measured-energy energy.csv --output calibration.toml`. The subcommand counts the I/O ops of each service over the interval its energy readings cover, computes `factor` (the measured energy over the proxy energy of the same ops, per-verb weights included when `[green] per_operation_coefficients` is on) and writes a TOML file. Factors > 10x or < 0.1x emit warnings (likely measurement error), and so does a service calibrated on fewer than 1,000 ops.
 
-**3. Use.** Load the calibration file at config time via `[green] calibration_file = ".perf-sentinel-calibration.toml"`. The scoring loop multiplies the proxy energy by the per-service factor and the model tag gets a `+cal` suffix (e.g. `io_proxy_v2+cal`). Calibration only applies to the proxy model: Scaphandre/cloud measured energy still overrides.
+**3. Use.** Load the calibration file at config time via `[green] calibration_file = ".perf-sentinel-calibration.toml"`. A calibrated service is billed its measured energy per op: with per-verb weights on, scaled by the weight of the op over the mean weight of the calibrated ops, so the service total stays what was measured. A file written before per-verb weighting has no mean weight, so its factor prices the flat proxy and the weights are ignored for that service (the full rule is under `[green] calibration_file` in `CONFIGURATION.md`). The model tag gets a `+cal` suffix (e.g. `io_proxy_v2+cal`). Calibration only applies to the proxy model: Scaphandre/cloud measured energy still overrides.
 
 ---
 

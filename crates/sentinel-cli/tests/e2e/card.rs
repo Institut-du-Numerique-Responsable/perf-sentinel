@@ -230,6 +230,42 @@ fn card_render_refuses_a_volume_on_a_slow_finding() {
 }
 
 #[test]
+fn card_render_refuses_a_low_bound_without_its_high_bound() {
+    let mut input = story_input();
+    input["figures"]
+        .as_object_mut()
+        .expect("figures")
+        .remove("co2_high_ug");
+    let (out, dir, _) = render_json(&input, "png");
+    assert_refusal(
+        &out,
+        &dir.path().join("out"),
+        3,
+        "input_error",
+        "malformed_input",
+    );
+    // stderr carries the detail.
+    assert!(
+        String::from_utf8_lossy(&out.stderr).contains("co2_low_ug and co2_high_ug come together"),
+        "{out:?}"
+    );
+}
+
+#[test]
+fn card_render_signs_card_format_2() {
+    use sentinel_core::report::card::keys::b64url_decode;
+
+    let (out, _dir, _) = render_json(&story_input(), "svg");
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let json = stdout_json(&out);
+    let url = json["compact_url"].as_str().expect("compact_url");
+    let (_, fragment) = url.split_once("#c=").expect("fragment");
+    let (compact, _) = fragment.rsplit_once('.').expect("signature");
+    let compact = String::from_utf8(b64url_decode(compact).expect("base64url")).expect("utf-8");
+    assert!(compact.ends_with("\"v\":2}"), "{compact}");
+}
+
+#[test]
 fn card_render_names_the_field_it_cannot_draw() {
     let mut input = story_input();
     input["free"]["title"] = serde_json::json!("Fixed 🚀");
@@ -624,6 +660,23 @@ fn verify_card_on_the_compact_url_is_ok() {
             "key": "unknown",
             "reason": "signature_invalid",
         }),
+    );
+}
+
+/// The cards a format 1 binary signed, frozen under `tests/fixtures/card/v1/`.
+#[test]
+fn verify_card_on_a_frozen_format_1_card_is_still_ok() {
+    let fixtures = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/fixtures/card/v1");
+    assert_line(
+        &verify(&[&format!("{fixtures}/story.svg")]),
+        0,
+        &verified(1, Some("acme.fr"), "unknown", "no_key_list", "intact"),
+    );
+    let url = fs::read_to_string(format!("{fixtures}/story.url")).expect("frozen url");
+    assert_line(
+        &verify(&[url.trim()]),
+        0,
+        &verified(1, Some("acme.fr"), "unknown", "no_key_list", "not_checked"),
     );
 }
 

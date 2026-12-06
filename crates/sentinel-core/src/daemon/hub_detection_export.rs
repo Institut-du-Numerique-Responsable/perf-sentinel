@@ -503,6 +503,7 @@ impl DetectionExport {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
     use std::sync::Mutex;
     use std::time::Duration;
 
@@ -716,7 +717,7 @@ mod tests {
         assert_eq!(1, count(&seen, "/api/import/detections/by-grouping"));
         let pages = unsplit_bodies(&seen);
         assert_eq!(2, pages.len(), "both retained days, unsplit");
-        let mut pushed = std::collections::BTreeMap::new();
+        let mut pushed = BTreeMap::new();
         for page in &pages {
             assert!(page.get("split").is_none());
             for row in page["counts"].as_array().expect("counts") {
@@ -728,7 +729,7 @@ mod tests {
                 *pushed.entry(key).or_insert(0) += row["detections"].as_u64().expect("n");
             }
         }
-        let held: std::collections::BTreeMap<_, _> = ledger
+        let held: BTreeMap<_, _> = ledger
             .page(None, None, 5000, false)
             .counts
             .iter()
@@ -840,10 +841,8 @@ mod tests {
     }
 
     /// The detections a set of pages carries, per (day, signature, grouping).
-    fn pushed(
-        pages: &[serde_json::Value],
-    ) -> std::collections::BTreeMap<(u64, String, String), u64> {
-        let mut pushed = std::collections::BTreeMap::new();
+    fn pushed(pages: &[serde_json::Value]) -> BTreeMap<(u64, String, String), u64> {
+        let mut pushed = BTreeMap::new();
         for page in pages {
             for row in page["counts"].as_array().expect("counts") {
                 let key = (
@@ -1174,6 +1173,7 @@ mod tests {
         DayCarbon {
             gco2_mid: 0.5,
             gco2_low: 0.25,
+            gco2_high: 1.0,
             avoidable_io_ops: 4,
             total_io_ops: 16,
         }
@@ -1184,7 +1184,7 @@ mod tests {
         let (base, seen) = fake_hub(200).await;
         let ledger = ledger_at(DAY);
         record(&ledger, DAY, &["a"]);
-        ledger.record_avoidable(some_carbon(), DAY * DAY_MS + 1);
+        ledger.record_avoidable(some_carbon(), &[], DAY * DAY_MS + 1);
         let metrics = MetricsState::new();
         let mut export = export(&base, &ledger);
         assert_eq!(1, rounds(&mut export, &metrics).await);
@@ -1192,8 +1192,30 @@ mod tests {
         let day = &bodies(&seen)[0]["days"][0];
         assert_eq!(0.5, day["avoidable_gco2"]);
         assert_eq!(0.25, day["avoidable_gco2_low"]);
+        assert_eq!(1.0, day["avoidable_gco2_high"]);
         assert_eq!(4, day["avoidable_io_ops"]);
         assert_eq!(16, day["total_io_ops"]);
+    }
+
+    #[tokio::test]
+    async fn the_day_row_carries_the_models_traces_and_n_plus_one_thresholds() {
+        let (base, seen) = fake_hub(200).await;
+        let ledger = ledger_at(DAY);
+        record(&ledger, DAY, &["a"]);
+        let models = ["alumet_rapl".to_string(), "io_proxy_v3".to_string()];
+        ledger.record_avoidable(some_carbon(), &models, DAY * DAY_MS + 1);
+        let by_service = BTreeMap::from([(Arc::<str>::from("svc"), 3)]);
+        ledger.record_traces(4, &by_service, DAY * DAY_MS + 2);
+        let metrics = MetricsState::new();
+        let mut export = export(&base, &ledger);
+        assert_eq!(1, rounds(&mut export, &metrics).await);
+
+        let day = &bodies(&seen)[0]["days"][0];
+        assert_eq!(serde_json::json!(models), day["energy_models"]);
+        assert_eq!(4, day["traces_analyzed"]);
+        assert_eq!(serde_json::json!({"svc": 3}), day["traces_by_service"]);
+        assert_eq!(5, day["thresholds"]["n_plus_one_threshold"]);
+        assert_eq!(500, day["thresholds"]["n_plus_one_window_ms"]);
     }
 
     #[tokio::test]
@@ -1209,11 +1231,15 @@ mod tests {
         for key in [
             "avoidable_gco2",
             "avoidable_gco2_low",
+            "avoidable_gco2_high",
             "avoidable_io_ops",
             "total_io_ops",
+            "energy_models",
+            "traces_by_service",
         ] {
             assert!(day.get(key).is_none(), "{key}");
         }
+        assert_eq!(0, day["traces_analyzed"]);
     }
 
     #[tokio::test]
@@ -1225,7 +1251,7 @@ mod tests {
         let mut export = export(&base, &ledger);
         assert_eq!(1, rounds(&mut export, &metrics).await);
 
-        ledger.record_avoidable(some_carbon(), DAY * DAY_MS + 1);
+        ledger.record_avoidable(some_carbon(), &[], DAY * DAY_MS + 1);
         export.start_at(tokio::time::Instant::now());
         assert_eq!(1, rounds(&mut export, &metrics).await);
 

@@ -27,6 +27,7 @@ const ROOTS: &[(&str, &[&str])] = &[
         "CrosswalkEntry",
         &["methodology.standard_crosswalk.mappings[]"],
     ),
+    ("UncertaintyFactor", &["methodology.uncertainty_factors[]"]),
     ("Aggregate", &["aggregate"]),
     ("CarbonBreakdown", &["aggregate.carbon_breakdown"]),
     (

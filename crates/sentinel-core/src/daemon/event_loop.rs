@@ -1,7 +1,7 @@
 //! Daemon main event loop: ingest batches, evict expired traces, and route
 //! the resulting traces through detect + score + metrics + findings store.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, RwLock, mpsc};
@@ -432,7 +432,7 @@ pub(crate) const MAX_HISTOGRAM_GROUPING_PAIRS: usize = 256;
 
 /// Label value that series of services or groupings past a cap fold
 /// into, so the global sums stay exact while cardinality stays bounded.
-const SERVICE_OVERFLOW_LABEL: &str = "_other";
+pub(super) const SERVICE_OVERFLOW_LABEL: &str = "_other";
 
 /// Admission policy shared by the label meters: a bounded value set, an
 /// overflow counter, a one-shot warning. [`SERVICE_OVERFLOW_LABEL`] is
@@ -1892,6 +1892,7 @@ async fn process_traces(
 
     // Every scored batch, findings or not, so `total_io_ops` counts the clean ones.
     if let Some(ledger) = ctx.detection_ledger {
+        record_traces_in_ledger(ledger, &trace_structs, now_ms);
         record_carbon_in_ledger(ledger, &green_summary, now_ms);
         record_below_in_ledger(ledger, &passes, now_ms);
     }
@@ -1990,6 +1991,24 @@ fn record_in_ledger(
     metrics.detection_ledger_overflow_total.inc_by(overflow);
 }
 
+/// How many of `traces` each service appears in, a service counted once per
+/// trace however many spans it has there.
+fn trace_service_counts(traces: &[Trace]) -> BTreeMap<Arc<str>, u64> {
+    let mut counts = BTreeMap::new();
+    for trace in traces {
+        let services: HashSet<&Arc<str>> = trace.spans.iter().map(|s| &s.event.service).collect();
+        for service in services {
+            *counts.entry(Arc::clone(service)).or_insert(0) += 1;
+        }
+    }
+    counts
+}
+
+/// Adds a batch's traces, in total and per service, to the ledger's day.
+fn record_traces_in_ledger(ledger: &DetectionLedger, traces: &[Trace], now_ms: u64) {
+    ledger.record_traces(traces.len() as u64, &trace_service_counts(traces), now_ms);
+}
+
 /// Adds a batch's operational avoidable carbon to the ledger's day.
 fn record_carbon_in_ledger(ledger: &DetectionLedger, green_summary: &GreenSummary, now_ms: u64) {
     // Without a resolved region `avoidable.mid` is `0.0` whatever the avoidable
@@ -2000,13 +2019,14 @@ fn record_carbon_in_ledger(ledger: &DetectionLedger, green_summary: &GreenSummar
         let batch = DayCarbon {
             gco2_mid: co2.avoidable.mid,
             gco2_low: co2.avoidable.low,
+            gco2_high: co2.avoidable.high,
             // Every span, like the daemon's own waste ratio: a quotient of 0
             // ops never pairs with positive grams, and an op with no region
             // simply carries no application carbon in the average.
             avoidable_io_ops: green_summary.avoidable_io_ops as u64,
             total_io_ops: green_summary.total_io_ops as u64,
         };
-        ledger.record_avoidable(batch, now_ms);
+        ledger.record_avoidable(batch, &co2.energy_models, now_ms);
     }
 }
 

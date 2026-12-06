@@ -69,7 +69,7 @@ default_region = "eu-west-3"       # optionnel : active les estimations gCO2eq
 # "api-asia" = "ap-southeast-1"
 ```
 
-La sortie CO₂ est structurée (`green_summary.co2.total.{low,mid,high}` plus un tag de méthodologie SCI v1.0, incertitude multiplicative 2×). Le scoring multi-région s'active automatiquement quand les spans portent l'attribut `cloud.region`. Voir `docs/FR/CONFIGURATION-FR.md` et [docs/FR/LIMITATIONS-FR.md](LIMITATIONS-FR.md#précision-des-estimations-carbone).
+La sortie CO₂ est structurée (`green_summary.co2.total.{low,mid,high}` plus un tag de méthodologie SCI v1.0, avec une borne basse et une borne haute dérivées terme à terme sous `co2.uncertainty_model`). Le scoring multi-région s'active automatiquement quand les spans portent l'attribut `cloud.region`. Voir `docs/FR/CONFIGURATION-FR.md` et [docs/FR/LIMITATIONS-FR.md](LIMITATIONS-FR.md#précision-des-estimations-carbone).
 
 ### Collecter les traces
 
@@ -185,8 +185,8 @@ Principales métriques : `perf_sentinel_findings_total{type, severity, service, 
 Perf Sentinel ingère de l'OTLP, pas le format APM natif de Datadog, et n'embarque aucun adaptateur Datadog. Si vos services sont instrumentés avec **dd-trace** (le traceur propriétaire de Datadog) et que vous n'avez pas d'instrumentation OpenTelemetry, faites le pont avec un OpenTelemetry Collector équipé du [`datadogreceiver`](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/datadogreceiver/README.md). Ce receiver implémente l'API d'intake de traces de l'agent Datadog sur le port 8126, convertit les spans dd-trace en OTLP, et un exporter `otlp` transmet une copie à Perf Sentinel. Aucun changement de code applicatif n'est requis : vous repointez dd-trace vers le Collector, et vous pouvez continuer à envoyer vers Datadog en parallèle.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/dd-trace-bridge_dark.svg">
-  <img alt="Topologie du pont dd-trace : le datadogreceiver du Collector transmet l'OTLP au daemon watch, à un backend Tempo/Jaeger tiré en batch par tempo/jaeger-query, ou vers un exporter file dont le dump OTLP JSON alimente analyze --input." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/dd-trace-bridge.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/dd-trace-bridge_fr_dark.svg">
+  <img alt="Topologie du pont dd-trace : le datadogreceiver du Collector transmet l'OTLP au daemon watch, à un backend Tempo/Jaeger tiré en batch par tempo/jaeger-query, ou vers un exporter file dont le dump OTLP JSON alimente analyze --input." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/dd-trace-bridge_fr.svg">
 </picture>
 
 Perf Sentinel lit nativement la ressource Datadog (`dd.span.Resource`, où dd-trace laisse le SQL obfusqué). La détection SQL fonctionne donc tant que chaque span conserve un signal base de données : la clé stable `db.system.name` (ce qu'émettent les versions récentes du receiver), l'ancienne `db.system`, ou le tag dd-trace `db.type`. Aucun remappage d'attributs dans le Collector n'est nécessaire. Si une version du Collector les retire toutes, ajoutez un processor `transform` qui en restaure une pour que le garde-fou se déclenche.
@@ -550,15 +550,15 @@ Envoyer un en-tête d'authentification en clair via `http://` déclenche un `tra
 Quand ni Scaphandre ni l'estimation cloud ne sont disponibles mais que vous avez des mesures d'énergie de référence issues d'une source externe (wattmètre, export RAPL, monitoring datacenter), la sous-commande `perf-sentinel calibrate` ajuste les coefficients I/O vers énergie du modèle proxy par service. Le workflow en trois étapes :
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/calibration-workflow_dark.svg">
-  <img alt="Workflow de calibration" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/calibration-workflow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/calibration-workflow_fr_dark.svg">
+  <img alt="Workflow de calibration" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/calibration-workflow_fr.svg">
 </picture>
 
 **1. Mesurer.** Exécuter une charge de référence et collecter à la fois les traces (format JSON Perf Sentinel standard) et les mesures d'énergie (CSV avec colonnes `timestamp,service,power_watts` ou `timestamp,service,energy_kwh`, auto-détecté depuis l'en-tête).
 
-**2. Calibrer.** Exécuter `perf-sentinel calibrate --traces traces.json --measured-energy energy.csv --output calibration.toml`. La sous-commande corrèle les ops I/O avec les lectures d'énergie par service et fenêtre temporelle, calcule `factor = measured_per_op / default_proxy` et écrit un fichier TOML. Les facteurs > 10x ou < 0.1x émettent des avertissements (probable erreur de mesure).
+**2. Calibrer.** Exécuter `perf-sentinel calibrate --traces traces.json --measured-energy energy.csv --output calibration.toml`. La sous-commande compte les ops I/O de chaque service sur l'intervalle que couvrent ses lectures d'énergie, calcule `factor` (l'énergie mesurée rapportée à l'énergie proxy des mêmes ops, poids par verbe compris quand `[green] per_operation_coefficients` est actif) et écrit un fichier TOML. Les facteurs > 10x ou < 0.1x émettent des avertissements (probable erreur de mesure), tout comme un service calibré sur moins de 1 000 ops.
 
-**3. Utiliser.** Charger le fichier de calibration à la lecture de la config via `[green] calibration_file = ".perf-sentinel-calibration.toml"`. La boucle de scoring multiplie l'énergie proxy par le facteur du service et le tag de modèle reçoit un suffixe `+cal` (par exemple `io_proxy_v2+cal`). La calibration ne s'applique qu'au modèle proxy : l'énergie mesurée Scaphandre/cloud reste prioritaire.
+**3. Utiliser.** Charger le fichier de calibration à la lecture de la config via `[green] calibration_file = ".perf-sentinel-calibration.toml"`. Un service calibré est facturé à son énergie mesurée par op : avec les poids par verbe actifs, elle est mise à l'échelle par le poids de l'op rapporté au poids moyen des ops calibrées, si bien que le total du service reste ce qui a été mesuré. Un fichier écrit avant la pondération par verbe n'a pas de poids moyen, son facteur chiffre donc le proxy à plat et les poids sont ignorés pour ce service (la règle complète est sous `[green] calibration_file` dans `docs/FR/CONFIGURATION-FR.md`). Le tag de modèle reçoit un suffixe `+cal` (par exemple `io_proxy_v2+cal`). La calibration ne s'applique qu'au modèle proxy : l'énergie mesurée Scaphandre/cloud reste prioritaire.
 
 ---
 

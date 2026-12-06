@@ -1,12 +1,12 @@
 # Attribution carbone par service
 
-Notes de design pour l'attribution par service, calibrée au runtime, de l'énergie et du carbone, exposée dans `GreenSummary` et consommée par l'agrégateur du rapport périodique. À lire avec `docs/FR/METHODOLOGY-FR.md` (côté opérateur) et `docs/FR/design/08-PERIODIC-DISCLOSURE-FR.md` (agrégateur + schéma sur le fil).
+Notes de design pour l'attribution par service, à l'exécution, de l'énergie et du carbone, exposée dans `GreenSummary` et consommée par l'agrégateur du rapport périodique. À lire avec `docs/FR/METHODOLOGY-FR.md` (côté opérateur) et `docs/FR/design/08-PERIODIC-DISCLOSURE-FR.md` (agrégateur + schéma sur le fil).
 
 ## Pourquoi
 
 La première version du rapport recalculait `aggregate.total_energy_kwh` via un proxy au moment de l'agrégation, même quand le daemon sous-jacent avait mesuré l'énergie via Scaphandre ou cloud SPECpower. Elle distribuait aussi le CO2 par fenêtre aux services proportionnellement à leurs opérations d'I/O, ignorant que deux services dans des régions différentes émettent à des intensités réseau très différentes.
 
-La correction consiste à calculer et sérialiser l'énergie + le carbone par service au moment du scoring, pour que l'agrégateur puisse sommer directement. Les valeurs par service sont calibrées au runtime de bout en bout : le daemon voit la vraie région de chaque service et le vrai tag de backend énergétique.
+La correction consiste à calculer et sérialiser l'énergie + le carbone par service au moment du scoring, pour que l'agrégateur puisse sommer directement. Les valeurs par service sont attribuées à l'exécution de bout en bout : le daemon voit la vraie région de chaque service et le vrai tag de backend énergétique.
 
 ## Algorithme
 
@@ -54,7 +54,7 @@ Le tag `energy_model` par fenêtre réutilise la fonction existante `select_co2_
 electricity_maps_api > grid_operator_api > alumet_rapl > scaphandre_rapl > kepler_ebpf > redfish_bmc > cloud_specpower > io_proxy_v3 > io_proxy_v2 > io_proxy_v1
 ```
 
-avec le suffixe `+cal` optionnel quand les données de calibration sont actives. Le tag reflète le modèle de plus haute fidélité présent dans la fenêtre. Aucune répartition par service des tags n'est exposée : un tag global transparent est plus utile qu'une map par service que les consommateurs devraient agréger de toute façon.
+avec le suffixe `+cal` optionnel quand les données de calibration sont actives. Le tag reflète le modèle de plus haute fidélité présent dans la fenêtre. La vue par service se trouve à côté : `per_service_energy_model` nomme, pour chaque service, le meilleur modèle mesuré qui a chiffré au moins une de ses spans, ou le tag proxy de la fenêtre quand aucun ne l'a fait, et `per_service_measured_ratio` donne la part de ses spans qu'un modèle mesuré a chiffrées (voir "Rétrocompatibilité" ci-dessous).
 
 ## L'embarqué reste au niveau global
 
@@ -97,7 +97,7 @@ Ces plafonds reflètent le plafond `MAX_REGIONS` côté runtime dans `score::car
 
 Les sept nouveaux champs d'attribution `GreenSummary` portent tous `#[serde(default)]` : `energy_kwh` et `energy_model` au niveau fenêtre, plus les maps par service `per_service_carbon_kgco2eq`, `per_service_energy_kwh`, `per_service_region`, `per_service_energy_model` et `per_service_measured_ratio`. Une ligne d'archive écrite sans attribution énergétique runtime se désérialise avec `energy_kwh = 0.0`, `energy_model = ""` et des maps vides. L'agrégateur détecte ce cas et se rabat sur le proxy.
 
-Ce changement n'a pas incrémenté à lui seul la version de schéma. Les champs ajoutés sont des extensions `#[serde(default)]`, donc les consommateurs qui lisent uniquement l'ensemble documenté de base continuent à fonctionner, et ceux qui adoptent les nouveaux champs obtiennent automatiquement les valeurs calibrées au runtime.
+Ce changement n'a pas incrémenté à lui seul la version de schéma. Les champs ajoutés sont des extensions `#[serde(default)]`, donc les consommateurs qui lisent uniquement l'ensemble documenté de base continuent à fonctionner, et ceux qui adoptent les nouveaux champs obtiennent automatiquement les valeurs attribuées à l'exécution.
 
 ## Ce qu'on n'a pas fait
 

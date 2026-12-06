@@ -101,8 +101,9 @@ pas le processeur. Les lettres de processeur `a`, `g`, `i` et les
 modificateurs AWS `z` et `e` ne sont jamais retirés, donc `m5zn` et
 `x2iedn` restent inconnus. Le retrait est approximatif quand un
 modificateur change la génération de CPU : `c5n` est une puce Skylake
-alors que les lignes `c5` sont Cascade Lake, un écart qui reste dans la
-fourchette 2x. Une classe dont la famille de base n'a pas de ligne reste
+alors que les lignes `c5` sont Cascade Lake, un écart qui reste dans le
+facteur d'énergie de ×/÷2 que les bornes de carbone donnent au cloud
+SPECpower. Une classe dont la famille de base n'a pas de ligne reste
 inconnue.
 
 Graviton 2 (`m6g`, `c6g`, `r6g`, `t4g`) et les Graviton optimisés mémoire

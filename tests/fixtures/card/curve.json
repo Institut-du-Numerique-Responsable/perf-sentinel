@@ -12,7 +12,8 @@
   "figures": {
     "waste_permille": [62, 48, 31],
     "avoidable_ops": 2480000,
-    "co2_low_ug": 15800000000
+    "co2_low_ug": 15800000000,
+    "co2_high_ug": 34800000000
   },
   "free": {},
   "org": { "name": "Acme", "domain": "acme.fr" },
