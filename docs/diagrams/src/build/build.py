@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the four carbon-model diagrams: HTML sources, skill checks, SVG exports.
+"""Build the documentation diagrams: HTML sources, skill checks, SVG exports.
 
 Usage: DIAGRAM_DESIGN_SKILL=<skill dir> python3 docs/diagrams/src/build/build.py [slug ...]
 See README.md next to this file.
@@ -27,6 +27,10 @@ MODULES = {
     "uncertainty-bounds": "d_bounds",
     "carbon-scoring": "d_scoring",
     "calibration-workflow": "d_calibration",
+    "pipeline": "d_pipeline",
+    "ingestion": "d_ingestion",
+    "otlp-conversion": "d_otlp",
+    "detection": "d_detection",
 }
 FACES = {("DM Sans", "400"), ("DM Sans", "600"), ("JetBrains Mono", "400"), ("JetBrains Mono", "500")}
 # Language -> file suffix and the source page's two section headings.

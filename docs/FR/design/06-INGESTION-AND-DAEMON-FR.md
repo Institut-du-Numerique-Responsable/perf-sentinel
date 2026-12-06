@@ -3,8 +3,8 @@
 ## Conversion OTLP
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/otlp-conversion_dark.svg">
-  <img alt="Conversion OTLP deux passes" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/otlp-conversion.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/otlp-conversion_fr_dark.svg">
+  <img alt="Conversion OTLP deux passes" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/otlp-conversion_fr.svg">
 </picture>
 
 ### Conception en deux passes

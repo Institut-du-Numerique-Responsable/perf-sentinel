@@ -70,8 +70,8 @@ L'axe `Confidence` (`local_batch` < `ci_batch` < `daemon_staging` < `daemon_prod
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/pipeline_dark.svg">
-  <img alt="Architecture du pipeline" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/pipeline.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/pipeline_fr_dark.svg">
+  <img alt="Architecture du pipeline" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/pipeline_fr.svg">
 </picture>
 
 ## Modes de fonctionnement

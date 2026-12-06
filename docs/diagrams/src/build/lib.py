@@ -1,4 +1,4 @@
-"""Small SVG builder for the carbon-model diagrams (scratch tool, not shipped).
+"""Small SVG builder for the documentation diagrams (build tool, not shipped).
 
 Every colour is a theme token, so one drawing function yields the light and
 the dark figure. Geometry follows the diagram-design rules: 4px grid for
