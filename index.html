@@ -2687,12 +2687,12 @@ class Component extends DCLogic {
           { i: '3', s: 'L’application va chercher la même information plusieurs fois pour une seule action, quand une fois suffirait.', where: 'Ouvrir les réglages', n: '96 000', w: '5', pill: 'moins qu’en juin', k: 'down' },
         ],
         shrRecapCap: 'Par jour, semaine ou mois : ce qui gaspille le plus, ce qu’il faut corriger d’abord, ce qui a bougé. Aussi envoyé par e‑mail, tel qu’il était à la fin de la période.',
-        shrBridge: 'corrigé en août, confirmé par la mesure',
+        shrBridge: 'corrigé en août, confirmé par l’observation',
         shrCardCap: 'Sur une période terminée : une correction, la courbe du travail évitable ou le nombre de corrections confirmées. Chacun la vérifie par QR code.',
         shrNeverT: 'Ce qu’une carte ne fait jamais',
-        shrNever: [{ t: 'Arrondir vers le haut : ses chiffres sont arrondis vers le bas et donnés « au moins ».' }, { t: 'Couvrir une période en cours, ou à laquelle il manque un jour.' }, { t: 'Taire sa source : l’équivalent du quotidien cite la Base Carbone de l’ADEME.' }],
+        shrNever: [{ t: 'Donner le CO₂e en un seul chiffre\u00a0: elle affiche une fourchette, notée comme une estimation.' }, { t: 'Couvrir une période en cours, ou à laquelle il manque un jour.' }, { t: 'Taire sa source : l’équivalent du quotidien cite la Base Carbone de l’ADEME.' }],
         shrB1: 'Voir le récap dans la démo du Hub', shrB2: 'Comment vérifier une carte', shrVerifyHref: '/fr/verifier', shrImg: '/exemple/card/card-fr.png',
-        shrAlt: 'Exemple de carte à partager : pour afficher un panier, l’application allait chercher les informations 41 fois au lieu d’une. Correction confirmée par la mesure. Avant la correction, 1,9 million d’opérations inutiles, au moins 12 kg CO2e (estimation), l’équivalent d’au moins 5 repas moyens.',
+        shrAlt: 'Exemple de carte à partager\u00a0: pour afficher un panier, l’application allait chercher les informations 41 fois au lieu d’une. Correction confirmée par l’observation. Avant la correction, 1,9 million d’opérations inutiles, 12 kg à 27 kg CO2e (estimation), l’équivalent de 5 à 14 repas moyens en France.',
         shrNote: 'Récap adapté de la démo du Hub, entreprise fictive.',
       },
       en: {
@@ -2751,12 +2751,12 @@ class Component extends DCLogic {
           { i: '3', s: 'The application fetches the same information several times for one action, when once would do.', where: 'Opening the settings', n: '96,000', w: '5', pill: 'fewer than in June', k: 'down' },
         ],
         shrRecapCap: 'By day, week or month: what wastes the most, what to fix first, what moved. Also sent by e‑mail, as it stood at the end of the period.',
-        shrBridge: 'fixed in August, confirmed by measurement',
+        shrBridge: 'fixed in August, confirmed by observation',
         shrCardCap: 'Over a finished period: one fix, the curve of avoidable work, or the count of confirmed fixes. Anyone can check it by QR code.',
         shrNeverT: 'What a card never does',
-        shrNever: [{ t: 'Round up: its figures are rounded down and given as “at least”.' }, { t: 'Cover a period still running, or one with a missing day.' }, { t: 'Hide its source: the everyday equivalent cites ADEME’s Base Carbone.' }],
+        shrNever: [{ t: 'Give CO₂e as a single figure: it prints a range, marked as an estimate.' }, { t: 'Cover a period still running, or one with a missing day.' }, { t: 'Hide its source: the everyday equivalent cites ADEME’s Base Carbone.' }],
         shrB1: 'See the recap in the Hub demo', shrB2: 'How a card is checked', shrVerifyHref: '/verifier', shrImg: '/exemple/card/card-en.png',
-        shrAlt: 'Sample share card: showing a cart, the application fetched information 41 times instead of once. Fix confirmed by measurement. Before the fix, 1.9 million unnecessary operations, at least 12 kg CO2e (estimate), equal to at least 5 average meals.',
+        shrAlt: 'Sample share card: showing a cart, the application fetched information 41 times instead of once. Fix confirmed by observation. Before the fix, 1.9 million unnecessary operations, 12 kg to 27 kg CO2e (estimate), equal to 5 to 14 average meals in France.',
         shrNote: 'Recap adapted from the Hub demo, fictional company.',
       },
     };
@@ -2793,7 +2793,7 @@ class Component extends DCLogic {
     return {
       fr: {
         rse: {
-          shrCo2: 'Avant la correction, en juillet : au moins 12 kg CO₂e, une estimation, soit au moins 5 repas moyens selon la Base Carbone de l’ADEME.',
+          shrCo2: 'Avant la correction, en juillet\u00a0: 12 kg à 27 kg CO₂e, une estimation, soit 5 à 14 repas moyens en France selon la Base Carbone de l’ADEME.',
           eyebrowHero: 'Estimation bottom-up · SCI / ISO 21031 · ', eyebrowHeroGreen: 'Critères RGESN couverts',
           heroTitle: 'Le coût carbone du code non optimisé, estimé requête par requête.',
           heroSub: 'Perf Sentinel chiffre chaque requête évitable en énergie puis en CO₂, une par une et attribuable au code qui l’a produite. Vous pouvez vous en servir pour documenter votre démarche d’écoconception.',
@@ -2890,7 +2890,7 @@ class Component extends DCLogic {
       },
       en: {
         rse: {
-          shrCo2: 'Before the fix, in July: at least 12 kg CO₂e, an estimate, or at least 5 average meals according to ADEME’s Base Carbone.',
+          shrCo2: 'Before the fix, in July: 12 kg to 27 kg CO₂e, an estimate, or 5 to 14 average meals in France according to ADEME’s Base Carbone.',
           eyebrowHero: 'Bottom-up estimate · SCI / ISO 21031 · ', eyebrowHeroGreen: 'Maps to RGESN criteria',
           heroTitle: 'The carbon cost of unoptimized code, estimated query by query.',
           heroSub: 'Perf Sentinel prices every avoidable query in energy then CO₂, one by one and attributable to the code that produced it. You can use it to document your eco-design work.',
