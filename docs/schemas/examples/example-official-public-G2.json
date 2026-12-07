@@ -1,14 +1,14 @@
 {
-  "schema_version": "perf-sentinel-report/v1.8",
+  "schema_version": "perf-sentinel-report/v1.9",
   "report_metadata": {
     "intent": "official",
     "confidentiality_level": "public",
     "integrity_level": "hash-only",
     "generated_at": "2026-04-05T12:00:00Z",
     "generated_by": "daemon",
-    "perf_sentinel_version": "0.37.1",
+    "perf_sentinel_version": "0.51.1",
     "report_uuid": "00000000-0000-4000-8000-000000000002",
-    "binary_version": "0.37.1"
+    "binary_version": "0.51.1"
   },
   "organisation": {
     "name": "Example SAS",
@@ -58,7 +58,7 @@
   },
   "methodology": {
     "sci_specification": "ISO/IEC 21031:2024",
-    "perf_sentinel_version": "0.37.1",
+    "perf_sentinel_version": "0.51.1",
     "enabled_patterns": [
       "n_plus_one_sql",
       "n_plus_one_http",
@@ -108,10 +108,10 @@
         {
           "report_field": "aggregate.total_energy_kwh",
           "datapoint": "E1-5 Energy consumption and mix",
-          "note": "Convert kWh to MWh. Not disaggregated by fossil, nuclear or renewable source."
+          "note": "Convert kWh to MWh. Not disaggregated by fossil, nuclear or renewable source. Includes database and broker host energy when the matching database_waste or messaging_waste in_totals_windows is non-zero."
         },
         {
-          "report_field": "aggregate.total_carbon_kgco2eq (operational term)",
+          "report_field": "aggregate.total_carbon_kgco2eq (operational, database and broker terms)",
           "datapoint": "E1-6 Gross Scope 2 GHG emissions (location-based)",
           "note": "Location-based only. ESRS also requires a market-based figure, which SCI excludes."
         },
@@ -123,15 +123,125 @@
       ],
       "caveats": [
         "Interpretive crosswalk, not a certification or an audited inventory.",
-        "Figures carry a 2x directional uncertainty bracket.",
+        "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v1) when the period publishes aggregate.total_carbon_kgco2eq_low and _high.",
         "Scope is IT compute only. It covers neither non-IT scopes nor the market-based Scope 2 figure."
       ]
-    }
+    },
+    "uncertainty_model": "ghg_lognormal_bounds_v1",
+    "uncertainty_factors": [
+      {
+        "term": "energy_io_proxy",
+        "low_factor": 10.0,
+        "high_factor": 10.0,
+        "basis": "judgement",
+        "source": "Moawad 2026 (preprint); Spanergy 2026 (preprint)"
+      },
+      {
+        "term": "energy_io_proxy_calibrated",
+        "low_factor": 2.0,
+        "high_factor": 2.0,
+        "basis": "judgement",
+        "source": ""
+      },
+      {
+        "term": "energy_rapl",
+        "low_factor": 1.5,
+        "high_factor": 1.5,
+        "basis": "judgement",
+        "source": "Hackenberg 2015; Jay 2023; McCullough 2011"
+      },
+      {
+        "term": "energy_redfish_bmc",
+        "low_factor": 1.5,
+        "high_factor": 1.5,
+        "basis": "judgement",
+        "source": "Khan 2018"
+      },
+      {
+        "term": "energy_cloud_specpower",
+        "low_factor": 2.0,
+        "high_factor": 2.0,
+        "basis": "judgement",
+        "source": "Moawad 2026 (preprint); McCullough 2011"
+      },
+      {
+        "term": "pue_provider",
+        "low_factor": 1.05,
+        "high_factor": 1.05,
+        "basis": "judgement",
+        "source": "Google data center efficiency (campus spread extended by analogy to every provider)"
+      },
+      {
+        "term": "pue_generic",
+        "low_factor": 1.3,
+        "high_factor": 1.3,
+        "basis": "judgement",
+        "source": "Uptime 2024"
+      },
+      {
+        "term": "intensity_real_time",
+        "low_factor": 1.2,
+        "high_factor": 1.2,
+        "basis": "judgement",
+        "source": ""
+      },
+      {
+        "term": "intensity_hourly_profile",
+        "low_factor": 1.35,
+        "high_factor": 1.35,
+        "basis": "judgement",
+        "source": "Miller 2022"
+      },
+      {
+        "term": "intensity_annual_table",
+        "low_factor": 1.5,
+        "high_factor": 1.5,
+        "basis": "judgement",
+        "source": "Miller 2022; Tranberg 2019"
+      },
+      {
+        "term": "embodied",
+        "low_factor": 3.0,
+        "high_factor": 3.0,
+        "basis": "judgement",
+        "source": "Boavizta #214 (configuration envelope, per-request allocation unsourced)"
+      },
+      {
+        "term": "transport",
+        "low_factor": 40.0,
+        "high_factor": 1.475,
+        "basis": "sourced",
+        "source": "Cloud Carbon Footprint; Sustainable Web Design v4"
+      },
+      {
+        "term": "host_measured_alumet",
+        "low_factor": 1.0,
+        "high_factor": 2.0,
+        "basis": "judgement",
+        "source": ""
+      },
+      {
+        "term": "host_declared_ceiling",
+        "low_factor": 2.0,
+        "high_factor": 1.0,
+        "basis": "judgement",
+        "source": ""
+      },
+      {
+        "term": "host_modeled_specpower",
+        "low_factor": 2.0,
+        "high_factor": 2.0,
+        "basis": "judgement",
+        "source": "Moawad 2026 (preprint); McCullough 2011"
+      }
+    ]
   },
   "aggregate": {
     "total_requests": 4150000,
     "total_energy_kwh": 18.42,
     "total_carbon_kgco2eq": 1.91,
+    "total_carbon_kgco2eq_low": 0.824,
+    "total_carbon_kgco2eq_high": 5.761,
     "carbon_breakdown": {
       "operational_kgco2eq": 1.744,
       "embodied_kgco2eq": 0.166
@@ -140,6 +250,8 @@
     "aggregate_waste_ratio": 0.18,
     "anti_patterns_detected_count": 47,
     "estimated_optimization_potential_kgco2eq": 0.34,
+    "estimated_optimization_potential_kgco2eq_low": 0.15,
+    "estimated_optimization_potential_kgco2eq_high": 1.026,
     "canonical_waste": {
       "n_plus_one_threshold": 2,
       "energy_kwh": 3.27,
@@ -156,7 +268,7 @@
     },
     "period_coverage": 0.91,
     "binary_versions": [
-      "0.37.1"
+      "0.51.1"
     ],
     "runtime_windows_count": 164,
     "fallback_windows_count": 16,
@@ -216,9 +328,9 @@
     }
   ],
   "integrity": {
-    "content_hash": "sha256:e0a62a7cf26582098c89389d521cd1d2cb6b51f3e499d6a31ce9e950c34f3015",
-    "binary_hash": "sha256:f5890b7cda00b80d5e01f9df7bacd556c49763014c6198a0694d7247874bb532",
-    "binary_verification_url": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.37.1",
+    "content_hash": "sha256:6f1f1b409b2fd6dd9163339d4a03e7f828e1c3c47675cc8758d01c9804f7a861",
+    "binary_hash": "sha256:2fdd1179776e29a76f1b1bb6a3a24a23fb80d0f9668bd51fc673e54680ad02f7",
+    "binary_verification_url": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.51.1",
     "trace_integrity_chain": {
       "breaks": 0,
       "breaks_outside_period": 0,
@@ -232,12 +344,16 @@
   "notes": {
     "disclaimers": [
       "Directional estimate, not regulatory-grade.",
-      "Approximate uncertainty bracket: ~2x multiplicative.",
+      "Carbon bounds follow the GHG Protocol lognormal convention inside each term and are summed across terms (ghg_lognormal_bounds_v1). When the period publishes bounds, each factor is listed under methodology.uncertainty_factors, sourced or marked judgement. The I/O proxy factor dominates whenever energy is not measured.",
+      "Optimization potential excludes embodied hardware emissions (SCI M term). It is an attributional share of the period's energy, in proportion to the avoidable operations, not a forecast of what a fix saves.",
+      "Per-service carbon includes operational emissions only; embodied carbon (SCI M term) is reported in the aggregate total but not attributed per service.",
+      "Energy and carbon attribution per service is runtime-attributed when the window's energy_model is non-empty, and archives written before this feature shipped fall back to the proportional I/O share.",
       "Not suitable for CSRD or GHG Protocol Scope 3 reporting.",
       "Methodology: ISO/IEC 21031:2024 (SCI).",
-      "Per-service carbon includes operational emissions only; embodied carbon (SCI M term) is reported in the aggregate total but not attributed per service.",
-      "Energy and carbon attribution per service is runtime-calibrated when the window's energy_model is non-empty; archives without runtime energy attribution fall back to proportional I/O share.",
-      "Temporal coverage: 87/90 declared days carried measured traffic (96.7%, largest gap 2 days). Archiving is traffic-gated, so days without measured traffic, including legitimately quiet periods, lower this figure. It is a lower bound on activity, not a daemon-uptime guarantee."
+      "An ESRS E1 datapoint crosswalk is provided under methodology.standard_crosswalk as a mapping aid, not a substitute for an audited CSRD inventory.",
+      "Temporal coverage: 87/90 declared days carried measured traffic (96.7%, largest gap 2 days). Archiving is traffic-gated, so days without measured traffic, including legitimately quiet periods, lower this figure. It is a lower bound on activity, not a daemon-uptime guarantee.",
+      "Database hosts are outside the period totals: total_energy_kwh and total_carbon_kgco2eq hold no database host energy. No window carried a database figure.",
+      "Broker hosts are outside the period totals: total_energy_kwh and total_carbon_kgco2eq hold no broker host energy. No window carried a broker figure."
     ],
     "reference_urls": {
       "methodology": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/docs/METHODOLOGY.md",

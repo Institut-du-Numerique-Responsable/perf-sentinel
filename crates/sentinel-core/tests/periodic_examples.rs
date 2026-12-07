@@ -9,7 +9,8 @@ use core::assert_matches;
 use std::path::PathBuf;
 
 use sentinel_core::report::periodic::schema::{
-    Application, Confidentiality, PeriodicReport, ReportIntent,
+    Application, Confidentiality, PeriodicReport, ReportIntent, StandardCrosswalk,
+    UncertaintyFactor,
 };
 use sentinel_core::report::periodic::{compute_content_hash, validate_official};
 
@@ -50,7 +51,7 @@ fn example_internal_g1_parses_and_validates() {
 #[test]
 fn example_official_public_g2_parses_and_validates() {
     let r = load_example("docs/schemas/examples/example-official-public-G2.json");
-    assert_eq!(r.schema_version, "perf-sentinel-report/v1.8");
+    assert_eq!(r.schema_version, "perf-sentinel-report/v1.9");
     assert_matches!(r.report_metadata.intent, ReportIntent::Official);
     assert_matches!(
         r.report_metadata.confidentiality_level,
@@ -65,6 +66,40 @@ fn example_official_public_g2_parses_and_validates() {
     let hash = compute_content_hash(&r).expect("hash succeeds");
     // Baked, so disclose-pdf and verify-hash take the example as it is.
     assert_eq!(hash, r.integrity.content_hash);
+}
+
+/// The website signs this example as-is, so it must carry what the current
+/// binary writes: the bounds around each central figure, the factor table
+/// and crosswalk of this version, and no flat x2 band.
+#[test]
+fn example_official_public_g2_publishes_the_current_carbon_bounds() {
+    let r = load_example("docs/schemas/examples/example-official-public-G2.json");
+    let a = &r.aggregate;
+    let bracket = |low: Option<f64>, mid: f64, high: Option<f64>| {
+        let (low, high) = (low.expect("low bound"), high.expect("high bound"));
+        assert!(low < mid && mid < high, "{low} < {mid} < {high}");
+    };
+    bracket(
+        a.total_carbon_kgco2eq_low,
+        a.total_carbon_kgco2eq,
+        a.total_carbon_kgco2eq_high,
+    );
+    bracket(
+        a.estimated_optimization_potential_kgco2eq_low,
+        a.estimated_optimization_potential_kgco2eq,
+        a.estimated_optimization_potential_kgco2eq_high,
+    );
+    let m = &r.methodology;
+    assert_eq!(
+        m.uncertainty_model.as_deref(),
+        Some("ghg_lognormal_bounds_v1")
+    );
+    assert_eq!(m.uncertainty_factors, UncertaintyFactor::published());
+    let crosswalk = m.standard_crosswalk.as_ref().expect("crosswalk");
+    assert_eq!(crosswalk.caveats, StandardCrosswalk::esrs_e1().caveats);
+    for text in r.notes.disclaimers.iter().chain(&crosswalk.caveats) {
+        assert!(!text.contains("2x"), "{text}");
+    }
 }
 
 #[test]
