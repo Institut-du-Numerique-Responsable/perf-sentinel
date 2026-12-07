@@ -561,7 +561,7 @@ Embedded hourly UTC profiles are available for 22 regions (canonical keys, befor
 **Flat-year hourly regions** (24-hour profile, same all year):
 
 - **Europe (ENTSO-E)**: Ireland (`eu-west-1`), Netherlands (`eu-west-4`), Sweden (`eu-north-1`), Belgium (`europe-west1`), Finland (`europe-north1`), Italy (`eu-south-1`), Spain (`europe-southwest1`), Poland (`europe-central2`), Norway (`europe-north2`).
-- **Americas (EIA, hand estimates for Quebec and Brazil)**: US Ohio (`us-east-2`), US N. California (`us-west-1`), US Oregon (`us-west-2`), Canada Quebec (`ca-central-1`), Brazil (`sa-east-1`).
+- **Americas (EIA, hand-estimated shapes for Quebec and Brazil)**: US Ohio (`us-east-2`), US N. California (`us-west-1`), US Oregon (`us-west-2`), Canada Quebec (`ca-central-1`), Brazil (`sa-east-1`).
 - **Asia-Pacific (best-effort)**: Japan (`ap-northeast-1`), Singapore (`ap-southeast-1`), India (`ap-south-1`), Australia (`ap-southeast-2`).
 
 Country-code aliases (`fr`, `de`, `gb`, `ie`, `se`, `no`, `jp`, `br`, etc.) and cloud-provider synonyms (`westeurope`, `northeurope`, `uksouth`, `francecentral`, `gra11`, `fr-par`, `waw1`, `nl-ams`, `bhs5`, `outscale-eu-west-2`, etc.) are supported and resolve to the same profile. A region with no alias falls back to the flat annual value, which is why every added key needs its own alias line rather than inheriting one from its country.
@@ -573,7 +573,7 @@ When `[green] use_hourly_profiles = true` (the default), the scoring stage uses 
 - **Weather-dependent fluctuations**: the embedded values are typical averages, not real-time data. A calm windless day in the UK will produce more carbon than the profile suggests.
 - **Real-time grid data**: the embedded profiles are static. For live carbon intensity (reported as `intensity_source = "real_time"`), enable the opt-in `[green.electricity_maps]` integration in daemon mode, see `docs/CONFIGURATION.md`.
 
-**Estimated profiles.** The Japan, Singapore, India and Brazil profiles are hand estimates from the fuel mix rather than hourly generation data, with no traceable publication or derivation behind them, and the Quebec profile is not traced to a publication either. They are annotated as such in the source code. The diurnal shapes are approximations based on the known fuel mix (e.g. gas-dominated grids are nearly flat, coal-heavy grids have mild evening peaks). The Brazil level alone is rescaled to an Electricity Maps value.
+**Estimated profiles.** The Japan, Singapore, India, Brazil and Quebec hourly shapes are hand estimates rather than hourly generation data, with no traceable publication or derivation behind them. They are annotated as such in the source code. The diurnal shapes are approximations based on the known fuel mix (e.g. gas-dominated grids are nearly flat, coal-heavy grids have mild evening peaks). The Brazil and Quebec levels come from their hand-maintained annual rows, Cloud Carbon Footprint and Electricity Maps 2023-2024 averages that were not re-derived.
 
 **Timestamp requirements.** Perf Sentinel parses timestamps as UTC and requires the canonical ISO 8601 form `YYYY-MM-DDTHH:MM:SS[.fff]Z` (trailing `Z`) or the space-separated variant. Strings with non-UTC offsets (`+02:00`, `-05:00`) are rejected rather than silently shifted. The carbon table is UTC-anchored, so naive offset handling would systematically skew the estimate. Spans with unparseable timestamps fall back to the flat annual intensity.
 

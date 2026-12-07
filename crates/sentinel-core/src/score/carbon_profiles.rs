@@ -9,13 +9,18 @@
 //! - ENTSO-E Transparency Platform: hourly generation data for European bidding zones
 //! - EIA Open Data API: hourly generation by fuel type for US Balancing Authorities
 //! - AEMO NEM: 5-min generation data for Australia (aggregated to hourly)
-//! - Electricity Maps: annual reports with diurnal patterns (2023-2024)
+//! - Electricity Maps: consumption-based levels (2023-2024) to which the France,
+//!   Germany, Belgium and Brazil profiles are rescaled
+//! - Hand estimates: the Japan, Singapore, India, Brazil and Quebec shapes, with
+//!   no traceable publication (see each block)
 //! - Cloud Carbon Footprint (CCF): annual grid intensities cross-reference
 
 /// Temporal range covered by the embedded grid carbon-intensity
-/// profiles. Most regions (ENTSO-E, EIA, AEMO) span
-/// `2022-2024`. The Electricity Maps subset (Japan, Singapore, India,
-/// generic fallback) is on `2023-2024`. The constant reports the
+/// profiles. Most regions (ENTSO-E, EIA, AEMO) span `2022-2024`. The
+/// Japan, Singapore, India, Brazil and Quebec shapes are hand estimates
+/// with no data range (see each block). The "generic fallback" this
+/// comment once listed with Electricity Maps has no profile in this file
+/// and no documented provenance. The constant reports the
 /// hourly-shape range. Profile levels are renormalized to the annual
 /// table whenever a dataset refresh moves an annual value beyond 5
 /// percent (the `Annual:` number in each block comment is the current
@@ -537,8 +542,10 @@ pub(crate) static FLAT_YEAR_PROFILES: &[(&str, [f64; 24])] = &[
     // ── Canada + Australia ─────────────────────────────────────────
 
     // Canada / Quebec (ca-central-1): hydro-dominated, clean and flat.
-    // Pedagogical contrast. Shape and level not traced to a publication.
-    // Annual: 13.
+    // Pedagogical contrast. Shape: hand estimate, not traced to a
+    // publication. Level: the hand-maintained `ca-central-1` row of
+    // `MANUAL_CARBON_ROWS` (CCF and Electricity Maps 2023-2024 averages,
+    // not re-derived). Annual: 13.
     (
         "ca-central-1",
         [
