@@ -58,7 +58,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Statut :** revue à comité de lecture
 - **Lecture :** texte intégral, PDF de l'éditeur ACM avec pagination, vérifié en 2026-12.
 - **Établit :** Une corrélation de 0,99 entre la puissance package RAPL et la puissance à la prise sur une station Haswell faisant tourner Stream à plusieurs fréquences (section 5.1, p. 9:8). Des régressions sur RAPL prédisent la puissance IPMI d'environ 1 000 nœuds de cluster avec une erreur absolue moyenne en pourcentage de 1,7 à 1,8 % sur Haswell et de 4,0 à 4,3 % sur Sandy Bridge (tableau 3, p. 9:11), contre 5 à 15 % pour des modèles fondés sur les compteurs du système d'exploitation. RAPL donne « accurate enough results for the power consumption of a CPU or attached DRAMs » (section 8).
-- **Utilisée dans Perf Sentinel pour :** `K_E_REDFISH_BMC` dans `score/uncertainty.rs` (les lectures IPMI sont imprécises d'une machine à l'autre), [ENERGY-FR.md, statut des sources](ENERGY-FR.md#statut-des-sources), [METHODOLOGY-FR.md, ancrage dans la littérature](METHODOLOGY-FR.md#ancrage-dans-la-littérature), [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19).
+- **Utilisée dans Perf Sentinel pour :** `K_E_REDFISH_BMC` dans `score/uncertainty.rs` (les lectures IPMI sont imprécises d'une machine à l'autre), [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas), [METHODOLOGY-FR.md, ancrage dans la littérature](METHODOLOGY-FR.md#ancrage-dans-la-littérature), [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19).
 - **Ne soutient pas :** l'égalité entre RAPL et la puissance à la prise (l'ajustement demande un décalage d'environ 54 W et un retard de 10 à 24 s), les processeurs AMD, la valeur du facteur Redfish elle-même.
 
 ### Jay et al. 2023
@@ -94,7 +94,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Statut :** atelier à comité de lecture
 - **Lecture :** résumé seul, par les programmes de PECS 2025 et d'Euro-Par 2025 et la notice Crossref, vérifié en 2026-12.
 - **Établit :** Alumet est un framework modulaire conçu comme un standard extensible de mesure de l'énergie sur des piles matérielles et logicielles variées.
-- **Utilisée dans Perf Sentinel pour :** nommer le framework derrière le backend recommandé, [ENERGY-FR.md, sources](ENERGY-FR.md#sources).
+- **Utilisée dans Perf Sentinel pour :** nommer le framework derrière le backend recommandé, [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité).
 - **Ne soutient pas :** une affirmation de précision sur Alumet.
 
 ### Pijnacker et al. 2025
@@ -103,7 +103,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Statut :** conférence à comité de lecture
 - **Lecture :** texte intégral de la v1 arXiv, vérifié en 2026-12.
 - **Établit :** Kepler 0.7.2, configuré avec les lectures iDRAC des alimentations du serveur comme référence, était exact au niveau du cluster mais pas par conteneur, et les auteurs jugent ces erreurs « fundamental to the power allocation model used by Kepler ». Ils ont choisi la 0.7.2 parce que les versions suivantes rapportaient alors des valeurs fausses au hasard, et notent qu'un modèle de puissance Kepler sur mesure, qu'ils n'ont pas pu construire, aurait peut-être fait mieux.
-- **Utilisée dans Perf Sentinel pour :** placer `kepler_ebpf` sous les backends RAPL, [ENERGY-FR.md, sources](ENERGY-FR.md#sources) et [statut des sources](ENERGY-FR.md#statut-des-sources).
+- **Utilisée dans Perf Sentinel pour :** placer `kepler_ebpf` sous les backends RAPL, [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité).
 - **Ne soutient pas :** un chiffre d'erreur par conteneur, Kepler 0.10 et suivants (les versions que lit Perf Sentinel).
 
 ### Manoledaki, Choochotkaew 2026
@@ -112,7 +112,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Statut :** documentation d'outil
 - **Lecture :** texte intégral, vérifié en 2026-12.
 - **Établit :** Depuis la réécriture, Kepler n'attribue que l'usage CPU actif à chaque charge de travail, l'attribution du repos restant à faire. Les deux expériences rapportées ont été menées par des contributeurs d'organisations parties prenantes du projet : l'une compare l'ancienne et la nouvelle version en prenant l'IPMI comme référence de forme de charge, l'autre vérifie que la puissance des processus s'additionne à celle du nœud.
-- **Utilisée dans Perf Sentinel pour :** les raisons actuelles de placer `kepler_ebpf` sous les backends RAPL, [ENERGY-FR.md, sources](ENERGY-FR.md#sources).
+- **Utilisée dans Perf Sentinel pour :** les raisons actuelles de placer `kepler_ebpf` sous les backends RAPL, [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité), [LIMITATIONS-FR.md, limites de précision Kepler](LIMITATIONS-FR.md#limites-de-précision-kepler).
 - **Ne soutient pas :** une validation indépendante de Kepler 0.10 et suivants, un chiffre de précision absolue.
 
 ### Kepler project 2026
@@ -129,7 +129,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Statut :** revue à comité de lecture
 - **Lecture :** section 2 et figure 1 de la v1 arXiv, vérifié en 2026-12.
 - **Établit :** Sur un serveur classique d'un maximum de 175 W, mesuré par un wattmètre externe, RAPL ne capte que 30 à 40 % de la puissance totale du serveur, avec des erreurs de 75 à 110 W selon l'utilisation.
-- **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, ce que couvre une attribution purement logicielle](LIMITATIONS-FR.md#ce-que-couvre-une-attribution-purement-logicielle), [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité) et [statut des sources](ENERGY-FR.md#statut-des-sources).
+- **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, ce que couvre une attribution purement logicielle](LIMITATIONS-FR.md#ce-que-couvre-une-attribution-purement-logicielle), [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité).
 - **Ne soutient pas :** une part générale de la puissance à la prise captée par RAPL.
 
 ### McCullough et al. 2011
@@ -255,7 +255,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Statut :** rapport d'industrie
 - **Lecture :** texte intégral de la republication sur The Stack (mise à jour du 4 avril 2025), vérifié en 2026-12. L'original sur Medium n'a pas pu être récupéré (HTTP 403).
 - **Établit :** En mesurant des instances bare metal d'AWS avec RAPL, que l'auteur dit « not as accurate as a power analyzer », Teads conclut que « using SPECpower data for the c5 would greatly underestimate actual power consumption ».
-- **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, limites de précision du cloud SPECpower](LIMITATIONS-FR.md#limites-de-précision-du-cloud-specpower), [ENERGY-FR.md, statut des sources](ENERGY-FR.md#statut-des-sources).
+- **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, limites de précision du cloud SPECpower](LIMITATIONS-FR.md#limites-de-précision-du-cloud-specpower).
 - **Ne soutient pas :** une correction étalonnée des chiffres SPECpower.
 
 ## Intensité carbone du réseau, PUE et données du réseau électrique

@@ -58,7 +58,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Status:** peer-reviewed journal
 - **Read:** full text, ACM publisher PDF with page numbers, checked 2026-12.
 - **Establishes:** A correlation of 0.99 between RAPL package power and wall power on one Haswell workstation running Stream at several frequencies (section 5.1, p. 9:8). Regressions on RAPL predict the IPMI power of about 1,000 cluster nodes with a mean absolute percentage error of 1.7 to 1.8 % on Haswell and 4.0 to 4.3 % on Sandy Bridge (table 3, p. 9:11), against 5 to 15 % for models on OS counters. RAPL gives "accurate enough results for the power consumption of a CPU or attached DRAMs" (section 8).
-- **Used in Perf Sentinel for:** `K_E_REDFISH_BMC` in `score/uncertainty.rs` (IPMI readings are imprecise machine by machine), [ENERGY.md, source standing](ENERGY.md#source-standing), [METHODOLOGY.md, academic grounding](METHODOLOGY.md#academic-grounding), [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19).
+- **Used in Perf Sentinel for:** `K_E_REDFISH_BMC` in `score/uncertainty.rs` (IPMI readings are imprecise machine by machine), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [METHODOLOGY.md, academic grounding](METHODOLOGY.md#academic-grounding), [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19).
 - **Does not support:** RAPL equal to wall power (the fit needs an offset of about 54 W and a lag of 10 to 24 s), AMD parts, the value of the Redfish factor itself.
 
 ### Jay et al. 2023
@@ -94,7 +94,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Status:** peer-reviewed workshop
 - **Read:** abstract only, through the PECS 2025 and Euro-Par 2025 programs and the Crossref record, checked 2026-12.
 - **Establishes:** Alumet is a modular framework meant as an extensible standard for energy measurement across hardware and software stacks.
-- **Used in Perf Sentinel for:** naming the framework behind the recommended backend, [ENERGY.md, sources](ENERGY.md#sources).
+- **Used in Perf Sentinel for:** naming the framework behind the recommended backend, [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder).
 - **Does not support:** any accuracy claim for Alumet.
 
 ### Pijnacker et al. 2025
@@ -103,7 +103,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Status:** peer-reviewed conference
 - **Read:** full text of arXiv v1, checked 2026-12.
 - **Establishes:** Kepler 0.7.2, configured with the server's iDRAC power supply readings as ground truth, was accurate at cluster level but not per container, and the authors judge the inaccuracies "fundamental to the power allocation model used by Kepler". They chose 0.7.2 because newer versions then reported incorrect values at random, and they note that a custom Kepler power model, which they could not build, might have fared better.
-- **Used in Perf Sentinel for:** placing `kepler_ebpf` below the RAPL backends, [ENERGY.md, sources](ENERGY.md#sources) and [source standing](ENERGY.md#source-standing).
+- **Used in Perf Sentinel for:** placing `kepler_ebpf` below the RAPL backends, [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder).
 - **Does not support:** a per-container error figure, Kepler 0.10 and later (the versions Perf Sentinel reads).
 
 ### Manoledaki, Choochotkaew 2026
@@ -112,7 +112,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Status:** tool documentation
 - **Read:** full text, checked 2026-12.
 - **Establishes:** After the rewrite, Kepler attributes only active CPU usage per workload, idle attribution being future work. The two experiments it reports were run by contributors from organizations involved in the project: one compares old and new versions using IPMI as a load-shape reference, the other checks that process power adds up to node power.
-- **Used in Perf Sentinel for:** the current grounds for placing `kepler_ebpf` below the RAPL backends, [ENERGY.md, sources](ENERGY.md#sources).
+- **Used in Perf Sentinel for:** the current grounds for placing `kepler_ebpf` below the RAPL backends, [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder), [LIMITATIONS.md, Kepler precision bounds](LIMITATIONS.md#kepler-precision-bounds).
 - **Does not support:** an independent validation of Kepler 0.10 and later, an absolute accuracy figure.
 
 ### Kepler project 2026
@@ -129,7 +129,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Status:** peer-reviewed journal
 - **Read:** section 2 and figure 1 of arXiv v1, checked 2026-12.
 - **Establishes:** On one traditional server with a 175 W maximum, measured against an external power meter, RAPL captures only 30 to 40 % of the server's total power, with errors of 75 to 110 W depending on utilization.
-- **Used in Perf Sentinel for:** [LIMITATIONS.md, what software-only attribution covers](LIMITATIONS.md#what-software-only-attribution-covers), [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder) and [source standing](ENERGY.md#source-standing).
+- **Used in Perf Sentinel for:** [LIMITATIONS.md, what software-only attribution covers](LIMITATIONS.md#what-software-only-attribution-covers), [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder).
 - **Does not support:** a general share of wall power captured by RAPL.
 
 ### McCullough et al. 2011
@@ -255,7 +255,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Status:** industry report
 - **Read:** full text of the republication on The Stack (updated 4 April 2025), checked 2026-12. The Medium original could not be fetched (HTTP 403).
 - **Establishes:** Measuring AWS bare-metal instances with RAPL, which the author calls "not as accurate as a power analyzer", Teads concludes that "using SPECpower data for the c5 would greatly underestimate actual power consumption".
-- **Used in Perf Sentinel for:** [LIMITATIONS.md, cloud SPECpower precision bounds](LIMITATIONS.md#cloud-specpower-precision-bounds), [ENERGY.md, source standing](ENERGY.md#source-standing).
+- **Used in Perf Sentinel for:** [LIMITATIONS.md, cloud SPECpower precision bounds](LIMITATIONS.md#cloud-specpower-precision-bounds).
 - **Does not support:** a calibrated correction of SPECpower figures.
 
 ## Grid carbon intensity, PUE and grid data
