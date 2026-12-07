@@ -77,6 +77,21 @@ test('an id an entry had before "_" stayed in ids opens that entry', async () =>
   }
 });
 
+test('a malformed hash (#%) neither throws nor stops the page', async () => {
+  const { page, close } = await open('/sources');
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  try {
+    await page.goto(server.url + '/sources#%');
+    await page.reload(); // the hash is read at load too
+    await page.waitForFunction(() => document.documentElement.dataset.spReady === '1');
+    await page.evaluate(() => { location.hash = '#jay-et-al-2023'; });
+    await page.evaluate(() => { location.hash = '#%'; });
+    await page.locator('a[href="#jay-et-al-2023"]').first().evaluate((a) => a.click());
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
 test('standalone links in the panels and the domain bars are 40 px targets', async () => {
   const { page, close } = await open('/sources#figure-k_e_rapl');
   try {

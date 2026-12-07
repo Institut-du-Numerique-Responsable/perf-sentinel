@@ -101,8 +101,12 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---- hash: a figure selects its panel, an entry opens (filters cleared when they hide it) ----
+// A malformed escape (#%) is kept as typed instead of throwing.
+function hashId() {
+  try { return decodeURIComponent(location.hash.slice(1)); } catch { return location.hash.slice(1); }
+}
 function route() {
-  const id = decodeURIComponent(location.hash.slice(1));
+  const id = hashId();
   const el = id && document.getElementById(id);
   if (!el) return;
   // A figure's panel, or one of the aliases inside it (one per constant of the row).
@@ -121,7 +125,7 @@ addEventListener('hashchange', route);
 // A link to the hash already in the address bar fires no hashchange: route it anyway.
 root.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]');
-  if (a && a.getAttribute('href') === decodeURIComponent(location.hash)) route();
+  if (a && a.getAttribute('href') === '#' + hashId()) route();
 });
 
 select(tabs[0].dataset.p);
