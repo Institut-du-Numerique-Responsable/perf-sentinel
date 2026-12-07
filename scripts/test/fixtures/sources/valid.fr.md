@@ -13,7 +13,17 @@ Une entrée suit ce gabarit.
 
     - **Référence :** <auteurs>, "<titre>", <venue>, <année>.
 
+## Ce que Perf Sentinel ne prétend pas savoir
+
+### Une affirmation générale
+
+[Alpha et al. 2020](#alpha-et-al-2020) ne soutient pas une affirmation générale.
+
+<a id="energy-measurement"></a>
+
 ## Mesure de l'énergie
+
+*Utilisé pour :* l'énergie E
 
 ### Alpha et al. 2020
 
@@ -31,6 +41,8 @@ Une entrée suit ce gabarit.
 - **Lecture :** via `scripts/refresh-fixture.py`, vérifié en 2026-12.
 - **Établit :** Un tableau de valeurs.
 - **Utilisée dans Perf Sentinel pour :** la constante `FIXTURE_TABLE`.
+
+<a id="statistics"></a>
 
 ## Statistiques
 

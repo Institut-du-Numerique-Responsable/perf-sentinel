@@ -27,6 +27,12 @@ line per problem:
                                            `Factor { low, high }` or `Factor::symmetric(k)` in its file
   ci: <ident>: readable, mark it 'checked'   a row marked not checked whose constants all read
   figure: <ident>: sourced but rests on nothing
+  domain: <anchor>: Used for missing       a domain with entries and no `*Used for:*` line under its heading
+  mirror: <anchor>: domain anchor missing in FR   a French domain heading without the English anchor
+                                           in an `<a id>` line before it
+  claim-key: <anchor>                      a `#anchor` of the "does not claim" section that is no entry's heading
+  claim: <title>: no entry link            a "does not claim" item that links to no entry
+  mirror: not-claimed: links differ        the two sections do not link the same entries, item by item
   value: <name>: registry <machine>, code <value>   the machine value differs from the code
   value: <ident>: machine '<cell>' gives N value for M constants
   mirror: <ident>: missing in FR|EN
@@ -77,6 +83,9 @@ FIELDS = {
            ("used_for", "Utilisée dans Perf Sentinel pour"), ("does_not_support", "Ne soutient pas")],
 }
 NO_ENTRY = {"en": "No entry yet.", "fr": "Aucune entrée pour l'instant."}
+# The line under a domain heading, and the section of claims, which holds no entry.
+USED_FOR = {"en": "Used for", "fr": "Utilisé pour"}
+NOT_CLAIMED = {"en": "What Perf Sentinel does not claim to know", "fr": "Ce que Perf Sentinel ne prétend pas savoir"}
 # The "Figures" table: its heading, then the closed cells, the same index being
 # the same word in both languages and the English one the canonical value.
 FIGURES = {"en": "Figures", "fr": "Chiffres"}
@@ -89,7 +98,7 @@ RUST_SRC = "crates/sentinel-core/src"
 
 HEADING = re.compile(r"(##|###) (.+?)\s*$")
 BULLET = re.compile(r"- \*\*(.+?)\s*:\*\*\s*(.*?)\s*$")
-ANCHOR = re.compile(r'<a id="[^"]+"></a>\s*$')  # an alias kept for an old heading
+ANCHOR = re.compile(r'<a id="([^"]+)"></a>\s*$')  # an alias kept for an old heading
 LINK = re.compile(r"\[[^\]]+\]\(#([^)\s]+)\)")
 NUM = r"-?[0-9][0-9_]*(?:\.[0-9_]*)?(?:[eE][+-]?[0-9]+)?"
 VALUE = rf"\(\s*{NUM}\s*,\s*{NUM}\s*\)|{NUM}"
@@ -114,8 +123,17 @@ class Entry:
 @dataclass
 class Domain:
     name: str
+    key: str = ""  # the English heading's slug, kept in French by an `<a id>` before the heading
     keys: list[str] = field(default_factory=list)
     empty: bool = False  # carries the "No entry yet." line
+    used_for: str = ""  # the `*Used for:*` line under the heading
+
+
+@dataclass
+class Claim:
+    """An item of the "does not claim" section: its `###` title, and a body that links entries."""
+    title: str
+    body: str = ""
 
 
 @dataclass
@@ -141,6 +159,7 @@ class Registry:
     entries: dict[str, Entry] = field(default_factory=dict)
     domains: list[Domain] = field(default_factory=list)
     figures: list[Figure] = field(default_factory=list)
+    not_claimed: list[Claim] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)  # found while parsing
 
 
@@ -161,13 +180,23 @@ def parse_registry(text: str, lang: str) -> Registry:
     entry: Entry | None = None
     seen: set[str] = set()  # the field labels of the current entry
     rows: list[str] = []  # the table lines of the Figures section
+    used_for = re.compile(rf"\*{re.escape(USED_FOR[lang])}\s*:\*\s*(.*?)\s*$")
+    anchor = None  # the `<a id>` of the last non-blank line
     for line in text.split("\n"):
         heading = HEADING.match(line)
         if heading and heading[1] == "##":
-            sections.append(Domain(heading[2]))
+            # An English `<a id>` is an alias for an old anchor, a French one carries the English key.
+            sections.append(Domain(heading[2], anchor[1] if anchor and lang == "fr" else slug(heading[2])))
             entry = None
         elif sections[-1].name == FIGURES[lang] and line.startswith("|"):
             rows.append(line)
+        elif sections[-1].name == NOT_CLAIMED[lang]:
+            if heading:
+                reg.not_claimed.append(Claim(heading[2]))
+            elif line.strip() and reg.not_claimed:
+                reg.not_claimed[-1].body = f"{reg.not_claimed[-1].body} {line.strip()}".strip()
+        elif entry is None and (m := used_for.match(line)):
+            sections[-1].used_for = m[1]
         elif heading:
             key = heading[2]
             if key in reg.entries:
@@ -189,6 +218,8 @@ def parse_registry(text: str, lang: str) -> Registry:
                 reg.problems.append(f"field: {entry.key}: unknown field '{bullet[1]}'")
         elif entry is not None and line.strip() and not ANCHOR.match(line):
             reg.problems.append(f"field: {entry.key}: unexpected line '{line.strip()[:40]}'")
+        if line.strip():
+            anchor = ANCHOR.match(line)
     reg.domains = [d for d in sections if d.keys or d.empty]
     for i, d in enumerate(reg.domains):
         for key in d.keys:
@@ -308,6 +339,13 @@ def _check_registry(reg: Registry) -> list[str]:
             out.append(f"status: {e.key}: '{e.status}' is not in the closed list")
         if e.read and not e.read_level:
             out.append(f"read: {e.key}: '{e.read[:60]}' is not a read level")
+    out += [f"domain: {d.key}: {USED_FOR[reg.lang]} missing" for d in reg.domains if d.keys and not d.used_for]
+    slugs = {slug(k) for k in reg.entries}
+    for c in reg.not_claimed:
+        links = LINK.findall(c.body)
+        out += [f"claim-key: {a}" for a in links if a not in slugs]
+        if not links:
+            out.append(f"claim: {c.title}: no entry link")
     return out
 
 
@@ -380,6 +418,10 @@ def check(en: Registry, fr: Registry, root: str | Path | None = None) -> list[st
         en_dns, fr_dns = en.entries[key].does_not_support is not None, fr.entries[key].does_not_support is not None
         if en_dns != fr_dns:
             out.append(f"mirror: {key}: Does not support only in {'EN' if en_dns else 'FR'}")
+    fr_domains = {d.key for d in fr.domains}
+    out += [f"mirror: {d.key}: domain anchor missing in FR" for d in en.domains if d.key not in fr_domains]
+    if [LINK.findall(c.body) for c in en.not_claimed] != [LINK.findall(c.body) for c in fr.not_claimed]:
+        out.append("mirror: not-claimed: links differ")
     return out + _mirror_figures(en, fr)
 
 

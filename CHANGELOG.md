@@ -12,6 +12,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 - The sources registry states how much of each source was read with a closed level.
 - The sources registry's judgement factors table becomes a Figures table: every engine figure, its value checked against the code where the form allows, the entries it rests on and those that do not support it.
+- The sources registry states what Perf Sentinel does not claim to know and what each domain is used for.
 - The default disclosure disclaimer on the optimization potential now says it is an attributional share of the period's energy, in proportion to the avoidable operations, and not a forecast of what a fix saves.
 
 ### Fixed

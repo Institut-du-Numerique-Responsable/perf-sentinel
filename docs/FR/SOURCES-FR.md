@@ -44,14 +44,46 @@ Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans 
 
 ## Ajouter une source
 
-Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris dans la liste. La ligne « Lecture » commence par un niveau de lecture de la liste, puis dit ce qui a réellement été lu et quand, et la ligne « Établit » ne reprend rien que le lecteur n'ait vu dans la source. Un jeu de données lu par un script de rafraîchissement ou une API s'écrit « via <script ou API>, vérifié en <AAAA-MM> ». Ajoutez la même entrée, avec le même titre et les mêmes identifiants, au registre anglais [SOURCES.md](../SOURCES.md). `scripts/check-sources.sh` échoue quand un DOI ou un identifiant arXiv cité dans `docs/` ou `crates/` manque au registre anglais, ou quand un identifiant du registre anglais manque à celui-ci. `scripts/check_sources_registry.py` échoue quand une entrée omet un champ, porte un statut ou un niveau de lecture hors des listes fermées, ou diffère de son pendant anglais par le statut, le niveau de lecture, le domaine ou la ligne « Ne soutient pas ». Il échoue aussi quand une ligne du tableau [Chiffres](#chiffres) cite une ancre qui n'est celle d'aucune entrée, diffère de sa ligne anglaise, ou porte `vérifié` et diffère de sa constante dans les sources Rust. Un nouveau chiffre du moteur reçoit sa ligne dans les deux tableaux.
+Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris dans la liste. La ligne « Lecture » commence par un niveau de lecture de la liste, puis dit ce qui a réellement été lu et quand, et la ligne « Établit » ne reprend rien que le lecteur n'ait vu dans la source. Un jeu de données lu par un script de rafraîchissement ou une API s'écrit « via <script ou API>, vérifié en <AAAA-MM> ». Ajoutez la même entrée, avec le même titre et les mêmes identifiants, au registre anglais [SOURCES.md](../SOURCES.md). `scripts/check-sources.sh` échoue quand un DOI ou un identifiant arXiv cité dans `docs/` ou `crates/` manque au registre anglais, ou quand un identifiant du registre anglais manque à celui-ci. `scripts/check_sources_registry.py` échoue quand une entrée omet un champ, porte un statut ou un niveau de lecture hors des listes fermées, ou diffère de son pendant anglais par le statut, le niveau de lecture, le domaine ou la ligne « Ne soutient pas ». Il échoue aussi quand une ligne du tableau [Chiffres](#chiffres) cite une ancre qui n'est celle d'aucune entrée, diffère de sa ligne anglaise, ou porte `vérifié` et diffère de sa constante dans les sources Rust. Il échoue encore quand un domaine qui a des entrées n'a pas de ligne « Utilisé pour », quand un point de [Ce que Perf Sentinel ne prétend pas savoir](#ce-que-perf-sentinel-ne-prétend-pas-savoir) ne renvoie à aucune entrée, ou quand un titre de domaine français n'a pas l'ancre anglaise. Un nouveau chiffre du moteur reçoit sa ligne dans les deux tableaux.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr_dark.svg">
   <img alt="Carte des sources : les six étapes de la chaîne, de l'ingestion aux statistiques du Hub, chacune reliée au domaine du registre qui la soutient et au statut que portent la plupart de ses entrées. L'énergie E s'appuie sur des travaux à comité de lecture, l'intensité I et le PUE sur des jeux de données, le carbone embarqué M sur des normes et des guides. L'ingestion n'a pas de domaine, la détection et les statistiques du Hub n'ont pas encore d'entrée, et les facteurs de jugement alimentent toutes les étapes sauf l'ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr.svg">
 </picture>
 
+## Ce que Perf Sentinel ne prétend pas savoir
+
+Aucune entrée de ce registre ne fonde les points ci-dessous, comme le dit l'entrée liée ou la ligne du tableau [Chiffres](#chiffres).
+
+### Un coût énergétique mesuré par opération d'E/S
+
+Aucune étude ne valide un coefficient d'énergie par opération : `ENERGY_PER_IO_OP_KWH` est un ordre de grandeur borné à ×/÷10 par `K_E_IO_PROXY`, et [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) ne soutient pas un coefficient d'énergie par opération ni son erreur.
+
+### Un coût par verbe SQL
+
+Les poids par verbe SQL sont « a heuristic, not benchmark measurements », et aucune source ne mesure un coût par verbe SQL : [Tsirogiannis et al. 2010](#tsirogiannis-et-al-2010) n'en mesure aucun.
+
+### Le carbone embarqué par requête
+
+L'allocation du carbone embarqué par requête n'a pas de source, et [Boavizta](#boavizta) ne la soutient pas.
+
+### La précision des courbes SPECpower sur un hôte cloud
+
+Aucun chiffre de précision n'existe pour le cloud SPECpower, si bien que sa borne ×/÷2 est un jugement : [SPECpower_ssj2008 results](#specpower_ssj2008-results) ne donne aucune précision pour la courbe sur un hôte cloud donné.
+
+### Ce que fait gagner une correction
+
+Les chiffres évitables reposent sur l'approche attributionnelle que définit [UNEP/SETAC 2011](#unepsetac-2011), et cette entrée ne soutient pas un chiffre de ce que fait gagner une correction.
+
+### La conformité au RGESN
+
+La correspondance entre détecteurs et critères est interprétative, et [Arcep, Arcom, ADEME 2024](#arcep-arcom-ademe-2024) ne soutient pas une affirmation de conformité.
+
+<a id="energy-measurement-and-power-models"></a>
+
 ## Mesure de l'énergie et modèles de puissance
+
+*Utilisé pour :* le terme d'énergie E, ses bornes et le terme de transport réseau.
 
 ### Hackenberg et al. 2015
 
@@ -268,7 +300,11 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, limites de précision du cloud SPECpower](LIMITATIONS-FR.md#limites-de-précision-du-cloud-specpower).
 - **Ne soutient pas :** une correction étalonnée des chiffres SPECpower.
 
+<a id="grid-carbon-intensity-pue-and-grid-data"></a>
+
 ## Intensité carbone du réseau, PUE et données du réseau électrique
+
+*Utilisé pour :* l'intensité du réseau I, le PUE et leurs bornes.
 
 ### Miller et al. 2022
 
@@ -468,7 +504,11 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Établit :** Un PUE moyen de 1,375 en 2024 sur dix centres de données (quatre en France, trois aux Pays-Bas, trois en Pologne), de 1,24 (WAW2) à 1,50 (WAW1, WAW3).
 - **Utilisée dans Perf Sentinel pour :** le PUE Scaleway de 1,375 dans `Provider::pue` (`score/carbon.rs`), [design 05, valeurs PUE](design/05-GREENOPS-AND-CARBON-FR.md#valeurs-pue).
 
+<a id="life-cycle-embodied-carbon-and-accounting-frameworks"></a>
+
 ## Cycle de vie, carbone embarqué et cadres comptables
+
+*Utilisé pour :* le terme embarqué M, le cadre SCI de la formule carbone, le modèle d'incertitude et la part évitable.
 
 ### Boavizta
 
@@ -523,7 +563,11 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Utilisée dans Perf Sentinel pour :** garder les chiffres évitables à côté des totaux, jamais soustraits, [METHODOLOGY-FR.md, l'énergie évitable est une part attributionnelle](METHODOLOGY-FR.md#lénergie-évitable-est-une-part-attributionnelle), [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas).
 - **Ne soutient pas :** une exigence directe sur Perf Sentinel (le guide vise les déclarations d'entreprise et ne vaut ici que par analogie).
 
+<a id="database-and-software-energy"></a>
+
 ## Énergie des bases de données et du logiciel
+
+*Utilisé pour :* la prémisse et les réserves des coefficients par opération, et le classement par chiffres relatifs.
 
 ### Tsirogiannis et al. 2010
 
@@ -579,15 +623,27 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Utilisée dans Perf Sentinel pour :** classer par chiffres relatifs plutôt que par puissance absolue, [METHODOLOGY-FR.md, ancrage dans la littérature](METHODOLOGY-FR.md#ancrage-dans-la-littérature).
 - **Ne soutient pas :** une généralisation au-delà des applications mesurées.
 
+<a id="statistics-correlation-rates-and-proportions"></a>
+
 ## Statistiques : corrélation, taux et proportions
 
+*Utilisé pour :* les statistiques du Hub.
+
 Aucune entrée pour l'instant.
+
+<a id="detection-quality-and-developer-feedback"></a>
 
 ## Qualité de la détection et retours des développeurs
 
+*Utilisé pour :* la détection.
+
 Aucune entrée pour l'instant.
 
+<a id="reference-frameworks"></a>
+
 ## Référentiels
+
+*Utilisé pour :* la correspondance RGESN et les équivalences des cartes à partager.
 
 ### Arcep, Arcom, ADEME 2024
 

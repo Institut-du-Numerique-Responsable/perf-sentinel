@@ -44,14 +44,44 @@ An entry follows this template. The heading is the author-year key, identical in
 
 ## How to add a source
 
-Add the entry under its domain with the template above and a status from the list. The "Read" line opens with a read level from the list, then says what was actually read and when, and the "Establishes" line repeats nothing the reader did not see in the source. A dataset read through a refresh script or an API reads "via <script or API>, checked <YYYY-MM>". Add the same entry, with the same heading and the same identifiers, to the French registry [FR/SOURCES-FR.md](FR/SOURCES-FR.md). `scripts/check-sources.sh` fails when a DOI or an arXiv id cited in `docs/` or `crates/` is missing here, or when an id of this file is missing from the French registry. `scripts/check_sources_registry.py` fails when an entry misses a field, carries a status or a read level outside the closed lists, or differs from its French twin in status, read level, domain or "Does not support" line. It also fails when a row of the [Figures](#figures) table cites an anchor that is no entry, differs from its French row, or is marked `checked` and differs from its constant in the Rust sources. A new engine figure gets its row in both tables.
+Add the entry under its domain with the template above and a status from the list. The "Read" line opens with a read level from the list, then says what was actually read and when, and the "Establishes" line repeats nothing the reader did not see in the source. A dataset read through a refresh script or an API reads "via <script or API>, checked <YYYY-MM>". Add the same entry, with the same heading and the same identifiers, to the French registry [FR/SOURCES-FR.md](FR/SOURCES-FR.md). `scripts/check-sources.sh` fails when a DOI or an arXiv id cited in `docs/` or `crates/` is missing here, or when an id of this file is missing from the French registry. `scripts/check_sources_registry.py` fails when an entry misses a field, carries a status or a read level outside the closed lists, or differs from its French twin in status, read level, domain or "Does not support" line. It also fails when a row of the [Figures](#figures) table cites an anchor that is no entry, differs from its French row, or is marked `checked` and differs from its constant in the Rust sources. It fails as well when a domain with entries has no "Used for" line, when an item of [What Perf Sentinel does not claim to know](#what-perf-sentinel-does-not-claim-to-know) links to no entry, or when a French domain heading lacks the English anchor. A new engine figure gets its row in both tables.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_dark.svg">
   <img alt="Sources map: the six stages of the chain, from ingestion to the Hub statistics, each tied to the registry domain behind it and to the status most of its entries carry. Energy E rests on peer-reviewed work, intensity I and PUE on datasets, embodied M on standards and guidance. Ingestion has no domain, detection and the Hub statistics have no entry yet, and the judgement factors feed every stage but ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map.svg">
 </picture>
 
+## What Perf Sentinel does not claim to know
+
+No entry of this registry grounds the items below, as the linked entry or the row of the [Figures](#figures) table says.
+
+### A measured energy cost per I/O operation
+
+No study validates a per-operation energy coefficient: `ENERGY_PER_IO_OP_KWH` is an order-of-magnitude approximation bounded at ×/÷10 by `K_E_IO_PROXY`, and [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) does not support a per-operation energy coefficient or its error.
+
+### A cost per SQL verb
+
+The SQL verb weights are "a heuristic, not benchmark measurements", and no source measures a cost per SQL verb: [Tsirogiannis et al. 2010](#tsirogiannis-et-al-2010) measures none.
+
+### Embodied carbon per request
+
+The allocation of embodied carbon per request has no source, and [Boavizta](#boavizta) does not support it.
+
+### The accuracy of SPECpower curves on a cloud host
+
+No accuracy figure exists for cloud SPECpower, so its ×/÷2 bound is a judgement: [SPECpower_ssj2008 results](#specpower_ssj2008-results) gives no accuracy for the curve on a given cloud host.
+
+### What a fix saves
+
+The avoidable figures rest on the attributional approach that [UNEP/SETAC 2011](#unepsetac-2011) defines, and that entry does not support a figure for what a fix saves.
+
+### Compliance with the RGESN
+
+The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 2024](#arcep-arcom-ademe-2024) does not support a compliance claim.
+
 ## Energy measurement and power models
+
+*Used for:* the energy term E, its bounds and the network transport term.
 
 ### Hackenberg et al. 2015
 
@@ -270,6 +300,8 @@ Add the entry under its domain with the template above and a status from the lis
 
 ## Grid carbon intensity, PUE and grid data
 
+*Used for:* the grid intensity I, the PUE and their bounds.
+
 ### Miller et al. 2022
 
 - **Citation:** G. J. Miller, K. Novan, A. Jenn, "Hourly accounting of carbon emissions from electricity consumption", Environmental Research Letters 17(4), art. 044073, 2022. doi:10.1088/1748-9326/ac6147
@@ -470,6 +502,8 @@ Add the entry under its domain with the template above and a status from the lis
 
 ## Life cycle, embodied carbon and accounting frameworks
 
+*Used for:* the embodied term M, the SCI frame of the carbon formula, the uncertainty model and the avoidable share.
+
 ### Boavizta
 
 - **Citation:** Boavizta, BoaviztAPI documentation (pages "Error margin" and "Consumption profiles") and issue Boavizta/boaviztapi#214. https://doc.api.boavizta.org/, https://github.com/Boavizta/boaviztapi/issues/214
@@ -524,6 +558,8 @@ Add the entry under its domain with the template above and a status from the lis
 - **Does not support:** a direct requirement on Perf Sentinel (the guidance targets corporate claims and applies here by analogy).
 
 ## Database and software energy
+
+*Used for:* the premise and the caveats of the per-operation coefficients, and ranking by relative figures.
 
 ### Tsirogiannis et al. 2010
 
@@ -581,13 +617,19 @@ Add the entry under its domain with the template above and a status from the lis
 
 ## Statistics: correlation, rates and proportions
 
+*Used for:* the Hub statistics.
+
 No entry yet.
 
 ## Detection quality and developer feedback
 
+*Used for:* detection.
+
 No entry yet.
 
 ## Reference frameworks
+
+*Used for:* the RGESN crosswalk and the equivalences of share cards.
 
 ### Arcep, Arcom, ADEME 2024
 

@@ -13,7 +13,15 @@ An entry follows this template.
 
     - **Citation:** <authors>, "<title>", <venue>, <year>.
 
+## What Perf Sentinel does not claim to know
+
+### A general claim
+
+[Alpha et al. 2020](#alpha-et-al-2020) does not support a general claim.
+
 ## Energy measurement
+
+*Used for:* Energy E
 
 ### Alpha et al. 2020
 

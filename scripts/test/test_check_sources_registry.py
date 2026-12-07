@@ -142,6 +142,38 @@ class CheckTest(unittest.TestCase):
         self.assertIn("field: Alpha et al. 2020: unknown field 'Does not suport'", found)
         self.assertIn("field: Alpha et al. 2020: unexpected line 'A stray line.'", found)
 
+    def test_domain_used_for_required(self):
+        en = load("valid.en.md")
+        self.assertEqual([(d.key, d.used_for) for d in en.domains],
+                         [("energy-measurement", "Energy E"), ("statistics", "")])
+        bare = (FIXTURES / "valid.en.md").read_text(encoding="utf-8").replace("*Used for:* Energy E\n", "")
+        found = csr.check(csr.parse_registry(bare, "en"), load("valid.fr.md"))
+        self.assertIn("domain: energy-measurement: Used for missing", found)
+        self.assertNotIn("domain: statistics: Used for missing", found)  # no entry yet, the line is optional
+        fr = (FIXTURES / "valid.fr.md").read_text(encoding="utf-8").replace("*Utilisé pour :* l'énergie E\n", "")
+        self.assertIn("domain: energy-measurement: Utilisé pour missing (FR)",
+                      csr.check(load("valid.en.md"), csr.parse_registry(fr, "fr")))
+
+    def test_fr_domain_keeps_the_english_anchor(self):
+        self.assertEqual([d.key for d in load("valid.fr.md").domains], ["energy-measurement", "statistics"])
+        fr = (FIXTURES / "valid.fr.md").read_text(encoding="utf-8").replace('<a id="statistics"></a>\n', "")
+        self.assertIn("mirror: statistics: domain anchor missing in FR",
+                      csr.check(load("valid.en.md"), csr.parse_registry(fr, "fr")))
+
+    def test_not_claimed_links_resolve(self):
+        claims = load("valid.en.md").not_claimed
+        self.assertEqual([c.title for c in claims], ["A general claim"])
+        self.assertEqual(claims[0].body, "[Alpha et al. 2020](#alpha-et-al-2020) does not support a general claim.")
+        self.assertEqual(load("valid.en.md").entries.keys(), load("valid.fr.md").entries.keys())  # the section holds no entry
+        en = (FIXTURES / "valid.en.md").read_text(encoding="utf-8")
+        found = csr.check(csr.parse_registry(en.replace("(#alpha-et-al-2020) does", "(#x) does"), "en"),
+                          load("valid.fr.md"))
+        self.assertIn("claim-key: x", found)
+        self.assertIn("mirror: not-claimed: links differ", found)
+        unlinked = en.replace("[Alpha et al. 2020](#alpha-et-al-2020) does", "Alpha does")
+        self.assertIn("claim: A general claim: no entry link",
+                      csr.check(csr.parse_registry(unlinked, "en"), load("valid.fr.md")))
+
     def test_a_registry_without_entries_is_not_vacuously_valid(self):
         empty = csr.parse_registry("# Scientific sources\n", "en")
         self.assertIn("registry: no entry found", csr.check(empty, load("valid.fr.md")))
