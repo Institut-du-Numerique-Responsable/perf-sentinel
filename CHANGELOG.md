@@ -4,6 +4,14 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+### Changed
+
+- The default disclosure disclaimer on the optimization potential now says it is an attributional share of the period's energy, in proportion to the avoidable operations, and not a forecast of what a fix saves.
+
+### Fixed
+
+- The official public example disclosure, `docs/schemas/examples/example-official-public-G2.json`, moves to perf-sentinel 0.51.1 on schema `perf-sentinel-report/v1.9`, with the `binary_hash` of the published 0.51.1 `perf-sentinel-linux-amd64` binary and a rebaked `content_hash`. It publishes the low and high bounds of the total and of the optimization potential under `ghg_lognormal_bounds_v1`, the factor table and the v1.9 crosswalk, and its disclaimers drop the flat x2 band for the ones 0.51.1 writes. The sample disclosure the website shows is signed from this file. The internal G1 example stays a frozen v1.2 snapshot of 0.7.0.
+
 ## [0.51.1] - 2026-12-07
 
 ### Added
