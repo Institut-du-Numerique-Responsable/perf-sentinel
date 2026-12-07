@@ -419,7 +419,7 @@ function formula(reg) {
 
 function byFigure(reg, t, lang) {
   const groups = figuresByTerm(reg);
-  const pills = groups.map(([term, figs]) => `<a href="#${esc(figureId(figs[0]))}"><b>${t.terms[term]}</b><span class="num">${figs.length}</span></a>`).join('');
+  const pills = groups.map(([term, figs]) => `<a href="#${esc(figureId(figs[0]))}" data-plain><b>${t.terms[term]}</b><span class="num">${figs.length}</span></a>`).join('');
   const list = groups.map(([term, figs]) => `<p class="gl" role="presentation">${t.terms[term]}</p>` + figs.map((f) => {
     const id = figureId(f);
     return `<button type="button" id="tab-${esc(id)}" data-p="${esc(id)}"><code>${esc(f.ident)}</code>` +
@@ -527,8 +527,8 @@ function propose(reg, t, lang) {
   return `<section id="propose" class="bsec" aria-labelledby="h-propose">` +
     head(`<h2 id="h-propose">${t.toc.propose}</h2>`, `<h3 id="${esc(slug(t.howToRead))}">${t.howToRead}</h3>${blocks(at < 0 ? read : read.slice(0, lead), lang, 'how to read')}`) +
     `<div class="add">${tpl}<div class="addc"><h3 id="${esc(slug(t.howToAdd))}">${t.howToAdd}</h3>${blocks(reg.prose.howToAdd, lang, 'how to add')}</div></div>` +
-    `<p class="btns"><a class="btn" href="${REPO}/issues/new?title=Sources%3A%20" target="_blank" rel="noopener">${t.reportGithub}${EXT}</a>` +
-    `<a class="btn" href="${REPO}/blob/main/${REGISTRY_FILE[lang]}" target="_blank" rel="noopener">${t.readRegistry}${EXT}</a></p></section>`;
+    `<p class="btns"><a class="btn" href="${REPO}/issues/new?title=Sources%3A%20" target="_blank" rel="noopener" data-plain>${t.reportGithub}${EXT}</a>` +
+    `<a class="btn" href="${REPO}/blob/main/${REGISTRY_FILE[lang]}" target="_blank" rel="noopener" data-plain>${t.readRegistry}${EXT}</a></p></section>`;
 }
 
 // The registry text each section of the page quotes: with none, the section would be a bare heading.
