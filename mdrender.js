@@ -4,16 +4,23 @@
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
-  function slug(txt) {
-    return String(txt)
-      .replace(/`/g, '')
-      .replace(/\*\*?/g, '')
-      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-      .toLowerCase()
-      .replace(/[^\p{L}\p{N}\s-]/gu, '')
-      .trim()
-      .replace(/\s/g, '-');
+  // GitHub's rule, which the engine docs link against: letters, digits, "_",
+  // "-" and spaces survive, spaces become "-". slug0 is the earlier rule,
+  // which also dropped "_"; its ids stay reachable as aliases.
+  function slugWith(keep) {
+    return function (txt) {
+      return String(txt)
+        .replace(/`/g, '')
+        .replace(/\*\*?/g, '')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .toLowerCase()
+        .replace(keep, '')
+        .trim()
+        .replace(/\s/g, '-');
+    };
   }
+  var slug = slugWith(/[^\p{L}\p{N}\s_-]/gu);
+  var slug0 = slugWith(/[^\p{L}\p{N}\s-]/gu);
 
   // ---- syntax highlight -------------------------------------------------
   var SUB = { demo:1, analyze:1, watch:1, report:1, diff:1, explain:1, inspect:1, query:1, ack:1, calibrate:1, disclose:1, tempo:1, 'jaeger-query':1, 'pg-stat':1, 'verify-hash':1, 'hash-bake':1, bench:1, man:1, completions:1, create:1, revoke:1, list:1 };
@@ -378,7 +385,8 @@
       if (h) {
         var lvl = h[1].length, txt = h[2], id = slug(txt);
         if (lvl >= 2 && lvl <= 3) toc.push({ lvl: lvl, txt: txt.replace(/`/g, ''), id: id });
-        out.push('<h' + lvl + ' id="' + id + '" class="ps-h' + lvl + '">' + inline(txt, ctx) + '</h' + lvl + '>');
+        var id0 = slug0(txt);
+        out.push('<h' + lvl + ' id="' + id + '"' + (id0 !== id ? ' data-id0="' + id0 + '"' : '') + ' class="ps-h' + lvl + '">' + inline(txt, ctx) + '</h' + lvl + '>');
         i++; continue;
       }
       if (/^(\s*)(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { out.push('<hr class="ps-hr">'); i++; continue; }

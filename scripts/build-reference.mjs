@@ -136,6 +136,18 @@ function anchorAliases(html, id, lang) {
   return html;
 }
 
+// Headings slugged before the renderer kept "_" (see slug0 in mdrender.js)
+// keep their earlier id as an alias, for links already published. An id the
+// page already holds wins, so a duplicate never appears.
+function legacyIds(html) {
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+  return html.replace(/(<h[1-6] id="[^"]*") data-id0="([^"]*)"([^>]*>)/g, (_m, head, old, tail) => {
+    if (ids.has(old)) return head + tail;
+    ids.add(old);
+    return `${head}${tail}<span id="${old}" style="scroll-margin-top:96px"></span>`;
+  });
+}
+
 // --- renderer ---
 const PSMD = new Function('window', 'document', readFileSync(join(SITE, 'mdrender.js'), 'utf8') + ';return window.PSMD;')({}, { createElement: () => ({}) });
 
@@ -305,7 +317,7 @@ function buildPage(id, lang) {
   const fr = lang === 'fr';
   const r = PSMD.render(readFileSync(mdSource(id, lang), 'utf8'), { id, lang, theme: 'dark', label: (x) => docLabel(x, lang) });
   const dd = dedupeSlugs(rewriteContentLinks(r.html, lang), r.toc);
-  const content = anchorAliases(diagramThemePair(relabelDocPaths(dd.html, lang)).replace('</h1>', '</h1>' + synBanner(id, lang)), id, lang);
+  const content = legacyIds(anchorAliases(diagramThemePair(relabelDocPaths(dd.html, lang)).replace('</h1>', '</h1>' + synBanner(id, lang)), id, lang));
   const toc = dd.toc;
 
   const label = docLabel(id, lang);
