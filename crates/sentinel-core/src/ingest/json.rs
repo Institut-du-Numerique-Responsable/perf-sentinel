@@ -1447,8 +1447,8 @@ mod tests {
         );
     }
 
-    /// RUSTSEC-2026-0650: with `raw_value` enabled, serde_json before
-    /// 1.0.157 unwrapped the private RawValue token inside a `Value` and
+    /// RUSTSEC-2026-0650: with `raw_value` enabled, `serde_json` before
+    /// 1.0.157 unwrapped the private `RawValue` token inside a `Value` and
     /// recursed into the string's contents without its depth limit.
     /// `exceeds_max_depth` skips string contents, so it cannot catch this.
     /// A Jaeger tag value is a `Value`, reachable from untrusted input.
