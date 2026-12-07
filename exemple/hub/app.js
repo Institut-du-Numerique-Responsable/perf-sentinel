@@ -8780,26 +8780,56 @@
     function recapCo2Tile(snapshot) {
         const tiles = snapshot.tiles;
         const without = tiles.co2_sources_without_coefficient;
-        const co2 = PSL.co2Parts(tiles.co2_grams, without, tiles.co2_missing_reason, snapshot.view);
+        const low = tiles.co2_low_grams;
+        const high = tiles.co2_high_grams;
+        const basis = tiles.co2_basis;
+        const co2 = PSL.co2Parts(tiles.co2_grams, without, tiles.co2_missing_reason, snapshot.view, low, high);
         const known = tiles.co2_grams !== null && tiles.co2_grams !== undefined;
-        const previous = tiles.previous_co2_grams === null || tiles.previous_co2_grams === undefined
-            ? null : PSL.co2Parts(tiles.previous_co2_grams, 0, null).figure;
         // The full sentence stays on the figure for a reader the small print does not reach.
         const value = el('span', {
             class: 'disc-figure-value',
             title: PSL.co2Text(tiles.co2_grams, without, tiles.co2_missing_reason, snapshot.view,
-                tiles.co2_days_without_coefficient)
+                tiles.co2_days_without_coefficient, low, high, basis)
         }, [
             co2.lead ? el('small', {text: co2.lead}) : null,
-            document.createTextNode(co2.figure),
+            ...recapCo2Figure(co2.figure),
             el('span', {class: 'disc-figure-unit', text: co2.unit})
         ]);
+        // Without its "at least", a partial figure under a gram would read as whole: the line says it instead.
+        const magnitude = without > 0 && !co2.lead ? 'recap.tile.magnitude.partial' : 'recap.tile.magnitude';
         return recapTile(t('recap.tile.co2'), recapProgressChip(snapshot), value, [
-            known ? t('recap.tile.magnitude', {
-                tail: PSL.co2Tail(without, snapshot.view, tiles.co2_days_without_coefficient)
+            known ? t(magnitude, {
+                tail: PSL.co2Tail(without, snapshot.view, tiles.co2_days_without_coefficient, low, high, basis)
             }) : '',
-            previous ? recapPreviousText(snapshot, previous) : ''
+            recapPreviousText(snapshot, recapKeepUnits(PSL.co2Previous(tiles.previous_co2_grams,
+                tiles.previous_co2_low_grams, tiles.previous_co2_high_grams, tiles.co2_trend, tiles.co2_change)))
         ], recapHelp(snapshot, 'co2'), t('recap.topic.co2'), 'recap.co2');
+    }
+
+    /**
+     * A range's two bounds, the connector set small between them as the lead is, so they read as a pair.
+     * The spaces keep the text whole for a screen reader or a copy; the flex box lays the pieces out the same.
+     * @param {string} figure
+     * @returns {Node[]}
+     */
+    function recapCo2Figure(figure) {
+        const connector = t('recap.co2.range', {low: '', high: ''}).trim();
+        const at = figure.indexOf(' ' + connector + ' ');
+        if (at < 0) return [document.createTextNode(recapKeepUnits(figure))];
+        return [
+            document.createTextNode(recapKeepUnits(figure.slice(0, at)) + ' '),
+            el('small', {text: connector}),
+            document.createTextNode(' ' + recapKeepUnits(figure.slice(at + connector.length + 2)))
+        ];
+    }
+
+    /**
+     * A narrow tile wraps a range at "to", never between an amount, its "<" and its unit.
+     * @param {string | null} text
+     * @returns {string | null}
+     */
+    function recapKeepUnits(text) {
+        return text && text.replace(/ (k?g)(?![a-z])/g, '\u00a0$1').replace(/< /g, '<\u00a0');
     }
 
     /**
@@ -12296,14 +12326,12 @@
         /** @type {Partial<DisclosureFigures>} */
         const f = figures || {};
         const coverage = PSL.coverageNotch(f.coverage);
+        const band = PSL.carbonBand(f);
         return el('div', {class: 'disc-figures'}, [
             figure(t('disc.figure.energy'), fixed(f.energy_kwh, 2), 'kWh', null),
-            figure(t('disc.figure.carbon'), fixed(f.carbon_kgco2eq, 2), 'kgCO₂eq',
-                f.carbon_kgco2eq == null ? null
-                    : t('disc.figure.bracket', {
-                        low: fixed(f.carbon_kgco2eq / 2, 2),
-                        high: fixed(f.carbon_kgco2eq * 2, 2)
-                    })),
+            figure(t('disc.figure.carbon'), f.carbon_kgco2eq == null ? t('unit.na') : PSL.carbonText(f.carbon_kgco2eq), 'kgCO₂eq',
+                band ? t('disc.figure.bracket', {low: PSL.boundText(band.low, 'low'), high: PSL.boundText(band.high, 'high')})
+                    : f.carbon_kgco2eq > 0 ? t('disc.figure.no_bounds') : null),
             figure(t('disc.figure.avoidable'), f.avoidable_ratio == null ? t('unit.na') : Math.round(f.avoidable_ratio * 100),
                 t('disc.figure.avoidable.unit'), null),
             el('div', {class: 'disc-figure'}, [
@@ -12552,30 +12580,56 @@
     }
 
     /**
-     * The carbon figure on a log scale between half and twice itself: the ~2× bracket the method states.
-     * @param {number} carbon
+     * The carbon figure on a log scale between the bounds its report publishes (schema v1.9).
+     * Without them, a line saying none were published: the Hub draws no band of its own.
+     * @param {DisclosureFigures | null} figures
+     * @param {DisclosureReport | null} report
      */
-    function carbonBracket(carbon) {
-        if (carbon == null || carbon <= 0) return null;
+    function carbonBracket(figures, report) {
+        if (!figures || !(figures.carbon_kgco2eq > 0)) return null;
+        const band = PSL.carbonBand(figures);
+        if (!band) {
+            const reason = PSL.missingBoundsReason(report);
+            return el('p', {class: 'disc-panel-sub', text: t(reason ? 'disc.bracket.none.' + reason : 'disc.bracket.none')});
+        }
+        const model = report && report.methodology && report.methodology.uncertainty_model;
+        const place = PSL.bandPlace(band.share);
+        const low = PSL.boundText(band.low, 'low');
+        const high = PSL.boundText(band.high, 'high');
+        const dot = el('span', {class: 'disc-bracket-dot'});
+        dot.style.left = place.left + '%';
+        const value = el('span', {class: 'disc-bracket-mid', text: PSL.carbonText(band.value) + ' kgCO₂eq'});
+        value.style.left = place.left + '%';
+        value.style.transform = 'translateX(' + place.shift + '%)';
+        const sentence = t('disc.bracket.model').split('{model}');
         return el('div', {class: 'disc-bracket'}, [
             el('span', {class: 'disc-figure-label', text: t('disc.bracket.label')}),
+            el('div', {class: 'disc-bracket-value', 'aria-hidden': 'true'}, [value]),
             el('div', {
                 class: 'disc-bracket-track', role: 'img',
-                'aria-label': t('disc.bracket.aria', {
-                    value: fixed(carbon, 2),
-                    low: fixed(carbon / 2, 2),
-                    high: fixed(carbon * 2, 2)
-                })
-            }, [
-                el('span', {class: 'disc-bracket-band'}),
-                el('span', {class: 'disc-bracket-dot'})
+                'aria-label': t('disc.bracket.aria', {value: PSL.carbonText(band.value), low, high})
+            }, [el('span', {class: 'disc-bracket-band'}), dot]),
+            el('div', {class: 'disc-bracket-scale', 'aria-hidden': 'true'}, [
+                el('span', {text: low + ' kgCO₂eq'}),
+                el('span', {text: high + ' kgCO₂eq'})
             ]),
-            el('div', {class: 'disc-bracket-scale'}, [
-                el('span', {text: fixed(carbon / 2, 2)}),
-                el('span', {class: 'disc-bracket-mid', text: fixed(carbon, 2) + ' kgCO₂eq'}),
-                el('span', {text: fixed(carbon * 2, 2)})
-            ])
+            model ? el('p', {class: 'disc-panel-sub'}, [
+                document.createTextNode(sentence[0]), snakeBreakable(String(model)), document.createTextNode(sentence[1] || '')
+            ]) : null
         ]);
+    }
+
+    /**
+     * An engine identifier that may break only after its underscores, never inside a word.
+     * @param {string} text
+     */
+    function snakeBreakable(text) {
+        const fragment = document.createDocumentFragment();
+        text.split(/(?<=_)/).forEach(function (part, index) {
+            if (index > 0) fragment.appendChild(document.createElement('wbr'));
+            fragment.appendChild(document.createTextNode(part));
+        });
+        return fragment;
     }
 
     /**
@@ -12822,6 +12876,33 @@
     }
 
     /**
+     * The factor table fits its panel: no wide-table floor, the source wraps.
+     * @param {HTMLElement} wrap the simpleTable wrapper
+     */
+    function factorTable(wrap) {
+        const table = wrap.querySelector('table');
+        if (!table) return wrap;
+        table.classList.add('disc-factors');
+        // The narrow layout turns rows into grids, which drops table semantics in Safari: say them.
+        table.setAttribute('role', 'table');
+        /**
+         * @param {string} selector
+         * @param {string} role
+         */
+        const roles = function (selector, role) {
+            table.querySelectorAll(selector).forEach(function (node) {
+                node.setAttribute('role', role);
+            });
+        };
+        roles('thead', 'rowgroup');
+        roles('tbody', 'rowgroup');
+        roles('tr', 'row');
+        roles('th', 'columnheader');
+        roles('td', 'cell');
+        return wrap;
+    }
+
+    /**
      * @param {DisclosureReport | null} report
      */
     function methodPanel(report) {
@@ -12832,21 +12913,44 @@
             ['specification', methodology.sci_specification],
             ['conformance', methodology.conformance],
             ['patterns', Array.isArray(methodology.enabled_patterns) ? methodology.enabled_patterns.join(', ') : null],
-            ['carbon_intensity', methodology.calibration_inputs && methodology.calibration_inputs.carbon_intensity_source]
+            ['carbon_intensity', methodology.calibration_inputs && methodology.calibration_inputs.carbon_intensity_source],
+            ['uncertainty_model', methodology.uncertainty_model]
         ].filter(function (pair) {
             return pair[1];
         });
+        /** @type {import('../types').UncertaintyFactor[]} */
+        const factors = Array.isArray(methodology.uncertainty_factors) ? methodology.uncertainty_factors : [];
+        const columns = ['term', 'low', 'high', 'basis', 'source'].map(function (name) {
+            return t('disc.method.factors.' + name);
+        });
         return detailPanel(t('disc.method.head'), t('disc.method.sub'), [
             el('dl', {class: 'disc-defs'}, defs.flatMap(function (pair) {
-                return [el('dt', {text: t('disc.method.' + pair[0])}), el('dd', {
-                    class: 'table-mono',
-                    text: String(pair[1])
-                })];
+                return [el('dt', {text: t('disc.method.' + pair[0])}), pair[0] === 'uncertainty_model'
+                    ? el('dd', {class: 'table-mono disc-token'}, [snakeBreakable(String(pair[1]))])
+                    : el('dd', {class: 'table-mono', text: String(pair[1])})];
             })),
             // Copied verbatim from the report: engine text, as the engine wrote it.
             disclaimers.length ? engineText(el('ol', {class: 'disc-disclaimers'}, disclaimers.map(function (/** @type {string} */ text) {
                 return el('li', {text: String(text)});
-            }))) : null
+            }))) : null,
+            // The rows exactly as the report publishes them; the source is engine text.
+            factors.length ? el('p', {class: 'disc-panel-sub', text: t('disc.method.factors')}) : null,
+            factors.length ? factorTable(simpleTable(columns, factors.map(function (row) {
+                /** @param {number | undefined} factor */
+                const factor = function (factor) {
+                    return el('td', {
+                        class: 'table-mono', 'data-align': 'right',
+                        text: typeof factor === 'number' ? PSL.decimal(String(factor)) : ''
+                    });
+                };
+                return el('tr', {}, [
+                    el('td', {class: 'table-mono disc-factor-term', text: String(row.term || '')}),
+                    factor(row.low_factor),
+                    factor(row.high_factor),
+                    el('td', {class: 'table-mono', text: String(row.basis || '')}),
+                    row.source ? engineText(el('td', {class: 'disc-factor-source', text: String(row.source)})) : el('td', {class: 'disc-factor-source'})
+                ]);
+            }), [columns[1], columns[2]])) : null
         ], 'disc.method');
     }
 
@@ -12993,7 +13097,7 @@
         });
         section.appendChild(detailPanel(t('disc.glance.head'), null, [
             disclosureFigures(item.figures),
-            carbonBracket(item.figures && item.figures.carbon_kgco2eq)
+            carbonBracket(item.figures, state.disclosureReport)
         ], 'disc.glance'));
         [applicationsPanel(state.disclosureReport, item.figures), integrityPanel(detail), filesPanel(item),
             shareLinksPanel(detail, manage), deliveriesPanel(detail, manage), methodPanel(state.disclosureReport)]

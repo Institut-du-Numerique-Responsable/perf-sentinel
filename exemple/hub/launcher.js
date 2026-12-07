@@ -2311,6 +2311,81 @@
     }
 
     /**
+     * Where `value` sits between `low` and `high` on a log scale, in [0, 1]; 0.5 when the band is flat.
+     * @param {number} low
+     * @param {number} value
+     * @param {number} high
+     */
+    function logShare(low, value, high) {
+        if (!(high > low)) return 0.5;
+        const share = Math.log(value / low) / Math.log(high / low);
+        // A zero low bound has no place on a log scale: NaN, drawn mid-band.
+        return Number.isNaN(share) ? 0.5 : Math.min(1, Math.max(0, share));
+    }
+
+    /**
+     * The carbon band a disclosure publishes (schema v1.9 bounds), or null: the Hub never draws one it would make up.
+     * @param {Partial<import('../types').DisclosureFigures> | null | undefined} figures
+     */
+    function carbonBand(figures) {
+        const f = figures || {};
+        const value = f.carbon_kgco2eq, low = f.carbon_low_kgco2eq, high = f.carbon_high_kgco2eq;
+        if (typeof value !== 'number' || !(value > 0) || typeof low !== 'number' || typeof high !== 'number') return null;
+        return {low, value, high, share: logShare(low, value, high)};
+    }
+
+    /**
+     * Where the bar puts a share, in % of the track (the band runs from 10 to 90), and the
+     * translateX % that keeps a label centred on it without leaving the track at either end.
+     * @param {number} share
+     */
+    function bandPlace(share) {
+        const left = 10 + 80 * share;
+        return {left, shift: left < 15 ? 0 : left > 85 ? -100 : -50};
+    }
+
+    /**
+     * A carbon bound rounded outward (a low bound down, a high one up), so the band shown always
+     * holds the published one: two decimals, or two significant figures under 0.1.
+     * @param {number} value
+     * @param {'low' | 'high'} side
+     */
+    function boundText(value, side) {
+        const digits = carbonDigits(value);
+        const scale = Math.pow(10, digits);
+        // The epsilon keeps 0.29 at 0.29: 0.29 * 100 is 28.999… in binary.
+        const rounded = side === 'low' ? Math.floor(value * scale + 1e-9) / scale : Math.ceil(value * scale - 1e-9) / scale;
+        return decimal(rounded.toFixed(digits));
+    }
+
+    /**
+     * Two decimals, or two significant figures under 0.1, so a positive figure never reads 0.00.
+     * @param {number} value
+     */
+    function carbonDigits(value) {
+        return value > 0 && value < 0.1 ? 1 - Math.floor(Math.log10(value)) : 2;
+    }
+
+    /**
+     * A carbon figure as the disclosure screens print it, with the digits its bounds get.
+     * @param {number} value
+     */
+    function carbonText(value) {
+        return decimal(Number(value).toFixed(carbonDigits(value)));
+    }
+
+    /**
+     * Why a report has no carbon bounds: 'before' it predates schema v1.9, 'omitted' it is v1.9 or
+     * later and left them out (its disclaimer says why), null when its version cannot be read.
+     * @param {{schema_version?: string} | null | undefined} report
+     */
+    function missingBoundsReason(report) {
+        const match = /^perf-sentinel-report\/v(\d+)\.(\d+)$/.exec((report && report.schema_version) || '');
+        if (!match) return null;
+        return Number(match[1]) > 1 || Number(match[2]) >= 9 ? 'omitted' : 'before';
+    }
+
+    /**
      * Who checked what. The Hub checks the content hash and the attestation's binding with
      * its engine. The signature and the audit are only ever declared: whoever runs
      * verify-hash checks the first, nobody here checks the second.
@@ -3289,14 +3364,18 @@
 
     /**
      * The carbon tile in three pieces, so a phone-wide tile can set the figure large and the
-     * rest small. The grams arrive rounded to one significant figure, the server's rule.
+     * rest small. The grams arrive rounded to one significant figure, the server's rule. With
+     * low and high, the figure is the range; it covers the same priced days as the grams, so the
+     * "at least" lead keeps reading it as a partial minimum.
      * @param {number | null} grams
      * @param {number} sourcesWithoutCoefficient
      * @param {string | null | undefined} missingReason `no_coefficient` or `no_avoidable_io`
      * @param {string} [view] `pilotage` says only that there is no figure
+     * @param {number | null} [low]
+     * @param {number | null} [high]
      * @returns {{lead: string, figure: string, unit: string}}
      */
-    function co2Parts(grams, sourcesWithoutCoefficient, missingReason, view) {
+    function co2Parts(grams, sourcesWithoutCoefficient, missingReason, view, low, high) {
         if (grams === null || grams === undefined) {
             if (view === 'pilotage') return {lead: '', figure: '—', unit: t('recap.co2.na')};
             return {
@@ -3304,44 +3383,110 @@
                 unit: t(missingReason === 'no_avoidable_io' ? 'recap.co2.no_avoidable_io' : 'recap.co2.no_coefficient')
             };
         }
+        let figure;
+        if (typeof low === 'number' && typeof high === 'number') {
+            const from = co2Bound(low);
+            const to = co2Bound(high);
+            figure = from === to ? co2Approximate(from) : t('recap.co2.range', {low: from, high: to});
+        } else {
+            figure = co2Approximate(co2Bound(grams));
+        }
         // A nonzero estimate never rounds to zero; "at least" would contradict "< 1 g".
-        if (grams > 0 && grams < 1) return {lead: '', figure: '< 1 g', unit: 'CO2e'};
-        const kilos = grams >= 1000;
-        const value = kilos ? Number((grams / 1000).toPrecision(3)) : Math.round(grams);
         return {
-            lead: sourcesWithoutCoefficient > 0 ? t('recap.co2.lead') : '',
-            figure: '~' + num(value) + (kilos ? ' kg' : ' g'),
+            lead: sourcesWithoutCoefficient > 0 && !figure.startsWith('<') ? t('recap.co2.lead') : '',
+            figure,
             unit: 'CO2e'
         };
     }
 
     /**
+     * "< 1 g" already says it is rounded; any other single amount takes the "~".
+     * @param {string} bound
+     * @returns {string}
+     */
+    function co2Approximate(bound) {
+        return bound.startsWith('<') ? bound : '~' + bound;
+    }
+
+    /**
+     * One amount of carbon: "< 1 g" under a nonzero gram, kilos with three significant figures
+     * from 1,000 g, the gram rounded below.
+     * @param {number} grams
+     * @returns {string}
+     */
+    function co2Bound(grams) {
+        if (grams > 0 && grams < 1) return '< 1 g';
+        if (grams < 1000) return num(Math.round(grams)) + ' g';
+        return num(Number((grams / 1000).toPrecision(3))) + ' kg';
+    }
+
+    /**
      * The carbon estimate as one sentence: an estimate always, a partial minimum when some
-     * sources send no coefficient, a dash and the reason when there is no figure.
+     * sources send no coefficient, a dash and the reason when there is no figure. The basis
+     * qualifies a range, so it shows only with low and high.
      * @param {number | null} grams
      * @param {number} sourcesWithoutCoefficient
      * @param {string | null | undefined} missingReason
      * @param {string} [view]
      * @param {number} [days] the distinct days left unpriced, see co2Tail
+     * @param {number | null} [low]
+     * @param {number | null} [high]
+     * @param {string | null} [basis] `proxy` or `mixed`, see co2Tail
      * @returns {string}
      */
-    function co2Text(grams, sourcesWithoutCoefficient, missingReason, view, days) {
-        const parts = co2Parts(grams, sourcesWithoutCoefficient, missingReason, view);
+    function co2Text(grams, sourcesWithoutCoefficient, missingReason, view, days, low, high, basis) {
+        const parts = co2Parts(grams, sourcesWithoutCoefficient, missingReason, view, low, high);
         if (grams === null || grams === undefined) return parts.figure + ' ' + parts.unit;
-        return t('recap.co2.text', {
+        // Without its "at least", a partial figure under a gram would read as whole: the word says it instead.
+        return t(sourcesWithoutCoefficient > 0 && !parts.lead ? 'recap.co2.text.partial' : 'recap.co2.text', {
             value: (parts.lead ? parts.lead + ' ' : '') + parts.figure + ' ' + parts.unit,
-            tail: co2Tail(sourcesWithoutCoefficient, view, days)
+            tail: co2Tail(sourcesWithoutCoefficient, view, days, low, high, basis)
         });
     }
 
     /**
-     * What a partial carbon figure leaves out, after a comma, or nothing when it is whole.
+     * How a carbon range was obtained when the basis is `proxy` or `mixed` and a range is shown
+     * (low and high), then what a partial figure leaves out, each after a comma; nothing when it
+     * is whole and plain. The basis comes first so it never reads as qualifying the missing part.
      * @param {number} sourcesWithoutCoefficient
      * @param {string} [view]
      * @param {number} [days] the distinct days left unpriced; absent on a report frozen before they were counted
+     * @param {number | null} [low]
+     * @param {number | null} [high]
+     * @param {string | null} [basis] `proxy` or `mixed`
      * @returns {string}
      */
-    function co2Tail(sourcesWithoutCoefficient, view, days) {
+    function co2Tail(sourcesWithoutCoefficient, view, days, low, high, basis) {
+        const ranged = typeof low === 'number' && typeof high === 'number';
+        const basisText = ranged && (basis === 'proxy' || basis === 'mixed')
+            ? t('recap.co2.basis.' + basis + '.' + (view === 'pilotage' ? 'pilotage' : 'tech'))
+            : '';
+        return basisText + co2MissingTail(sourcesWithoutCoefficient, view, days);
+    }
+
+    /**
+     * The previous period's carbon figure with its own range, then how the unrounded totals compared
+     * (`trendText`) when the Hub could compare them; null with no figure.
+     * @param {number | null | undefined} grams
+     * @param {number | null | undefined} low
+     * @param {number | null | undefined} high
+     * @param {string | null | undefined} trend
+     * @param {number | null | undefined} change
+     * @returns {string | null}
+     */
+    function co2Previous(grams, low, high, trend, change) {
+        if (grams === null || grams === undefined) return null;
+        const figure = co2Parts(grams, 0, null, 'tech', low, high).figure;
+        return trend ? figure + ' (' + trendText(trend, change) + ')' : figure;
+    }
+
+    /**
+     * @param {number} sourcesWithoutCoefficient
+     * @param {string} [view]
+     * @param {number} [days]
+     * @returns {string}
+     */
+    function co2MissingTail(sourcesWithoutCoefficient, view, days) {
         if (!(sourcesWithoutCoefficient > 0)) return '';
         if (view === 'pilotage') return t('recap.co2.tail.pilotage');
         const count = plural(sourcesWithoutCoefficient);
@@ -3847,8 +3992,8 @@
                 body: [guideText(tiles.co2_missing_reason === 'no_avoidable_io' ? 'co2.no_io' : 'co2.none')]
             });
         }
-        const parts = co2Parts(
-            tiles.co2_grams, tiles.co2_sources_without_coefficient, tiles.co2_missing_reason, 'pilotage');
+        const parts = co2Parts(tiles.co2_grams, tiles.co2_sources_without_coefficient, tiles.co2_missing_reason,
+            'pilotage', tiles.co2_low_grams, tiles.co2_high_grams);
         const body = [guideText('co2.body')];
         if (parts.lead) body.push(guideText('co2.least'));
         return guideStep('co2', ['recap.co2'], {body});
@@ -4046,7 +4191,8 @@
         }
         const without = tiles.co2_sources_without_coefficient;
         const body = [techText('co2.body')];
-        if (co2Parts(tiles.co2_grams, without, tiles.co2_missing_reason, 'tech').lead) {
+        if (co2Parts(tiles.co2_grams, without, tiles.co2_missing_reason, 'tech', tiles.co2_low_grams,
+            tiles.co2_high_grams).lead) {
             const days = tiles.co2_days_without_coefficient;
             body.push(days !== undefined && days > 0
                 ? techText('co2.least.days.' + plural(without), {
@@ -4580,7 +4726,8 @@
         ];
         if (ctx.first) {
             steps.push(guideStep('card', ['disc.card'], {
-                body: [text('card.body'), text('card.bracket'), text('card.coverage')].concat(disclosureNoteTexts(ctx.first))
+                body: [text('card.body'), text(carbonBand(ctx.first.figures) ? 'card.bracket' : 'card.no_bounds'), text('card.coverage')]
+                    .concat(disclosureNoteTexts(ctx.first))
             }, text));
         }
         steps.push(guideStep('publish', ['disc.publish'], undefined, text), guideStep('end', [], undefined, text));
@@ -4608,7 +4755,8 @@
         if (actions.length) steps.push(guideStep('actions', ['disc.actions'], {body: actions}, text));
         steps.push(
             guideStep('glance', ['disc.glance'], {
-                body: carbon > 0 ? [text('glance.body'), text('glance.bracket')] : [text('glance.body')]
+                body: carbon > 0 ? [text('glance.body'), text(carbonBand(item.figures) ? 'glance.bracket' : 'glance.no_bounds')]
+                    : [text('glance.body')]
             }, text),
             guideStep('apps', ['disc.apps'], {body: disclosureAppTexts(item, ctx.report, text)}, text),
             guideStep('integrity', ['disc.integrity'], {body: disclosureIntegrityTexts(ctx.detail, text)}, text),
@@ -5713,6 +5861,12 @@
         periodLabel,
         monthName,
         coverageNotch,
+        logShare,
+        carbonBand,
+        bandPlace,
+        boundText,
+        carbonText,
+        missingBoundsReason,
         checkRows,
         hostRows,
         hostKwh,
@@ -5779,6 +5933,7 @@
         co2Parts,
         co2Text,
         co2Tail,
+        co2Previous,
         trendText,
         hasAvoidableVolume,
         dividesBefore,
