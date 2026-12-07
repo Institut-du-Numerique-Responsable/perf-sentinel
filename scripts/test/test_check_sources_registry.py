@@ -178,6 +178,57 @@ class CheckTest(unittest.TestCase):
         empty = csr.parse_registry("# Scientific sources\n", "en")
         self.assertIn("registry: no entry found", csr.check(empty, load("valid.fr.md")))
 
+    def test_two_headings_with_one_anchor_are_a_duplicate(self):
+        # The page keys its entries by anchor, so "2018." and "2018" cannot both exist.
+        en = (FIXTURES / "valid.en.md").read_text(encoding="utf-8")
+        twin = en.replace("\n## Statistics", "\n### Alpha et al 2020\n\n## Statistics")
+        self.assertIn("duplicate: alpha-et-al-2020", csr.check(csr.parse_registry(twin, "en"), load("valid.fr.md")))
+        fr = (FIXTURES / "valid.fr.md").read_text(encoding="utf-8")
+        twin_fr = fr.replace("\n## Statistiques", "\n### Alpha et al 2020\n\n## Statistiques")
+        self.assertIn("duplicate: alpha-et-al-2020 (FR)", csr.check(load("valid.en.md"), csr.parse_registry(twin_fr, "fr")))
+        # The same heading twice stays reported by its text, once.
+        self.assertEqual([p for p in problems(en="duplicate-heading.en.md") if p.startswith("duplicate")],
+                         ["duplicate: Alpha et al. 2020"])
+
+
+COR_HEAD_EN = ("\n## Corrections\n\nErrors found and corrected.\n\n"
+               "| Date or version | What was published | What is corrected | Commit or version |\n|---|---|---|---|\n")
+COR_HEAD_FR = ("\n## Corrections\n\nErreurs trouvées puis corrigées.\n\n"
+               "| Date ou version | Ce qui était publié | Ce qui est corrigé | Commit ou version |\n|---|---|---|---|\n")
+COR_ROW = "| 0.8.7 | A wrong figure | The right one, [Alpha et al. 2020](#alpha-et-al-2020) | `5aeb5124` |\n"
+COR_ROW_FR = "| 0.8.7 | Un chiffre faux | Le bon, [Alpha et al. 2020](#alpha-et-al-2020) | `5aeb5124` |\n"
+
+
+def corrections(en_rows: list[str], fr_rows: list[str]) -> tuple[csr.Registry, csr.Registry]:
+    """The valid fixtures plus a Corrections table, in both languages."""
+    en = (FIXTURES / "valid.en.md").read_text(encoding="utf-8") + COR_HEAD_EN + "".join(en_rows)
+    fr = (FIXTURES / "valid.fr.md").read_text(encoding="utf-8") + COR_HEAD_FR + "".join(fr_rows)
+    return csr.parse_registry(en, "en"), csr.parse_registry(fr, "fr")
+
+
+class CorrectionsTest(unittest.TestCase):
+    def test_valid_table_passes(self):
+        en, fr = corrections([COR_ROW, COR_ROW], [COR_ROW_FR, COR_ROW_FR])
+        self.assertEqual((en.corrections, fr.corrections), (2, 2))
+        self.assertEqual(csr.check(en, fr), [])
+
+    def test_row_needs_four_cells(self):
+        three = "| 0.8.7 | A wrong figure | The right one |\n"
+        five = "| 0.8.7 | A wrong figure | The right one | `5aeb5124` | extra |\n"
+        en, fr = corrections([COR_ROW, three, five], [COR_ROW_FR, COR_ROW_FR, COR_ROW_FR])
+        found = csr.check(en, fr)
+        self.assertIn("corrections: row 2: 4 cells expected", found)
+        self.assertIn("corrections: row 3: 4 cells expected", found)
+        self.assertNotIn("corrections: row 1: 4 cells expected", found)
+        en, fr = corrections([COR_ROW], [three])
+        self.assertIn("corrections: row 1: 4 cells expected (FR)", csr.check(en, fr))
+
+    def test_both_languages_carry_the_same_number_of_rows(self):
+        en, fr = corrections([COR_ROW, COR_ROW], [COR_ROW_FR])
+        self.assertIn("mirror: corrections: row count differs", csr.check(en, fr))
+        en, fr = corrections([COR_ROW], [COR_ROW_FR])
+        self.assertNotIn("mirror: corrections: row count differs", csr.check(en, fr))
+
 
 FIG_EN = ("\n<a id=\"judgement-factors\"></a>\n\n## Figures\n\nIntro.\n\n"
           "| Shown | Machine | Ident | File | Term | Kind | Why | Rests on | Not supported by | CI |\n"

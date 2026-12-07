@@ -1,9 +1,12 @@
-# Rebuilds the perf-sentinel.dev reference doc pages whenever docs/ changes on
-# main, then commits the regenerated HTML to the gh-pages branch (same repo).
-# The build scripts (scripts/build-reference.mjs, mdrender.js) live on gh-pages,
-# so both branches are checked out. Only build-reference runs here: the SEO
+# Rebuilds the perf-sentinel.dev reference doc pages and the /sources page
+# whenever docs/ changes on main, then commits the regenerated HTML to the
+# gh-pages branch (same repo). The build scripts (scripts/build-reference.mjs,
+# mdrender.js, scripts/build-sources.mjs) live on gh-pages, so both branches
+# are checked out. Only build-reference and build-sources run here: the SEO
 # prerender (build-prerender.mjs) covers the two landing pages and needs a
-# browser, so it stays a manual step.
+# browser, so it stays a manual step. build-sources reads docs/SOURCES.md and
+# docs/FR/SOURCES-FR.md of the main checkout and fails the job, writing
+# nothing, when the registry has a problem.
 # Serialized via concurrency, no rebase-retry. A manual gh-pages push
 # racing a run would fail the push visibly, just rerun the workflow if so.
 name: site-docs
@@ -39,15 +42,20 @@ jobs:
         env:
           SITE_MAIN_REPO: ${{ github.workspace }}/main
         run: node scripts/build-reference.mjs
+      - name: Rebuild the sources page
+        working-directory: site
+        env:
+          ENGINE_DIR: ${{ github.workspace }}/main
+        run: node scripts/build-sources.mjs "$ENGINE_DIR"
       - name: Commit and push if changed
         working-directory: site
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs
+          git add docs sources.html fr/sources.html
           if git diff --cached --quiet; then
             echo "No reference-doc changes to publish."
           else
-            git commit -m "docs(site): rebuild reference pages from docs change"
+            git commit -m "docs(site): rebuild reference and sources pages from docs change"
             git push
           fi

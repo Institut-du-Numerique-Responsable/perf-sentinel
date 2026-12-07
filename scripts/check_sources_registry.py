@@ -7,6 +7,7 @@ Reads ROOT/docs/SOURCES.md and ROOT/docs/FR/SOURCES-FR.md, and the Rust files th
 "Figures" table names under ROOT/crates/sentinel-core/src/. Standard output, one
 line per problem:
   duplicate: <key>                         the same `### <key>` heading twice in one registry
+  duplicate: <slug>                        two different headings with one anchor, which the page refuses
   field: <key>: <Field> missing            a required field missing or empty
   field: <key>: <Field> repeated           a field given twice in one entry
   field: <key>: unknown field '<label>'    a bullet whose label is not a field
@@ -22,6 +23,8 @@ line per problem:
   figure: <ident>: <detail>                a row without 10 cells, a duplicate ident,
                                            a Rests on or Not supported by cell that is not links
   figure-key: <ident>: <anchor>            a cited `#anchor` that is no entry's heading
+  corrections: row <n>: 4 cells expected   a row of the "Corrections" table (n counts from 1, past the header)
+                                           without 4 cells
   ci: <name>: not readable, mark it 'not checked by CI'   a row marked checked whose
                                            constant is not `const NAME: <num> = <literal>;`,
                                            `Factor { low, high }` or `Factor::symmetric(k)` in its file
@@ -33,6 +36,7 @@ line per problem:
   claim-key: <anchor>                      a `#anchor` of the "does not claim" section that is no entry's heading
   claim: <title>: no entry link            a "does not claim" item that links to no entry
   mirror: not-claimed: links differ        the two sections do not link the same entries, item by item
+  mirror: corrections: row count differs   the two "Corrections" tables have not the same number of rows
   value: <name>: registry <machine>, code <value>   the machine value differs from the code
   value: <ident>: machine '<cell>' gives N value for M constants
   mirror: <ident>: missing in FR|EN
@@ -89,6 +93,9 @@ NOT_CLAIMED = {"en": "What Perf Sentinel does not claim to know", "fr": "Ce que 
 # The "Figures" table: its heading, then the closed cells, the same index being
 # the same word in both languages and the English one the canonical value.
 FIGURES = {"en": "Figures", "fr": "Chiffres"}
+# The "Corrections" table (four cells per row) carries the same heading in both languages.
+CORRECTIONS = "Corrections"
+CORRECTION_CELLS = 4
 TERMS = {"en": ["E", "I", "PUE", "M", "network", "detection", "model"],
          "fr": ["E", "I", "PUE", "M", "réseau", "détection", "modèle"]}
 KINDS = {"en": ["sourced", "judgement"], "fr": ["sourcé", "jugement"]}
@@ -160,6 +167,7 @@ class Registry:
     domains: list[Domain] = field(default_factory=list)
     figures: list[Figure] = field(default_factory=list)
     not_claimed: list[Claim] = field(default_factory=list)
+    corrections: int = 0  # the rows of the "Corrections" table, malformed ones included
     problems: list[str] = field(default_factory=list)  # found while parsing
 
 
@@ -179,7 +187,7 @@ def parse_registry(text: str, lang: str) -> Registry:
     sections = [Domain("")]  # the first one holds the text before any `##`
     entry: Entry | None = None
     seen: set[str] = set()  # the field labels of the current entry
-    rows: list[str] = []  # the table lines of the Figures section
+    tables: dict[str, list[str]] = {FIGURES[lang]: [], CORRECTIONS: []}  # the table lines of these two sections
     used_for = re.compile(rf"\*{re.escape(USED_FOR[lang])}\s*:\*\s*(.*?)\s*$")
     anchor = None  # the `<a id>` of the last non-blank line
     for line in text.split("\n"):
@@ -188,8 +196,8 @@ def parse_registry(text: str, lang: str) -> Registry:
             # An English `<a id>` is an alias for an old anchor, a French one carries the English key.
             sections.append(Domain(heading[2], anchor[1] if anchor and lang == "fr" else slug(heading[2])))
             entry = None
-        elif sections[-1].name == FIGURES[lang] and line.startswith("|"):
-            rows.append(line)
+        elif sections[-1].name in tables and line.startswith("|"):
+            tables[sections[-1].name].append(line)
         elif sections[-1].name == NOT_CLAIMED[lang]:
             if heading:
                 reg.not_claimed.append(Claim(heading[2]))
@@ -226,9 +234,17 @@ def parse_registry(text: str, lang: str) -> Registry:
             reg.entries[key].domain_index = i
     for e in reg.entries.values():
         e.read_level = read_level(e.read, lang)
-    slugs = {slug(k): k for k in reg.entries}
-    for row in rows[2:]:  # past the header and its separator
+    slugs: dict[str, str] = {}
+    for k in reg.entries:
+        if slug(k) in slugs:
+            reg.problems.append(f"duplicate: {slug(k)}")  # one anchor, two entries
+        slugs.setdefault(slug(k), k)
+    for row in tables[FIGURES[lang]][2:]:  # past the header and its separator
         _parse_figure(row, lang, slugs, reg)
+    reg.corrections = len(tables[CORRECTIONS][2:])
+    for n, row in enumerate(tables[CORRECTIONS][2:], 1):
+        if len(row.strip().strip("|").split("|")) != CORRECTION_CELLS:
+            reg.problems.append(f"corrections: row {n}: {CORRECTION_CELLS} cells expected")
     return reg
 
 
@@ -422,6 +438,8 @@ def check(en: Registry, fr: Registry, root: str | Path | None = None) -> list[st
     out += [f"mirror: {d.key}: domain anchor missing in FR" for d in en.domains if d.key not in fr_domains]
     if [LINK.findall(c.body) for c in en.not_claimed] != [LINK.findall(c.body) for c in fr.not_claimed]:
         out.append("mirror: not-claimed: links differ")
+    if en.corrections != fr.corrections:
+        out.append("mirror: corrections: row count differs")
     return out + _mirror_figures(en, fr)
 
 
