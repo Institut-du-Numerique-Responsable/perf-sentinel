@@ -57,11 +57,11 @@ Aucune entrée de ce registre ne fonde les points ci-dessous, comme le dit l'ent
 
 ### Un coût énergétique mesuré par opération d'E/S
 
-Aucune étude ne valide un coefficient d'énergie par opération : `ENERGY_PER_IO_OP_KWH` est un ordre de grandeur borné à ×/÷10 par `K_E_IO_PROXY`, et [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) ne soutient pas un coefficient d'énergie par opération ni son erreur.
+Aucune étude ne valide un coefficient d'énergie par opération : `ENERGY_PER_IO_OP_KWH` est un ordre de grandeur borné à ×/÷10 par `K_E_IO_PROXY`, ou à ×/÷2 par `K_E_IO_PROXY_CALIBRATED` une fois calibré, et [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) ne soutient ni un tel coefficient ni son erreur.
 
 ### Un coût par verbe SQL
 
-Les poids par verbe SQL sont « a heuristic, not benchmark measurements », et aucune source ne mesure un coût par verbe SQL : [Tsirogiannis et al. 2010](#tsirogiannis-et-al-2010) n'en mesure aucun.
+Les poids par verbe SQL sont une heuristique, pas des mesures de banc d'essai, et aucune source ne mesure un coût par verbe SQL : [Tsirogiannis et al. 2010](#tsirogiannis-et-al-2010) n'en mesure aucun.
 
 ### Le carbone embarqué par requête
 
@@ -73,7 +73,7 @@ Aucun chiffre de précision n'existe pour le cloud SPECpower, si bien que sa bor
 
 ### Ce que fait gagner une correction
 
-Les chiffres évitables reposent sur l'approche attributionnelle que définit [UNEP/SETAC 2011](#unepsetac-2011), et cette entrée ne soutient pas un chiffre de ce que fait gagner une correction.
+[UNEP/SETAC 2011](#unepsetac-2011) définit l'approche attributionnelle et ne soutient pas un chiffre de ce que fait gagner une correction.
 
 ### La conformité au RGESN
 
@@ -708,7 +708,7 @@ Chaque chiffre du moteur, avec sa valeur et les entrées sur lesquelles il repos
 | bas ÷1, haut ×2 | (1, 2) | `HOST_MEASURED` | `score/uncertainty.rs` | E | jugement | Sans source. | — | [Raffin et al. 2025](#raffin-et-al-2025), [Guan et al. 2023](#guan-et-al-2023) | vérifié |
 | bas ÷2, haut ×1 | (2, 1) | `HOST_DECLARED` | `score/uncertainty.rs` | E | jugement | Sans source. | — | — | vérifié |
 | 1e-7 kWh par opération | 1e-7 kWh | `ENERGY_PER_IO_OP_KWH` | `score/carbon.rs` | E | jugement | Un ordre de grandeur, pas une valeur mesurée. Sa borne est `K_E_IO_PROXY`. | — | [Moawad et al. 2026](#moawad-et-al-2026), [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026), [Sehgal et al. 2010](#sehgal-et-al-2010) | vérifié |
-| SELECT 0,5 ; INSERT 1,5 ; UPDATE 1,5 ; DELETE 1,2 ; autres 1,0 | 0.5; 1.5; 1.5; 1.2; 1.0 | `SQL_SELECT_COEFF`, `SQL_INSERT_COEFF`, `SQL_UPDATE_COEFF`, `SQL_DELETE_COEFF`, `SQL_OTHER_COEFF` | `score/carbon.rs` | E | jugement | « A heuristic, not benchmark measurements ». Aucune source ne mesure un coût par verbe SQL. | — | [Tsirogiannis et al. 2010](#tsirogiannis-et-al-2010), [Xu et al. 2010](#xu-et-al-2010), [Lella et al. 2024](#lella-et-al-2024) | vérifié |
+| SELECT 0,5 ; INSERT 1,5 ; UPDATE 1,5 ; DELETE 1,2 ; autres 1,0 | 0.5; 1.5; 1.5; 1.2; 1.0 | `SQL_SELECT_COEFF`, `SQL_INSERT_COEFF`, `SQL_UPDATE_COEFF`, `SQL_DELETE_COEFF`, `SQL_OTHER_COEFF` | `score/carbon.rs` | E | jugement | Une heuristique, pas des mesures de banc d'essai. Aucune source ne mesure un coût par verbe SQL. | — | [Tsirogiannis et al. 2010](#tsirogiannis-et-al-2010), [Xu et al. 2010](#xu-et-al-2010), [Lella et al. 2024](#lella-et-al-2024) | vérifié |
 | HTTP sous 10 Ko 0,8 ; de 10 Ko à 1 Mo 1,2 ; au-delà de 1 Mo 2,0 | 0.8; 1.2; 2.0; 10240; 1048576 | `HTTP_SMALL_COEFF`, `HTTP_MEDIUM_COEFF`, `HTTP_LARGE_COEFF`, `HTTP_SMALL_THRESHOLD`, `HTTP_LARGE_THRESHOLD` | `score/carbon.rs` | E | jugement | La même heuristique que les poids SQL. | — | — | vérifié |
 | messagerie 1,0 | 1 | `energy_coefficient::Messaging` | `score/carbon.rs` | E | jugement | Non pondérée exprès : le coefficient n'affirme rien. | — | [Kp et al. 2026](#kp-et-al-2026) | non vérifié par la CI |
 | 0,04 kWh/Go | 4e-11 kWh/B | `DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH` | `score/carbon.rs` | réseau | jugement | Une valeur prudente choisie dans la fourchette sourcée de 0,001 à 0,059 kWh/Go. | — | [Mytton et al. 2024](#mytton-et-al-2024) | vérifié |

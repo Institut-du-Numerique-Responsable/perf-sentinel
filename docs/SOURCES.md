@@ -57,7 +57,7 @@ No entry of this registry grounds the items below, as the linked entry or the ro
 
 ### A measured energy cost per I/O operation
 
-No study validates a per-operation energy coefficient: `ENERGY_PER_IO_OP_KWH` is an order-of-magnitude approximation bounded at ×/÷10 by `K_E_IO_PROXY`, and [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) does not support a per-operation energy coefficient or its error.
+No study validates a per-operation energy coefficient: `ENERGY_PER_IO_OP_KWH` is an order-of-magnitude approximation bounded at ×/÷10 by `K_E_IO_PROXY`, or at ×/÷2 by `K_E_IO_PROXY_CALIBRATED` once calibrated, and [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) supports neither such a coefficient nor its error.
 
 ### A cost per SQL verb
 
@@ -73,7 +73,7 @@ No accuracy figure exists for cloud SPECpower, so its ×/÷2 bound is a judgemen
 
 ### What a fix saves
 
-The avoidable figures rest on the attributional approach that [UNEP/SETAC 2011](#unepsetac-2011) defines, and that entry does not support a figure for what a fix saves.
+[UNEP/SETAC 2011](#unepsetac-2011) defines the attributional approach and does not support a figure for what a fix saves.
 
 ### Compliance with the RGESN
 
