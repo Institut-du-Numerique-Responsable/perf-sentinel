@@ -39,6 +39,7 @@ MODULES = {
     "baseline-flow": "d_baseline",
     "diff-classification": "d_diff",
     "dd-trace-bridge": "d_ddtrace",
+    "sources-map": "d_sources_map",
 }
 FACES = {("DM Sans", "400"), ("DM Sans", "600"), ("JetBrains Mono", "400"), ("JetBrains Mono", "500")}
 # Language -> file suffix and the source page's two section headings.

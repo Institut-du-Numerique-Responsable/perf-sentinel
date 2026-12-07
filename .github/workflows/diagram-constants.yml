@@ -6,7 +6,9 @@ name: Diagram constants
 # value a figure draws. It runs on the Python standard library alone, without
 # the diagram-design skill. ci.yml skips changes under docs/, so this workflow
 # carries the check for both sides: a figure module and the Rust code it
-# draws.
+# draws. It reads the sources registry too: the sources-map figure fails when
+# the status it draws for a domain is no longer the one most entries of that
+# domain carry in docs/SOURCES.md.
 #
 # It reads the repository only: no secret, no network call.
 on:
@@ -14,12 +16,14 @@ on:
     paths:
       - 'docs/diagrams/src/build/**'
       - 'crates/sentinel-core/src/**'
+      - 'docs/SOURCES.md'
       - '.github/workflows/diagram-constants.yml'
   push:
     branches: [main]
     paths:
       - 'docs/diagrams/src/build/**'
       - 'crates/sentinel-core/src/**'
+      - 'docs/SOURCES.md'
       - '.github/workflows/diagram-constants.yml'
 
 permissions:

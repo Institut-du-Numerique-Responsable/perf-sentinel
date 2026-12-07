@@ -72,7 +72,9 @@ pub fn bounds_note(uncertainty_model: &str) -> &'static str {
 /// Energy factor of the I/O proxy, a bracket of `/10` and `x10`.
 /// Judgement: the docs already call the coefficient an order of magnitude and
 /// no study validates a per-operation coefficient. Moawad 2026 (preprint) and
-/// Spanergy 2026 (preprint) show wide gaps.
+/// Perdigão Batista 2026 (Spanergy, IEEE `CCGrid` 2026) show wide gaps. The
+/// `FACTOR_TABLE` row keeps its published label "Spanergy 2026 (preprint)",
+/// which changes only with a new `UNCERTAINTY_MODEL`.
 pub const K_E_IO_PROXY: f64 = 10.0;
 
 /// Energy factor of the I/O proxy once calibrated against a measurement.
@@ -105,8 +107,9 @@ pub const K_E_CLOUD_SPECPOWER: f64 = 2.0;
 pub const K_PUE_PROVIDER: f64 = 1.05;
 
 /// PUE factor of the generic value.
-/// Judgement. Uptime 2024 gives a mean of 1.56 and 1.47 weighted by capacity,
-/// with no published dispersion.
+/// Judgement. The Uptime 2024 survey gives a mean of 1.56, and an Uptime Journal
+/// post of February 2024 gives 1.47 weighted by capacity on 2023 data. Neither
+/// publishes a dispersion.
 pub const K_PUE_GENERIC: f64 = 1.3;
 
 /// Intensity factor of a live feed (Electricity Maps and grid operator feeds).
