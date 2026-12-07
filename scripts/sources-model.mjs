@@ -53,6 +53,7 @@ const NO_ENTRY = { en: 'No entry yet.', fr: "Aucune entrée pour l'instant." };
 const USED_FOR = { en: 'Used for', fr: 'Utilisé pour' };
 const NOT_CLAIMED = { en: 'What Perf Sentinel does not claim to know', fr: 'Ce que Perf Sentinel ne prétend pas savoir' };
 const FIGURES = { en: 'Figures', fr: 'Chiffres' };
+const HOW_TO_ADD = { en: 'How to add a source', fr: 'Ajouter une source' };
 const CORRECTIONS = 'Corrections';
 const NONE_CELL = '—';
 
@@ -70,16 +71,39 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // The anchor mdrender.js gives a heading, GitHub's rule that the docs link
 // against, so that an entry key is byte for byte the anchor of its heading.
-const slug = (heading) => /^<h3 id="([^"]*)"/.exec(PSMD.render(`### ${heading}`, { id: 'SOURCES', lang: 'en' }).html)[1];
+export const slug = (heading) => /^<h3 id="([^"]*)"/.exec(PSMD.render(`### ${heading}`, { id: 'SOURCES', lang: 'en' }).html)[1];
 
 // The inline markup of a field through mdrender.js, without its paragraph. Links
 // come out as mdrender writes them (href="#/ID" data-doc data-anchor), for the
-// page to rewrite. A text that opens a block there (a list, a heading) is refused.
-function inline(text, lang) {
+// page to rewrite. A text that opens a block there (a list, a heading) is refused:
+// `where` names it in the problem list ('<title>: <Field>'), and it renders as ''.
+function inline(text, lang, problems, where) {
   if (!text.trim()) return '';
   const m = /^<p class="ps-p">([\s\S]*)<\/p>$/.exec(PSMD.render(text, { id: 'SOURCES', lang }).html);
-  if (!m) throw new Error(`not an inline text: '${text.slice(0, 40)}'`);
-  return m[1];
+  if (m && !m[1].includes('<p class="ps-p">')) return m[1]; // one paragraph, not two glued
+  problems.push(`field: ${where} is not an inline text`);
+  return '';
+}
+
+// The prose of a section, its raw lines cut into paragraphs and bullet lists. Tables,
+// headings, HTML blocks (the sources map) and the indented template stay out.
+function proseBlocks(lines, lang, problems, section) {
+  const blocks = [];
+  let open = null; // the paragraph or list being read
+  let skip = false; // inside an HTML block, which runs to the next blank line
+  for (const line of lines) {
+    if (!line.trim()) { open = null; skip = false; continue; }
+    if (skip || (!open && /^(#|\||\s*<|    )/.test(line))) { open = null; skip = /^\s*</.test(line) || skip; continue; }
+    const item = /^- (.*)$/.exec(line);
+    if (item) {
+      if (!open?.items) blocks.push(open = { items: [] });
+      open.items.push(item[1]);
+    } else if (open?.text !== undefined) open.text += `\n${line}`;
+    else blocks.push(open = { text: line });
+  }
+  return blocks.map((b) => (b.items
+    ? { items: b.items.map((t) => inline(t, lang, problems, `${section}: list item`)) }
+    : { html: inline(b.text, lang, problems, `${section}: paragraph`) }));
 }
 
 // The canonical level the `Read` line opens with, '' when it opens with none.
@@ -92,6 +116,9 @@ const newDomain = (name, key = '') => ({ name, key, keys: [], empty: false, used
 
 export function parseRegistry(text, lang) {
   const reg = { lang, entries: new Map(), domains: [], figures: [], notClaimed: [], corrections: [], problems: [] };
+  // The raw lines of the sections whose prose the page quotes, by section name ('' is the text before any `##`).
+  const proseOf = { '': 'intro', [HOW_TO_ADD[lang]]: 'howToAdd', [NOT_CLAIMED[lang]]: 'notClaimed', [FIGURES[lang]]: 'figures', [CORRECTIONS]: 'corrections' };
+  const prose = { intro: [], howToAdd: [], notClaimed: [], figures: [], corrections: [] };
   const attrs = new Map(FIELDS[lang].map(([attr, label]) => [label, attr]));
   const usedFor = new RegExp(`^\\*${USED_FOR[lang]}\\s*:\\*\\s*(.*?)\\s*$`, 's');
   const sections = [newDomain('')]; // the first one holds the text before any `##`
@@ -103,6 +130,8 @@ export function parseRegistry(text, lang) {
     const heading = HEADING.exec(line);
     const here = sections.at(-1);
     let m;
+    // The not-claimed section's prose ends at its first item.
+    if (!heading && Object.hasOwn(proseOf, here.name) && !(here.name === NOT_CLAIMED[lang] && reg.notClaimed.length)) prose[proseOf[here.name]].push(line);
     if (heading?.[1] === '##') {
       // An English `<a id>` is an alias for an old anchor, a French one carries the English key.
       sections.push(newDomain(heading[2], lang === 'fr' && anchor ? anchor[1] : slug(heading[2])));
@@ -111,7 +140,7 @@ export function parseRegistry(text, lang) {
       tables.get(here.name).push(line);
     } else if (here.name === NOT_CLAIMED[lang]) {
       if (heading) reg.notClaimed.push({ title: heading[2], body: '' });
-      else if (line.trim() && reg.notClaimed.length) reg.notClaimed.at(-1).body = `${reg.notClaimed.at(-1).body} ${line.trim()}`.trim();
+      else if (line.trim() && !ANCHOR.test(line) && reg.notClaimed.length) reg.notClaimed.at(-1).body = `${reg.notClaimed.at(-1).body} ${line.trim()}`.trim();
     } else if (entry === null && (m = usedFor.exec(line))) {
       here.usedFor = m[1];
     } else if (heading) {
@@ -137,24 +166,27 @@ export function parseRegistry(text, lang) {
   }
   reg.domains = sections.filter((d) => d.keys.length || d.empty);
   reg.domains.forEach((d, i) => d.keys.forEach((k) => { reg.entries.get(k).domainIndex = i; }));
-  for (const d of reg.domains) d.html = { usedFor: inline(d.usedFor, lang) };
-  for (const e of reg.entries.values()) finishEntry(e, lang);
+  const p = reg.problems;
+  for (const d of reg.domains) d.html = { usedFor: inline(d.usedFor, lang, p, `${d.name}: ${USED_FOR[lang]}`) };
+  for (const e of reg.entries.values()) finishEntry(e, lang, p);
   for (const row of tables.get(FIGURES[lang]).slice(2)) parseFigure(row, lang, reg); // past the header and its separator
   for (const row of tables.get(CORRECTIONS).slice(2)) parseCorrection(row, lang, reg);
   for (const c of reg.notClaimed) {
     c.links = links(c.body);
-    c.html = { body: inline(c.body, lang) };
+    c.html = { body: inline(c.body, lang, p, `${c.title}: text`) };
   }
+  reg.prose = Object.fromEntries(Object.entries(prose).map(([k, lines]) => [k, proseBlocks(lines, lang, p, k)]));
   return reg;
 }
 
-function finishEntry(e, lang) {
+function finishEntry(e, lang, problems) {
   const status = STATUSES.find((s) => s[lang] === e.status);
+  const label = Object.fromEntries(FIELDS[lang]);
   e.readLevel = readLevel(e.read, lang);
   e.statusKey = status?.en ?? '';
   e.family = status?.family ?? '';
   e.html = Object.fromEntries(['citation', 'read', 'establishes', 'usedFor', 'doesNotSupport']
-    .map((f) => [f, e[f] === null ? null : inline(e[f], lang)]));
+    .map((f) => [f, e[f] === null ? null : inline(e[f], lang, problems, `${e.title}: ${label[f]}`)]));
 }
 
 const cellsOf = (row) => row.trim().replace(/^\|+|\|+$/g, '').split('|').map((c) => c.trim());
@@ -171,7 +203,7 @@ function parseFigure(row, lang, reg) {
     ident, shown, machine: null, unit: null, file: /^`([^`]+)`$/.exec(file)?.[1] ?? file,
     term: closed(term, TERMS, lang) ?? '', kind: closed(kind, KINDS, lang) ?? '', why,
     restsOn: [], notSupportedBy: [], ciChecked: closed(ci, CI_MARKS, lang) === 'checked',
-    html: { shown: inline(shown, lang), file: inline(file, lang), why: inline(why, lang) },
+    html: { shown: inline(shown, lang, reg.problems, `${ident}: Shown`), file: inline(file, lang, reg.problems, `${ident}: File`), why: inline(why, lang, reg.problems, `${ident}: Why`) },
   };
   if (machine !== NONE_CELL) {
     const m = MACHINE.exec(machine);
@@ -204,7 +236,8 @@ function parseCorrection(row, lang, reg) {
     return;
   }
   const [when, published, corrected, ref] = cells;
-  reg.corrections.push({ when, published, corrected, ref, html: { published: inline(published, lang), corrected: inline(corrected, lang), ref: inline(ref, lang) } });
+  const cell = (text, column) => inline(text, lang, reg.problems, `correction ${when}: ${column}`);
+  reg.corrections.push({ when, published, corrected, ref, html: { published: cell(published, 'published'), corrected: cell(corrected, 'corrected'), ref: cell(ref, 'ref') } });
 }
 
 function registryProblems(reg) {
@@ -274,7 +307,7 @@ const tally = (names, values) => Object.fromEntries(names.map((n) => [n, values.
 
 function publicRegistry(reg) {
   const entries = [...reg.entries.values()];
-  const { lang, domains, figures, notClaimed, corrections } = reg;
+  const { lang, domains, figures, notClaimed, corrections, prose } = reg;
   const counts = {
     total: entries.length,
     byStatus: tally(STATUSES.map((s) => s.en), entries.map((e) => e.statusKey)),
@@ -283,7 +316,7 @@ function publicRegistry(reg) {
     judgement: figures.filter((f) => f.kind === 'judgement').length,
     sourced: figures.filter((f) => f.kind === 'sourced').length,
   };
-  return { lang, entries, domains, figures, notClaimed, corrections, counts };
+  return { lang, entries, domains, figures, notClaimed, corrections, prose, counts };
 }
 
 // Both registries from their texts. Throws one Error listing every problem.

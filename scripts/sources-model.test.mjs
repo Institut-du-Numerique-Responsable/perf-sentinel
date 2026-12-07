@@ -197,7 +197,30 @@ test('renders the inline text of a field, links and code included', () => {
   assert.match(en.figures[0].html.why, /<a href="#\/SOURCES" data-doc="SOURCES" data-anchor="moawad-et-al-2026">Moawad et al\. 2026<\/a>/);
   assert.match(en.entries.find((e) => e.key === 'schöne-et-al-2021').html.doesNotSupport, /^an error percentage/);
   assert.match(en.entries.find((e) => e.key === 'ruch-2025').html.citation, /<em>Towards Greener Software[^<]*<\/em>/);
-  assert.throws(() => load(edit(EN, '- **Establishes:** Performance and energy', '- **Establishes:** - Performance and energy')), /not an inline text/);
+});
+
+test('a field that reads as a block joins the problem list', () => {
+  const en = edit(EN, '- **Establishes:** Performance and energy', '- **Establishes:** - Performance and energy');
+  const fr = edit(FR, '- **Établit :** Sur un serveur Haswell', '- **Établit :** # Sur un serveur Haswell');
+  assert.throws(() => load(en, fr), (e) => {
+    assert.match(e.message, /^the sources registry has 2 problems:/);
+    assert.match(e.message, /^field: Ruch 2025: Establishes is not an inline text$/m);
+    assert.match(e.message, /^field: Hackenberg et al\. 2015: Établit is not an inline text \(FR\)$/m);
+    return true;
+  });
+});
+
+test('reads the prose the page quotes, in both languages', () => {
+  const { en, fr } = load();
+  assert.match(en.prose.intro[0].html, /^Fixture, cut from the real registry/);
+  assert.equal(en.prose.howToAdd.length, 1);
+  assert.match(en.prose.howToAdd[0].html, /^Add the entry under its domain/);
+  assert.match(fr.prose.howToAdd[0].html, /^Ajoutez l'entrée sous son domaine/);
+  assert.match(en.prose.notClaimed[0].html, /^No entry of this registry grounds/);
+  assert.equal(en.prose.notClaimed.length, 1, 'the prose stops at the first item');
+  assert.deepEqual(en.prose.figures, [], 'no table line');
+  assert.match(en.prose.corrections[0].html, /found and corrected/);
+  assert.ok(fr.notClaimed.every((c) => !c.body.includes('<a id')), 'the anchor of the next heading is not part of the last item');
 });
 
 test('an entry with no Does not support line keeps it null', () => {
