@@ -48,6 +48,7 @@ type Forms = [&'static str; 2];
 
 /// One language. Story sentences are templates with `{lead}`, `{before}`,
 /// `{n}` and `{threshold}`, filled by [`fill`].
+#[cfg_attr(test, derive(Debug))]
 pub(crate) struct Words {
     decimal: char,
     group: char,
@@ -112,7 +113,7 @@ pub(crate) struct Words {
     curve_against: &'static str,
     families: [&'static str; 3],
 
-    measured_on: &'static str,
+    observed_on: &'static str,
     restart: &'static str,
     traffic: &'static str,
     org: &'static str,
@@ -125,7 +126,7 @@ pub(crate) struct Words {
     pub(crate) lower_is_better: &'static str,
     pub(crate) slowest_before: &'static str,
     pub(crate) alert_threshold: &'static str,
-    pub(crate) measured_with: &'static str,
+    pub(crate) analysed_with: &'static str,
     pub(crate) verify: &'static str,
     pub(crate) verify_url: &'static str,
     pub(crate) check_title: &'static str,
@@ -232,7 +233,7 @@ const EN: Words = Words {
         "How the work was ordered",
     ],
 
-    measured_on: "Observed on {names}, {days}",
+    observed_on: "Observed on {names}, {days}",
     restart: ", {days} with a restart",
     traffic: ", on {p} of traffic",
     org: "Organisation, as declared: {name}",
@@ -245,7 +246,7 @@ const EN: Words = Words {
     lower_is_better: "The lower, the better.",
     slowest_before: "Slowest runs, before the fix",
     alert_threshold: "Alert threshold",
-    measured_with: "Analysed with Perf Sentinel, free software carried by the Institut du Numérique Responsable",
+    analysed_with: "Analysed with Perf Sentinel, free software carried by the Institut du Numérique Responsable",
     verify: "Check it and read the method:",
     verify_url: "perf-sentinel.dev/verifier",
     check_title: "Check these figures",
@@ -354,7 +355,7 @@ const FR: Words = Words {
         "Ordre dans lequel le travail était fait",
     ],
 
-    measured_on: "Observé sur {names}, {days}",
+    observed_on: "Observé sur {names}, {days}",
     restart: ", {days} avec redémarrage",
     traffic: ", sur {p} du trafic",
     org: "Organisation déclarée\u{a0}: {name}",
@@ -367,7 +368,7 @@ const FR: Words = Words {
     lower_is_better: "Plus c'est bas, mieux c'est.",
     slowest_before: "Passages les plus lents, avant la correction",
     alert_threshold: "Seuil d'alerte",
-    measured_with: "Analysé avec Perf Sentinel, logiciel libre porté par l'Institut du Numérique Responsable",
+    analysed_with: "Analysé avec Perf Sentinel, logiciel libre porté par l'Institut du Numérique Responsable",
     verify: "Vérifiez la carte et lisez la méthode\u{a0}:",
     verify_url: "perf-sentinel.dev/verifier",
     check_title: "Vérifiez ces chiffres",
@@ -1016,7 +1017,7 @@ pub(crate) fn scope_line(payload: &FullPayload) -> String {
         )
     };
     let mut line = fill(
-        w.measured_on,
+        w.observed_on,
         &[("names", &names.join(", ")), ("days", &days_text(days))],
     );
     if scope.restart_days > 0 {
@@ -1127,6 +1128,49 @@ mod tests {
         equivalence_count, equivalence_count_high, find_equivalence, printed_co2_high_ug,
     };
     use serde_json::{Value, json};
+
+    /// Phrasings that say more than the card holds, the Hub's `OVERCLAIMS`
+    /// (tests/text.test.js) narrowed to the card: its counts are observed and
+    /// its CO2 is estimated, so no form of "measure" fits anywhere on it.
+    const OVERCLAIMS: [(Lang, &str); 2] = [
+        (
+            Lang::En,
+            r"\bmeasur\w*|\baccura\w*|\b(?:real|actual|true) (?:energy|consumption|carbon|co2|emissions?|power)\b|\bsav(?:e|es|ed|ing|ings)\b|\bcaused by\b|\bdue to\b|\bupper bound\b|\bcosts? in carbon\b|\bhalf (?:and|to) (?:twice|double)\b|\bfactor of (?:two|2)\b|\bbracket\w*|\bdoubled?\b|×\s?2\b|\b2\s?×|\bunbiased\b|\bsignificant(?:ly)?\b|\bstatistically\b|\btamper-?proof\b",
+        ),
+        (
+            Lang::Fr,
+            r"\bmesur\w*|\b(?:chiffre|estimation|valeur|calcul)s? précise?s?\b|\b(?:énergie|consommation|carbone|co2|émissions?|puissance) (?:réelle?s?|vraie?s?)\b|\béconomi\w*|\bgagn(?:é|ée|és|ées|er|e|ent)\b|\bd[ûu]e?s? à\b|\bborne supérieure\b|\bco[ûu]t\w* en carbone\b|\bmoitié (?:et|à) (?:le )?double\b|\ble double\b|\bfacteur (?:deux|2)\b|\bfourchette\w*|×\s?2\b|\b2\s?×|\bnon[- ]biaisée?s?\b|\bnon manipulable\b|\bsignificati\w*|\bstatistiquement\b|\bcalibrée?s? à l'exécution\b|\binfalsifiable\b",
+        ),
+    ];
+
+    fn overclaims(lang: Lang, text: &str) -> Vec<String> {
+        let pattern = OVERCLAIMS.iter().find(|(l, _)| *l == lang).unwrap().1;
+        let re = regex::RegexBuilder::new(pattern)
+            .case_insensitive(true)
+            .build()
+            .unwrap();
+        re.find_iter(&text.replace("\\u{a0}", " "))
+            .map(|m| m.as_str().to_owned())
+            .collect()
+    }
+
+    #[test]
+    fn no_card_copy_claims_more_than_the_card_holds() {
+        // The net catches the wording this release replaced.
+        assert_eq!(
+            overclaims(Lang::En, "Fix confirmed by measurement, half to twice"),
+            ["measurement", "half to twice"]
+        );
+        assert_eq!(
+            overclaims(Lang::Fr, "Correction confirmée par la mesure, l'économie"),
+            ["mesure", "économie"]
+        );
+        for lang in [Lang::En, Lang::Fr] {
+            let all = format!("{:?}", words(lang));
+            assert!(all.contains(words(lang).fix_confirmed), "{lang:?}");
+            assert_eq!(overclaims(lang, &all), Vec::<String>::new(), "{lang:?}");
+        }
+    }
 
     const LANGS: [Lang; 2] = [Lang::En, Lang::Fr];
     const ALL_TYPES: [FindingType; 12] = [
@@ -1872,7 +1916,7 @@ mod tests {
     #[test]
     fn brand_split_marks_the_two_names() {
         for lang in LANGS {
-            let sentence = words(lang).measured_with;
+            let sentence = words(lang).analysed_with;
             let parts = brand_split(sentence);
             assert_eq!(
                 parts.iter().map(|(_, part)| *part).collect::<String>(),
@@ -1885,7 +1929,7 @@ mod tests {
                 .collect();
             assert_eq!(names, BRAND_NAMES, "{lang:?}");
         }
-        let french = brand_split(words(Lang::Fr).measured_with);
+        let french = brand_split(words(Lang::Fr).analysed_with);
         let institute = french
             .iter()
             .position(|&part| part == (true, BRAND_NAMES[1]))
@@ -1903,11 +1947,11 @@ mod tests {
     #[test]
     fn the_mention_copy_did_not_change() {
         assert_eq!(
-            words(Lang::En).measured_with,
+            words(Lang::En).analysed_with,
             "Analysed with Perf Sentinel, free software carried by the Institut du Numérique Responsable"
         );
         assert_eq!(
-            words(Lang::Fr).measured_with,
+            words(Lang::Fr).analysed_with,
             "Analysé avec Perf Sentinel, logiciel libre porté par l'Institut du Numérique Responsable"
         );
     }

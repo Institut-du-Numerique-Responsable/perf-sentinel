@@ -1050,7 +1050,7 @@ fn proof_band(ops: &mut Vec<Op>, payload: &FullPayload, modules: &[Vec<bool>]) {
 /// "Analysed with Perf Sentinel, …": the two brand names in bold,
 /// underlined, in the brand green, the rest in the grey of the band.
 fn mention(b: &mut Block, lang: Lang, size: f32, line: f32) {
-    let runs: Vec<Run<'_>> = brand_split(words(lang).measured_with)
+    let runs: Vec<Run<'_>> = brand_split(words(lang).analysed_with)
         .into_iter()
         .map(|(name, text)| {
             if name {
