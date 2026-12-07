@@ -265,7 +265,7 @@ The 75% choice rests on three arguments. They are reasoned, not measured on fiel
 
 - A typical operator migration (rolling out Scaphandre across a fleet, switching from on-prem to cloud SPECpower, redeploying the daemon with a new config) completes within one to two weeks. On a 90-day calendar quarter, that represents 7.8 to 15.6% of the period, well under the 25% a threshold at 75% tolerates. Such a migration does not reject the resulting report.
 - Below 75%, the proxy fallback contributes more than a quarter of the total energy estimate. The proxy is uniform across services and regions, so its share dilutes both the runtime-attributed total and the per-service attribution. A report where the proxy carries more than a quarter of the signal is not accurately described as "runtime-attributed".
-- The 75% threshold aligns with `MIN_DAYS_COVERED = 30` heuristically. On a quarter, a 30-day window with full coverage represents one-third of the period. Combined with the requirement that the rest must be at least mostly calibrated to stay above 75%, the gate forms a consistent shape of "enough data, enough calibration".
+- The 75% threshold aligns heuristically with the 30-day minimum an official disclosure must cover (`days_covered >= 30` in `report/periodic/validator.rs`). On a quarter, a 30-day window with full coverage represents one-third of the period. Combined with the requirement that the rest must be at least mostly calibrated to stay above 75%, the gate forms a consistent shape of "enough data, enough calibration".
 
 ### When to revisit
 
