@@ -220,7 +220,7 @@ const EN: Words = Words {
     factor: "1 {unit} = {factor} CO2e.",
     source: "Source: {source}, {vintage}",
 
-    collective: "{n} {fixes} {confirmed} by measurement, across {s} {services}",
+    collective: "{n} {fixes} {confirmed} by observation, across {s} {services}",
     fixes: ["fix", "fixes"],
     confirmed: ["confirmed", "confirmed"],
     services: ["service", "services"],
@@ -232,20 +232,20 @@ const EN: Words = Words {
         "How the work was ordered",
     ],
 
-    measured_on: "Measured on {names}, {days}",
+    measured_on: "Observed on {names}, {days}",
     restart: ", {days} with a restart",
     traffic: ", on {p} of traffic",
     org: "Organisation, as declared: {name}",
     generated: "Generated on {date}",
 
-    fix_confirmed: "Fix confirmed by measurement",
-    fixes_confirmed: "Fixes confirmed by measurement",
+    fix_confirmed: "Fix confirmed by observation",
+    fixes_confirmed: "Fixes confirmed by observation",
     what_was_fixed: "What was fixed",
     curve_what: "Share of the work that was avoidable",
     lower_is_better: "The lower, the better.",
     slowest_before: "Slowest runs, before the fix",
     alert_threshold: "Alert threshold",
-    measured_with: "Measured with Perf Sentinel, free software carried by the Institut du Numérique Responsable",
+    measured_with: "Analysed with Perf Sentinel, free software carried by the Institut du Numérique Responsable",
     verify: "Check it and read the method:",
     verify_url: "perf-sentinel.dev/verifier",
     check_title: "Check these figures",
@@ -254,7 +254,7 @@ const EN: Words = Words {
     pdf_title: "Perf Sentinel card",
     why: [
         "Every unnecessary operation costs server time, energy and sometimes waiting.",
-        "Measuring them shows where the application can do the same work with less.",
+        "Counting them shows where the application can do the same work with less.",
     ],
 };
 
@@ -342,7 +342,7 @@ const FR: Words = Words {
     factor: "1 {unit} = {factor} CO2e.",
     source: "Source\u{a0}: {source}, {vintage}",
 
-    collective: "{n} {fixes} {confirmed} par la mesure, sur {s} {services}",
+    collective: "{n} {fixes} {confirmed} par l'observation, sur {s} {services}",
     fixes: ["correction", "corrections"],
     confirmed: ["confirmée", "confirmées"],
     services: ["service", "services"],
@@ -354,20 +354,20 @@ const FR: Words = Words {
         "Ordre dans lequel le travail était fait",
     ],
 
-    measured_on: "Mesuré sur {names}, {days}",
+    measured_on: "Observé sur {names}, {days}",
     restart: ", {days} avec redémarrage",
     traffic: ", sur {p} du trafic",
     org: "Organisation déclarée\u{a0}: {name}",
     generated: "Généré le {date}",
 
-    fix_confirmed: "Correction confirmée par la mesure",
-    fixes_confirmed: "Corrections confirmées par la mesure",
+    fix_confirmed: "Correction confirmée par l'observation",
+    fixes_confirmed: "Corrections confirmées par l'observation",
     what_was_fixed: "Ce qui a été corrigé",
     curve_what: "Part du travail évitable",
     lower_is_better: "Plus c'est bas, mieux c'est.",
     slowest_before: "Passages les plus lents, avant la correction",
     alert_threshold: "Seuil d'alerte",
-    measured_with: "Mesuré avec Perf Sentinel, logiciel libre porté par l'Institut du Numérique Responsable",
+    measured_with: "Analysé avec Perf Sentinel, logiciel libre porté par l'Institut du Numérique Responsable",
     verify: "Vérifiez la carte et lisez la méthode\u{a0}:",
     verify_url: "perf-sentinel.dev/verifier",
     check_title: "Vérifiez ces chiffres",
@@ -376,7 +376,7 @@ const FR: Words = Words {
     pdf_title: "Carte Perf Sentinel",
     why: [
         "Chaque opération inutile coûte du temps de serveur, de l'énergie et parfois de l'attente.",
-        "Les mesurer montre où l'application peut faire le même travail avec moins.",
+        "Les compter montre où l'application peut faire le même travail avec moins.",
     ],
 };
 
@@ -1655,10 +1655,12 @@ mod tests {
     #[test]
     fn the_collective_line_compares_with_the_period_before() {
         let en = collective_lines(&payload(collective_input(), Lang::En));
-        assert!(en.contains(&"7 fixes confirmed by measurement, across 3 services,".to_owned()));
+        assert!(en.contains(&"7 fixes confirmed by observation, across 3 services,".to_owned()));
         assert!(en.contains(&"against 5 the month before".to_owned()));
         let fr = collective_lines(&payload(collective_input(), Lang::Fr));
-        assert!(fr.contains(&"7 corrections confirmées par la mesure, sur 3 services,".to_owned()));
+        assert!(
+            fr.contains(&"7 corrections confirmées par l'observation, sur 3 services,".to_owned())
+        );
         assert!(fr.contains(&"contre 5 le mois précédent".to_owned()));
         let mut input = collective_input();
         input["figures"]
@@ -1668,12 +1670,12 @@ mod tests {
         let lines = collective_lines(&payload(input.clone(), Lang::En));
         assert_eq!(
             lines,
-            ["7 fixes confirmed by measurement, across 3 services"]
+            ["7 fixes confirmed by observation, across 3 services"]
         );
         let lines = collective_lines(&payload(input, Lang::Fr));
         assert_eq!(
             lines,
-            ["7 corrections confirmées par la mesure, sur 3 services"]
+            ["7 corrections confirmées par l'observation, sur 3 services"]
         );
         for lang in LANGS {
             for family in ["extra_calls", "slow_calls", "call_architecture"] {
@@ -1717,19 +1719,19 @@ mod tests {
         }
         assert_eq!(
             scope(0, 1000, Lang::En),
-            "Measured on prod-eu, production, 30 days"
+            "Observed on prod-eu, production, 30 days"
         );
         assert_eq!(
             scope(0, 1000, Lang::Fr),
-            "Mesuré sur prod-eu, production, 30 jours"
+            "Observé sur prod-eu, production, 30 jours"
         );
         assert_eq!(
             scope_line(&payload(curve_input(), Lang::En)),
-            "Measured on prod-eu, production, 92 days"
+            "Observed on prod-eu, production, 92 days"
         );
         assert_eq!(
             scope_line(&payload(curve_input(), Lang::Fr)),
-            "Mesuré sur prod-eu, production, 92 jours"
+            "Observé sur prod-eu, production, 92 jours"
         );
     }
 
@@ -1835,7 +1837,7 @@ mod tests {
             why_it_matters(Lang::En),
             [
                 "Every unnecessary operation costs server time, energy and sometimes waiting.",
-                "Measuring them shows where the application can do the same work with less.",
+                "Counting them shows where the application can do the same work with less.",
             ]
         );
         assert_eq!(why_it_matters(Lang::Fr).len(), 2);
@@ -1902,11 +1904,11 @@ mod tests {
     fn the_mention_copy_did_not_change() {
         assert_eq!(
             words(Lang::En).measured_with,
-            "Measured with Perf Sentinel, free software carried by the Institut du Numérique Responsable"
+            "Analysed with Perf Sentinel, free software carried by the Institut du Numérique Responsable"
         );
         assert_eq!(
             words(Lang::Fr).measured_with,
-            "Mesuré avec Perf Sentinel, logiciel libre porté par l'Institut du Numérique Responsable"
+            "Analysé avec Perf Sentinel, logiciel libre porté par l'Institut du Numérique Responsable"
         );
     }
 }
