@@ -19,7 +19,9 @@ html{scroll-behavior:smooth}
 .sp ::selection{background:var(--accent-soft);color:var(--text)}
 .sp a{color:var(--accent-strong);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .sp a:hover{text-decoration-thickness:2px}
-[data-ps-root] .sp :is(a,button,input,select,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+[data-ps-root] .sp :is(a,button,input,select,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[data-ps-root] .sp :is(a,summary):focus-visible{border-radius:4px}
+[data-ps-root] .sp .search input:focus-visible{outline:none}
 .sp .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sp .alias{display:block;height:0;scroll-margin-top:var(--top)}
 .sp :is(section,details.e,.panel,.dom,h3){scroll-margin-top:var(--top)}
