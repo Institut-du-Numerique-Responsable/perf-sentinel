@@ -92,11 +92,12 @@ html{scroll-behavior:smooth}
 .sp details.dv>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;font-weight:600;font-size:15.5px;color:var(--text)}
 .sp details.dv>summary::-webkit-details-marker{display:none}
 .sp details.dv[open]>summary svg.chev,.sp details.e[open]>summary svg.chev{transform:rotate(90deg)}
-.sp details.dv .note{margin:0 0 6px;font-size:13.5px;color:var(--text-2)}
+.sp details.dv .note{margin:0;font-size:13.5px;color:var(--text-2)}
+.sp details.dv .legend{margin:6px 0 10px}
 .sp .dbars{list-style:none;margin:0;padding:0}
-.sp .dbars li{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;gap:6px 14px;padding:10px 0 12px;border-top:1px solid var(--border)}
+.sp .dbars li{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;gap:2px 14px;padding:2px 0 12px;border-top:1px solid var(--border)}
 .sp .dn{grid-column:1/-1;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
-.sp .dn>a{color:var(--text);font-weight:600;font-size:15px;text-decoration:none;line-height:1.3}
+.sp .dn>a{display:inline-flex;align-items:center;min-height:40px;color:var(--text);font-weight:600;font-size:15px;text-decoration:none;line-height:1.3}
 .sp .dn>a:hover{text-decoration:underline}
 .sp .dn small{font-size:13px;color:var(--text-2)}
 .sp .dbars .bar{height:22px}
@@ -162,7 +163,7 @@ html:not(.js) .sp .panel+.panel{border-top:1px solid var(--line-strong);padding-
 .sp .panel h4.no{border-bottom-color:var(--dns-line);color:var(--dns-ink)}
 .sp .src{padding:14px 0 15px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:210px minmax(0,1fr);gap:4px 24px}
 .sp .src .who b{display:block;font-size:15px;font-weight:600}
-.sp .src .who b a{color:var(--text);text-decoration:none;display:inline-block;padding-block:3px}
+.sp .src .who b a{color:var(--text);text-decoration:none;display:inline-flex;align-items:center;min-height:40px;margin:-9px 0 -6px}
 .sp .src .who b a:hover{text-decoration:underline}
 .sp .src .who>span{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-2);margin-top:3px;line-height:1.35}
 .sp .src .est{font-size:14.5px;line-height:1.55;max-width:70ch;overflow-wrap:anywhere}
@@ -244,7 +245,11 @@ html:not(.js) .sp .tools{display:none}
 .sp table.ft td.gr{font-size:12.5px;white-space:nowrap}
 .sp table.ft td.gr>span{display:flex;margin-bottom:3px}
 .sp table.ft .kind{font-size:12.5px}
-.sp #propose h3{font-size:16px;font-weight:600;margin-top:18px}
+.sp #propose h3{font-size:17px;font-weight:600;margin-top:26px}
+.sp table.rt{margin-top:12px;max-width:900px}
+.sp table.rt td:first-child{white-space:nowrap;font-weight:500;padding-right:24px}
+.sp pre.tpl{margin:14px 0 0;padding:14px 16px;max-width:900px;overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:8px;font:12.5px/1.6 'JetBrains Mono',ui-monospace,Consolas,monospace;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.sp pre.tpl code{all:unset}
 .sp .btns{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 0}
 
 @media (max-width:960px){

@@ -90,6 +90,7 @@ const COPY = {
     corrCols: ['Date or version', 'What was published', 'What is corrected', 'Commit or version'],
     propose: 'Report an error or propose a source',
     howToAdd: 'How to add a source',
+    howToRead: 'How to read an entry',
     reportGithub: 'Report an error on GitHub',
     readRegistry: 'Read the registry on GitHub',
     otherRegistry: 'Sources scientifiques',
@@ -150,6 +151,7 @@ const COPY = {
     corrCols: ['Date ou version', 'Ce qui était publié', 'Ce qui est corrigé', 'Commit ou version'],
     propose: 'Signaler une erreur ou proposer une source',
     howToAdd: 'Ajouter une source',
+    howToRead: 'Lire une entrée',
     reportGithub: 'Signaler une erreur sur GitHub',
     readRegistry: 'Lire le registre sur GitHub',
     otherRegistry: 'Scientific sources',
@@ -163,8 +165,8 @@ const NOT_CLAIMED = { en: 'What Perf Sentinel does not claim to know', fr: 'Ce q
 // The tags a registry field can render to (mdrender.js, then the rewrites below). Anything
 // else, an href with a quote or a scheme other than https, http or a local path included,
 // stops the build: the page never builds HTML from registry text it did not escape.
-const SAFE_TAG = /^<(?:\/?(?:code|em|strong|span)|code class="ps-ic"|span data-arrow="ext" aria-hidden="true"|a href="(?:#|\/|https?:\/\/)[^"<>\s]*"(?: target="_blank" rel="noopener")?)>$/;
-function assertSafe(html, where) {
+const SAFE_TAG = /^<(?:\/?(?:code|em|strong|span)|code class="ps-ic"|span data-arrow="ext" aria-hidden="true"|a href="(?:#|\/(?!\/)|https?:\/\/)[^"<>\s]*"(?: target="_blank" rel="noopener")?)>$/;
+export function assertSafe(html, where) {
   for (const [tag] of html.matchAll(/<[^>]*>?/g)) {
     if (tag !== '</a>' && !SAFE_TAG.test(tag)) throw new Error(`${where}: unexpected markup ${tag.slice(0, 80)}`);
   }
@@ -189,10 +191,14 @@ function rewriteLinks(html, lang) {
 // The parts of a rendered field that are plain text: not a tag, a link or a code span.
 const textParts = (html, fn) => html.split(/(<a\b[\s\S]*?<\/a>|<code\b[\s\S]*?<\/code>|<[^>]+>)/).map((part, i) => (i % 2 ? part : fn(part))).join('');
 const ext = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}${EXT}</a>`;
-// A DOI or an arXiv id written in a citation becomes its resolver link.
-const linkIds = (html) => textParts(html, (t) => t
-  .replace(/\bdoi:(10\.\d{4,9}\/[^\s<"]+?)(?=[.,;)]*(?:\s|$))/g, (_m, doi) => ext(`https://doi.org/${doi}`, `doi:${doi}`))
-  .replace(/\barXiv:(\d{4}\.\d{4,5}(?:v\d+)?)/g, (_m, id) => ext(`https://arxiv.org/abs/${id}`, `arXiv:${id}`)));
+// A DOI or an arXiv id written in a citation becomes its resolver link, a bare URL a link
+// to itself. One pass, so that a link just made is never matched again.
+const ID = /\bdoi:(10\.\d{4,9}\/[^\s<"]+?)(?=[.,;)]*(?:\s|$))|\barXiv:(\d{4}\.\d{4,5}(?:v\d+)?)|\b(https?:\/\/[^\s<"]+?)(?=[.,;)]*(?:\s|$))/g;
+const linkIds = (html) => textParts(html, (t) => t.replace(ID, (_m, doi, arxiv, url) => {
+  if (doi) return ext(`https://doi.org/${doi}`, `doi:${doi}`);
+  if (arxiv) return ext(`https://arxiv.org/abs/${arxiv}`, `arXiv:${arxiv}`);
+  return ext(url, url.replace(/^https?:\/\//, ''));
+}));
 // French typography the registry does not carry yet: a non-breaking space before « : »,
 // a narrow one before « ; ? ! », and inside guillemets.
 const frenchSpaces = (html) => textParts(html, (t) => t
@@ -242,6 +248,15 @@ const SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="
 // The registry's lowercase label, shown with its first letter raised by CSS: the text stays exact.
 const label = (text) => `<span class="lb">${esc(text)}</span>`;
 const figureId = (f) => `figure-${slug(f.ident)}`;
+// A row of several constants also answers to each of them: `figure-sql_delete_coeff`.
+const figureAliases = (f) => (f.ident.includes(', ') ? f.ident.split(', ').map((i) => `figure-${slug(i)}`) : []);
+function checkFigureAnchors(figures) {
+  const seen = new Set();
+  for (const id of figures.flatMap((f) => [figureId(f), ...figureAliases(f)])) {
+    if (seen.has(id)) throw new Error(`duplicate figure anchor ${id}`);
+    seen.add(id);
+  }
+}
 const issueHref = (key) => esc(`${REPO}/issues/new?title=Sources:%20${encodeURIComponent(key)}`);
 
 // The title of a source, out of its citation: the quoted or italic title, else what follows the authors.
@@ -257,7 +272,7 @@ const constants = (usedFor) => [...usedFor.matchAll(/`([^`]+)`/g)].map((m) => m[
 // ---- sections ----
 
 function intro(reg, t, lang) {
-  return `<section class="intro"><h1>${t.h1}</h1>${reg.prose.intro.map((b) => `<p>${field(b.html, lang, 'intro')}</p>`).join('')}</section>`;
+  return `<section class="intro"><h1 id="${esc(slug(t.h1))}">${t.h1}</h1>${reg.prose.intro.map((b) => `<p>${field(b.html, lang, 'intro')}</p>`).join('')}</section>`;
 }
 
 function statusBar(reg, t) {
@@ -296,7 +311,9 @@ function domainBars(reg, t, lang) {
   }).join('');
   const table = `<details class="tv"><summary>${t.showTable}</summary><div class="tw"><table><thead><tr><th scope="col">${t.domain}</th>${FAMILIES.map((f) => `<th scope="col" class="n">${t.families[f]}</th>`).join('')}<th scope="col" class="n">${t.total}</th></tr></thead>` +
     `<tbody>${reg.domains.map((d) => `<tr><th scope="row">${txt(d.name, lang)}</th>${FAMILIES.map((f) => `<td class="n">${familyCount(d, f)}</td>`).join('')}<td class="n">${d.keys.length}</td></tr>`).join('')}</tbody></table></div></details>`;
-  return `<details class="dv"><summary>${CHEVRON}${t.byDomain}</summary><p class="note">${t.byDomainNote}</p><ul class="dbars">${lis}</ul>${table}</details>`;
+  // A one-source segment shows no count: the legend names each family by its shape, in text.
+  const legend = `<ul class="legend">${FAMILIES.map((f) => `<li>${statusMark(f)}${t.families[f]}</li>`).join('')}</ul>`;
+  return `<details class="dv"><summary>${CHEVRON}${t.byDomain}</summary><p class="note">${t.byDomainNote}</p>${legend}<ul class="dbars">${lis}</ul>${table}</details>`;
 }
 
 function overview(reg, t, lang) {
@@ -307,7 +324,7 @@ function overview(reg, t, lang) {
 
 function notClaimed(reg, t, lang) {
   const alias = slug(NOT_CLAIMED[lang]);
-  const items = reg.notClaimed.map((c) => `<li><h3>${txt(c.title, lang)}</h3><p>${field(c.html.body, lang, c.title)}</p></li>`).join('');
+  const items = reg.notClaimed.map((c) => `<li><h3 id="${esc(slug(c.title))}">${txt(c.title, lang)}</h3><p>${field(c.html.body, lang, c.title)}</p></li>`).join('');
   return `<section id="not-claimed" class="nc" aria-labelledby="h-not-claimed"><div class="nc-h"><span id="${esc(alias)}" class="alias"></span>` +
     `<h2 id="h-not-claimed">${NOT_CLAIMED[lang]}</h2>${reg.prose.notClaimed.map((b) => `<p class="lead">${field(b.html, lang, 'not claimed')}</p>`).join('')}</div><ul>${items}</ul></section>`;
 }
@@ -331,8 +348,10 @@ function panel(f, reg, t, lang) {
   if (f.restsOn.length) {
     out.push(`<h4>${t.restsOn} <span class="num">${f.restsOn.length}</span></h4>`);
     for (const k of f.restsOn) out.push(sourceRow(byKey(k), t, lang, field(byKey(k).html.establishes, lang, `${k}: establishes`)));
-  } else {
+  } else if (f.kind === 'judgement') {
     out.push(`<p class="empty">${t.noSource}</p>`);
+  } else {
+    throw new Error(`figure ${f.ident}: sourced but rests on no entry`);
   }
   if (f.notSupportedBy.length) {
     const rows = f.notSupportedBy.map((k) => {
@@ -342,7 +361,8 @@ function panel(f, reg, t, lang) {
     }).join('');
     out.push(`<div class="nsb"><h4 class="no">${t.notSupported}</h4>${rows}</div>`);
   }
-  return `<section class="panel" id="${esc(id)}" aria-labelledby="h-${esc(id)}">${out.join('')}</section>`;
+  const aliases = figureAliases(f).map((a) => `<span id="${esc(a)}" class="alias"></span>`).join('');
+  return `<section class="panel" id="${esc(id)}" aria-labelledby="h-${esc(id)}">${aliases}${out.join('')}</section>`;
 }
 
 function formula(reg) {
@@ -402,7 +422,8 @@ function allSources(reg, t, lang) {
     chips('r', t.filterRead, LEVELS.map(([level, k]) => [k, t.levels[k], c.byReadLevel[level], glyph(k)])) +
     chips('g', t.filterStatus, FAMILIES.map((f) => [f, t.families[f], c.byFamily[f], statusMark(f)])) +
     `<p class="count" id="sp-count" role="status" aria-live="polite" data-text="${esc(t.shown)}">${fill(t.shown, { n: c.total, total: c.total })}</p></div>`;
-  const doms = reg.domains.map((d) => `<div class="dom" id="${esc(d.key)}"><h3 class="dh">${txt(d.name, lang)} <span class="num">${d.keys.length}</span></h3>` +
+  // A French domain also keeps the anchor of its French heading, which the docs page carried.
+  const doms = reg.domains.map((d) => `<div class="dom" id="${esc(d.key)}">${slug(d.name) === d.key ? '' : `<span id="${esc(slug(d.name))}" class="alias"></span>`}<h3 class="dh">${txt(d.name, lang)} <span class="num">${d.keys.length}</span></h3>` +
     (d.keys.length ? entriesOf(d).map((e) => entryHtml(e, d, t, lang)).join('') : `<p class="noent">${t.noEntry}</p>`) + '</div>').join('');
   const none = `<div class="none" id="sp-none" hidden><h3>${t.noneTitle}</h3><p>${t.noneText}</p><button type="button" class="btn" id="sp-clear">${t.clear}</button></div>`;
   return `<section id="all-sources" class="all" aria-labelledby="h-all"><div class="head"><h2 id="h-all">${fill(t.allSources, { n: c.total })}</h2>${tools}</div>${doms}${none}</section>`;
@@ -427,8 +448,22 @@ function corrections(reg, t, lang) {
     `<div class="tw"><table class="ft"><thead><tr>${t.corrCols.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
+// The registry's prose blocks: paragraphs, lists, tables and the entry template.
+function blocks(list, lang, where) {
+  return list.map((b) => {
+    if (b.table) {
+      const cells = (row, tag) => row.map((c) => `<${tag}${tag === 'th' ? ' scope="col"' : ''}>${field(c, lang, where)}</${tag}>`).join('');
+      return `<div class="tw"><table class="ft rt"><thead><tr>${cells(b.table.head, 'th')}</tr></thead><tbody>${b.table.rows.map((r) => `<tr>${cells(r, 'td')}</tr>`).join('')}</tbody></table></div>`;
+    }
+    if (b.code !== undefined) return `<pre class="tpl"><code>${esc(b.code)}</code></pre>`;
+    if (b.items) return `<ul class="notes">${b.items.map((i) => `<li>${field(i, lang, where)}</li>`).join('')}</ul>`;
+    return `<p class="lead">${field(b.html, lang, where)}</p>`;
+  }).join('');
+}
+
 function propose(reg, t, lang) {
   return `<section id="propose" class="bsec" aria-labelledby="h-propose"><h2 id="h-propose">${t.propose}</h2>` +
+    `<h3 id="${esc(slug(t.howToRead))}">${t.howToRead}</h3>${blocks(reg.prose.howToRead, lang, 'how to read')}` +
     `<h3 id="${esc(slug(t.howToAdd))}">${t.howToAdd}</h3>${reg.prose.howToAdd.map((b) => `<p class="lead">${field(b.html, lang, 'how to add')}</p>`).join('')}` +
     `<p class="btns"><a class="btn" href="${REPO}/issues/new?title=Sources%3A%20" target="_blank" rel="noopener">${t.reportGithub}${EXT}</a>` +
     `<a class="btn" href="${REPO}/blob/main/${REGISTRY_FILE[lang]}" target="_blank" rel="noopener">${t.readRegistry}${EXT}</a></p></section>`;
@@ -438,6 +473,7 @@ function propose(reg, t, lang) {
 export function sourcesMain(registry, lang) {
   const reg = registry[lang];
   const t = COPY[lang];
+  checkFigureAnchors(reg.figures);
   return intro(reg, t, lang) + overview(reg, t, lang) + notClaimed(reg, t, lang) + byFigure(reg, t, lang) +
     allSources(reg, t, lang) + figuresTable(reg, t, lang) + corrections(reg, t, lang) + propose(reg, t, lang) +
     // When the module cannot run, html.js goes and every entry and panel stays open. A parse error is caught by HEAD on load.
@@ -482,4 +518,4 @@ function main([engineDir, outDir = SITE]) {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));

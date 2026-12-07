@@ -53,6 +53,26 @@ test('a figure link selects its panel, and the list drives it', async () => {
   } finally { await close(); }
 });
 
+test('an alias of a multi-ident figure selects its panel', async () => {
+  const { page, close } = await open('/sources#figure-sql_delete_coeff');
+  try {
+    const panel = page.locator('#figure-sql_select_coeff-sql_insert_coeff-sql_update_coeff-sql_delete_coeff-sql_other_coeff');
+    assert.ok(await panel.isVisible());
+    assert.equal(await page.locator('.panel:visible').count(), 1);
+    assert.equal(await page.locator('.fl button[aria-selected="true"]').getAttribute('data-p'), await panel.getAttribute('id'));
+  } finally { await close(); }
+});
+
+test('standalone links in the panels and the domain bars are 40 px targets', async () => {
+  const { page, close } = await open('/sources#figure-k_e_rapl');
+  try {
+    await page.evaluate(() => { document.querySelector('.dv').open = true; });
+    const heights = await page.evaluate(() => [...document.querySelectorAll('.panel.on .who b a, .dn > a')].map((a) => a.getBoundingClientRect().height));
+    assert.ok(heights.length > 5);
+    for (const h of heights) assert.ok(h >= 40, `${h}`);
+  } finally { await close(); }
+});
+
 test('a search for « doi » narrows the count, a nonsense one shows the empty state', async () => {
   const { page, close } = await open('/sources');
   try {

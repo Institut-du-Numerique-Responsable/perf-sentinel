@@ -105,9 +105,11 @@ function route() {
   const id = decodeURIComponent(location.hash.slice(1));
   const el = id && document.getElementById(id);
   if (!el) return;
-  if (el.classList.contains('panel')) {
-    select(id);
-    el.scrollIntoView();
+  // A figure's panel, or one of the aliases inside it (one per constant of the row).
+  const panel = el.closest('.panel');
+  if (panel) {
+    select(panel.id);
+    panel.scrollIntoView();
   } else if (el.matches('details.e')) {
     if (el.hidden) clear();
     el.open = true;

@@ -8,8 +8,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml, parseRegistries, slug } from './sources-model.mjs';
-import { sourcesMain, sourcesPage } from './build-sources.mjs';
+import { escapeHtml, loadRegistry, parseRegistries, slug } from './sources-model.mjs';
+import { assertSafe, sourcesMain, sourcesPage } from './build-sources.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(HERE, 'fixtures/sources');
@@ -122,15 +122,84 @@ test('canonical and hreflang', () => {
   assert.ok(!fr.includes('location.replace('), 'the French page never redirects');
 });
 
-test('every in-page link has its target, the old anchors included', () => {
+test('every in-page link has its target', () => {
   for (const lang of LANGS) {
     const ids = new Set([...MAIN[lang].matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
     for (const [, href] of MAIN[lang].matchAll(/href="#([^"]*)"/g)) assert.ok(ids.has(href), `${lang} #${href}`);
-    const old = lang === 'en' ? ['judgement-factors', 'how-to-add-a-source', 'what-perf-sentinel-does-not-claim-to-know']
-      : ['facteurs-de-jugement', 'chiffres', 'ajouter-une-source', 'ce-que-perf-sentinel-ne-prétend-pas-savoir'];
-    for (const id of old) assert.ok(ids.has(id), `${lang} #${id}`);
-    for (const d of REGISTRY[lang].domains) assert.ok(ids.has(d.key), `${lang} domain ${d.key}`);
   }
+});
+
+// Every anchor the old /docs/SOURCES page carried: the slug of each heading of the
+// registry (outside the indented template) and each of its <a id>.
+const registryAnchors = (text) => [
+  ...[...text.matchAll(/^#{1,3} (.+?)\s*$/gm)].map((m) => slug(m[1])),
+  ...[...text.matchAll(/<a id="([^"]+)"><\/a>/g)].map((m) => m[1]),
+];
+const pageIds = (html) => new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => escapeHtml(m[1]) && m[1]));
+function assertAnchors(texts, registry) {
+  for (const lang of LANGS) {
+    const ids = pageIds(sourcesMain(registry, lang));
+    const anchors = registryAnchors(texts[lang]);
+    assert.ok(anchors.length > 20, `${lang}: ${anchors.length} anchors read`);
+    const missing = anchors.filter((a) => !ids.has(a));
+    assert.deepEqual(missing, [], `${lang}: anchors of the registry missing on the page`);
+  }
+}
+
+test('every heading and anchor of the registry lands on the page', () => {
+  assertAnchors({ en: EN, fr: FR }, REGISTRY);
+});
+
+test('every heading and anchor of the real registry lands on the page', { skip: !process.env.ENGINE_DIR && 'ENGINE_DIR is not set' }, () => {
+  const dir = process.env.ENGINE_DIR;
+  assertAnchors({ en: readFileSync(join(dir, 'docs/SOURCES.md'), 'utf8'), fr: readFileSync(join(dir, 'docs/FR/SOURCES-FR.md'), 'utf8') }, loadRegistry(dir));
+});
+
+test('how to read an entry is shown, its tables and its template verbatim', () => {
+  for (const [lang, id, template] of [['en', 'how-to-read-an-entry', '- **Citation:** &lt;authors&gt;'], ['fr', 'lire-une-entrée', '- **Référence :** &lt;auteurs&gt;']]) {
+    const sec = block(MAIN[lang], `<h3 id="${id}">`, '<h3 ');
+    for (const e of REGISTRY[lang].entries) assert.ok(sec.replaceAll('&#39;', "'").includes(`<td>${e.status}</td>`), `${lang} status ${e.status}`);
+    assert.equal(occurrences(sec, '<table'), 2, 'the status table and the read-level table');
+    assert.ok(sec.includes('<pre class="tpl"><code>### Khan et al. 2018'), `${lang} template`);
+    assert.ok(sec.includes(template), `${lang} template line`);
+    assert.ok(MAIN[lang].indexOf(`<h3 id="${id}">`) < MAIN[lang].indexOf(`<h3 id="${lang === 'en' ? 'how-to-add-a-source' : 'ajouter-une-source'}">`), 'before how to add');
+  }
+});
+
+test('a multi-ident figure answers to each of its idents', () => {
+  for (const lang of LANGS) {
+    const multi = REGISTRY[lang].figures.filter((f) => f.ident.includes(', '));
+    assert.ok(multi.length);
+    for (const f of multi) {
+      const p = panelOf(MAIN[lang], f);
+      for (const ident of f.ident.split(', ')) assert.equal(occurrences(MAIN[lang], ` id="figure-${escapeHtml(slug(ident))}"`), 1, `${lang} ${ident}`);
+      for (const ident of f.ident.split(', ')) assert.ok(p.includes(` id="figure-${escapeHtml(slug(ident))}"`), `${lang} ${ident} inside its panel`);
+    }
+  }
+});
+
+test('the no-source note is for judgements only, and a sourced figure must rest on an entry', () => {
+  const clone = structuredClone(REGISTRY);
+  const sourced = clone.en.figures.find((f) => f.kind === 'sourced');
+  sourced.restsOn = [];
+  assert.throws(() => sourcesMain(clone, 'en'), new RegExp(`figure ${sourced.ident.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: sourced but rests on no entry`));
+  for (const f of REGISTRY.en.figures) assert.equal(panelOf(MAIN.en, f).includes('<p class="empty">'), !f.restsOn.length && f.kind === 'judgement', f.ident);
+});
+
+test('figure anchors are unique, aliases included', () => {
+  const clone = structuredClone(REGISTRY);
+  clone.en.figures.push({ ...clone.en.figures.find((f) => f.ident === 'K_E_RAPL'), ident: 'k_e_rapl' });
+  assert.throws(() => sourcesMain(clone, 'en'), /duplicate figure anchor figure-k_e_rapl/);
+});
+
+test('a bare URL in a citation becomes an outgoing link', () => {
+  const ember = entryOf(MAIN.en, REGISTRY.en.entries.find((e) => e.key === 'ember-2025'));
+  assert.match(ember, /<a href="https:\/\/ember-energy\.org\/data\/" target="_blank" rel="noopener">ember-energy\.org\/data\/<span data-arrow="ext"/);
+});
+
+test('the markup whitelist refuses a protocol-relative link', () => {
+  assert.throws(() => assertSafe('<a href="//evil.example/x">x</a>', 'test'), /unexpected markup/);
+  assert.equal(assertSafe('<a href="/docs/ENERGY#x">x</a>', 'test'), '<a href="/docs/ENERGY#x">x</a>');
 });
 
 test('links leave the docs form: other docs to /docs, external ones marked', () => {
@@ -167,6 +236,12 @@ test('the domain bars say they count sources, with a table view', () => {
     assert.equal(occurrences(dv(MAIN[lang]), '<tr><th scope="row">'), REGISTRY[lang].domains.length);
   }
   assert.ok(MAIN.en.includes('<summary><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg>View by domain</summary>'));
+  // A one-source segment shows no count: a visible legend names each family by its shape.
+  for (const [lang, names] of [['en', ['Peer-reviewed', 'Datasets', 'Industry and tool documentation', 'Standards and guidance', 'Preprints and theses']], ['fr', ['Évalué par des pairs', 'Jeux de données', 'Documentation industrielle et d’outils', 'Normes et guides', 'Préprints et thèses']]]) {
+    const legend = block(dv(MAIN[lang]), '<ul class="legend">', '</ul>');
+    for (const n of names) assert.ok(legend.includes(n), `${lang} ${n}`);
+    assert.equal(occurrences(legend, '<svg class="sm sm-'), 5);
+  }
   assert.ok(MAIN.fr.includes('Vue par domaine</summary>'));
 });
 
