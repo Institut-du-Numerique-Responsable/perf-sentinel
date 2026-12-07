@@ -476,7 +476,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Read:** full text of version 1.1.0 on the GSF site, checked 2026-12. The ISO text was not read (paywall).
 - **Establishes:** SCI = (O + M) per R. For the grid intensity of the operational emissions O, "the short run marginal, long run marginal, or average emissions grid intensity" may be used. Embodied emissions are M = TE x TS x RS. Modelled data is allowed when real data is lacking ("the SCI allows for data generated through modeling, using best estimates instead").
 - **Used in Perf Sentinel for:** the `carbon = E x I + M` frame, the embodied allocation, [METHODOLOGY.md](METHODOLOGY.md#background-energy-and-sci-primer), [ENERGY.md, sources](ENERGY.md#sources), [LIMITATIONS.md, SCI semantics](LIMITATIONS.md#sci-v10-semantics-numerator-vs-intensity), [design 05](design/05-GREENOPS-AND-CARBON.md#sci-v10-alignment).
-- **Does not support:** any coefficient.
+- **Does not support:** any coefficient, an uncertainty model or bounds.
 
 ### GHG Protocol 2011
 

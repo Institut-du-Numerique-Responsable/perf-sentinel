@@ -476,7 +476,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Lecture :** texte intégral de la version 1.1.0 sur le site de la GSF, vérifié en 2026-12. Le texte ISO n'a pas été lu (payant).
 - **Établit :** SCI = (O + M) par R. Pour l'intensité du réseau des émissions opérationnelles O, « the short run marginal, long run marginal, or average emissions grid intensity » peut servir. Les émissions embarquées valent M = TE x TS x RS. Des données modélisées sont admises quand les données réelles manquent (« the SCI allows for data generated through modeling, using best estimates instead »).
 - **Utilisée dans Perf Sentinel pour :** le cadre `carbon = E x I + M`, l'allocation du carbone embarqué, [METHODOLOGY-FR.md](METHODOLOGY-FR.md#introduction--énergie-et-sci-v10), [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [LIMITATIONS-FR.md, sémantique SCI](LIMITATIONS-FR.md#sémantique-sci-v10--numérateur-vs-intensité), [design 05](design/05-GREENOPS-AND-CARBON-FR.md#alignement-sci-v10).
-- **Ne soutient pas :** un coefficient.
+- **Ne soutient pas :** un coefficient, un modèle d'incertitude ou des bornes.
 
 ### GHG Protocol 2011
 
