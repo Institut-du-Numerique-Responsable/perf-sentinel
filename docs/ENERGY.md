@@ -95,7 +95,7 @@ The avoidable figures are an attributional share, in the sense of the UNEP/SETAC
 
 ## Sources
 
-The qualitative claims of this page rest on peer-reviewed measurements: how closely RAPL tracks wall power on Intel, why AMD readings are modeled, how much of the wall power RAPL sees, why per-container Kepler figures were not trustworthy before its rewrite, and why operation classes differ in cost. The numeric coefficients rest on datasets, industry methodologies and Perf Sentinel's own judgement: the I/O proxy constant, the SQL verb weights, the embodied term, the SPECpower curves, the PUEs and the grid intensities. The live intensity rows read Electricity Maps or one of the eight grid operator feeds as published.
+The qualitative claims of this page rest on peer-reviewed measurements: how closely RAPL tracks wall power on Intel, why AMD readings are modeled, how much of the wall power RAPL sees, why the per-container figures of Kepler 0.7.2 were not trustworthy, and why operation classes differ in cost. The numeric coefficients rest on datasets, industry methodologies and Perf Sentinel's own judgement: the I/O proxy constant, the SQL verb weights, the embodied term, the SPECpower curves, the PUEs and the grid intensities. The live intensity rows read Electricity Maps or one of the eight grid operator feeds as published.
 
 [SOURCES.md](SOURCES.md) lists every source with its status, how much of it was read, what it establishes and what it backs here, and the values that are judgement rather than sourced.
 
