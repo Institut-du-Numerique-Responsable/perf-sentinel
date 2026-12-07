@@ -44,7 +44,26 @@ An entry follows this template. The heading is the author-year key, identical in
 
 ## How to add a source
 
-Add the entry under its domain with the template above and a status from the list. The "Read" line opens with a read level from the list, then says what was actually read and when, and the "Establishes" line repeats nothing the reader did not see in the source. A dataset read through a refresh script or an API reads "via <script or API>, checked <YYYY-MM>". Add the same entry, with the same heading and the same identifiers, to the French registry [FR/SOURCES-FR.md](FR/SOURCES-FR.md). `scripts/check-sources.sh` fails when a DOI or an arXiv id cited in `docs/` or `crates/` is missing here, or when an id of this file is missing from the French registry. `scripts/check_sources_registry.py` fails when an entry misses a field, carries a status or a read level outside the closed lists, or differs from its French twin in status, read level, domain or "Does not support" line. It also fails when a row of the [Figures](#figures) table cites an anchor that is no entry, differs from its French row, or is marked `checked` and differs from its constant in the Rust sources. It fails as well when a domain with entries has no "Used for" line, when an item of [What Perf Sentinel does not claim to know](#what-perf-sentinel-does-not-claim-to-know) links to no entry, or when a French domain heading lacks the English anchor. A new engine figure gets its row in both tables.
+1. Add the entry under its domain with the template above and a status from the list.
+2. Open the "Read" line with a read level from the list, then say what was actually read and when. A dataset read through a refresh script or an API reads "via <script or API>, checked <YYYY-MM>".
+3. Write nothing in the "Establishes" line that the reader did not see in the source.
+4. Add the same entry, with the same heading and the same identifiers, to the [French registry](FR/SOURCES-FR.md).
+5. Give a new engine figure its row in both tables.
+
+`scripts/check-sources.sh` fails when:
+
+- a DOI or an arXiv id cited in `docs/` or `crates/` is missing here
+- an id of this file is missing from the French registry
+
+`scripts/check_sources_registry.py` fails when:
+
+- an entry misses a field, or carries a status or a read level outside the closed lists
+- an entry differs from its French twin in status, read level, domain or "Does not support" line
+- a row of the [Figures](#figures) table cites an anchor that is no entry, or differs from its French row
+- a row marked `checked` differs from its constant in the Rust sources
+- a domain with entries has no "Used for" line
+- an item of [What Perf Sentinel does not claim to know](#what-perf-sentinel-does-not-claim-to-know) links to no entry
+- a French domain heading lacks the English anchor
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_dark.svg">
