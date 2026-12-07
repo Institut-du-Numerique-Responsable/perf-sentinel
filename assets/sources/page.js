@@ -32,6 +32,13 @@ function select(id) {
   }
   for (const p of panels) p.classList.toggle('on', p.id === id);
 }
+// A figure picked from a link or the <select> shows its button in the list, which scrolls on its own.
+function inList(id) {
+  const b = tabs.find((t) => t.dataset.p === id);
+  const l = list.getBoundingClientRect();
+  const r = b.getBoundingClientRect();
+  if (l.height && (r.top < l.top || r.bottom > l.bottom)) list.scrollTop += r.top - l.top - 36; // room for its group label
+}
 const keep = (id) => history.replaceState(null, '', `#${id}`);
 // A panel taller than the screen: its top comes back into view, the list stays where it is.
 function reveal(id) {
@@ -39,7 +46,7 @@ function reveal(id) {
   if (p.getBoundingClientRect().top < 0) p.scrollIntoView();
 }
 for (const b of tabs) b.addEventListener('click', () => { select(b.dataset.p); keep(b.dataset.p); reveal(b.dataset.p); });
-pick.addEventListener('change', () => { select(pick.value); keep(pick.value); });
+pick.addEventListener('change', () => { select(pick.value); keep(pick.value); inList(pick.value); });
 list.addEventListener('keydown', (e) => {
   const i = tabs.indexOf(document.activeElement);
   if (i < 0) return;
@@ -79,7 +86,7 @@ function filter() {
   }
   none.hidden = n > 0;
   // Written only when it changes: the live region then speaks after a search or a filter, not on load.
-  const said = count.dataset.text.replace('{n}', n).replace('{total}', entries.length);
+  const said = (n < 2 ? count.dataset.one : count.dataset.text).replace('{n}', n).replace('{total}', entries.length);
   if (count.textContent !== said) count.textContent = said;
 }
 let typing;
@@ -115,6 +122,7 @@ function route() {
   if (panel) {
     select(panel.id);
     panel.scrollIntoView();
+    inList(panel.id);
   } else if (entry) {
     if (entry.hidden) clear();
     entry.open = true;

@@ -24,14 +24,14 @@ html{scroll-behavior:smooth}
 .sp .alias{display:block;height:0;scroll-margin-top:var(--top)}
 .sp :is(section,details.e,.panel,.dom,h3){scroll-margin-top:var(--top)}
 .sp h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;letter-spacing:-.02em;font-weight:600;margin:0 0 16px;color:var(--text);text-wrap:balance}
-.sp h2{font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-.01em;margin:0;color:var(--text);text-wrap:balance}
+.sp h2{font-size:24px;line-height:1.3;font-weight:600;letter-spacing:-.01em;margin:0;color:var(--text);text-wrap:balance}
 .sp h3,.sp h4{color:var(--text);margin:0}
 .sp p{text-wrap:pretty}
 .sp code{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:.86em;background:color-mix(in srgb,var(--surface) 70%,var(--surface-2));border:1px solid var(--border);border-radius:5px;padding:0 5px;overflow-wrap:anywhere;color:var(--text)}
 .sp .num{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
 .sp .lb{display:inline-block}
 .sp .lb::first-letter{text-transform:uppercase}
-.sp .lead{margin:8px 0 0;max-width:72ch;font-size:15.5px;color:var(--text-2)}
+.sp .lead{margin:8px 0 0;max-width:56ch;font-size:15.5px;color:var(--text-2)}
 
 /* marks: status shape, read glyph, kind, CI */
 .sp .sm{width:11px;height:11px;flex:none;display:inline-block;vertical-align:-1px}
@@ -50,7 +50,7 @@ html{scroll-behavior:smooth}
 
 /* intro */
 .sp .intro{padding:44px 0 0;max-width:800px}
-.sp .intro p{font-size:18px;color:var(--text-2);margin:0;max-width:66ch}
+.sp .intro p{font-size:18px;color:var(--text-2);margin:0;max-width:56ch}
 
 /* overview: band, status bar, read levels, domain bars */
 .sp .ov{margin-top:32px}
@@ -96,8 +96,11 @@ html{scroll-behavior:smooth}
 .sp details.dv .legend{margin:6px 0 10px}
 .sp .dbars{list-style:none;margin:0;padding:0}
 .sp .dbars li{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center;gap:2px 14px;padding:2px 0 12px;border-top:1px solid var(--border)}
-.sp .dn{grid-column:1/-1;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
-.sp .dn>a{display:inline-flex;align-items:center;min-height:40px;color:var(--text);font-weight:600;font-size:15px;text-decoration:none;line-height:1.3}
+/* "Used for" runs on after the domain name as text, so a long one wraps under it at line height. The
+   name keeps a 40 px target through its ::after, which leaves the line box alone. */
+.sp .dn{grid-column:1/-1;display:block;padding:11px 0 7px;line-height:1.45}
+.sp .dn>a{position:relative;margin-right:12px;color:var(--text);font-weight:600;font-size:15px;text-decoration:none}
+.sp .dn>a::after{content:"";position:absolute;inset:-10px 0}
 .sp .dn>a:hover{text-decoration:underline}
 .sp .dn small{font-size:13px;color:var(--text-2)}
 .sp .dbars .bar{height:22px}
@@ -113,7 +116,7 @@ html{scroll-behavior:smooth}
 .sp .nc ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;align-content:start}
 .sp .nc li{padding:12px 0 14px;border-bottom:1px solid var(--border)}
 .sp .nc li:nth-child(-n+2){padding-top:0}
-.sp .nc h3{font-size:15.5px;font-weight:600;line-height:1.35}
+.sp .nc h3{font-size:15.5px;font-weight:600;line-height:1.35;text-wrap:balance}
 .sp .nc li p{margin:4px 0 0;font-size:14.5px;line-height:1.5;color:var(--text-2)}
 
 /* by figure: the ledger */
@@ -127,7 +130,8 @@ html{scroll-behavior:smooth}
 .sp .terms a:hover{border-color:var(--line-strong);color:var(--text)}
 .sp .formula small{margin-left:auto;font-size:13px;color:var(--text-2)}
 .sp .split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 40px}
-.sp .fl{position:sticky;top:69px;align-self:start;max-height:calc(100vh - 69px);overflow:auto;padding:16px 14px 30px 0;border-right:1px solid var(--border);scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+/* The list scrolls inside its sticky column: the cut edge fades instead of slicing a line. */
+.sp .fl{position:sticky;top:69px;align-self:start;max-height:calc(100vh - 69px);overflow:auto;padding:16px 14px 30px 0;border-right:1px solid var(--border);scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent)}
 html:not(.js) .sp .fl{display:none}
 html:not(.js) .sp .split{grid-template-columns:minmax(0,1fr)}
 .sp .fl .gl{font-size:12.5px;font-weight:600;color:var(--text-2);margin:16px 0 4px;letter-spacing:.01em}
@@ -158,7 +162,7 @@ html:not(.js) .sp .panel+.panel{border-top:1px solid var(--line-strong);padding-
 .sp .ph .val{font-size:20px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
 .sp .ph .val code{font-size:.8em}
 .sp .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:8px 0 0;font-size:13.5px;color:var(--text-2)}
-.sp .why{margin:14px 0 0;font-size:16px;line-height:1.6;color:var(--text);max-width:70ch}
+.sp .why{margin:14px 0 0;font-size:16px;line-height:1.6;color:var(--text);max-width:60ch}
 .sp .panel h4{font-size:13.5px;font-weight:600;color:var(--text-2);margin:26px 0 0;padding-bottom:7px;border-bottom:2px solid var(--accent-strong);display:flex;gap:8px}
 .sp .panel h4.no{border-bottom-color:var(--dns-line);color:var(--dns-ink)}
 .sp .src{padding:14px 0 15px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:210px minmax(0,1fr);gap:4px 24px}
@@ -185,7 +189,7 @@ html:not(.js) .sp .tools{display:none}
 .sp .chips{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:start;gap:4px 12px}
 .sp .chips>span:first-child{font-size:13px;color:var(--text-2);padding-top:10px}
 .sp .chips .cl{display:flex;flex-wrap:wrap;gap:8px}
-.sp .chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px;border-radius:999px;border:1px solid var(--ctl-line);background:transparent;color:var(--text);font:500 14px/1.25 'DM Sans',system-ui,sans-serif;cursor:pointer;text-align:left;transition:background-color .15s,border-color .15s}
+.sp .chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px;border-radius:999px;border:1px solid var(--ctl-line);background:transparent;color:var(--text);font:500 14px/1.3 'DM Sans',system-ui,sans-serif;cursor:pointer;text-align:left;transition:background-color .15s,border-color .15s}
 .sp .chip .num{font-size:12.5px;color:var(--text-2)}
 @media (hover:hover){.sp .chip:hover{border-color:var(--text-2)}}
 .sp .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-strong);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent-strong)}
@@ -196,7 +200,8 @@ html:not(.js) .sp .tools{display:none}
 .sp .dh .num{font-size:13.5px;font-weight:400;color:var(--text-2)}
 .sp .noent{margin:0;padding:14px 0;border-bottom:1px solid var(--border);font-size:14.5px;color:var(--text-2);font-style:italic}
 .sp details.e{border-bottom:1px solid var(--border)}
-.sp details.e>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:200px minmax(0,1fr) 220px 190px 14px;gap:0 18px;padding:10px 4px;align-items:baseline;font-size:14px;min-height:44px}
+/* The status and read columns fit their longest label, French included, on one line. */
+.sp details.e>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:200px minmax(0,1fr) 226px 240px 14px;gap:0 16px;padding:10px 4px;align-items:baseline;font-size:14px;min-height:44px}
 .sp details.e>summary::-webkit-details-marker{display:none}
 @media (hover:hover){.sp details.e>summary:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}}
 .sp details.e>summary b{font-weight:600;font-size:15px;color:var(--text);overflow-wrap:anywhere}
@@ -208,7 +213,7 @@ html:not(.js) .sp .tools{display:none}
 .sp details.e>summary svg.chev{align-self:center}
 .sp details.e[open]>summary{background:color-mix(in srgb,var(--accent) 5%,transparent)}
 .sp details.e[open]>summary .tt{white-space:normal}
-.sp details.e .body{padding:4px 0 22px 218px}
+.sp details.e .body{padding:4px 0 22px 216px}
 .sp dl.flds{margin:0;display:grid;grid-template-columns:180px minmax(0,1fr);font-size:14.5px}
 .sp dl.flds>div{display:contents}
 .sp dl.flds dt{color:var(--text-2);font-size:13px;padding:9px 16px 9px 0;border-top:1px solid var(--border);line-height:1.45}
@@ -231,16 +236,17 @@ html:not(.js) .sp .tools{display:none}
 
 /* figures, corrections, propose */
 .sp .bsec{padding-top:72px}
-.sp .notes{margin:12px 0 0;padding-left:20px;max-width:76ch;font-size:14.5px;color:var(--text-2);display:grid;gap:4px}
+.sp .notes{margin:12px 0 0;padding-left:20px;max-width:60ch;font-size:14.5px;color:var(--text-2);display:grid;gap:4px}
 .sp table.ft{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
 .sp table.ft th{font-size:12.5px;font-weight:400;color:var(--text-2);text-align:left;padding:8px 14px 8px 0;border-bottom:2px solid var(--accent-strong);vertical-align:bottom}
 .sp table.ft td{padding:10px 14px 10px 0;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text);overflow-wrap:anywhere}
 .sp table.ft td.v{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;min-width:110px;max-width:220px}
 .sp table.ft td.v code{border:0;background:none;padding:0;font-size:inherit}
 .sp table.ft td.fg{min-width:180px;max-width:260px}
-.sp table.ft td.fg a{text-decoration:none;display:inline-flex;flex-wrap:wrap;gap:4px}
+/* A 40 px target around the constant, grown into the cell padding above and the gap below. */
+.sp table.ft td.fg a{text-decoration:none;display:inline-flex;flex-wrap:wrap;align-content:flex-start;gap:4px;min-height:40px;padding:10px 0 9px;margin-top:-10px}
 .sp table.ft td.fg a:hover code{border-color:var(--accent)}
-.sp table.ft td.fg>span{display:block;margin-top:4px;font-size:12.5px;color:var(--text-2)}
+.sp table.ft td.fg>span{display:block;margin-top:0;font-size:12.5px;color:var(--text-2)}
 .sp table.ft td.w{color:var(--text-2);min-width:30ch}
 .sp table.ft td.gr{font-size:12.5px;white-space:nowrap}
 .sp table.ft td.gr>span{display:flex;margin-bottom:3px}

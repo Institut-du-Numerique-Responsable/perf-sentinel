@@ -77,6 +77,7 @@ const COPY = {
     searchLabel: 'Search the sources',
     filterDomain: 'Domain', filterRead: 'How much was read', filterStatus: 'Status',
     shown: '{n} of {total} sources shown',
+    shownOne: '{n} of {total} sources shown',
     noneTitle: 'No source matches',
     noneText: 'Check the spelling, or search an author, a DOI or a constant such as <code>K_E_RAPL</code>. If the source you expect is missing, you can <a href="#propose">propose it</a>.',
     clear: 'Clear the search and filters',
@@ -138,6 +139,8 @@ const COPY = {
     searchLabel: 'Chercher dans les sources',
     filterDomain: 'Domaine', filterRead: 'Quelle part a été lue', filterStatus: 'Statut',
     shown: '{n} sources sur {total} affichées',
+    // French counts 0 and 1 in the singular.
+    shownOne: '{n} source sur {total} affichée',
     noneTitle: 'Aucune source ne correspond',
     noneText: 'Vérifiez l’orthographe, ou cherchez un auteur, un DOI ou une constante comme <code>K_E_RAPL</code>. Si la source attendue manque, vous pouvez <a href="#propose">la proposer</a>.',
     clear: 'Effacer la recherche et les filtres',
@@ -409,7 +412,7 @@ function entryHtml(e, d, t, lang) {
   return `<details class="e" id="${esc(e.key)}" data-d="${esc(d.key)}" data-g="${e.family}" data-r="${level}" open>` +
     `<summary><b>${esc(e.title)}</b><span class="t"><span class="tt">${esc(sourceTitle(e.citation))}</span>${cs}</span>` +
     `<span class="s">${statusMark(e.family)}${label(e.status)}</span><span class="r">${glyph(level)}${t.levels[level]}</span>${CHEVRON}</summary>` +
-    `<div class="body">${legacy}<dl class="flds">${dl.join('')}</dl><p class="acts"><a class="perma" href="#${esc(e.key)}" title="${t.permalink}">#${esc(e.key)}</a>` +
+    `<div class="body">${legacy}<dl class="flds">${dl.join('')}</dl><p class="acts"><a class="perma" href="#${esc(e.key)}" aria-label="${t.permalink} #${esc(e.key)}">#${esc(e.key)}</a>` +
     `<a href="${issueHref(e.key)}" target="_blank" rel="noopener">${t.report}${EXT}</a></p></div></details>`;
 }
 
@@ -425,7 +428,7 @@ function allSources(reg, t, lang) {
     chips('d', t.filterDomain, reg.domains.filter((d) => d.keys.length).map((d) => [d.key, txt(d.name, lang), d.keys.length, ''])) +
     chips('r', t.filterRead, LEVELS.map(([level, k]) => [k, t.levels[k], c.byReadLevel[level], glyph(k)])) +
     chips('g', t.filterStatus, FAMILIES.map((f) => [f, t.families[f], c.byFamily[f], statusMark(f)])) +
-    `<p class="count" id="sp-count" role="status" aria-live="polite" data-text="${esc(t.shown)}">${fill(t.shown, { n: c.total, total: c.total })}</p></div>`;
+    `<p class="count" id="sp-count" role="status" aria-live="polite" data-text="${esc(t.shown)}" data-one="${esc(t.shownOne)}">${fill(t.shown, { n: c.total, total: c.total })}</p></div>`;
   // A French domain also keeps the anchor of its French heading, which the docs page carried.
   const doms = reg.domains.map((d) => `<div class="dom" id="${esc(d.key)}">${slug(d.name) === d.key ? '' : `<span id="${esc(slug(d.name))}" class="alias"></span>`}<h3 class="dh">${txt(d.name, lang)} <span class="num">${d.keys.length}</span></h3>` +
     (d.keys.length ? entriesOf(d).map((e) => entryHtml(e, d, t, lang)).join('') : `<p class="noent">${t.noEntry}</p>`) + '</div>').join('');

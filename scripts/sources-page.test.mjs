@@ -96,7 +96,12 @@ test('standalone links in the panels and the domain bars are 40 px targets', asy
   const { page, close } = await open('/sources#figure-k_e_rapl');
   try {
     await page.evaluate(() => { document.querySelector('.dv').open = true; });
-    const heights = await page.evaluate(() => [...document.querySelectorAll('.panel.on .who b a, .dn > a')].map((a) => a.getBoundingClientRect().height));
+    // A domain name grows its target through an absolute ::after, the line box left alone.
+    const heights = await page.evaluate(() => [...document.querySelectorAll('.panel.on .who b a, .dn > a')].map((a) => {
+      const after = getComputedStyle(a, '::after');
+      const grow = after.position === 'absolute' ? -parseFloat(after.top) - parseFloat(after.bottom) : 0;
+      return a.getBoundingClientRect().height + grow;
+    }));
     assert.ok(heights.length > 5);
     for (const h of heights) assert.ok(h >= 40, `${h}`);
   } finally { await close(); }
@@ -119,6 +124,31 @@ test('a search for « doi » narrows the count, a nonsense one shows the empty s
     assert.equal(await page.inputValue('#sp-q'), '');
     assert.equal(await shown(page), total);
     assert.ok(await page.locator('#sp-none').isHidden());
+  } finally { await close(); }
+});
+
+test('a figure reached by its link shows its button in the list', async () => {
+  const { page, close } = await open('/fr/sources#figure-generic_pue');
+  try {
+    const inside = await page.evaluate(() => {
+      const l = document.querySelector('.fl').getBoundingClientRect();
+      const b = document.querySelector('.fl button[aria-selected="true"]').getBoundingClientRect();
+      return b.top >= l.top && b.bottom <= l.bottom;
+    });
+    assert.ok(inside);
+  } finally { await close(); }
+});
+
+test('the French count is singular for 0 and 1 source', async () => {
+  const { page, close } = await open('/fr/sources');
+  try {
+    const total = await page.locator('details.e').count();
+    await page.fill('#sp-q', 'zzqx-nothing');
+    await page.waitForFunction(() => !document.getElementById('sp-none').hidden);
+    assert.equal(await count(page), `0 source sur ${total} affichée`);
+    await page.fill('#sp-q', '10.1109/CCGrid57682');
+    await page.waitForFunction(() => document.querySelectorAll('details.e:not([hidden])').length === 1);
+    assert.equal(await count(page), `1 source sur ${total} affichée`);
   } finally { await close(); }
 });
 
