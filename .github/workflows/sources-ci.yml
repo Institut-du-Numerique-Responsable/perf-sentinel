@@ -1,0 +1,52 @@
+name: Sources CI
+
+# Keeps the scientific sources registry (docs/SOURCES.md and its French
+# mirror) honest: every DOI and arXiv id cited in the docs or in the Rust
+# sources must be listed there, in both languages. ci.yml skips changes under
+# docs/, so a prose-only edit would never reach this check without a workflow
+# of its own.
+#
+# Reads the repository only: no secret, no network call.
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'crates/**/*.rs'
+      - 'scripts/check-sources.sh'
+      - 'scripts/test/check-sources-test.sh'
+      - '.github/workflows/sources-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'crates/**/*.rs'
+      - 'scripts/check-sources.sh'
+      - 'scripts/test/check-sources-test.sh'
+      - '.github/workflows/sources-ci.yml'
+
+permissions:
+  contents: read
+
+# PRs get re-pushed often. Cancel the stale run, but never one on main.
+concurrency:
+  group: sources-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  sources:
+    name: Sources registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the harness
+        run: bash scripts/test/check-sources-test.sh
+
+      - name: Check the registry against the citations
+        run: bash scripts/check-sources.sh
+
+      - name: Lint the script and its harness
+        run: shellcheck scripts/check-sources.sh scripts/test/check-sources-test.sh

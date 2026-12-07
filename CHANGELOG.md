@@ -4,6 +4,14 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+### Added
+
+- `docs/SOURCES.md` and its French mirror list every scientific source with its status, what it establishes and what it backs, plus the values that are judgement rather than sourced. A sources map diagram at the top ties each pipeline stage to the registry domain that backs it. The Sources CI workflow runs `scripts/check-sources.sh`, which fails when a DOI or arXiv id cited in the docs or the Rust sources is missing from the registry or from its French mirror.
+
+### Fixed
+
+- The docs that cited a figure their source does not support now say less or drop it. Spanergy, cited by the `energy_io_proxy` row of `methodology.uncertainty_factors`, is the IEEE CCGrid 2026 paper and no longer a preprint, which the docs now say. The published row keeps its `Spanergy 2026 (preprint)` label, pinned with `ghg_lognormal_bounds_v1`, so the published table is unchanged.
+
 ## [0.51.0] - 2026-12-06
 
 ### Added

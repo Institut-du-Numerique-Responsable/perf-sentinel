@@ -42,13 +42,14 @@ La version anglaise de chaque document se trouve dans le répertoire parent [`do
 
 ## Exploitation
 
-| Document                                     | Description                                                                                                         |
-|----------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
-| [RUNBOOK-FR.md](RUNBOOK-FR.md)               | Runbook d'incident : dépannage orienté symptôme pour les déploiements en production                                 |
-| [ENERGY-FR.md](ENERGY-FR.md)                 | Synthèse vulgarisée : comment les comptages deviennent des kWh et des gCO2, par option configurée, avec les sources |
-| [METHODOLOGY-FR.md](METHODOLOGY-FR.md)       | Chaîne de calcul des traces vers `efficiency_score`, `energy_kwh`, `carbon_kgco2eq`                                 |
-| [INSTANCE-TYPES-FR.md](INSTANCE-TYPES-FR.md) | Tous les `instance_type` portant un profil de puissance embarqué, avec leurs watts repos et max                     |
-| [LIMITATIONS-FR.md](LIMITATIONS-FR.md)       | Compromis connus, contraintes amont, limites de la détection                                                        |
+| Document                                     | Description                                                                                                          |
+|----------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
+| [RUNBOOK-FR.md](RUNBOOK-FR.md)               | Runbook d'incident : dépannage orienté symptôme pour les déploiements en production                                  |
+| [ENERGY-FR.md](ENERGY-FR.md)                 | Synthèse vulgarisée : comment les comptages deviennent des kWh et des gCO2, par option configurée, avec les sources  |
+| [METHODOLOGY-FR.md](METHODOLOGY-FR.md)       | Chaîne de calcul des traces vers `efficiency_score`, `energy_kwh`, `carbon_kgco2eq`                                  |
+| [SOURCES-FR.md](SOURCES-FR.md)               | Toutes les sources scientifiques, leur statut, ce qu'elles établissent et ce qu'elles soutiennent dans Perf Sentinel |
+| [INSTANCE-TYPES-FR.md](INSTANCE-TYPES-FR.md) | Tous les `instance_type` portant un profil de puissance embarqué, avec leurs watts repos et max                      |
+| [LIMITATIONS-FR.md](LIMITATIONS-FR.md)       | Compromis connus, contraintes amont, limites de la détection                                                         |
 
 ## Sécurité, chaîne d'approvisionnement et release
 

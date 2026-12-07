@@ -34,8 +34,8 @@
 //! Memory-optimized families (AWS r-series, GCP `n2-highmem-*`, Azure
 //! `Standard_E*`) get an additive DRAM premium of `0.02 W/GB` idle and
 //! `0.05 W/GB` max, applied on top of the per-vCPU CPU coefficient. The
-//! coefficient is sourced from Crucial DDR4 RDIMM datasheets and the
-//! Boavizta DIMM model. Memory ratio is 8 GB per vCPU for the families
+//! coefficient is a judgement value: no published source giving these
+//! per-GB figures was found. Memory ratio is 8 GB per vCPU for the families
 //! above, giving a per-vCPU uplift of `+0.16` idle and `+0.40` max.
 //! CCF 2026-04-24 does not publish a memory-class premium so this is
 //! one of the two methodology departures from the CSV (the other being
@@ -70,8 +70,8 @@ pub(crate) use super::table_data::SPECPOWER_VINTAGE;
 
 /// Memory-optimized DRAM premium, applied additively on top of the
 /// per-vCPU CPU coefficient for r-series / highmem / `Standard_E*`
-/// families. `0.02 W/GB` idle, `0.05 W/GB` max, sourced from Crucial
-/// DDR4 RDIMM datasheets and the Boavizta DIMM model. The 8 GB / vCPU
+/// families. `0.02 W/GB` idle, `0.05 W/GB` max, a judgement value with no
+/// published source found. The 8 GB / vCPU
 /// memory ratio of those families gives a per-vCPU uplift of
 /// `+0.16` idle / `+0.40` max, embedded inline in the row values.
 #[allow(dead_code)]
