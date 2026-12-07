@@ -164,7 +164,8 @@ function rootAbsoluteLinks(s) {
 }
 
 const server = await startServer();
-const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+// CHROME_PATH renders with another Chromium build than the one Playwright pins; CI leaves it unset.
+const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage'], ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
 let changed = 0;
 for (const p of PAGES) {
   const src = readFileSync(join(SITE, p.file), 'utf8');
