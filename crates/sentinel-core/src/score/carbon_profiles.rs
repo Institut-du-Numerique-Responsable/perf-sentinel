@@ -18,9 +18,8 @@
 /// Temporal range covered by the embedded grid carbon-intensity
 /// profiles. Most regions (ENTSO-E, EIA, AEMO) span `2022-2024`. The
 /// Japan, Singapore, India, Brazil and Quebec shapes are hand estimates
-/// with no data range (see each block). The "generic fallback" this
-/// comment once listed with Electricity Maps has no profile in this file
-/// and no documented provenance. The constant reports the
+/// with no data range (see each block). This file holds no generic
+/// fallback profile. The constant reports the
 /// hourly-shape range. Profile levels are renormalized to the annual
 /// table whenever a dataset refresh moves an annual value beyond 5
 /// percent (the `Annual:` number in each block comment is the current
