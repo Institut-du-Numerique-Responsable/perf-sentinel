@@ -494,7 +494,7 @@ Aucun prérequis d'infrastructure : le modèle proxy I/O et les tables de résea
 | Serveurs physiques avec BMC joignable                       | Redfish (puissance du châssis lue sur le BMC)  | par nœud, périphérie incluse    |
 | Partout, en plus de toute ligne ci-dessus                   | Electricity Maps (intensité réseau temps réel) | raffine l'axe I, pas E          |
 
-> Le volet carbone de Perf Sentinel chiffre les I/O détectées avec une méthodologie fondée sur l'activité : intensité horaire du réseau par région (Electricity Maps, ENTSO-E, RTE, National Grid ESO, EIA, ...), carbone embarqué bottom-up (Boavizta + Cloud Carbon Footprint) et divulgations signées Sigstore vérifiables par hash.
+> Le volet carbone de Perf Sentinel chiffre les I/O détectées avec une méthodologie fondée sur l'activité : intensité horaire du réseau par région (Electricity Maps, ENTSO-E, RTE, National Grid ESO, EIA, ...), carbone embarqué par requête (valeur par défaut fixée par jugement, dont Boavizta éclaire la borne ×/÷3) et divulgations signées Sigstore vérifiables par hash.
 >
 > Il convient comme source primaire de données pour une plateforme de comptabilité carbone horizontale, ou comme outil de contrôle interne pour les KPI d'émissions logicielles et la conformité RGESN.
 >

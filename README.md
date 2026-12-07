@@ -494,7 +494,7 @@ No infrastructure prerequisite: the I/O proxy model and the embedded grid tables
 | Physical servers with a reachable BMC                        | Redfish (chassis power read from the BMC)   | node-level, periphery included |
 | Anywhere, on top of any row above                            | Electricity Maps (real-time grid intensity) | refines the I axis, not E      |
 
-> The carbon side of Perf Sentinel prices the detected I/O with an activity-based methodology: region-hourly grid intensity (Electricity Maps, ENTSO-E, RTE, National Grid ESO, EIA, ...), bottom-up embodied carbon (Boavizta + Cloud Carbon Footprint) and Sigstore-signed, hash-verifiable disclosures.
+> The carbon side of Perf Sentinel prices the detected I/O with an activity-based methodology: region-hourly grid intensity (Electricity Maps, ENTSO-E, RTE, National Grid ESO, EIA, ...), embodied carbon per request (a judgement default whose ×/÷3 bound Boavizta informs) and Sigstore-signed, hash-verifiable disclosures.
 >
 > It is suitable as a primary data source for a horizontal carbon accounting platform, or as an internal controlling tool for software-emissions KPIs and RGESN conformance.
 >
