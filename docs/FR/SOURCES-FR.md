@@ -201,7 +201,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Statut :** revue à comité de lecture
 - **Lecture :** résumé seul, vérifié en 2026-12. Le texte intégral n'a pas pu être récupéré (HTTP 403 chez l'éditeur).
 - **Établit :** L'énergie du réseau n'est pas directement proportionnelle au volume de données, si bien que de simples calculs d'intensité énergétique en kWh par gigaoctet « are insufficient », et les auteurs proposent à la place une approche par modèle de puissance.
-- **Utilisée dans Perf Sentinel pour :** le statut directionnel du terme de transport, [LIMITATIONS-FR.md, énergie de transport réseau](LIMITATIONS-FR.md#énergie-de-transport-réseau), [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [design 05, énergie de transport réseau](design/05-GREENOPS-AND-CARBON-FR.md#énergie-de-transport-réseau).
+- **Utilisée dans Perf Sentinel pour :** le statut directionnel du terme de transport, [LIMITATIONS-FR.md, énergie de transport réseau](LIMITATIONS-FR.md#énergie-de-transport-réseau), [design 05, énergie de transport réseau](design/05-GREENOPS-AND-CARBON-FR.md#énergie-de-transport-réseau).
 - **Ne soutient pas :** une valeur en kWh/Go pour le terme de transport.
 
 ### Sustainable Web Design v4
@@ -475,7 +475,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Statut :** norme ou spécification
 - **Lecture :** texte intégral de la version 1.1.0 sur le site de la GSF, vérifié en 2026-12. Le texte ISO n'a pas été lu (payant).
 - **Établit :** SCI = (O + M) par R. Pour l'intensité du réseau des émissions opérationnelles O, « the short run marginal, long run marginal, or average emissions grid intensity » peut servir. Les émissions embarquées valent M = TE x TS x RS. Des données modélisées sont admises quand les données réelles manquent (« the SCI allows for data generated through modeling, using best estimates instead »).
-- **Utilisée dans Perf Sentinel pour :** le cadre `carbon = E x I + M`, l'allocation du carbone embarqué, [METHODOLOGY-FR.md](METHODOLOGY-FR.md#introduction--énergie-et-sci-v10), [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [LIMITATIONS-FR.md, sémantique SCI](LIMITATIONS-FR.md#sémantique-sci-v10--numérateur-vs-intensité), [design 05](design/05-GREENOPS-AND-CARBON-FR.md#alignement-sci-v10).
+- **Utilisée dans Perf Sentinel pour :** le cadre `carbon = E x I + M`, l'allocation du carbone embarqué, [METHODOLOGY-FR.md](METHODOLOGY-FR.md#introduction--énergie-et-sci-v10), [ENERGY-FR.md, d'où vient chaque chiffre](ENERGY-FR.md#doù-vient-chaque-chiffre), [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas), [LIMITATIONS-FR.md, sémantique SCI](LIMITATIONS-FR.md#sémantique-sci-v10--numérateur-vs-intensité), [design 05](design/05-GREENOPS-AND-CARBON-FR.md#alignement-sci-v10).
 - **Ne soutient pas :** un coefficient, un modèle d'incertitude ou des bornes.
 
 ### GHG Protocol 2011
@@ -521,7 +521,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Statut :** conférence à comité de lecture
 - **Lecture :** résumé seul, par un index de résumés, vérifié en 2026-12. Le texte intégral n'a pas pu être lu (HTTP 403 chez ACM, copie tierce vide).
 - **Établit :** Les opérations courantes d'une base de données peuvent parcourir toute la plage de puissance dynamique d'un serveur, et la puissance CPU de différents opérateurs à utilisation CPU égale « can differ by as much as 60% ».
-- **Utilisée dans Perf Sentinel pour :** l'idée que les familles d'opérations n'ont pas le même coût et la réserve sur les ratios par comptage, [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [LIMITATIONS-FR.md, coefficients énergétiques par opération](LIMITATIONS-FR.md#coefficients-énergétiques-par-opération), [design 05, coefficients énergétiques par opération](design/05-GREENOPS-AND-CARBON-FR.md#coefficients-énergétiques-par-opération).
+- **Utilisée dans Perf Sentinel pour :** l'idée que les familles d'opérations n'ont pas le même coût et la réserve sur les ratios par comptage, [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas), [LIMITATIONS-FR.md, coefficients énergétiques par opération](LIMITATIONS-FR.md#coefficients-énergétiques-par-opération), [design 05, coefficients énergétiques par opération](design/05-GREENOPS-AND-CARBON-FR.md#coefficients-énergétiques-par-opération).
 - **Ne soutient pas :** les poids par verbe SQL (l'article ne mesure aucun verbe SQL), un chiffre d'énergie par requête.
 
 ### Xu et al. 2010
@@ -530,7 +530,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Statut :** conférence à comité de lecture
 - **Lecture :** résumé seul, par la notice IEEE Xplore telle qu'indexée par un moteur de recherche (la page Xplore ne s'est pas affichée), vérifié en 2026-12.
 - **Établit :** L'article teste la puissance qu'un serveur de base de données relationnelle peut économiser quand l'optimiseur de requêtes tient compte du coût en puissance des plans, en arbitrant entre puissance et performance.
-- **Utilisée dans Perf Sentinel pour :** [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [LIMITATIONS-FR.md, coefficients énergétiques par opération](LIMITATIONS-FR.md#coefficients-énergétiques-par-opération), [design 05, coefficients énergétiques par opération](design/05-GREENOPS-AND-CARBON-FR.md#coefficients-énergétiques-par-opération).
+- **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, coefficients énergétiques par opération](LIMITATIONS-FR.md#coefficients-énergétiques-par-opération), [design 05, coefficients énergétiques par opération](design/05-GREENOPS-AND-CARBON-FR.md#coefficients-énergétiques-par-opération).
 - **Ne soutient pas :** un coût par verbe SQL ou par famille d'opérations.
 
 ### Lella et al. 2024
@@ -539,7 +539,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Statut :** conférence à comité de lecture
 - **Lecture :** texte intégral de la prépublication (v1 arXiv), vérifié en 2026-12. La version EASE n'a pas été lue.
 - **Établit :** Dans la prépublication, DBJoules estime l'énergie CPU comme TDP x utilisation CPU x durée à partir des lectures de psutil, plus une énergie de la RAM à 0,375 W/Go, et ne fonctionne que sous Windows.
-- **Utilisée dans Perf Sentinel pour :** [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [design 05, coefficients énergétiques par opération](design/05-GREENOPS-AND-CARBON-FR.md#coefficients-énergétiques-par-opération).
+- **Utilisée dans Perf Sentinel pour :** [design 05, coefficients énergétiques par opération](design/05-GREENOPS-AND-CARBON-FR.md#coefficients-énergétiques-par-opération).
 - **Ne soutient pas :** un coût mesuré par verbe SQL.
 
 ### Sehgal et al. 2010

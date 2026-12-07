@@ -201,7 +201,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Status:** peer-reviewed journal
 - **Read:** abstract only, checked 2026-12. The full text could not be fetched (publisher HTTP 403).
 - **Establishes:** Network energy is not directly proportional to data volume, so simple energy intensity calculations in kWh per gigabyte "are insufficient", and the authors propose a power model approach instead.
-- **Used in Perf Sentinel for:** the directional status of the transport term, [LIMITATIONS.md, network transport energy](LIMITATIONS.md#network-transport-energy), [ENERGY.md, sources](ENERGY.md#sources), [design 05, network transport energy](design/05-GREENOPS-AND-CARBON.md#network-transport-energy).
+- **Used in Perf Sentinel for:** the directional status of the transport term, [LIMITATIONS.md, network transport energy](LIMITATIONS.md#network-transport-energy), [design 05, network transport energy](design/05-GREENOPS-AND-CARBON.md#network-transport-energy).
 - **Does not support:** any kWh/GB value for the transport term.
 
 ### Sustainable Web Design v4
@@ -475,7 +475,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Status:** standard or specification
 - **Read:** full text of version 1.1.0 on the GSF site, checked 2026-12. The ISO text was not read (paywall).
 - **Establishes:** SCI = (O + M) per R. For the grid intensity of the operational emissions O, "the short run marginal, long run marginal, or average emissions grid intensity" may be used. Embodied emissions are M = TE x TS x RS. Modelled data is allowed when real data is lacking ("the SCI allows for data generated through modeling, using best estimates instead").
-- **Used in Perf Sentinel for:** the `carbon = E x I + M` frame, the embodied allocation, [METHODOLOGY.md](METHODOLOGY.md#background-energy-and-sci-primer), [ENERGY.md, sources](ENERGY.md#sources), [LIMITATIONS.md, SCI semantics](LIMITATIONS.md#sci-v10-semantics-numerator-vs-intensity), [design 05](design/05-GREENOPS-AND-CARBON.md#sci-v10-alignment).
+- **Used in Perf Sentinel for:** the `carbon = E x I + M` frame, the embodied allocation, [METHODOLOGY.md](METHODOLOGY.md#background-energy-and-sci-primer), [ENERGY.md, where each number comes from](ENERGY.md#where-each-number-comes-from), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [LIMITATIONS.md, SCI semantics](LIMITATIONS.md#sci-v10-semantics-numerator-vs-intensity), [design 05](design/05-GREENOPS-AND-CARBON.md#sci-v10-alignment).
 - **Does not support:** any coefficient, an uncertainty model or bounds.
 
 ### GHG Protocol 2011
@@ -521,7 +521,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Status:** peer-reviewed conference
 - **Read:** abstract only, through an abstract index, checked 2026-12. The full text could not be read (ACM HTTP 403, an empty third-party copy).
 - **Establishes:** Common database operations can exercise the full dynamic power range of a server, and the CPU power of different operators at the same CPU utilization "can differ by as much as 60%".
-- **Used in Perf Sentinel for:** the premise that operation classes differ in cost and the caveat on count-based ratios, [ENERGY.md, sources](ENERGY.md#sources), [LIMITATIONS.md, per-operation energy coefficients](LIMITATIONS.md#per-operation-energy-coefficients), [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
+- **Used in Perf Sentinel for:** the premise that operation classes differ in cost and the caveat on count-based ratios, [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [LIMITATIONS.md, per-operation energy coefficients](LIMITATIONS.md#per-operation-energy-coefficients), [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
 - **Does not support:** the SQL verb weights (the paper measures no SQL verb), a per-query energy figure.
 
 ### Xu et al. 2010
@@ -530,7 +530,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Status:** peer-reviewed conference
 - **Read:** abstract only, through the IEEE Xplore record as indexed by a search engine (the Xplore page did not render), checked 2026-12.
 - **Establishes:** The paper tests how much power a relational database server can save when the query optimizer accounts for the power cost of query plans, trading power against performance.
-- **Used in Perf Sentinel for:** [ENERGY.md, sources](ENERGY.md#sources), [LIMITATIONS.md, per-operation energy coefficients](LIMITATIONS.md#per-operation-energy-coefficients), [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
+- **Used in Perf Sentinel for:** [LIMITATIONS.md, per-operation energy coefficients](LIMITATIONS.md#per-operation-energy-coefficients), [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
 - **Does not support:** a cost per SQL verb or per operation class.
 
 ### Lella et al. 2024
@@ -539,7 +539,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Status:** peer-reviewed conference
 - **Read:** full text of the preprint (arXiv v1), checked 2026-12. The EASE version was not read.
 - **Establishes:** In the preprint, DBJoules estimates CPU energy as TDP x CPU utilization x time from psutil readings, plus RAM energy at 0.375 W/GB, and runs on Windows only.
-- **Used in Perf Sentinel for:** [ENERGY.md, sources](ENERGY.md#sources), [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
+- **Used in Perf Sentinel for:** [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
 - **Does not support:** a metered cost per SQL verb.
 
 ### Sehgal et al. 2010
