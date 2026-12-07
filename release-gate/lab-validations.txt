@@ -913,3 +913,11 @@ v0.50.1	b7c0ac6	2026-11-28	PASS
 # C7, no 0.51.0 day key. Not run: the cluster scenarios; hub-card, since the
 # Hub sends co2_high_ug only once it repins on 0.51.0.
 v0.51.0	fa189e4	2026-12-06	PASS
+#
+# v0.51.1 targeted pass, lab main 72c67e9, on the local release binary of
+# release/0.51.1 (perf-sentinel 0.51.1, no cluster): card-cli (K1-K10, the
+# observed wording renders, signs and verifies in png/pdf/svg/jxl, the frozen
+# v1 card still verifies) and card-signal. All PASS. The serde_json fix
+# (RUSTSEC-2026-0649/0650) is pinned by a unit test that aborts on 1.0.154.
+# Not run: the cluster scenarios, multiformat-input included.
+v0.51.1	72c67e9	2026-12-07	PASS
