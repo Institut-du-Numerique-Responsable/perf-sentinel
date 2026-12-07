@@ -2,6 +2,44 @@
 
 Jeu d'essai, découpé dans le registre réel. Il garde la forme de chaque partie que la page lit.
 
+## Lire une entrée
+
+Chaque entrée porte un statut pris dans cette liste fermée. La liste ne s'étend que par un amendement de la spécification de conception.
+
+| Statut | Couvre |
+|---|---|
+| revue à comité de lecture | un article accepté par une revue après relecture |
+| conférence à comité de lecture | un article de conférence relu (ICSE, SIGMOD, ICDE, CCGrid, ISCA, ATC…) |
+| atelier à comité de lecture | une relecture plus légère (PECS, HotPower, CLUSTER Workshops…) |
+| prépublication non relue | arXiv, HAL, un rapport technique sans relecture |
+| norme ou spécification | ISO/IEC 21031 (SCI), le GHG Protocol, la spécification SCI de la GSF |
+| guide institutionnel | UNEP/SETAC, WBCSD, RGESN (Arcep, Arcom, ADEME) |
+| jeu de données | Ember, SPECpower_ssj2008, Base Carbone de l'ADEME, Electricity Maps, flux des gestionnaires de réseau |
+| mémoire ou thèse | un mémoire de master, une thèse de doctorat, un projet encadré |
+| rapport d'industrie | une enquête ou un rapport d'entreprise, de fournisseur ou de constructeur, une page de méthodologie d'un fournisseur |
+| documentation d'outil | la documentation, la page de méthodologie ou le blog d'un outil ou d'un modèle |
+
+Chaque ligne « Lecture » commence par un niveau de lecture pris dans cette liste fermée, jamais plus fort que ce qui a été lu, puis dit ce qui a été lu, où, et quand la vérification a eu lieu, sous la forme `vérifié en <AAAA-MM>`.
+
+| Niveau de lecture | Couvre |
+|---|---|
+| texte intégral | le texte entier de la version ou de la page nommée après le niveau, avec la mention de toute partie laissée de côté |
+| quelques sections | les sections, chapitres, pages ou figures nommés après le niveau, pas le texte entier |
+| résumé seulement | le résumé seul, tiré de la notice ou de l'index nommé après le niveau |
+| `via <source>` | la source lue au travers de ce qui est nommé (script, client ou autre publication), pas en elle-même |
+| page consultée | un portail, une plateforme ou une page atteints et vérifiés, sans que leur contenu soit redérivé, sous la forme `page consultée en <AAAA-MM>` |
+
+Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans le registre anglais et le registre français, pour que les ancres soient les mêmes dans les deux langues.
+
+    ### Khan et al. 2018
+
+    - **Référence :** <auteurs>, "<titre>", <venue> <volume(numéro)>, <année>. doi:<DOI> (prépublication arXiv:<id> si pertinent).
+    - **Statut :** <statut de la liste ci-dessus>
+    - **Lecture :** <niveau de lecture de la liste ci-dessus>, <ce qui a été lu et où>, vérifié en <AAAA-MM>.
+    - **Établit :** <une ou deux phrases fidèles à la source>
+    - **Utilisée dans Perf Sentinel pour :** <lien vers la section de doc ou la constante>
+    - **Ne soutient pas :** <seulement quand un usage abusif est tentant>
+
 ## Ajouter une source
 
 Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris dans la liste. La ligne « Lecture » commence par un niveau de lecture de la liste, puis dit ce qui a réellement été lu et quand, et la ligne « Établit » ne reprend rien que le lecteur n'ait vu dans la source. Un jeu de données lu par un script de rafraîchissement ou une API s'écrit « via <script ou API>, vérifié en <AAAA-MM> ». Ajoutez la même entrée, avec le même titre et les mêmes identifiants, au registre anglais [SOURCES.md](../SOURCES.md). `scripts/check-sources.sh` échoue quand un DOI ou un identifiant arXiv cité dans `docs/` ou `crates/` manque au registre anglais, ou quand un identifiant du registre anglais manque à celui-ci. `scripts/check_sources_registry.py` échoue quand une entrée omet un champ, porte un statut ou un niveau de lecture hors des listes fermées, ou diffère de son pendant anglais par le statut, le niveau de lecture, le domaine ou la ligne « Ne soutient pas ». Il échoue aussi quand une ligne du tableau [Chiffres](#chiffres) cite une ancre qui n'est celle d'aucune entrée, diffère de sa ligne anglaise, ou porte `vérifié` et diffère de sa constante dans les sources Rust. Il échoue encore quand un domaine qui a des entrées n'a pas de ligne « Utilisé pour », quand un point de [Ce que Perf Sentinel ne prétend pas savoir](#ce-que-perf-sentinel-ne-prétend-pas-savoir) ne renvoie à aucune entrée, ou quand un titre de domaine français n'a pas l'ancre anglaise. Un nouveau chiffre du moteur reçoit sa ligne dans les deux tableaux.
@@ -190,8 +228,6 @@ L'allocation du carbone embarqué par requête n'a pas de source, et [Boavizta](
 *Utilisé pour :* les statistiques du Hub.
 
 Aucune entrée pour l'instant.
-
-<a id="detection-quality-and-developer-feedback"></a>
 
 <a id="facteurs-de-jugement"></a>
 

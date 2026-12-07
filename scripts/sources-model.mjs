@@ -54,6 +54,7 @@ const USED_FOR = { en: 'Used for', fr: 'Utilisé pour' };
 const NOT_CLAIMED = { en: 'What Perf Sentinel does not claim to know', fr: 'Ce que Perf Sentinel ne prétend pas savoir' };
 const FIGURES = { en: 'Figures', fr: 'Chiffres' };
 const HOW_TO_ADD = { en: 'How to add a source', fr: 'Ajouter une source' };
+const HOW_TO_READ = { en: 'How to read an entry', fr: 'Lire une entrée' };
 const CORRECTIONS = 'Corrections';
 const NONE_CELL = '—';
 
@@ -85,14 +86,22 @@ function inline(text, lang, problems, where) {
   return '';
 }
 
-// The prose of a section, its raw lines cut into paragraphs and bullet lists. Tables,
-// headings, HTML blocks (the sources map) and the indented template stay out.
-function proseBlocks(lines, lang, problems, section) {
+// The prose of a section, its raw lines cut into paragraphs and bullet lists. Headings
+// and HTML blocks (the sources map) stay out. Tables and the indented template stay out
+// too, unless `rich`: then a table is { table: { head, rows } } and the template { code }.
+function proseBlocks(lines, lang, problems, section, rich = false) {
   const blocks = [];
-  let open = null; // the paragraph or list being read
+  let open = null; // the paragraph, list, table or code block being read
   let skip = false; // inside an HTML block, which runs to the next blank line
   for (const line of lines) {
+    if (open?.code !== undefined && (!line.trim() || line.startsWith('    '))) { open.code += `\n${line.slice(4)}`; continue; }
     if (!line.trim()) { open = null; skip = false; continue; }
+    if (rich && line.startsWith('|')) {
+      if (!open?.cells) blocks.push(open = { cells: [] });
+      open.cells.push(line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
+      continue;
+    }
+    if (rich && !open && line.startsWith('    ')) { blocks.push(open = { code: line.slice(4) }); continue; }
     if (skip || (!open && /^(#|\||\s*<|    )/.test(line))) { open = null; skip = /^\s*</.test(line) || skip; continue; }
     const item = /^- (.*)$/.exec(line);
     if (item) {
@@ -101,9 +110,13 @@ function proseBlocks(lines, lang, problems, section) {
     } else if (open?.text !== undefined) open.text += `\n${line}`;
     else blocks.push(open = { text: line });
   }
-  return blocks.map((b) => (b.items
-    ? { items: b.items.map((t) => inline(t, lang, problems, `${section}: list item`)) }
-    : { html: inline(b.text, lang, problems, `${section}: paragraph`) }));
+  const cell = (t) => inline(t, lang, problems, `${section}: table cell`);
+  return blocks.map((b) => {
+    if (b.cells) return { table: { head: b.cells[0].map(cell), rows: b.cells.slice(2).map((r) => r.map(cell)) } }; // past the separator
+    if (b.code !== undefined) return { code: b.code.replace(/\n+$/, '') };
+    if (b.items) return { items: b.items.map((t) => inline(t, lang, problems, `${section}: list item`)) };
+    return { html: inline(b.text, lang, problems, `${section}: paragraph`) };
+  });
 }
 
 // The canonical level the `Read` line opens with, '' when it opens with none.
@@ -117,8 +130,8 @@ const newDomain = (name, key = '') => ({ name, key, keys: [], empty: false, used
 export function parseRegistry(text, lang) {
   const reg = { lang, entries: new Map(), domains: [], figures: [], notClaimed: [], corrections: [], problems: [] };
   // The raw lines of the sections whose prose the page quotes, by section name ('' is the text before any `##`).
-  const proseOf = { '': 'intro', [HOW_TO_ADD[lang]]: 'howToAdd', [NOT_CLAIMED[lang]]: 'notClaimed', [FIGURES[lang]]: 'figures', [CORRECTIONS]: 'corrections' };
-  const prose = { intro: [], howToAdd: [], notClaimed: [], figures: [], corrections: [] };
+  const proseOf = { '': 'intro', [HOW_TO_READ[lang]]: 'howToRead', [HOW_TO_ADD[lang]]: 'howToAdd', [NOT_CLAIMED[lang]]: 'notClaimed', [FIGURES[lang]]: 'figures', [CORRECTIONS]: 'corrections' };
+  const prose = { intro: [], howToRead: [], howToAdd: [], notClaimed: [], figures: [], corrections: [] };
   const attrs = new Map(FIELDS[lang].map(([attr, label]) => [label, attr]));
   const usedFor = new RegExp(`^\\*${USED_FOR[lang]}\\s*:\\*\\s*(.*?)\\s*$`, 's');
   const sections = [newDomain('')]; // the first one holds the text before any `##`
@@ -175,7 +188,7 @@ export function parseRegistry(text, lang) {
     c.links = links(c.body);
     c.html = { body: inline(c.body, lang, p, `${c.title}: text`) };
   }
-  reg.prose = Object.fromEntries(Object.entries(prose).map(([k, lines]) => [k, proseBlocks(lines, lang, p, k)]));
+  reg.prose = Object.fromEntries(Object.entries(prose).map(([k, lines]) => [k, proseBlocks(lines, lang, p, k, k === 'howToRead')]));
   return reg;
 }
 

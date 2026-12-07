@@ -210,6 +210,22 @@ test('a field that reads as a block joins the problem list', () => {
   });
 });
 
+test('reads how to read an entry: its paragraphs, its two tables and its template', () => {
+  const { en, fr } = load();
+  for (const reg of [en, fr]) {
+    const kinds = reg.prose.howToRead.map((b) => (b.table ? 'table' : b.code !== undefined ? 'code' : b.items ? 'list' : 'p'));
+    assert.deepEqual(kinds, ['p', 'table', 'p', 'table', 'p', 'code'], reg.lang);
+    const [status, level] = reg.prose.howToRead.filter((b) => b.table).map((b) => b.table);
+    assert.equal(status.rows.length, 10, 'the ten statuses');
+    assert.equal(level.rows.length, 5, 'the five read levels');
+    assert.ok(status.rows.every((r) => r.length === 2) && status.head.length === 2);
+    assert.match(reg.prose.howToRead.at(-1).code, /^### Khan et al\. 2018\n\n- \*\*/);
+  }
+  assert.equal(en.prose.howToRead[1].table.rows[0][0], 'peer-reviewed journal');
+  assert.equal(fr.prose.howToRead[1].table.rows[0][0], 'revue à comité de lecture');
+  assert.equal(en.prose.howToRead[3].table.rows[3][0], '<code class="ps-ic">via &lt;source&gt;</code>');
+});
+
 test('reads the prose the page quotes, in both languages', () => {
   const { en, fr } = load();
   assert.match(en.prose.intro[0].html, /^Fixture, cut from the real registry/);

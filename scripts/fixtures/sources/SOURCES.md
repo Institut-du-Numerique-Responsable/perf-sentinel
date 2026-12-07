@@ -2,6 +2,44 @@
 
 Fixture, cut from the real registry. It keeps the shape of every part the page reads.
 
+## How to read an entry
+
+Each entry carries one status from this closed list. The list grows only through an amendment of the design spec.
+
+| Status | Covers |
+|---|---|
+| peer-reviewed journal | an article accepted by a journal after review |
+| peer-reviewed conference | a reviewed conference paper (ICSE, SIGMOD, ICDE, CCGrid, ISCA, ATC...) |
+| peer-reviewed workshop | a lighter review (PECS, HotPower, CLUSTER Workshops...) |
+| preprint, not peer-reviewed | arXiv, HAL, a technical report without review |
+| standard or specification | ISO/IEC 21031 (SCI), the GHG Protocol, the GSF SCI specification |
+| institutional guidance | UNEP/SETAC, WBCSD, RGESN (ARCEP, Arcom, ADEME) |
+| dataset | Ember, SPECpower_ssj2008, ADEME Base Carbone, Electricity Maps, grid operator feeds |
+| thesis | a master's or doctoral thesis, a supervised project thesis |
+| industry report | a survey or report by a company, a provider or a vendor, a provider methodology page |
+| tool documentation | the documentation, methodology page or project blog of a tool or model |
+
+Each "Read" line opens with one read level from this closed list, never stronger than what was read, then says what was read, where, and when it was checked, written `checked <YYYY-MM>`.
+
+| Read level | Covers |
+|---|---|
+| full text | the whole text of the version or page named after the level, with any part left out stated |
+| some sections | the sections, chapters, pages or figures named after the level, not the whole text |
+| abstract only | the abstract alone, from the record or index named after the level |
+| `via <source>` | the source read through the named script, client or secondary source, not itself |
+| page checked | a portal, platform or page reached and checked, its content not re-derived, written `page checked <YYYY-MM>` |
+
+An entry follows this template. The heading is the author-year key, identical in the English and the French registry, so that the anchors are the same in both languages.
+
+    ### Khan et al. 2018
+
+    - **Citation:** <authors>, "<title>", <venue> <volume(issue)>, <year>. doi:<DOI> (preprint arXiv:<id> where relevant).
+    - **Status:** <status from the list above>
+    - **Read:** <read level from the list above>, <what was read and where>, checked <YYYY-MM>.
+    - **Establishes:** <one or two sentences true to the source>
+    - **Used in Perf Sentinel for:** <link to the doc section or the constant>
+    - **Does not support:** <only when a misuse is tempting>
+
 ## How to add a source
 
 Add the entry under its domain with the template above and a status from the list. The "Read" line opens with a read level from the list, then says what was actually read and when, and the "Establishes" line repeats nothing the reader did not see in the source. A dataset read through a refresh script or an API reads "via <script or API>, checked <YYYY-MM>". Add the same entry, with the same heading and the same identifiers, to the French registry [FR/SOURCES-FR.md](FR/SOURCES-FR.md). `scripts/check-sources.sh` fails when a DOI or an arXiv id cited in `docs/` or `crates/` is missing here, or when an id of this file is missing from the French registry. `scripts/check_sources_registry.py` fails when an entry misses a field, carries a status or a read level outside the closed lists, or differs from its French twin in status, read level, domain or "Does not support" line. It also fails when a row of the [Figures](#figures) table cites an anchor that is no entry, differs from its French row, or is marked `checked` and differs from its constant in the Rust sources. It fails as well when a domain with entries has no "Used for" line, when an item of [What Perf Sentinel does not claim to know](#what-perf-sentinel-does-not-claim-to-know) links to no entry, or when a French domain heading lacks the English anchor. A new engine figure gets its row in both tables.
