@@ -120,6 +120,22 @@ const synBanner = (id, lang) => {
   return `<a class="ps-syn" href="/synoptique/?lang=${lang}${e[0]}" style="display:flex;align-items:center;gap:10px;margin:6px 0 22px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;text-decoration:none;font-size:14px;color:var(--text-2)"><span style="color:var(--accent-strong);flex:none;display:flex">${SYN_ICON}</span><span>${fr ? 'Ce sujet existe en version animée :' : 'This topic exists in an animated version:'} <b style="color:var(--accent-strong);font-weight:600">${fr ? e[2] : e[1]} →</b></span></a>`;
 };
 
+// Renamed headings keep their old anchor, so the links baked into reports
+// generated before the rename still land on the section. Throws when the
+// target heading is gone, so an engine rename cannot silently drop the alias.
+const ANCHOR_ALIASES = {
+  METHODOLOGY: { en: { 'uncertainty-bracket': 'carbon-bounds' }, fr: { 'intervalle-dincertitude': 'bornes-de-carbone' } },
+};
+function anchorAliases(html, id, lang) {
+  for (const [old, cur] of Object.entries(ANCHOR_ALIASES[id]?.[lang] || {})) {
+    const heading = new RegExp(`(<h[1-6] id="${cur}"[^>]*>)`);
+    if (!heading.test(html)) throw new Error(`anchor alias #${old}: no heading #${cur} in ${id} (${lang})`);
+    // the heading's 88px scroll margin plus its 8px top padding
+    html = html.replace(heading, `$1<span id="${old}" style="scroll-margin-top:96px"></span>`);
+  }
+  return html;
+}
+
 // --- renderer ---
 const PSMD = new Function('window', 'document', readFileSync(join(SITE, 'mdrender.js'), 'utf8') + ';return window.PSMD;')({}, { createElement: () => ({}) });
 
@@ -281,7 +297,7 @@ function buildPage(id, lang) {
   const fr = lang === 'fr';
   const r = PSMD.render(readFileSync(mdSource(id, lang), 'utf8'), { id, lang, theme: 'dark', label: (x) => docLabel(x, lang) });
   const dd = dedupeSlugs(rewriteContentLinks(r.html, lang), r.toc);
-  const content = diagramThemePair(relabelDocPaths(dd.html, lang)).replace('</h1>', '</h1>' + synBanner(id, lang));
+  const content = anchorAliases(diagramThemePair(relabelDocPaths(dd.html, lang)).replace('</h1>', '</h1>' + synBanner(id, lang)), id, lang);
   const toc = dd.toc;
 
   const label = docLabel(id, lang);
