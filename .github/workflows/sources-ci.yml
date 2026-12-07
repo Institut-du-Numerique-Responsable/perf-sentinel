@@ -58,7 +58,7 @@ jobs:
       - name: Test the structure checker
         run: python3 -m unittest scripts/test/test_check_sources_registry.py
 
-      - name: Check the registry's structure, statuses and French mirror
+      - name: Check the registry's structure, statuses, read levels, figures and French mirror
         run: python3 scripts/check_sources_registry.py
 
       - name: Lint the script and its harness

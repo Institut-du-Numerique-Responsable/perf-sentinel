@@ -147,6 +147,110 @@ class CheckTest(unittest.TestCase):
         self.assertIn("registry: no entry found", csr.check(empty, load("valid.fr.md")))
 
 
+FIG_EN = ("\n<a id=\"judgement-factors\"></a>\n\n## Figures\n\nIntro.\n\n"
+          "| Shown | Machine | Ident | File | Term | Kind | Why | Rests on | Not supported by | CI |\n"
+          "|---|---|---|---|---|---|---|---|---|---|\n")
+FIG_FR = ("\n<a id=\"facteurs-de-jugement\"></a>\n\n## Chiffres\n\nIntro.\n\n"
+          "| Valeur affichée | Valeur machine | Identifiant | Fichier | Terme | Nature | Pourquoi | Repose sur | Ne soutiennent pas | CI |\n"
+          "|---|---|---|---|---|---|---|---|---|---|\n")
+ROW_EN = "| ×/÷1.5 | {machine} | `{ident}` | `score/k.rs` | E | judgement | No source. | {on} | {no} | {ci} |\n"
+ROW_FR = "| ×/÷1,5 | {machine} | `{ident}` | `score/k.rs` | E | jugement | Sans source. | {on} | {no} | {ci} |\n"
+
+
+def figures(machine="1.5", ident="K", on="—", no="—", ci="checked", fr_machine=None, fr_rows=True):
+    """The valid fixtures plus a Figures table of one row, in both languages."""
+    en = (FIXTURES / "valid.en.md").read_text(encoding="utf-8") + FIG_EN + ROW_EN.format(
+        machine=machine, ident=ident, on=on, no=no, ci=ci)
+    fr_ci = {"checked": "vérifié", "not checked by CI": "non vérifié par la CI"}.get(ci, ci)
+    fr = (FIXTURES / "valid.fr.md").read_text(encoding="utf-8") + FIG_FR + (ROW_FR.format(
+        machine=machine if fr_machine is None else fr_machine, ident=ident, on=on, no=no, ci=fr_ci) if fr_rows else "")
+    return csr.parse_registry(en, "en"), csr.parse_registry(fr, "fr")
+
+
+class FigureTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.rust("const K: f64 = 1.5;\n")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def rust(self, source: str):
+        path = self.root / "crates" / "sentinel-core" / "src" / "score" / "k.rs"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(source, encoding="utf-8")
+
+    def check(self, **kw) -> list[str]:
+        return csr.check(*figures(**kw), root=self.root)
+
+    def test_figure_is_parsed(self):
+        en, fr = figures(machine="4e-11 kWh/B", on="[Alpha et al. 2020](#alpha-et-al-2020)",
+                         no="[Alpha et al. 2020](#alpha-et-al-2020), [Dão, Zeta 2021](#dão-zeta-2021)")
+        self.assertEqual(en.figures, [csr.Figure(
+            ident="K", shown="×/÷1.5", machine="4e-11", unit="kWh/B", file="score/k.rs", term="E",
+            kind="judgement", why="No source.", rests_on=["Alpha et al. 2020"],
+            not_supported_by=["Alpha et al. 2020", "Dão, Zeta 2021"], ci_checked=True)])
+        self.assertEqual((fr.figures[0].kind, fr.figures[0].shown), ("judgement", "×/÷1,5"))
+
+    def test_figure_value_matches_rust(self):
+        self.assertEqual(self.check(machine="1.5"), [])
+        self.assertIn("value: K: registry 2, code 1.5", self.check(machine="2"))
+
+    def test_figure_arithmetic_literal(self):
+        self.rust("const T: u64 = 10 * 1024;\n")
+        self.assertEqual(self.check(ident="T", machine="10240"), [])
+
+    def test_rust_value_forms(self):
+        self.rust("pub const A: f64 = 0.000_000_000_059;\npub(crate) const B: u64 = 1_000;\n"
+                  "pub const F: Factor = Factor {\n    low: 1.0,\n    high: 2.0,\n};\n"
+                  "pub const S: Factor = Factor::symmetric(A);\npub const N: &str = \"x\";\n")
+        value = lambda name: csr.rust_value(self.root, "score/k.rs", name)  # noqa: E731
+        self.assertAlmostEqual(value("A"), 5.9e-11)
+        self.assertEqual(value("B"), 1000)
+        self.assertEqual(value("F"), (1.0, 2.0))
+        self.assertIsNone(value("S"))
+        self.assertIsNone(value("N"))
+        self.assertIsNone(value("ABSENT"))
+        self.assertIsNone(csr.rust_value(self.root, "score/absent.rs", "A"))
+
+    def test_several_constants_take_one_value_each(self):
+        self.rust("const K: f64 = 1.5;\nconst F: Factor = Factor { low: 2.0, high: 1.0 };\n")
+        self.assertEqual(self.check(ident="K`, `F", machine="1.5; (2, 1)"), [])
+        self.assertIn("value: F: registry (1, 2), code (2, 1)", self.check(ident="K`, `F", machine="1.5; (1, 2)"))
+        self.assertIn("value: K, F: machine '1.5' gives 1 value for 2 constants",
+                      self.check(ident="K`, `F", machine="1.5"))
+
+    def test_unreadable_form_must_be_marked(self):
+        self.rust("fn pue(self) -> f64 { match self { Self::A => 1.15 } }\n")
+        self.assertIn("ci: Provider::pue: not readable, mark it 'not checked by CI'",
+                      self.check(ident="Provider::pue", machine="1.15"))
+        self.assertEqual(self.check(ident="Provider::pue", machine="1.15", ci="not checked by CI"), [])
+
+    def test_cited_key_must_exist(self):
+        self.assertIn("figure-key: K: absent", self.check(on="[X](#absent)"))
+        self.assertIn("figure-key: K: absent (FR)", self.check(no="[X](#absent)"))
+
+    def test_no_grounds_with_not_supported_is_valid(self):
+        self.assertEqual(self.check(no="[Alpha et al. 2020](#alpha-et-al-2020)"), [])
+
+    def test_closed_cells_are_checked(self):
+        en, fr = figures(ci="maybe")
+        self.assertIn("figure: K: CI 'maybe' is not in the closed list", csr.check(en, fr))
+        bad = csr.parse_registry((FIXTURES / "valid.en.md").read_text(encoding="utf-8") + FIG_EN
+                                 + "| 1 | 1 | `K` | `score/k.rs` | energy | sourced | Why. | — | — | checked |\n", "en")
+        self.assertIn("figure: K: Term 'energy' is not in the closed list", csr.check(bad, fr))
+
+    def test_fr_figures_mirror_machine_values(self):
+        self.assertIn("mirror: K: machine differs", self.check(fr_machine="1.6"))
+        self.assertIn("mirror: K: missing in FR", self.check(fr_rows=False))
+
+    def test_anchor_alias_is_not_a_stray_line(self):
+        en = (FIXTURES / "valid.en.md").read_text(encoding="utf-8").replace(
+            "\n## Statistics", '\n<a id="statistics-old"></a>\n## Statistics')
+        self.assertEqual(csr.check(csr.parse_registry(en, "en"), load("valid.fr.md")), [])
+
+
 class ReadLevelTest(unittest.TestCase):
     CASES = [
         ("en", "full text, author copy, checked 2026-12.", "full text"),

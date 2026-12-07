@@ -28,7 +28,7 @@ Chaque ligne « Lecture » commence par un niveau de lecture pris dans cette lis
 | texte intégral | le texte entier de la version ou de la page nommée après le niveau, avec la mention de toute partie laissée de côté |
 | quelques sections | les sections, chapitres, pages ou figures nommés après le niveau, pas le texte entier |
 | résumé seulement | le résumé seul, tiré de la notice ou de l'index nommé après le niveau |
-| `via <source>` | la source lue par le script, le client ou la source secondaire nommée, pas elle-même |
+| `via <source>` | la source lue au travers de la source nommée (script, client ou autre publication), pas en elle-même |
 | page consultée | un portail, une plateforme ou une page atteints et vérifiés, sans que leur contenu soit redérivé, sous la forme `page consultée en <AAAA-MM>` |
 
 Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans le registre anglais et le registre français, pour que les ancres soient les mêmes dans les deux langues.
@@ -44,7 +44,7 @@ Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans 
 
 ## Ajouter une source
 
-Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris dans la liste. La ligne « Lecture » commence par un niveau de lecture de la liste, puis dit ce qui a réellement été lu et quand, et la ligne « Établit » ne reprend rien que le lecteur n'ait vu dans la source. Un jeu de données lu par un script de rafraîchissement ou une API s'écrit « via <script ou API>, vérifié en <AAAA-MM> ». Ajoutez la même entrée, avec le même titre et les mêmes identifiants, au registre anglais [SOURCES.md](../SOURCES.md). `scripts/check-sources.sh` échoue quand un DOI ou un identifiant arXiv cité dans `docs/` ou `crates/` manque au registre anglais, ou quand un identifiant du registre anglais manque à celui-ci. `scripts/check_sources_registry.py` échoue quand une entrée perd un champ, porte un statut ou un niveau de lecture hors des listes fermées, ou diffère de son pendant anglais par le statut, le niveau de lecture, le domaine ou la ligne « Ne soutient pas ».
+Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris dans la liste. La ligne « Lecture » commence par un niveau de lecture de la liste, puis dit ce qui a réellement été lu et quand, et la ligne « Établit » ne reprend rien que le lecteur n'ait vu dans la source. Un jeu de données lu par un script de rafraîchissement ou une API s'écrit « via <script ou API>, vérifié en <AAAA-MM> ». Ajoutez la même entrée, avec le même titre et les mêmes identifiants, au registre anglais [SOURCES.md](../SOURCES.md). `scripts/check-sources.sh` échoue quand un DOI ou un identifiant arXiv cité dans `docs/` ou `crates/` manque au registre anglais, ou quand un identifiant du registre anglais manque à celui-ci. `scripts/check_sources_registry.py` échoue quand une entrée omet un champ, porte un statut ou un niveau de lecture hors des listes fermées, ou diffère de son pendant anglais par le statut, le niveau de lecture, le domaine ou la ligne « Ne soutient pas ».
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr_dark.svg">
@@ -137,7 +137,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 - **Référence :** X. Guan, N. Bashir, D. Irwin, P. Shenoy, "WattScope: Non-intrusive Application-level Power Disaggregation in Datacenters", IFIP Performance 2023, publié dans Performance Evaluation 162, art. 102369, 2023. doi:10.1016/j.peva.2023.102369 (prépublication arXiv:2309.12612).
 - **Statut :** revue à comité de lecture
-- **Lecture :** quelques sections : section 2 et figure 1 de la v1 arXiv, vérifié en 2026-12.
+- **Lecture :** quelques sections, section 2 et figure 1 de la v1 arXiv, vérifié en 2026-12.
 - **Établit :** Sur un serveur classique d'un maximum de 175 W, mesuré par un wattmètre externe, RAPL ne capte que 30 à 40 % de la puissance totale du serveur, avec des erreurs de 75 à 110 W selon l'utilisation.
 - **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, ce que couvre une attribution purement logicielle](LIMITATIONS-FR.md#ce-que-couvre-une-attribution-purement-logicielle), [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité).
 - **Ne soutient pas :** une part générale de la puissance à la prise captée par RAPL.
@@ -146,7 +146,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 - **Référence :** J. C. McCullough, Y. Agarwal, J. Chandrashekar, S. Kuppuswamy, A. C. Snoeren, R. K. Gupta, "Evaluating the Effectiveness of Model-Based Power Characterization", USENIX ATC 2011. https://www.usenix.org/legacy/event/atc11/tech/final_files/McCullough.pdf
 - **Statut :** conférence à comité de lecture
-- **Lecture :** quelques sections : résumé, introduction, section 6 et figure 9, vérifié en 2026-12.
+- **Lecture :** quelques sections, résumé, introduction, section 6 et figure 9, vérifié en 2026-12.
 - **Établit :** Des modèles de puissance du système entier, étalonnés, atteignent 1 à 3 % d'erreur relative moyenne sur un seul cœur et 2 à 6 % sur des bancs multicœurs. Les modèles par sous-système se trompent de 10 à 14 % en moyenne et jusqu'à 150 %. Deux processeurs Core i5-540M identiques diffèrent d'environ 11 %, ce qui « fundamentally bounds » la précision des modèles.
 - **Utilisée dans Perf Sentinel pour :** `K_E_RAPL`, `K_E_CLOUD_SPECPOWER` et `HOST_MODELED` dans `score/uncertainty.rs`, [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19).
 - **Ne soutient pas :** un facteur pour des courbes SPECpower non étalonnées sur des hôtes cloud, un chiffre par requête.
@@ -164,7 +164,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 - **Référence :** C. Perdigão Batista, D. Conan, S. Chabridon, "Spanergy: Energy-Aware Distributed Tracing for Microservices", IEEE CCGrid 2026, p. 276-286. doi:10.1109/CCGrid68966.2026.00036 (prépublication arXiv:2607.24902).
 - **Statut :** conférence à comité de lecture
-- **Lecture :** quelques sections : résumé, méthode, validation et résultats de la v1 arXiv, vérifié en 2026-12. La version CCGrid n'a pas été lue.
+- **Lecture :** quelques sections, résumé, méthode, validation et résultats de la v1 arXiv, vérifié en 2026-12. La version CCGrid n'a pas été lue.
 - **Établit :** Spanergy attribue aux spans d'une trace la puissance mesurée de chaque microservice. Sa validation vérifie la conservation de l'énergie, pas un compteur indépendant par requête, et les signaux de sa matrice de corrélation corrèlent avec le wattmètre à r = 0,32 à 0,61 (section V-F). L'activation du tracing OpenTelemetry a augmenté l'énergie de l'expérience de 59,1 %.
 - **Utilisée dans Perf Sentinel pour :** `K_E_IO_PROXY` dans `score/uncertainty.rs`, [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone).
 - **Ne soutient pas :** un coefficient d'énergie par opération ni son erreur.
@@ -173,7 +173,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 - **Référence :** X. Fan, W.-D. Weber, L. A. Barroso, "Power provisioning for a warehouse-sized computer", ISCA 2007, p. 13-23. doi:10.1145/1250662.1250665
 - **Statut :** conférence à comité de lecture
-- **Lecture :** quelques sections : sections 2, 3 et 5, copie hébergée par Google, vérifié en 2026-12.
+- **Lecture :** quelques sections, sections 2, 3 et 5, copie hébergée par Google, vérifié en 2026-12.
 - **Établit :** Le modèle de puissance par l'utilisation P = P_idle + (P_busy - P_idle)(2u - u^r). Au niveau d'une unité de distribution de quelques centaines de serveurs, une fois un décalage fixe retiré, l'erreur du modèle reste sous 1 %.
 - **Utilisée dans Perf Sentinel pour :** la courbe de puissance du schéma `attributed-vs-saved` (`docs/diagrams/src/build/d_attributed.py`), montré dans [ENERGY-FR.md](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas) et [METHODOLOGY-FR.md](METHODOLOGY-FR.md#lénergie-évitable-est-une-part-attributionnelle).
 - **Ne soutient pas :** une précision par machine ou par requête (le 1 % est un agrégat, décalage retiré).
@@ -301,7 +301,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 - **Référence :** Electricity Maps, données annuelles et horaires d'intensité carbone par zone, fondées sur la consommation. https://portal.electricitymaps.com/datasets
 - **Statut :** jeu de données
-- **Lecture :** page consultée en 2026-12 : le portail des jeux de données. Les niveaux embarqués dans Perf Sentinel n'en ont pas été redérivés.
+- **Lecture :** page consultée en 2026-12, le portail des jeux de données. Les niveaux embarqués dans Perf Sentinel n'en ont pas été redérivés.
 - **Établit :** L'intensité carbone fondée sur la consommation par zone du réseau, annuelle et horaire.
 - **Utilisée dans Perf Sentinel pour :** les lignes infranationales de `MANUAL_CARBON_ROWS` dans `score/carbon.rs` et les niveaux auxquels certains profils horaires sont recalés (`score/carbon_profiles.rs` : France, Allemagne, Brésil), [LIMITATIONS-FR.md, profils carbone horaires](LIMITATIONS-FR.md#profils-carbone-horaires).
 
@@ -317,7 +317,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 - **Référence :** ENTSO-E Transparency Platform, production horaire par zone de dépôt des offres européenne, alimentée par les gestionnaires de réseau de transport (EirGrid, TenneT, Svenska kraftnät, Elia, Fingrid, Terna, REE, PSE, Statnett et d'autres). https://transparency.entsoe.eu/
 - **Statut :** jeu de données
-- **Lecture :** page consultée en 2026-12 : la plateforme est joignable. Les formes de profils embarquées dans Perf Sentinel n'en ont pas été redérivées.
+- **Lecture :** page consultée en 2026-12, la plateforme est joignable. Les formes de profils embarquées dans Perf Sentinel n'en ont pas été redérivées.
 - **Établit :** La production horaire par filière pour les zones de dépôt des offres européennes.
 - **Utilisée dans Perf Sentinel pour :** les formes des profils horaires européens, 2022 à 2024 (`score/carbon_profiles.rs`, y compris les crédits par gestionnaire des profils européens sur année plate), [LIMITATIONS-FR.md, profils carbone horaires](LIMITATIONS-FR.md#profils-carbone-horaires), [design 05, profils horaires](design/05-GREENOPS-AND-CARBON-FR.md#profils-horaires-dintensité-carbone).
 - **Ne soutient pas :** des formes mesurées sur l'année en cours (les profils sont des moyennes statiques).
@@ -326,7 +326,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 - **Référence :** U.S. Energy Information Administration, API Open Data, production horaire par combustible et par balancing authority (PJM, MISO, CAISO, BPA et d'autres). https://www.eia.gov/opendata/
 - **Statut :** jeu de données
-- **Lecture :** page consultée en 2026-12 : le portail est joignable. Les formes de profils embarquées dans Perf Sentinel n'en ont pas été redérivées.
+- **Lecture :** page consultée en 2026-12, le portail est joignable. Les formes de profils embarquées dans Perf Sentinel n'en ont pas été redérivées.
 - **Établit :** La production horaire par combustible pour les balancing authorities américaines.
 - **Utilisée dans Perf Sentinel pour :** les profils horaires américains (`us-east-1`, `us-east-2`, `us-west-1`, `us-west-2` dans `score/carbon_profiles.rs`), [LIMITATIONS-FR.md, profils carbone horaires](LIMITATIONS-FR.md#profils-carbone-horaires).
 
@@ -334,7 +334,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 - **Référence :** Australian Energy Market Operator, données de production à 5 minutes du National Electricity Market, lues par OpenNEM (devenu Open Electricity). https://openelectricity.org.au/
 - **Statut :** jeu de données
-- **Lecture :** page consultée en 2026-12 : le site est joignable. La forme du profil embarquée dans Perf Sentinel n'en a pas été redérivée.
+- **Lecture :** page consultée en 2026-12, le site est joignable. La forme du profil embarquée dans Perf Sentinel n'en a pas été redérivée.
 - **Établit :** Les données de production du National Electricity Market au pas de 5 minutes.
 - **Utilisée dans Perf Sentinel pour :** le profil horaire de Sydney (`ap-southeast-2`) dans `score/carbon_profiles.rs`, [RELEASE-PROCEDURE-FR.md](RELEASE-PROCEDURE-FR.md).
 
@@ -350,7 +350,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 - **Référence :** Fraunhofer Institute for Solar Energy Systems ISE, Energy-Charts. https://www.energy-charts.info/
 - **Statut :** jeu de données
-- **Lecture :** page consultée en 2026-12 : le site est joignable. La forme du profil embarquée dans Perf Sentinel n'en a pas été redérivée.
+- **Lecture :** page consultée en 2026-12, le site est joignable. La forme du profil embarquée dans Perf Sentinel n'en a pas été redérivée.
 - **Établit :** Des données publiques de production électrique et d'émissions pour l'Allemagne.
 - **Utilisée dans Perf Sentinel pour :** la forme du profil horaire de l'Allemagne (`eu-central-1`), [design 05, profils horaires](design/05-GREENOPS-AND-CARBON-FR.md#profils-horaires-dintensité-carbone).
 
@@ -414,7 +414,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 - **Référence :** Uptime Institute, *Global Data Center Survey 2024*, et Uptime Institute Journal, "Large data centers are mostly more efficient, analysis confirms", 7 février 2024.
 - **Statut :** rapport d'industrie
-- **Lecture :** quelques sections : section PUE de l'enquête et texte intégral du billet, vérifié en 2026-12.
+- **Lecture :** quelques sections, section PUE de l'enquête et texte intégral du billet, vérifié en 2026-12.
 - **Établit :** L'enquête 2024 donne un PUE moyen du secteur de 1,56 (n = 526) et ne publie que des moyennes, sans dispersion. Le billet donne 1,58 pour 2023 et un chiffre pondéré par la capacité de 1,47, sur les données 2023.
 - **Utilisée dans Perf Sentinel pour :** `K_PUE_GENERIC` dans `score/uncertainty.rs`, [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19), [design 05, valeurs PUE](design/05-GREENOPS-AND-CARBON-FR.md#valeurs-pue).
 - **Ne soutient pas :** une dispersion autour du PUE moyen.
@@ -423,7 +423,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 - **Référence :** D. Donnellan, A. Lawrence, D. Bizo, O. Rogers, P. Judge, J. Davis, M. Smolaks, R. Weinschenk, *Uptime Institute Global Data Center Survey 2025*, UII Keynote Report 180, juillet 2025.
 - **Statut :** rapport d'industrie
-- **Lecture :** quelques sections : section PUE (p. 7 et 8, figure 2), vérifié en 2026-12.
+- **Lecture :** quelques sections, section PUE (p. 7 et 8, figure 2), vérifié en 2026-12.
 - **Établit :** Le PUE annuel des répondants avait une moyenne pondérée de 1,54 en 2025 (n = 681), après 1,58 en 2023 et 1,56 en 2024, la sixième année où ce chiffre a à peine bougé.
 - **Utilisée dans Perf Sentinel pour :** `GENERIC_PUE` = 1,5 dans `score/carbon.rs`, [design 05, valeurs PUE](design/05-GREENOPS-AND-CARBON-FR.md#valeurs-pue).
 
@@ -464,7 +464,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 - **Référence :** Scaleway, *Impact Report 2025*. https://www-uploads.scaleway.com/Impact_Report2025_22ee3a8232.pdf
 - **Statut :** rapport d'industrie
-- **Lecture :** quelques sections : pages consacrées au PUE, vérifié en 2026-12.
+- **Lecture :** quelques sections, pages consacrées au PUE, vérifié en 2026-12.
 - **Établit :** Un PUE moyen de 1,375 en 2024 sur dix centres de données (quatre en France, trois aux Pays-Bas, trois en Pologne), de 1,24 (WAW2) à 1,50 (WAW1, WAW3).
 - **Utilisée dans Perf Sentinel pour :** le PUE Scaleway de 1,375 dans `Provider::pue` (`score/carbon.rs`), [design 05, valeurs PUE](design/05-GREENOPS-AND-CARBON-FR.md#valeurs-pue).
 
@@ -501,7 +501,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 - **Référence :** M. Sotos (WRI), *GHG Protocol Scope 2 Guidance: An amendment to the GHG Protocol Corporate Standard*, WRI et WBCSD, 2015. https://ghgprotocol.org/scope-2-guidance
 - **Statut :** norme ou spécification
-- **Lecture :** quelques sections : chapitres sur le périmètre et la méthode location-based (tableau 6.2), vérifié en 2026-12.
+- **Lecture :** quelques sections, chapitres sur le périmètre et la méthode location-based (tableau 6.2), vérifié en 2026-12.
 - **Établit :** Le scope 2 ne comprend que les émissions indirectes de la production, les émissions amont relevant du scope 3, catégorie 3, et les facteurs d'émission location-based « should convey combustion-only (direct) GHG emission rates » (tableau 6.2).
 - **Utilisée dans Perf Sentinel pour :** le commentaire sur `EmissionFactorType::Direct` dans `score/electricity_maps/config.rs`.
 
@@ -518,7 +518,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 - **Référence :** World Business Council for Sustainable Development, *Guidance on Avoided Emissions*, mars 2023.
 - **Statut :** guide institutionnel
-- **Lecture :** quelques sections : passages clés (p. 9, 13 et 17) dans la copie archivée du WBCSD, vérifié en 2026-12. La version 2.0 (juillet 2025) n'a pas été lue (téléchargement derrière un formulaire d'inscription).
+- **Lecture :** quelques sections, passages clés (p. 9, 13 et 17) dans la copie archivée du WBCSD, vérifié en 2026-12. La version 2.0 (juillet 2025) n'a pas été lue (téléchargement derrière un formulaire d'inscription).
 - **Établit :** Les émissions évitées sont « the result of a comparative assessment between a scenario including the use of a given solution, and a hypothetical scenario where the solution is not present » (p. 13), et elles « shall always be reported separately from » les inventaires d'émissions (p. 9).
 - **Utilisée dans Perf Sentinel pour :** garder les chiffres évitables à côté des totaux, jamais soustraits, [METHODOLOGY-FR.md, l'énergie évitable est une part attributionnelle](METHODOLOGY-FR.md#lénergie-évitable-est-une-part-attributionnelle), [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas).
 - **Ne soutient pas :** une exigence directe sur Perf Sentinel (le guide vise les déclarations d'entreprise et ne vaut ici que par analogie).

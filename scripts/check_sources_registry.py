@@ -3,7 +3,8 @@
 
 Usage: python3 scripts/check_sources_registry.py [ROOT]    # ROOT defaults to the repository root
 
-Reads ROOT/docs/SOURCES.md and ROOT/docs/FR/SOURCES-FR.md. Standard output, one
+Reads ROOT/docs/SOURCES.md and ROOT/docs/FR/SOURCES-FR.md, and the Rust files the
+"Figures" table names under ROOT/crates/sentinel-core/src/. Standard output, one
 line per problem:
   duplicate: <key>                         the same `### <key>` heading twice in one registry
   field: <key>: <Field> missing            a required field missing or empty
@@ -17,6 +18,17 @@ line per problem:
   mirror: <key>: missing in FR|EN          a key in one registry only
   mirror: <key>: status|read level|domain differs   the two sides disagree (domains by position)
   mirror: <key>: Does not support only in EN|FR
+  figure: <ident>: <cell> '<value>' is not in the closed list   Term, Kind or CI
+  figure: <ident>: <detail>                a row without 10 cells, a duplicate ident,
+                                           a Rests on or Not supported by cell that is not links
+  figure-key: <ident>: <anchor>            a cited `#anchor` that is no entry's heading
+  ci: <name>: not readable, mark it 'not checked by CI'   a row marked checked whose
+                                           constant is not `const NAME: <num> = <literal>;`
+                                           or `Factor { low, high }` in its file
+  value: <name>: registry <machine>, code <value>   the machine value differs from the code
+  value: <ident>: machine '<cell>' gives N value for M constants
+  mirror: <ident>: missing in FR|EN
+  mirror: <ident>: machine|kind|term|CI|rests on|not supported by differs
 Problems found in the French registry end with ` (FR)`, and use its field names.
 Standard error: `error: <reason>` when a registry cannot be read.
 
@@ -26,6 +38,9 @@ Exit codes: 0 when the registry is sound, 1 when a problem is found or a file is
 """
 from __future__ import annotations
 
+import ast
+import math
+import operator
 import re
 import sys
 from dataclasses import dataclass, field
@@ -60,15 +75,31 @@ FIELDS = {
            ("used_for", "Utilisée dans Perf Sentinel pour"), ("does_not_support", "Ne soutient pas")],
 }
 NO_ENTRY = {"en": "No entry yet.", "fr": "Aucune entrée pour l'instant."}
+# The "Figures" table: its heading, then the closed cells, the same index being
+# the same word in both languages and the English one the canonical value.
+FIGURES = {"en": "Figures", "fr": "Chiffres"}
+TERMS = {"en": ["E", "I", "PUE", "M", "network", "detection", "model"],
+         "fr": ["E", "I", "PUE", "M", "réseau", "détection", "modèle"]}
+KINDS = {"en": ["sourced", "judgement"], "fr": ["sourcé", "jugement"]}
+CI_MARKS = {"en": ["checked", "not checked by CI"], "fr": ["vérifié", "non vérifié par la CI"]}
+NONE_CELL = "—"
+RUST_SRC = "crates/sentinel-core/src"
 
 HEADING = re.compile(r"(##|###) (.+?)\s*$")
 BULLET = re.compile(r"- \*\*(.+?)\s*:\*\*\s*(.*?)\s*$")
+ANCHOR = re.compile(r'<a id="[^"]+"></a>\s*$')  # an alias kept for an old heading
+LINK = re.compile(r"\[[^\]]+\]\(#([^)\s]+)\)")
+NUM = r"-?[0-9][0-9_]*(?:\.[0-9_]*)?(?:[eE][+-]?[0-9]+)?"
+VALUE = rf"\(\s*{NUM}\s*,\s*{NUM}\s*\)|{NUM}"
+# A machine cell: numbers or `(low, high)` pairs joined by "; ", one per constant, then an optional unit.
+MACHINE = re.compile(rf"(?P<values>(?:{VALUE})(?:; (?:{VALUE}))*)(?: (?P<unit>[^\d\s(]\S*))?")
 
 
 @dataclass
 class Entry:
     key: str
     domain: str
+    domain_index: int = -1  # position of the domain among Registry.domains
     citation: str = ""
     status: str = ""
     read_level: str = ""  # canonical, one of READ_LEVELS["en"], "" when `read` opens with none
@@ -87,9 +118,19 @@ class Domain:
 
 @dataclass
 class Figure:
-    """A figure of the "Figures" table: the constant and the keys of its sources."""
-    name: str
-    source_keys: list[str] = field(default_factory=list)
+    """A row of the "Figures" table. `kind`, `term` and the keys are canonical,
+    the same in both languages, and `machine` is in the code's own unit."""
+    ident: str  # the constant, constants joined by ", ", or a stable name
+    shown: str
+    machine: str | None
+    unit: str | None
+    file: str
+    term: str
+    kind: str
+    why: str
+    rests_on: list[str] = field(default_factory=list)
+    not_supported_by: list[str] = field(default_factory=list)
+    ci_checked: bool = False
 
 
 @dataclass
@@ -97,7 +138,7 @@ class Registry:
     lang: str
     entries: dict[str, Entry] = field(default_factory=dict)
     domains: list[Domain] = field(default_factory=list)
-    figures: list[Figure] = field(default_factory=list)  # stays empty until the table exists
+    figures: list[Figure] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)  # found while parsing
 
 
@@ -117,11 +158,14 @@ def parse_registry(text: str, lang: str) -> Registry:
     sections = [Domain("")]  # the first one holds the text before any `##`
     entry: Entry | None = None
     seen: set[str] = set()  # the field labels of the current entry
+    rows: list[str] = []  # the table lines of the Figures section
     for line in text.split("\n"):
         heading = HEADING.match(line)
         if heading and heading[1] == "##":
             sections.append(Domain(heading[2]))
             entry = None
+        elif sections[-1].name == FIGURES[lang] and line.startswith("|"):
+            rows.append(line)
         elif heading:
             key = heading[2]
             if key in reg.entries:
@@ -141,12 +185,99 @@ def parse_registry(text: str, lang: str) -> Registry:
                 setattr(entry, attrs[bullet[1]], bullet[2])
             else:
                 reg.problems.append(f"field: {entry.key}: unknown field '{bullet[1]}'")
-        elif entry is not None and line.strip():
+        elif entry is not None and line.strip() and not ANCHOR.match(line):
             reg.problems.append(f"field: {entry.key}: unexpected line '{line.strip()[:40]}'")
     reg.domains = [d for d in sections if d.keys or d.empty]
+    for i, d in enumerate(reg.domains):
+        for key in d.keys:
+            reg.entries[key].domain_index = i
     for e in reg.entries.values():
         e.read_level = read_level(e.read, lang)
+    slugs = {slug(k): k for k in reg.entries}
+    for row in rows[2:]:  # past the header and its separator
+        _parse_figure(row, lang, slugs, reg)
     return reg
+
+
+def slug(heading: str) -> str:
+    """The anchor GitHub gives a heading: lowercase, punctuation dropped, spaces to hyphens."""
+    return re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+
+
+def _closed(value: str, labels: dict[str, list[str]], lang: str) -> str | None:
+    return labels["en"][labels[lang].index(value)] if value in labels[lang] else None
+
+
+def _parse_figure(row: str, lang: str, slugs: dict[str, str], reg: Registry) -> None:
+    cells = [c.strip() for c in row.strip().strip("|").split("|")]
+    if len(cells) != 10:
+        reg.problems.append(f"figure: '{row.strip()[:40]}': {len(cells)} cells, 10 expected")
+        return
+    shown, machine, ident, file, term, kind, why, on, no, ci = cells
+    ident = ident.replace("`", "")
+    fig = Figure(ident, shown, None, None, m[1] if (m := re.fullmatch(r"`([^`]+)`", file)) else file,
+                 _closed(term, TERMS, lang) or "", _closed(kind, KINDS, lang) or "", why,
+                 ci_checked=_closed(ci, CI_MARKS, lang) == "checked")
+    if machine != NONE_CELL:
+        m = MACHINE.fullmatch(machine)
+        fig.machine, fig.unit = (m["values"], m["unit"]) if m else (machine.replace("`", ""), None)
+    for label, value, labels in (("Term", term, TERMS), ("Kind", kind, KINDS), ("CI", ci, CI_MARKS)):
+        if _closed(value, labels, lang) is None:
+            reg.problems.append(f"figure: {ident}: {label} '{value}' is not in the closed list")
+    for label, cell, keys in (("Rests on", on, fig.rests_on), ("Not supported by", no, fig.not_supported_by)):
+        if cell == NONE_CELL:
+            continue
+        anchors = LINK.findall(cell)
+        if LINK.sub("", cell).replace(",", "").strip() or not anchors:
+            reg.problems.append(f"figure: {ident}: {label} is not a list of entry links or {NONE_CELL}")
+        for anchor in anchors:
+            if anchor in slugs:
+                keys.append(slugs[anchor])
+            else:
+                reg.problems.append(f"figure-key: {ident}: {anchor}")
+    if any(f.ident == ident for f in reg.figures):
+        reg.problems.append(f"figure: {ident}: duplicate")
+    reg.figures.append(fig)
+
+
+_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul}
+
+
+def _literal(expr: str) -> float | None:
+    """A numeric literal or literal arithmetic (`10 * 1024`, `0.000_000_1`), None otherwise."""
+    def ev(node):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            return node.value
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -ev(node.operand)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            a, b = ev(node.left), ev(node.right)
+            return a // b if isinstance(a, int) and isinstance(b, int) else a / b  # Rust integer division
+        if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
+            return _OPS[type(node.op)](ev(node.left), ev(node.right))
+        raise ValueError
+    try:
+        return ev(ast.parse(expr.strip(), mode="eval").body)
+    except (SyntaxError, ValueError, ZeroDivisionError):
+        return None
+
+
+def rust_value(root: str | Path, file: str, ident: str) -> float | tuple[float, float] | None:
+    """The value of `const IDENT: <num> = <literal>;` or of
+    `const IDENT: Factor = Factor { low: <literal>, high: <literal> }` in
+    ROOT/crates/sentinel-core/src/FILE, None for any other form."""
+    try:
+        src = (Path(root) / RUST_SRC / file).read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        return None
+    name = re.escape(ident)
+    if m := re.search(rf"\bconst\s+{name}\s*:\s*[iuf](?:8|16|32|64|128|size)\s*=\s*([^;]+);", src):
+        return _literal(m[1])
+    if m := re.search(rf"\bconst\s+{name}\s*:\s*Factor\s*=\s*Factor\s*\{{\s*low:\s*([^,}}]+),"
+                      rf"\s*high:\s*([^,}}]+),?\s*\}}", src):
+        low, high = _literal(m[1]), _literal(m[2])
+        return None if low is None or high is None else (low, high)
+    return None
 
 
 def _index(value: str, patterns: list[str]) -> int | None:
@@ -168,26 +299,72 @@ def _check_registry(reg: Registry) -> list[str]:
     return out
 
 
-def _kinds(e: Entry, lang: str, reg: Registry) -> dict[str, object]:
+def _kinds(e: Entry, lang: str) -> dict[str, object]:
     """What must match between the two languages, None when one side is invalid."""
     return {"status": _index(e.status, STATUS_PATTERNS[lang]),
             "read level": e.read_level or None,
-            "domain": next(i for i, d in enumerate(reg.domains) if d.name == e.domain)}
+            "domain": e.domain_index}
 
 
-def check(en: Registry, fr: Registry) -> list[str]:
+def _machine_values(machine: str) -> list[float | tuple[float, float]]:
+    return [tuple(float(x.replace("_", "")) for x in v.strip("() ").split(",")) if v.startswith("(")
+            else float(v.replace("_", "")) for v in machine.split("; ")]
+
+
+def _same(a, b) -> bool:
+    pair = lambda v: v if isinstance(v, tuple) else (v,)  # noqa: E731
+    return len(pair(a)) == len(pair(b)) and all(math.isclose(x, y, rel_tol=1e-12) for x, y in zip(pair(a), pair(b)))
+
+
+def _show(v) -> str:
+    return f"({_show(v[0])}, {_show(v[1])})" if isinstance(v, tuple) else format(v, ".12g")
+
+
+def _check_values(fig: Figure, root: Path) -> list[str]:
+    """A row marked checked: each constant readable, and equal to its machine value."""
+    names = fig.ident.split(", ")
+    code = {n: rust_value(root, fig.file, n) for n in names}
+    out = [f"ci: {n}: not readable, mark it 'not checked by CI'" for n, v in code.items() if v is None]
+    if out:
+        return out
+    written = fig.machine.split("; ") if fig.machine and MACHINE.fullmatch(fig.machine) else []
+    if len(written) != len(names):
+        return [f"value: {fig.ident}: machine '{fig.machine}' gives {len(written)} value for {len(names)} constants"]
+    return [f"value: {n}: registry {w}, code {_show(code[n])}"
+            for n, w, v in zip(names, written, _machine_values(fig.machine)) if not _same(v, code[n])]
+
+
+def _mirror_figures(en: Registry, fr: Registry) -> list[str]:
+    fr_figs = {f.ident: f for f in fr.figures}
+    en_idents = {f.ident for f in en.figures}
+    out = [f"mirror: {f.ident}: missing in FR" for f in en.figures if f.ident not in fr_figs]
+    out += [f"mirror: {f.ident}: missing in EN" for f in fr.figures if f.ident not in en_idents]
+    for a in (f for f in en.figures if f.ident in fr_figs):
+        b = fr_figs[a.ident]
+        pairs = {"machine": ((a.machine, a.unit), (b.machine, b.unit)), "kind": (a.kind, b.kind),
+                 "term": (a.term, b.term), "CI": (a.ci_checked, b.ci_checked),
+                 "rests on": (a.rests_on, b.rests_on), "not supported by": (a.not_supported_by, b.not_supported_by)}
+        out += [f"mirror: {a.ident}: {what} differs" for what, (x, y) in pairs.items() if x != y]
+    return out
+
+
+def check(en: Registry, fr: Registry, root: str | Path | None = None) -> list[str]:
+    """Every problem of the two registries. With ROOT, the figures marked checked
+    are read against the Rust sources; the French ones follow through the mirror."""
     out = _check_registry(en) + [f"{line} (FR)" for line in _check_registry(fr)]
+    if root is not None:
+        out += [line for f in en.figures if f.ci_checked for line in _check_values(f, Path(root))]
     out += [f"mirror: {k}: missing in FR" for k in en.entries if k not in fr.entries]
     out += [f"mirror: {k}: missing in EN" for k in fr.entries if k not in en.entries]
     for key in (k for k in en.entries if k in fr.entries):
-        a, b = _kinds(en.entries[key], "en", en), _kinds(fr.entries[key], "fr", fr)
+        a, b = _kinds(en.entries[key], "en"), _kinds(fr.entries[key], "fr")
         # The same index is the same word, so a pair is compared only when both sides are valid.
         out += [f"mirror: {key}: {what} differs"
                 for what in a if None not in (a[what], b[what]) and a[what] != b[what]]
         en_dns, fr_dns = en.entries[key].does_not_support is not None, fr.entries[key].does_not_support is not None
         if en_dns != fr_dns:
             out.append(f"mirror: {key}: Does not support only in {'EN' if en_dns else 'FR'}")
-    return out
+    return out + _mirror_figures(en, fr)
 
 
 def main(root: str | Path) -> int:
@@ -198,11 +375,13 @@ def main(root: str | Path) -> int:
     except OSError as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
-    found = check(en, fr)
+    found = check(en, fr, root)
     for line in found:
         print(line)
     if not found:
-        print(f"sources registry ok: {len(en.entries)} entries in {len(en.domains)} domains, mirrored in French")
+        checked = sum(f.ci_checked for f in en.figures)
+        print(f"sources registry ok: {len(en.entries)} entries in {len(en.domains)} domains, "
+              f"{len(en.figures)} figures ({checked} checked against the code), mirrored in French")
     return 1 if found else 0
 
 

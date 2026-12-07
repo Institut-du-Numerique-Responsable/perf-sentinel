@@ -6,7 +6,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ### Added
 
-- The Sources CI workflow also runs `scripts/check_sources_registry.py`, which checks the registry's structure, statuses, read levels and French mirror: every entry carries its fields, a status and a read level from the closed lists, and the same status, read level, domain and "Does not support" line as its French twin.
+- The Sources CI workflow also runs `scripts/check_sources_registry.py`, which checks the registry's structure, statuses, read levels and French mirror: every entry carries its fields, a status and a read level from the closed lists, and the same status, read level, domain and "Does not support" line as its French twin. A row of the Figures table cites only existing entries, matches its French twin, and when marked checked equals its constant in the Rust sources.
 
 ### Changed
 
