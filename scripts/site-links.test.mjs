@@ -9,14 +9,14 @@ import { chromium, open as openPage } from './page-test-helpers.mjs';
 const CONTRIB = 'https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/CONTRIBUTING.md#what-to-contribute-by-difficulty';
 const L = {
   en: {
-    home: '/', guide: '/guide', refs: '/references', tech: '/technologies', ref: 'Reference', who: 'Who uses it', contrib: 'Contribute', newTab: '(opens in a new tab)',
+    home: '/', guide: '/guide', refs: '/references', tech: '/technologies', ref: 'Reference', who: 'Who uses it', contrib: 'Contribute', newTab: '(opens in a new tab)', src: '/sources', srcText: 'Scientific sources and their status',
     gov: 'Who uses Perf Sentinel', stackGuide: '/docs/INSTRUMENTATION', stackQ: 'Is your technology missing from this grid?', stackL: 'See where it stands and how to add it',
     mat: 'See who uses it', pub: 'Get listed among the organisations that use it',
     qsLink: 'technologies table', qsSentence: 'The technologies table says where yours stands.',
     docsT: 'Technologies', docsD: 'What Perf Sentinel supports, technology by technology',
   },
   fr: {
-    home: '/fr/', guide: '/fr/guide', refs: '/fr/references', tech: '/fr/technologies', ref: 'Référence', who: 'Qui l’utilise', contrib: 'Contribuer', newTab: '(s’ouvre dans un nouvel onglet)',
+    home: '/fr/', guide: '/fr/guide', refs: '/fr/references', tech: '/fr/technologies', ref: 'Référence', who: 'Qui l’utilise', contrib: 'Contribuer', newTab: '(s’ouvre dans un nouvel onglet)', src: '/fr/sources', srcText: 'Sources scientifiques et leur statut',
     gov: 'Qui utilise Perf Sentinel', stackGuide: '/docs/fr/INSTRUMENTATION', stackQ: 'Votre technologie n’est pas dans cette grille ?', stackL: 'Voir où elle en est et comment l’ajouter',
     mat: 'Voir qui l’utilise', pub: 'Figurer parmi les organisations qui l’utilisent',
     qsLink: 'tableau des technologies', qsSentence: 'Le tableau des technologies dit où en est la vôtre.',
@@ -29,7 +29,8 @@ let server;
 let browser;
 before(async () => {
   server = await startServer();
-  browser = await chromium.launch();
+  // CHROME_PATH runs the suite on another Chromium build than the one Playwright pins.
+  browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 });
 after(async () => {
   await browser?.close();
@@ -65,6 +66,7 @@ test('the home header links to the references page and to the contribution guide
       assert.ok(i >= 0, `${t.home}: no ${t.ref} in the nav`);
       assert.deepEqual(nav.slice(i + 1), [
         { text: t.who, href: t.refs, target: '_blank', arrow: '→' },
+        { text: 'Sources', href: t.src, target: '_blank', arrow: '→' },
         { text: t.contrib, href: CONTRIB, target: '_blank', arrow: '↗' },
       ], `${t.home}: desktop nav`);
       const mob = await page.$$eval('#dc-root nav[data-mobnav] a', (as) => as.map((a) => ({ text: window.__label(a), href: a.getAttribute('href'), ext: a.textContent.includes('↗') })));
@@ -72,6 +74,7 @@ test('the home header links to the references page and to the contribution guide
       assert.ok(j >= 0, `${t.home}: no ${t.ref} in the mobile menu`);
       assert.deepEqual(mob.slice(j + 1), [
         { text: t.who, href: t.refs, ext: false },
+        { text: 'Sources', href: t.src, ext: false },
         { text: t.contrib, href: CONTRIB, ext: true },
       ], `${t.home}: mobile menu`);
     } finally { await close(); }
@@ -90,9 +93,9 @@ test('the header menu links open in a new tab and say so', async () => {
   for (const [lang, t] of LANGS) {
     const docs = lang === 'fr' ? '/docs/fr/CLI' : '/docs/CLI';
     for (const [path, desktop, mobile, n] of [
-      [t.home, '#dc-root nav[data-nav] a', '#dc-root nav[data-mobnav] a[data-plain]', 5],
-      [t.guide, '#dc-root nav.ps-hdr-nav a', '#dc-root nav[data-mobnav] a', 3],
-      [docs, 'nav.ps-hdr-nav a', 'nav[data-mobnav] a', 3],
+      [t.home, '#dc-root nav[data-nav] a', '#dc-root nav[data-mobnav] a[data-plain]', 6],
+      [t.guide, '#dc-root nav.ps-hdr-nav a', '#dc-root nav[data-mobnav] a', 4],
+      [docs, 'nav.ps-hdr-nav a', 'nav[data-mobnav] a', 4],
     ]) {
       const { page, close } = await open(path, { wait: 'body' });
       try {
@@ -111,6 +114,76 @@ test('the header menu links open in a new tab and say so', async () => {
             assert.ok(l.hidden, `${path}: ${l.href} hint is out of the flow and clipped`);
           }
         }
+      } finally { await close(); }
+    }
+  }
+});
+
+// The sources page, from the home page (« Why » line, GreenOps row, footer), the guide (metrics section, footer)
+// and the header menu of the home page, the guide and the reference docs, on the hydrated pages and in the
+// prerendered copies (read with JavaScript off). The menu entry opens a new tab and says so.
+test('home, guide and menu link to the sources page', async () => {
+  const menuEntry = (as) => as.find((a) => a.text === 'Sources');
+  const readMenu = (page, scope) => page.$$eval(scope, (as) => as.map((a) => {
+    const c = a.cloneNode(true);
+    c.querySelectorAll('.ps-sr').forEach((e) => e.remove());
+    return { text: c.textContent.replace(/[→↗]/g, '').replace(/\s+/g, ' ').trim(), href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), hint: a.querySelector('.ps-sr')?.textContent.trim() };
+  }));
+  const expectMenu = (as, t, where) => {
+    const e = menuEntry(as);
+    assert.ok(e, `${where}: no Sources entry`);
+    assert.deepEqual(e, { text: 'Sources', href: t.src, target: '_blank', rel: 'noopener', hint: t.newTab }, where);
+  };
+  const linksTo = (page, scope, t) => page.$$eval(scope, (as, src) => as.filter((a) => a.getAttribute('href') === src).map((a) => {
+    const c = a.cloneNode(true);
+    c.querySelectorAll('.ps-sr').forEach((e) => e.remove());
+    return c.textContent.replace(/[→↗]/g, '').replace(/\s+/g, ' ').trim();
+  }), t.src);
+  for (const [lang, t] of LANGS) {
+    const docs = lang === 'fr' ? '/docs/fr/CLI' : '/docs/CLI';
+    for (const js of [true, false]) {
+      const R = js ? '#dc-root' : '#seo-prerender';
+      const how = js ? 'hydrated' : 'prerender';
+      const home = js ? await open(t.home) : await openPage(browser, server.url + t.home, { javaScriptEnabled: false });
+      try {
+        // The prerender drops the section ids: there the « Why » line is found by its profile marker.
+        for (const scope of js ? ['#why [data-links] a', '#greenops [data-links] a:last-child'] : ['[data-links][data-tech-rse] a']) {
+          assert.deepEqual(await linksTo(home.page, `${R} ${scope}`, t), [t.srcText], `${t.home} ${how}: ${scope}`);
+        }
+        assert.deepEqual((await linksTo(home.page, `${R} a`, t)).sort(), ['Sources', 'Sources', t.srcText, t.srcText, t.srcText].sort(), `${t.home} ${how}: why, GreenOps, footer, two menus`);
+        const doc = await home.page.$$eval(`${R} footer [data-grid="ftcols"] > div:nth-child(3) a`, (as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href')]));
+        assert.deepEqual(doc.at(-1), [t.srcText, t.src], `${t.home} ${how}: footer documentation column`);
+        expectMenu(await readMenu(home.page, `${R} nav[data-nav] a`), t, `${t.home} ${how}: desktop menu`);
+        const mob = await readMenu(home.page, `${R} nav[data-mobnav] a[data-plain]`);
+        expectMenu(mob, t, `${t.home} ${how}: burger menu`);
+        assert.equal(mob[mob.findIndex((a) => a.text === t.who) + 1]?.text, 'Sources', `${t.home} ${how}: Sources right after ${t.who}`);
+      } finally { await home.close(); }
+      const guide = js ? await open(t.guide) : await openPage(browser, server.url + t.guide, { javaScriptEnabled: false });
+      try {
+        if (js) assert.deepEqual(await linksTo(guide.page, `${R} #metrics a`, t), [t.srcText], `${t.guide} ${how}: #metrics`);
+        assert.deepEqual((await linksTo(guide.page, `${R} a`, t)).sort(), ['Sources', 'Sources', t.srcText, t.srcText].sort(), `${t.guide} ${how}: metrics, footer, two menus`);
+        expectMenu(await readMenu(guide.page, `${R} nav.ps-hdr-nav a`), t, `${t.guide} ${how}: desktop menu`);
+        expectMenu(await readMenu(guide.page, `${R} nav[data-mobnav] a`), t, `${t.guide} ${how}: burger menu`);
+      } finally { await guide.close(); }
+    }
+    const d = await open(docs, { wait: 'body' });
+    try {
+      for (const scope of ['nav.ps-hdr-nav a', 'nav[data-mobnav] a']) {
+        const as = await readMenu(d.page, scope);
+        expectMenu(as, t, `${docs}: ${scope}`);
+        assert.equal(as.at(-1).text, 'Sources', `${docs}: ${scope} ends with Sources`);
+      }
+    } finally { await d.close(); }
+  }
+});
+
+// The « Why » line backs a claim about figures: shown where the claim is one (tech, RSE), hidden elsewhere.
+test('the sources line of the Why section follows the profile', async () => {
+  for (const [, t] of LANGS) {
+    for (const [profile, shown] of [['tech', true], ['rse', true], ['exec', false], ['legal', false], ['proc', false]]) {
+      const { page, close } = await open(`${t.home}?profile=${profile}`);
+      try {
+        assert.equal(await page.locator(`#dc-root #why a[href="${t.src}"]`).isVisible(), shown, `${t.home}?profile=${profile}`);
       } finally { await close(); }
     }
   }
@@ -188,22 +261,38 @@ test('the guide links to the technologies page', async () => {
   }
 });
 
-test('five header links stay on one line at 930px', async () => {
-  for (const [, t] of LANGS) {
-    const { page, close } = await open(t.home, { viewport: { width: 930, height: 900 } });
-    try {
-      const m = await page.evaluate(() => {
-        const nav = document.querySelector('#dc-root nav[data-nav]');
-        const as = [...nav.querySelectorAll('a')].map((a) => a.getBoundingClientRect());
-        const right = nav.parentElement.querySelector('div[style*="margin-left"]').getBoundingClientRect();
-        return { n: as.length, tops: new Set(as.map((r) => Math.round(r.top))).size, tallest: Math.max(...as.map((r) => r.height)), lastRight: as.at(-1).right, rightLeft: right.left, scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth };
-      });
-      assert.equal(m.n, 5, `${t.home}: five links`);
-      assert.equal(m.tops, 1, `${t.home}: one line`);
-      assert.ok(m.tallest < 30, `${t.home}: no link wraps (${m.tallest}px)`);
-      assert.ok(m.lastRight < m.rightLeft, `${t.home}: nav clear of the buttons`);
-      assert.ok(m.scrollW <= m.clientW, `${t.home}: no horizontal scroll (${m.scrollW} > ${m.clientW})`);
-    } finally { await close(); }
+// The header bar of the home page (tech profile: every link), the guide and the reference docs never wraps where
+// it is shown: one line, no link on two lines, clear of the buttons, no horizontal scroll. Below the width where it
+// would, the burger takes over. The widths frame each page's switch (home 1019/1020, guide 1023/1024, docs 1180/1181).
+test('the header bar never wraps where it is shown', async () => {
+  const BAR_WIDTHS = [1440, 1280, 1181, 1180, 1100, 1024, 1023, 1020, 1019, 1000, 930];
+  for (const [lang, t] of LANGS) {
+    const docs = lang === 'fr' ? '/docs/fr/CLI' : '/docs/CLI';
+    for (const [path, desk, minBar] of [[t.home, '#dc-root nav[data-nav]', 1020], [t.guide, '#dc-root nav.ps-hdr-nav', 1024], [docs, 'nav.ps-hdr-nav', 1181]]) {
+      const { page, close } = await open(path, { wait: 'body' });
+      try {
+        await page.waitForFunction(() => !document.querySelector('x-dc'));
+        for (const w of BAR_WIDTHS) {
+          await page.setViewportSize({ width: w, height: 900 });
+          const m = await page.evaluate((desk) => {
+            const nav = document.querySelector(desk);
+            const burger = [...document.querySelectorAll('[data-burger]')].find((b) => b.getBoundingClientRect().width > 0);
+            const shown = getComputedStyle(nav).display !== 'none';
+            const as = [...nav.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().width > 0).map((a) => a.getBoundingClientRect());
+            const right = nav.parentElement.querySelector(':scope > div[style*="margin-left:auto"], :scope > div[style*="margin-left: auto"]').getBoundingClientRect();
+            return { shown, burger: !!burger, n: as.length, tops: new Set(as.map((r) => Math.round(r.top))).size, tallest: Math.max(0, ...as.map((r) => r.height)), lastRight: as.at(-1)?.right, rightLeft: right.left, scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth };
+          }, desk);
+          const where = `${path} at ${w}px`;
+          assert.equal(m.shown, w >= minBar, `${where}: bar shown from ${minBar}px`);
+          assert.equal(m.burger, !m.shown, `${where}: the burger when the bar is hidden, never both`);
+          assert.ok(m.scrollW <= m.clientW, `${where}: no horizontal scroll (${m.scrollW} > ${m.clientW})`);
+          if (!m.shown) continue;
+          assert.equal(m.tops, 1, `${where}: one line`);
+          assert.ok(m.tallest < 30, `${where}: no link wraps (${m.tallest}px)`);
+          assert.ok(m.lastRight < m.rightLeft, `${where}: bar clear of the buttons`);
+        }
+      } finally { await close(); }
+    }
   }
 });
 

@@ -99,10 +99,10 @@ function pathToId(p) {
 
 // per-language UI strings baked into the static chrome
 const UI = {
-  en: { navHome: 'Overview', navGuide: 'Guide', navSyn: 'Synoptic', newTab: '(opens in a new tab)', search: 'Search…', onPage: 'On this page', switchLabel: 'FR',
-    ft: { tagline: 'Protocol-level I/O anti-pattern detector, self-hostable and carbon-aware.', product: 'Product', docs: 'Documentation', project: 'Project', detection: 'Detection', execution: 'Deploy', perf: 'Performance', greenops: 'GreenOps', comparison: 'Comparison', tech: 'Supported technologies', quickstart: 'Quickstart', cli: 'CLI reference', config: 'Configuration', method: 'GreenOps methodology', license: 'AGPL-3.0 license', security: 'Security', who: 'Who uses it', contrib: 'Contribute', copyright: '© 2026 Robin Trassard and contributors · Institut du Numérique Responsable · AGPL-3.0 · Eco-designed page, no tracking script', legal: 'Legal notice', privacy: 'Privacy', credit: 'Logo & banner, ' } },
-  fr: { navHome: 'Vue d’ensemble', navGuide: 'Guide', navSyn: 'Synoptique', newTab: '(s’ouvre dans un nouvel onglet)', search: 'Rechercher…', onPage: 'Sur cette page', switchLabel: 'EN',
-    ft: { tagline: 'Détecteur d’anti-patterns d’I/O au niveau protocole, auto-hébergeable et carbon-aware.', product: 'Produit', docs: 'Documentation', project: 'Projet', detection: 'Détection', execution: 'Déploiement', perf: 'Performance', greenops: 'GreenOps', comparison: 'Comparatif', tech: 'Technologies prises en charge', quickstart: 'Démarrage rapide', cli: 'Référence CLI', config: 'Configuration', method: 'Méthodologie GreenOps', license: 'Licence AGPL-3.0', security: 'Sécurité', who: 'Qui l’utilise', contrib: 'Contribuer', copyright: '© 2026 Robin Trassard et contributeurs · Institut du Numérique Responsable · AGPL-3.0 · Page éco-conçue, sans script de tracking', legal: 'Mentions légales', privacy: 'Confidentialité', credit: 'Logo & bannière, ' } },
+  en: { navHome: 'Overview', navGuide: 'Guide', navSyn: 'Synoptic', navSources: 'Sources', newTab: '(opens in a new tab)', search: 'Search…', onPage: 'On this page', switchLabel: 'FR',
+    ft: { tagline: 'Protocol-level I/O anti-pattern detector, self-hostable and carbon-aware.', product: 'Product', docs: 'Documentation', project: 'Project', detection: 'Detection', execution: 'Deploy', perf: 'Performance', greenops: 'GreenOps', comparison: 'Comparison', tech: 'Supported technologies', quickstart: 'Quickstart', cli: 'CLI reference', config: 'Configuration', method: 'GreenOps methodology', sources: 'Scientific sources and their status', license: 'AGPL-3.0 license', security: 'Security', who: 'Who uses it', contrib: 'Contribute', copyright: '© 2026 Robin Trassard and contributors · Institut du Numérique Responsable · AGPL-3.0 · Eco-designed page, no tracking script', legal: 'Legal notice', privacy: 'Privacy', credit: 'Logo & banner, ' } },
+  fr: { navHome: 'Vue d’ensemble', navGuide: 'Guide', navSyn: 'Synoptique', navSources: 'Sources', newTab: '(s’ouvre dans un nouvel onglet)', search: 'Rechercher…', onPage: 'Sur cette page', switchLabel: 'EN',
+    ft: { tagline: 'Détecteur d’anti-patterns d’I/O au niveau protocole, auto-hébergeable et carbon-aware.', product: 'Produit', docs: 'Documentation', project: 'Projet', detection: 'Détection', execution: 'Déploiement', perf: 'Performance', greenops: 'GreenOps', comparison: 'Comparatif', tech: 'Technologies prises en charge', quickstart: 'Démarrage rapide', cli: 'Référence CLI', config: 'Configuration', method: 'Méthodologie GreenOps', sources: 'Sources scientifiques et leur statut', license: 'Licence AGPL-3.0', security: 'Sécurité', who: 'Qui l’utilise', contrib: 'Contribuer', copyright: '© 2026 Robin Trassard et contributeurs · Institut du Numérique Responsable · AGPL-3.0 · Page éco-conçue, sans script de tracking', legal: 'Mentions légales', privacy: 'Confidentialité', credit: 'Logo & bannière, ' } },
 };
 
 // pages that have a counterpart in the engine synoptic: a banner under their title links to it at the right level
@@ -189,7 +189,12 @@ const MARK_CSS = '.psr mark{background:color-mix(in srgb,var(--accent) 28%,trans
 const MARK_STYLE = LANG_STYLE.includes('.psr mark{') ? LANG_STYLE : LANG_STYLE.replace('</style>', MARK_CSS + '</style>');
 // Text read out for a link that opens a new tab, never drawn: out of the flow, so the header menu does not move.
 const SR_CSS = '.ps-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}';
-const STYLE = MARK_STYLE.includes('.ps-sr{') ? MARK_STYLE : MARK_STYLE.replace('</style>', SR_CSS + '</style>');
+const SR_STYLE = MARK_STYLE.includes('.ps-sr{') ? MARK_STYLE : MARK_STYLE.replace('</style>', SR_CSS + '</style>');
+// The header menu gives way to the burger up to this width, where its links would wrap or push the buttons out (measured in EN and FR).
+const NAV_BURGER_MAX = 1180;
+const STYLE = SR_STYLE.replace(/@media\(max-width:\d+px\)\{\n\.ps-hdr-nav\{display:none!important\}/, `@media(max-width:${NAV_BURGER_MAX}px){\n.ps-hdr-nav{display:none!important}`)
+  // The theme button turns into its icon at the same width, as its label hides there.
+  .replace(/@media\(max-width:\d+px\)\{\.ps-th-btn\{width:34px;padding:0\}\}/, `@media(max-width:${NAV_BURGER_MAX}px){.ps-th-btn{width:34px;padding:0}}`);
 // Inject hl() next to esc() and route the result title and snippet through it.
 // Idempotent, since the frame script is lifted from an already-built page.
 function highlightSearch(script) {
@@ -343,7 +348,7 @@ function buildPage(id, lang) {
   const frHref = hrefFor(id, 'fr');
   const switchHref = hrefFor(id, fr ? 'en' : 'fr');
   const ui = UI[lang];
-  const home = fr ? '/fr/' : '/', guide = fr ? '/fr/guide' : '/guide', syn = `/synoptique/?lang=${lang}`;
+  const home = fr ? '/fr/' : '/', guide = fr ? '/fr/guide' : '/guide', syn = `/synoptique/?lang=${lang}`, src = fr ? '/fr/sources' : '/sources';
   const hasToc = toc.length > 1;
 
   const head =
@@ -355,7 +360,7 @@ function buildPage(id, lang) {
     `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://perf-sentinel.dev/assets/og-banner.png"><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="stylesheet" href="/fonts/fonts.css">${STYLE}</head>`;
 
   // The header menu opens each page in a new tab, and says so to screen readers.
-  const menu = [[home, ui.navHome], [guide, ui.navGuide], [syn, ui.navSyn]]
+  const menu = [[home, ui.navHome], [guide, ui.navGuide], [syn, ui.navSyn], [src, ui.navSources]]
     .map(([href, label]) => `<a href="${href}" target="_blank" rel="noopener">${label} <span class="ps-sr">${ui.newTab}</span> <span style="font-size:11px;opacity:.7">→</span></a>`).join('');
   const header =
     `<header class="ps-chrome" style="position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)"><div style="max-width:1320px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:20px;position:relative"><input id="ps-navtoggle" type="checkbox" aria-hidden="true" style="display:none">` +
@@ -390,7 +395,7 @@ function buildPage(id, lang) {
     `<div data-grid="ftcols" style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px">` +
     `<div><img data-logo="light" src="/assets/logo-h-light.svg" alt="perf sentinel" style="height:40px;width:auto"><img data-logo="dark" src="/assets/logo-h-dark.svg" alt="perf sentinel" style="height:40px;width:auto"><p style="margin:16px 0 0;font-size:13.5px;color:var(--text-2);max-width:240px;line-height:1.55">${L.tagline}</p></div>` +
     ftCol(L.product, [[home + '#detection', L.detection], [home + '#modes', L.execution], [home + '#perf', L.perf], [home + '#greenops', L.greenops], [home + '#comparatif', L.comparison], [fr ? '/fr/technologies' : '/technologies', L.tech]]) +
-    ftCol(L.docs, [[guide + '#quickstart', L.quickstart], [guide + '#cli', L.cli], [guide + '#config', L.config], [guide + '#metrics', L.method]]) +
+    ftCol(L.docs, [[guide + '#quickstart', L.quickstart], [guide + '#cli', L.cli], [guide + '#config', L.config], [guide + '#metrics', L.method], [src, L.sources]]) +
     ftCol(L.project, [['https://github.com/Institut-du-Numerique-Responsable/perf-sentinel', 'GitHub'], ['https://crates.io/crates/perf-sentinel', 'crates.io'], ['https://docs.rs/perf-sentinel-core', 'docs.rs'], [home + '#license', L.license], [home + '#security', L.security], [fr ? '/fr/references' : '/references', L.who], ['https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/CONTRIBUTING.md#what-to-contribute-by-difficulty', L.contrib]]) +
     `</div>` +
     `<div style="display:flex;justify-content:space-between;gap:18px;margin-top:26px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2)">` +
