@@ -8,9 +8,18 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 - `docs/SOURCES.md` and its French mirror list every scientific source with its status, what it establishes and what it backs, plus the values that are judgement rather than sourced. A sources map diagram at the top ties each pipeline stage to the registry domain that backs it. The Sources CI workflow runs `scripts/check-sources.sh`, which fails when a DOI or arXiv id cited in the docs or the Rust sources is missing from the registry or from its French mirror.
 
+### Changed
+
+- The share card no longer says measured about figures it counts or estimates. A fix is confirmed by observation, the Hub's closed days without a detection, so the proof lines read `Fix confirmed by observation` and `Fixes confirmed by observation`, the collective line `{n} fixes confirmed by observation, across {s} services`, the scope line `Observed on {names}, {days}`, the footer `Analysed with Perf Sentinel, ...` and the carousel's second reason `Counting them shows ...`. Same change in French (`par l'observation`, `Observé sur`, `Analysé avec`, `Les compter`). The signed payload is unchanged, so a card signed with the old wording still verifies. `docs/SHARE-CARD.md` and its French mirror quote the new wording.
+- The French overview dashboard says `carbone embarqué`, the registry's term, where it said `carbone incorporé`.
+
 ### Fixed
 
 - The docs that cited a figure their source does not support now say less or drop it. Spanergy, cited by the `energy_io_proxy` row of `methodology.uncertainty_factors`, is the IEEE CCGrid 2026 paper and no longer a preprint, which the docs now say. The published row keeps its `Spanergy 2026 (preprint)` label, pinned with `ghg_lognormal_bounds_v1`, so the published table is unchanged.
+
+### Security
+
+- `serde_json` moves to 1.0.157 for RUSTSEC-2026-0649 and RUSTSEC-2026-0650. The second applied: with `raw_value` enabled for the Jaeger v3 search, a JSON input could hide nesting inside a string, past both serde_json's depth limit and the ingest depth guard, and overflow the stack. A test pins it on a Jaeger tag value. The manifests require 1.0.157, so a crate depending on `perf-sentinel-core` cannot resolve a vulnerable version.
 
 ## [0.51.0] - 2026-12-06
 
