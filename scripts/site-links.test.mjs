@@ -9,14 +9,14 @@ import { chromium, open as openPage } from './page-test-helpers.mjs';
 const CONTRIB = 'https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/CONTRIBUTING.md#what-to-contribute-by-difficulty';
 const L = {
   en: {
-    home: '/', guide: '/guide', refs: '/references', tech: '/technologies', ref: 'Reference', who: 'Who uses it', contrib: 'Contribute',
+    home: '/', guide: '/guide', refs: '/references', tech: '/technologies', ref: 'Reference', who: 'Who uses it', contrib: 'Contribute', newTab: '(opens in a new tab)',
     gov: 'Who uses Perf Sentinel', stackGuide: '/docs/INSTRUMENTATION', stackQ: 'Is your technology missing from this grid?', stackL: 'See where it stands and how to add it',
     mat: 'See who uses it', pub: 'Get listed among the organisations that use it',
     qsLink: 'technologies table', qsSentence: 'The technologies table says where yours stands.',
     docsT: 'Technologies', docsD: 'What Perf Sentinel supports, technology by technology',
   },
   fr: {
-    home: '/fr/', guide: '/fr/guide', refs: '/fr/references', tech: '/fr/technologies', ref: 'Référence', who: 'Qui l’utilise', contrib: 'Contribuer',
+    home: '/fr/', guide: '/fr/guide', refs: '/fr/references', tech: '/fr/technologies', ref: 'Référence', who: 'Qui l’utilise', contrib: 'Contribuer', newTab: '(s’ouvre dans un nouvel onglet)',
     gov: 'Qui utilise Perf Sentinel', stackGuide: '/docs/fr/INSTRUMENTATION', stackQ: 'Votre technologie n’est pas dans cette grille ?', stackL: 'Voir où elle en est et comment l’ajouter',
     mat: 'Voir qui l’utilise', pub: 'Figurer parmi les organisations qui l’utilisent',
     qsLink: 'tableau des technologies', qsSentence: 'Le tableau des technologies dit où en est la vôtre.',
@@ -38,8 +38,14 @@ after(async () => {
 
 async function open(path, { viewport, depth, wait = '#dc-root header' } = {}) {
   const init = [
-    // Label of a link without its arrow, for the in-page checks.
-    () => { window.__label = (a) => a.textContent.replace(/[→↗▸]/g, '').replace(/\s+/g, ' ').trim(); },
+    // Label of a link without its arrow or its hidden new-tab hint, for the in-page checks.
+    () => {
+      window.__label = (a) => {
+        const c = a.cloneNode(true);
+        c.querySelectorAll('.ps-sr').forEach((e) => e.remove());
+        return c.textContent.replace(/[→↗▸]/g, '').replace(/\s+/g, ' ').trim();
+      };
+    },
     // The synoptic's first-visit invitation covers part of the page.
     () => { try { localStorage.setItem('ps-tour-seen', '1'); } catch { /* the invitation shows then */ } },
   ];
@@ -58,7 +64,7 @@ test('the home header links to the references page and to the contribution guide
       const i = nav.findIndex((a) => a.text === t.ref);
       assert.ok(i >= 0, `${t.home}: no ${t.ref} in the nav`);
       assert.deepEqual(nav.slice(i + 1), [
-        { text: t.who, href: t.refs, target: null, arrow: '→' },
+        { text: t.who, href: t.refs, target: '_blank', arrow: '→' },
         { text: t.contrib, href: CONTRIB, target: '_blank', arrow: '↗' },
       ], `${t.home}: desktop nav`);
       const mob = await page.$$eval('#dc-root nav[data-mobnav] a', (as) => as.map((a) => ({ text: window.__label(a), href: a.getAttribute('href'), ext: a.textContent.includes('↗') })));
@@ -75,6 +81,38 @@ test('the home header links to the references page and to the contribution guide
       assert.ok(await m.page.locator(`#dc-root nav[data-mobnav] a[href="${t.refs}"]`).isVisible(), `${t.home}: who-uses-it in the open menu`);
       assert.ok(await m.page.locator(`#dc-root nav[data-mobnav] a[href="${CONTRIB}"]`).isVisible(), `${t.home}: contribute in the open menu`);
     } finally { await m.close(); }
+  }
+});
+
+// The header menu of the home page, the guide and the reference docs: every link opens in a new tab and says so
+// in a text that is read out and never drawn (out of the flow, so the menu does not move).
+test('the header menu links open in a new tab and say so', async () => {
+  for (const [lang, t] of LANGS) {
+    const docs = lang === 'fr' ? '/docs/fr/CLI' : '/docs/CLI';
+    for (const [path, desktop, mobile, n] of [
+      [t.home, '#dc-root nav[data-nav] a', '#dc-root nav[data-mobnav] a[data-plain]', 5],
+      [t.guide, '#dc-root nav.ps-hdr-nav a', '#dc-root nav[data-mobnav] a', 3],
+      [docs, 'nav.ps-hdr-nav a', 'nav[data-mobnav] a', 3],
+    ]) {
+      const { page, close } = await open(path, { wait: 'body' });
+      try {
+        await page.waitForFunction(() => !document.querySelector('x-dc'));
+        for (const scope of [desktop, mobile]) {
+          const links = await page.$$eval(scope, (as) => as.map((a) => {
+            const sr = a.querySelector('.ps-sr');
+            const r = sr?.getBoundingClientRect();
+            return { href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), hint: sr?.textContent.trim(), hidden: !!r && r.width <= 1 && r.height <= 1 && getComputedStyle(sr).position === 'absolute' };
+          }));
+          assert.equal(links.length, n, `${path}: ${scope}`);
+          for (const l of links) {
+            assert.equal(l.target, '_blank', `${path}: ${l.href} opens in a new tab`);
+            assert.ok(l.rel?.split(/\s+/).includes('noopener'), `${path}: ${l.href} has rel=noopener`);
+            assert.equal(l.hint, t.newTab, `${path}: ${l.href} says it opens in a new tab`);
+            assert.ok(l.hidden, `${path}: ${l.href} hint is out of the flow and clipped`);
+          }
+        }
+      } finally { await close(); }
+    }
   }
 });
 

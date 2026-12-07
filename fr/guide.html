@@ -1013,6 +1013,7 @@ Un daemon en production a un tout autre profil. Sur un StatefulSet Kubernetes en
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <style>
+  .ps-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0}
@@ -1123,10 +1124,10 @@ a:not([data-plain]){text-decoration:underline;text-underline-offset:2px}a:not([d
       <a data-plain href="{{ homeBase }}" style="display:flex;align-items:center;flex:none"><img data-logo="light" src="/assets/logo-h-light.svg" alt="perf sentinel" style="height:38px;width:auto"><img data-logo="dark" src="/assets/logo-h-dark.svg" alt="perf sentinel" style="height:38px;width:auto"></a>
       <span class="ps-hdr-badge" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-2);border:1px solid var(--border);border-radius:6px;padding:3px 9px">docs</span>
       <nav class="ps-hdr-nav" style="display:flex;gap:22px;margin-left:6px;font-size:15px;font-weight:500;color:var(--text-2)">
-        <a data-plain data-plain href="{{ homeBase }}" style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap" style-hover="color:var(--text)"><span data-ltext>{{ navHome }}</span><span data-arrow style="font-size:11px;opacity:.7">→</span></a>
- <a data-plain href="{{ synHref }}" style="display:inline-flex;align-items:center;gap:4px" style-hover="color:var(--text)"><span data-ltext>{{ navSyn }}</span><span data-arrow style="font-size:11px;opacity:.7">→</span></a>
+        <a data-plain data-plain href="{{ homeBase }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap" style-hover="color:var(--text)"><span data-ltext>{{ navHome }} <span class="ps-sr">{{ navNewTab }}</span></span><span data-arrow style="font-size:11px;opacity:.7">→</span></a>
+ <a data-plain href="{{ synHref }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px" style-hover="color:var(--text)"><span data-ltext>{{ navSyn }} <span class="ps-sr">{{ navNewTab }}</span></span><span data-arrow style="font-size:11px;opacity:.7">→</span></a>
         <span aria-hidden="true" style="width:1px;height:15px;background:var(--border);align-self:center;margin:0 2px"></span>
-        <a data-plain href="{{ refBase }}" style="display:inline-flex;align-items:center;gap:4px" style-hover="color:var(--text)"><span data-ltext>{{ navRef }}</span><span data-arrow style="font-size:11px;opacity:.7">→</span></a>
+        <a data-plain href="{{ refBase }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px" style-hover="color:var(--text)"><span data-ltext>{{ navRef }} <span class="ps-sr">{{ navNewTab }}</span></span><span data-arrow style="font-size:11px;opacity:.7">→</span></a>
       </nav>
       <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
         <button onClick="{{ toggleLang }}" class="ps-lang-btn" aria-label="{{ langAria }}" title="{{ langAria }}"><span class="ps-lang-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.5 2.4 4 5.6 4 9s-1.5 6.6-4 9c-2.5-2.4-4-5.6-4-9s1.5-6.6 4-9z"></path></svg></span><span class="ps-lang-win"><span class="ps-lang-track"><span class="ps-lang-cell ps-lang-cur">{{ langActive }}</span><span class="ps-lang-cell ps-lang-next">{{ langTarget }}</span></span></span></button>
@@ -1136,8 +1137,8 @@ a:not([data-plain]){text-decoration:underline;text-underline-offset:2px}a:not([d
         <label for="ps-navtoggle" data-burger="" aria-label="Menu"><i></i></label>
       </div>
       <nav data-mobnav="" aria-label="Menu">
-        <a data-plain href="{{ homeBase }}">{{ navHome }} <span style="font-size:11px;opacity:.7">→</span></a> <a data-plain href="{{ synHref }}">{{ navSyn }} <span style="font-size:11px;opacity:.7">→</span></a>
-        <a data-plain href="{{ refBase }}">{{ navRef }} <span style="font-size:11px;opacity:.7">→</span></a>
+        <a data-plain href="{{ homeBase }}" target="_blank" rel="noopener">{{ navHome }} <span class="ps-sr">{{ navNewTab }}</span> <span style="font-size:11px;opacity:.7">→</span></a> <a data-plain href="{{ synHref }}" target="_blank" rel="noopener">{{ navSyn }} <span class="ps-sr">{{ navNewTab }}</span> <span style="font-size:11px;opacity:.7">→</span></a>
+        <a data-plain href="{{ refBase }}" target="_blank" rel="noopener">{{ navRef }} <span class="ps-sr">{{ navNewTab }}</span> <span style="font-size:11px;opacity:.7">→</span></a>
       </nav>
     </div>
   </header>
@@ -1589,7 +1590,7 @@ class Component extends DCLogic {
   dict() {
     return {
       en: {
-        navHome: 'Overview', navLicense: 'License', navRef: 'Reference', navSyn: 'Synoptic', synCallT: 'Before installing, see how a trace becomes a finding', synCallD: 'The animated synoptic of Perf Sentinel, from the map of environments down to the detection rules.', synCallA: 'Open the synoptic', synCli: 'The CLI level in the synoptic', synFm: 'Format ingestion, stage 1 of the synoptic', synMt: 'Waste, energy and carbon, stages 5 to 7 of the synoptic', synDp: 'The deployments on the synoptic map', onThisPage: 'On this page',
+        navHome: 'Overview', navLicense: 'License', navRef: 'Reference', navSyn: 'Synoptic', navNewTab: '(opens in a new tab)', synCallT: 'Before installing, see how a trace becomes a finding', synCallD: 'The animated synoptic of Perf Sentinel, from the map of environments down to the detection rules.', synCallA: 'Open the synoptic', synCli: 'The CLI level in the synoptic', synFm: 'Format ingestion, stage 1 of the synoptic', synMt: 'Waste, energy and carbon, stages 5 to 7 of the synoptic', synDp: 'The deployments on the synoptic map', onThisPage: 'On this page',
         nav: ['Quickstart', 'Installation', 'Configuration', 'CLI reference', 'Formats', 'Metrics', 'Performance', 'Comparison', 'Acknowledgments', 'Deployment', 'Privacy', 'Supply chain', 'Docs'],
         docKicker: '// documentation',
         docTitle: 'Get Perf Sentinel running',
@@ -1795,7 +1796,7 @@ class Component extends DCLogic {
         ],
       },
       fr: {
-        navHome: 'Vue d\u2019ensemble', navLicense: 'Licence', navRef: 'Référence', navSyn: 'Synoptique', synCallT: 'Avant d\'installer, voyez comment une trace devient un finding', synCallD: 'Le synoptique animé de Perf Sentinel, de la carte des environnements jusqu\'aux règles de détection.', synCallA: 'Ouvrir le synoptique', synCli: 'Le niveau CLI dans le synoptique', synFm: 'L\'ingestion des formats, étage 1 du synoptique', synMt: 'Gaspillage, énergie et carbone, étages 5 à 7 du synoptique', synDp: 'Les déploiements sur la carte du synoptique', onThisPage: 'Sur cette page',
+        navHome: 'Vue d\u2019ensemble', navLicense: 'Licence', navRef: 'Référence', navSyn: 'Synoptique', navNewTab: '(s’ouvre dans un nouvel onglet)', synCallT: 'Avant d\'installer, voyez comment une trace devient un finding', synCallD: 'Le synoptique animé de Perf Sentinel, de la carte des environnements jusqu\'aux règles de détection.', synCallA: 'Ouvrir le synoptique', synCli: 'Le niveau CLI dans le synoptique', synFm: 'L\'ingestion des formats, étage 1 du synoptique', synMt: 'Gaspillage, énergie et carbone, étages 5 à 7 du synoptique', synDp: 'Les déploiements sur la carte du synoptique', onThisPage: 'Sur cette page',
         nav: ['Démarrage rapide', 'Installation', 'Configuration', 'Référence CLI', 'Formats', 'Métriques', 'Performance', 'Comparatif', 'Acquittements', 'Déploiement', 'Confidentialité', 'Chaîne & release', 'Documentation'],
         docKicker: '// documentation',
         docTitle: 'Mettre Perf Sentinel en route',
@@ -2029,7 +2030,7 @@ class Component extends DCLogic {
       toggleTheme: () => { const o = ['system', 'light', 'dark']; const next = o[(o.indexOf(this.curMode()) + 1) % 3]; this.persist('ps-theme', next); this.setState({ mode: next }); },
       toggleLang: () => { const next = this.curLang() === 'fr' ? 'en' : 'fr'; this.persist('ps-lang', next); location.href = this.langUrl(next); },
       navItems,
-      navHome: t.navHome, navLicense: t.navLicense, navRef: t.navRef, navSyn: t.navSyn, synCallT: t.synCallT, synCallD: t.synCallD, synCallA: t.synCallA, synCli: t.synCli, synFm: t.synFm, synMt: t.synMt, synDp: t.synDp, synHref: '/synoptique/?lang=' + lang, synMapHref: '/synoptique/?lang=' + lang + '#niveau=carte&mode=cli', synCliHref: '/synoptique/?lang=' + lang + '#niveau=cli&mode=cli', synFmHref: '/synoptique/?lang=' + lang + '#niveau=core&mode=cli&etage=1', synMtHref: '/synoptique/?lang=' + lang + '#niveau=core&mode=cli&etage=5', synDpHref: '/synoptique/?lang=' + lang + '#niveau=carte&mode=cli', onThisPage: t.onThisPage,
+      navHome: t.navHome, navLicense: t.navLicense, navRef: t.navRef, navSyn: t.navSyn, navNewTab: t.navNewTab, synCallT: t.synCallT, synCallD: t.synCallD, synCallA: t.synCallA, synCli: t.synCli, synFm: t.synFm, synMt: t.synMt, synDp: t.synDp, synHref: '/synoptique/?lang=' + lang, synMapHref: '/synoptique/?lang=' + lang + '#niveau=carte&mode=cli', synCliHref: '/synoptique/?lang=' + lang + '#niveau=cli&mode=cli', synFmHref: '/synoptique/?lang=' + lang + '#niveau=core&mode=cli&etage=1', synMtHref: '/synoptique/?lang=' + lang + '#niveau=core&mode=cli&etage=5', synDpHref: '/synoptique/?lang=' + lang + '#niveau=carte&mode=cli', onThisPage: t.onThisPage,
       docKicker: t.docKicker, docTitle: t.docTitle, docLead: t.docLead,
       qsTitle: t.qsTitle, qsIntro: t.qsIntro, qsTechA: t.qsTechA, qsTechLink: t.qsTechLink, qsTechB: t.qsTechB, techHref, qsCode: this.codeEl(this.hlBash(t.qsCode), true), qsNote: t.qsNote, qsDdLabel: t.qsDdLabel, qsDdNote: t.qsDdNote, qsDdLink: t.qsDdLink, qsDdHref: t.qsDdHref, qsCcLabel: t.qsCcLabel, qsCcNote: t.qsCcNote, qsCcLink: t.qsCcLink,
       inTitle: t.inTitle, inIntro: t.inIntro, inCode: this.codeEl(this.hlBash(t.inCode), true), inNote: t.inNote,

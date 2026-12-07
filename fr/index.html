@@ -1083,6 +1083,7 @@ shop/src/main/java/acme/cart/CartItemRepository.java:31</pre>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <style>
+  .ps-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0}
@@ -1588,10 +1589,10 @@ shop/src/main/java/acme/cart/CartItemRepository.java:31</pre>
     <div style="max-width:1120px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:26px;position:relative">
       <a data-plain href="#top" style="display:flex;align-items:center;flex:none"><img data-logo="light" src="/assets/logo-h-light.svg" alt="Perf Sentinel" style="height:38px;width:auto"><img data-logo="dark" src="/assets/logo-h-dark.svg" alt="Perf Sentinel" style="height:38px;width:auto"></a>
       <nav data-nav="" style="display:flex;gap:16px;margin-left:6px;font-size:15px;font-weight:500;color:var(--text-2)">
-        <a data-plain href="{{ synHref }}" data-tech-only="" style="display:inline-flex;align-items:center;gap:4px" style-hover="color:var(--text)"><span data-ltext>{{ navSyn }}</span><span data-arrow style="font-size:11px;opacity:.7">→</span></a> <a data-plain href="{{ guideBase }}" style="display:inline-flex;align-items:center;gap:4px" style-hover="color:var(--text)"><span data-ltext>{{ navDocs }}</span><span data-arrow style="font-size:11px;opacity:.7">→</span></a>
-        <a data-plain href="{{ refBase }}" style="display:inline-flex;align-items:center;gap:4px" style-hover="color:var(--text)"><span data-ltext>{{ navRef }}</span><span data-arrow style="font-size:11px;opacity:.7">→</span></a>
-        <a data-plain href="{{ whoHref }}" style="display:inline-flex;align-items:center;gap:4px" style-hover="color:var(--text)"><span data-ltext>{{ navWho }}</span><span data-arrow style="font-size:11px;opacity:.7">→</span></a>
-        <a data-plain href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/CONTRIBUTING.md#what-to-contribute-by-difficulty" target="_blank" rel="noopener" data-tech-only="" style="display:inline-flex;align-items:center;gap:4px" style-hover="color:var(--text)"><span data-ltext>{{ navContrib }}</span><span data-arrow="ext" style="font-size:11px;opacity:.7">↗</span></a>
+        <a data-plain href="{{ synHref }}" target="_blank" rel="noopener" data-tech-only="" style="display:inline-flex;align-items:center;gap:4px" style-hover="color:var(--text)"><span data-ltext>{{ navSyn }} <span class="ps-sr">{{ navNewTab }}</span></span><span data-arrow style="font-size:11px;opacity:.7">→</span></a> <a data-plain href="{{ guideBase }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px" style-hover="color:var(--text)"><span data-ltext>{{ navDocs }} <span class="ps-sr">{{ navNewTab }}</span></span><span data-arrow style="font-size:11px;opacity:.7">→</span></a>
+        <a data-plain href="{{ refBase }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px" style-hover="color:var(--text)"><span data-ltext>{{ navRef }} <span class="ps-sr">{{ navNewTab }}</span></span><span data-arrow style="font-size:11px;opacity:.7">→</span></a>
+        <a data-plain href="{{ whoHref }}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px" style-hover="color:var(--text)"><span data-ltext>{{ navWho }} <span class="ps-sr">{{ navNewTab }}</span></span><span data-arrow style="font-size:11px;opacity:.7">→</span></a>
+        <a data-plain href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/CONTRIBUTING.md#what-to-contribute-by-difficulty" target="_blank" rel="noopener" data-tech-only="" style="display:inline-flex;align-items:center;gap:4px" style-hover="color:var(--text)"><span data-ltext>{{ navContrib }} <span class="ps-sr">{{ navNewTab }}</span></span><span data-arrow="ext" style="font-size:11px;opacity:.7">↗</span></a>
       </nav>
       <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
         <button onClick="{{ toggleLang }}" class="ps-lang-btn" aria-label="{{ langAria }}" title="{{ langAria }}"><span class="ps-lang-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.5 2.4 4 5.6 4 9s-1.5 6.6-4 9c-2.5-2.4-4-5.6-4-9s1.5-6.6 4-9z"></path></svg></span><span class="ps-lang-win"><span class="ps-lang-track"><span class="ps-lang-cell ps-lang-cur">{{ langActive }}</span><span class="ps-lang-cell ps-lang-next">{{ langTarget }}</span></span></span></button>
@@ -1608,10 +1609,10 @@ shop/src/main/java/acme/cart/CartItemRepository.java:31</pre>
         <a href="#comparatif" data-nontech-only="">{{ navComparison }}</a>
         <a href="#license" data-nontech-only="" data-hide-rse="">{{ navLicense }}</a>
         <a href="#security" data-nontech-only="">{{ navSecurity }}</a>
-        <a data-plain href="{{ synHref }}">{{ navSyn }} <span style="font-size:11px;opacity:.7">→</span></a> <a data-plain href="{{ guideBase }}">{{ navDocs }} <span style="font-size:11px;opacity:.7">→</span></a>
-        <a data-plain href="{{ refBase }}">{{ navRef }} <span style="font-size:11px;opacity:.7">→</span></a>
-        <a data-plain href="{{ whoHref }}">{{ navWho }} <span style="font-size:11px;opacity:.7">→</span></a>
-        <a data-plain href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/CONTRIBUTING.md#what-to-contribute-by-difficulty" target="_blank" rel="noopener" data-tech-only="">{{ navContrib }} <span style="font-size:11px;opacity:.7">↗</span></a>
+        <a data-plain href="{{ synHref }}" target="_blank" rel="noopener">{{ navSyn }} <span class="ps-sr">{{ navNewTab }}</span> <span style="font-size:11px;opacity:.7">→</span></a> <a data-plain href="{{ guideBase }}" target="_blank" rel="noopener">{{ navDocs }} <span class="ps-sr">{{ navNewTab }}</span> <span style="font-size:11px;opacity:.7">→</span></a>
+        <a data-plain href="{{ refBase }}" target="_blank" rel="noopener">{{ navRef }} <span class="ps-sr">{{ navNewTab }}</span> <span style="font-size:11px;opacity:.7">→</span></a>
+        <a data-plain href="{{ whoHref }}" target="_blank" rel="noopener">{{ navWho }} <span class="ps-sr">{{ navNewTab }}</span> <span style="font-size:11px;opacity:.7">→</span></a>
+        <a data-plain href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/CONTRIBUTING.md#what-to-contribute-by-difficulty" target="_blank" rel="noopener" data-tech-only="">{{ navContrib }} <span class="ps-sr">{{ navNewTab }}</span> <span style="font-size:11px;opacity:.7">↗</span></a>
       </nav>
     </div>
   </header>
@@ -2990,7 +2991,7 @@ class Component extends DCLogic {
         heroTitle: 'Spot the wasted I/O in your traces. Price it in energy and carbon.',
         heroSub: 'Perf Sentinel catches N+1s, redundant calls, slow queries and fanout in your OpenTelemetry traces, as a CI quality gate or an OTLP daemon, then turns every avoidable I/O into energy and CO₂.',
         ctaHow: 'How it works', ctaCarbon: 'The carbon side', ctaStart: 'Get started',
-        navLicense: 'License', navDocs: 'Guide', navRef: 'Reference', navWho: 'Who uses it', navContrib: 'Contribute', navSyn: 'Synoptic', embedSyn: 'SYNOPTIC', synDet: 'See the N+1 detector at work, in the synoptic', synModes: 'The four deployments on the synoptic map', synHub: 'The Hub from the inside, in the synoptic', synGo: 'Follow the energy and carbon computation, in the synoptic',
+        navLicense: 'License', navDocs: 'Guide', navRef: 'Reference', navWho: 'Who uses it', navContrib: 'Contribute', navSyn: 'Synoptic', navNewTab: '(opens in a new tab)', embedSyn: 'SYNOPTIC', synDet: 'See the N+1 detector at work, in the synoptic', synModes: 'The four deployments on the synoptic map', synHub: 'The Hub from the inside, in the synoptic', synGo: 'Follow the energy and carbon computation, in the synoptic',
         navSecurity: 'Security', navDetection: 'Detection', navStack: 'Stack', navModes: 'Deploy', navPerf: 'Performance',
         secEyebrow: '// for your security team',
         secTitle: 'What your security team will check, and where to find it',
@@ -3225,7 +3226,7 @@ class Component extends DCLogic {
         heroTitle: 'Détectez les I/O gaspillées de vos traces. Chiffrez-⁠les en énergie et carbone.',
         heroSub: 'Perf Sentinel repère les N+1, appels redondants, requêtes lentes et fanout dans vos traces OpenTelemetry, en quality gate CI ou en daemon OTLP, puis convertit chaque I/O évitable en énergie et en CO₂.',
         ctaHow: 'Comment ça marche', ctaCarbon: 'Le volet carbone', ctaStart: 'Démarrer',
-        navLicense: 'Licence', navDocs: 'Guide', navRef: 'Référence', navWho: 'Qui l’utilise', navContrib: 'Contribuer', navSyn: 'Synoptique', embedSyn: 'SYNOPTIQUE', synDet: 'Voir le détecteur N+1 à l\'œuvre, dans le synoptique', synModes: 'Les quatre déploiements sur la carte du synoptique', synHub: 'Le Hub de l\'intérieur, dans le synoptique', synGo: 'Suivre le calcul énergie et carbone, dans le synoptique',
+        navLicense: 'Licence', navDocs: 'Guide', navRef: 'Référence', navWho: 'Qui l’utilise', navContrib: 'Contribuer', navSyn: 'Synoptique', navNewTab: '(s’ouvre dans un nouvel onglet)', embedSyn: 'SYNOPTIQUE', synDet: 'Voir le détecteur N+1 à l\'œuvre, dans le synoptique', synModes: 'Les quatre déploiements sur la carte du synoptique', synHub: 'Le Hub de l\'intérieur, dans le synoptique', synGo: 'Suivre le calcul énergie et carbone, dans le synoptique',
         navSecurity: 'Sécurité', navDetection: 'Détection', navStack: 'Technologies', navModes: 'Déploiement', navPerf: 'Performance',
         secEyebrow: '// pour votre DSI',
         secTitle: 'Ce que votre DSI vérifiera, et où le trouver',
@@ -3613,7 +3614,7 @@ class Component extends DCLogic {
       ctaHowHref: t.ctaHowHref || '#modes', ctaCarbonHref: t.ctaCarbonHref || '#greenops',
       ctaEndA: t.ctaEndA || t.ctaHow, ctaEndAHref: t.ctaEndAHref || t.ctaHowHref || '#modes', ctaEndB: t.ctaEndB || t.ctaCarbon, ctaEndBHref: t.ctaEndBHref || t.ctaCarbonHref || '#greenops',
       navSecurity: t.navSecurity, navDetection: t.navDetection, navStack: t.navStack, navModes: t.navModes, navPerf: t.navPerf, secEyebrow: t.secEyebrow, secTitle: t.secTitle, secIntro: t.secIntro, secPoints: t.secPoints, secMore: t.secMore, secMoreHref: lang === 'fr' ? '/docs/fr/SECURITY-OVERVIEW' : '/docs/SECURITY-OVERVIEW',
-      navLicense: t.navLicense, navDocs: t.navDocs, navRef: t.navRef, navWho: t.navWho, navContrib: t.navContrib, whoHref, whoJoinHref: whoHref + '#figurer', techHref, navSyn: t.navSyn, embedSyn: t.embedSyn, synDet: t.synDet, synModes: t.synModes, synHub: t.synHub, synGo: t.synGo, synHref: '/synoptique/?lang=' + lang, synDetHref: '/synoptique/?lang=' + lang + '#niveau=core&mode=cli&etage=4&regle=rep', synModesHref: '/synoptique/?lang=' + lang + '#niveau=carte&mode=cli', synHubHref: '/synoptique/?lang=' + lang + '#niveau=hub&mode=cli', synGoHref: '/synoptique/?lang=' + lang + '#niveau=core&mode=cli&etage=6', refBase, guideBase, homeBase, licEyebrow: t.licEyebrow,licTitleA: t.licTitleA, licTitleB: t.licTitleB, licIntro: t.licIntro,
+      navLicense: t.navLicense, navDocs: t.navDocs, navRef: t.navRef, navWho: t.navWho, navContrib: t.navContrib, whoHref, whoJoinHref: whoHref + '#figurer', techHref, navSyn: t.navSyn, navNewTab: t.navNewTab, embedSyn: t.embedSyn, synDet: t.synDet, synModes: t.synModes, synHub: t.synHub, synGo: t.synGo, synHref: '/synoptique/?lang=' + lang, synDetHref: '/synoptique/?lang=' + lang + '#niveau=core&mode=cli&etage=4&regle=rep', synModesHref: '/synoptique/?lang=' + lang + '#niveau=carte&mode=cli', synHubHref: '/synoptique/?lang=' + lang + '#niveau=hub&mode=cli', synGoHref: '/synoptique/?lang=' + lang + '#niveau=core&mode=cli&etage=6', refBase, guideBase, homeBase, licEyebrow: t.licEyebrow,licTitleA: t.licTitleA, licTitleB: t.licTitleB, licIntro: t.licIntro,
       licC1Title: t.licC1Title, licC1Body: t.licC1Body, licC2Title: t.licC2Title, licC2Body: t.licC2Body,
       licCondTitle: t.licCondTitle, licCondBody: t.licCondBody, licDisclaimer: t.licDisclaimer,
       installCommand: install,
