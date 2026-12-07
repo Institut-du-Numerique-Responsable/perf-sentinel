@@ -293,7 +293,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Status:** dataset
 - **Read:** dataset portal checked 2026-12. The levels embedded in Perf Sentinel were not re-derived from it.
 - **Establishes:** Consumption-based carbon intensity per grid zone, yearly and hourly.
-- **Used in Perf Sentinel for:** the subnational rows of `MANUAL_CARBON_ROWS` in `score/carbon.rs` and the levels to which some hourly profiles are rescaled (`score/carbon_profiles.rs`: France, Germany, Belgium, Brazil), [LIMITATIONS.md, hourly carbon profiles](LIMITATIONS.md#hourly-carbon-profiles).
+- **Used in Perf Sentinel for:** the subnational rows of `MANUAL_CARBON_ROWS` in `score/carbon.rs` and the levels to which some hourly profiles are rescaled (`score/carbon_profiles.rs`: France, Germany, Brazil), [LIMITATIONS.md, hourly carbon profiles](LIMITATIONS.md#hourly-carbon-profiles).
 
 ### Electricity Maps API
 

@@ -293,7 +293,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Statut :** jeu de données
 - **Lecture :** portail des jeux de données vérifié en 2026-12. Les niveaux embarqués dans Perf Sentinel n'en ont pas été redérivés.
 - **Établit :** L'intensité carbone fondée sur la consommation par zone du réseau, annuelle et horaire.
-- **Utilisée dans Perf Sentinel pour :** les lignes infranationales de `MANUAL_CARBON_ROWS` dans `score/carbon.rs` et les niveaux auxquels certains profils horaires sont recalés (`score/carbon_profiles.rs` : France, Allemagne, Belgique, Brésil), [LIMITATIONS-FR.md, profils carbone horaires](LIMITATIONS-FR.md#profils-carbone-horaires).
+- **Utilisée dans Perf Sentinel pour :** les lignes infranationales de `MANUAL_CARBON_ROWS` dans `score/carbon.rs` et les niveaux auxquels certains profils horaires sont recalés (`score/carbon_profiles.rs` : France, Allemagne, Brésil), [LIMITATIONS-FR.md, profils carbone horaires](LIMITATIONS-FR.md#profils-carbone-horaires).
 
 ### Electricity Maps API
 

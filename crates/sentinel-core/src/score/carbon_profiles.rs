@@ -9,8 +9,8 @@
 //! - ENTSO-E Transparency Platform: hourly generation data for European bidding zones
 //! - EIA Open Data API: hourly generation by fuel type for US Balancing Authorities
 //! - AEMO NEM: 5-min generation data for Australia (aggregated to hourly)
-//! - Electricity Maps: consumption-based levels (2023-2024) to which the France,
-//!   Germany, Belgium and Brazil profiles are rescaled
+//! - Electricity Maps: consumption-based levels to which the France (2023-2024),
+//!   Germany (2024) and Brazil (2023-2024) profiles are rescaled
 //! - Hand estimates: the Japan, Singapore, India, Brazil and Quebec shapes, with
 //!   no traceable publication (see each block)
 //! - Cloud Carbon Footprint (CCF): annual grid intensities cross-reference
@@ -449,8 +449,8 @@ pub(crate) static FLAT_YEAR_PROFILES: &[(&str, [f64; 24])] = &[
     ),
     // Belgium (europe-west1): nuclear + gas. Moderate diurnal variation.
     // Nuclear provides ~50% baseload and gas fills the rest.
-    // Shape: ENTSO-E, Elia. Level rescaled to the Electricity Maps
-    // 2023-2024 consumption-based mean (165). Annual: 109.3.
+    // Shape: ENTSO-E, Elia. Level renormalized to the Ember annual row
+    // of the carbon table. Annual: 109.3.
     (
         "europe-west1",
         [
