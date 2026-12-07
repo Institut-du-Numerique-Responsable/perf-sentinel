@@ -61,7 +61,7 @@ serde_path_to_error = "0.1.20"
 # breaking the hash of an untampered report. This feature makes parsing exact.
 # `raw_value`: the Jaeger v3 search wraps each OTLP JSON document in
 # `{"result": ...}`, borrowed as raw bytes and handed to the OTLP JSON parser.
-serde_json = { version = "1.0.154", features = ["float_roundtrip", "raw_value"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip", "raw_value"] }
 tracing = "0.1.44"
 thiserror = "2.0.21"
 toml = "1.2.3"

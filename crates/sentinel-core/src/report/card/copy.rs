@@ -48,6 +48,7 @@ type Forms = [&'static str; 2];
 
 /// One language. Story sentences are templates with `{lead}`, `{before}`,
 /// `{n}` and `{threshold}`, filled by [`fill`].
+#[cfg_attr(test, derive(Debug))]
 pub(crate) struct Words {
     decimal: char,
     group: char,
@@ -112,7 +113,7 @@ pub(crate) struct Words {
     curve_against: &'static str,
     families: [&'static str; 3],
 
-    measured_on: &'static str,
+    observed_on: &'static str,
     restart: &'static str,
     traffic: &'static str,
     org: &'static str,
@@ -125,7 +126,7 @@ pub(crate) struct Words {
     pub(crate) lower_is_better: &'static str,
     pub(crate) slowest_before: &'static str,
     pub(crate) alert_threshold: &'static str,
-    pub(crate) measured_with: &'static str,
+    pub(crate) analysed_with: &'static str,
     pub(crate) verify: &'static str,
     pub(crate) verify_url: &'static str,
     pub(crate) check_title: &'static str,
@@ -220,7 +221,7 @@ const EN: Words = Words {
     factor: "1 {unit} = {factor} CO2e.",
     source: "Source: {source}, {vintage}",
 
-    collective: "{n} {fixes} {confirmed} by measurement, across {s} {services}",
+    collective: "{n} {fixes} {confirmed} by observation, across {s} {services}",
     fixes: ["fix", "fixes"],
     confirmed: ["confirmed", "confirmed"],
     services: ["service", "services"],
@@ -232,20 +233,20 @@ const EN: Words = Words {
         "How the work was ordered",
     ],
 
-    measured_on: "Measured on {names}, {days}",
+    observed_on: "Observed on {names}, {days}",
     restart: ", {days} with a restart",
     traffic: ", on {p} of traffic",
     org: "Organisation, as declared: {name}",
     generated: "Generated on {date}",
 
-    fix_confirmed: "Fix confirmed by measurement",
-    fixes_confirmed: "Fixes confirmed by measurement",
+    fix_confirmed: "Fix confirmed by observation",
+    fixes_confirmed: "Fixes confirmed by observation",
     what_was_fixed: "What was fixed",
     curve_what: "Share of the work that was avoidable",
     lower_is_better: "The lower, the better.",
     slowest_before: "Slowest runs, before the fix",
     alert_threshold: "Alert threshold",
-    measured_with: "Measured with Perf Sentinel, free software carried by the Institut du Numérique Responsable",
+    analysed_with: "Analysed with Perf Sentinel, free software carried by the Institut du Numérique Responsable",
     verify: "Check it and read the method:",
     verify_url: "perf-sentinel.dev/verifier",
     check_title: "Check these figures",
@@ -254,7 +255,7 @@ const EN: Words = Words {
     pdf_title: "Perf Sentinel card",
     why: [
         "Every unnecessary operation costs server time, energy and sometimes waiting.",
-        "Measuring them shows where the application can do the same work with less.",
+        "Counting them shows where the application can do the same work with less.",
     ],
 };
 
@@ -342,7 +343,7 @@ const FR: Words = Words {
     factor: "1 {unit} = {factor} CO2e.",
     source: "Source\u{a0}: {source}, {vintage}",
 
-    collective: "{n} {fixes} {confirmed} par la mesure, sur {s} {services}",
+    collective: "{n} {fixes} {confirmed} par l'observation, sur {s} {services}",
     fixes: ["correction", "corrections"],
     confirmed: ["confirmée", "confirmées"],
     services: ["service", "services"],
@@ -354,20 +355,20 @@ const FR: Words = Words {
         "Ordre dans lequel le travail était fait",
     ],
 
-    measured_on: "Mesuré sur {names}, {days}",
+    observed_on: "Observé sur {names}, {days}",
     restart: ", {days} avec redémarrage",
     traffic: ", sur {p} du trafic",
     org: "Organisation déclarée\u{a0}: {name}",
     generated: "Généré le {date}",
 
-    fix_confirmed: "Correction confirmée par la mesure",
-    fixes_confirmed: "Corrections confirmées par la mesure",
+    fix_confirmed: "Correction confirmée par l'observation",
+    fixes_confirmed: "Corrections confirmées par l'observation",
     what_was_fixed: "Ce qui a été corrigé",
     curve_what: "Part du travail évitable",
     lower_is_better: "Plus c'est bas, mieux c'est.",
     slowest_before: "Passages les plus lents, avant la correction",
     alert_threshold: "Seuil d'alerte",
-    measured_with: "Mesuré avec Perf Sentinel, logiciel libre porté par l'Institut du Numérique Responsable",
+    analysed_with: "Analysé avec Perf Sentinel, logiciel libre porté par l'Institut du Numérique Responsable",
     verify: "Vérifiez la carte et lisez la méthode\u{a0}:",
     verify_url: "perf-sentinel.dev/verifier",
     check_title: "Vérifiez ces chiffres",
@@ -376,7 +377,7 @@ const FR: Words = Words {
     pdf_title: "Carte Perf Sentinel",
     why: [
         "Chaque opération inutile coûte du temps de serveur, de l'énergie et parfois de l'attente.",
-        "Les mesurer montre où l'application peut faire le même travail avec moins.",
+        "Les compter montre où l'application peut faire le même travail avec moins.",
     ],
 };
 
@@ -1016,7 +1017,7 @@ pub(crate) fn scope_line(payload: &FullPayload) -> String {
         )
     };
     let mut line = fill(
-        w.measured_on,
+        w.observed_on,
         &[("names", &names.join(", ")), ("days", &days_text(days))],
     );
     if scope.restart_days > 0 {
@@ -1127,6 +1128,49 @@ mod tests {
         equivalence_count, equivalence_count_high, find_equivalence, printed_co2_high_ug,
     };
     use serde_json::{Value, json};
+
+    /// Phrasings that say more than the card holds, the Hub's `OVERCLAIMS`
+    /// (tests/text.test.js) narrowed to the card: its counts are observed and
+    /// its CO2 is estimated, so no form of "measure" fits anywhere on it.
+    const OVERCLAIMS: [(Lang, &str); 2] = [
+        (
+            Lang::En,
+            r"\bmeasur\w*|\baccura\w*|\b(?:real|actual|true) (?:energy|consumption|carbon|co2|emissions?|power)\b|\bsav(?:e|es|ed|ing|ings)\b|\bcaused by\b|\bdue to\b|\bupper bound\b|\bcosts? in carbon\b|\bhalf (?:and|to) (?:twice|double)\b|\bfactor of (?:two|2)\b|\bbracket\w*|\bdoubled?\b|×\s?2\b|\b2\s?×|\bunbiased\b|\bsignificant(?:ly)?\b|\bstatistically\b|\btamper-?proof\b",
+        ),
+        (
+            Lang::Fr,
+            r"\bmesur\w*|\b(?:chiffre|estimation|valeur|calcul)s? précise?s?\b|\b(?:énergie|consommation|carbone|co2|émissions?|puissance) (?:réelle?s?|vraie?s?)\b|\béconomi\w*|\bgagn(?:é|ée|és|ées|er|e|ent)\b|\bd[ûu]e?s? à\b|\bborne supérieure\b|\bco[ûu]t\w* en carbone\b|\bmoitié (?:et|à) (?:le )?double\b|\ble double\b|\bfacteur (?:deux|2)\b|\bfourchette\w*|×\s?2\b|\b2\s?×|\bnon[- ]biaisée?s?\b|\bnon manipulable\b|\bsignificati\w*|\bstatistiquement\b|\bcalibrée?s? à l'exécution\b|\binfalsifiable\b",
+        ),
+    ];
+
+    fn overclaims(lang: Lang, text: &str) -> Vec<String> {
+        let pattern = OVERCLAIMS.iter().find(|(l, _)| *l == lang).unwrap().1;
+        let re = regex::RegexBuilder::new(pattern)
+            .case_insensitive(true)
+            .build()
+            .unwrap();
+        re.find_iter(&text.replace("\\u{a0}", " "))
+            .map(|m| m.as_str().to_owned())
+            .collect()
+    }
+
+    #[test]
+    fn no_card_copy_claims_more_than_the_card_holds() {
+        // The net catches the wording this release replaced.
+        assert_eq!(
+            overclaims(Lang::En, "Fix confirmed by measurement, half to twice"),
+            ["measurement", "half to twice"]
+        );
+        assert_eq!(
+            overclaims(Lang::Fr, "Correction confirmée par la mesure, l'économie"),
+            ["mesure", "économie"]
+        );
+        for lang in [Lang::En, Lang::Fr] {
+            let all = format!("{:?}", words(lang));
+            assert!(all.contains(words(lang).fix_confirmed), "{lang:?}");
+            assert_eq!(overclaims(lang, &all), Vec::<String>::new(), "{lang:?}");
+        }
+    }
 
     const LANGS: [Lang; 2] = [Lang::En, Lang::Fr];
     const ALL_TYPES: [FindingType; 12] = [
@@ -1655,10 +1699,12 @@ mod tests {
     #[test]
     fn the_collective_line_compares_with_the_period_before() {
         let en = collective_lines(&payload(collective_input(), Lang::En));
-        assert!(en.contains(&"7 fixes confirmed by measurement, across 3 services,".to_owned()));
+        assert!(en.contains(&"7 fixes confirmed by observation, across 3 services,".to_owned()));
         assert!(en.contains(&"against 5 the month before".to_owned()));
         let fr = collective_lines(&payload(collective_input(), Lang::Fr));
-        assert!(fr.contains(&"7 corrections confirmées par la mesure, sur 3 services,".to_owned()));
+        assert!(
+            fr.contains(&"7 corrections confirmées par l'observation, sur 3 services,".to_owned())
+        );
         assert!(fr.contains(&"contre 5 le mois précédent".to_owned()));
         let mut input = collective_input();
         input["figures"]
@@ -1668,12 +1714,12 @@ mod tests {
         let lines = collective_lines(&payload(input.clone(), Lang::En));
         assert_eq!(
             lines,
-            ["7 fixes confirmed by measurement, across 3 services"]
+            ["7 fixes confirmed by observation, across 3 services"]
         );
         let lines = collective_lines(&payload(input, Lang::Fr));
         assert_eq!(
             lines,
-            ["7 corrections confirmées par la mesure, sur 3 services"]
+            ["7 corrections confirmées par l'observation, sur 3 services"]
         );
         for lang in LANGS {
             for family in ["extra_calls", "slow_calls", "call_architecture"] {
@@ -1717,19 +1763,19 @@ mod tests {
         }
         assert_eq!(
             scope(0, 1000, Lang::En),
-            "Measured on prod-eu, production, 30 days"
+            "Observed on prod-eu, production, 30 days"
         );
         assert_eq!(
             scope(0, 1000, Lang::Fr),
-            "Mesuré sur prod-eu, production, 30 jours"
+            "Observé sur prod-eu, production, 30 jours"
         );
         assert_eq!(
             scope_line(&payload(curve_input(), Lang::En)),
-            "Measured on prod-eu, production, 92 days"
+            "Observed on prod-eu, production, 92 days"
         );
         assert_eq!(
             scope_line(&payload(curve_input(), Lang::Fr)),
-            "Mesuré sur prod-eu, production, 92 jours"
+            "Observé sur prod-eu, production, 92 jours"
         );
     }
 
@@ -1835,7 +1881,7 @@ mod tests {
             why_it_matters(Lang::En),
             [
                 "Every unnecessary operation costs server time, energy and sometimes waiting.",
-                "Measuring them shows where the application can do the same work with less.",
+                "Counting them shows where the application can do the same work with less.",
             ]
         );
         assert_eq!(why_it_matters(Lang::Fr).len(), 2);
@@ -1870,7 +1916,7 @@ mod tests {
     #[test]
     fn brand_split_marks_the_two_names() {
         for lang in LANGS {
-            let sentence = words(lang).measured_with;
+            let sentence = words(lang).analysed_with;
             let parts = brand_split(sentence);
             assert_eq!(
                 parts.iter().map(|(_, part)| *part).collect::<String>(),
@@ -1883,7 +1929,7 @@ mod tests {
                 .collect();
             assert_eq!(names, BRAND_NAMES, "{lang:?}");
         }
-        let french = brand_split(words(Lang::Fr).measured_with);
+        let french = brand_split(words(Lang::Fr).analysed_with);
         let institute = french
             .iter()
             .position(|&part| part == (true, BRAND_NAMES[1]))
@@ -1901,12 +1947,12 @@ mod tests {
     #[test]
     fn the_mention_copy_did_not_change() {
         assert_eq!(
-            words(Lang::En).measured_with,
-            "Measured with Perf Sentinel, free software carried by the Institut du Numérique Responsable"
+            words(Lang::En).analysed_with,
+            "Analysed with Perf Sentinel, free software carried by the Institut du Numérique Responsable"
         );
         assert_eq!(
-            words(Lang::Fr).measured_with,
-            "Mesuré avec Perf Sentinel, logiciel libre porté par l'Institut du Numérique Responsable"
+            words(Lang::Fr).analysed_with,
+            "Analysé avec Perf Sentinel, logiciel libre porté par l'Institut du Numérique Responsable"
         );
     }
 }

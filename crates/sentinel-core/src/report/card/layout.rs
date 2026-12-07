@@ -1047,10 +1047,10 @@ fn proof_band(ops: &mut Vec<Op>, payload: &FullPayload, modules: &[Vec<bool>]) {
     place(ops, b, (band_top, band_top + PROOF_BAND_PX));
 }
 
-/// "Measured with Perf Sentinel, …": the two brand names in bold,
+/// "Analysed with Perf Sentinel, …": the two brand names in bold,
 /// underlined, in the brand green, the rest in the grey of the band.
 fn mention(b: &mut Block, lang: Lang, size: f32, line: f32) {
-    let runs: Vec<Run<'_>> = brand_split(words(lang).measured_with)
+    let runs: Vec<Run<'_>> = brand_split(words(lang).analysed_with)
         .into_iter()
         .map(|(name, text)| {
             if name {
@@ -1627,9 +1627,9 @@ mod tests {
                 match input["angle"].as_str() {
                     Some("story") => {
                         let (fix, seen) = match lang {
-                            Lang::En => ("Fix confirmed by measurement", "Seen on 20 August 2026"),
+                            Lang::En => ("Fix confirmed by observation", "Seen on 20 August 2026"),
                             Lang::Fr => (
-                                "Correction confirmée par la mesure",
+                                "Correction confirmée par l'observation",
                                 "Observé le 20 août 2026",
                             ),
                         };
@@ -1640,11 +1640,11 @@ mod tests {
                     Some("collective") => {
                         let (fixes, against) = match lang {
                             Lang::En => (
-                                "fixes confirmed by measurement",
+                                "fixes confirmed by observation",
                                 "against 5 the month before",
                             ),
                             Lang::Fr => (
-                                "corrections confirmées par la mesure",
+                                "corrections confirmées par l'observation",
                                 "contre 5 le mois précédent",
                             ),
                         };
@@ -2087,8 +2087,8 @@ mod tests {
     /// underline of its last name, if any.
     fn mention_ops(page: &[Op], lang: Lang, size: f32) -> &[Op] {
         let first = match lang {
-            Lang::En => "Measured",
-            Lang::Fr => "Mesuré",
+            Lang::En => "Analysed",
+            Lang::Fr => "Analysé",
         };
         let in_mention = |op: &Op, wanted: &dyn Fn(&str) -> bool| matches!(op, Op::Text { size: s, text, .. } if same(*s, size) && wanted(text));
         let start = page
