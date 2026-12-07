@@ -45,6 +45,7 @@ Perf Sentinel's user-facing documentation. For deep design rationale aimed at co
 | [RUNBOOK.md](RUNBOOK.md)               | Incident runbook: symptom-driven troubleshooting for production deployments                   |
 | [ENERGY.md](ENERGY.md)                 | Plain-language synthesis: how counts become kWh and gCO2, per configured option, with sources |
 | [METHODOLOGY.md](METHODOLOGY.md)       | Calculation chain from traces to `efficiency_score`, `energy_kwh`, `carbon_kgco2eq`           |
+| [SOURCES.md](SOURCES.md)               | Every scientific source, its status, what it establishes and what it backs in Perf Sentinel   |
 | [INSTANCE-TYPES.md](INSTANCE-TYPES.md) | Every `instance_type` carrying an embedded power profile, with its idle and max wattage       |
 | [LIMITATIONS.md](LIMITATIONS.md)       | Known trade-offs, upstream constraints, detection boundaries                                  |
 
