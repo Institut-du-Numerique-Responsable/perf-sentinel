@@ -4,6 +4,10 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+### Added
+
+- The Sources CI workflow also runs `scripts/check_sources_registry.py`, which checks the registry's structure, statuses, read levels and French mirror: every entry carries its fields, a status and a read level from the closed lists, and the same status, read level, domain and "Does not support" line as its French twin.
+
 ### Changed
 
 - The default disclosure disclaimer on the optimization potential now says it is an attributional share of the period's energy, in proportion to the avoidable operations, and not a forecast of what a fix saves.
