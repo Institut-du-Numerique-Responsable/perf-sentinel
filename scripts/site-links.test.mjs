@@ -9,14 +9,14 @@ import { chromium, open as openPage } from './page-test-helpers.mjs';
 const CONTRIB = 'https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/CONTRIBUTING.md#what-to-contribute-by-difficulty';
 const L = {
   en: {
-    home: '/', guide: '/guide', refs: '/references', tech: '/technologies', ref: 'Reference', who: 'Who uses it', contrib: 'Contribute', newTab: '(opens in a new tab)', src: '/sources', srcText: 'Scientific sources and their status',
+    home: '/', guide: '/guide', refs: '/references', tech: '/technologies', ref: 'Reference', who: 'Who uses it', contrib: 'Contribute', newTab: '(opens in a new tab)', src: '/sources', srcText: 'Scientific sources',
     gov: 'Who uses Perf Sentinel', stackGuide: '/docs/INSTRUMENTATION', stackQ: 'Is your technology missing from this grid?', stackL: 'See where it stands and how to add it',
     mat: 'See who uses it', pub: 'Get listed among the organisations that use it',
     qsLink: 'technologies table', qsSentence: 'The technologies table says where yours stands.',
     docsT: 'Technologies', docsD: 'What Perf Sentinel supports, technology by technology',
   },
   fr: {
-    home: '/fr/', guide: '/fr/guide', refs: '/fr/references', tech: '/fr/technologies', ref: 'Référence', who: 'Qui l’utilise', contrib: 'Contribuer', newTab: '(s’ouvre dans un nouvel onglet)', src: '/fr/sources', srcText: 'Sources scientifiques et leur statut',
+    home: '/fr/', guide: '/fr/guide', refs: '/fr/references', tech: '/fr/technologies', ref: 'Référence', who: 'Qui l’utilise', contrib: 'Contribuer', newTab: '(s’ouvre dans un nouvel onglet)', src: '/fr/sources', srcText: 'Sources scientifiques',
     gov: 'Qui utilise Perf Sentinel', stackGuide: '/docs/fr/INSTRUMENTATION', stackQ: 'Votre technologie n’est pas dans cette grille ?', stackL: 'Voir où elle en est et comment l’ajouter',
     mat: 'Voir qui l’utilise', pub: 'Figurer parmi les organisations qui l’utilisent',
     qsLink: 'tableau des technologies', qsSentence: 'Le tableau des technologies dit où en est la vôtre.',

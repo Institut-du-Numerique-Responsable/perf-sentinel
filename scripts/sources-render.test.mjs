@@ -49,7 +49,7 @@ test('the sections come in the order of the spec, each with its id', () => {
 
 test('no-js shows every figure panel', () => {
   for (const lang of LANGS) {
-    const t = lang === 'en' ? 'What these sources do not support' : 'Ce que ces sources ne soutiennent pas';
+    const t = lang === 'en' ? 'Sources that do not support this figure' : 'Sources qui ne soutiennent pas ce chiffre';
     for (const f of REGISTRY[lang].figures) {
       const p = panelOf(MAIN[lang], f);
       assert.equal(p.includes(`<div class="nsb"><h4 class="no">${t}</h4>`), f.notSupportedBy.length > 0, `${lang} ${f.ident}`);
