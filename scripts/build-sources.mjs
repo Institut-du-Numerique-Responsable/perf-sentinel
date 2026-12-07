@@ -90,7 +90,6 @@ const COPY = {
     cites: (n) => (n ? `Cites ${n === 1 ? 'an entry' : `${n} entries`}` : 'Cites no entry'),
     corrections: 'Corrections',
     corrCols: ['Date or version', 'What was published', 'What is corrected', 'Commit or version'],
-    propose: 'Report an error or propose a source',
     howToAdd: 'How to add a source',
     howToRead: 'How to read an entry',
     reportGithub: 'Report an error on GitHub',
@@ -161,7 +160,6 @@ const COPY = {
     cites: (n) => (n ? `Cite ${n === 1 ? 'une entrée' : `${n} entrées`}` : 'N’en cite aucune'),
     corrections: 'Corrections',
     corrCols: ['Date ou version', 'Ce qui était publié', 'Ce qui est corrigé', 'Commit ou version'],
-    propose: 'Signaler une erreur ou proposer une source',
     howToAdd: 'Ajouter une source',
     howToRead: 'Lire une entrée',
     reportGithub: 'Signaler une erreur sur GitHub',
@@ -479,6 +477,8 @@ function allSources(reg, t, lang) {
   return `<section id="all-sources" class="all" aria-labelledby="h-all"><div class="head"><h2 id="h-all">${fill(t.allSources, { n: c.total })}</h2>${tools}</div>${doms}${none}</section>`;
 }
 
+// The figures and propose headings reuse the contents labels (t.toc), so the two read the same; t.figures
+// stays the registry's own heading, kept for the French alias and the empty-section message.
 function figuresTable(reg, t, lang) {
   const alias = slug(t.figures) === 'figures' ? '' : `<span id="${esc(slug(t.figures))}" class="alias"></span>`;
   const prose = reg.prose.figures.map((b) => (b.items
@@ -490,7 +490,7 @@ function figuresTable(reg, t, lang) {
     `<td class="fg"><span class="ids">${idents(f)}</span>${fileOf(f, t, lang)}</td>` +
     `<td class="kt"><span class="kind ${f.kind}">${KIND_MARK[f.kind]}${t.kinds[f.kind]}</span><span class="tm">${t.terms[f.term]}</span></td><td class="w">${field(f.html.why, lang, `${f.ident}: why`)}</td>` +
     `<td class="gr"><span>${t.cites(f.restsOn.length)}</span><span class="cik ${f.ciChecked ? 'y' : 'n'}">${CI_MARK[f.ciChecked]}${label(f.ciChecked ? t.ciChecked : t.ciNot)}</span></td></tr>`).join('');
-  return `<section id="figures" class="bsec" aria-labelledby="h-figures"><span id="${t.judgementAlias}" class="alias"></span>${alias}${head(`<h2 id="h-figures">${t.figures}</h2>`, prose)}` +
+  return `<section id="figures" class="bsec" aria-labelledby="h-figures"><span id="${t.judgementAlias}" class="alias"></span>${alias}${head(`<h2 id="h-figures">${t.toc.figures}</h2>`, prose)}` +
     `<div class="tw"><table class="ft"><thead><tr>${t.cols.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
@@ -525,7 +525,7 @@ function propose(reg, t, lang) {
     `<button type="button" class="copy" id="tpl-copy" aria-describedby="tpl-cap" data-done="${esc(t.copyDone)}" data-fail="${esc(t.copyFail)}" data-copied="${esc(t.copied)}" hidden>${COPY_ICON}<span>${t.copy}</span></button></figcaption>` +
     `${blocks(read.slice(at, at + 1), lang, 'how to read')}<p class="sr" id="tpl-msg" role="status"></p></figure></div>`;
   return `<section id="propose" class="bsec" aria-labelledby="h-propose">` +
-    head(`<h2 id="h-propose">${t.propose}</h2>`, `<h3 id="${esc(slug(t.howToRead))}">${t.howToRead}</h3>${blocks(at < 0 ? read : read.slice(0, lead), lang, 'how to read')}`) +
+    head(`<h2 id="h-propose">${t.toc.propose}</h2>`, `<h3 id="${esc(slug(t.howToRead))}">${t.howToRead}</h3>${blocks(at < 0 ? read : read.slice(0, lead), lang, 'how to read')}`) +
     `<div class="add">${tpl}<div class="addc"><h3 id="${esc(slug(t.howToAdd))}">${t.howToAdd}</h3>${blocks(reg.prose.howToAdd, lang, 'how to add')}</div></div>` +
     `<p class="btns"><a class="btn" href="${REPO}/issues/new?title=Sources%3A%20" target="_blank" rel="noopener">${t.reportGithub}${EXT}</a>` +
     `<a class="btn" href="${REPO}/blob/main/${REGISTRY_FILE[lang]}" target="_blank" rel="noopener">${t.readRegistry}${EXT}</a></p></section>`;

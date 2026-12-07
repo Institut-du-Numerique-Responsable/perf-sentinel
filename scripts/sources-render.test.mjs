@@ -358,6 +358,20 @@ test('the contents list ships open, every link resolving to an id of the page', 
   }
 });
 
+test('the figures and propose headings read as their contents labels, every id and alias staying put', () => {
+  const labels = { en: { figures: 'All figures', propose: 'Read and propose a source' }, fr: { figures: 'Tous les chiffres', propose: 'Lire et proposer une source' } };
+  const aliases = { en: ['judgement-factors', 'how-to-read-an-entry'], fr: ['facteurs-de-jugement', 'chiffres', 'lire-une-entrée'] };
+  for (const lang of LANGS) {
+    const toc = block(MAIN[lang], '<details class="toc" id="toc" open>', '</details>');
+    for (const id of ['figures', 'propose']) {
+      assert.ok(toc.includes(`<a href="#${id}">${labels[lang][id]}</a>`), `${lang} #${id}: the contents label`);
+      assert.ok(MAIN[lang].includes(`<section id="${id}" class="bsec" aria-labelledby="h-${id}">`), `${lang} #${id}: the section id`);
+      assert.equal(occurrences(MAIN[lang], `<h2 id="h-${id}">${labels[lang][id]}</h2>`), 1, `${lang} #${id}: the same words as its heading`);
+    }
+    for (const alias of aliases[lang]) assert.equal(occurrences(MAIN[lang], ` id="${alias}"`), 1, `${lang} #${alias}`);
+  }
+});
+
 test('the template has its caption and a labelled copy button, the figures table one link per constant', () => {
   for (const [lang, caption, label] of [['en', 'Markdown template for an entry, to copy into <code>docs/SOURCES.md</code>', 'Copy'],
     ['fr', 'Modèle d’entrée en Markdown, à recopier dans <code>docs/FR/SOURCES-FR.md</code>', 'Copier']]) {

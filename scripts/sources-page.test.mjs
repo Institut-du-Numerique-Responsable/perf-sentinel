@@ -107,6 +107,36 @@ test('standalone links in the panels and the domain bars are 40 px targets', asy
   } finally { await close(); }
 });
 
+test('the constant chips of a figures row flow inline, keep 40 px targets and stay in their cell', async () => {
+  for (const width of [1440, 1280, 390]) {
+    const { page, close } = await open('/sources', { viewport: { width, height: 900 } });
+    try {
+      const r = await page.evaluate(() => {
+        const rows = [...document.querySelectorAll('#figures table.ft tbody tr')].map((tr) => [...tr.querySelectorAll('.idc')]).filter((chips) => chips.length >= 5);
+        const wrap = document.querySelector('#figures .tw');
+        return {
+          rows: rows.map((chips) => ({
+            lines: new Set(chips.map((a) => Math.round(a.getBoundingClientRect().top))).size,
+            out: chips.filter((a) => { const b = a.getBoundingClientRect(); const c = a.closest('td').getBoundingClientRect(); return b.left < c.left - 0.5 || b.right > c.right + 0.5; }).length,
+            targets: chips.map((a) => { const after = getComputedStyle(a, '::after'); return a.getBoundingClientRect().height - parseFloat(after.top) - parseFloat(after.bottom); }),
+            gap: getComputedStyle(chips[0].parentElement).gap,
+          })),
+          fits: wrap.scrollWidth <= wrap.clientWidth && document.documentElement.scrollWidth <= innerWidth,
+        };
+      });
+      assert.equal(r.rows.length, 4, `${width}: HTTP, IIS, SQL and the Hub incident rules`);
+      assert.ok(r.fits, `${width}: the table fits its wrapper and the screen`);
+      for (const row of r.rows) {
+        assert.equal(row.gap, '4px 6px');
+        assert.equal(row.out, 0, `${width}: a chip leaves its cell`);
+        for (const h of row.targets) assert.ok(h >= 40, `${width}: ${h}`);
+      }
+      // Pairs of long names do not always fit side by side (the Hub row at 1280 px), but most rows share lines.
+      assert.ok(r.rows.filter((row) => row.lines < row.targets.length).length >= 3, `${width}: ${r.rows.map((row) => `${row.lines}/${row.targets.length}`)}`);
+    } finally { await close(); }
+  }
+});
+
 test('a search for « doi » narrows the count, a nonsense one shows the empty state', async () => {
   const { page, close } = await open('/sources');
   try {
