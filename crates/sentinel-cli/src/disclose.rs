@@ -914,7 +914,7 @@ fn default_disclaimers() -> Vec<String> {
     vec![
         "Directional estimate, not regulatory-grade.".to_string(),
         "Carbon bounds follow the GHG Protocol lognormal convention inside each term and are summed across terms (ghg_lognormal_bounds_v1). When the period publishes bounds, each factor is listed under methodology.uncertainty_factors, sourced or marked judgement. The I/O proxy factor dominates whenever energy is not measured.".to_string(),
-        "Optimization potential excludes embodied hardware emissions (SCI M term).".to_string(),
+        "Optimization potential excludes embodied hardware emissions (SCI M term). It is an attributional share of the period's energy, in proportion to the avoidable operations, not a forecast of what a fix saves.".to_string(),
         "Per-service carbon includes operational emissions only; embodied carbon (SCI M term) is reported in the aggregate total but not attributed per service.".to_string(),
         "Energy and carbon attribution per service is runtime-attributed when the window's energy_model is non-empty, and archives written before this feature shipped fall back to the proportional I/O share.".to_string(),
         "Not suitable for CSRD or GHG Protocol Scope 3 reporting.".to_string(),

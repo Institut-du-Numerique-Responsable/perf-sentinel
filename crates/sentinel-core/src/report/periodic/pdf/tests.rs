@@ -14,6 +14,21 @@ pub(crate) fn baked_report() -> (PeriodicReport, Vec<u8>) {
     (report, bytes)
 }
 
+/// The G2 example as a report from before v1.9 publishes it: no carbon
+/// bounds and no uncertainty model, so the nominal band applies.
+fn unbounded_report() -> PeriodicReport {
+    let (mut report, _) = baked_report();
+    let a = &mut report.aggregate;
+    a.total_carbon_kgco2eq_low = None;
+    a.total_carbon_kgco2eq_high = None;
+    a.estimated_optimization_potential_kgco2eq_low = None;
+    a.estimated_optimization_potential_kgco2eq_high = None;
+    report.methodology.uncertainty_model = None;
+    report.methodology.uncertainty_factors.clear();
+    report.integrity.content_hash = compute_content_hash(&report).expect("hash");
+    report
+}
+
 /// An attestation naming `hex`, as `disclose --emit-attestation` writes it.
 pub(crate) fn attestation_naming(report: &PeriodicReport, hex: &str) -> Vec<u8> {
     let statement = build_in_toto_statement_named(report, hex, "report.json");
@@ -515,7 +530,7 @@ mod layout_and_pages {
 
     #[test]
     fn a_report_without_bounds_prints_the_nominal_band_note() {
-        let (report, _) = baked_report();
+        let report = unbounded_report();
         let carbon = report.aggregate.total_carbon_kgco2eq;
         assert!(report.aggregate.total_carbon_kgco2eq_low.is_none());
         let (low, high) = (
@@ -540,7 +555,7 @@ mod layout_and_pages {
 
     #[test]
     fn a_lone_low_bound_prints_the_nominal_band_note() {
-        let (mut report, _) = baked_report();
+        let mut report = unbounded_report();
         report.aggregate.total_carbon_kgco2eq_low = Some(0.21);
         let carbon = report.aggregate.total_carbon_kgco2eq;
         let band = band_text(&report);
@@ -646,7 +661,7 @@ mod layout_and_pages {
                     )
                 })
         };
-        let (mut report, _) = baked_report();
+        let mut report = unbounded_report();
         assert!(dashed(&report));
         report.aggregate.total_carbon_kgco2eq_low = Some(0.21);
         report.aggregate.total_carbon_kgco2eq_high = Some(9.87);
@@ -655,7 +670,7 @@ mod layout_and_pages {
 
     #[test]
     fn the_marker_moves_off_the_centre_only_for_derived_bounds() {
-        let (mut report, _) = baked_report();
+        let mut report = unbounded_report();
         let centre = marker_x(&report);
         assert!((centre - PAGE_WIDTH / 2.0).abs() < 0.01, "{centre}");
         report.aggregate.total_carbon_kgco2eq = 0.95;
@@ -990,7 +1005,7 @@ mod layout_and_pages {
             "{all}"
         );
         // A v1.8 report keeps the rows and prints them as not reported.
-        let (older, _) = baked_report();
+        let older = unbounded_report();
         let all = texts(&layout_pages(&PageContext::for_report(&older))).join(" ");
         assert!(
             all.contains("aggregate.total_carbon_kgco2eq_low not reported"),
