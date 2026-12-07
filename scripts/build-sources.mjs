@@ -1,0 +1,485 @@
+// Generates the scientific sources pages, sources.html and fr/sources.html, from
+// the engine's registry (docs/SOURCES.md and docs/FR/SOURCES-FR.md):
+//   node scripts/build-sources.mjs <engineDir> [outDir]
+// outDir defaults to the site root. Exits 1 and writes nothing when the registry
+// has a problem (sources-model.mjs lists them all) or a field renders to markup
+// outside the few tags the registry can produce. The page says nothing the
+// registry does not: every claim is a field, a cell or a paragraph of it, and the
+// site only adds labels, counts and the status families. Every entry and every
+// figure panel is in the HTML: the page reads without JavaScript, every entry
+// open and every panel in sequence. With JavaScript, page.css folds the entries
+// under html.js and assets/sources/page.js adds the figure picker, the search
+// and the filters.
+import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { escapeHtml as esc, loadRegistry, slug, statusFamily } from './sources-model.mjs';
+import { EXT, page } from './site-chrome.mjs';
+
+const SITE = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ORIGIN = 'https://perf-sentinel.dev';
+const REPO = 'https://github.com/Institut-du-Numerique-Responsable/perf-sentinel';
+const PATH = { en: '/sources', fr: '/fr/sources' };
+const REGISTRY_FILE = { en: 'docs/SOURCES.md', fr: 'docs/FR/SOURCES-FR.md' };
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
+const NB = ' '; // before « : » and inside guillemets
+const NN = ' '; // before « ; ? ! »
+
+// The status families, in the order the palette was validated in (dataviz, light and dark).
+const FAMILIES = ['peer', 'data', 'industry', 'standards', 'preprint'];
+const STATUS_ORDER = ['peer-reviewed journal', 'peer-reviewed conference', 'peer-reviewed workshop', 'dataset', 'industry report', 'tool documentation',
+  'standard or specification', 'institutional guidance', 'preprint, not peer-reviewed', 'thesis'];
+// The read levels of the registry's closed list, with the short key the filters use.
+const LEVELS = [['full text', 'full'], ['some sections', 'part'], ['abstract only', 'abs'], ['via', 'via'], ['page checked', 'page']];
+const LEVEL_KEY = Object.fromEntries(LEVELS);
+const TERMS = ['E', 'network', 'I', 'PUE', 'M', 'model', 'detection'];
+
+const COPY = {
+  en: {
+    title: 'Scientific sources',
+    desc: 'Every figure of Perf Sentinel with the sources behind it, what each source establishes and what it does not support.',
+    h1: 'Scientific sources',
+    overview: 'Overview',
+    band: (c, domains) => [
+      [c.total, `sources in ${domains} domains`],
+      [c.byFamily.peer, 'peer-reviewed'],
+      [c.judgement + c.sourced, 'figures of the engine'],
+      [c.judgement, 'set by judgement'],
+      [c.sourced, 'taken from a source'],
+    ],
+    statusOf: 'Status of the {n} sources',
+    families: { peer: 'Peer-reviewed', data: 'Datasets', industry: 'Industry and tool documentation', standards: 'Standards and guidance', preprint: 'Preprints and theses' },
+    ofTotal: '{label}: {n} of {total}',
+    showTable: 'Show the counts as a table',
+    family: 'Status group', status: 'Status', sources: 'Sources', domain: 'Domain', total: 'Total',
+    read: 'How much was read',
+    readNote: 'The level each entry’s Read line opens with, as the registry states it. A full text can leave a part out: the entry says which.',
+    levels: { full: 'Full text', part: 'Some sections', abs: 'Abstract only', via: 'Via a script or another source', page: 'Page checked' },
+    byDomain: 'View by domain',
+    byDomainNote: 'Each bar counts sources, not how strong they are.',
+    usedFor: 'Used for',
+    noEntry: 'No entry yet.',
+    byFigure: 'By figure',
+    byFigureLead: 'Pick a figure of the engine: read what it rests on and, as plainly, what its sources do not support.',
+    figuresOf: '{n} figures of the engine',
+    figureList: 'Figures of the engine',
+    pick: 'Figure',
+    terms: { E: 'Energy E', network: 'Network transport', I: 'Intensity I', PUE: 'PUE', M: 'Embodied M', model: 'Model', detection: 'Detection' },
+    kinds: { judgement: 'Judgement', sourced: 'Sourced value' },
+    nSources: (n) => (n ? `${n} source${n > 1 ? 's' : ''}` : 'no source'),
+    ciChecked: 'checked by CI against the code',
+    ciNot: 'not checked by CI',
+    restsOn: 'Rests on',
+    noSource: 'No source gives this figure. The registry records it as Perf Sentinel’s own judgement.',
+    notSupported: 'What these sources do not support',
+    allSources: 'All {n} sources',
+    placeholder: 'Author, DOI or constant',
+    searchLabel: 'Search the sources',
+    filterDomain: 'Domain', filterRead: 'How much was read', filterStatus: 'Status',
+    shown: '{n} of {total} sources shown',
+    noneTitle: 'No source matches',
+    noneText: 'Check the spelling, or search an author, a DOI or a constant such as <code>K_E_RAPL</code>. If the source you expect is missing, you can <a href="#propose">propose it</a>.',
+    clear: 'Clear the search and filters',
+    fields: { citation: 'Citation', status: 'Status', read: 'Read', establishes: 'Establishes', usedFor: 'Used in Perf Sentinel for', doesNotSupport: 'Does not support' },
+    report: 'Report an error in this entry',
+    permalink: 'Link to this entry',
+    figures: 'Figures',
+    cols: ['Value', 'Figure', 'Kind', 'Why', 'Grounding'],
+    cites: (n) => (n ? `Cites ${n === 1 ? 'an entry' : `${n} entries`}` : 'Cites no entry'),
+    corrections: 'Corrections',
+    corrCols: ['Date or version', 'What was published', 'What is corrected', 'Commit or version'],
+    propose: 'Report an error or propose a source',
+    howToAdd: 'How to add a source',
+    reportGithub: 'Report an error on GitHub',
+    readRegistry: 'Read the registry on GitHub',
+    otherRegistry: 'Sources scientifiques',
+    judgementAlias: 'judgement-factors',
+  },
+  fr: {
+    title: 'Sources scientifiques',
+    desc: 'Chaque chiffre de Perf Sentinel avec les sources qui le fondent, ce que chacune établit et ce qu’elle ne soutient pas.',
+    h1: 'Sources scientifiques',
+    overview: 'Vue d’ensemble',
+    band: (c, domains) => [
+      [c.total, `sources dans ${domains} domaines`],
+      [c.byFamily.peer, 'évaluées par des pairs'],
+      [c.judgement + c.sourced, 'chiffres du moteur'],
+      [c.judgement, 'fixés par jugement'],
+      [c.sourced, 'tirés d’une source'],
+    ],
+    statusOf: 'Statut des {n} sources',
+    families: { peer: 'Évalué par des pairs', data: 'Jeux de données', industry: 'Documentation industrielle et d’outils', standards: 'Normes et guides', preprint: 'Préprints et thèses' },
+    ofTotal: `{label}${NB}: {n} sur {total}`,
+    showTable: 'Afficher les nombres en tableau',
+    family: 'Famille de statut', status: 'Statut', sources: 'Sources', domain: 'Domaine', total: 'Total',
+    read: 'Quelle part a été lue',
+    readNote: 'Le niveau par lequel s’ouvre la ligne « Lecture » de chaque entrée, tel que le registre le déclare. Un texte intégral peut laisser une partie de côté : l’entrée dit laquelle.'.replace(' :', `${NB}:`).replace(/« /g, `«${NB}`).replace(/ »/g, `${NB}»`),
+    levels: { full: 'Texte intégral', part: 'Quelques sections', abs: 'Résumé seulement', via: 'Via un script ou une autre source', page: 'Page consultée' },
+    byDomain: 'Vue par domaine',
+    byDomainNote: 'Chaque barre compte des sources, pas leur solidité.',
+    usedFor: 'Utilisé pour',
+    noEntry: 'Aucune entrée pour l’instant.',
+    byFigure: 'Par chiffre',
+    byFigureLead: `Choisissez un chiffre du moteur${NB}: lisez ce qui le fonde et, tout aussi nettement, ce que ses sources ne soutiennent pas.`,
+    figuresOf: '{n} chiffres du moteur',
+    figureList: 'Chiffres du moteur',
+    pick: 'Chiffre',
+    terms: { E: 'Énergie E', network: 'Transport réseau', I: 'Intensité I', PUE: 'PUE', M: 'Embarqué M', model: 'Modèle', detection: 'Détection' },
+    kinds: { judgement: 'Jugement', sourced: 'Valeur sourcée' },
+    nSources: (n) => (n ? `${n} source${n > 1 ? 's' : ''}` : 'aucune source'),
+    ciChecked: 'vérifié par la CI contre le code',
+    ciNot: 'non vérifié par la CI',
+    restsOn: 'Repose sur',
+    noSource: 'Aucune source ne donne ce chiffre. Le registre le note comme un jugement propre à Perf Sentinel.',
+    notSupported: 'Ce que ces sources ne soutiennent pas',
+    allSources: 'Les {n} sources',
+    placeholder: 'Auteur, DOI ou constante',
+    searchLabel: 'Chercher dans les sources',
+    filterDomain: 'Domaine', filterRead: 'Quelle part a été lue', filterStatus: 'Statut',
+    shown: '{n} sources sur {total} affichées',
+    noneTitle: 'Aucune source ne correspond',
+    noneText: 'Vérifiez l’orthographe, ou cherchez un auteur, un DOI ou une constante comme <code>K_E_RAPL</code>. Si la source attendue manque, vous pouvez <a href="#propose">la proposer</a>.',
+    clear: 'Effacer la recherche et les filtres',
+    fields: { citation: 'Référence', status: 'Statut', read: 'Lecture', establishes: 'Établit', usedFor: 'Utilisée dans Perf Sentinel pour', doesNotSupport: 'Ne soutient pas' },
+    report: 'Signaler une erreur dans cette entrée',
+    permalink: 'Lien vers cette entrée',
+    figures: 'Chiffres',
+    cols: ['Valeur', 'Chiffre', 'Nature', 'Pourquoi', 'Fondement'],
+    cites: (n) => (n ? `Cite ${n === 1 ? 'une entrée' : `${n} entrées`}` : 'N’en cite aucune'),
+    corrections: 'Corrections',
+    corrCols: ['Date ou version', 'Ce qui était publié', 'Ce qui est corrigé', 'Commit ou version'],
+    propose: 'Signaler une erreur ou proposer une source',
+    howToAdd: 'Ajouter une source',
+    reportGithub: 'Signaler une erreur sur GitHub',
+    readRegistry: 'Lire le registre sur GitHub',
+    otherRegistry: 'Scientific sources',
+    judgementAlias: 'facteurs-de-jugement',
+  },
+};
+const NOT_CLAIMED = { en: 'What Perf Sentinel does not claim to know', fr: 'Ce que Perf Sentinel ne prétend pas savoir' };
+
+// ---- the registry's markup, made safe and local to the page ----
+
+// The tags a registry field can render to (mdrender.js, then the rewrites below). Anything
+// else, an href with a quote or a scheme other than https, http or a local path included,
+// stops the build: the page never builds HTML from registry text it did not escape.
+const SAFE_TAG = /^<(?:\/?(?:code|em|strong|span)|code class="ps-ic"|span data-arrow="ext" aria-hidden="true"|a href="(?:#|\/|https?:\/\/)[^"<>\s]*"(?: target="_blank" rel="noopener")?)>$/;
+function assertSafe(html, where) {
+  for (const [tag] of html.matchAll(/<[^>]*>?/g)) {
+    if (tag !== '</a>' && !SAFE_TAG.test(tag)) throw new Error(`${where}: unexpected markup ${tag.slice(0, 80)}`);
+  }
+  return html;
+}
+
+// mdrender's in-docs links (href="#/ID" data-doc data-anchor) become page links: an
+// anchor of the registry stays on this page, another doc goes to /docs. The registry
+// links to itself without an anchor only to name its twin in the other language.
+function rewriteLinks(html, lang) {
+  const other = lang === 'en' ? 'fr' : 'en';
+  return html
+    .replace(/<a href="#\/([^"]*)" data-doc="[^"]*"(?: data-anchor="([^"]*)")?>([\s\S]*?)<\/a>/g, (_m, id, anchor, text) => {
+      if (id === 'SOURCES') {
+        return anchor ? `<a href="#${anchor}">${text}</a>` : `<a href="${PATH[other]}">${/SOURCES(-FR)?\.md$/.test(text) ? COPY[lang].otherRegistry : text}</a>`;
+      }
+      return `<a href="/docs/${lang === 'fr' ? 'fr/' : ''}${id}${anchor ? `#${anchor}` : ''}">${text}</a>`;
+    })
+    .replace(/(<a href="[^"]*" target="_blank" rel="noopener") class="ps-ext">([\s\S]*?)<\/a>/g, (_m, open, text) => `${open}>${text}${EXT}</a>`);
+}
+
+// The parts of a rendered field that are plain text: not a tag, a link or a code span.
+const textParts = (html, fn) => html.split(/(<a\b[\s\S]*?<\/a>|<code\b[\s\S]*?<\/code>|<[^>]+>)/).map((part, i) => (i % 2 ? part : fn(part))).join('');
+const ext = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}${EXT}</a>`;
+// A DOI or an arXiv id written in a citation becomes its resolver link.
+const linkIds = (html) => textParts(html, (t) => t
+  .replace(/\bdoi:(10\.\d{4,9}\/[^\s<"]+?)(?=[.,;)]*(?:\s|$))/g, (_m, doi) => ext(`https://doi.org/${doi}`, `doi:${doi}`))
+  .replace(/\barXiv:(\d{4}\.\d{4,5}(?:v\d+)?)/g, (_m, id) => ext(`https://arxiv.org/abs/${id}`, `arXiv:${id}`)));
+// French typography the registry does not carry yet: a non-breaking space before « : »,
+// a narrow one before « ; ? ! », and inside guillemets.
+const frenchSpaces = (html) => textParts(html, (t) => t
+  .replace(/ ([:»])/g, `${NB}$1`).replace(/« /g, `«${NB}`).replace(/ ([;?!])/g, `${NN}$1`));
+
+/** Raw registry text (a heading, a domain name), escaped, with the French spaces in French. */
+const txt = (raw, lang) => (lang === 'fr' ? frenchSpaces(esc(raw)) : esc(raw));
+
+/** A rendered field of the registry, as the page writes it. */
+function field(html, lang, where) {
+  if (html == null) return '';
+  let out = linkIds(rewriteLinks(html, lang));
+  if (lang === 'fr') out = frenchSpaces(out);
+  return assertSafe(out, where);
+}
+
+// ---- small drawings: status marks, read glyphs, kind marks ----
+
+const STATUS_SHAPE = {
+  peer: '<circle cx="6" cy="6" r="4.6"/>',
+  data: '<path d="M6 .9l5.1 5.1L6 11.1.9 6z"/>',
+  industry: '<path d="M6 1.2l5.2 9.4H.8z"/>',
+  standards: '<rect x="1.6" y="1.6" width="8.8" height="8.8" rx="1"/>',
+  preprint: '<circle cx="6" cy="6" r="4.4"/>',
+};
+const statusMark = (family) => `<svg class="sm sm-${family}" viewBox="0 0 12 12" aria-hidden="true">${STATUS_SHAPE[family]}</svg>`;
+// Same circle vocabulary as /technologies: fuller means more of the text was seen.
+const GLYPH = {
+  full: '<circle cx="8" cy="8" r="6.2" fill="currentColor"/>',
+  part: '<circle cx="8" cy="8" r="6.2" fill="none"/><path d="M8 1.8a6.2 6.2 0 0 0 0 12.4z" fill="currentColor"/>',
+  abs: '<circle cx="8" cy="8" r="6.2" fill="none"/><path d="M8 1.8a6.2 6.2 0 0 0-6.2 6.2H8z" fill="currentColor"/>',
+  via: '<circle cx="8" cy="8" r="6.2" fill="none" stroke-dasharray="2.2 1.8"/><circle cx="8" cy="8" r="2" fill="currentColor"/>',
+  page: '<circle cx="8" cy="8" r="6.2" fill="none"/>',
+};
+const glyph = (level) => `<svg class="lv" viewBox="0 0 16 16" aria-hidden="true">${GLYPH[level]}</svg>`;
+const KIND_MARK = {
+  judgement: '<svg class="km" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  sourced: '<svg class="km" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.8" fill="currentColor"/></svg>',
+};
+const CI_MARK = {
+  true: '<svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-7"/></svg>',
+  false: '<svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 8h7"/></svg>',
+};
+const CHEVRON = '<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg>';
+const SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>';
+
+// The registry's lowercase label, shown with its first letter raised by CSS: the text stays exact.
+const label = (text) => `<span class="lb">${esc(text)}</span>`;
+const figureId = (f) => `figure-${slug(f.ident)}`;
+const issueHref = (key) => esc(`${REPO}/issues/new?title=Sources:%20${encodeURIComponent(key)}`);
+
+// The title of a source, out of its citation: the quoted or italic title, else what follows the authors.
+function sourceTitle(citation) {
+  const m = /"([^"]+)"/.exec(citation) ?? /\*([^*]+)\*/.exec(citation);
+  if (m) return m[1].replaceAll('`', '');
+  const plain = citation.replace(/https?:\/\/\S+/g, '').trim().replace(/\.$/, '');
+  return (plain.split(', ').slice(1).join(', ') || plain).replaceAll('`', '');
+}
+// The engine constants an entry is used for, as written in its "Used in" line.
+const constants = (usedFor) => [...usedFor.matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((c) => /^[A-Z][A-Z0-9_]{2,}$|^\w+::\w+$/.test(c));
+
+// ---- sections ----
+
+function intro(reg, t, lang) {
+  return `<section class="intro"><h1>${t.h1}</h1>${reg.prose.intro.map((b) => `<p>${field(b.html, lang, 'intro')}</p>`).join('')}</section>`;
+}
+
+function statusBar(reg, t) {
+  const c = reg.counts;
+  const parts = FAMILIES.map((f) => [f, c.byFamily[f]]).filter(([, n]) => n);
+  const aria = `${fill(t.statusOf, { n: c.total })}: ${parts.map(([f, n]) => `${n} ${t.families[f].toLowerCase()}`).join(', ')}`;
+  const segs = parts.map(([f, n]) => `<span class="seg g-${f}${n < 3 ? ' narrow' : n < 6 ? ' narrow-sm' : ''}" style="flex:${n}"><span class="in">${n}</span>` +
+    `<span class="tip" aria-hidden="true">${esc(fill(t.ofTotal, { label: t.families[f], n, total: c.total }))}</span></span>`).join('');
+  const legend = FAMILIES.map((f) => `<li>${statusMark(f)}${t.families[f]}<span class="num">${c.byFamily[f]}</span></li>`).join('');
+  const rows = FAMILIES.flatMap((f) => STATUS_ORDER.filter((s) => statusFamily(s) === f)
+    .map((s, i, all) => `<tr>${i === 0 ? `<th scope="rowgroup" rowspan="${all.length}">${statusMark(f)}${t.families[f]}</th>` : ''}<td>${label(statusLabel(reg, s))}</td><td class="n">${c.byStatus[s]}</td></tr>`)).join('');
+  return `<figure class="mix"><figcaption>${fill(t.statusOf, { n: c.total })}</figcaption>` +
+    `<div class="bar" role="img" aria-label="${esc(aria)}">${segs}</div><ul class="legend">${legend}</ul>` +
+    `<details class="tv"><summary>${t.showTable}</summary><table><thead><tr><th scope="col">${t.family}</th><th scope="col">${t.status}</th><th scope="col" class="n">${t.sources}</th></tr></thead><tbody>${rows}</tbody></table></details></figure>`;
+}
+// The label of a status in the registry's language, read off an entry that carries it.
+const statusLabel = (reg, key) => reg.entries.find((e) => e.statusKey === key)?.status ?? key;
+
+function readLevels(reg, t) {
+  const items = LEVELS.map(([level, k]) => `<li>${glyph(k)}${t.levels[k]}<span class="num">${reg.counts.byReadLevel[level]}</span></li>`).join('');
+  return `<div class="rl"><h3>${t.read}</h3><ul>${items}</ul><p>${t.readNote}</p></div>`;
+}
+
+function domainBars(reg, t, lang) {
+  const max = Math.max(...reg.domains.map((d) => d.keys.length));
+  const familyCount = (d, f) => d.keys.filter((k) => reg.entries.find((e) => e.key === k).family === f).length;
+  const lis = reg.domains.map((d) => {
+    const name = `<a href="#${esc(d.key)}">${txt(d.name, lang)}</a>`;
+    const used = d.usedFor ? `<small>${t.usedFor}${lang === 'fr' ? NB : ''}: ${field(d.html.usedFor, lang, `${d.name}: used for`)}</small>` : '';
+    if (!d.keys.length) return `<li><span class="dn">${name}${used}</span><span class="emptybar">${t.noEntry}</span><span class="tot">0</span></li>`;
+    const segs = FAMILIES.map((f) => [f, familyCount(d, f)]).filter(([, n]) => n).map(([f, n]) =>
+      `<span class="seg g-${f}${n < 2 ? ' narrow' : ''}" style="width:calc(${(100 * n / max).toFixed(3)}% - 2px)"><span class="in">${n}</span>` +
+      `<span class="tip" aria-hidden="true">${esc(fill(t.ofTotal, { label: t.families[f], n, total: d.keys.length }))}</span></span>`).join('');
+    const aria = `${d.name}: ${FAMILIES.map((f) => [f, familyCount(d, f)]).filter(([, n]) => n).map(([f, n]) => `${n} ${t.families[f].toLowerCase()}`).join(', ')}`;
+    return `<li><span class="dn">${name}${used}</span><span class="bar" role="img" aria-label="${esc(aria)}">${segs}</span><span class="tot">${d.keys.length}</span></li>`;
+  }).join('');
+  const table = `<details class="tv"><summary>${t.showTable}</summary><div class="tw"><table><thead><tr><th scope="col">${t.domain}</th>${FAMILIES.map((f) => `<th scope="col" class="n">${t.families[f]}</th>`).join('')}<th scope="col" class="n">${t.total}</th></tr></thead>` +
+    `<tbody>${reg.domains.map((d) => `<tr><th scope="row">${txt(d.name, lang)}</th>${FAMILIES.map((f) => `<td class="n">${familyCount(d, f)}</td>`).join('')}<td class="n">${d.keys.length}</td></tr>`).join('')}</tbody></table></div></details>`;
+  return `<details class="dv"><summary>${CHEVRON}${t.byDomain}</summary><p class="note">${t.byDomainNote}</p><ul class="dbars">${lis}</ul>${table}</details>`;
+}
+
+function overview(reg, t, lang) {
+  const band = t.band(reg.counts, reg.domains.length).map(([n, what]) => `<li><b class="num">${n}</b><span>${what}</span></li>`).join('');
+  return `<section id="overview" class="ov" aria-labelledby="h-overview"><h2 id="h-overview" class="sr">${t.overview}</h2><ul class="band">${band}</ul>` +
+    `<div class="ov-grid">${statusBar(reg, t)}${readLevels(reg, t)}</div>${domainBars(reg, t, lang)}</section>`;
+}
+
+function notClaimed(reg, t, lang) {
+  const alias = slug(NOT_CLAIMED[lang]);
+  const items = reg.notClaimed.map((c) => `<li><h3>${txt(c.title, lang)}</h3><p>${field(c.html.body, lang, c.title)}</p></li>`).join('');
+  return `<section id="not-claimed" class="nc" aria-labelledby="h-not-claimed"><div class="nc-h"><span id="${esc(alias)}" class="alias"></span>` +
+    `<h2 id="h-not-claimed">${NOT_CLAIMED[lang]}</h2>${reg.prose.notClaimed.map((b) => `<p class="lead">${field(b.html, lang, 'not claimed')}</p>`).join('')}</div><ul>${items}</ul></section>`;
+}
+
+// A source under a figure: who, with its status and read level, then one of its fields.
+function sourceRow(e, t, lang, body, cls = '') {
+  const read = cls ? '' : `<span>${glyph(LEVEL_KEY[e.readLevel])}${t.levels[LEVEL_KEY[e.readLevel]]}</span>`;
+  return `<div class="src${cls}"><div class="who"><b><a href="#${esc(e.key)}">${esc(e.title)}</a></b><span>${statusMark(e.family)}${label(e.status)}</span>${read}</div><div class="est">${body}</div></div>`;
+}
+
+const figuresByTerm = (reg) => TERMS.map((term) => [term, reg.figures.filter((f) => f.term === term)]).filter(([, figs]) => figs.length);
+
+function panel(f, reg, t, lang) {
+  const byKey = (k) => reg.entries.find((e) => e.key === k);
+  const id = figureId(f);
+  const idents = f.ident.split(', ').map((i) => `<code>${esc(i)}</code>`).join('<span class="sep">, </span>');
+  const ci = `<span class="cik ${f.ciChecked ? 'y' : 'n'}">${CI_MARK[f.ciChecked]}${label(f.ciChecked ? t.ciChecked : t.ciNot)}</span>`;
+  const out = [`<div class="ph"><h3 id="h-${esc(id)}">${idents}</h3><span class="val">${field(f.html.shown, lang, `${f.ident}: shown`)}</span></div>`,
+    `<p class="meta"><span class="kind ${f.kind}">${KIND_MARK[f.kind]}${t.kinds[f.kind]}</span><span>${t.terms[f.term]}</span><span>${field(f.html.file, lang, `${f.ident}: file`)}</span>${ci}</p>`,
+    `<p class="why">${field(f.html.why, lang, `${f.ident}: why`)}</p>`];
+  if (f.restsOn.length) {
+    out.push(`<h4>${t.restsOn} <span class="num">${f.restsOn.length}</span></h4>`);
+    for (const k of f.restsOn) out.push(sourceRow(byKey(k), t, lang, field(byKey(k).html.establishes, lang, `${k}: establishes`)));
+  } else {
+    out.push(`<p class="empty">${t.noSource}</p>`);
+  }
+  if (f.notSupportedBy.length) {
+    const rows = f.notSupportedBy.map((k) => {
+      const e = byKey(k);
+      if (e.doesNotSupport === null) throw new Error(`figure ${f.ident}: ${k} is listed as not supporting it but has no ${t.fields.doesNotSupport} line`);
+      return sourceRow(e, t, lang, `<b>${t.fields.doesNotSupport}${lang === 'fr' ? NB : ''}:</b> ${field(e.html.doesNotSupport, lang, `${k}: does not support`)}`, ' nos');
+    }).join('');
+    out.push(`<div class="nsb"><h4 class="no">${t.notSupported}</h4>${rows}</div>`);
+  }
+  return `<section class="panel" id="${esc(id)}" aria-labelledby="h-${esc(id)}">${out.join('')}</section>`;
+}
+
+function formula(reg) {
+  const f = reg.figures.find((x) => x.ident === 'carbon formula');
+  if (!f) return '';
+  // The formula's own text, its operators set lighter.
+  return `<p class="eq">${esc(f.shown).replace(/ ([=×+]) /g, ' <i>$1</i> ')}</p>`;
+}
+
+function byFigure(reg, t, lang) {
+  const groups = figuresByTerm(reg);
+  const pills = groups.map(([term, figs]) => `<a href="#${esc(figureId(figs[0]))}"><b>${t.terms[term]}</b><span class="num">${figs.length}</span></a>`).join('');
+  const list = groups.map(([term, figs]) => `<p class="gl" role="presentation">${t.terms[term]}</p>` + figs.map((f) => {
+    const id = figureId(f);
+    return `<button type="button" id="tab-${esc(id)}" data-p="${esc(id)}"><code>${esc(f.ident)}</code>` +
+      `<span class="kd">${KIND_MARK[f.kind]}<span class="v">${field(f.html.shown, lang, `${f.ident}: shown`)}</span><span class="kk">${t.kinds[f.kind]} · ${t.nSources(f.restsOn.length)}</span></span></button>`;
+  }).join('')).join('');
+  const options = groups.map(([term, figs]) => `<optgroup label="${esc(t.terms[term])}">${figs.map((f) => `<option value="${esc(figureId(f))}">${esc(f.ident)}${lang === 'fr' ? NB : ''}: ${txt(f.shown.replaceAll('`', ''), lang)}</option>`).join('')}</optgroup>`).join('');
+  return `<section id="by-figure" class="bf" aria-labelledby="h-by-figure"><div class="bf-head"><h2 id="h-by-figure">${t.byFigure}</h2><p class="lead">${t.byFigureLead}</p>` +
+    `<div class="formula">${formula(reg)}<nav class="terms" aria-label="${t.figureList}">${pills}</nav><small>${fill(t.figuresOf, { n: reg.figures.length })}</small></div></div>` +
+    `<div class="split"><div class="fl" aria-label="${t.figureList}">${list}</div>` +
+    `<label class="sel pick">${t.pick}<select id="sp-pick">${options}</select></label>` +
+    `<div class="panels">${groups.flatMap(([, figs]) => figs).map((f) => panel(f, reg, t, lang)).join('')}</div></div></section>`;
+}
+
+function entryHtml(e, d, t, lang) {
+  const level = LEVEL_KEY[e.readLevel];
+  const consts = constants(e.usedFor);
+  const cs = consts.length ? `<span class="cs">${consts.slice(0, 3).map((c) => `<code>${esc(c)}</code>`).join('')}${consts.length > 3 ? `<code>+${consts.length - 3}</code>` : ''}</span>` : '';
+  const f = t.fields;
+  const row = (cls, name, html) => `<div${cls ? ` class="${cls}"` : ''}><dt>${name}</dt><dd>${html}</dd></div>`;
+  const where = (x) => `${e.key}: ${x}`;
+  const dl = [row('f-cit', f.citation, field(e.html.citation, lang, where('citation'))),
+    row('', f.status, `${statusMark(e.family)}${label(e.status)}`),
+    // The level, then the verbatim line: a "full text" may leave a part out, and the line says which.
+    row('f-read', f.read, `<span class="lvl">${glyph(level)}${t.levels[level]}</span><span class="rd">${field(e.html.read, lang, where('read'))}</span>`),
+    row('f-est', f.establishes, field(e.html.establishes, lang, where('establishes'))),
+    row('', f.usedFor, field(e.html.usedFor, lang, where('used for')))];
+  if (e.doesNotSupport !== null) dl.push(row('f-dns', f.doesNotSupport, field(e.html.doesNotSupport, lang, where('does not support'))));
+  return `<details class="e" id="${esc(e.key)}" data-d="${esc(d.key)}" data-g="${e.family}" data-r="${level}" open>` +
+    `<summary><b>${esc(e.title)}</b><span class="t"><span class="tt">${esc(sourceTitle(e.citation))}</span>${cs}</span>` +
+    `<span class="s">${statusMark(e.family)}${label(e.status)}</span><span class="r">${glyph(level)}${t.levels[level]}</span>${CHEVRON}</summary>` +
+    `<div class="body"><dl class="flds">${dl.join('')}</dl><p class="acts"><a class="perma" href="#${esc(e.key)}" title="${t.permalink}">#${esc(e.key)}</a>` +
+    `<a href="${issueHref(e.key)}" target="_blank" rel="noopener">${t.report}${EXT}</a></p></div></details>`;
+}
+
+function chips(group, name, items) {
+  return `<div class="chips" role="group" aria-labelledby="fl-${group}"><span id="fl-${group}">${name}</span><span class="cl">` +
+    items.map(([value, text, n, mark]) => `<button type="button" class="chip" data-f="${group}" data-v="${esc(value)}" aria-pressed="false">${mark}${text} <span class="num">${n}</span></button>`).join('') + '</span></div>';
+}
+
+function allSources(reg, t, lang) {
+  const c = reg.counts;
+  const entriesOf = (d) => d.keys.map((k) => reg.entries.find((e) => e.key === k));
+  const tools = `<div class="tools" role="search"><div class="search">${SEARCH}<input id="sp-q" type="search" placeholder="${t.placeholder}" aria-label="${t.searchLabel}" autocomplete="off"><kbd aria-hidden="true">/</kbd></div>` +
+    chips('d', t.filterDomain, reg.domains.filter((d) => d.keys.length).map((d) => [d.key, txt(d.name, lang), d.keys.length, ''])) +
+    chips('r', t.filterRead, LEVELS.map(([level, k]) => [k, t.levels[k], c.byReadLevel[level], glyph(k)])) +
+    chips('g', t.filterStatus, FAMILIES.map((f) => [f, t.families[f], c.byFamily[f], statusMark(f)])) +
+    `<p class="count" id="sp-count" role="status" aria-live="polite" data-text="${esc(t.shown)}">${fill(t.shown, { n: c.total, total: c.total })}</p></div>`;
+  const doms = reg.domains.map((d) => `<div class="dom" id="${esc(d.key)}"><h3 class="dh">${txt(d.name, lang)} <span class="num">${d.keys.length}</span></h3>` +
+    (d.keys.length ? entriesOf(d).map((e) => entryHtml(e, d, t, lang)).join('') : `<p class="noent">${t.noEntry}</p>`) + '</div>').join('');
+  const none = `<div class="none" id="sp-none" hidden><h3>${t.noneTitle}</h3><p>${t.noneText}</p><button type="button" class="btn" id="sp-clear">${t.clear}</button></div>`;
+  return `<section id="all-sources" class="all" aria-labelledby="h-all"><div class="head"><h2 id="h-all">${fill(t.allSources, { n: c.total })}</h2>${tools}</div>${doms}${none}</section>`;
+}
+
+function figuresTable(reg, t, lang) {
+  const alias = slug(t.figures) === 'figures' ? '' : `<span id="${esc(slug(t.figures))}" class="alias"></span>`;
+  const prose = reg.prose.figures.map((b) => (b.items
+    ? `<ul class="notes">${b.items.map((i) => `<li>${field(i, lang, 'figures')}</li>`).join('')}</ul>`
+    : `<p class="lead">${field(b.html, lang, 'figures')}</p>`)).join('');
+  const rows = reg.figures.map((f) => `<tr><td class="v">${field(f.html.shown, lang, `${f.ident}: shown`)}</td>` +
+    `<td class="fg"><a href="#${esc(figureId(f))}">${f.ident.split(', ').map((i) => `<code>${esc(i)}</code>`).join(' ')}</a><span>${field(f.html.file, lang, `${f.ident}: file`)} · ${t.terms[f.term]}</span></td>` +
+    `<td><span class="kind ${f.kind}">${KIND_MARK[f.kind]}${t.kinds[f.kind]}</span></td><td class="w">${field(f.html.why, lang, `${f.ident}: why`)}</td>` +
+    `<td class="gr"><span>${t.cites(f.restsOn.length)}</span><span class="cik ${f.ciChecked ? 'y' : 'n'}">${CI_MARK[f.ciChecked]}${label(f.ciChecked ? t.ciChecked : t.ciNot)}</span></td></tr>`).join('');
+  return `<section id="figures" class="bsec" aria-labelledby="h-figures"><span id="${t.judgementAlias}" class="alias"></span>${alias}<h2 id="h-figures">${t.figures}</h2>${prose}` +
+    `<div class="tw"><table class="ft"><thead><tr>${t.cols.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
+
+function corrections(reg, t, lang) {
+  const rows = reg.corrections.map((c) => `<tr><td class="v">${esc(c.when)}</td><td>${field(c.html.published, lang, 'correction')}</td><td>${field(c.html.corrected, lang, 'correction')}</td><td class="v">${field(c.html.ref, lang, 'correction')}</td></tr>`).join('');
+  return `<section id="corrections" class="bsec" aria-labelledby="h-corrections"><h2 id="h-corrections">${t.corrections}</h2>${reg.prose.corrections.map((b) => `<p class="lead">${field(b.html, lang, 'corrections')}</p>`).join('')}` +
+    `<div class="tw"><table class="ft"><thead><tr>${t.corrCols.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
+
+function propose(reg, t, lang) {
+  return `<section id="propose" class="bsec" aria-labelledby="h-propose"><h2 id="h-propose">${t.propose}</h2>` +
+    `<h3 id="${esc(slug(t.howToAdd))}">${t.howToAdd}</h3>${reg.prose.howToAdd.map((b) => `<p class="lead">${field(b.html, lang, 'how to add')}</p>`).join('')}` +
+    `<p class="btns"><a class="btn" href="${REPO}/issues/new?title=Sources%3A%20" target="_blank" rel="noopener">${t.reportGithub}${EXT}</a>` +
+    `<a class="btn" href="${REPO}/blob/main/${REGISTRY_FILE[lang]}" target="_blank" rel="noopener">${t.readRegistry}${EXT}</a></p></section>`;
+}
+
+/** The HTML of <main>: registry is loadRegistry's result ({ en, fr }), lang 'en' or 'fr'. */
+export function sourcesMain(registry, lang) {
+  const reg = registry[lang];
+  const t = COPY[lang];
+  return intro(reg, t, lang) + overview(reg, t, lang) + notClaimed(reg, t, lang) + byFigure(reg, t, lang) +
+    allSources(reg, t, lang) + figuresTable(reg, t, lang) + corrections(reg, t, lang) + propose(reg, t, lang) +
+    // When the module cannot run, html.js goes and every entry and panel stays open. A parse error is caught by HEAD on load.
+    `<script type="module" src="/assets/sources/page.js" onerror="document.documentElement.classList.remove('js')"></script>` +
+    `<script nomodule>document.documentElement.classList.remove('js')</script>`;
+}
+
+// The js class lands before the body paints, so page.css folds the entries without a flash.
+// It goes on load unless page.js set spReady: a module that fails to parse fires no onerror.
+const HEAD = '<link rel="stylesheet" href="/assets/sources/page.css"><script>(function(h){h.classList.add(\'js\');addEventListener(\'load\',function(){if(!h.dataset.spReady)h.classList.remove(\'js\')})})(document.documentElement)</script>';
+const links = (lang) => `<link rel="canonical" href="${ORIGIN}${PATH[lang]}"><link rel="alternate" hreflang="en" href="${ORIGIN}${PATH.en}">` +
+  `<link rel="alternate" hreflang="fr" href="${ORIGIN}${PATH.fr}"><link rel="alternate" hreflang="x-default" href="${ORIGIN}${PATH.en}">`;
+// The English page follows the stored choice, else the browser language; the French one never redirects.
+const REDIRECT = `<script>(function(){var l=null;try{l=localStorage.getItem('ps-lang')}catch(e){}if(l!=='fr'&&l!=='en')l=(navigator.language||'').toLowerCase().indexOf('fr')===0?'fr':'en';if(l==='fr')location.replace('${PATH.fr}'+location.hash);})();</script>`;
+
+/** The whole page, as written by the build. */
+export function sourcesPage(registry, lang) {
+  const other = lang === 'en' ? 'fr' : 'en';
+  return page(lang, PATH[other], COPY[lang].title, COPY[lang].desc, sourcesMain(registry, lang),
+    { head: links(lang) + HEAD + (lang === 'en' ? REDIRECT : ''), mainClass: 'sp' });
+}
+
+function main([engineDir, outDir = SITE]) {
+  if (!engineDir) {
+    console.error('usage: node scripts/build-sources.mjs <engineDir> [outDir]');
+    process.exit(2);
+  }
+  // Both pages exist before the first write: a registry problem leaves nothing written.
+  let pages;
+  try {
+    const registry = loadRegistry(engineDir);
+    pages = { 'sources.html': sourcesPage(registry, 'en'), 'fr/sources.html': sourcesPage(registry, 'fr') };
+  } catch (e) {
+    console.error(`build-sources: no page written\n${e.message}`);
+    process.exit(1);
+  }
+  mkdirSync(join(outDir, 'fr'), { recursive: true });
+  // Each page lands whole: written beside, then renamed over the old one.
+  for (const [path, html] of Object.entries(pages)) {
+    writeFileSync(join(outDir, `${path}.tmp`), html);
+    renameSync(join(outDir, `${path}.tmp`), join(outDir, path));
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));

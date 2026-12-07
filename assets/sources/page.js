@@ -1,0 +1,127 @@
+// Behaviour of the sources page. Every entry and every figure panel ship in the HTML,
+// open: an inline script in <head> sets html.js, under which page.css shows one panel
+// at a time. This script folds the entries, drives the figure picker (a vertical tab
+// list on wide screens, a labelled <select> under 720 px), and adds the search, the
+// filters and the count. ES2018 syntax at most: a browser that runs modules but cannot
+// parse this file keeps everything open, see HEAD in scripts/build-sources.mjs.
+const root = document.querySelector('main.sp');
+const $ = (sel) => [...root.querySelectorAll(sel)];
+
+// ---- figure picker ----
+const list = root.querySelector('.fl');
+const tabs = $('.fl button');
+const panels = $('.panel');
+const pick = document.getElementById('sp-pick');
+list.setAttribute('role', 'tablist');
+list.setAttribute('aria-orientation', 'vertical');
+for (const b of tabs) {
+  b.setAttribute('role', 'tab');
+  b.setAttribute('aria-controls', b.dataset.p);
+}
+for (const p of panels) {
+  p.setAttribute('role', 'tabpanel');
+  p.setAttribute('aria-labelledby', `tab-${p.id}`);
+}
+
+function select(id) {
+  pick.value = id;
+  for (const b of tabs) {
+    const on = b.dataset.p === id;
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+  }
+  for (const p of panels) p.classList.toggle('on', p.id === id);
+}
+const keep = (id) => history.replaceState(null, '', `#${id}`);
+// A panel taller than the screen: its top comes back into view, the list stays where it is.
+function reveal(id) {
+  const p = document.getElementById(id);
+  if (p.getBoundingClientRect().top < 0) p.scrollIntoView();
+}
+for (const b of tabs) b.addEventListener('click', () => { select(b.dataset.p); keep(b.dataset.p); reveal(b.dataset.p); });
+pick.addEventListener('change', () => { select(pick.value); keep(pick.value); });
+list.addEventListener('keydown', (e) => {
+  const i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  const j = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+  if (j === undefined || j < 0 || j >= tabs.length) return;
+  e.preventDefault();
+  tabs[j].focus();
+  tabs[j].click();
+});
+
+// ---- entries, search and filters ----
+const entries = $('details.e');
+for (const d of entries) d.open = false;
+const doms = $('.dom');
+const q = document.getElementById('sp-q');
+const chips = $('.chip');
+const count = document.getElementById('sp-count');
+const none = document.getElementById('sp-none');
+// Accents and case aside: « schone » finds Schöne.
+const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const text = new Map(entries.map((d) => [d, fold(d.textContent)]));
+
+function filter() {
+  const s = fold(q.value.trim());
+  const on = { d: [], r: [], g: [] };
+  for (const c of chips) if (c.getAttribute('aria-pressed') === 'true') on[c.dataset.f].push(c.dataset.v);
+  const active = s || on.d.length || on.r.length || on.g.length;
+  let n = 0;
+  for (const d of entries) {
+    const ok = text.get(d).includes(s) && ['d', 'r', 'g'].every((f) => !on[f].length || on[f].includes(d.dataset[f]));
+    d.hidden = !ok;
+    n += ok;
+  }
+  // A domain shows while it has an entry left; an empty domain only when nothing filters.
+  for (const dom of doms) {
+    dom.hidden = dom.querySelector('details.e') ? !dom.querySelector('details.e:not([hidden])') : Boolean(active);
+  }
+  none.hidden = n > 0;
+  // Written only when it changes: the live region then speaks after a search or a filter, not on load.
+  const said = count.dataset.text.replace('{n}', n).replace('{total}', entries.length);
+  if (count.textContent !== said) count.textContent = said;
+}
+let typing;
+q.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(filter, 120); });
+for (const c of chips) {
+  c.addEventListener('click', () => {
+    c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'));
+    filter();
+  });
+}
+function clear() {
+  q.value = '';
+  for (const c of chips) c.setAttribute('aria-pressed', 'false');
+  filter();
+}
+document.getElementById('sp-clear').addEventListener('click', () => { clear(); q.focus(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && !e.target.closest('input,select,textarea')) { e.preventDefault(); q.focus(); }
+});
+
+// ---- hash: a figure selects its panel, an entry opens (filters cleared when they hide it) ----
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const el = id && document.getElementById(id);
+  if (!el) return;
+  if (el.classList.contains('panel')) {
+    select(id);
+    el.scrollIntoView();
+  } else if (el.matches('details.e')) {
+    if (el.hidden) clear();
+    el.open = true;
+    el.scrollIntoView();
+  }
+}
+addEventListener('hashchange', route);
+// A link to the hash already in the address bar fires no hashchange: route it anyway.
+root.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a && a.getAttribute('href') === decodeURIComponent(location.hash)) route();
+});
+
+select(tabs[0].dataset.p);
+filter();
+route();
+document.documentElement.dataset.spReady = '1';

@@ -1,0 +1,213 @@
+// Render tests of the sources page, without a browser: sourcesMain and sourcesPage on
+// the registry fixtures (scripts/fixtures/sources), read as the HTML a reader without
+// JavaScript gets. The browser behaviour is in sources-page.test.mjs.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { escapeHtml, parseRegistries, slug } from './sources-model.mjs';
+import { sourcesMain, sourcesPage } from './build-sources.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const FIXTURES = join(HERE, 'fixtures/sources');
+const EN = readFileSync(join(FIXTURES, 'SOURCES.md'), 'utf8');
+const FR = readFileSync(join(FIXTURES, 'SOURCES-FR.md'), 'utf8');
+const REGISTRY = parseRegistries(EN, FR);
+const LANGS = ['en', 'fr'];
+const MAIN = Object.fromEntries(LANGS.map((lang) => [lang, sourcesMain(REGISTRY, lang)]));
+
+const occurrences = (html, needle) => html.split(needle).length - 1;
+// The HTML of one element, from its opening tag to the next sibling of the same kind.
+const block = (html, open, next) => {
+  const i = html.indexOf(open);
+  assert.ok(i >= 0, `${open} is in the page`);
+  const j = html.indexOf(next, i + open.length);
+  return html.slice(i, j < 0 ? undefined : j);
+};
+const panelOf = (html, f) => block(html, `<section class="panel" id="figure-${escapeHtml(slug(f.ident))}"`, '<section class="panel"');
+const entryOf = (html, e) => block(html, `<details class="e" id="${escapeHtml(e.key)}"`, '</details>');
+
+test('every entry has its anchor', () => {
+  for (const lang of LANGS) {
+    for (const e of REGISTRY[lang].entries) {
+      assert.equal(occurrences(MAIN[lang], ` id="${escapeHtml(e.key)}"`), 1, `${lang} ${e.key}`);
+    }
+  }
+  assert.ok(MAIN.en.includes(' id="schöne-et-al-2021"'), 'an accented key stays accented, as the docs link it');
+});
+
+test('the sections come in the order of the spec, each with its id', () => {
+  for (const lang of LANGS) {
+    const at = ['overview', 'not-claimed', 'by-figure', 'all-sources', 'figures', 'corrections', 'propose'].map((id) => MAIN[lang].indexOf(`<section id="${id}"`));
+    assert.ok(at.every((i) => i >= 0), `${lang}: ${at}`);
+    assert.deepEqual([...at].sort((a, b) => a - b), at, `${lang}: in order`);
+  }
+});
+
+test('no-js shows every figure panel', () => {
+  for (const lang of LANGS) {
+    const t = lang === 'en' ? 'What these sources do not support' : 'Ce que ces sources ne soutiennent pas';
+    for (const f of REGISTRY[lang].figures) {
+      const p = panelOf(MAIN[lang], f);
+      assert.equal(p.includes(`<div class="nsb"><h4 class="no">${t}</h4>`), f.notSupportedBy.length > 0, `${lang} ${f.ident}`);
+      for (const k of f.notSupportedBy) assert.ok(p.includes(`href="#${escapeHtml(k)}"`), `${lang} ${f.ident} names ${k}`);
+      for (const k of f.restsOn) assert.ok(p.includes(`href="#${escapeHtml(k)}"`), `${lang} ${f.ident} rests on ${k}`);
+    }
+    // Nothing hides a panel or an entry in the HTML: only page.css under html.js does.
+    assert.ok(!/<section class="panel[^"]*"[^>]* hidden/.test(MAIN[lang]));
+    assert.equal((MAIN[lang].match(/<details class="e" [^>]* open>/g) ?? []).length, REGISTRY[lang].entries.length, 'every entry open');
+  }
+});
+
+test('status is written in text', () => {
+  for (const lang of LANGS) {
+    for (const e of REGISTRY[lang].entries) {
+      const summary = block(entryOf(MAIN[lang], e), '<summary>', '</summary>');
+      assert.ok(summary.includes(`<span class="lb">${escapeHtml(e.status)}</span>`), `${lang} ${e.key}: ${e.status}`);
+      assert.match(summary, /<svg class="sm sm-\w+"/, 'beside its shape');
+    }
+  }
+});
+
+test('every entry shows its verbatim Read line next to its level', () => {
+  for (const lang of LANGS) {
+    for (const e of REGISTRY[lang].entries) {
+      const read = block(entryOf(MAIN[lang], e), '<div class="f-read">', '</div>');
+      assert.match(read, /<span class="lvl">/);
+      assert.ok(read.includes('<span class="rd">'), `${lang} ${e.key}`);
+    }
+  }
+});
+
+test('figure without grounds says so', () => {
+  for (const [lang, words] of [['en', 'No source'], ['fr', 'Aucune source']]) {
+    const bare = REGISTRY[lang].figures.filter((f) => !f.restsOn.length);
+    assert.ok(bare.length, 'the fixture has figures with no ground');
+    for (const f of bare) {
+      const p = panelOf(MAIN[lang], f);
+      assert.ok(p.includes(`<p class="empty">${words}`), `${lang} ${f.ident}`);
+      assert.ok(!p.includes('<h4>'), 'no empty "rests on" list');
+    }
+    // SQL_*_COEFF: no source, yet sources that do not support it.
+    const sql = REGISTRY[lang].figures.find((f) => f.ident.startsWith('SQL_SELECT_COEFF'));
+    assert.ok(panelOf(MAIN[lang], sql).includes('<div class="nsb">'));
+  }
+});
+
+test('not checked by CI is shown', () => {
+  for (const [lang, words] of [['en', 'not checked by CI'], ['fr', 'non vérifié par la CI']]) {
+    const unchecked = REGISTRY[lang].figures.filter((f) => !f.ciChecked);
+    assert.ok(unchecked.length, 'the fixture has unchecked figures');
+    for (const f of REGISTRY[lang].figures) {
+      assert.equal(panelOf(MAIN[lang], f).includes(`<span class="lb">${words}</span>`), !f.ciChecked, `${lang} ${f.ident}`);
+    }
+  }
+});
+
+test('canonical and hreflang', () => {
+  const en = sourcesPage(REGISTRY, 'en');
+  const fr = sourcesPage(REGISTRY, 'fr');
+  assert.ok(en.includes('<link rel="canonical" href="https://perf-sentinel.dev/sources">'));
+  assert.ok(fr.includes('<link rel="canonical" href="https://perf-sentinel.dev/fr/sources">'));
+  for (const html of [en, fr]) {
+    assert.ok(html.includes('<link rel="alternate" hreflang="fr" href="https://perf-sentinel.dev/fr/sources">'));
+    assert.ok(html.includes('<link rel="alternate" hreflang="en" href="https://perf-sentinel.dev/sources">'));
+  }
+  assert.match(en, /<html lang="en">/);
+  assert.match(fr, /<html lang="fr">/);
+  assert.ok(en.includes("location.replace('/fr/sources'+location.hash)"), 'the English page follows a French reader');
+  assert.ok(!fr.includes('location.replace('), 'the French page never redirects');
+});
+
+test('every in-page link has its target, the old anchors included', () => {
+  for (const lang of LANGS) {
+    const ids = new Set([...MAIN[lang].matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+    for (const [, href] of MAIN[lang].matchAll(/href="#([^"]*)"/g)) assert.ok(ids.has(href), `${lang} #${href}`);
+    const old = lang === 'en' ? ['judgement-factors', 'how-to-add-a-source', 'what-perf-sentinel-does-not-claim-to-know']
+      : ['facteurs-de-jugement', 'chiffres', 'ajouter-une-source', 'ce-que-perf-sentinel-ne-prétend-pas-savoir'];
+    for (const id of old) assert.ok(ids.has(id), `${lang} #${id}`);
+    for (const d of REGISTRY[lang].domains) assert.ok(ids.has(d.key), `${lang} domain ${d.key}`);
+  }
+});
+
+test('links leave the docs form: other docs to /docs, external ones marked', () => {
+  for (const lang of LANGS) {
+    assert.ok(!MAIN[lang].includes('data-doc='), 'no mdrender in-docs link left');
+    assert.ok(MAIN[lang].includes(`href="/docs/${lang === 'fr' ? 'fr/' : ''}ENERGY#sources"`));
+    for (const [a] of MAIN[lang].matchAll(/<a href="https?:[^>]*>[\s\S]*?<\/a>/g)) {
+      assert.match(a, /target="_blank" rel="noopener"/, a);
+      assert.ok(a.includes('data-arrow="ext"'), a);
+    }
+  }
+  assert.ok(MAIN.en.includes('<a href="https://doi.org/10.1109/'), 'a DOI links to its resolver');
+});
+
+test('each entry reports an error with its key', () => {
+  for (const lang of LANGS) {
+    for (const e of REGISTRY[lang].entries) {
+      const href = `https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/issues/new?title=Sources:%20${encodeURIComponent(e.key)}`;
+      const entry = entryOf(MAIN[lang], e);
+      assert.ok(entry.includes(`href="${escapeHtml(href)}"`), `${lang} ${e.key}`);
+      assert.ok(entry.includes(`<a class="perma" href="#${escapeHtml(e.key)}"`));
+    }
+  }
+  assert.ok(MAIN.en.includes('Report an error in this entry'));
+  assert.ok(MAIN.fr.includes('Signaler une erreur dans cette entrée'));
+});
+
+test('the domain bars say they count sources, with a table view', () => {
+  const dv = (html) => block(html, '<details class="dv">', '<section id="not-claimed"');
+  assert.ok(dv(MAIN.en).includes('counts sources, not how strong they are'));
+  assert.ok(dv(MAIN.fr).includes('compte des sources, pas leur solidité'));
+  for (const lang of LANGS) {
+    assert.ok(dv(MAIN[lang]).includes('<details class="tv">'), `${lang} table view`);
+    assert.equal(occurrences(dv(MAIN[lang]), '<tr><th scope="row">'), REGISTRY[lang].domains.length);
+  }
+  assert.ok(MAIN.en.includes('<summary><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg>View by domain</summary>'));
+  assert.ok(MAIN.fr.includes('Vue par domaine</summary>'));
+});
+
+test('the count, the empty state and its clear button are written', () => {
+  assert.ok(MAIN.en.includes('data-text="{n} of {total} sources shown"'));
+  assert.ok(MAIN.fr.includes('data-text="{n} sources sur {total} affichées"'));
+  assert.ok(MAIN.en.includes('>Clear the search and filters</button>'));
+  assert.ok(MAIN.fr.includes('>Effacer la recherche et les filtres</button>'));
+  for (const lang of LANGS) assert.equal(occurrences(MAIN[lang], 'aria-pressed="false"'), REGISTRY[lang].domains.filter((d) => d.keys.length).length + 5 + 5);
+});
+
+test('raw registry text is escaped, and markup outside the few registry tags stops the build', () => {
+  const evil = edit(EN, '- **Establishes:** Performance and energy', '- **Establishes:** [x](https://a"onmouseover="alert(1)) Performance and energy');
+  assert.throws(() => sourcesMain(parseRegistries(evil, FR), 'en'), /unexpected markup/);
+  const title = edit(EN, '### Ruch 2025', '### Ruch <b>2025</b>');
+  const html = sourcesMain(parseRegistries(title, FR.replace('### Ruch 2025', '### Ruch <b>2025</b>')), 'en');
+  assert.ok(!html.includes('<b>2025</b>'));
+  assert.ok(html.includes('Ruch &lt;b&gt;2025&lt;/b&gt;'));
+});
+
+test('the build writes both pages, or nothing on a registry problem', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'sources-build-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const engine = join(root, 'engine');
+  const out = join(root, 'out');
+  mkdirSync(join(engine, 'docs/FR'), { recursive: true });
+  mkdirSync(out);
+  writeFileSync(join(engine, 'docs/SOURCES.md'), EN);
+  writeFileSync(join(engine, 'docs/FR/SOURCES-FR.md'), FR.replace('**Statut :** atelier à comité de lecture', '**Statut :** atelier relu'));
+  const run = () => spawnSync(process.execPath, [join(HERE, 'build-sources.mjs'), engine, out], { encoding: 'utf8' });
+  const bad = run();
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /no page written[\s\S]*'atelier relu' is not in the closed list \(FR\)/);
+  assert.ok(!existsSync(join(out, 'sources.html')) && !existsSync(join(out, 'fr/sources.html')));
+  writeFileSync(join(engine, 'docs/FR/SOURCES-FR.md'), FR);
+  assert.equal(run().status, 0);
+  assert.ok(readFileSync(join(out, 'sources.html'), 'utf8').includes('<main class="sp"'));
+  assert.ok(readFileSync(join(out, 'fr/sources.html'), 'utf8').includes('<html lang="fr">'));
+});
+
+function edit(text, from, to) {
+  assert.equal(text.split(from).length, 2, `'${from}' must occur once`);
+  return text.replace(from, to);
+}
