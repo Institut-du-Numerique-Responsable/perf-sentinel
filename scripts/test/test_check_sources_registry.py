@@ -153,17 +153,20 @@ FIG_EN = ("\n<a id=\"judgement-factors\"></a>\n\n## Figures\n\nIntro.\n\n"
 FIG_FR = ("\n<a id=\"facteurs-de-jugement\"></a>\n\n## Chiffres\n\nIntro.\n\n"
           "| Valeur affichée | Valeur machine | Identifiant | Fichier | Terme | Nature | Pourquoi | Repose sur | Ne soutiennent pas | CI |\n"
           "|---|---|---|---|---|---|---|---|---|---|\n")
-ROW_EN = "| ×/÷1.5 | {machine} | `{ident}` | `score/k.rs` | E | judgement | No source. | {on} | {no} | {ci} |\n"
-ROW_FR = "| ×/÷1,5 | {machine} | `{ident}` | `score/k.rs` | E | jugement | Sans source. | {on} | {no} | {ci} |\n"
+ROW_EN = "| ×/÷1.5 | {machine} | `{ident}` | `{file}` | E | {kind} | No source. | {on} | {no} | {ci} |\n"
+ROW_FR = "| ×/÷1,5 | {machine} | `{ident}` | `{file}` | E | {kind} | Sans source. | {on} | {no} | {ci} |\n"
 
 
-def figures(machine="1.5", ident="K", on="—", no="—", ci="checked", fr_machine=None, fr_rows=True):
+def figures(machine="1.5", ident="K", on="—", no="—", ci="checked", fr_machine=None, fr_rows=True,
+            kind="judgement", fr_file="score/k.rs"):
     """The valid fixtures plus a Figures table of one row, in both languages."""
     en = (FIXTURES / "valid.en.md").read_text(encoding="utf-8") + FIG_EN + ROW_EN.format(
-        machine=machine, ident=ident, on=on, no=no, ci=ci)
+        machine=machine, ident=ident, file="score/k.rs", kind=kind, on=on, no=no, ci=ci)
     fr_ci = {"checked": "vérifié", "not checked by CI": "non vérifié par la CI"}.get(ci, ci)
+    fr_kind = {"judgement": "jugement", "sourced": "sourcé"}[kind]
     fr = (FIXTURES / "valid.fr.md").read_text(encoding="utf-8") + FIG_FR + (ROW_FR.format(
-        machine=machine if fr_machine is None else fr_machine, ident=ident, on=on, no=no, ci=fr_ci) if fr_rows else "")
+        machine=machine if fr_machine is None else fr_machine, ident=ident, file=fr_file, kind=fr_kind,
+        on=on, no=no, ci=fr_ci) if fr_rows else "")
     return csr.parse_registry(en, "en"), csr.parse_registry(fr, "fr")
 
 
@@ -209,7 +212,7 @@ class FigureTest(unittest.TestCase):
         self.assertAlmostEqual(value("A"), 5.9e-11)
         self.assertEqual(value("B"), 1000)
         self.assertEqual(value("F"), (1.0, 2.0))
-        self.assertIsNone(value("S"))
+        self.assertAlmostEqual(value("S")[1], 5.9e-11)
         self.assertIsNone(value("N"))
         self.assertIsNone(value("ABSENT"))
         self.assertIsNone(csr.rust_value(self.root, "score/absent.rs", "A"))
@@ -220,6 +223,26 @@ class FigureTest(unittest.TestCase):
         self.assertIn("value: F: registry (1, 2), code (2, 1)", self.check(ident="K`, `F", machine="1.5; (1, 2)"))
         self.assertIn("value: K, F: machine '1.5' gives 1 value for 2 constants",
                       self.check(ident="K`, `F", machine="1.5"))
+
+    def test_factor_symmetric_reads_a_literal_or_a_constant_of_the_file(self):
+        self.rust("const K: f64 = 2.0;\nconst A: Factor = Factor::symmetric(K);\n"
+                  "const B: Factor = Factor::symmetric(1.5);\nconst C: Factor = Factor::symmetric(C);\n"
+                  "const D: Factor = Factor::symmetric(ABSENT);\n")
+        value = lambda name: csr.rust_value(self.root, "score/k.rs", name)  # noqa: E731
+        self.assertEqual((value("A"), value("B")), ((2.0, 2.0), (1.5, 1.5)))
+        self.assertIsNone(value("C"))
+        self.assertIsNone(value("D"))
+        self.assertEqual(self.check(ident="K`, `A", machine="2; (2, 2)"), [])
+
+    def test_readable_row_must_be_marked_checked(self):
+        self.assertIn("ci: K: readable, mark it 'checked'", self.check(ci="not checked by CI"))
+
+    def test_sourced_row_must_rest_on_an_entry(self):
+        self.assertIn("figure: K: sourced but rests on nothing", self.check(kind="sourced"))
+        self.assertEqual(self.check(kind="sourced", on="[Alpha et al. 2020](#alpha-et-al-2020)"), [])
+
+    def test_mirror_compares_the_file(self):
+        self.assertIn("mirror: K: file differs", self.check(fr_file="score/other.rs"))
 
     def test_unreadable_form_must_be_marked(self):
         self.rust("fn pue(self) -> f64 { match self { Self::A => 1.15 } }\n")

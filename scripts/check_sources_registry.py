@@ -23,12 +23,14 @@ line per problem:
                                            a Rests on or Not supported by cell that is not links
   figure-key: <ident>: <anchor>            a cited `#anchor` that is no entry's heading
   ci: <name>: not readable, mark it 'not checked by CI'   a row marked checked whose
-                                           constant is not `const NAME: <num> = <literal>;`
-                                           or `Factor { low, high }` in its file
+                                           constant is not `const NAME: <num> = <literal>;`,
+                                           `Factor { low, high }` or `Factor::symmetric(k)` in its file
+  ci: <ident>: readable, mark it 'checked'   a row marked not checked whose constants all read
+  figure: <ident>: sourced but rests on nothing
   value: <name>: registry <machine>, code <value>   the machine value differs from the code
   value: <ident>: machine '<cell>' gives N value for M constants
   mirror: <ident>: missing in FR|EN
-  mirror: <ident>: machine|kind|term|CI|rests on|not supported by differs
+  mirror: <ident>: machine|file|kind|term|CI|rests on|not supported by differs
 Problems found in the French registry end with ` (FR)`, and use its field names.
 Standard error: `error: <reason>` when a registry cannot be read.
 
@@ -235,11 +237,14 @@ def _parse_figure(row: str, lang: str, slugs: dict[str, str], reg: Registry) -> 
                 keys.append(slugs[anchor])
             else:
                 reg.problems.append(f"figure-key: {ident}: {anchor}")
+    if fig.kind == "sourced" and not fig.rests_on:
+        reg.problems.append(f"figure: {ident}: sourced but rests on nothing")
     if any(f.ident == ident for f in reg.figures):
         reg.problems.append(f"figure: {ident}: duplicate")
     reg.figures.append(fig)
 
 
+NUM_TYPE = r"[iuf](?:8|16|32|64|128|size)"
 _OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul}
 
 
@@ -265,14 +270,21 @@ def _literal(expr: str) -> float | None:
 def rust_value(root: str | Path, file: str, ident: str) -> float | tuple[float, float] | None:
     """The value of `const IDENT: <num> = <literal>;` or of
     `const IDENT: Factor = Factor { low: <literal>, high: <literal> }` in
-    ROOT/crates/sentinel-core/src/FILE, None for any other form."""
+    ROOT/crates/sentinel-core/src/FILE, and `Factor::symmetric(<literal or numeric
+    const of FILE>)` as (k, k). None for any other form."""
     try:
         src = (Path(root) / RUST_SRC / file).read_text(encoding="utf-8")
     except (OSError, ValueError):
         return None
     name = re.escape(ident)
-    if m := re.search(rf"\bconst\s+{name}\s*:\s*[iuf](?:8|16|32|64|128|size)\s*=\s*([^;]+);", src):
+    if m := re.search(rf"\bconst\s+{name}\s*:\s*{NUM_TYPE}\s*=\s*([^;]+);", src):
         return _literal(m[1])
+    if m := re.search(rf"\bconst\s+{name}\s*:\s*Factor\s*=\s*Factor::symmetric\(\s*([^()]+?)\s*\)\s*;", src):
+        # A literal, or a numeric constant of the same file (never another Factor, so no recursion).
+        k = _literal(m[1])
+        if k is None and (c := re.search(rf"\bconst\s+{re.escape(m[1])}\s*:\s*{NUM_TYPE}\s*=\s*([^;]+);", src)):
+            k = _literal(c[1])
+        return None if k is None else (k, k)
     if m := re.search(rf"\bconst\s+{name}\s*:\s*Factor\s*=\s*Factor\s*\{{\s*low:\s*([^,}}]+),"
                       rf"\s*high:\s*([^,}}]+),?\s*\}}", src):
         low, high = _literal(m[1]), _literal(m[2])
@@ -321,9 +333,12 @@ def _show(v) -> str:
 
 
 def _check_values(fig: Figure, root: Path) -> list[str]:
-    """A row marked checked: each constant readable, and equal to its machine value."""
+    """A row marked checked: each constant readable, and equal to its machine value.
+    A row marked not checked: at least one constant the script cannot read."""
     names = fig.ident.split(", ")
     code = {n: rust_value(root, fig.file, n) for n in names}
+    if not fig.ci_checked:
+        return [] if None in code.values() else [f"ci: {fig.ident}: readable, mark it 'checked'"]
     out = [f"ci: {n}: not readable, mark it 'not checked by CI'" for n, v in code.items() if v is None]
     if out:
         return out
@@ -341,7 +356,7 @@ def _mirror_figures(en: Registry, fr: Registry) -> list[str]:
     out += [f"mirror: {f.ident}: missing in EN" for f in fr.figures if f.ident not in en_idents]
     for a in (f for f in en.figures if f.ident in fr_figs):
         b = fr_figs[a.ident]
-        pairs = {"machine": ((a.machine, a.unit), (b.machine, b.unit)), "kind": (a.kind, b.kind),
+        pairs = {"machine": ((a.machine, a.unit), (b.machine, b.unit)), "file": (a.file, b.file), "kind": (a.kind, b.kind),
                  "term": (a.term, b.term), "CI": (a.ci_checked, b.ci_checked),
                  "rests on": (a.rests_on, b.rests_on), "not supported by": (a.not_supported_by, b.not_supported_by)}
         out += [f"mirror: {a.ident}: {what} differs" for what, (x, y) in pairs.items() if x != y]
@@ -349,11 +364,12 @@ def _mirror_figures(en: Registry, fr: Registry) -> list[str]:
 
 
 def check(en: Registry, fr: Registry, root: str | Path | None = None) -> list[str]:
-    """Every problem of the two registries. With ROOT, the figures marked checked
-    are read against the Rust sources; the French ones follow through the mirror."""
+    """Every problem of the two registries. With ROOT, each figure is read against
+    the Rust sources: a checked one must match, an unchecked one must not be readable.
+    The French figures follow through the mirror."""
     out = _check_registry(en) + [f"{line} (FR)" for line in _check_registry(fr)]
     if root is not None:
-        out += [line for f in en.figures if f.ci_checked for line in _check_values(f, Path(root))]
+        out += [line for f in en.figures for line in _check_values(f, Path(root))]
     out += [f"mirror: {k}: missing in FR" for k in en.entries if k not in fr.entries]
     out += [f"mirror: {k}: missing in EN" for k in fr.entries if k not in en.entries]
     for key in (k for k in en.entries if k in fr.entries):
