@@ -265,7 +265,7 @@ Le choix de 75% repose sur trois arguments. Ils sont raisonnés, pas mesurés su
 
 - Une migration opérateur typique (déploiement de Scaphandre sur une flotte, passage de on-prem à cloud SPECpower, redéploiement du daemon avec une nouvelle config) prend une à deux semaines. Sur un trimestre civil de 90 jours, cela représente 7,8 à 15,6% de la période, bien en dessous des 25% qu'un seuil à 75% tolère. Une telle migration ne fait pas rejeter le rapport produit.
 - En dessous de 75%, le repli proxy contribue à plus d'un quart de l'estimation énergétique totale. Le proxy est uniforme entre services et régions, sa part dilue donc à la fois le total attribué à l'exécution et l'attribution par service. Un rapport où le proxy porte plus d'un quart du signal n'est pas fidèlement décrit comme "attribué à l'exécution".
-- Le seuil de 75% s'aligne sur `MIN_DAYS_COVERED = 30` de manière heuristique. Sur un trimestre, une fenêtre de 30 jours avec couverture complète représente un tiers de la période. Combiné à l'exigence que le reste soit majoritairement calibré pour rester au-dessus de 75%, le gate dessine une forme cohérente de "assez de données, assez de calibration".
+- Le seuil de 75% s'aligne de manière heuristique sur le minimum de 30 jours que doit couvrir une divulgation officielle (`days_covered >= 30` dans `report/periodic/validator.rs`). Sur un trimestre, une fenêtre de 30 jours avec couverture complète représente un tiers de la période. Combiné à l'exigence que le reste soit majoritairement calibré pour rester au-dessus de 75%, le gate dessine une forme cohérente de "assez de données, assez de calibration".
 
 ### Quand le reconsidérer
 

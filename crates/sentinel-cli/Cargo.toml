@@ -32,7 +32,7 @@ pdf = ["perf-sentinel-core/pdf"]
 card = ["pdf", "perf-sentinel-core/card"]
 
 [dependencies]
-perf-sentinel-core = { version = "0.51.0", path = "../sentinel-core" }
+perf-sentinel-core = { version = "0.51.1", path = "../sentinel-core" }
 clap = { version = "4.6.10", features = ["derive", "env"] }
 clap_complete = "4.6.12"
 clap_mangen = "0.3.4"
@@ -42,7 +42,7 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 serde = { version = "1.0.229", features = ["derive"] }
 # float_roundtrip: exact float parsing so verify-hash round-trips the
 # disclosure content_hash. See the note in sentinel-core/Cargo.toml.
-serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 # Dates, durations and local time. `tzdb-bundle-always` embeds the IANA
 # database, used when the system has none (the `FROM scratch` image ships
 # none). See `render::to_local`.
@@ -73,4 +73,4 @@ libc = "0.2.191"
 mimalloc = "0.1.52"
 
 [dev-dependencies]
-serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }

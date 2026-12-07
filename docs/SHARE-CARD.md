@@ -1,6 +1,6 @@
 # Share cards
 
-A share card prints what Perf Sentinel measured about a waste pattern, such as its volume before a fix and the CO2 priced on that volume, next to an everyday equivalent such as meals or kilometres by train. It is signed, so anyone can check that a key signed these figures and that nobody changed them afterwards. Level 2 of the check ties that key to the signer's domain.
+A share card prints what Perf Sentinel observed about a waste pattern, such as its volume before a fix and the CO2 priced on that volume, next to an everyday equivalent such as meals or kilometres by train. It is signed, so anyone can check that a key signed these figures and that nobody changed them afterwards. Level 2 of the check ties that key to the signer's domain.
 
 PerfSentinelHub builds the card's figures from its own records and calls the engine to draw and sign it. The engine never reads the Hub's database: it receives a `card.json`, applies every rule on this page, and refuses a card whose figures would claim more than they show. This page is the contract between the two (C2 for the commands, C3 for the payloads), and the reference the verify page at `perf-sentinel.dev/verifier` is built on.
 
@@ -12,7 +12,7 @@ A card has one of three angles:
 |------------|--------------|----------------------------------------------------------------------------------------------|
 | Story      | `story`      | One finding, how big it was before its fix, and since when it is gone.                       |
 | Curve      | `curve`      | The share of the work that was avoidable, period by period, 2 to 12 bars.                    |
-| Collective | `collective` | How many fixes were confirmed by measurement over a period, on how many services, by family. |
+| Collective | `collective` | How many fixes were confirmed by observation over a period, on how many services, by family. |
 
 Each card renders in English or French (`lang`) and in one of four formats:
 
@@ -94,7 +94,7 @@ The same file with one pixel changed prints, with exit 1:
 | `threshold_ms`            | `u`            | Milliseconds, the threshold the cited call exceeds (story) |
 | `last_waste_permille`     | `w`            | Per mille of wasted I/O over the card's period (curve)     |
 | `previous_waste_permille` | `x`            | Per mille of wasted I/O over the period before (curve)     |
-| `confirmed_fixes_count`   | `n`            | Fixes confirmed by measurement (collective)                |
+| `confirmed_fixes_count`   | `n`            | Fixes confirmed by observation (collective)                |
 | `services_count`          | `e`            | Services those fixes touched (collective)                  |
 
 The checks run in a fixed order, and the first that fails decides the line: the envelope and its carrier, the payload's signature over the exact bytes the card carries, the fingerprint, the file's content signature, the payload's rules, then the key's binding. A bad signature is `tampered` whatever the bytes say, and a valid signature over a payload that breaks a rule is `malformed_input`. A file whose content signature does not hold is `content_modified`, and its key is not judged: no `--keys` lookup, no network request under `--online`.
@@ -468,19 +468,19 @@ The other lines:
 | CO2 line, both ends alike | `, about {co2} CO2e (estimate)` in place of `, {low} to {high} CO2e (estimate)`                                                                                                                                                                                      |
 | Equivalence               | `Equal to {n_low} to {n_high} {unit}`, then `1 {unit} = {factor} CO2e. Source: {source}, {vintage}`                                                                                                                                                                  |
 | Equivalence, counts alike | `Equal to about {n} {unit}`                                                                                                                                                                                                                                          |
-| Collective                | `{n} fixes confirmed by measurement, across {s} services`, with a trailing comma and then `against {p} the month before` (or week, quarter, half-year, year) when the Hub counted the previous period                                                                |
+| Collective                | `{n} fixes confirmed by observation, across {s} services`, with a trailing comma and then `against {p} the month before` (or week, quarter, half-year, year) when the Hub counted the previous period                                                                |
 | Collective families       | `What was fixed`: `Work done more than once`, `Slow steps`, `How the work was ordered`                                                                                                                                                                               |
 | Curve                     | `Share of the work that was avoidable`, `in {period}, against {x} in {previous period}`, `The lower, the better.`, and the legend `Share of the work that was avoidable, month by month` (or week by week, quarter by quarter, half-year by half-year, year by year) |
 | Slow story bars           | `Slowest runs, before the fix` and the dashed `Alert threshold`                                                                                                                                                                                                      |
-| Proof                     | `Fix confirmed by measurement` (story) or `Fixes confirmed by measurement` (collective), none on a curve, which names no fix                                                                                                                                         |
-| Scope                     | `Measured on {sources}, {environment}, {days} days`, then `, {n} days with a restart` and `, on {p} of traffic` when they apply                                                                                                                                      |
+| Proof                     | `Fix confirmed by observation` (story) or `Fixes confirmed by observation` (collective), none on a curve, which names no fix                                                                                                                                         |
+| Scope                     | `Observed on {sources}, {environment}, {days} days`, then `, {n} days with a restart` and `, on {p} of traffic` when they apply                                                                                                                                      |
 | Organisation              | `Organisation, as declared: {name}`                                                                                                                                                                                                                                  |
-| Footer                    | `Generated on {date}`, `Measured with Perf Sentinel, free software carried by the Institut du Numérique Responsable`                                                                                                                                                 |
+| Footer                    | `Generated on {date}`, `Analysed with Perf Sentinel, free software carried by the Institut du Numérique Responsable`                                                                                                                                                 |
 | Verify                    | `Check it and read the method: perf-sentinel.dev/verifier`                                                                                                                                                                                                           |
-| Carousel, page 2          | `Every unnecessary operation costs server time, energy and sometimes waiting.` and `Measuring them shows where the application can do the same work with less.`                                                                                                      |
+| Carousel, page 2          | `Every unnecessary operation costs server time, energy and sometimes waiting.` and `Counting them shows where the application can do the same work with less.`                                                                                                      |
 | Carousel, page 4          | `Check these figures` and `Method:` followed by the link to this page                                                                                                                                                                                                |
 
-In the `Measured with` line, the two names Perf Sentinel and Institut du Numérique Responsable print in bold, underlined, in the brand green `#107a56`, and each stays whole on one line. The words are the same as in the table.
+In the `Analysed with` line, the two names Perf Sentinel and Institut du Numérique Responsable print in bold, underlined, in the brand green `#107a56`, and each stays whole on one line. The words are the same as in the table.
 
 Every figure is rounded toward the safe side, a low bound or a measure down and a high bound up: counts are exact below 10 000, then two significant figures ("1.9 million"), durations in whole milliseconds below 100 ms, then seconds with one decimal, and a share under 0.1 % reads "under 0.1%". The units an equivalence counts are `average meal(s) in France`, `km by high-speed train in France`, `km driven by an average car in France`, `smartphone(s)`, `km by train in the UK`, `km driven by an average car in the UK` and `mile(s) driven by an average US car, tailpipe only`.
 
