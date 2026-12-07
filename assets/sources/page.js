@@ -2,8 +2,9 @@
 // open: an inline script in <head> sets html.js, under which page.css shows one panel
 // at a time. This script folds the entries, drives the figure picker (a vertical tab
 // list on wide screens, a labelled <select> under 720 px), and adds the search, the
-// filters and the count. ES2018 syntax at most: a browser that runs modules but cannot
-// parse this file keeps everything open, see HEAD in scripts/build-sources.mjs.
+// filters, the count, the contents' scrollspy and the template's copy button. ES2018
+// syntax at most: a browser that runs modules but cannot parse this file keeps
+// everything open, see HEAD in scripts/build-sources.mjs.
 const root = document.querySelector('main.sp');
 const $ = (sel) => [...root.querySelectorAll(sel)];
 
@@ -135,6 +136,60 @@ root.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]');
   if (a && a.getAttribute('href') === '#' + hashId()) route();
 });
+
+// ---- contents: open in the sticky column, folded under the intro on narrow screens ----
+const toc = document.getElementById('toc');
+const wide = matchMedia('(min-width:1200px)');
+const fit = () => { toc.open = wide.matches; };
+wide.addEventListener('change', fit);
+fit();
+// Scrollspy: the current section is the last one whose top has passed a line just under the
+// header. The observer watches a 1 px band on that line, so it fires exactly when a top or a
+// bottom crosses it, and the choice is then read off the layout.
+const spy = $('.toc a').map((a) => [a, document.getElementById(a.getAttribute('href').slice(1))]).filter(([, el]) => el);
+const LINE = 130;
+function mark() {
+  let cur = null;
+  for (const [a, el] of spy) if (!el.hidden && el.getBoundingClientRect().top <= LINE) cur = a;
+  for (const [a] of spy) {
+    if (a === cur) a.setAttribute('aria-current', 'location');
+    else a.removeAttribute('aria-current');
+    a.parentElement.classList.toggle('in', Boolean(cur) && a !== cur && a.parentElement.contains(cur));
+  }
+}
+let io;
+function watch() {
+  if (io) io.disconnect();
+  io = new IntersectionObserver(mark, { rootMargin: `-${LINE}px 0px -${Math.max(0, innerHeight - LINE - 1)}px 0px` });
+  for (const [, el] of spy) io.observe(el);
+}
+addEventListener('resize', watch);
+watch();
+// Back to top, on narrow screens once the contents block has left the screen.
+const up = root.querySelector('.totop');
+new IntersectionObserver(([e]) => up.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(toc);
+
+// ---- copy the entry template ----
+const copyBtn = document.getElementById('tpl-copy');
+if (copyBtn) {
+  const msg = document.getElementById('tpl-msg');
+  const label = copyBtn.querySelector('span');
+  const idle = label.textContent;
+  let reset;
+  copyBtn.hidden = false;
+  copyBtn.addEventListener('click', async () => {
+    let ok = true;
+    try { await navigator.clipboard.writeText(root.querySelector('.tplf pre').textContent); } catch { ok = false; }
+    // Emptied first, so that a second copy is announced again.
+    msg.textContent = '';
+    setTimeout(() => { msg.textContent = ok ? copyBtn.dataset.done : copyBtn.dataset.fail; }, 50);
+    if (!ok) { getSelection().selectAllChildren(root.querySelector('.tplf pre')); return; }
+    copyBtn.dataset.state = 'done';
+    label.textContent = copyBtn.dataset.copied;
+    clearTimeout(reset);
+    reset = setTimeout(() => { delete copyBtn.dataset.state; label.textContent = idle; }, 2000);
+  });
+}
 
 select(tabs[0].dataset.p);
 filter();

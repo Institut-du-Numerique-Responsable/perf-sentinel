@@ -333,8 +333,8 @@ test('a registry with an empty prose section writes no page', (t) => {
   const out = join(root, 'out');
   mkdirSync(join(engine, 'docs/FR'), { recursive: true });
   mkdirSync(out);
-  const paragraph = /^Add the entry under its domain.*$/m.exec(EN)[0];
-  writeFileSync(join(engine, 'docs/SOURCES.md'), edit(EN, paragraph, ''));
+  const steps = /^1\. Add the entry under its domain[\s\S]*?(?=\n## )/m.exec(EN)[0];
+  writeFileSync(join(engine, 'docs/SOURCES.md'), edit(EN, steps, ''));
   writeFileSync(join(engine, 'docs/FR/SOURCES-FR.md'), FR);
   const run = spawnSync(process.execPath, [join(HERE, 'build-sources.mjs'), engine, out], { encoding: 'utf8' });
   assert.equal(run.status, 1);
@@ -346,3 +346,27 @@ function edit(text, from, to) {
   assert.equal(text.split(from).length, 2, `'${from}' must occur once`);
   return text.replace(from, to);
 }
+
+test('the contents list ships open, every link resolving to an id of the page', () => {
+  for (const [lang, label] of [['en', 'On this page'], ['fr', 'Sur cette page']]) {
+    const toc = block(MAIN[lang], '<details class="toc" id="toc" open>', '</details>');
+    assert.ok(toc.includes(`<nav aria-label="${label}"><ol>`), `${lang}: a plain list of links without JavaScript`);
+    const hrefs = [...toc.matchAll(/<a href="#([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(hrefs.length, 7 + REGISTRY[lang].domains.length, `${lang}: the seven sections and the domains`);
+    for (const id of hrefs) assert.equal(occurrences(MAIN[lang], ` id="${id}"`), 1, `${lang} #${id}`);
+    assert.ok(MAIN[lang].indexOf('<section class="intro">') < MAIN[lang].indexOf('<details class="toc"'), `${lang}: under the intro`);
+  }
+});
+
+test('the template has its caption and a labelled copy button, the figures table one link per constant', () => {
+  for (const [lang, caption, label] of [['en', 'Markdown template for an entry, to copy into <code>docs/SOURCES.md</code>', 'Copy'],
+    ['fr', 'Modèle d’entrée en Markdown, à recopier dans <code>docs/FR/SOURCES-FR.md</code>', 'Copier']]) {
+    const fig = block(MAIN[lang], '<figure class="tplf">', '</figure>');
+    assert.ok(fig.includes(`<span id="tpl-cap">${caption}</span>`), `${lang} caption`);
+    assert.match(fig, new RegExp(`<button type="button" class="copy" id="tpl-copy" aria-describedby="tpl-cap"[^>]* hidden><svg[^>]*>.*?</svg><span>${label}</span></button>`), `${lang} button`);
+    assert.ok(fig.includes('<p class="sr" id="tpl-msg" role="status"></p>'), `${lang} live message`);
+    const sql = REGISTRY[lang].figures.find((f) => f.ident.startsWith('SQL_SELECT_COEFF'));
+    const row = block(MAIN[lang], `href="#figure-${escapeHtml(slug(sql.ident.split(', ')[0]))}"`, '</tr>');
+    for (const ident of sql.ident.split(', ').slice(1)) assert.ok(row.includes(`<a class="idc" href="#figure-${escapeHtml(slug(ident))}" data-plain><code>${ident}</code></a>`), `${lang} ${ident}`);
+  }
+});

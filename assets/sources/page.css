@@ -22,6 +22,7 @@ html{scroll-behavior:smooth}
 [data-ps-root] .sp :is(a,button,input,select,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [data-ps-root] .sp :is(a,summary):focus-visible{border-radius:4px}
 [data-ps-root] .sp .search input:focus-visible{outline:none}
+.sp summary,.sp .fl button,.sp .chip,.sp .copy{-webkit-user-select:none;user-select:none} /* a quick click toggles, it does not select the label */
 .sp .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sp .alias{display:block;height:0;scroll-margin-top:var(--top)}
 .sp :is(section,details.e,.panel,.dom,h3){scroll-margin-top:var(--top)}
@@ -51,8 +52,44 @@ html{scroll-behavior:smooth}
 .sp svg.chev{width:13px;height:13px;flex:none;stroke:var(--text-2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
 
 /* intro */
-.sp .intro{padding:44px 0 0;max-width:800px}
-.sp .intro p{font-size:18px;color:var(--text-2);margin:0;max-width:56ch}
+.sp .intro{padding:44px 0 0}
+.sp .intro p{font-size:18px;color:var(--text-2);margin:0;max-width:54ch}
+
+/* A section heading in a left rail, its prose beside it at a reading measure. */
+.sp .hb .lead,.sp .hb .notes{max-width:54ch} /* DM Sans runs about 1.4 characters to the ch: some 75 a line */
+@media (min-width:961px){
+.sp .hd{display:grid;grid-template-columns:280px minmax(0,1fr);gap:0 44px;align-items:start}
+.sp .hd .hb>:first-child{margin-top:3px}
+.sp .intro .hd .hb>:first-child{margin-top:8px}
+}
+
+/* contents: a sticky column on wide screens, a folded block under the intro on narrow ones */
+.sp .toc{margin:28px 0 0;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.sp .toc>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:600;font-size:15px;color:var(--text)}
+.sp .toc>summary::-webkit-details-marker{display:none}
+.sp .toc[open]>summary svg.chev{transform:rotate(90deg)}
+.sp .toc nav{padding:0 14px 12px}
+.sp .toc ol{list-style:none;margin:0;padding:0}
+.sp .toc a{display:flex;align-items:center;min-height:40px;padding:2px 0 2px 12px;border-left:2px solid var(--border);font-size:14px;line-height:1.3;color:var(--text-2);text-decoration:none;transition:color .2s ease,border-color .2s ease}
+.sp .toc ol ol a{padding-left:24px;font-size:13.5px}
+.sp .toc a:hover{color:var(--text);background:none}
+.sp .toc a[aria-current]{color:var(--accent-strong);border-left-color:var(--accent);font-weight:600}
+.sp .toc li.in>a{color:var(--text);border-left-color:var(--line-strong)}
+.sp .totop{position:fixed;right:16px;bottom:16px;z-index:20;display:grid;place-items:center;width:44px;height:44px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);box-shadow:0 4px 14px rgba(0,0,0,.14);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease,visibility .2s}
+.sp .totop.on{opacity:1;visibility:visible;transform:none}
+.sp .totop:hover{border-color:var(--accent)}
+.sp .totop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html:not(.js) .sp .totop{display:none}
+@media (min-width:1200px){
+[data-ps-root] header>div,[data-ps-root] footer>div{max-width:1360px!important}
+.sp{max-width:1360px;display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:52px;align-items:start}
+.sp>section{grid-column:2;min-width:0}
+.sp .toc{grid-column:1;grid-row:1/span 8;position:sticky;top:69px;max-height:calc(100vh - 69px);overflow-y:auto;margin:0;padding:46px 4px 32px 0;border:0;border-radius:0;background:none;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.sp .toc>summary{display:none}
+.sp .toc nav{padding:0}
+.sp .toc nav::before{content:attr(aria-label) / "";display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-2);padding:0 0 10px 14px}
+.sp .totop{display:none}
+}
 
 /* overview: band, status bar, read levels, domain bars */
 .sp .ov{margin-top:32px}
@@ -244,16 +281,48 @@ html:not(.js) .sp .tools{display:none}
 .sp table.ft td{padding:10px 14px 10px 0;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text);overflow-wrap:anywhere}
 .sp table.ft td.v{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px;min-width:110px;max-width:220px}
 .sp table.ft td.v code{border:0;background:none;padding:0;font-size:inherit}
-.sp table.ft td.fg{min-width:180px;max-width:260px}
-/* A 40 px target around the constant, grown into the cell padding above and the gap below. */
-.sp table.ft td.fg a{text-decoration:none;display:inline-flex;flex-wrap:wrap;align-content:flex-start;gap:4px;min-height:40px;padding:10px 0 9px;margin-top:-10px}
-.sp table.ft td.fg a:hover code{border-color:var(--accent)}
-.sp table.ft td.fg>span{display:block;margin-top:0;font-size:12.5px;color:var(--text-2)}
-.sp table.ft td.w{color:var(--text-2);min-width:30ch}
-.sp table.ft td.gr{font-size:12.5px;white-space:nowrap}
+.sp table.ft td.val{min-width:130px;max-width:200px;font-weight:500;overflow-wrap:break-word}
+.sp table.ft td.val code{overflow-wrap:break-word;font-size:.84em}
+.sp table.ft td.fg{min-width:200px}
+/* One link per constant: a 28 px chip whose ::after grows the target to 40 px into the 12 px row gap. */
+.sp table.ft .ids{display:flex;flex-wrap:wrap;gap:12px 4px;margin:-1px 0 9px;max-width:300px}
+.sp .idc{position:relative;display:inline-flex;text-decoration:none;border-radius:5px}
+.sp .idc::after{content:"";position:absolute;inset:-6px 0}
+.sp .idc code{display:inline-block;line-height:26px;padding:0 6px;font-size:12px;transition:border-color .15s,background-color .15s}
+.sp .idc:hover code{border-color:var(--accent);background:var(--accent-soft)}
+.sp .fp{display:inline-flex;align-items:baseline;gap:6px;font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.sp .fp .repo{font-weight:600}
+.sp .fp code{font-size:11.5px;overflow-wrap:normal}
+.sp table.ft td.fg>.fp{display:flex}
+.sp table.ft td.kt{min-width:110px}
+.sp table.ft .tm{display:block;width:fit-content;margin-top:6px;padding:1px 8px;border:1px solid var(--border);border-radius:999px;font-size:12px;color:var(--text-2);white-space:nowrap}
+.sp table.ft td.w{color:var(--text-2);min-width:22ch}
+.sp table.ft td.w code{overflow-wrap:break-word}
+.sp table.ft td.gr{font-size:12.5px;min-width:140px;overflow-wrap:normal}
 .sp table.ft td.gr>span{display:flex;margin-bottom:3px}
 .sp table.ft .kind{font-size:12.5px}
-.sp #propose h3{font-size:17px;font-weight:600;margin-top:26px}
+.sp #propose h3{font-size:17px;font-weight:600;margin-top:0}
+.sp #propose .hb h3{margin-top:3px}
+.sp .add{margin-top:40px;display:grid;gap:32px}
+@media (min-width:961px){
+.sp .add{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 48px;align-items:start}
+.sp .add>.addc{grid-column:1;grid-row:1}
+.sp .add>.tplc{grid-column:2;grid-row:1}
+}
+.sp ol.steps{list-style:none;margin:16px 0 0;padding:0;counter-reset:s;max-width:62ch}
+.sp ol.steps li{position:relative;padding:0 0 16px 36px;counter-increment:s;font-size:15px;line-height:1.55;color:var(--text)}
+.sp ol.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--accent-strong);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.sp ol.steps li:not(:last-child)::after{content:"";position:absolute;left:11px;top:27px;bottom:3px;width:1px;background:var(--border)}
+.sp .addc .lead{margin-top:14px;font-size:14.5px;color:var(--text)}
+.sp .addc .notes{margin-top:6px}
+.sp .tplc>.lead:first-child{margin-top:0;font-size:14.5px}
+.sp figure.tplf{margin:14px 0 0;border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden}
+.sp figure.tplf figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 6px 6px 14px;border-bottom:1px solid var(--border);font-size:13px;line-height:1.4;color:var(--text-2);background:color-mix(in srgb,var(--surface) 55%,var(--surface-2))}
+.sp figure.tplf pre.tpl{margin:0;border:0;border-radius:0;max-width:none}
+.sp .copy{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--ctl-line);background:var(--surface);color:var(--text);font:600 13.5px 'DM Sans',system-ui,sans-serif;cursor:pointer;flex:none}
+.sp .copy:hover{border-color:var(--accent)}
+.sp .copy svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5}
+.sp .copy[data-state="done"]{color:var(--accent-strong);border-color:var(--accent)}
 .sp table.rt{margin-top:12px;max-width:900px}
 .sp table.rt td:first-child{white-space:nowrap;font-weight:500;padding-right:24px}
 .sp pre.tpl{margin:14px 0 0;padding:14px 16px;max-width:900px;overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:8px;font:12.5px/1.6 'JetBrains Mono',ui-monospace,Consolas,monospace;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
@@ -306,4 +375,6 @@ html:not(.js) .sp .tools{display:none}
 .sp table.ft tr{padding:10px 0;border-bottom:1px solid var(--border)}
 .sp table.ft td{border:0;padding:2px 0;max-width:none!important;white-space:normal}
 .sp table.ft td.gr>span{display:inline-flex;margin-right:14px}
+.sp table.ft .tm{display:inline-block;margin:0 0 0 12px}
+.sp .fp{white-space:normal;flex-wrap:wrap;gap:2px 6px}
 }

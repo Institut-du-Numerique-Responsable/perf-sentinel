@@ -85,7 +85,8 @@ const COPY = {
     report: 'Report an error in this entry',
     permalink: 'Link to this entry',
     figures: 'Figures',
-    cols: ['Value', 'Figure', 'Kind', 'Why', 'Grounding'],
+    cols: ['Value', 'Figure', 'Kind and term', 'Why', 'Grounding'],
+    engine: 'engine',
     cites: (n) => (n ? `Cites ${n === 1 ? 'an entry' : `${n} entries`}` : 'Cites no entry'),
     corrections: 'Corrections',
     corrCols: ['Date or version', 'What was published', 'What is corrected', 'Commit or version'],
@@ -96,6 +97,13 @@ const COPY = {
     readRegistry: 'Read the registry on GitHub',
     otherRegistry: 'Sources scientifiques',
     judgementAlias: 'judgement-factors',
+    onThisPage: 'On this page',
+    toc: { overview: 'Overview', notClaimed: 'What Perf Sentinel does not claim to know', byFigure: 'By figure', all: 'All sources', figures: 'All figures', corrections: 'Corrections', propose: 'Read and propose a source' },
+    backToTop: 'Back to top',
+    tplCaption: 'Markdown template for an entry, to copy into {file}',
+    copy: 'Copy', copied: 'Copied',
+    copyDone: 'Template copied to the clipboard.',
+    copyFail: 'Copy failed. The template is selected: copy it by hand.',
   },
   fr: {
     title: 'Sources scientifiques',
@@ -148,7 +156,8 @@ const COPY = {
     report: 'Signaler une erreur dans cette entrée',
     permalink: 'Lien vers cette entrée',
     figures: 'Chiffres',
-    cols: ['Valeur', 'Chiffre', 'Nature', 'Pourquoi', 'Fondement'],
+    cols: ['Valeur', 'Chiffre', 'Nature et terme', 'Pourquoi', 'Fondement'],
+    engine: 'moteur',
     cites: (n) => (n ? `Cite ${n === 1 ? 'une entrée' : `${n} entrées`}` : 'N’en cite aucune'),
     corrections: 'Corrections',
     corrCols: ['Date ou version', 'Ce qui était publié', 'Ce qui est corrigé', 'Commit ou version'],
@@ -159,6 +168,13 @@ const COPY = {
     readRegistry: 'Lire le registre sur GitHub',
     otherRegistry: 'Scientific sources',
     judgementAlias: 'facteurs-de-jugement',
+    onThisPage: 'Sur cette page',
+    toc: { overview: 'Vue d’ensemble', notClaimed: 'Ce que Perf Sentinel ne prétend pas savoir', byFigure: 'Par chiffre', all: 'Toutes les sources', figures: 'Tous les chiffres', corrections: 'Corrections', propose: 'Lire et proposer une source' },
+    backToTop: 'Retour en haut',
+    tplCaption: 'Modèle d’entrée en Markdown, à recopier dans {file}',
+    copy: 'Copier', copied: 'Copié',
+    copyDone: 'Modèle copié dans le presse-papiers.',
+    copyFail: `La copie a échoué. Le modèle est sélectionné${NB}: copiez-le à la main.`,
   },
 };
 const NOT_CLAIMED = { en: 'What Perf Sentinel does not claim to know', fr: 'Ce que Perf Sentinel ne prétend pas savoir' };
@@ -247,6 +263,7 @@ const CI_MARK = {
   false: '<svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 8h7"/></svg>',
 };
 const CHEVRON = '<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg>';
+const COPY_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.2" y="5.2" width="8" height="8.6" rx="1.6"/><path d="M10.8 5.2V3.8a1.6 1.6 0 0 0-1.6-1.6H4.4a1.6 1.6 0 0 0-1.6 1.6v5.6a1.6 1.6 0 0 0 1.6 1.6h.8"/></svg>';
 const SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>';
 
 // The registry's lowercase label, shown with its first letter raised by CSS: the text stays exact.
@@ -261,6 +278,15 @@ function checkFigureAnchors(figures) {
     seen.add(id);
   }
 }
+// The file of a figure: the repository, then the path. The registry writes "Hub, <link>" for a
+// file of the Hub and the bare path for one of the engine. The path and its arrow never part.
+function fileOf(f, t, lang) {
+  const html = field(f.html.file, lang, `${f.ident}: file`);
+  const m = /^([A-Z][\w ]*), ([\s\S]+)$/.exec(html);
+  return `<span class="fp"><span class="repo">${m ? m[1] : t.engine}</span> <span class="path">${m ? m[2] : html}</span></span>`;
+}
+// A number keeps its unit on its line: "0.04 kWh/GB", "95 %".
+const keepUnits = (html) => textParts(html, (x) => x.replace(/(\d) (?=%|k?Wh|W\/|gCO2|[KM]B\b)/g, '$1\u00a0'));
 const issueHref = (key) => esc(`${REPO}/issues/new?title=Sources:%20${encodeURIComponent(key)}`);
 
 // The title of a source, out of its citation: the quoted or italic title, else what follows the authors.
@@ -275,9 +301,26 @@ const constants = (usedFor) => [...usedFor.matchAll(/`([^`]+)`/g)].map((m) => m[
 
 // ---- sections ----
 
+// A section's heading in the left rail, its prose beside it at a reading measure (one column under 960 px).
+const head = (h, body) => `<div class="hd">${h}<div class="hb">${body}</div></div>`;
+
 function intro(reg, t, lang) {
-  return `<section class="intro"><h1 id="${esc(slug(t.h1))}">${t.h1}</h1>${reg.prose.intro.map((b) => `<p>${field(b.html, lang, 'intro')}</p>`).join('')}</section>`;
+  return `<section class="intro">${head(`<h1 id="${esc(slug(t.h1))}">${t.h1}</h1>`, reg.prose.intro.map((b) => `<p>${field(b.html, lang, 'intro')}</p>`).join(''))}</section>`;
 }
+
+// The page's own contents: a sticky column on wide screens, a folded block under the intro on
+// narrow ones. It ships open, so without JavaScript it is a plain list of links.
+function toc(reg, t, lang) {
+  const c = t.toc;
+  const li = (href, text, sub = '') => `<li><a href="#${esc(href)}">${text}</a>${sub}</li>`;
+  const doms = `<ol>${reg.domains.map((d) => li(d.key, txt(d.name, lang))).join('')}</ol>`;
+  const items = [li('overview', c.overview), li('not-claimed', c.notClaimed), li('by-figure', c.byFigure), li('all-sources', c.all, doms),
+    li('figures', c.figures), li('corrections', c.corrections), li('propose', c.propose)].join('');
+  return `<details class="toc" id="toc" open><summary>${CHEVRON}${t.onThisPage}</summary><nav aria-label="${t.onThisPage}"><ol>${items}</ol></nav></details>`;
+}
+const UP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M3.8 7.5L8 3.3l4.2 4.2"/></svg>';
+// To the heading, not "#top": the fragment then also moves the keyboard's starting point.
+const toTop = (t) => `<a class="totop" href="#${esc(slug(t.h1))}" data-plain>${UP}<span class="sr">${t.backToTop}</span></a>`;
 
 function statusBar(reg, t) {
   const c = reg.counts;
@@ -347,7 +390,7 @@ function panel(f, reg, t, lang) {
   const idents = f.ident.split(', ').map((i) => `<code>${esc(i)}</code>`).join('<span class="sep">, </span>');
   const ci = `<span class="cik ${f.ciChecked ? 'y' : 'n'}">${CI_MARK[f.ciChecked]}${label(f.ciChecked ? t.ciChecked : t.ciNot)}</span>`;
   const out = [`<div class="ph"><h3 id="h-${esc(id)}">${idents}</h3><span class="val">${field(f.html.shown, lang, `${f.ident}: shown`)}</span></div>`,
-    `<p class="meta"><span class="kind ${f.kind}">${KIND_MARK[f.kind]}${t.kinds[f.kind]}</span><span>${t.terms[f.term]}</span><span>${field(f.html.file, lang, `${f.ident}: file`)}</span>${ci}</p>`,
+    `<p class="meta"><span class="kind ${f.kind}">${KIND_MARK[f.kind]}${t.kinds[f.kind]}</span><span>${t.terms[f.term]}</span>${fileOf(f, t, lang)}${ci}</p>`,
     `<p class="why">${field(f.html.why, lang, `${f.ident}: why`)}</p>`];
   if (f.restsOn.length) {
     out.push(`<h4>${t.restsOn} <span class="num">${f.restsOn.length}</span></h4>`);
@@ -385,7 +428,7 @@ function byFigure(reg, t, lang) {
       `<span class="kd">${KIND_MARK[f.kind]}<span class="v">${field(f.html.shown, lang, `${f.ident}: shown`)}</span><span class="kk">${t.kinds[f.kind]} · ${t.nSources(f.restsOn.length)}</span></span></button>`;
   }).join('')).join('');
   const options = groups.map(([term, figs]) => `<optgroup label="${esc(t.terms[term])}">${figs.map((f) => `<option value="${esc(figureId(f))}">${esc(f.ident)}${lang === 'fr' ? NB : ''}: ${txt(f.shown.replaceAll('`', ''), lang)}</option>`).join('')}</optgroup>`).join('');
-  return `<section id="by-figure" class="bf" aria-labelledby="h-by-figure"><div class="bf-head"><h2 id="h-by-figure">${t.byFigure}</h2><p class="lead">${t.byFigureLead}</p>` +
+  return `<section id="by-figure" class="bf" aria-labelledby="h-by-figure"><div class="bf-head">${head(`<h2 id="h-by-figure">${t.byFigure}</h2>`, `<p class="lead">${t.byFigureLead}</p>`)}` +
     `<div class="formula">${formula(reg)}<nav class="terms" aria-label="${t.figureList}">${pills}</nav><small>${fill(t.figuresOf, { n: reg.figures.length })}</small></div></div>` +
     `<div class="split"><div class="fl" aria-label="${t.figureList}">${list}</div>` +
     `<label class="sel pick">${t.pick}<select id="sp-pick">${options}</select></label>` +
@@ -441,17 +484,19 @@ function figuresTable(reg, t, lang) {
   const prose = reg.prose.figures.map((b) => (b.items
     ? `<ul class="notes">${b.items.map((i) => `<li>${field(i, lang, 'figures')}</li>`).join('')}</ul>`
     : `<p class="lead">${field(b.html, lang, 'figures')}</p>`)).join('');
-  const rows = reg.figures.map((f) => `<tr><td class="v">${field(f.html.shown, lang, `${f.ident}: shown`)}</td>` +
-    `<td class="fg"><a href="#${esc(figureId(f))}">${f.ident.split(', ').map((i) => `<code>${esc(i)}</code>`).join(' ')}</a><span>${field(f.html.file, lang, `${f.ident}: file`)} · ${t.terms[f.term]}</span></td>` +
-    `<td><span class="kind ${f.kind}">${KIND_MARK[f.kind]}${t.kinds[f.kind]}</span></td><td class="w">${field(f.html.why, lang, `${f.ident}: why`)}</td>` +
+  // Each constant links to its own anchor in the panel: a row of several answers to each of them.
+  const idents = (f) => f.ident.split(', ').map((i) => `<a class="idc" href="#figure-${esc(slug(i))}" data-plain><code>${esc(i)}</code></a>`).join('');
+  const rows = reg.figures.map((f) => `<tr><td class="val">${keepUnits(field(f.html.shown, lang, `${f.ident}: shown`))}</td>` +
+    `<td class="fg"><span class="ids">${idents(f)}</span>${fileOf(f, t, lang)}</td>` +
+    `<td class="kt"><span class="kind ${f.kind}">${KIND_MARK[f.kind]}${t.kinds[f.kind]}</span><span class="tm">${t.terms[f.term]}</span></td><td class="w">${field(f.html.why, lang, `${f.ident}: why`)}</td>` +
     `<td class="gr"><span>${t.cites(f.restsOn.length)}</span><span class="cik ${f.ciChecked ? 'y' : 'n'}">${CI_MARK[f.ciChecked]}${label(f.ciChecked ? t.ciChecked : t.ciNot)}</span></td></tr>`).join('');
-  return `<section id="figures" class="bsec" aria-labelledby="h-figures"><span id="${t.judgementAlias}" class="alias"></span>${alias}<h2 id="h-figures">${t.figures}</h2>${prose}` +
+  return `<section id="figures" class="bsec" aria-labelledby="h-figures"><span id="${t.judgementAlias}" class="alias"></span>${alias}${head(`<h2 id="h-figures">${t.figures}</h2>`, prose)}` +
     `<div class="tw"><table class="ft"><thead><tr>${t.cols.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
 function corrections(reg, t, lang) {
   const rows = reg.corrections.map((c) => `<tr><td class="v">${esc(c.when)}</td><td>${field(c.html.published, lang, 'correction')}</td><td>${field(c.html.corrected, lang, 'correction')}</td><td class="v">${field(c.html.ref, lang, 'correction')}</td></tr>`).join('');
-  return `<section id="corrections" class="bsec" aria-labelledby="h-corrections"><h2 id="h-corrections">${t.corrections}</h2>${reg.prose.corrections.map((b) => `<p class="lead">${field(b.html, lang, 'corrections')}</p>`).join('')}` +
+  return `<section id="corrections" class="bsec" aria-labelledby="h-corrections">${head(`<h2 id="h-corrections">${t.corrections}</h2>`, reg.prose.corrections.map((b) => `<p class="lead">${field(b.html, lang, 'corrections')}</p>`).join(''))}` +
     `<div class="tw"><table class="ft"><thead><tr>${t.corrCols.map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
@@ -463,15 +508,25 @@ function blocks(list, lang, where) {
       return `<div class="tw"><table class="ft rt"><thead><tr>${cells(b.table.head, 'th')}</tr></thead><tbody>${b.table.rows.map((r) => `<tr>${cells(r, 'td')}</tr>`).join('')}</tbody></table></div>`;
     }
     if (b.code !== undefined) return `<pre class="tpl"><code>${esc(b.code)}</code></pre>`;
-    if (b.items) return `<ul class="notes">${b.items.map((i) => `<li>${field(i, lang, where)}</li>`).join('')}</ul>`;
+    if (b.items) return `<${b.ordered ? 'ol class="steps"' : 'ul class="notes"'}>${b.items.map((i) => `<li>${field(i, lang, where)}</li>`).join('')}</${b.ordered ? 'ol' : 'ul'}>`;
     return `<p class="lead">${field(b.html, lang, where)}</p>`;
   }).join('');
 }
 
+// How to read an entry beside the section heading. The entry template, with the sentence that
+// introduces it, then how to add a source: one column in the registry's order, side by side on
+// wide screens (the steps left, the template right). The copy button needs JavaScript.
 function propose(reg, t, lang) {
-  return `<section id="propose" class="bsec" aria-labelledby="h-propose"><h2 id="h-propose">${t.propose}</h2>` +
-    `<h3 id="${esc(slug(t.howToRead))}">${t.howToRead}</h3>${blocks(reg.prose.howToRead, lang, 'how to read')}` +
-    `<h3 id="${esc(slug(t.howToAdd))}">${t.howToAdd}</h3>${reg.prose.howToAdd.map((b) => `<p class="lead">${field(b.html, lang, 'how to add')}</p>`).join('')}` +
+  const read = reg.prose.howToRead;
+  const at = read.findIndex((b) => b.code !== undefined);
+  const lead = at > 0 && read[at - 1].html !== undefined ? at - 1 : at; // the sentence before the template
+  const tpl = at < 0 ? '' : `<div class="tplc">${blocks(read.slice(lead, at), lang, 'how to read')}<figure class="tplf">` +
+    `<figcaption><span id="tpl-cap">${fill(t.tplCaption, { file: `<code>${REGISTRY_FILE[lang]}</code>` })}</span>` +
+    `<button type="button" class="copy" id="tpl-copy" aria-describedby="tpl-cap" data-done="${esc(t.copyDone)}" data-fail="${esc(t.copyFail)}" data-copied="${esc(t.copied)}" hidden>${COPY_ICON}<span>${t.copy}</span></button></figcaption>` +
+    `${blocks(read.slice(at, at + 1), lang, 'how to read')}<p class="sr" id="tpl-msg" role="status"></p></figure></div>`;
+  return `<section id="propose" class="bsec" aria-labelledby="h-propose">` +
+    head(`<h2 id="h-propose">${t.propose}</h2>`, `<h3 id="${esc(slug(t.howToRead))}">${t.howToRead}</h3>${blocks(at < 0 ? read : read.slice(0, lead), lang, 'how to read')}`) +
+    `<div class="add">${tpl}<div class="addc"><h3 id="${esc(slug(t.howToAdd))}">${t.howToAdd}</h3>${blocks(reg.prose.howToAdd, lang, 'how to add')}</div></div>` +
     `<p class="btns"><a class="btn" href="${REPO}/issues/new?title=Sources%3A%20" target="_blank" rel="noopener">${t.reportGithub}${EXT}</a>` +
     `<a class="btn" href="${REPO}/blob/main/${REGISTRY_FILE[lang]}" target="_blank" rel="noopener">${t.readRegistry}${EXT}</a></p></section>`;
 }
@@ -491,8 +546,8 @@ export function sourcesMain(registry, lang) {
   const t = COPY[lang];
   checkProse(reg, lang);
   checkFigureAnchors(reg.figures);
-  return intro(reg, t, lang) + overview(reg, t, lang) + notClaimed(reg, t, lang) + byFigure(reg, t, lang) +
-    allSources(reg, t, lang) + figuresTable(reg, t, lang) + corrections(reg, t, lang) + propose(reg, t, lang) +
+  return intro(reg, t, lang) + toc(reg, t, lang) + overview(reg, t, lang) + notClaimed(reg, t, lang) + byFigure(reg, t, lang) +
+    allSources(reg, t, lang) + figuresTable(reg, t, lang) + corrections(reg, t, lang) + propose(reg, t, lang) + toTop(t) +
     // When the module cannot run, html.js goes and every entry and panel stays open. A parse error is caught by HEAD on load.
     `<script type="module" src="/assets/sources/page.js" onerror="document.documentElement.classList.remove('js')"></script>` +
     `<script nomodule>document.documentElement.classList.remove('js')</script>`;

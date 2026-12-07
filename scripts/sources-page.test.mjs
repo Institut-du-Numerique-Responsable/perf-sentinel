@@ -221,3 +221,91 @@ test('without JavaScript every entry and every panel is there, open', async () =
     assert.ok(await page.locator('#sp-pick').isHidden());
   } finally { await close(); }
 });
+
+// Scrolls the element's top to y px under the viewport top, without smooth scrolling.
+const scrollTop = (page, sel, y = 100) => page.evaluate(([s, off]) => {
+  scrollTo({ top: document.querySelector(s).getBoundingClientRect().top + scrollY - off, behavior: 'instant' });
+}, [sel, y]);
+const current = (page) => page.locator('.toc a[aria-current="location"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+
+test('the contents column marks the section in view, and its links reach their sections', async () => {
+  const { page, close } = await open('/sources', { viewport: { width: 1440, height: 900 } });
+  try {
+    assert.ok(await page.locator('.toc nav').isVisible());
+    assert.ok(await page.locator('.toc > summary').isHidden(), 'nothing to fold on a wide screen');
+    const hrefs = await page.locator('.toc a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    for (const h of hrefs) assert.equal(await page.locator(h).count(), 1, h);
+    await scrollTop(page, '#corrections');
+    await page.waitForFunction(() => document.querySelector('.toc a[aria-current]')?.getAttribute('href') === '#corrections');
+    // A domain is the deeper match: it is current, "All sources" holds it.
+    await scrollTop(page, '#all-sources .dom:nth-of-type(2)');
+    await page.waitForFunction(() => document.querySelector('.toc ol ol a[aria-current]'));
+    assert.equal((await current(page)).length, 1);
+    assert.ok(await page.locator('.toc li.in > a[href="#all-sources"]').count());
+    await page.locator('.toc a[href="#propose"]').click();
+    await page.waitForFunction(() => document.querySelector('.toc a[aria-current]')?.getAttribute('href') === '#propose');
+    assert.match(page.url(), /#propose$/);
+    // The column stays clear of the header and of the figure list.
+    const [toc, header] = await page.evaluate(() => [document.querySelector('.toc').getBoundingClientRect().top, document.querySelector('header').getBoundingClientRect().bottom]);
+    assert.ok(toc >= header - 1, `${toc} under ${header}`);
+    await scrollTop(page, '#by-figure .split');
+    const [tocRight, listLeft] = await page.evaluate(() => [document.querySelector('.toc').getBoundingClientRect().right, document.querySelector('.fl').getBoundingClientRect().left]);
+    assert.ok(tocRight < listLeft, `${tocRight} < ${listLeft}`);
+  } finally { await close(); }
+});
+
+test('at 390 px the contents fold under the intro and a back-to-top link appears past them', async () => {
+  const { page, close } = await open('/fr/sources', { viewport: { width: 390, height: 844 } });
+  try {
+    const toc = page.locator('#toc');
+    assert.equal(await toc.getAttribute('open'), null, 'folded');
+    assert.equal(await page.locator('#toc > summary').textContent(), 'Sur cette page');
+    await page.locator('#toc > summary').click();
+    assert.ok(await page.locator('.toc a[href="#figures"]').isVisible());
+    const up = page.locator('.totop');
+    assert.ok(!(await up.isVisible()));
+    await scrollTop(page, '#corrections');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.totop')).visibility === 'visible');
+    assert.equal(await up.getAttribute('href'), '#sources-scientifiques');
+    assert.equal(await up.locator('.sr').textContent(), 'Retour en haut');
+  } finally { await close(); }
+});
+
+test('without JavaScript the contents are a plain list of links, wide or narrow', async () => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { page, close } = await open('/sources', { javaScriptEnabled: false, viewport });
+    try {
+      assert.ok(await page.locator('.toc a[href="#overview"]').isVisible(), `${viewport.width}`);
+      assert.ok(await page.locator('.toc a[href="#propose"]').isVisible(), `${viewport.width}`);
+      assert.ok(await page.locator('.totop').isHidden());
+      assert.ok(await page.locator('#tpl-copy').isHidden(), 'no copy button that cannot copy');
+    } finally { await close(); }
+  }
+});
+
+test('the copy button copies the template and says so', async () => {
+  const stub = () => { window.copied = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.copied.push(t); } } }); };
+  const { page, close } = await open('/sources', { init: [stub] });
+  try {
+    const btn = page.locator('#tpl-copy');
+    assert.ok(await page.getByRole('button', { name: 'Copy', exact: true }).isVisible(), 'named by its label');
+    assert.equal(await btn.getAttribute('aria-describedby'), 'tpl-cap');
+    await btn.click();
+    await page.waitForFunction(() => document.getElementById('tpl-msg').textContent !== '');
+    assert.equal(await page.locator('#tpl-msg').textContent(), 'Template copied to the clipboard.');
+    assert.equal(await page.locator('#tpl-copy span').textContent(), 'Copied');
+    assert.match((await page.evaluate(() => window.copied))[0], /^### Khan et al\. 2018\n\n- \*\*Citation:\*\*/);
+  } finally { await close(); }
+});
+
+test('a double click on a toggle selects none of its label', async () => {
+  const { page, close } = await open('/fr/sources');
+  try {
+    for (const sel of ['details.tv > summary', 'details.dv > summary', 'details.e > summary']) {
+      await page.locator(sel).first().dblclick();
+      assert.equal(await page.evaluate(() => getSelection().toString()), '', sel);
+    }
+    // The text of an entry stays selectable.
+    assert.equal(await page.locator('details.e dd').first().evaluate((d) => getComputedStyle(d).userSelect), 'auto');
+  } finally { await close(); }
+});
