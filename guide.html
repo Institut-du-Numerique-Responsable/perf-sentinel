@@ -496,15 +496,15 @@
             
               <div data-dc-tpl="189" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text);"><span class="sc-interp">Kubernetes or any Linux x86 host with RAPL</span></div>
               <div data-dc-tpl="190" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Kepler (RAPL, per container or process)</span></div>
-              <div data-dc-tpl="191" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">good, CPU package only by default</span></div>
+              <div data-dc-tpl="191" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">energy bounds ×/÷1.5, CPU package only by default</span></div>
             
               <div data-dc-tpl="189" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text);"><span class="sc-interp">Bare metal x86 (incl. AWS *.metal, OVH, Hetzner, Scaleway)</span></div>
               <div data-dc-tpl="190" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Alumet (recommended) or Scaphandre (RAPL)</span></div>
-              <div data-dc-tpl="191" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">highest tier</span></div>
+              <div data-dc-tpl="191" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">energy bounds ×/÷1.5, highest tier</span></div>
             
               <div data-dc-tpl="189" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text);"><span class="sc-interp">Physical servers with a BMC</span></div>
               <div data-dc-tpl="190" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Redfish (chassis power read from the BMC)</span></div>
-              <div data-dc-tpl="191" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">node-level, periphery included</span></div>
+              <div data-dc-tpl="191" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">energy bounds ×/÷1.5, node-level, periphery included</span></div>
             
               <div data-dc-tpl="189" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text);"><span class="sc-interp">Databases and brokers, self-hosted or managed (RDS, Aurora, MSK…)</span></div>
               <div data-dc-tpl="190" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Alumet on their host, or the declared cluster priced from SPECpower (ceiling or CPU)</span></div>
@@ -1699,9 +1699,9 @@ class Component extends DCLogic {
         mtSrcRows: [
           { infra: 'Any, zero setup', src: 'I/O proxy model (default)', prec: 'directional, energy bounds ×/÷10' },
           { infra: 'Cloud VMs (AWS, GCP, Azure)', src: 'Cloud SPECpower (CPU% + instance type)', prec: 'energy bounds ×/÷2' },
-          { infra: 'Kubernetes or any Linux x86 host with RAPL', src: 'Kepler (RAPL, per container or process)', prec: 'good, CPU package only by default' },
-          { infra: 'Bare metal x86 (incl. AWS *.metal, OVH, Hetzner, Scaleway)', src: 'Alumet (recommended) or Scaphandre (RAPL)', prec: 'highest tier' },
-          { infra: 'Physical servers with a BMC', src: 'Redfish (chassis power read from the BMC)', prec: 'node-level, periphery included' },
+          { infra: 'Kubernetes or any Linux x86 host with RAPL', src: 'Kepler (RAPL, per container or process)', prec: 'energy bounds ×/÷1.5, CPU package only by default' },
+          { infra: 'Bare metal x86 (incl. AWS *.metal, OVH, Hetzner, Scaleway)', src: 'Alumet (recommended) or Scaphandre (RAPL)', prec: 'energy bounds ×/÷1.5, highest tier' },
+          { infra: 'Physical servers with a BMC', src: 'Redfish (chassis power read from the BMC)', prec: 'energy bounds ×/÷1.5, node-level, periphery included' },
           { infra: 'Databases and brokers, self-hosted or managed (RDS, Aurora, MSK\u2026)', src: 'Alumet on their host, or the declared cluster priced from SPECpower (ceiling or CPU)', prec: 'host energy, counted in the totals' },
           { infra: 'Anywhere, on top of any row above', src: 'Electricity Maps (real-time grid intensity)', prec: 'refines the I axis, not E' },
           { infra: 'FR, GB, FI, DK, ES, AU, HU, NZ, on top of any row above', src: 'Grid operator feeds (RTE, NESO, Fingrid, Energinet, REE, Open Electricity, MAVIR, em6), free', prec: 'refines the I axis, direct emissions' },
@@ -1905,9 +1905,9 @@ class Component extends DCLogic {
         mtSrcRows: [
           { infra: 'N\u2019importe laquelle, z\u00e9ro installation', src: 'Mod\u00e8le proxy I/O (d\u00e9faut)', prec: 'directionnelle, bornes d’énergie ×/÷10' },
           { infra: 'VMs cloud (AWS, GCP, Azure)', src: 'Cloud SPECpower (CPU% + type d\u2019instance)', prec: 'bornes d’énergie ×/÷2' },
-          { infra: 'Kubernetes ou tout h\u00f4te Linux x86 avec RAPL', src: 'Kepler (RAPL, par conteneur ou processus)', prec: 'bonne, socket CPU seul par d\u00e9faut' },
-          { infra: 'Bare metal x86 (dont AWS *.metal, OVH, Hetzner, Scaleway)', src: 'Alumet (recommand\u00e9) ou Scaphandre (RAPL)', prec: 'palier le plus \u00e9lev\u00e9' },
-          { infra: 'Serveurs physiques avec BMC', src: 'Redfish (puissance du ch\u00e2ssis lue sur le BMC)', prec: 'par n\u0153ud, p\u00e9riph\u00e9rie incluse' },
+          { infra: 'Kubernetes ou tout h\u00f4te Linux x86 avec RAPL', src: 'Kepler (RAPL, par conteneur ou processus)', prec: 'bornes d’énergie ×/÷1,5, socket CPU seul par d\u00e9faut' },
+          { infra: 'Bare metal x86 (dont AWS *.metal, OVH, Hetzner, Scaleway)', src: 'Alumet (recommand\u00e9) ou Scaphandre (RAPL)', prec: 'bornes d’énergie ×/÷1,5, palier le plus \u00e9lev\u00e9' },
+          { infra: 'Serveurs physiques avec BMC', src: 'Redfish (puissance du ch\u00e2ssis lue sur le BMC)', prec: 'bornes d’énergie ×/÷1,5, par n\u0153ud, p\u00e9riph\u00e9rie incluse' },
           { infra: 'Bases de donn\u00e9es et brokers, auto-h\u00e9berg\u00e9s ou manag\u00e9s (RDS, Aurora, MSK\u2026)', src: 'Alumet sur leur h\u00f4te, ou le cluster d\u00e9clar\u00e9 chiffr\u00e9 par SPECpower (plafond ou CPU)', prec: '\u00e9nergie des h\u00f4tes, compt\u00e9e dans les totaux' },
           { infra: 'Partout, en plus de toute ligne ci-dessus', src: 'Electricity Maps (intensit\u00e9 r\u00e9seau temps r\u00e9el)', prec: 'raffine l\u2019axe I, pas E' },
           { infra: 'FR, GB, FI, DK, ES, AU, HU, NZ, en plus de toute ligne ci-dessus', src: 'Flux des op\u00e9rateurs de r\u00e9seau (RTE, NESO, Fingrid, Energinet, REE, Open Electricity, MAVIR, em6), gratuits', prec: 'raffine l\u2019axe I, \u00e9missions directes' },
