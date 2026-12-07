@@ -21,27 +21,67 @@ Each entry carries one status from this closed list. The list grows only through
 | industry report | a survey or report by a company, a provider or a vendor, a provider methodology page |
 | tool documentation | the documentation, methodology page or project blog of a tool or model |
 
+Each "Read" line opens with one read level from this closed list, never stronger than what was read, then says what was read, where, and when it was checked, written `checked <YYYY-MM>`.
+
+| Read level | Covers |
+|---|---|
+| full text | the whole text of the version or page named after the level, with any part left out stated |
+| some sections | the sections, chapters, pages or figures named after the level, not the whole text |
+| abstract only | the abstract alone, from the record or index named after the level |
+| `via <source>` | the source read through the named script, client or secondary source, not itself |
+| page checked | a portal, platform or page reached and checked, its content not re-derived, written `page checked <YYYY-MM>` |
+
 An entry follows this template. The heading is the author-year key, identical in the English and the French registry, so that the anchors are the same in both languages.
 
     ### Khan et al. 2018
 
     - **Citation:** <authors>, "<title>", <venue> <volume(issue)>, <year>. doi:<DOI> (preprint arXiv:<id> where relevant).
-    - **Status:** <label from the list above>
-    - **Read:** full text | abstract only | via <named secondary source>, checked <YYYY-MM>.
+    - **Status:** <status from the list above>
+    - **Read:** <read level from the list above>, <what was read and where>, checked <YYYY-MM>.
     - **Establishes:** <one or two sentences true to the source>
     - **Used in Perf Sentinel for:** <link to the doc section or the constant>
     - **Does not support:** <only when a misuse is tempting>
 
 ## How to add a source
 
-Add the entry under its domain with the template above and a status from the list. The "Read" line says what was actually read and when, and the "Establishes" line repeats nothing the reader did not see in the source. A dataset read through a refresh script or an API reads "via <script or API>, checked <YYYY-MM>". Add the same entry, with the same heading and the same identifiers, to the French registry [FR/SOURCES-FR.md](FR/SOURCES-FR.md). `scripts/check-sources.sh` fails when a DOI or an arXiv id cited in `docs/` or `crates/` is missing here, or when an id of this file is missing from the French registry.
+Add the entry under its domain with the template above and a status from the list. The "Read" line opens with a read level from the list, then says what was actually read and when, and the "Establishes" line repeats nothing the reader did not see in the source. A dataset read through a refresh script or an API reads "via <script or API>, checked <YYYY-MM>". Add the same entry, with the same heading and the same identifiers, to the French registry [FR/SOURCES-FR.md](FR/SOURCES-FR.md). `scripts/check-sources.sh` fails when a DOI or an arXiv id cited in `docs/` or `crates/` is missing here, or when an id of this file is missing from the French registry. `scripts/check_sources_registry.py` fails when an entry misses a field, carries a status or a read level outside the closed lists, or differs from its French twin in status, read level, domain or "Does not support" line. It also fails when a row of the [Figures](#figures) table cites an anchor that is no entry, differs from its French row, or is marked `checked` and differs from its constant in the Rust sources. It fails as well when a domain with entries has no "Used for" line, when an item of [What Perf Sentinel does not claim to know](#what-perf-sentinel-does-not-claim-to-know) links to no entry, or when a French domain heading lacks the English anchor. A new engine figure gets its row in both tables.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_dark.svg">
   <img alt="Sources map: the six stages of the chain, from ingestion to the Hub statistics, each tied to the registry domain behind it and to the status most of its entries carry. Energy E rests on peer-reviewed work, intensity I and PUE on datasets, embodied M on standards and guidance. Ingestion has no domain, detection and the Hub statistics have no entry yet, and the judgement factors feed every stage but ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map.svg">
 </picture>
 
+## What Perf Sentinel does not claim to know
+
+No entry of this registry grounds the items below, as the linked entry or the row of the [Figures](#figures) table says.
+
+### A measured energy cost per I/O operation
+
+No study validates a per-operation energy coefficient: `ENERGY_PER_IO_OP_KWH` is an order-of-magnitude approximation bounded at ×/÷10 by `K_E_IO_PROXY`, or at ×/÷2 by `K_E_IO_PROXY_CALIBRATED` once calibrated, and [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) supports neither such a coefficient nor its error.
+
+### A cost per SQL verb
+
+The SQL verb weights are "a heuristic, not benchmark measurements", and no source measures a cost per SQL verb: [Tsirogiannis et al. 2010](#tsirogiannis-et-al-2010) measures none.
+
+### Embodied carbon per request
+
+The allocation of embodied carbon per request has no source, and [Boavizta](#boavizta) does not support it.
+
+### The accuracy of SPECpower curves on a cloud host
+
+No accuracy figure exists for cloud SPECpower, so its ×/÷2 bound is a judgement: [SPECpower_ssj2008 results](#specpower_ssj2008-results) gives no accuracy for the curve on a given cloud host.
+
+### What a fix saves
+
+[UNEP/SETAC 2011](#unepsetac-2011) defines the attributional approach and does not support a figure for what a fix saves.
+
+### Compliance with the RGESN
+
+The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 2024](#arcep-arcom-ademe-2024) does not support a compliance claim.
+
 ## Energy measurement and power models
+
+*Used for:* the energy term E, its bounds and the network transport term.
 
 ### Hackenberg et al. 2015
 
@@ -127,7 +167,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** X. Guan, N. Bashir, D. Irwin, P. Shenoy, "WattScope: Non-intrusive Application-level Power Disaggregation in Datacenters", IFIP Performance 2023, published in Performance Evaluation 162, art. 102369, 2023. doi:10.1016/j.peva.2023.102369 (preprint arXiv:2309.12612).
 - **Status:** peer-reviewed journal
-- **Read:** section 2 and figure 1 of arXiv v1, checked 2026-12.
+- **Read:** some sections, section 2 and figure 1 of arXiv v1, checked 2026-12.
 - **Establishes:** On one traditional server with a 175 W maximum, measured against an external power meter, RAPL captures only 30 to 40 % of the server's total power, with errors of 75 to 110 W depending on utilization.
 - **Used in Perf Sentinel for:** [LIMITATIONS.md, what software-only attribution covers](LIMITATIONS.md#what-software-only-attribution-covers), [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder).
 - **Does not support:** a general share of wall power captured by RAPL.
@@ -136,7 +176,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** J. C. McCullough, Y. Agarwal, J. Chandrashekar, S. Kuppuswamy, A. C. Snoeren, R. K. Gupta, "Evaluating the Effectiveness of Model-Based Power Characterization", USENIX ATC 2011. https://www.usenix.org/legacy/event/atc11/tech/final_files/McCullough.pdf
 - **Status:** peer-reviewed conference
-- **Read:** abstract, introduction, section 6 and figure 9, checked 2026-12.
+- **Read:** some sections, abstract, introduction, section 6 and figure 9, checked 2026-12.
 - **Establishes:** Calibrated full-system power models reach 1 to 3 % mean relative error on a single core and 2 to 6 % on multicore benchmarks. Subsystem models err by 10 to 14 % on average and up to 150 %. Two identical Core i5-540M parts differ by about 11 %, which "fundamentally bounds" model accuracy.
 - **Used in Perf Sentinel for:** `K_E_RAPL`, `K_E_CLOUD_SPECPOWER` and `HOST_MODELED` in `score/uncertainty.rs`, [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19).
 - **Does not support:** a factor for uncalibrated SPECpower curves on cloud hosts, a per-request figure.
@@ -154,7 +194,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** C. Perdigão Batista, D. Conan, S. Chabridon, "Spanergy: Energy-Aware Distributed Tracing for Microservices", IEEE CCGrid 2026, pp. 276-286. doi:10.1109/CCGrid68966.2026.00036 (preprint arXiv:2607.24902).
 - **Status:** peer-reviewed conference
-- **Read:** abstract, method, validation and results of arXiv v1, checked 2026-12. The CCGrid version was not read.
+- **Read:** some sections, abstract, method, validation and results of arXiv v1, checked 2026-12. The CCGrid version was not read.
 - **Establishes:** Spanergy attributes per-microservice measured power to trace spans. Its validation checks energy conservation, not an independent per-request meter, and the signals of its correlation matrix correlate with the wall meter at r = 0.32 to 0.61 (section V-F). Enabling OpenTelemetry tracing raised experiment energy by 59.1 %.
 - **Used in Perf Sentinel for:** `K_E_IO_PROXY` in `score/uncertainty.rs`, [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds).
 - **Does not support:** a per-operation energy coefficient or its error.
@@ -163,7 +203,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** X. Fan, W.-D. Weber, L. A. Barroso, "Power provisioning for a warehouse-sized computer", ISCA 2007, pp. 13-23. doi:10.1145/1250662.1250665
 - **Status:** peer-reviewed conference
-- **Read:** sections 2, 3 and 5, Google-hosted copy, checked 2026-12.
+- **Read:** some sections, sections 2, 3 and 5, Google-hosted copy, checked 2026-12.
 - **Establishes:** The utilization power model P = P_idle + (P_busy - P_idle)(2u - u^r). At the level of a power distribution unit of a few hundred servers, once a fixed offset is removed, the model's error stays below 1 %.
 - **Used in Perf Sentinel for:** the power curve of the `attributed-vs-saved` diagram (`docs/diagrams/src/build/d_attributed.py`), shown in [ENERGY.md](ENERGY.md#what-the-numbers-are-not) and [METHODOLOGY.md](METHODOLOGY.md#avoidable-energy-is-an-attributional-share).
 - **Does not support:** a per-machine or per-request accuracy (the 1 % is an aggregate with the offset removed).
@@ -260,6 +300,8 @@ Add the entry under its domain with the template above and a status from the lis
 
 ## Grid carbon intensity, PUE and grid data
 
+*Used for:* the grid intensity I, the PUE and their bounds.
+
 ### Miller et al. 2022
 
 - **Citation:** G. J. Miller, K. Novan, A. Jenn, "Hourly accounting of carbon emissions from electricity consumption", Environmental Research Letters 17(4), art. 044073, 2022. doi:10.1088/1748-9326/ac6147
@@ -291,7 +333,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** Electricity Maps, yearly and hourly carbon intensity data per zone, consumption-based. https://portal.electricitymaps.com/datasets
 - **Status:** dataset
-- **Read:** dataset portal checked 2026-12. The levels embedded in Perf Sentinel were not re-derived from it.
+- **Read:** page checked 2026-12, the dataset portal. The levels embedded in Perf Sentinel were not re-derived from it.
 - **Establishes:** Consumption-based carbon intensity per grid zone, yearly and hourly.
 - **Used in Perf Sentinel for:** the subnational rows of `MANUAL_CARBON_ROWS` in `score/carbon.rs` and the levels to which some hourly profiles are rescaled (`score/carbon_profiles.rs`: France, Germany, Brazil), [LIMITATIONS.md, hourly carbon profiles](LIMITATIONS.md#hourly-carbon-profiles).
 
@@ -307,7 +349,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** ENTSO-E Transparency Platform, hourly generation per European bidding zone, fed by the transmission system operators (EirGrid, TenneT, Svenska kraftnät, Elia, Fingrid, Terna, REE, PSE, Statnett and others). https://transparency.entsoe.eu/
 - **Status:** dataset
-- **Read:** platform reachable, checked 2026-12. The profile shapes embedded in Perf Sentinel were not re-derived from it.
+- **Read:** page checked 2026-12, the platform is reachable. The profile shapes embedded in Perf Sentinel were not re-derived from it.
 - **Establishes:** Hourly generation by production type for the European bidding zones.
 - **Used in Perf Sentinel for:** the shapes of the European hourly profiles, 2022 to 2024 (`score/carbon_profiles.rs`, including the per-operator credits of the flat-year European profiles), [LIMITATIONS.md, hourly carbon profiles](LIMITATIONS.md#hourly-carbon-profiles), [design 05, hourly profiles](design/05-GREENOPS-AND-CARBON.md#hourly-carbon-intensity-profiles).
 - **Does not support:** measured shapes of the current year (the profiles are static averages).
@@ -316,7 +358,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** U.S. Energy Information Administration, Open Data API, hourly generation by fuel type per balancing authority (PJM, MISO, CAISO, BPA and others). https://www.eia.gov/opendata/
 - **Status:** dataset
-- **Read:** portal reachable, checked 2026-12. The profile shapes embedded in Perf Sentinel were not re-derived from it.
+- **Read:** page checked 2026-12, the portal is reachable. The profile shapes embedded in Perf Sentinel were not re-derived from it.
 - **Establishes:** Hourly generation by fuel type for U.S. balancing authorities.
 - **Used in Perf Sentinel for:** the U.S. hourly profiles (`us-east-1`, `us-east-2`, `us-west-1`, `us-west-2` in `score/carbon_profiles.rs`), [LIMITATIONS.md, hourly carbon profiles](LIMITATIONS.md#hourly-carbon-profiles).
 
@@ -324,7 +366,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** Australian Energy Market Operator, National Electricity Market 5-minute generation data, read through OpenNEM (now Open Electricity). https://openelectricity.org.au/
 - **Status:** dataset
-- **Read:** site reachable, checked 2026-12. The profile shape embedded in Perf Sentinel was not re-derived from it.
+- **Read:** page checked 2026-12, the site is reachable. The profile shape embedded in Perf Sentinel was not re-derived from it.
 - **Establishes:** Generation data of the National Electricity Market at 5-minute steps.
 - **Used in Perf Sentinel for:** the Sydney (`ap-southeast-2`) hourly profile in `score/carbon_profiles.rs`, [RELEASE-PROCEDURE.md](RELEASE-PROCEDURE.md).
 
@@ -340,7 +382,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** Fraunhofer Institute for Solar Energy Systems ISE, Energy-Charts. https://www.energy-charts.info/
 - **Status:** dataset
-- **Read:** site reachable, checked 2026-12. The profile shape embedded in Perf Sentinel was not re-derived from it.
+- **Read:** page checked 2026-12, the site is reachable. The profile shape embedded in Perf Sentinel was not re-derived from it.
 - **Establishes:** Public electricity generation and emission data for Germany.
 - **Used in Perf Sentinel for:** the shape of the Germany (`eu-central-1`) hourly profile, [design 05, hourly profiles](design/05-GREENOPS-AND-CARBON.md#hourly-carbon-intensity-profiles).
 
@@ -396,7 +438,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** em6 (Energy Market Services, Transpower), current carbon intensity, New Zealand, all rights reserved. https://api.em6.co.nz/ords/em6/data_api
 - **Status:** dataset
-- **Read:** via the feed client `score/grid_feed/em6.rs`, endpoint checked 2026-12.
+- **Read:** via the feed client `score/grid_feed/em6.rs` and its documentation in CONFIGURATION.md, endpoint checked 2026-12.
 - **Establishes:** Direct CO2 of grid-connected generation in New Zealand at 30-minute steps.
 - **Used in Perf Sentinel for:** the live `real_time` rows tagged `em6`, [ENERGY.md, sources](ENERGY.md#sources), [CONFIGURATION.md](CONFIGURATION.md).
 
@@ -404,7 +446,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** Uptime Institute, *Global Data Center Survey 2024*, and Uptime Institute Journal, "Large data centers are mostly more efficient, analysis confirms", 7 February 2024.
 - **Status:** industry report
-- **Read:** PUE section of the survey and full text of the journal post, checked 2026-12.
+- **Read:** some sections, PUE section of the survey and full text of the journal post, checked 2026-12.
 - **Establishes:** The 2024 survey gives an industry average PUE of 1.56 (n = 526) and publishes means only, no dispersion. The journal post gives 1.58 for 2023 and a capacity-weighted figure of 1.47, on 2023 data.
 - **Used in Perf Sentinel for:** `K_PUE_GENERIC` in `score/uncertainty.rs`, [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19), [design 05, PUE values](design/05-GREENOPS-AND-CARBON.md#pue-values).
 - **Does not support:** a spread around the average PUE.
@@ -413,7 +455,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** D. Donnellan, A. Lawrence, D. Bizo, O. Rogers, P. Judge, J. Davis, M. Smolaks, R. Weinschenk, *Uptime Institute Global Data Center Survey 2025*, UII Keynote Report 180, July 2025.
 - **Status:** industry report
-- **Read:** PUE section (p. 7 and 8, figure 2), checked 2026-12.
+- **Read:** some sections, PUE section (p. 7 and 8, figure 2), checked 2026-12.
 - **Establishes:** Respondents' annual PUE had a weighted average of 1.54 in 2025 (n = 681), after 1.58 in 2023 and 1.56 in 2024, the sixth year the figure barely moved.
 - **Used in Perf Sentinel for:** `GENERIC_PUE` = 1.5 in `score/carbon.rs`, [design 05, PUE values](design/05-GREENOPS-AND-CARBON.md#pue-values).
 
@@ -421,7 +463,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** Google, "Data center efficiency". https://datacenters.google/efficiency/
 - **Status:** industry report
-- **Read:** full page, checked 2026-12.
+- **Read:** full text of the page, checked 2026-12.
 - **Establishes:** A fleet trailing-twelve-month PUE of 1.09 at Q4 2024 and at Q2 2026, with campuses from 1.04 to 1.15 at Q2 2026.
 - **Used in Perf Sentinel for:** the GCP PUE of 1.09 in `Provider::pue` (`score/carbon.rs`), `K_PUE_PROVIDER` in `score/uncertainty.rs`, [design 05, PUE values](design/05-GREENOPS-AND-CARBON.md#pue-values).
 - **Does not support:** the spread of other providers (extended to them by analogy).
@@ -454,11 +496,13 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** Scaleway, *Impact Report 2025*. https://www-uploads.scaleway.com/Impact_Report2025_22ee3a8232.pdf
 - **Status:** industry report
-- **Read:** PUE pages, checked 2026-12.
+- **Read:** some sections, PUE pages, checked 2026-12.
 - **Establishes:** An average PUE of 1.375 in 2024 over ten datacenters (four in France, three in the Netherlands, three in Poland), from 1.24 (WAW2) to 1.50 (WAW1, WAW3).
 - **Used in Perf Sentinel for:** the Scaleway PUE of 1.375 in `Provider::pue` (`score/carbon.rs`), [design 05, PUE values](design/05-GREENOPS-AND-CARBON.md#pue-values).
 
 ## Life cycle, embodied carbon and accounting frameworks
+
+*Used for:* the embodied term M, the SCI frame of the carbon formula, the uncertainty model and the avoidable share.
 
 ### Boavizta
 
@@ -475,7 +519,7 @@ Add the entry under its domain with the template above and a status from the lis
 - **Status:** standard or specification
 - **Read:** full text of version 1.1.0 on the GSF site, checked 2026-12. The ISO text was not read (paywall).
 - **Establishes:** SCI = (O + M) per R. For the grid intensity of the operational emissions O, "the short run marginal, long run marginal, or average emissions grid intensity" may be used. Embodied emissions are M = TE x TS x RS. Modelled data is allowed when real data is lacking ("the SCI allows for data generated through modeling, using best estimates instead").
-- **Used in Perf Sentinel for:** the `carbon = E x I + M` frame, the embodied allocation, [METHODOLOGY.md](METHODOLOGY.md#background-energy-and-sci-primer), [ENERGY.md, where each number comes from](ENERGY.md#where-each-number-comes-from), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [LIMITATIONS.md, SCI semantics](LIMITATIONS.md#sci-v10-semantics-numerator-vs-intensity), [design 05](design/05-GREENOPS-AND-CARBON.md#sci-v10-alignment).
+- **Used in Perf Sentinel for:** the SCI frame `carbon = E x I + M`, applied as `E x PUE x I + M`, the embodied allocation, [METHODOLOGY.md](METHODOLOGY.md#background-energy-and-sci-primer), [ENERGY.md, where each number comes from](ENERGY.md#where-each-number-comes-from), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [LIMITATIONS.md, SCI semantics](LIMITATIONS.md#sci-v10-semantics-numerator-vs-intensity), [design 05](design/05-GREENOPS-AND-CARBON.md#sci-v10-alignment).
 - **Does not support:** any coefficient, an uncertainty model or bounds.
 
 ### GHG Protocol 2011
@@ -491,7 +535,7 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** M. Sotos (WRI), *GHG Protocol Scope 2 Guidance: An amendment to the GHG Protocol Corporate Standard*, WRI and WBCSD, 2015. https://ghgprotocol.org/scope-2-guidance
 - **Status:** standard or specification
-- **Read:** chapters on boundaries and the location-based method (table 6.2), checked 2026-12.
+- **Read:** some sections, chapters on boundaries and the location-based method (table 6.2), checked 2026-12.
 - **Establishes:** Scope 2 includes indirect emissions from generation only, upstream emissions going to scope 3 category 3, and location-based emission factors "should convey combustion-only (direct) GHG emission rates" (table 6.2).
 - **Used in Perf Sentinel for:** the comment on `EmissionFactorType::Direct` in `score/electricity_maps/config.rs`.
 
@@ -508,12 +552,14 @@ Add the entry under its domain with the template above and a status from the lis
 
 - **Citation:** World Business Council for Sustainable Development, *Guidance on Avoided Emissions*, March 2023.
 - **Status:** institutional guidance
-- **Read:** key passages (p. 9, 13 and 17) through the WBCSD archive copy, checked 2026-12. Version 2.0 (July 2025) was not read (download behind a registration form).
+- **Read:** some sections, key passages (p. 9, 13 and 17) through the WBCSD archive copy, checked 2026-12. Version 2.0 (July 2025) was not read (download behind a registration form).
 - **Establishes:** Avoided emissions are "the result of a comparative assessment between a scenario including the use of a given solution, and a hypothetical scenario where the solution is not present" (p. 13), and they "shall always be reported separately from" GHG inventory footprints (p. 9).
 - **Used in Perf Sentinel for:** keeping avoidable figures next to the totals, never subtracted from them, [METHODOLOGY.md, avoidable energy is an attributional share](METHODOLOGY.md#avoidable-energy-is-an-attributional-share), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not).
 - **Does not support:** a direct requirement on Perf Sentinel (the guidance targets corporate claims and applies here by analogy).
 
 ## Database and software energy
+
+*Used for:* the premise and the caveats of the per-operation coefficients, and ranking by relative figures.
 
 ### Tsirogiannis et al. 2010
 
@@ -571,13 +617,19 @@ Add the entry under its domain with the template above and a status from the lis
 
 ## Statistics: correlation, rates and proportions
 
+*Used for:* the Hub statistics.
+
 No entry yet.
 
 ## Detection quality and developer feedback
 
+*Used for:* detection.
+
 No entry yet.
 
 ## Reference frameworks
+
+*Used for:* the RGESN crosswalk and the equivalences of share cards.
 
 ### Arcep, Arcom, ADEME 2024
 
@@ -612,41 +664,57 @@ No entry yet.
 - **Establishes:** The CO2e per mile driven by an average U.S. passenger vehicle.
 - **Used in Perf Sentinel for:** the U.S. equivalences of share cards (`score/equivalence_data.rs`, `EPA_VINTAGE`), [SHARE-CARD.md, equivalences](SHARE-CARD.md#equivalences).
 
-## Judgement factors
+<a id="judgement-factors"></a>
 
-These values are Perf Sentinel's own choices, not figures taken from a source. A source may inform a judgement, it does not set its value. Values as merged at 0.51.0. The `transport` row of `FACTOR_TABLE` is the only `sourced` factor: its bounds come from the Cloud Carbon Footprint and Sustainable Web Design v4 coefficients. The provider PUEs and `GENERIC_PUE` are sourced values as well, see their entries.
+## Figures
 
-| Value | Constant | File | Why it is a judgement |
-|---|---|---|---|
-| ×/÷10 | `K_E_IO_PROXY` | `score/uncertainty.rs` | No study validates a per-operation energy coefficient. Informed by [Moawad et al. 2026](#moawad-et-al-2026) and [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026). |
-| ×/÷2 | `K_E_IO_PROXY_CALIBRATED` | `score/uncertainty.rs` | The calibration measurement plus its extrapolation to current traffic, no source. |
-| ×/÷1.5 | `K_E_RAPL` | `score/uncertainty.rs` | No study gives this factor. Informed by [Hackenberg et al. 2015](#hackenberg-et-al-2015), [Jay et al. 2023](#jay-et-al-2023), [McCullough et al. 2011](#mccullough-et-al-2011), AMD caveat from [Schöne et al. 2021](#schöne-et-al-2021). |
-| ×/÷1.5 | `K_E_REDFISH_BMC` | `score/uncertainty.rs` | Chassis-level reading. [Khan et al. 2018](#khan-et-al-2018) finds IPMI readings imprecise machine by machine, without giving this factor. |
-| ×/÷2 | `K_E_CLOUD_SPECPOWER`, `HOST_MODELED` | `score/uncertainty.rs` | No accuracy figure exists for cloud SPECpower. Informed by [Moawad et al. 2026](#moawad-et-al-2026) and [McCullough et al. 2011](#mccullough-et-al-2011). |
-| ×/÷1.05 | `K_PUE_PROVIDER` | `score/uncertainty.rs` | The campus spread of [Google 2026](#google-2026), extended to every provider by analogy. |
-| ×/÷1.3 | `K_PUE_GENERIC` | `score/uncertainty.rs` | [Uptime Institute 2024](#uptime-institute-2024) publishes means only, no dispersion. |
-| ×/÷1.2 | `K_I_REAL_TIME` | `score/uncertainty.rs` | No source. |
-| ×/÷1.35 | `K_I_HOURLY_PROFILE` | `score/uncertainty.rs` | [Miller et al. 2022](#miller-et-al-2022) applied to average daily profiles by analogy. |
-| ×/÷1.5 | `K_I_ANNUAL_TABLE` | `score/uncertainty.rs` | Informed by [Miller et al. 2022](#miller-et-al-2022) and [Tranberg et al. 2019](#tranberg-et-al-2019), without covering Tranberg's x1.8. |
-| ×/÷3 | `K_EMBODIED` | `score/uncertainty.rs` | Informed by the [Boavizta](#boavizta) configuration envelope. No source exists for the allocation per request. |
-| low ÷1, high ×2 and low ÷2, high ×1 | `HOST_MEASURED`, `HOST_DECLARED` | `score/uncertainty.rs` | No source. |
-| 1e-7 kWh per operation | `ENERGY_PER_IO_OP_KWH` | `score/carbon.rs` | An order-of-magnitude approximation, not a measured value. Its bound is `K_E_IO_PROXY`. |
-| SELECT 0.5, INSERT 1.5, UPDATE 1.5, DELETE 1.2, other 1.0 | `SQL_*_COEFF` | `score/carbon.rs` | "A heuristic, not benchmark measurements". No source measures a cost per SQL verb. |
-| HTTP below 10 KB 0.8, 10 KB to 1 MB 1.2, above 1 MB 2.0 | `HTTP_*_COEFF`, `HTTP_SMALL_THRESHOLD`, `HTTP_LARGE_THRESHOLD` | `score/carbon.rs` | Same heuristic as the SQL weights. |
-| messaging 1.0 | messaging arm of the weight match | `score/carbon.rs` | Unweighted on purpose: the coefficient asserts nothing. |
-| 0.04 kWh/GB | `DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH` | `score/carbon.rs` | A conservative value chosen inside the sourced 0.001 to 0.059 kWh/GB range. |
-| 0.001 gCO2 per request | `DEFAULT_EMBODIED_CARBON_PER_REQUEST_GCO2` | `score/carbon.rs` | Derived from an assumed server footprint, lifetime and request rate. The allocation per request has no source. |
-| 0.02 W/GB idle, 0.05 W/GB max | `DRAM_PREMIUM_W_PER_GB_IDLE`, `DRAM_PREMIUM_W_PER_GB_MAX` | `score/cloud_energy/table.rs` | DRAM premium of the memory-optimized families. No published source giving these per-GB figures was found, and Cloud Carbon Footprint publishes no memory-class premium. |
-| 24 hourly values each, in gCO2/kWh: `ca-central-1` 12 to 14, `ap-northeast-1` 430 to 485, `ap-southeast-1` 472.7 to 511.7, `ap-south-1` 629.8 to 702.7, `sa-east-1` 83.6 to 105.3 | `FLAT_YEAR_PROFILES` | `score/carbon_profiles.rs` | Hourly shapes estimated by hand, no traceable publication or derivation. The `ca-central-1` and `sa-east-1` levels come from `MANUAL_CARBON_ROWS` in `score/carbon.rs`. |
-| `n_plus_one_threshold` 5, `window_duration_ms` 500, `slow_query_threshold_ms` 500, `slow_query_min_occurrences` 3, `slow_query_window_minutes` 15, `max_fanout` 20, `chatty_service_min_calls` 15, `pool_saturation_concurrent_threshold` 10, `serialized_min_sequential` 3 | `DetectionConfig::default` | `config/mod.rs` | "Thresholds are judgements" ([design 04](design/04-DETECTION.md#thresholds-are-judgements)). |
-| `n_plus_one_sql_critical_max` 0, `n_plus_one_http_warning_max` 3, `n_plus_one_messaging_warning_max` 3, `io_waste_ratio_max` 0.30 | `ThresholdsConfig::default` | `config/mod.rs` | Quality gate defaults, no source. |
-| coefficient of variation 0.5 | `DEFAULT_MIN_CV` | `detect/sanitizer_aware.rs` | Set from the asymmetry of harms and one lab case, no source. |
-| 0.75 and 0.80 | `MIN_PERIOD_COVERAGE_FOR_OFFICIAL`, `LOW_TEMPORAL_COVERAGE_WARN_THRESHOLD` | `report/periodic/validator.rs` | Coverage required for an official disclosure, and an informational warning. No source. |
-| 2 and 10 | `DISCLOSURE_N_PLUS_ONE_THRESHOLD`, `CRITICAL_OCCURRENCE_THRESHOLD` | `detect/n_plus_one.rs` | The most sensitive defensible threshold for disclosure, and the critical severity threshold. No source. |
-| `window_ms` 600000, `lag_threshold_ms` 5000, `min_co_occurrences` 5, `min_confidence` 0.7, `max_tracked_pairs` 10000, `ingest_skew_ms` 60000 | `CorrelationConfig::default` | `detect/correlate_cross.rs` | Cross-trace correlator defaults, no source. |
-| 1000 operations, 10 and 0.1 | `MIN_CALIBRATION_OPS`, `MAX_PLAUSIBLE_FACTOR`, `MIN_PLAUSIBLE_FACTOR` | `calibrate.rs` | "A judgement threshold, not a statistical bound". |
-| IIS 2, 5, 10 and waste ratio 0.10, 0.30, 0.50 | `IIS_*`, `WASTE_RATIO_*` | `report/interpret.rs` | Interpretation bands, "heuristic, not empirical". IIS 5 equals `n_plus_one_threshold` and IIS 10 `CRITICAL_OCCURRENCE_THRESHOLD` by choice, waste 0.30 equals `io_waste_ratio_max`. |
-| ratios 3 and 1.5, saturation 0.9, 2 earlier incidents, share 0.5, factor 2 | `HighIntensityRatio`, `MediumIntensityRatio`, `SaturationBoost`, `RecurrenceMinEarlier`, `RecurrenceHighShare`, `RecurrenceHighFactor` | Hub, [`Links/IncidentLinkRules.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Links/IncidentLinkRules.cs) | Incident link rules of the Hub, no source. |
+Every figure of the engine, with its value and the entries it rests on. A `judgement` row is Perf Sentinel's own choice: a source may inform a judgement, it does not set its value. A `sourced` row takes its value from the entries it rests on.
+
+- **Shown** is the value as the docs write it. **Machine** is the exact value in the code's own unit, one per constant in the order of **Ident**, a factor written `(low, high)`, and `—` when the row has no single value.
+- **Term** places the figure in the estimate (`E`, `I`, `PUE`, `M`, `network`) or outside it (`detection`, `model`).
+- **Rests on** lists the entries that ground the figure. **Not supported by** lists the entries whose "Does not support" line applies to it. A figure can rest on no entry and still have entries that do not support it.
+- **CI** reads `checked` when `scripts/check_sources_registry.py` reads each constant in its Rust file and compares it with **Machine**. It reads `not checked by CI` for a form the script cannot read: a `match` arm, a struct default, a string, a table row, a file of the Hub or the formula.
+
+| Shown | Machine | Ident | File | Term | Kind | Why | Rests on | Not supported by | CI |
+|---|---|---|---|---|---|---|---|---|---|
+| ×/÷10 | 10 | `K_E_IO_PROXY` | `score/uncertainty.rs` | E | judgement | No study validates a per-operation energy coefficient. Informed by [Moawad et al. 2026](#moawad-et-al-2026) and [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026). | [Moawad et al. 2026](#moawad-et-al-2026), [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) | [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) | checked |
+| ×/÷2 | 2 | `K_E_IO_PROXY_CALIBRATED` | `score/uncertainty.rs` | E | judgement | The calibration measurement plus its extrapolation to current traffic, no source. | — | — | checked |
+| ×/÷1.5 | 1.5 | `K_E_RAPL` | `score/uncertainty.rs` | E | judgement | No study gives this factor. Informed by [Hackenberg et al. 2015](#hackenberg-et-al-2015), [Jay et al. 2023](#jay-et-al-2023), [McCullough et al. 2011](#mccullough-et-al-2011), AMD caveat from [Schöne et al. 2021](#schöne-et-al-2021). | [Hackenberg et al. 2015](#hackenberg-et-al-2015), [Jay et al. 2023](#jay-et-al-2023), [McCullough et al. 2011](#mccullough-et-al-2011), [Schöne et al. 2021](#schöne-et-al-2021) | [Hackenberg et al. 2015](#hackenberg-et-al-2015), [Jay et al. 2023](#jay-et-al-2023), [Schöne et al. 2021](#schöne-et-al-2021), [Raffin et al. 2025](#raffin-et-al-2025), [Pijnacker et al. 2025](#pijnacker-et-al-2025), [Manoledaki, Choochotkaew 2026](#manoledaki-choochotkaew-2026), [Guan et al. 2023](#guan-et-al-2023) | checked |
+| ×/÷1.5 | 1.5 | `K_E_REDFISH_BMC` | `score/uncertainty.rs` | E | judgement | Chassis-level reading. [Khan et al. 2018](#khan-et-al-2018) finds IPMI readings imprecise machine by machine, without giving this factor. | [Khan et al. 2018](#khan-et-al-2018) | [Khan et al. 2018](#khan-et-al-2018) | checked |
+| ×/÷2 | 2; (2, 2) | `K_E_CLOUD_SPECPOWER`, `HOST_MODELED` | `score/uncertainty.rs` | E | judgement | No accuracy figure exists for cloud SPECpower. Informed by [Moawad et al. 2026](#moawad-et-al-2026) and [McCullough et al. 2011](#mccullough-et-al-2011). | [Moawad et al. 2026](#moawad-et-al-2026), [McCullough et al. 2011](#mccullough-et-al-2011) | [McCullough et al. 2011](#mccullough-et-al-2011), [SPECpower_ssj2008 results](#specpower_ssj2008-results), [Cloud Carbon Footprint 2026](#cloud-carbon-footprint-2026), [Etsy 2020](#etsy-2020) | checked |
+| 1.5 | 1.5 | `GENERIC_PUE` | `score/carbon.rs` | PUE | sourced | The weighted average PUE of the Uptime Institute survey, 1.54 in 2025, rounded to one decimal. | [Uptime Institute 2025](#uptime-institute-2025) | — | checked |
+| AWS 1.15, GCP 1.09, Azure 1.17, OVHcloud 1.24, Scaleway 1.375, `Outscale` and `Generic` take `GENERIC_PUE` | 1.15; 1.09; 1.17; 1.24; 1.375 | `Provider::pue` | `score/carbon.rs` | PUE | sourced | The average PUE each provider publishes for its own fleet: AWS for 2024, Google over twelve months, Microsoft and OVHcloud for FY25, Scaleway for 2024. | [AWS 2024](#aws-2024), [Google 2026](#google-2026), [Microsoft 2025](#microsoft-2025), [OVHcloud 2025](#ovhcloud-2025), [Scaleway 2025](#scaleway-2025) | — | not checked by CI |
+| ×/÷1.05 | 1.05 | `K_PUE_PROVIDER` | `score/uncertainty.rs` | PUE | judgement | The campus spread of [Google 2026](#google-2026), extended to every provider by analogy. | [Google 2026](#google-2026) | [Google 2026](#google-2026) | checked |
+| ×/÷1.3 | 1.3 | `K_PUE_GENERIC` | `score/uncertainty.rs` | PUE | judgement | [Uptime Institute 2024](#uptime-institute-2024) publishes means only, no dispersion. | [Uptime Institute 2024](#uptime-institute-2024) | [Uptime Institute 2024](#uptime-institute-2024) | checked |
+| ×/÷1.2 | 1.2 | `K_I_REAL_TIME` | `score/uncertainty.rs` | I | judgement | No source. | — | — | checked |
+| ×/÷1.35 | 1.35 | `K_I_HOURLY_PROFILE` | `score/uncertainty.rs` | I | judgement | [Miller et al. 2022](#miller-et-al-2022) applied to average daily profiles by analogy. | [Miller et al. 2022](#miller-et-al-2022) | [Miller et al. 2022](#miller-et-al-2022) | checked |
+| ×/÷1.5 | 1.5 | `K_I_ANNUAL_TABLE` | `score/uncertainty.rs` | I | judgement | Informed by [Miller et al. 2022](#miller-et-al-2022) and [Tranberg et al. 2019](#tranberg-et-al-2019), without covering Tranberg's x1.8. | [Miller et al. 2022](#miller-et-al-2022), [Tranberg et al. 2019](#tranberg-et-al-2019) | [Tranberg et al. 2019](#tranberg-et-al-2019) | checked |
+| `ember-2025` | ember-2025 | `CARBON_TABLE_VINTAGE` | `score/carbon_data.rs` | I | sourced | The nationally gridded rows of the annual table carry Ember's generation-based intensity, latest year per country. | [Ember 2025](#ember-2025) | [Ember 2025](#ember-2025) | not checked by CI |
+| ×/÷3 | 3 | `K_EMBODIED` | `score/uncertainty.rs` | M | judgement | Informed by the [Boavizta](#boavizta) configuration envelope. No source exists for the allocation per request. | [Boavizta](#boavizta) | [Boavizta](#boavizta) | checked |
+| low ÷1, high ×2 | (1, 2) | `HOST_MEASURED` | `score/uncertainty.rs` | E | judgement | No source. | — | [Raffin et al. 2025](#raffin-et-al-2025), [Guan et al. 2023](#guan-et-al-2023) | checked |
+| low ÷2, high ×1 | (2, 1) | `HOST_DECLARED` | `score/uncertainty.rs` | E | judgement | No source. | — | — | checked |
+| 1e-7 kWh per operation | 1e-7 kWh | `ENERGY_PER_IO_OP_KWH` | `score/carbon.rs` | E | judgement | An order-of-magnitude approximation, not a measured value. Its bound is `K_E_IO_PROXY`. | — | [Moawad et al. 2026](#moawad-et-al-2026), [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026), [Sehgal et al. 2010](#sehgal-et-al-2010) | checked |
+| SELECT 0.5, INSERT 1.5, UPDATE 1.5, DELETE 1.2, other 1.0 | 0.5; 1.5; 1.5; 1.2; 1.0 | `SQL_SELECT_COEFF`, `SQL_INSERT_COEFF`, `SQL_UPDATE_COEFF`, `SQL_DELETE_COEFF`, `SQL_OTHER_COEFF` | `score/carbon.rs` | E | judgement | "A heuristic, not benchmark measurements". No source measures a cost per SQL verb. | — | [Tsirogiannis et al. 2010](#tsirogiannis-et-al-2010), [Xu et al. 2010](#xu-et-al-2010), [Lella et al. 2024](#lella-et-al-2024) | checked |
+| HTTP below 10 KB 0.8, 10 KB to 1 MB 1.2, above 1 MB 2.0 | 0.8; 1.2; 2.0; 10240; 1048576 | `HTTP_SMALL_COEFF`, `HTTP_MEDIUM_COEFF`, `HTTP_LARGE_COEFF`, `HTTP_SMALL_THRESHOLD`, `HTTP_LARGE_THRESHOLD` | `score/carbon.rs` | E | judgement | Same heuristic as the SQL weights. | — | — | checked |
+| messaging 1.0 | 1 | `energy_coefficient::Messaging` | `score/carbon.rs` | E | judgement | Unweighted on purpose: the coefficient asserts nothing. | — | [Kp et al. 2026](#kp-et-al-2026) | not checked by CI |
+| 0.04 kWh/GB | 4e-11 kWh/B | `DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH` | `score/carbon.rs` | network | judgement | A conservative value chosen inside the sourced 0.001 to 0.059 kWh/GB range. | — | [Mytton et al. 2024](#mytton-et-al-2024) | checked |
+| 0.001 kWh/GB | 1e-12 kWh/B | `NETWORK_ENERGY_PER_BYTE_KWH_LOW` | `score/carbon.rs` | network | sourced | The network coefficient of Cloud Carbon Footprint, applied per gigabyte. | [Cloud Carbon Footprint 2026](#cloud-carbon-footprint-2026) | [Mytton et al. 2024](#mytton-et-al-2024) | checked |
+| 0.059 kWh/GB | 5.9e-11 kWh/B | `NETWORK_ENERGY_PER_BYTE_KWH_HIGH` | `score/carbon.rs` | network | sourced | The operational network intensity of the Sustainable Web Design model v4. It covers whole networks, access networks included, so it serves as a ceiling. | [Sustainable Web Design v4](#sustainable-web-design-v4) | [Sustainable Web Design v4](#sustainable-web-design-v4), [Mytton et al. 2024](#mytton-et-al-2024) | checked |
+| low ÷40, high ×1.475 | (40, 1.475) | `FACTOR_TABLE` `transport` | `score/uncertainty.rs` | network | sourced | The bracket around the 0.04 kWh/GB default: 0.04 over the 0.001 kWh/GB of Cloud Carbon Footprint below, the 0.059 kWh/GB of Sustainable Web Design v4 over 0.04 above. | [Cloud Carbon Footprint 2026](#cloud-carbon-footprint-2026), [Sustainable Web Design v4](#sustainable-web-design-v4) | [Mytton et al. 2024](#mytton-et-al-2024), [Sustainable Web Design v4](#sustainable-web-design-v4) | not checked by CI |
+| 0.001 gCO2 per request | 0.001 gCO2 | `DEFAULT_EMBODIED_CARBON_PER_REQUEST_GCO2` | `score/carbon.rs` | M | judgement | Derived from an assumed server footprint, lifetime and request rate. The allocation per request has no source. | — | [Boavizta](#boavizta) | checked |
+| 0.02 W/GB idle, 0.05 W/GB max | 0.02; 0.05 W/GB | `DRAM_PREMIUM_W_PER_GB_IDLE`, `DRAM_PREMIUM_W_PER_GB_MAX` | `score/cloud_energy/table.rs` | E | judgement | DRAM premium of the memory-optimized families. No published source giving these per-GB figures was found, and Cloud Carbon Footprint publishes no memory-class premium. | — | [Cloud Carbon Footprint coefficients 2026](#cloud-carbon-footprint-coefficients-2026) | checked |
+| 24 hourly values each, in gCO2/kWh: `ca-central-1` 12 to 14, `ap-northeast-1` 430 to 485, `ap-southeast-1` 472.7 to 511.7, `ap-south-1` 629.8 to 702.7, `sa-east-1` 83.6 to 105.3 | — | `FLAT_YEAR_PROFILES` | `score/carbon_profiles.rs` | I | judgement | Hourly shapes estimated by hand, no traceable publication or derivation. The `ca-central-1` and `sa-east-1` levels come from `MANUAL_CARBON_ROWS` in `score/carbon.rs`. | — | — | not checked by CI |
+| `n_plus_one_threshold` 5, `window_duration_ms` 500, `slow_query_threshold_ms` 500, `slow_query_min_occurrences` 3, `slow_query_window_minutes` 15, `max_fanout` 20, `chatty_service_min_calls` 15, `pool_saturation_concurrent_threshold` 10, `serialized_min_sequential` 3 | — | `DetectionConfig::default` | `config/mod.rs` | detection | judgement | "Thresholds are judgements" ([design 04](design/04-DETECTION.md#thresholds-are-judgements)). | — | — | not checked by CI |
+| `n_plus_one_sql_critical_max` 0, `n_plus_one_http_warning_max` 3, `n_plus_one_messaging_warning_max` 3, `io_waste_ratio_max` 0.30 | — | `ThresholdsConfig::default` | `config/mod.rs` | detection | judgement | Quality gate defaults, no source. | — | — | not checked by CI |
+| coefficient of variation 0.5 | 0.5 | `DEFAULT_MIN_CV` | `detect/sanitizer_aware.rs` | detection | judgement | Set from the asymmetry of harms and one lab case, no source. | — | — | checked |
+| 0.75 and 0.80 | 0.75; 0.80 | `MIN_PERIOD_COVERAGE_FOR_OFFICIAL`, `LOW_TEMPORAL_COVERAGE_WARN_THRESHOLD` | `report/periodic/validator.rs` | model | judgement | Coverage required for an official disclosure, and an informational warning. No source. | — | — | checked |
+| 2 and 10 | 2; 10 | `DISCLOSURE_N_PLUS_ONE_THRESHOLD`, `CRITICAL_OCCURRENCE_THRESHOLD` | `detect/n_plus_one.rs` | detection | judgement | The most sensitive defensible threshold for disclosure, and the critical severity threshold. No source. | — | — | checked |
+| `window_ms` 600000, `lag_threshold_ms` 5000, `min_co_occurrences` 5, `min_confidence` 0.7, `max_tracked_pairs` 10000, `ingest_skew_ms` 60000 | — | `CorrelationConfig::default` | `detect/correlate_cross.rs` | detection | judgement | Cross-trace correlator defaults, no source. | — | — | not checked by CI |
+| 1000 operations, 10 and 0.1 | 1000; 10; 0.1 | `MIN_CALIBRATION_OPS`, `MAX_PLAUSIBLE_FACTOR`, `MIN_PLAUSIBLE_FACTOR` | `calibrate.rs` | E | judgement | "A judgement threshold, not a statistical bound". | — | — | checked |
+| IIS 2, 5, 10 and waste ratio 0.10, 0.30, 0.50 | 2; 5; 10; 0.10; 0.30; 0.50 | `IIS_MODERATE`, `IIS_HIGH`, `IIS_CRITICAL`, `WASTE_RATIO_MODERATE`, `WASTE_RATIO_HIGH`, `WASTE_RATIO_CRITICAL` | `report/interpret.rs` | detection | judgement | Interpretation bands, "heuristic, not empirical". IIS 5 equals `n_plus_one_threshold` and IIS 10 `CRITICAL_OCCURRENCE_THRESHOLD` by choice, waste 0.30 equals `io_waste_ratio_max`. | — | — | checked |
+| ratios 3 and 1.5, saturation 0.9, 2 earlier incidents, share 0.5, factor 2 | — | `HighIntensityRatio`, `MediumIntensityRatio`, `SaturationBoost`, `RecurrenceMinEarlier`, `RecurrenceHighShare`, `RecurrenceHighFactor` | Hub, [`Links/IncidentLinkRules.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Links/IncidentLinkRules.cs) | detection | judgement | Incident link rules of the Hub, no source. | — | — | not checked by CI |
+| carbon = E × PUE × I + M | — | `carbon formula` | `score/carbon.rs` | model | sourced | The SCI frame of the Green Software Foundation: operational emissions, here energy times PUE times grid intensity, plus embodied emissions M. | [Green Software Foundation 2024](#green-software-foundation-2024) | — | not checked by CI |
+| 95 % interval, value ÷ k to value × k, k = GSD² | ghg_lognormal_bounds_v1 | `UNCERTAINTY_MODEL` | `score/uncertainty.rs` | model | sourced | The log-normal convention of the GHG Protocol uncertainty guidance, whose approximate 95 % geometric interval runs from the mean ÷ GSD² to the mean × GSD². | [GHG Protocol 2011](#ghg-protocol-2011) | [GHG Protocol 2011](#ghg-protocol-2011) | not checked by CI |
 
 File paths of the engine are relative to `crates/sentinel-core/src/`.
 

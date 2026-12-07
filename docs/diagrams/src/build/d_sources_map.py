@@ -4,7 +4,7 @@ Follows docs/SOURCES.md: one `##` section per domain, one `- **Status:**` line
 per entry. The status drawn for a domain is the one most of its entries carry,
 and the build checks it against the registry, so a new entry that shifts the
 majority fails the build until the figure follows. Judgement factors are the
-registry's `## Judgement factors` table, the only node in the accent.
+judgement rows of the registry's `## Figures` table, the only node in the accent.
 """
 import collections
 import pathlib

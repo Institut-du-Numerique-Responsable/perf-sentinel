@@ -4,8 +4,15 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+### Added
+
+- The Sources CI workflow also runs `scripts/check_sources_registry.py`, which checks the registry's structure, statuses, read levels and French mirror: every entry carries its fields, a status and a read level from the closed lists, and the same status, read level, domain and "Does not support" line as its French twin. A row of the Figures table cites only existing entries, matches its French twin, rests on at least one entry when sourced, and when marked checked equals its constant in the Rust sources, a row the script can read being marked checked. Every domain with entries carries a "Used for" line, each item of the "does not claim" section links existing entries, the same ones in both languages, and every French domain heading keeps the English anchor.
+
 ### Changed
 
+- The sources registry states how much of each source was read with a closed level.
+- The sources registry's judgement factors table becomes a Figures table: every engine figure, its value checked against the code where the form allows, the entries it rests on and those that do not support it.
+- The sources registry states what Perf Sentinel does not claim to know and what each domain is used for.
 - The default disclosure disclaimer on the optimization potential now says it is an attributional share of the period's energy, in proportion to the avoidable operations, and not a forecast of what a fix saves.
 
 ### Fixed

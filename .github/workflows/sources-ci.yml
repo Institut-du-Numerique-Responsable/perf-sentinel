@@ -2,9 +2,10 @@ name: Sources CI
 
 # Keeps the scientific sources registry (docs/SOURCES.md and its French
 # mirror) honest: every DOI and arXiv id cited in the docs or in the Rust
-# sources must be listed there, in both languages. ci.yml skips changes under
-# docs/, so a prose-only edit would never reach this check without a workflow
-# of its own.
+# sources must be listed there, in both languages, and every entry must carry
+# its fields, a status and a read level from the closed lists, and its French
+# twin. ci.yml skips changes under docs/, so a prose-only edit would never
+# reach these checks without a workflow of its own.
 #
 # Reads the repository only: no secret, no network call.
 on:
@@ -14,6 +15,9 @@ on:
       - 'crates/**/*.rs'
       - 'scripts/check-sources.sh'
       - 'scripts/test/check-sources-test.sh'
+      - 'scripts/check_sources_registry.py'
+      - 'scripts/test/test_check_sources_registry.py'
+      - 'scripts/test/fixtures/sources/**'
       - '.github/workflows/sources-ci.yml'
   push:
     branches: [main]
@@ -22,6 +26,9 @@ on:
       - 'crates/**/*.rs'
       - 'scripts/check-sources.sh'
       - 'scripts/test/check-sources-test.sh'
+      - 'scripts/check_sources_registry.py'
+      - 'scripts/test/test_check_sources_registry.py'
+      - 'scripts/test/fixtures/sources/**'
       - '.github/workflows/sources-ci.yml'
 
 permissions:
@@ -47,6 +54,12 @@ jobs:
 
       - name: Check the registry against the citations
         run: bash scripts/check-sources.sh
+
+      - name: Test the structure checker
+        run: python3 -m unittest scripts/test/test_check_sources_registry.py
+
+      - name: Check the registry's structure, statuses, read levels, figures and French mirror
+        run: python3 scripts/check_sources_registry.py
 
       - name: Lint the script and its harness
         run: shellcheck scripts/check-sources.sh scripts/test/check-sources-test.sh
