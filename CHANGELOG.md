@@ -4,6 +4,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.51.1] - 2026-12-07
+
 ### Added
 
 - `docs/SOURCES.md` and its French mirror list every scientific source with its status, what it establishes and what it backs, plus the values that are judgement rather than sourced. A sources map diagram at the top ties each pipeline stage to the registry domain that backs it. The Sources CI workflow runs `scripts/check-sources.sh`, which fails when a DOI or arXiv id cited in the docs or the Rust sources is missing from the registry or from its French mirror.

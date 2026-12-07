@@ -10,6 +10,15 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.51.1]
+
+### Changed
+
+- **`appVersion` moves to `0.51.1`.** The image is built with `serde_json`
+  1.0.157, which fixes RUSTSEC-2026-0649 and RUSTSEC-2026-0650: a crafted
+  JSON input could overflow the daemon's stack. The share card says observed
+  instead of measured. No chart value or template changes.
+
 ## [0.51.0]
 
 ### Changed
