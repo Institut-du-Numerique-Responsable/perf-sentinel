@@ -29,7 +29,7 @@ DESC_FR = ("Six étapes, de l'ingestion aux statistiques du Hub, chacune reliée
            "n'ont pas de domaine. L'énergie E s'appuie sur des travaux à comité de lecture : mesure de l'énergie, "
            "modèles de puissance, énergie des bases de données. L'intensité I et le PUE s'appuient sur des jeux "
            "de données, les valeurs de PUE sur des rapports des fournisseurs et de l'Uptime Institute. Le carbone "
-           "incorporé M s'appuie sur des normes et des guides, l'enveloppe Boavizta sur une documentation d'outil. "
+           "embarqué M s'appuie sur des normes et des guides, l'enveloppe Boavizta sur une documentation d'outil. "
            "La qualité de la détection et les statistiques du Hub n'ont encore aucune entrée. Les facteurs de "
            "jugement, choix propres à Perf Sentinel, alimentent la détection, E, I et le PUE, M et les règles "
            "d'incident du Hub.")
@@ -88,7 +88,7 @@ FR = {
     "Detection": "Détection",
     "Energy E": "Énergie E",
     "Intensity I and PUE": "Intensité I et PUE",
-    "Embodied M": "Carbone incorporé M",
+    "Embodied M": "Carbone embarqué M",
     "Hub statistics": "Statistiques du Hub",
     "Judgement factors": "Facteurs de jugement",
     "Perf Sentinel's own choices,": "Choix propres à Perf Sentinel,",
@@ -108,7 +108,7 @@ FR = {
     ENERGY: "Mesure de l'énergie et modèles de puissance",
     DATABASE: "Énergie des bases de données et du logiciel",
     GRID: "Intensité carbone du réseau, PUE\net données du réseau électrique",
-    LIFE: "Cycle de vie, carbone incorporé\net cadres comptables",
+    LIFE: "Cycle de vie, carbone embarqué\net cadres comptables",
     DETECT_Q: "Qualité de la détection\net retours des développeurs",
     STATS: "Statistiques : corrélation,\ntaux et proportions",
     "PUE values: provider and Uptime reports": "PUE : rapports des fournisseurs et d'Uptime",

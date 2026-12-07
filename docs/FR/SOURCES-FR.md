@@ -38,7 +38,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr_dark.svg">
-  <img alt="Carte des sources : les six étapes de la chaîne, de l'ingestion aux statistiques du Hub, chacune reliée au domaine du registre qui la soutient et au statut que portent la plupart de ses entrées. L'énergie E s'appuie sur des travaux à comité de lecture, l'intensité I et le PUE sur des jeux de données, le carbone incorporé M sur des normes et des guides. L'ingestion n'a pas de domaine, la détection et les statistiques du Hub n'ont pas encore d'entrée, et les facteurs de jugement alimentent toutes les étapes sauf l'ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr.svg">
+  <img alt="Carte des sources : les six étapes de la chaîne, de l'ingestion aux statistiques du Hub, chacune reliée au domaine du registre qui la soutient et au statut que portent la plupart de ses entrées. L'énergie E s'appuie sur des travaux à comité de lecture, l'intensité I et le PUE sur des jeux de données, le carbone embarqué M sur des normes et des guides. L'ingestion n'a pas de domaine, la détection et les statistiques du Hub n'ont pas encore d'entrée, et les facteurs de jugement alimentent toutes les étapes sauf l'ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr.svg">
 </picture>
 
 ## Mesure de l'énergie et modèles de puissance
@@ -209,7 +209,7 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Référence :** Sustainable Web Design, "Estimating Digital Emissions", Sustainable Web Design Model version 4, par Wholegrain Digital, Mightybytes, Footsprint, EcoPing et la Green Web Foundation. https://sustainablewebdesign.org/estimating-digital-emissions/
 - **Statut :** documentation d'outil
 - **Lecture :** texte intégral de la page de méthodologie, vérifié en 2026-12.
-- **Établit :** La version 4 attribue aux réseaux une intensité énergétique opérationnelle de 0,059 kWh/Go et une intensité incorporée de 0,013 kWh/Go (centres de données 0,055 et 0,012, terminaux 0,080 et 0,081).
+- **Établit :** La version 4 attribue aux réseaux une intensité énergétique opérationnelle de 0,059 kWh/Go et une intensité embarquée de 0,013 kWh/Go (centres de données 0,055 et 0,012, terminaux 0,080 et 0,081).
 - **Utilisée dans Perf Sentinel pour :** `NETWORK_ENERGY_PER_BYTE_KWH_HIGH` dans `score/carbon.rs`, le côté haut de la ligne `transport` de `FACTOR_TABLE` (`sourced`), [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19), [LIMITATIONS-FR.md, énergie de transport réseau](LIMITATIONS-FR.md#énergie-de-transport-réseau).
 - **Ne soutient pas :** le seul trafic serveur entre régions (le chiffre couvre les réseaux entiers, réseaux d'accès compris).
 
@@ -458,24 +458,24 @@ Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris 
 - **Établit :** Un PUE moyen de 1,375 en 2024 sur dix centres de données (quatre en France, trois aux Pays-Bas, trois en Pologne), de 1,24 (WAW2) à 1,50 (WAW1, WAW3).
 - **Utilisée dans Perf Sentinel pour :** le PUE Scaleway de 1,375 dans `Provider::pue` (`score/carbon.rs`), [design 05, valeurs PUE](design/05-GREENOPS-AND-CARBON-FR.md#valeurs-pue).
 
-## Cycle de vie, carbone incorporé et cadres comptables
+## Cycle de vie, carbone embarqué et cadres comptables
 
 ### Boavizta
 
 - **Référence :** Boavizta, documentation de BoaviztAPI (pages "Error margin" et "Consumption profiles") et ticket Boavizta/boaviztapi#214. https://doc.api.boavizta.org/, https://github.com/Boavizta/boaviztapi/issues/214
 - **Statut :** documentation d'outil
 - **Lecture :** texte intégral des deux pages de documentation et du ticket #214, vérifié en 2026-12.
-- **Établit :** Le `min` et le `max` de BoaviztAPI ne couvrent que l'incertitude de configuration, évaluée par des scénarios extrêmes : « We do not take into account the error margin from the impact factors in the API », et les marges d'erreur des profils de consommation ne sont « not yet implemented ». Une réponse de GWP incorporé citée dans le ticket #214 s'étend de x0,40 à x3,16 autour de sa valeur centrale.
-- **Utilisée dans Perf Sentinel pour :** `K_EMBODIED` dans `score/uncertainty.rs`, [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone), le terme incorporé, [design 05, carbone incorporé](design/05-GREENOPS-AND-CARBON-FR.md#carbone-embarqué-terme-m).
-- **Ne soutient pas :** l'allocation du carbone incorporé par requête (aucune source n'existe, comme le dit le code), un intervalle de confiance statistique.
+- **Établit :** Le `min` et le `max` de BoaviztAPI ne couvrent que l'incertitude de configuration, évaluée par des scénarios extrêmes : « We do not take into account the error margin from the impact factors in the API », et les marges d'erreur des profils de consommation ne sont « not yet implemented ». Une réponse de GWP embarqué citée dans le ticket #214 s'étend de x0,40 à x3,16 autour de sa valeur centrale.
+- **Utilisée dans Perf Sentinel pour :** `K_EMBODIED` dans `score/uncertainty.rs`, [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone), le terme embarqué, [design 05, carbone embarqué](design/05-GREENOPS-AND-CARBON-FR.md#carbone-embarqué-terme-m).
+- **Ne soutient pas :** l'allocation du carbone embarqué par requête (aucune source n'existe, comme le dit le code), un intervalle de confiance statistique.
 
 ### Green Software Foundation 2024
 
 - **Référence :** Green Software Foundation, *Software Carbon Intensity (SCI) Specification*, texte en version 1.1.0, https://sci.greensoftware.foundation/. La version 1.0 a été publiée comme ISO/IEC 21031:2024, *Information technology, Software Carbon Intensity (SCI) specification* (ISO/IEC JTC 1, mars 2024).
 - **Statut :** norme ou spécification
 - **Lecture :** texte intégral de la version 1.1.0 sur le site de la GSF, vérifié en 2026-12. Le texte ISO n'a pas été lu (payant).
-- **Établit :** SCI = (O + M) par R. Pour l'intensité du réseau des émissions opérationnelles O, « the short run marginal, long run marginal, or average emissions grid intensity » peut servir. Les émissions incorporées valent M = TE x TS x RS. Des données modélisées sont admises quand les données réelles manquent (« the SCI allows for data generated through modeling, using best estimates instead »).
-- **Utilisée dans Perf Sentinel pour :** le cadre `carbon = E x I + M`, l'allocation du carbone incorporé, [METHODOLOGY-FR.md](METHODOLOGY-FR.md#introduction--énergie-et-sci-v10), [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [LIMITATIONS-FR.md, sémantique SCI](LIMITATIONS-FR.md#sémantique-sci-v10--numérateur-vs-intensité), [design 05](design/05-GREENOPS-AND-CARBON-FR.md#alignement-sci-v10).
+- **Établit :** SCI = (O + M) par R. Pour l'intensité du réseau des émissions opérationnelles O, « the short run marginal, long run marginal, or average emissions grid intensity » peut servir. Les émissions embarquées valent M = TE x TS x RS. Des données modélisées sont admises quand les données réelles manquent (« the SCI allows for data generated through modeling, using best estimates instead »).
+- **Utilisée dans Perf Sentinel pour :** le cadre `carbon = E x I + M`, l'allocation du carbone embarqué, [METHODOLOGY-FR.md](METHODOLOGY-FR.md#introduction--énergie-et-sci-v10), [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [LIMITATIONS-FR.md, sémantique SCI](LIMITATIONS-FR.md#sémantique-sci-v10--numérateur-vs-intensité), [design 05](design/05-GREENOPS-AND-CARBON-FR.md#alignement-sci-v10).
 - **Ne soutient pas :** un coefficient.
 
 ### GHG Protocol 2011
