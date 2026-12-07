@@ -89,7 +89,7 @@ function inline(text, lang, problems, where) {
   return '';
 }
 
-// The prose of a section, its raw lines cut into paragraphs and bullet lists. Headings
+// The prose of a section, its raw lines cut into paragraphs, bullet lists and numbered lists. Headings
 // and HTML blocks (the sources map) stay out. Tables and the indented template stay out
 // too, unless `rich`: then a table is { table: { head, rows } } and the template { code }.
 function proseBlocks(lines, lang, problems, section, rich = false) {
@@ -106,10 +106,11 @@ function proseBlocks(lines, lang, problems, section, rich = false) {
     }
     if (rich && !open && line.startsWith('    ')) { blocks.push(open = { code: line.slice(4) }); continue; }
     if (skip || (!open && /^(#|\||\s*<|    )/.test(line))) { open = null; skip = /^\s*</.test(line) || skip; continue; }
-    const item = /^- (.*)$/.exec(line);
+    const item = /^(?:- |(\d+)\. )(.*)$/.exec(line);
     if (item) {
-      if (!open?.items) blocks.push(open = { items: [] });
-      open.items.push(item[1]);
+      const ordered = item[1] !== undefined; // "1. " opens a numbered list, "- " a bullet list
+      if (!open?.items || open.ordered !== ordered) blocks.push(open = { items: [], ordered });
+      open.items.push(item[2]);
     } else if (open?.text !== undefined) open.text += `\n${line}`;
     else blocks.push(open = { text: line });
   }
@@ -117,7 +118,7 @@ function proseBlocks(lines, lang, problems, section, rich = false) {
   return blocks.map((b) => {
     if (b.cells) return { table: { head: b.cells[0].map(cell), rows: b.cells.slice(2).map((r) => r.map(cell)) } }; // past the separator
     if (b.code !== undefined) return { code: b.code.replace(/\n+$/, '') };
-    if (b.items) return { items: b.items.map((t) => inline(t, lang, problems, `${section}: list item`)) };
+    if (b.items) return { items: b.items.map((t) => inline(t, lang, problems, `${section}: list item`)), ...(b.ordered && { ordered: true }) };
     return { html: inline(b.text, lang, problems, `${section}: paragraph`) };
   });
 }

@@ -229,9 +229,15 @@ test('reads how to read an entry: its paragraphs, its two tables and its templat
 test('reads the prose the page quotes, in both languages', () => {
   const { en, fr } = load();
   assert.match(en.prose.intro[0].html, /^Fixture, cut from the real registry/);
-  assert.equal(en.prose.howToAdd.length, 1);
-  assert.match(en.prose.howToAdd[0].html, /^Add the entry under its domain/);
-  assert.match(fr.prose.howToAdd[0].html, /^Ajoutez l'entrée sous son domaine/);
+  // Numbered steps, then what each check script refuses as a bullet list under its lead-in.
+  for (const reg of [en, fr]) {
+    const kinds = reg.prose.howToAdd.map((b) => (b.items ? (b.ordered ? 'steps' : 'list') : 'p'));
+    assert.deepEqual(kinds, ['steps', 'p', 'list', 'p', 'list'], reg.lang);
+    assert.equal(reg.prose.howToAdd[0].items.length, 5);
+  }
+  assert.match(en.prose.howToAdd[0].items[0], /^Add the entry under its domain/);
+  assert.match(fr.prose.howToAdd[0].items[0], /^Ajoutez l'entrée sous son domaine/);
+  assert.equal(en.prose.figures[1].ordered, undefined, 'a bullet list is not numbered');
   assert.match(en.prose.notClaimed[0].html, /^No entry of this registry grounds/);
   assert.equal(en.prose.notClaimed.length, 1, 'the prose stops at the first item');
   assert.deepEqual(en.prose.figures.map((b) => (b.items ? 'list' : 'p')), ['p', 'list'], 'the text above the table, not the table');
