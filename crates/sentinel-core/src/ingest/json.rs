@@ -1447,6 +1447,28 @@ mod tests {
         );
     }
 
+    /// RUSTSEC-2026-0650: with `raw_value` enabled, serde_json before
+    /// 1.0.157 unwrapped the private RawValue token inside a `Value` and
+    /// recursed into the string's contents without its depth limit.
+    /// `exceeds_max_depth` skips string contents, so it cannot catch this.
+    /// A Jaeger tag value is a `Value`, reachable from untrusted input.
+    #[test]
+    fn rawvalue_token_in_a_jaeger_tag_value_cannot_overflow_the_stack() {
+        // Payload from the advisory: each layer hides 120 brackets in a string.
+        let mut nested = "1".to_string();
+        for _ in 0..400 {
+            let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120))
+                .replace('\\', "\\u005c")
+                .replace('"', "\\u0022");
+            nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+        }
+        let payload = format!(
+            r#"{{"data":[{{"spans":[{{"tags":[{{"key":"k","value":{nested}}}],"traceID":"t","spanID":"s"}}],"processes":{{}}}}]}}"#
+        );
+        let ingest = JsonIngest::new(16 * 1_048_576);
+        assert!(ingest.ingest(payload.as_bytes()).is_err());
+    }
+
     /// `sanitize_span_event` caps the vector, so selecting after it would
     /// drop a configured key that sits past the cap in the incoming JSON.
     #[test]
