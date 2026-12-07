@@ -6,7 +6,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ### Fixed
 
-- `docs/SOURCES.md` and its French mirror list every scientific source with its status, what it establishes and what it backs, and the docs that cited a figure their source does not support now say less or drop it. The `energy_io_proxy` row of `methodology.uncertainty_factors` cites `Perdigão Batista 2026`, peer-reviewed at CCGrid 2026, in place of `Spanergy 2026 (preprint)`, and the `K_PUE_GENERIC` comment credits 1.47 to the Uptime Journal post on 2023 data, not to the 2024 survey. No factor changes.
+- `docs/SOURCES.md` and its French mirror list every scientific source with its status, what it establishes and what it backs, and the docs that cited a figure their source does not support now say less or drop it. Spanergy, cited by the `energy_io_proxy` row of `methodology.uncertainty_factors`, is the IEEE CCGrid 2026 paper and no longer a preprint, which the docs now say. The published row keeps its `Spanergy 2026 (preprint)` label, pinned with `ghg_lognormal_bounds_v1`, so the published table is unchanged.
 
 ## [0.51.0] - 2026-12-06
 
