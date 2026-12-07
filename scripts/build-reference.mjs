@@ -191,7 +191,7 @@ const MARK_STYLE = LANG_STYLE.includes('.psr mark{') ? LANG_STYLE : LANG_STYLE.r
 const SR_CSS = '.ps-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}';
 const SR_STYLE = MARK_STYLE.includes('.ps-sr{') ? MARK_STYLE : MARK_STYLE.replace('</style>', SR_CSS + '</style>');
 // The header menu gives way to the burger up to this width, where its links would wrap or push the buttons out (measured in EN and FR).
-const NAV_BURGER_MAX = 1180;
+const NAV_BURGER_MAX = 1200;
 const STYLE = SR_STYLE.replace(/@media\(max-width:\d+px\)\{\n\.ps-hdr-nav\{display:none!important\}/, `@media(max-width:${NAV_BURGER_MAX}px){\n.ps-hdr-nav{display:none!important}`)
   // The theme button turns into its icon at the same width, as its label hides there.
   .replace(/@media\(max-width:\d+px\)\{\.ps-th-btn\{width:34px;padding:0\}\}/, `@media(max-width:${NAV_BURGER_MAX}px){.ps-th-btn{width:34px;padding:0}}`);

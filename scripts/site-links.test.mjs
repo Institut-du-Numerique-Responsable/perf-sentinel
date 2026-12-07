@@ -263,12 +263,12 @@ test('the guide links to the technologies page', async () => {
 
 // The header bar of the home page (tech profile: every link), the guide and the reference docs never wraps where
 // it is shown: one line, no link on two lines, clear of the buttons, no horizontal scroll. Below the width where it
-// would, the burger takes over. The widths frame each page's switch (home 1019/1020, guide 1023/1024, docs 1180/1181).
+// would, the burger takes over. The widths frame each page's switch (home and guide 1040/1041, docs 1200/1201).
 test('the header bar never wraps where it is shown', async () => {
-  const BAR_WIDTHS = [1440, 1280, 1181, 1180, 1100, 1024, 1023, 1020, 1019, 1000, 930];
+  const BAR_WIDTHS = [1440, 1280, 1201, 1200, 1100, 1041, 1040, 1024, 1000, 930];
   for (const [lang, t] of LANGS) {
     const docs = lang === 'fr' ? '/docs/fr/CLI' : '/docs/CLI';
-    for (const [path, desk, minBar] of [[t.home, '#dc-root nav[data-nav]', 1020], [t.guide, '#dc-root nav.ps-hdr-nav', 1024], [docs, 'nav.ps-hdr-nav', 1181]]) {
+    for (const [path, desk, minBar] of [[t.home, '#dc-root nav[data-nav]', 1041], [t.guide, '#dc-root nav.ps-hdr-nav', 1041], [docs, 'nav.ps-hdr-nav', 1201]]) {
       const { page, close } = await open(path, { wait: 'body' });
       try {
         await page.waitForFunction(() => !document.querySelector('x-dc'));
@@ -293,6 +293,31 @@ test('the header bar never wraps where it is shown', async () => {
         }
       } finally { await close(); }
     }
+  }
+});
+
+// The home header carries the live star count: a third digit widens its button, and the bar must still hold.
+test('the home bar holds at 1041px with a three-digit star count', async () => {
+  for (const [, t] of LANGS) {
+    const { page, close } = await openPage(browser, server.url + t.home, {
+      viewport: { width: 1041, height: 900 },
+      init: [() => { try { localStorage.setItem('ps-tour-seen', '1'); localStorage.setItem('ps-stars-psStars', JSON.stringify({ t: Date.now(), v: 999 })); } catch { /* the fallback count then */ } }],
+    });
+    try {
+      await page.waitForSelector('#dc-root header');
+      const m = await page.evaluate(() => {
+        const nav = document.querySelector('#dc-root nav[data-nav]');
+        const as = [...nav.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().width > 0).map((a) => a.getBoundingClientRect());
+        const right = nav.parentElement.querySelector(':scope > div[style*="margin-left:auto"], :scope > div[style*="margin-left: auto"]').getBoundingClientRect();
+        return { stars: document.querySelector('#dc-root header [data-stars]').textContent.trim(), shown: getComputedStyle(nav).display !== 'none', tops: new Set(as.map((r) => Math.round(r.top))).size, tallest: Math.max(...as.map((r) => r.height)), lastRight: as.at(-1).right, rightLeft: right.left, scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth };
+      });
+      assert.equal(m.stars, '999', `${t.home}: the header shows the injected count`);
+      assert.ok(m.shown, `${t.home}: bar shown at 1041px`);
+      assert.equal(m.tops, 1, `${t.home}: one line`);
+      assert.ok(m.tallest < 30, `${t.home}: no link wraps (${m.tallest}px)`);
+      assert.ok(m.lastRight < m.rightLeft, `${t.home}: bar clear of the buttons`);
+      assert.ok(m.scrollW <= m.clientW, `${t.home}: no horizontal scroll (${m.scrollW} > ${m.clientW})`);
+    } finally { await close(); }
   }
 });
 
