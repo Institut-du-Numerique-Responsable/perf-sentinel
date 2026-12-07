@@ -234,7 +234,8 @@ test('reads the prose the page quotes, in both languages', () => {
   assert.match(fr.prose.howToAdd[0].html, /^Ajoutez l'entrée sous son domaine/);
   assert.match(en.prose.notClaimed[0].html, /^No entry of this registry grounds/);
   assert.equal(en.prose.notClaimed.length, 1, 'the prose stops at the first item');
-  assert.deepEqual(en.prose.figures, [], 'no table line');
+  assert.deepEqual(en.prose.figures.map((b) => (b.items ? 'list' : 'p')), ['p', 'list'], 'the text above the table, not the table');
+  assert.equal(en.prose.figures[1].items.length, 4);
   assert.match(en.prose.corrections[0].html, /found and corrected/);
   assert.ok(fr.notClaimed.every((c) => !c.body.includes('<a id')), 'the anchor of the next heading is not part of the last item');
 });

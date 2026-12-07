@@ -13,7 +13,7 @@
 import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { escapeHtml as esc, loadRegistry, slug, statusFamily } from './sources-model.mjs';
+import { escapeHtml as esc, legacySlug, loadRegistry, slug, statusFamily } from './sources-model.mjs';
 import { EXT, page } from './site-chrome.mjs';
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -163,9 +163,10 @@ const NOT_CLAIMED = { en: 'What Perf Sentinel does not claim to know', fr: 'Ce q
 // ---- the registry's markup, made safe and local to the page ----
 
 // The tags a registry field can render to (mdrender.js, then the rewrites below). Anything
-// else, an href with a quote or a scheme other than https, http or a local path included,
-// stops the build: the page never builds HTML from registry text it did not escape.
-const SAFE_TAG = /^<(?:\/?(?:code|em|strong|span)|code class="ps-ic"|span data-arrow="ext" aria-hidden="true"|a href="(?:#|\/(?!\/)|https?:\/\/)[^"<>\s]*"(?: target="_blank" rel="noopener")?)>$/;
+// else, an href with a quote or a scheme other than https, http or a local path included
+// ("//" and "/\", which browsers read alike, are not local), stops the build: the page
+// never builds HTML from registry text it did not escape.
+const SAFE_TAG = /^<(?:\/?(?:code|em|strong|span)|code class="ps-ic"|span data-arrow="ext" aria-hidden="true"|a href="(?:#|\/(?![\/\\])|https?:\/\/)[^"<>\s]*"(?: target="_blank" rel="noopener")?)>$/;
 export function assertSafe(html, where) {
   for (const [tag] of html.matchAll(/<[^>]*>?/g)) {
     if (tag !== '</a>' && !SAFE_TAG.test(tag)) throw new Error(`${where}: unexpected markup ${tag.slice(0, 80)}`);
@@ -402,10 +403,13 @@ function entryHtml(e, d, t, lang) {
     row('f-est', f.establishes, field(e.html.establishes, lang, where('establishes'))),
     row('', f.usedFor, field(e.html.usedFor, lang, where('used for')))];
   if (e.doesNotSupport !== null) dl.push(row('f-dns', f.doesNotSupport, field(e.html.doesNotSupport, lang, where('does not support'))));
+  // The id the heading had before "_" stayed in ids, which old links carry.
+  const old = legacySlug(e.title);
+  const legacy = old === e.key ? '' : `<span id="${esc(old)}" class="alias"></span>`;
   return `<details class="e" id="${esc(e.key)}" data-d="${esc(d.key)}" data-g="${e.family}" data-r="${level}" open>` +
     `<summary><b>${esc(e.title)}</b><span class="t"><span class="tt">${esc(sourceTitle(e.citation))}</span>${cs}</span>` +
     `<span class="s">${statusMark(e.family)}${label(e.status)}</span><span class="r">${glyph(level)}${t.levels[level]}</span>${CHEVRON}</summary>` +
-    `<div class="body"><dl class="flds">${dl.join('')}</dl><p class="acts"><a class="perma" href="#${esc(e.key)}" title="${t.permalink}">#${esc(e.key)}</a>` +
+    `<div class="body">${legacy}<dl class="flds">${dl.join('')}</dl><p class="acts"><a class="perma" href="#${esc(e.key)}" title="${t.permalink}">#${esc(e.key)}</a>` +
     `<a href="${issueHref(e.key)}" target="_blank" rel="noopener">${t.report}${EXT}</a></p></div></details>`;
 }
 
@@ -469,10 +473,20 @@ function propose(reg, t, lang) {
     `<a class="btn" href="${REPO}/blob/main/${REGISTRY_FILE[lang]}" target="_blank" rel="noopener">${t.readRegistry}${EXT}</a></p></section>`;
 }
 
+// The registry text each section of the page quotes: with none, the section would be a bare heading.
+const QUOTED = ['intro', 'howToRead', 'howToAdd', 'notClaimed', 'figures', 'corrections'];
+function checkProse(reg, lang) {
+  const heading = { intro: COPY[lang].h1, howToRead: COPY[lang].howToRead, howToAdd: COPY[lang].howToAdd, notClaimed: NOT_CLAIMED[lang], figures: COPY[lang].figures, corrections: COPY[lang].corrections };
+  for (const key of QUOTED) {
+    if (!reg.prose[key]?.length) throw new Error(`${REGISTRY_FILE[lang]}: no text under "${heading[key]}", the page would show an empty section`);
+  }
+}
+
 /** The HTML of <main>: registry is loadRegistry's result ({ en, fr }), lang 'en' or 'fr'. */
 export function sourcesMain(registry, lang) {
   const reg = registry[lang];
   const t = COPY[lang];
+  checkProse(reg, lang);
   checkFigureAnchors(reg.figures);
   return intro(reg, t, lang) + overview(reg, t, lang) + notClaimed(reg, t, lang) + byFigure(reg, t, lang) +
     allSources(reg, t, lang) + figuresTable(reg, t, lang) + corrections(reg, t, lang) + propose(reg, t, lang) +

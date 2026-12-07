@@ -223,6 +223,13 @@ No entry yet.
 
 ## Figures
 
+Every figure of the engine, with its value and the entries it rests on. A `judgement` row is Perf Sentinel's own choice: a source may inform a judgement, it does not set its value. A `sourced` row takes its value from the entries it rests on.
+
+- **Shown** is the value as the docs write it. **Machine** is the exact value in the code's own unit, one per constant in the order of **Ident**, a factor written `(low, high)`, and `—` when the row has no single value.
+- **Term** places the figure in the estimate (`E`, `I`, `PUE`, `M`, `network`) or outside it (`detection`, `model`).
+- **Rests on** lists the entries that ground the figure. **Not supported by** lists the entries whose "Does not support" line applies to it. A figure can rest on no entry and still have entries that do not support it.
+- **CI** reads `checked` when `scripts/check_sources_registry.py` reads each constant in its Rust file and compares it with **Machine**. It reads `not checked by CI` for a form the script cannot read: a `match` arm, a struct default, a string, a table row, a file of the Hub or the formula.
+
 | Shown | Machine | Ident | File | Term | Kind | Why | Rests on | Not supported by | CI |
 |---|---|---|---|---|---|---|---|---|---|
 | ×/÷10 | 10 | `K_E_IO_PROXY` | `score/uncertainty.rs` | E | judgement | No study validates a per-operation energy coefficient. Informed by [Moawad et al. 2026](#moawad-et-al-2026) and [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026). | [Moawad et al. 2026](#moawad-et-al-2026), [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) | [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) | checked |

@@ -233,6 +233,13 @@ Aucune entrée pour l'instant.
 
 ## Chiffres
 
+Chaque chiffre du moteur, avec sa valeur et les entrées sur lesquelles il repose. Une ligne `jugement` est un choix propre à Perf Sentinel : une source peut éclairer un jugement, elle n'en fixe pas la valeur. Une ligne `sourcé` tient sa valeur des entrées sur lesquelles elle repose.
+
+- **Valeur affichée** est la valeur telle que l'écrit la documentation. **Valeur machine** est la valeur exacte dans l'unité du code, identique dans les deux registres : une valeur par constante, dans l'ordre de **Identifiant**. Un facteur s'écrit `(bas, haut)`, et `—` marque une ligne sans valeur unique.
+- **Terme** situe le chiffre dans l'estimation (`E`, `I`, `PUE`, `M`, `réseau`) ou en dehors (`détection`, `modèle`).
+- **Repose sur** liste les entrées qui fondent le chiffre. **Ne soutiennent pas** liste les entrées dont la ligne « Ne soutient pas » s'applique à lui. Un chiffre peut ne reposer sur aucune entrée et avoir pourtant des entrées qui ne le soutiennent pas.
+- **CI** vaut `vérifié` quand `scripts/check_sources_registry.py` lit chaque constante dans son fichier Rust et la compare à **Valeur machine**. Elle vaut `non vérifié par la CI` pour une forme que le script ne sait pas lire : un bras de `match`, une valeur par défaut de structure, une chaîne, une ligne de table, un fichier du Hub ou la formule.
+
 | Valeur affichée | Valeur machine | Identifiant | Fichier | Terme | Nature | Pourquoi | Repose sur | Ne soutiennent pas | CI |
 |---|---|---|---|---|---|---|---|---|---|
 | ×/÷10 | 10 | `K_E_IO_PROXY` | `score/uncertainty.rs` | E | jugement | Aucune étude ne valide un coefficient d'énergie par opération. Éclairé par [Moawad et al. 2026](#moawad-et-al-2026) et [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026). | [Moawad et al. 2026](#moawad-et-al-2026), [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) | [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) | vérifié |

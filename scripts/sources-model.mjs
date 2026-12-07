@@ -72,7 +72,10 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // The anchor mdrender.js gives a heading, GitHub's rule that the docs link
 // against, so that an entry key is byte for byte the anchor of its heading.
-export const slug = (heading) => /^<h3 id="([^"]*)"/.exec(PSMD.render(`### ${heading}`, { id: 'SOURCES', lang: 'en' }).html)[1];
+const headingIds = (heading) => /^<h3 id="([^"]*)"(?: data-id0="([^"]*)")?/.exec(PSMD.render(`### ${heading}`, { id: 'SOURCES', lang: 'en' }).html);
+export const slug = (heading) => headingIds(heading)[1];
+// The anchor the same heading had before "_" stayed in ids (mdrender.js, slug0): links published then still use it.
+export const legacySlug = (heading) => headingIds(heading)[2] ?? slug(heading);
 
 // The inline markup of a field through mdrender.js, without its paragraph. Links
 // come out as mdrender writes them (href="#/ID" data-doc data-anchor), for the

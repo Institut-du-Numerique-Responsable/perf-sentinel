@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml, loadRegistry, parseRegistries, slug } from './sources-model.mjs';
+import { escapeHtml, legacySlug, loadRegistry, parseRegistries, slug } from './sources-model.mjs';
 import { assertSafe, sourcesMain, sourcesPage } from './build-sources.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -130,9 +130,10 @@ test('every in-page link has its target', () => {
 });
 
 // Every anchor the old /docs/SOURCES page carried: the slug of each heading of the
-// registry (outside the indented template) and each of its <a id>.
+// registry (outside the indented template), the one it had before "_" stayed in ids, and
+// each <a id>.
 const registryAnchors = (text) => [
-  ...[...text.matchAll(/^#{1,3} (.+?)\s*$/gm)].map((m) => slug(m[1])),
+  ...[...text.matchAll(/^#{1,3} (.+?)\s*$/gm)].flatMap((m) => [slug(m[1]), legacySlug(m[1])]),
   ...[...text.matchAll(/<a id="([^"]+)"><\/a>/g)].map((m) => m[1]),
 ];
 const pageIds = (html) => new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => escapeHtml(m[1]) && m[1]));
@@ -153,6 +154,34 @@ test('every heading and anchor of the registry lands on the page', () => {
 test('every heading and anchor of the real registry lands on the page', { skip: !process.env.ENGINE_DIR && 'ENGINE_DIR is not set' }, () => {
   const dir = process.env.ENGINE_DIR;
   assertAnchors({ en: readFileSync(join(dir, 'docs/SOURCES.md'), 'utf8'), fr: readFileSync(join(dir, 'docs/FR/SOURCES-FR.md'), 'utf8') }, loadRegistry(dir));
+});
+
+test('an entry keeps the id its heading had before "_" stayed in ids', () => {
+  assert.equal(legacySlug('SPECpower_ssj2008 results'), 'specpowerssj2008-results');
+  assert.equal(slug('SPECpower_ssj2008 results'), 'specpower_ssj2008-results');
+  assert.equal(legacySlug('Khan et al. 2018'), 'khan-et-al-2018', 'the same when no "_" is dropped');
+  const renamed = parseRegistries(edit(EN, '### Ruch 2025', '### SPECpower_ssj2008 results'), edit(FR, '### Ruch 2025', '### SPECpower_ssj2008 results'));
+  for (const lang of LANGS) {
+    const html = sourcesMain(renamed, lang);
+    assert.equal(occurrences(html, ' id="specpowerssj2008-results"'), 1, lang);
+    assert.ok(block(html, '<details class="e" id="specpower_ssj2008-results"', '</details>').includes(' id="specpowerssj2008-results"'), `${lang} inside its entry`);
+    assert.ok(!MAIN[lang].includes('class="alias"></span><dl'), 'an entry that lost nothing has no alias');
+  }
+});
+
+test('every id of the page is unique', () => {
+  for (const lang of LANGS) {
+    const all = [...MAIN[lang].matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(all.filter((id, i) => all.indexOf(id) !== i), [], lang);
+  }
+});
+
+test('every id of the real page is unique', { skip: !process.env.ENGINE_DIR && 'ENGINE_DIR is not set' }, () => {
+  const registry = loadRegistry(process.env.ENGINE_DIR);
+  for (const lang of LANGS) {
+    const all = [...sourcesMain(registry, lang).matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(all.filter((id, i) => all.indexOf(id) !== i), [], lang);
+  }
 });
 
 test('how to read an entry is shown, its tables and its template verbatim', () => {
@@ -199,6 +228,8 @@ test('a bare URL in a citation becomes an outgoing link', () => {
 
 test('the markup whitelist refuses a protocol-relative link', () => {
   assert.throws(() => assertSafe('<a href="//evil.example/x">x</a>', 'test'), /unexpected markup/);
+  // Browsers read "/\\" as "//": it too would leave the site.
+  assert.throws(() => assertSafe('<a href="/\\evil.example/x">x</a>', 'test'), /unexpected markup/);
   assert.equal(assertSafe('<a href="/docs/ENERGY#x">x</a>', 'test'), '<a href="/docs/ENERGY#x">x</a>');
 });
 
@@ -262,6 +293,19 @@ test('raw registry text is escaped, and markup outside the few registry tags sto
   assert.ok(html.includes('Ruch &lt;b&gt;2025&lt;/b&gt;'));
 });
 
+test('a registry section the page quotes cannot come back empty', () => {
+  const quoted = { intro: 'Scientific sources', howToRead: 'How to read an entry', howToAdd: 'How to add a source', notClaimed: 'What Perf Sentinel does not claim to know', figures: 'Figures', corrections: 'Corrections' };
+  const quotedFr = { intro: 'Sources scientifiques', howToRead: 'Lire une entrée', howToAdd: 'Ajouter une source', notClaimed: 'Ce que Perf Sentinel ne prétend pas savoir', figures: 'Chiffres', corrections: 'Corrections' };
+  for (const [lang, names, file] of [['en', quoted, 'docs/SOURCES.md'], ['fr', quotedFr, 'docs/FR/SOURCES-FR.md']]) {
+    for (const [key, heading] of Object.entries(names)) {
+      const clone = structuredClone(REGISTRY);
+      clone[lang].prose[key] = [];
+      assert.throws(() => sourcesMain(clone, lang), (e) => e.message.includes(file) && e.message.includes(`no text under "${heading}"`), `${lang} ${key}`);
+      assert.throws(() => sourcesPage(clone, lang), /no text under/, `${lang} ${key}: the whole page too`);
+    }
+  }
+});
+
 test('the build writes both pages, or nothing on a registry problem', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'sources-build-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -280,6 +324,22 @@ test('the build writes both pages, or nothing on a registry problem', (t) => {
   assert.equal(run().status, 0);
   assert.ok(readFileSync(join(out, 'sources.html'), 'utf8').includes('<main class="sp"'));
   assert.ok(readFileSync(join(out, 'fr/sources.html'), 'utf8').includes('<html lang="fr">'));
+});
+
+test('a registry with an empty prose section writes no page', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'sources-build-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const engine = join(root, 'engine');
+  const out = join(root, 'out');
+  mkdirSync(join(engine, 'docs/FR'), { recursive: true });
+  mkdirSync(out);
+  const paragraph = /^Add the entry under its domain.*$/m.exec(EN)[0];
+  writeFileSync(join(engine, 'docs/SOURCES.md'), edit(EN, paragraph, ''));
+  writeFileSync(join(engine, 'docs/FR/SOURCES-FR.md'), FR);
+  const run = spawnSync(process.execPath, [join(HERE, 'build-sources.mjs'), engine, out], { encoding: 'utf8' });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /no page written[\s\S]*docs\/SOURCES\.md: no text under "How to add a source"/);
+  assert.ok(!existsSync(join(out, 'sources.html')) && !existsSync(join(out, 'fr/sources.html')));
 });
 
 function edit(text, from, to) {

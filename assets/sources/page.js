@@ -107,13 +107,14 @@ function route() {
   if (!el) return;
   // A figure's panel, or one of the aliases inside it (one per constant of the row).
   const panel = el.closest('.panel');
+  const entry = el.closest('details.e'); // an entry, or an old id kept inside it
   if (panel) {
     select(panel.id);
     panel.scrollIntoView();
-  } else if (el.matches('details.e')) {
-    if (el.hidden) clear();
-    el.open = true;
-    el.scrollIntoView();
+  } else if (entry) {
+    if (entry.hidden) clear();
+    entry.open = true;
+    entry.scrollIntoView();
   }
 }
 addEventListener('hashchange', route);

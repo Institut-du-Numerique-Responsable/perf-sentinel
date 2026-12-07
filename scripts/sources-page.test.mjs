@@ -63,6 +63,20 @@ test('an alias of a multi-ident figure selects its panel', async () => {
   } finally { await close(); }
 });
 
+test('an id an entry had before "_" stayed in ids opens that entry', async () => {
+  for (const [path, entry] of [['/sources#specpowerssj2008-results', 'specpower_ssj2008-results'], ['/fr/sources#specpowerssj2008-results', 'specpower_ssj2008-results']]) {
+    const { page, close } = await open(path);
+    try {
+      assert.equal(await page.locator(`details#${entry}`).getAttribute('open'), '', path);
+      await page.waitForFunction((id) => {
+        const r = document.getElementById(id).getBoundingClientRect();
+        return r.top >= 0 && r.top < innerHeight / 2;
+      }, entry);
+      assert.equal(await page.locator('details.e[open]').count(), 1, `${path}: the others are folded`);
+    } finally { await close(); }
+  }
+});
+
 test('standalone links in the panels and the domain bars are 40 px targets', async () => {
   const { page, close } = await open('/sources#figure-k_e_rapl');
   try {

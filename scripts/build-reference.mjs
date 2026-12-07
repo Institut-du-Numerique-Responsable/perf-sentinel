@@ -28,10 +28,19 @@ const REGISTRY = [
   { key: 'deploy', items: ['INTEGRATION', 'HELM-DEPLOYMENT'] },
   { key: 'reference', items: ['CONFIGURATION', 'CLI', 'METRICS', 'QUERY-API', 'SARIF', 'SCHEMA'] },
   { key: 'features', items: ['HTML-REPORT', 'INSPECT', 'ACKNOWLEDGMENTS', 'ACK-WORKFLOW', 'REPORTING', 'SHARE-CARD'] },
-  { key: 'ops', items: ['RUNBOOK', 'ENERGY', 'METHODOLOGY', 'SOURCES', 'INSTANCE-TYPES', 'LIMITATIONS'] },
+  { key: 'ops', items: ['RUNBOOK', 'ENERGY', 'METHODOLOGY', 'INSTANCE-TYPES', 'LIMITATIONS'] },
   { key: 'supply', items: ['SECURITY-OVERVIEW', 'SUPPLY-CHAIN', 'RELEASE-PROCEDURE'] },
   { key: 'design', items: ['design/00-INDEX', 'design/01-PIPELINE-AND-TYPES', 'design/02-NORMALIZATION', 'design/03-CORRELATION-AND-STREAMING', 'design/04-DETECTION', 'design/05-GREENOPS-AND-CARBON', 'design/06-INGESTION-AND-DAEMON', 'design/07-CLI-CONFIG-RELEASE', 'design/08-PERIODIC-DISCLOSURE', 'design/09-CARBON-ATTRIBUTION', 'design/10-SIGSTORE-ATTESTATION'] },
 ];
+// Docs that moved to a page of their own: no page is generated, the menu entry (after `after`)
+// and every link to them go to the new page, and the old URL is a redirect that keeps the hash.
+const MOVED = {
+  SOURCES: {
+    after: 'METHODOLOGY',
+    href: { en: '/sources', fr: '/fr/sources' },
+    text: { en: 'This page moved to /sources', fr: 'Cette page a été déplacée vers /fr/sources' },
+  },
+};
 const GROUP_LABEL = {
   en: { overview: 'Overview', start: 'Getting started', deploy: 'Deployment', reference: 'Reference', features: 'Features', ops: 'Operations', supply: 'Security & supply chain', design: 'Design (contributors)' },
   fr: { overview: 'Général', start: 'Prise en main', deploy: 'Déploiement', reference: 'Référence', features: 'Fonctionnalités', ops: 'Exploitation', supply: 'Sécurité & chaîne', design: 'Design (contributeurs)' },
@@ -55,14 +64,17 @@ const docLabel = (id, lang) => (lang === 'fr' && DOC_LABEL_FR[id]) || DOC_LABEL_
 const groupLabel = (key, lang) => GROUP_LABEL[lang][key] || key;
 const flat = (id) => id;
 const hrefFor = (id, lang) => {
+  if (MOVED[id]) return MOVED[id].href[lang];
   const base = '/docs/' + (lang === 'fr' ? 'fr/' : '');
   if (id === '00-INDEX') return base;
   if (id === 'design/00-INDEX') return base + 'design/';
   return base + id;
 };
+// A group's menu entries in order: its pages, with each moved doc back after the page it follows.
+const menuIds = (g) => g.items.flatMap((id) => [id, ...Object.keys(MOVED).filter((m) => MOVED[m].after === id)]);
 const groupOf = (id) => (REGISTRY.find((g) => g.items.includes(id)) || REGISTRY[0]).key;
 const ALL_IDS = REGISTRY.flatMap((g) => g.items);
-const ID_SET = new Set(ALL_IDS);
+const ID_SET = new Set([...ALL_IDS, ...Object.keys(MOVED)]);
 const DESIGN_BASENAME = new Map(ALL_IDS.filter((id) => id.startsWith('design/')).map((id) => [id.slice('design/'.length), id]));
 
 // Markdown source for a page: a curated site override (docs-site/) wins over the
@@ -296,7 +308,7 @@ const attr = (s) => s.replace(/"/g, '&quot;');
 function sidebar(activeId, lang) {
   return REGISTRY.map((g) => {
     const open = groupOf(activeId) === g.key ? 'true' : 'false';
-    const items = g.items.map((id) =>
+    const items = menuIds(g).map((id) =>
       `<a href="${hrefFor(id, lang)}" data-active="${id === activeId ? 'true' : 'false'}">${docLabel(id, lang)}</a>`).join('');
     return `<button type="button" class="ps-group-btn" data-open="${open}"><span>${groupLabel(g.key, lang)}</span><span class="ps-chev">&#8250;</span></button><nav class="ps-docnav" data-open="${open}">${items}</nav>`;
   }).join('');
@@ -395,12 +407,21 @@ function buildPage(id, lang) {
 }
 
 function searchIndex(lang) {
-  return REGISTRY.flatMap((g) => g.items).map((id) => {
+  return REGISTRY.flatMap(menuIds).map((id) => {
     const r = PSMD.render(readFileSync(mdSource(id, lang), 'utf8'), { id, lang, theme: 'dark', label: (x) => docLabel(x, lang) });
     const html = relabelDocPaths(rewriteContentLinks(r.html, lang), lang);
     const t = docLabel(id, lang);
     return { t, u: hrefFor(id, lang), x: (t + ' ' + plaintext(html)).slice(0, 2600) };
   });
+}
+
+// The old URL of a moved doc: a page that sends on to the new one with the same #hash, and a
+// visible link for a browser without scripts. Not indexed.
+function redirectPage(id, lang) {
+  const to = MOVED[id].href[lang];
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
+    `<title>${docLabel(id, lang)} · Perf Sentinel docs</title><meta name="robots" content="noindex"><link rel="canonical" href="${to}">` +
+    `<script>location.replace('${to}' + location.hash)</script></head><body><p><a href="${to}">${MOVED[id].text[lang]}</a></p></body></html>`;
 }
 
 // --- run ---
@@ -411,6 +432,10 @@ let n = 0;
 for (const id of REGISTRY.flatMap((g) => g.items)) {
   writeFileSync(join(REF, `${flat(id)}.html`), buildPage(id, 'en')); n++;
   writeFileSync(join(REF, 'fr', `${flat(id)}.html`), buildPage(id, 'fr')); n++;
+}
+for (const id of Object.keys(MOVED)) {
+  writeFileSync(join(REF, `${id}.html`), redirectPage(id, 'en'));
+  writeFileSync(join(REF, 'fr', `${id}.html`), redirectPage(id, 'fr')); n += 2;
 }
 writeFileSync(join(REF, 'index.html'), buildPage('00-INDEX', 'en'));
 writeFileSync(join(REF, 'fr', 'index.html'), buildPage('00-INDEX', 'fr'));
