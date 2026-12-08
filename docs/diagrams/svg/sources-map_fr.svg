@@ -70,7 +70,7 @@
           <text x="614" y="511" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Enveloppe Boavizta : documentation d'outil</text>
           <rect x="328" y="524" width="224" height="44" rx="6" fill="#ffffff"/>
           <rect x="328" y="524" width="224" height="44" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="440" y="551.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" text-anchor="middle">Corrélateur et Hub</text>
+          <text x="440" y="551.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" text-anchor="middle">Statistiques</text>
           <circle cx="600" cy="546" r="5" fill="#20261f"/>
           <text x="614" y="549.5" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">À COMITÉ DE LECTURE</text>
           <text x="614" y="567" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Statistiques : corrélation,</text>

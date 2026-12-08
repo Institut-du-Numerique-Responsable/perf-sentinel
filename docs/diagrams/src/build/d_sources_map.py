@@ -90,7 +90,7 @@ FR = {
     "Energy E": "Énergie E",
     "Intensity I and PUE": "Intensité I et PUE",
     "Embodied M": "Carbone embarqué M",
-    "Correlator and Hub": "Corrélateur et Hub",
+    "Statistics": "Statistiques",
     "Judgement factors": "Facteurs de jugement",
     "Perf Sentinel's own choices,": "Choix propres à Perf Sentinel,",
     "no source sets their value": "aucune source n'en fixe la valeur",
@@ -147,7 +147,7 @@ STAGES = [
     ("Energy E", [ENERGY, DATABASE], None, "E factors and operation weights"),
     ("Intensity I and PUE", [GRID], "PUE values: provider and Uptime reports", "I and PUE factors"),
     ("Embodied M", [LIFE], "Boavizta envelope: tool documentation", "M factor and allocation"),
-    ("Correlator and Hub", [STATS], None, "incident link rules\n(heuristics)"),
+    ("Statistics", [STATS], None, "incident link rules\n(heuristics)"),
 ]
 
 
