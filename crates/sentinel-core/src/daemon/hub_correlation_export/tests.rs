@@ -168,9 +168,9 @@ fn tested(
 #[test]
 fn an_episode_keeps_the_peak_lift_and_the_lowest_q_value() {
     let mut tracker = EpisodeTracker::new(WINDOW, MAX_CLOSED);
-    tracker.observe(&[tested(T0, Some(3.0), Some(0.01), Some(false))], T0);
+    tracker.observe(&[tested(T0, Some(4.0), Some(0.01), Some(false))], T0);
     tracker.observe(
-        &[tested(T0 + 1_000, Some(4.0), Some(0.001), Some(false))],
+        &[tested(T0 + 1_000, Some(2.0), Some(0.001), Some(false))],
         T0 + 1_000,
     );
 

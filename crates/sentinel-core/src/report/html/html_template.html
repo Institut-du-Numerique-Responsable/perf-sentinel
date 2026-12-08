@@ -4822,6 +4822,16 @@
   function qOrOne(c) {
     return typeof c.q_value === "number" ? c.q_value : 1;
   }
+  function liftOrLowest(c) {
+    return typeof c.lift === "number" ? c.lift : -Infinity;
+  }
+  // Same order as the core's publication order: q ascending, then lift and
+  // co-occurrence count descending, so tied BH q-values stay stable.
+  function compareCorrelationEvidence(a, b) {
+    return qOrOne(a) - qOrOne(b) ||
+      liftOrLowest(b) - liftOrLowest(a) ||
+      (b.co_occurrence_count || 0) - (a.co_occurrence_count || 0);
+  }
   function correlationMeta(c) {
     var conf = Math.round((c.confidence || 0) * 100);
     var tail = " · lag " + (c.median_lag_ms || 0).toFixed(0) + " ms · " + (c.co_occurrence_count || 0) + " traces";
@@ -4858,7 +4868,7 @@
         };
       })
       .sort(function (a, b) {
-        return a.rank !== b.rank ? a.rank - b.rank : qOrOne(a.c) - qOrOne(b.c);
+        return a.rank - b.rank || compareCorrelationEvidence(a.c, b.c);
       });
     ordered.forEach(function (entry) {
       var c = entry.c;
@@ -5713,11 +5723,11 @@
     var header = [
       "service_a", "grouping_key_a", "grouping_value_a", "type_a", "template_a",
       "service_b", "grouping_key_b", "grouping_value_b", "type_b", "template_b",
-      "confidence", "expected_co_occurrences", "lift", "p_value", "q_value", "approximate",
-      "co_occurrence_count",
+      "confidence", "co_occurrence_count",
       "source_total_occurrences", "median_lag_ms",
       "first_seen", "last_seen",
-      "source_sample_trace_id", "sample_trace_id"
+      "source_sample_trace_id", "sample_trace_id",
+      "expected_co_occurrences", "lift", "p_value", "q_value", "approximate"
     ];
     var rows = correlations.filter(function (c) {
       return matchesSearch(correlationMatchBlob(c), term);
@@ -5730,16 +5740,16 @@
         t.service || "", t.grouping_key || "", t.grouping_value || "",
         t.finding_type || "", t.template || "",
         c.confidence ?? "",
-        c.expected_co_occurrences ?? "",
-        c.lift ?? "",
-        c.p_value ?? "",
-        c.q_value ?? "",
-        c.approximate ?? "",
         c.co_occurrence_count ?? "",
         c.source_total_occurrences ?? "",
         c.median_lag_ms ?? "",
         c.first_seen || "", c.last_seen || "",
-        c.source_sample_trace_id || "", c.sample_trace_id || ""
+        c.source_sample_trace_id || "", c.sample_trace_id || "",
+        c.expected_co_occurrences ?? "",
+        c.lift ?? "",
+        c.p_value ?? "",
+        c.q_value ?? "",
+        c.approximate ?? ""
       ];
     });
     downloadCsv("correlations", buildCsv(header, rows));

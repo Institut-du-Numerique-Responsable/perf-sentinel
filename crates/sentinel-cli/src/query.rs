@@ -452,8 +452,20 @@ fn correlation_evidence_lines(
     } else {
         dim
     };
-    let expected = c.expected_co_occurrences.unwrap_or(0.0);
-    let lift = c.lift.map_or_default(|l| format!(", lift {l:.1}"));
+    let evidence = [
+        c.expected_co_occurrences
+            .map(|e| format!("expected {e:.1}")),
+        c.lift.map(|l| format!("lift {l:.1}")),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join(", ");
+    let evidence = if evidence.is_empty() {
+        String::new()
+    } else {
+        format!(" ({evidence})")
+    };
     let p = c.p_value.map_or_default(|p| format!(", p {}", fmt_q(p)));
     let approx = if c.approximate == Some(true) {
         " (approximate)"
@@ -462,7 +474,7 @@ fn correlation_evidence_lines(
     };
     vec![
         format!(
-            "{dim}Observed:{reset} {} times (expected {expected:.1}{lift}), \
+            "{dim}Observed:{reset} {} times{evidence}, \
              {dim}median lag:{reset} {:.1}ms",
             c.co_occurrence_count, c.median_lag_ms
         ),
@@ -1103,6 +1115,20 @@ mod tests {
             ],
             lines
         );
+    }
+
+    #[test]
+    fn correlation_lines_leave_out_a_missing_expectation() {
+        let mut c = correlation(Some(0.0123));
+        c.expected_co_occurrences = None;
+        let lines = correlation_evidence_lines(&c, crate::render::no_colors());
+        assert_eq!(
+            "Observed: 47 times (lift 3.8), median lag: 214.0ms",
+            lines[0]
+        );
+        c.lift = None;
+        let lines = correlation_evidence_lines(&c, crate::render::no_colors());
+        assert_eq!("Observed: 47 times, median lag: 214.0ms", lines[0]);
     }
 
     #[test]

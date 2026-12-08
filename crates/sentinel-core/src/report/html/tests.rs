@@ -492,9 +492,9 @@ fn correlations_csv_header_carries_the_test_columns() {
     let no_ws: String = TEMPLATE.chars().filter(|c| !c.is_whitespace()).collect();
     assert!(
         no_ws.contains(
-            r#""confidence","expected_co_occurrences","lift","p_value","q_value","approximate","co_occurrence_count","#
+            r#""source_sample_trace_id","sample_trace_id","expected_co_occurrences","lift","p_value","q_value","approximate"];"#
         ),
-        "Correlations CSV header must carry the test columns right after confidence"
+        "Correlations CSV header must append the test columns after the existing ones"
     );
 }
 

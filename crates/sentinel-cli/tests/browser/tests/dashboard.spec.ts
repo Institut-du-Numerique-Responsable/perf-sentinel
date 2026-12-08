@@ -498,13 +498,15 @@ test("24b. the correlations CSV carries both sample traces", async ({ page }) =>
   const src = header.indexOf("source_sample_trace_id");
   expect(src, "source column present").toBeGreaterThan(-1);
   expect(header[src + 1]).toBe("sample_trace_id");
-  expect(lines.some((l) => l.endsWith(",trace-order-01,trace-chat-05"))).toBe(true);
+  expect(lines.some((l) => l.includes(",trace-order-01,trace-chat-05,"))).toBe(true);
   const q = header.indexOf("q_value");
   expect(q, "q_value column present").toBeGreaterThan(-1);
-  expect(header.slice(header.indexOf("confidence") + 1, q + 2))
-    .toEqual(["expected_co_occurrences", "lift", "p_value", "q_value", "approximate"]);
+  // Appended at the end, so the existing columns keep their positions.
+  expect(header.slice(src))
+    .toEqual(["source_sample_trace_id", "sample_trace_id",
+      "expected_co_occurrences", "lift", "p_value", "q_value", "approximate"]);
   // The tested pair carries its q-value, the older one leaves the cell empty.
-  const tested = lines.find((l) => l.endsWith(",trace-order-01,trace-chat-05"))!.split(",");
+  const tested = lines.find((l) => l.includes(",trace-order-01,trace-chat-05,"))!.split(",");
   expect(tested[q]).toBe("4.2e-12");
   expect(lines.slice(1).filter((l) => l.split(",")[q] === "").length).toBe(1);
 });
