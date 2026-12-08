@@ -3,7 +3,7 @@
 //! Detects recurring co-occurrences between findings from different
 //! services/traces within a configurable time window. Findings pair on
 //! their own first-span timestamps (event time). Counts run on the event
-//! clock bounded by ingest + skew, retention and eviction on the ingest
+//! clock bounded by ingest time, retention and eviction on the ingest
 //! clock.
 
 use std::collections::{HashMap, VecDeque};
@@ -198,7 +198,7 @@ const MAX_SAMPLE_TRACE_ID_BYTES: usize = 128;
 
 /// Count over the last half-to-full window on the shared grid
 /// `event_now_ms / (window_ms / 2)`. Counts on the event clock bounded by
-/// ingest + skew, retention and eviction on the ingest clock.
+/// ingest time, retention and eviction on the ingest clock.
 #[derive(Debug, Default)]
 struct HalfWindowCount {
     idx: u64,
@@ -446,13 +446,15 @@ struct FindingOccurrence {
 ///
 /// Keeps the findings of the last `lag_threshold_ms + ingest_skew_ms` of
 /// ingest time for pairing, and window-scoped counters for reporting,
-/// so memory grows with distinct endpoints in `window_ms`, not occurrences.
+/// so memory grows with distinct endpoints in `window_ms` × occupied
+/// strata, not occurrences.
 pub struct CrossTraceCorrelator {
     occurrences: VecDeque<FindingOccurrence>,
     pair_counts: HashMap<PairKey, PairState>,
-    // Uncapped, bounded by distinct endpoints seen per window, each holding the strata of K's span; cap like pairs if it ever dominates RSS
+    // Uncapped, bounded by distinct endpoints seen per window; cap like pairs if it ever dominates RSS.
+    // Each holds up to window / 30 s strata of 16 B, about 315 KiB at the 7-day maximum window.
     endpoints: HashMap<Arc<CorrelationEndpoint>, StrataCounts>,
-    /// Latest counting time seen, never decreasing.
+    /// Latest counting time seen, never decreasing nor past ingest time.
     event_now_ms: u64,
     /// `window_ms / 2`, at least 1.
     half_window_ms: u64,
@@ -510,8 +512,9 @@ impl CrossTraceCorrelator {
         for finding in findings {
             let event_ms =
                 crate::time::parse_iso8601_utc_to_ms(&finding.first_timestamp).unwrap_or(now_ms);
-            // Pairing keeps the raw event time, counting clamps a future stamp.
-            let count_ms = event_ms.min(now_ms.saturating_add(self.config.ingest_skew_ms));
+            // Pairing keeps the raw event time. Counting clamps a future stamp to
+            // ingest time: a clock let past it would start the span after on-time findings.
+            let count_ms = event_ms.min(now_ms);
             self.advance_event_clock(count_ms);
             let endpoint = self.intern(finding, count_ms);
             let mut incoming = FindingOccurrence {

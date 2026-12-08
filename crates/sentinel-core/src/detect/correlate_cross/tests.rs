@@ -1315,9 +1315,8 @@ fn source_total_counts_on_event_time() {
 }
 
 #[test]
-fn future_first_timestamp_is_clamped_to_ingest_plus_skew() {
-    // Passes on the ingest clock too: it guards the clamp, which a naive
-    // event clock would miss (the span would jump ten days and K read 0).
+fn far_future_first_timestamp_does_not_jump_the_span() {
+    // A naive event clock would jump ten days and read K as 0.
     let mut correlator = event_time_correlator();
     let a = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
     let b = make_finding("svc-b", FindingType::RedundantSql, "tpl");
@@ -1345,4 +1344,34 @@ fn head_stratum_ends_at_the_event_clock() {
     assert_eq!(correlator.stratum_width(head), 21_001);
     assert_eq!(correlator.stratum_width(head - 1), STRATUM_MS);
     assert_eq!(correlator.span_first_stratum(), (T0 + 300_000) / STRATUM_MS);
+}
+
+#[test]
+fn span_stamped_at_ingest_plus_skew_does_not_blank_on_time_counts() {
+    // window_minutes = 1 (H = 30 s) with the default 60 s skew: a clock
+    // allowed to reach now + skew would start the span past every
+    // on-time finding for about a minute.
+    let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
+        window_ms: 60_000,
+        lag_threshold_ms: 2_000,
+        min_co_occurrences: 1,
+        min_confidence: 0.0,
+        ..Default::default()
+    });
+    let skew = correlator.config.ingest_skew_ms;
+    let mut z = at(
+        make_finding("svc-z", FindingType::SlowSql, "other"),
+        T0 + skew,
+    );
+    z.grouping = crate::test_helpers::k8s_grouping("elsewhere");
+    let _ = correlator.ingest(&[z], T0);
+    let a = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
+    let b = make_finding("svc-b", FindingType::RedundantSql, "tpl");
+    let _ = ingest_at(&mut correlator, &[a], T0 + 1_000);
+    let _ = ingest_at(&mut correlator, &[b], T0 + 2_000);
+
+    let correlations = correlator.active_correlations();
+    let pair = find_pair(&correlations, "svc-a", "svc-b").expect("A -> B still counted");
+    assert_eq!(pair.co_occurrence_count, 1);
+    assert_eq!(pair.source_total_occurrences, 1);
 }
