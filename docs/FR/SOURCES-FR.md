@@ -646,7 +646,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 ## Statistiques : corrélation, taux et proportions
 
-*Utilisé pour :* le corrélateur cross-trace, les statistiques du Hub et la précision des détecteurs dans le Hub.
+*Utilisé pour :* le corrélateur cross-trace, les statistiques du Hub et la future précision des détecteurs dans le Hub.
 
 ### Benjamini, Yekutieli 2001
 
@@ -663,7 +663,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Statut :** revue à comité de lecture
 - **Lecture :** quelques sections, le résumé sur JSTOR et la section 5, « Concluding Remarks », p. 115 du PDF publié, dans une copie d'auteur archivée, vérifié en 2026-12.
 - **Établit :** Pour une proportion binomiale, les auteurs recommandent l'intervalle de Wilson ou l'intervalle de Jeffreys à queues égales quand n ≤ 40, l'intervalle d'Agresti-Coull quand n ≥ 40, et ils déconseillent l'intervalle de Wald standard, dont ils jugent les performances mauvaises (section 5, p. 115).
-- **Utilisée dans Perf Sentinel pour :** l'intervalle autour de la précision observée des détecteurs dans le Hub, [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
+- **Utilisée dans Perf Sentinel pour :** l'intervalle autour de la future précision observée des détecteurs dans le Hub, [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
 - **Ne soutient pas :** un intervalle pour les findings que personne n'a acquittés : l'intervalle traite les acquittements comptés comme des épreuves binomiales, ce que n'est pas un ensemble d'acquittements volontaires et autosélectionnés.
 
 ### Donges et al. 2016
@@ -708,7 +708,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Statut :** revue à comité de lecture
 - **Lecture :** texte intégral, le scan JSTOR des p. 209-212, dans le domaine public aux États-Unis depuis 2023, hébergé sur statisticshowto.com, vérifié en 2026-12. La version de Taylor & Francis n'a pas été lue. Le texte paraît sous la rubrique « NOTES » de la revue, et il n'a pas pu être établi que JASA l'ait fait relire en 1927.
 - **Établit :** Résoudre (p0 − p)² = λ²pq/n pour le taux réel p donne un intervalle centré en (p0 + t/2)/(1 + t), avec t = λ²/n, tiré vers 1/2, que Wilson appelle « the proper form of probable inference » à la place de p0 ± λσ0 (p. 209-210). Sans aucun succès, il garde la borne supérieure λ²/(n + λ²) (p. 211).
-- **Utilisée dans Perf Sentinel pour :** l'intervalle de score de Wilson autour de la précision observée des détecteurs dans le Hub, [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
+- **Utilisée dans Perf Sentinel pour :** l'intervalle de score de Wilson autour de la future précision observée des détecteurs dans le Hub, [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
 - **Ne soutient pas :** une propriété de couverture de l'intervalle : la note n'en calcule aucune. Ni des épreuves binomiales pour des données surdispersées : Wilson élargit λ quand la dispersion est supernormale (p. 212).
 
 ### Przyborowski, Wilenski 1940
@@ -732,7 +732,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 ## Qualité de la détection et retours des développeurs
 
-*Utilisé pour :* la détection et la précision observée des détecteurs dans le Hub.
+*Utilisé pour :* la détection et la future précision observée des détecteurs dans le Hub.
 
 ### Bessey et al. 2010
 
@@ -740,7 +740,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Statut :** revue à comité de lecture
 - **Lecture :** texte intégral, la version web sur cacm.acm.org, sans les images de code, les figures 1-2 et le tableau, vérifié en 2026-12. L'article paraît comme « Contributed Article » de CACM. La lettre de l'éditeur de CACM de mars 2009 ([Vardi 2009](https://cacm.acm.org/opinion/yes-it-can-be-done/)) dit que chaque soumission va à un éditeur associé qui supervise une relecture savante, et aucune trace de la relecture de cet article n'a été vue.
 - **Établit :** Les utilisateurs de Coverity étiquettent les rapports d'erreur stockés comme vraies erreurs ou comme faux positifs, et les étiquettes sont réappliquées quand le même rapport revient à une analyse suivante (Introduction). Selon les auteurs, un utilisateur étiquette fausse une erreur qu'il ne comprend pas, si bien qu'une étiquette de faux positif peut cacher une vraie erreur (False Positives). Ils visent moins de 20 % de faux positifs pour les vérificateurs stables (False Positives). L'article est un retour d'expérience d'un éditeur de logiciel : des anecdotes et des objectifs, aucun taux de faux positifs mesuré.
-- **Utilisée dans Perf Sentinel pour :** la lecture du type `false_positive` et de la précision observée des détecteurs dans le Hub, [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
+- **Utilisée dans Perf Sentinel pour :** la lecture du type `false_positive` et de la future précision observée des détecteurs dans le Hub, [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
 - **Ne soutient pas :** le type `false_positive` comme mesure d'une erreur technique : de l'aveu même des auteurs, de vraies erreurs mal comprises sont étiquetées faux positifs (Bugs, False Positives). Ni un taux de faux positifs mesuré : l'article n'en donne aucun.
 
 ### Imtiaz et al. 2019
@@ -758,7 +758,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Statut :** conférence à comité de lecture
 - **Lecture :** texte intégral, la copie hébergée par Google Research, vérifié en 2026-12. La version IEEE n'a pas été lue.
 - **Établit :** Tricorder appelle faux positif effectif tout rapport sur lequel un développeur choisit de ne pas agir, quelle que soit sa justesse technique (section III.A). Son taux « not useful » par analyseur divise les clics NOT USEFUL par les clics NOT USEFUL, PLEASE FIX et APPLY FIX, si bien que le dénominateur ne compte que les findings cliqués, et un taux de 10 % ou plus met l'analyseur sous surveillance (section IV.E).
-- **Utilisée dans Perf Sentinel pour :** la précision observée des détecteurs dans le Hub, une part parmi les findings qui ont reçu un acquittement typé, [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
+- **Utilisée dans Perf Sentinel pour :** la future précision observée des détecteurs dans le Hub, une part parmi les findings qui ont reçu un acquittement typé, [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
 - **Ne soutient pas :** un intervalle pour le taux tiré des clics : l'article n'en donne aucun, et l'échantillon statistiquement fondé qu'il mentionne concerne la vérification manuelle avant le lancement (section IV.C).
 
 <a id="reference-frameworks"></a>
