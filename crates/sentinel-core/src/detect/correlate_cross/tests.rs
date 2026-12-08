@@ -889,8 +889,8 @@ fn occurrence_deque_bounded_by_horizon_not_window() {
 
 #[test]
 fn numerator_and_denominator_share_the_grid() {
-    // Half window 5 s. The pair is created mid-bucket at 7 s, then
-    // counts across two grid steps.
+    // Half window 5 s on the event grid. The pair is created mid-bucket
+    // at 7 s, then counts across two grid steps.
     let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
         window_ms: 10_000,
         lag_threshold_ms: 1_000,
@@ -962,12 +962,13 @@ fn endpoints_are_interned() {
         .get_key_value(key.source.as_ref())
         .expect("pinned endpoint survives the prune");
     assert!(Arc::ptr_eq(interned, &key.source));
-    assert_eq!(count.total(correlator.now_idx), 0);
+    assert_eq!(count.total_from(correlator.span_first_stratum()), 0);
 }
 
 #[test]
 fn missing_or_zero_source_total_drops_correlation() {
-    // The pair counts in A's bucket, so it leaves the 1 s window with A's total.
+    // The pair counts in A's bucket, so it leaves the 1 s window with A's
+    // total once a later finding moves the event clock past it.
     let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
         window_ms: 1_000,
         lag_threshold_ms: 5_000,
@@ -984,8 +985,9 @@ fn missing_or_zero_source_total_drops_correlation() {
         make_finding("svc-b", FindingType::RedundantSql, "tpl"),
         1_500,
     );
+    let later = at(make_finding("svc-c", FindingType::SlowSql, "other"), 55_900);
     let _ = correlator.ingest(&[fa], 1_000);
-    let _ = correlator.ingest(&[fb], 55_900);
+    let _ = correlator.ingest(&[fb, later], 55_900);
     let state = correlator.pair_counts.values().next().expect("pair");
     assert_eq!(state.co.total(correlator.now_idx), 0);
     assert!(correlator.active_correlations().is_empty());
@@ -999,7 +1001,7 @@ fn missing_or_zero_source_total_drops_correlation() {
     assert_eq!(correlator.active_correlations().len(), 1);
     for (ep, count) in &mut correlator.endpoints {
         if ep.service == "svc-a" {
-            *count = HalfWindowCount::default();
+            *count = StrataCounts::default();
         }
     }
     assert!(correlator.active_correlations().is_empty());
@@ -1021,7 +1023,8 @@ fn pair_counts_in_the_source_bucket_across_a_grid_step() {
     let a = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
     let b = make_finding("svc-b", FindingType::RedundantSql, "tpl");
     let noise = make_finding("svc-c", FindingType::SlowSql, "other");
-    // (finding, event ms, ingest ms): A1 in bucket 1, its target B1 50 s later in bucket 2.
+    // (finding, event ms, ingest ms): A1 in event bucket 1, its target B1
+    // ingested 50 s later, while the event clock is in bucket 2.
     let arrivals = [
         (&a, 34_000, 35_000),
         (&a, 64_000, 65_000),
@@ -1269,4 +1272,77 @@ fn the_cap_evicts_the_same_tied_pairs_on_every_run() {
     for _ in 1..RUNS {
         assert_eq!(survivors(), first);
     }
+}
+
+/// Event time aligned on 30 s and on the default 300 s half window.
+const T0: u64 = 1_800_000_000_000;
+
+#[test]
+fn strata_counts_keep_order_and_drop_old() {
+    let mut strata = StrataCounts::default();
+    for stratum in [5, 3, 5, 7] {
+        strata.record(stratum, 0);
+    }
+    assert_eq!(strata.get(5), 2);
+    assert_eq!(strata.total_from(5), 3);
+    assert_eq!(strata.total_from(0), 4);
+    assert_eq!(
+        strata.iter_from(4).collect::<Vec<_>>(),
+        vec![(5, 2), (7, 1)],
+        "non-empty strata only, in order"
+    );
+    strata.drop_before(5);
+    assert_eq!(strata.total_from(0), 3);
+    strata.record(4, 5);
+    assert_eq!(strata.get(4), 0, "a stratum below the floor is ignored");
+    assert!(!strata.is_empty());
+}
+
+#[test]
+fn source_total_counts_on_event_time() {
+    let mut correlator = event_time_correlator();
+    let a = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
+    let b = make_finding("svc-b", FindingType::RedundantSql, "tpl");
+    let _ = correlator.ingest(&[at(a.clone(), T0), at(a, T0 + 800_000)], T0 + 800_000);
+    let _ = correlator.ingest(&[at(b, T0 + 801_000)], T0 + 801_000);
+
+    let correlations = correlator.active_correlations();
+    let pair = find_pair(&correlations, "svc-a", "svc-b").expect("A -> B");
+    assert_eq!(
+        pair.source_total_occurrences, 1,
+        "the occurrence stamped T0 lies outside K's span"
+    );
+}
+
+#[test]
+fn future_first_timestamp_is_clamped_to_ingest_plus_skew() {
+    // Passes on the ingest clock too: it guards the clamp, which a naive
+    // event clock would miss (the span would jump ten days and K read 0).
+    let mut correlator = event_time_correlator();
+    let a = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
+    let b = make_finding("svc-b", FindingType::RedundantSql, "tpl");
+    let _ = ingest_at(&mut correlator, &[a], T0);
+    let _ = ingest_at(&mut correlator, &[b], T0 + 1_000);
+    let mut z = at(
+        make_finding("svc-z", FindingType::SlowSql, "other"),
+        T0 + 10 * 86_400_000,
+    );
+    z.grouping = crate::test_helpers::k8s_grouping("elsewhere");
+    let _ = correlator.ingest(&[z], T0 + 2_000);
+
+    let correlations = correlator.active_correlations();
+    let pair = find_pair(&correlations, "svc-a", "svc-b").expect("A -> B");
+    assert_eq!(pair.source_total_occurrences, 1);
+}
+
+#[test]
+fn head_stratum_ends_at_the_event_clock() {
+    let mut correlator = event_time_correlator();
+    let a = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
+    let _ = ingest_at(&mut correlator, &[a], T0 + 801_000);
+    let head = correlator.head_stratum();
+    assert_eq!(head, (T0 + 780_000) / STRATUM_MS);
+    assert_eq!(correlator.stratum_width(head), 21_001);
+    assert_eq!(correlator.stratum_width(head - 1), STRATUM_MS);
+    assert_eq!(correlator.span_first_stratum(), (T0 + 300_000) / STRATUM_MS);
 }

@@ -2,8 +2,9 @@
 //!
 //! Detects recurring co-occurrences between findings from different
 //! services/traces within a configurable time window. Findings pair on
-//! their own first-span timestamps (event time), while retention and
-//! eviction run on the daemon's ingest clock.
+//! their own first-span timestamps (event time). Counts run on the event
+//! clock bounded by ingest + skew, retention and eviction on the ingest
+//! clock.
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
@@ -15,6 +16,7 @@ use crate::detect::Finding;
 
 pub mod stats;
 pub use stats::FdrMethod;
+use stats::STRATUM_MS;
 
 /// Configuration for cross-trace correlation.
 #[derive(Debug, Clone)]
@@ -194,7 +196,9 @@ const MAX_LAG_SAMPLES: usize = 64;
 /// via an arbitrarily long trace id.
 const MAX_SAMPLE_TRACE_ID_BYTES: usize = 128;
 
-/// Count over the last half-to-full window on the shared grid `now_ms / (window_ms / 2)`.
+/// Count over the last half-to-full window on the shared grid
+/// `event_now_ms / (window_ms / 2)`. Counts on the event clock bounded by
+/// ingest + skew, retention and eviction on the ingest clock.
 #[derive(Debug, Default)]
 struct HalfWindowCount {
     idx: u64,
@@ -226,6 +230,54 @@ impl HalfWindowCount {
             self.idx = idx;
         }
         self.cur = self.cur.saturating_add(1);
+    }
+}
+
+/// Occurrences of one endpoint per event-time stratum, non-empty strata
+/// only, in ascending order. One 16-byte entry per occupied stratum of
+/// the span, older strata are dropped once per grid step.
+#[derive(Debug, Default)]
+struct StrataCounts {
+    slots: VecDeque<(u64, u32)>,
+}
+
+impl StrataCounts {
+    /// Count one in `stratum`, unless it lies below `floor`.
+    fn record(&mut self, stratum: u64, floor: u64) {
+        if stratum < floor {
+            return;
+        }
+        match self.slots.binary_search_by_key(&stratum, |&(s, _)| s) {
+            Ok(i) => self.slots[i].1 = self.slots[i].1.saturating_add(1),
+            Err(i) => self.slots.insert(i, (stratum, 1)),
+        }
+    }
+
+    #[cfg_attr(not(test), expect(dead_code, reason = "read by the significance test"))]
+    fn get(&self, stratum: u64) -> u32 {
+        self.slots
+            .binary_search_by_key(&stratum, |&(s, _)| s)
+            .map_or(0, |i| self.slots[i].1)
+    }
+
+    fn total_from(&self, first: u64) -> u32 {
+        self.iter_from(first)
+            .fold(0, |acc, (_, n)| acc.saturating_add(n))
+    }
+
+    fn drop_before(&mut self, first: u64) {
+        while self.slots.front().is_some_and(|&(s, _)| s < first) {
+            self.slots.pop_front();
+        }
+    }
+
+    fn iter_from(&self, first: u64) -> impl Iterator<Item = (u64, u32)> + '_ {
+        let start = self.slots.partition_point(|&(s, _)| s < first);
+        self.slots.range(start..).copied()
+    }
+
+    fn is_empty(&self) -> bool {
+        self.slots.is_empty()
     }
 }
 
@@ -381,8 +433,9 @@ struct FindingOccurrence {
     event_ms: u64,
     /// Daemon time at ingest, the eviction clock.
     ingest_ms: u64,
-    /// Grid index at ingest, the bucket its pairs are credited to as a source.
-    ingest_idx: u64,
+    /// Grid index of the counting time, the bucket its pairs are credited
+    /// to as a source.
+    count_idx: u64,
     /// Capped trace id, the sample when this occurrence is a target.
     trace_id: Box<str>,
     /// Targets this occurrence already counted for as a source.
@@ -397,9 +450,15 @@ struct FindingOccurrence {
 pub struct CrossTraceCorrelator {
     occurrences: VecDeque<FindingOccurrence>,
     pair_counts: HashMap<PairKey, PairState>,
-    // Uncapped, bounded by distinct endpoints seen per window; cap like pairs if it ever dominates RSS
-    endpoints: HashMap<Arc<CorrelationEndpoint>, HalfWindowCount>,
-    /// Current index on the global half-window grid, never decreasing.
+    // Uncapped, bounded by distinct endpoints seen per window, each holding the strata of K's span; cap like pairs if it ever dominates RSS
+    endpoints: HashMap<Arc<CorrelationEndpoint>, StrataCounts>,
+    /// Latest counting time seen, never decreasing.
+    event_now_ms: u64,
+    /// `window_ms / 2`, at least 1.
+    half_window_ms: u64,
+    /// Stratum width, a divisor of `half_window_ms`.
+    stratum_ms: u64,
+    /// Grid index of `event_now_ms`, never decreasing.
     now_idx: u64,
     /// Grid index of the last endpoint prune.
     pruned_idx: u64,
@@ -409,10 +468,21 @@ pub struct CrossTraceCorrelator {
 impl CrossTraceCorrelator {
     #[must_use]
     pub fn new(config: CorrelationConfig) -> Self {
+        let half_window_ms = (config.window_ms / 2).max(1);
+        // A TOML window is whole minutes, so the fallback only serves
+        // programmatic windows in tests.
+        let stratum_ms = if half_window_ms.is_multiple_of(STRATUM_MS) {
+            STRATUM_MS
+        } else {
+            half_window_ms
+        };
         Self {
             occurrences: VecDeque::new(),
             pair_counts: HashMap::new(),
             endpoints: HashMap::new(),
+            event_now_ms: 0,
+            half_window_ms,
+            stratum_ms,
             now_idx: 0,
             pruned_idx: 0,
             config,
@@ -431,23 +501,24 @@ impl CrossTraceCorrelator {
     /// counts again, so the lifetime counter reads as "pair-batches lost".
     #[must_use = "the eviction count feeds perf_sentinel_correlator_pairs_evicted_total"]
     pub fn ingest(&mut self, findings: &[Finding], now_ms: u64) -> usize {
-        let half_window_ms = (self.config.window_ms / 2).max(1);
-        self.now_idx = self.now_idx.max(now_ms / half_window_ms);
         self.evict_stale(now_ms);
         let cutoff = now_ms.saturating_sub(self.config.window_ms);
         self.pair_counts
             .retain(|_, state| state.last_seen_ms >= cutoff);
-        self.prune_endpoints();
 
         let mut refused = RefusedPairs::default();
         for finding in findings {
-            let endpoint = self.intern(finding);
+            let event_ms =
+                crate::time::parse_iso8601_utc_to_ms(&finding.first_timestamp).unwrap_or(now_ms);
+            // Pairing keeps the raw event time, counting clamps a future stamp.
+            let count_ms = event_ms.min(now_ms.saturating_add(self.config.ingest_skew_ms));
+            self.advance_event_clock(count_ms);
+            let endpoint = self.intern(finding, count_ms);
             let mut incoming = FindingOccurrence {
                 endpoint,
-                event_ms: crate::time::parse_iso8601_utc_to_ms(&finding.first_timestamp)
-                    .unwrap_or(now_ms),
+                event_ms,
                 ingest_ms: now_ms,
-                ingest_idx: self.now_idx,
+                count_idx: count_ms / self.half_window_ms,
                 trace_id: truncate_to_utf8_boundary(&finding.trace_id, MAX_SAMPLE_TRACE_ID_BYTES)
                     .into(),
                 counted_targets: Vec::new(),
@@ -468,9 +539,38 @@ impl CrossTraceCorrelator {
         evicted + not_admitted
     }
 
+    /// Move the event clock to `count_ms` if later, and prune on a grid step.
+    fn advance_event_clock(&mut self, count_ms: u64) {
+        self.event_now_ms = self.event_now_ms.max(count_ms);
+        self.now_idx = self.event_now_ms / self.half_window_ms;
+        self.prune_endpoints();
+    }
+
+    /// First stratum of K's span, the two half-window buckets ending at `now_idx`.
+    fn span_first_stratum(&self) -> u64 {
+        self.now_idx.saturating_sub(1) * (self.half_window_ms / self.stratum_ms)
+    }
+
+    /// Stratum holding `event_now_ms`, the last of the span.
+    #[cfg_attr(not(test), expect(dead_code, reason = "read by the significance test"))]
+    fn head_stratum(&self) -> u64 {
+        self.event_now_ms / self.stratum_ms
+    }
+
+    /// Width of `stratum` in milliseconds: the head ends at `event_now_ms`.
+    #[cfg_attr(not(test), expect(dead_code, reason = "read by the significance test"))]
+    fn stratum_width(&self, stratum: u64) -> u64 {
+        let head = self.head_stratum();
+        if stratum == head {
+            self.event_now_ms - head * self.stratum_ms + 1
+        } else {
+            self.stratum_ms
+        }
+    }
+
     /// Return the shared endpoint `Arc` for `finding` and count one
-    /// occurrence of it on the grid.
-    fn intern(&mut self, finding: &Finding) -> Arc<CorrelationEndpoint> {
+    /// occurrence of it in the stratum of `count_ms`.
+    fn intern(&mut self, finding: &Finding, count_ms: u64) -> Arc<CorrelationEndpoint> {
         let grouping = finding.effective_grouping();
         let ep = CorrelationEndpoint {
             finding_type: finding.finding_type.clone(),
@@ -483,23 +583,26 @@ impl CrossTraceCorrelator {
             Some((interned, _)) => Arc::clone(interned),
             None => Arc::new(ep),
         };
+        let first = self.span_first_stratum();
         self.endpoints
             .entry(Arc::clone(&endpoint))
             .or_default()
-            .add_at(self.now_idx);
+            .record(count_ms / self.stratum_ms, first);
         endpoint
     }
 
-    /// Drop endpoints with no count left in the window and no pair or
-    /// horizon occurrence pinning them. Runs once per grid step.
+    /// Drop strata before K's span, then endpoints with none left and no
+    /// pair or horizon occurrence pinning them. Runs once per grid step.
     fn prune_endpoints(&mut self) {
         if self.now_idx == self.pruned_idx {
             return;
         }
         self.pruned_idx = self.now_idx;
-        let now_idx = self.now_idx;
-        self.endpoints
-            .retain(|ep, count| count.total(now_idx) > 0 || Arc::strong_count(ep) > 1);
+        let first = self.span_first_stratum();
+        self.endpoints.retain(|ep, strata| {
+            strata.drop_before(first);
+            !strata.is_empty() || Arc::strong_count(ep) > 1
+        });
     }
 
     /// Drop occurrences past the pairing horizon, in ingest order.
@@ -573,7 +676,7 @@ impl CrossTraceCorrelator {
             }
             source.counted_targets.push(Arc::clone(&target.endpoint));
             // Same bucket as the source's total, so confidence compares like with like.
-            state.co.add_at(source.ingest_idx);
+            state.co.add_at(source.count_idx);
             // Exact below 2^53 ms, far beyond any lag threshold.
             #[allow(clippy::cast_precision_loss)]
             let lag = delta as f64;
@@ -650,6 +753,7 @@ impl CrossTraceCorrelator {
     /// source and target, so the order does not follow the pair map.
     #[must_use]
     pub fn active_correlations(&self) -> Vec<CrossTraceCorrelation> {
+        let first = self.span_first_stratum();
         let mut correlations: Vec<CrossTraceCorrelation> = self
             .pair_counts
             .iter()
@@ -663,7 +767,7 @@ impl CrossTraceCorrelator {
                 let source_total = self
                     .endpoints
                     .get(key.source.as_ref())
-                    .map(|count| count.total(self.now_idx))
+                    .map(|strata| strata.total_from(first))
                     .filter(|&total| total > 0)?;
                 // Defensive: per bucket a pair never outcounts its source.
                 let confidence = (f64::from(co_occurrences) / f64::from(source_total)).min(1.0);
