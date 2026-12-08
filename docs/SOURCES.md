@@ -67,7 +67,7 @@ An entry follows this template. The heading is the author-year key, identical in
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_dark.svg">
-  <img alt="Sources map: the six stages of the chain, from ingestion to the Hub statistics, each tied to the registry domain behind it and to the status most of its entries carry. Energy E rests on peer-reviewed work, intensity I and PUE on datasets, embodied M on standards and guidance. Ingestion has no domain, detection and the Hub statistics have no entry yet, and the judgement factors feed every stage but ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map.svg">
+  <img alt="Sources map: the six stages of the chain, from ingestion to the statistics of the correlator and the Hub, each tied to the registry domain behind it and to the status most of its entries carry. Energy E and the statistics rest on peer-reviewed work, intensity I and PUE on datasets, embodied M on standards and guidance. Ingestion has no domain, detection has no entry yet, and the judgement factors feed every stage but ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map.svg">
 </picture>
 
 ## What Perf Sentinel does not claim to know
@@ -636,9 +636,34 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 ## Statistics: correlation, rates and proportions
 
-*Used for:* the Hub statistics.
+*Used for:* the cross-trace correlator and the Hub statistics.
 
-No entry yet.
+### Benjamini, Yekutieli 2001
+
+- **Citation:** Y. Benjamini, D. Yekutieli, "The control of the false discovery rate in multiple testing under dependency", The Annals of Statistics 29(4), pp. 1165-1188, 2001. doi:10.1214/aos/1013699998
+- **Status:** peer-reviewed journal
+- **Read:** some sections, the abstract, the step-up rule (1), the PRDS definition and Theorems 1.2 and 1.3 of section 1, and section 5 of the authors' copy, checked 2026-12.
+- **Establishes:** When the test statistics are positively regression dependent on the subset of true null hypotheses (PRDS), the Benjamini-Hochberg step-up procedure controls the false discovery rate at (m0/m)·q or less, discrete statistics included (Theorem 1.2). Run with q divided by the sum of 1/i for i from 1 to m, it controls the rate under any dependence (Theorem 1.3).
+- **Used in Perf Sentinel for:** `fdr_method = "bh"` and `"by"` of the cross-trace correlator, `stats::q_values` in `detect/correlate_cross/stats.rs`, [04-DETECTION.md, significance test and publication](design/04-DETECTION.md#significance-test-and-publication), [LIMITATIONS.md, cross-trace correlation](LIMITATIONS.md#cross-trace-correlation).
+- **Does not support:** a proof that the correlator's coincidence counts are PRDS (pairs that share a source share its count), or a false discovery rate across successive snapshots.
+
+### Donges et al. 2016
+
+- **Citation:** J. F. Donges, C.-F. Schleussner, J. F. Siegmund, R. V. Donner, "Event coincidence analysis for quantifying statistical interrelationships between event time series: On the role of flood events as triggers of epidemic outbreaks", The European Physical Journal Special Topics 225(3), pp. 471-487, 2016. doi:10.1140/epjst/e2015-50233-y (preprint arXiv:1508.03534v2).
+- **Status:** peer-reviewed journal
+- **Read:** full text of arXiv v2, checked 2026-12. The journal version was not read.
+- **Establishes:** The trigger coincidence rate, the share of B events followed by at least one A event within ΔT (Eq. 4), and, when both series are independent and spread uniformly over the window, a binomial upper tail for the number of coinciding events (Eqs. 18 and 21 for the trigger direction). The analytical test assumes many events and coincidence windows that do not overlap (Eqs. 7 and 17), and the paper names shared seasonality as a cause of coincidences between unrelated events.
+- **Used in Perf Sentinel for:** the trigger rate `confidence` and the coincidence test `stats::eca_test` of the cross-trace correlator in `detect/correlate_cross/stats.rs`, [04-DETECTION.md, significance test and publication](design/04-DETECTION.md#significance-test-and-publication), [LIMITATIONS.md, cross-trace correlation](LIMITATIONS.md#cross-trace-correlation).
+- **Does not support:** a closed-form null for bursty streams or for a traffic peak that source and target share (the paper leaves clustered events to Monte Carlo and surrogate tests), or the per-stratum form and its edge term, which are Perf Sentinel's own.
+
+### Hämäläinen, Webb 2019
+
+- **Citation:** W. Hämäläinen, G. I. Webb, "A tutorial on statistically sound pattern discovery", Data Mining and Knowledge Discovery 33(2), pp. 325-377, 2019. doi:10.1007/s10618-018-0590-x (preprint arXiv:1709.03904v4).
+- **Status:** peer-reviewed journal
+- **Read:** some sections, the definitions of leverage and lift (Eqs. 2 and 3), the passages on multiple testing and Table 4 of arXiv v4, checked 2026-12. The journal version was not read.
+- **Establishes:** Lift, P(A, B) / (P(A) P(B)), equals 1 under independence (Eq. 3), and it reports rules found by minimum support and minimum confidence that are in fact negative dependencies. Benjamini-Hochberg needs independence or certain kinds of positive dependence, Benjamini-Yekutieli needs none at a cost in power (Table 4).
+- **Used in Perf Sentinel for:** `lift` of the cross-trace correlator, [04-DETECTION.md, significance test and publication](design/04-DETECTION.md#significance-test-and-publication).
+- **Does not support:** the correlator's lift as a contingency-table ratio: it is the coincidence analogue, observed co-occurrences over the count expected by chance.
 
 ## Detection quality and developer feedback
 

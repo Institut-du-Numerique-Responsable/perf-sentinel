@@ -67,7 +67,7 @@ Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr_dark.svg">
-  <img alt="Carte des sources : les six étapes de la chaîne, de l'ingestion aux statistiques du Hub, chacune reliée au domaine du registre qui la soutient et au statut que portent la plupart de ses entrées. L'énergie E s'appuie sur des travaux à comité de lecture, l'intensité I et le PUE sur des jeux de données, le carbone embarqué M sur des normes et des guides. L'ingestion n'a pas de domaine, la détection et les statistiques du Hub n'ont pas encore d'entrée, et les facteurs de jugement alimentent toutes les étapes sauf l'ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr.svg">
+  <img alt="Carte des sources : les six étapes de la chaîne, de l'ingestion aux statistiques du corrélateur et du Hub, chacune reliée au domaine du registre qui la soutient et au statut que portent la plupart de ses entrées. L'énergie E et les statistiques s'appuient sur des travaux à comité de lecture, l'intensité I et le PUE sur des jeux de données, le carbone embarqué M sur des normes et des guides. L'ingestion n'a pas de domaine, la détection n'a pas encore d'entrée, et les facteurs de jugement alimentent toutes les étapes sauf l'ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr.svg">
 </picture>
 
 ## Ce que Perf Sentinel ne prétend pas savoir
@@ -646,9 +646,34 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 ## Statistiques : corrélation, taux et proportions
 
-*Utilisé pour :* les statistiques du Hub.
+*Utilisé pour :* le corrélateur cross-trace et les statistiques du Hub.
 
-Aucune entrée pour l'instant.
+### Benjamini, Yekutieli 2001
+
+- **Référence :** Y. Benjamini, D. Yekutieli, "The control of the false discovery rate in multiple testing under dependency", The Annals of Statistics 29(4), p. 1165-1188, 2001. doi:10.1214/aos/1013699998
+- **Statut :** revue à comité de lecture
+- **Lecture :** quelques sections, le résumé, la règle de rejet par paliers (1), la définition de PRDS et les théorèmes 1.2 et 1.3 de la section 1, et la section 5 de la copie des auteurs, vérifié en 2026-12.
+- **Établit :** Quand les statistiques de test sont positivement dépendantes par régression sur le sous-ensemble des hypothèses nulles vraies (PRDS), la procédure de Benjamini-Hochberg contrôle le taux de fausses découvertes à (m0/m)·q au plus, statistiques discrètes comprises (théorème 1.2). Appliquée avec q divisé par la somme des 1/i pour i de 1 à m, elle le contrôle sous toute dépendance (théorème 1.3).
+- **Utilisée dans Perf Sentinel pour :** `fdr_method = "bh"` et `"by"` du corrélateur cross-trace, `stats::q_values` dans `detect/correlate_cross/stats.rs`, [04-DETECTION-FR.md, test de significativité et publication](design/04-DETECTION-FR.md#test-de-significativité-et-publication), [LIMITATIONS-FR.md, corrélation cross-trace](LIMITATIONS-FR.md#corrélation-cross-trace).
+- **Ne soutient pas :** une preuve que les comptes de coïncidences du corrélateur sont PRDS (deux paires qui partagent une source partagent son compte), ni un taux de fausses découvertes d'un instantané à l'autre.
+
+### Donges et al. 2016
+
+- **Référence :** J. F. Donges, C.-F. Schleussner, J. F. Siegmund, R. V. Donner, "Event coincidence analysis for quantifying statistical interrelationships between event time series: On the role of flood events as triggers of epidemic outbreaks", The European Physical Journal Special Topics 225(3), p. 471-487, 2016. doi:10.1140/epjst/e2015-50233-y (prépublication arXiv:1508.03534v2).
+- **Statut :** revue à comité de lecture
+- **Lecture :** texte intégral de la v2 arXiv, vérifié en 2026-12. La version de la revue n'a pas été lue.
+- **Établit :** Le taux de déclenchement, la part des événements B suivis d'au moins un événement A dans ΔT (éq. 4), et, quand les deux séries sont indépendantes et réparties uniformément sur la fenêtre, une queue binomiale supérieure pour le nombre d'événements en coïncidence (éq. 18 et 21 dans le sens du déclenchement). Le test analytique suppose de nombreux événements et des fenêtres de coïncidence qui ne se chevauchent pas (éq. 7 et 17), et l'article désigne une saisonnalité commune comme cause de coïncidences entre événements sans lien.
+- **Utilisée dans Perf Sentinel pour :** le taux de déclenchement `confidence` et le test de coïncidence `stats::eca_test` du corrélateur cross-trace dans `detect/correlate_cross/stats.rs`, [04-DETECTION-FR.md, test de significativité et publication](design/04-DETECTION-FR.md#test-de-significativité-et-publication), [LIMITATIONS-FR.md, corrélation cross-trace](LIMITATIONS-FR.md#corrélation-cross-trace).
+- **Ne soutient pas :** une hypothèse nulle en forme close pour des flux en rafales ou pour un pic de trafic commun à la source et à la cible (l'article renvoie les événements groupés aux simulations de Monte-Carlo et aux tests par substituts), ni la forme par strate et son terme de bord, qui sont propres à Perf Sentinel.
+
+### Hämäläinen, Webb 2019
+
+- **Référence :** W. Hämäläinen, G. I. Webb, "A tutorial on statistically sound pattern discovery", Data Mining and Knowledge Discovery 33(2), p. 325-377, 2019. doi:10.1007/s10618-018-0590-x (prépublication arXiv:1709.03904v4).
+- **Statut :** revue à comité de lecture
+- **Lecture :** quelques sections, les définitions du leverage et du lift (éq. 2 et 3), les passages sur les tests multiples et le tableau 4 de la v4 arXiv, vérifié en 2026-12. La version de la revue n'a pas été lue.
+- **Établit :** Le lift, P(A, B) / (P(A) P(B)), vaut 1 sous l'indépendance (éq. 3), et le tutoriel rapporte des règles trouvées par support et confiance minimaux qui sont en fait des dépendances négatives. Benjamini-Hochberg demande l'indépendance ou certaines formes de dépendance positive, Benjamini-Yekutieli n'en demande aucune, au prix de la puissance (tableau 4).
+- **Utilisée dans Perf Sentinel pour :** le `lift` du corrélateur cross-trace, [04-DETECTION-FR.md, test de significativité et publication](design/04-DETECTION-FR.md#test-de-significativité-et-publication).
+- **Ne soutient pas :** le lift du corrélateur comme rapport d'un tableau de contingence : c'est son analogue pour les coïncidences, les co-occurrences observées sur le compte attendu par hasard.
 
 <a id="detection-quality-and-developer-feedback"></a>
 
