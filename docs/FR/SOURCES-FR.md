@@ -35,12 +35,12 @@ Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans 
 
     ### Khan et al. 2018
 
-    - **Référence :** <auteurs>, "<titre>", <venue> <volume(numéro)>, <année>. doi:<DOI> (prépublication arXiv:<id> si pertinent).
-    - **Statut :** <statut de la liste ci-dessus>
-    - **Lecture :** <niveau de lecture de la liste ci-dessus>, <ce qui a été lu et où>, vérifié en <AAAA-MM>.
-    - **Établit :** <une ou deux phrases fidèles à la source>
-    - **Utilisée dans Perf Sentinel pour :** <lien vers la section de doc ou la constante>
-    - **Ne soutient pas :** <seulement quand un usage abusif est tentant>
+    - **Référence :** <auteurs>, "<titre>", <venue> <volume(numéro)>, <année>. doi:<DOI> (prépublication arXiv:<id> si pertinent).
+    - **Statut :** <statut de la liste ci-dessus>
+    - **Lecture :** <niveau de lecture de la liste ci-dessus>, <ce qui a été lu et où>, vérifié en <AAAA-MM>.
+    - **Établit :** <une ou deux phrases fidèles à la source>
+    - **Utilisée dans Perf Sentinel pour :** <lien vers la section de doc ou la constante>
+    - **Ne soutient pas :** <seulement quand un usage abusif est tentant>
 
 ## Ajouter une source
 
