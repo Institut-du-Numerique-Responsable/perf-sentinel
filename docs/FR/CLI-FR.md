@@ -192,7 +192,7 @@ Options :
   validateur côté daemon rejette l'entrée.
 - `--reason <TEXT>` (ou `-r`) : requis, description libre de la
   raison de l'acquittement.
-- `--kind <KIND>` : optionnel, le motif de l'acquittement :
+- `--kind <KIND>` : optionnel, le type de l'acquittement :
   `false-positive` (le motif n'existe pas, le détecteur se trompe),
   `intentional` (le motif est réel et gardé exprès) ou `other` (reporté,
   doublon, hors périmètre). `false_positive`, la forme que le daemon
@@ -367,7 +367,7 @@ perf-sentinel hub analyze --source-id tempo --service order-svc --lookback 1h -o
 |---|---|---|
 | `findings` | `GET /api/findings` | `--service`, `--finding-type`, `--severity`, `--status`, `--source-id`, `--environment`, `--from`/`--to` (RFC 3339 UTC comme `2026-10-21T00:00:00Z`, ou millisecondes epoch ; un `--from` postérieur à `--to` est refusé avant toute requête), `--offset`, `--include-acked true\|false` (le défaut du Hub s'il est omis), `--signature`, `--limit` (50), `--format text\|json` |
 | `incidents [ID]` | `GET /api/incidents[/{id}]` | `--service`, `--namespace`, `--source-id`, `--environment`, `--offset`, `--limit` (50), `--format` |
-| `ack` | `POST /api/sources/{source_id}/acks` | `--source-id`, `-s/--signature` (stdin s'il est omis), `-r/--reason`, `--kind false-positive\|intentional\|other`, `--expires`. Pas de `--by` : le Hub vous nomme |
+| `ack` | `POST /api/sources/{source_id}/acks` | `--source-id`, `-s/--signature` (stdin s'il est omis), `-r/--reason`, `--kind false-positive\|intentional\|other`, `--expires`. Pas de `--by` : le Hub vous nomme. Un Hub qui relaie `kind` le transmet au daemon. Un Hub plus ancien accepte la requête mais abandonne `kind` sans rien dire, et le daemon stocke alors un ack sans type (le Hub 0.26.0 ne lit que la signature, la raison et `expires_at`) |
 | `unack` | `POST /api/sources/{source_id}/acks/revoke` | `--source-id`, `-s/--signature` |
 | `analyze` | `POST /api/analyses`, `GET /api/analyses/{id}` toutes les 2 s, puis `GET /reports/{id}.html` | `--source-id`, `--service`, `--lookback`, `--from`/`--to` (RFC 3339 UTC ou millisecondes epoch, envoyés en `from_ms`/`to_ms`), `--trace-id`, `--max-traces`, `-o/--output` (par défaut `hub-report-<id>.html`) |
 

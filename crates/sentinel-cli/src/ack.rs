@@ -793,10 +793,7 @@ fn format_ack_table(entries: &[AckListEntry], colored: bool) -> String {
         .map(|e| Row {
             signature: sanitize_for_terminal(&e.signature).into_owned(),
             by: sanitize_for_terminal(&e.by).into_owned(),
-            kind: e.kind.as_deref().map_or_else(
-                || "-".to_string(),
-                |k| sanitize_for_terminal(k).into_owned(),
-            ),
+            kind: sanitize_for_terminal(e.kind.as_deref().unwrap_or("-")).into_owned(),
             at: crate::render::to_local(e.at)
                 .strftime("%Y-%m-%d %H:%M")
                 .to_string(),

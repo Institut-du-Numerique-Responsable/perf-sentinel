@@ -347,7 +347,7 @@ perf-sentinel hub analyze --source-id tempo --service order-svc --lookback 1h -o
 |---|---|---|
 | `findings` | `GET /api/findings` | `--service`, `--finding-type`, `--severity`, `--status`, `--source-id`, `--environment`, `--from`/`--to` (RFC 3339 UTC such as `2026-10-21T00:00:00Z`, or epoch milliseconds; a `--from` later than `--to` is refused before any request), `--offset`, `--include-acked true\|false` (the Hub default when omitted), `--signature`, `--limit` (50), `--format text\|json` |
 | `incidents [ID]` | `GET /api/incidents[/{id}]` | `--service`, `--namespace`, `--source-id`, `--environment`, `--offset`, `--limit` (50), `--format` |
-| `ack` | `POST /api/sources/{source_id}/acks` | `--source-id`, `-s/--signature` (stdin when omitted), `-r/--reason`, `--kind false-positive\|intentional\|other`, `--expires`. No `--by`: the Hub names you |
+| `ack` | `POST /api/sources/{source_id}/acks` | `--source-id`, `-s/--signature` (stdin when omitted), `-r/--reason`, `--kind false-positive\|intentional\|other`, `--expires`. No `--by`: the Hub names you. A Hub that relays `kind` forwards it to the daemon. An older Hub accepts the request but drops `kind` silently, so the daemon stores an untyped ack (Hub 0.26.0 parses only signature, reason and `expires_at`) |
 | `unack` | `POST /api/sources/{source_id}/acks/revoke` | `--source-id`, `-s/--signature` |
 | `analyze` | `POST /api/analyses`, `GET /api/analyses/{id}` every 2 s, then `GET /reports/{id}.html` | `--source-id`, `--service`, `--lookback`, `--from`/`--to` (RFC 3339 UTC or epoch milliseconds, sent as `from_ms`/`to_ms`), `--trace-id`, `--max-traces`, `-o/--output` (default `hub-report-<id>.html`) |
 

@@ -83,6 +83,7 @@ When auth is enabled server-side (`[daemon.ack] api_key`), add
 perf-sentinel ack create \
   --signature "n_plus_one_sql:order-svc:_api_orders:0123456789abcdef0123456789abcdef" \
   --reason "deferred to next sprint" \
+  --kind other \
   --expires 7d
 ```
 
