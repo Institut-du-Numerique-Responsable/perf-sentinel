@@ -1,0 +1,76 @@
+# Runs the site's Node test suites, then its Playwright page suites, on every push
+# and pull request to gh-pages. The engine (main) and the lab are checked out next to
+# the site, read-only, so the tests that read the real data run instead of skipping.
+# Pushes made with GITHUB_TOKEN (the prerender bot, the engine's site-docs job) start
+# no workflow, so this never loops on its own or the bot's commits.
+name: Site tests
+
+on:
+  push:
+    branches: [gh-pages]
+  pull_request:
+    branches: [gh-pages]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    # Same runner as prerender.yml: Playwright 1.59.1 installs no Chromium on ubuntu 26.04.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout the site
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          path: site
+          persist-credentials: false
+      - name: Checkout the engine (main)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: main
+          path: engine
+          persist-credentials: false
+      - name: Checkout the lab
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab
+          path: lab
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '22'
+      - name: Install Playwright
+        working-directory: site
+        # Chromium for every page suite, WebKit for the phone row test of technologies-page.
+        run: |
+          npm install playwright@1.59.1
+          npx playwright install --with-deps chromium webkit
+      - name: Node tests
+        working-directory: site
+        env:
+          ENGINE_DIR: ${{ github.workspace }}/engine
+          LAB_DIR: ${{ github.workspace }}/lab
+        run: >-
+          node --test
+          scripts/sources-model.test.mjs
+          scripts/sources-render.test.mjs
+          scripts/docs-anchors.test.mjs
+          scripts/verifier-card.test.mjs
+          scripts/technologies-model.test.mjs
+      - name: Playwright page tests
+        working-directory: site
+        env:
+          ENGINE_DIR: ${{ github.workspace }}/engine
+        run: >-
+          node --test
+          scripts/site-links.test.mjs
+          scripts/sources-page.test.mjs
+          scripts/references-page.test.mjs
+          scripts/technologies-page.test.mjs
+          scripts/verifier-page.test.mjs
