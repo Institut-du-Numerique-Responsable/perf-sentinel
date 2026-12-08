@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   test:
-    # Same runner as prerender.yml: Playwright 1.59.1 installs no Chromium on ubuntu 26.04.
+    # Same pinned runner as prerender.yml.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -49,7 +49,7 @@ jobs:
         working-directory: site
         # Chromium for every page suite, WebKit for the phone row test of technologies-page.
         run: |
-          npm install playwright@1.59.1
+          npm install playwright@1.65.2
           npx playwright install --with-deps chromium webkit
       - name: Node tests
         working-directory: site

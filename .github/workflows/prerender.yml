@@ -22,7 +22,7 @@ jobs:
     # Skip the bot's own refresh commits (belt-and-suspenders; GITHUB_TOKEN pushes
     # don't retrigger workflows anyway).
     if: ${{ !contains(github.event.head_commit.message, 'skip-prerender') }}
-    # Playwright 1.59.1 installs no Chromium on ubuntu 26.04, which ubuntu-latest now is.
+    # Pinned runner: ubuntu-latest moves to 26.04 without notice, and Playwright 1.59.1 had no Chromium there.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -31,7 +31,7 @@ jobs:
           node-version: '22'
       - name: Install Playwright
         run: |
-          npm install playwright@1.59.1
+          npm install playwright@1.65.2
           npx playwright install --with-deps chromium
       - name: Regenerate prerender
         run: node scripts/build-prerender.mjs
