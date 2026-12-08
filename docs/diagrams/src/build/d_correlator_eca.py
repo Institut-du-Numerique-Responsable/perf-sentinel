@@ -16,8 +16,8 @@ DESC = ("Source and target findings sit on an event-time axis, capped at ingest 
         "Each stratum counts its sources and targets and gives the chance that a target falls in a source's lag "
         "window by chance, so a traffic spike shared by both services is expected inside its own stratum. The "
         "observed count K is set against the count independence predicts, E[K], the sum over strata of sources "
-        "times that chance. A Poisson-binomial tail that counts a burst of sources once and errs toward larger "
-        "values gives the p-value, Benjamini-Hochberg turns it "
+        "times that chance. A Poisson-binomial tail that counts a burst of sources once and, for findings that "
+        "arrive in order, errs toward larger values gives the p-value, Benjamini-Hochberg turns it "
         "into a q-value over every pair that could pair, and the pair is published when q is at most fdr_alpha "
         "and K at least min_co_occurrences.")
 W = 1040
@@ -45,8 +45,8 @@ DESC_FR = ("Les findings source et cible se placent sur un axe en temps d'évén
            "qu'une cible tombe par hasard dans la fenêtre de décalage d'une source : un pic de trafic commun aux deux "
            "services est donc attendu dans sa propre strate. Le compte observé K est comparé au compte que prédit "
            "l'indépendance, E[K], la somme sur les strates des sources multipliées par cette probabilité. Une queue "
-           "de Poisson-binomiale qui compte une seule fois une rafale de sources et pèche par excès donne la "
-           "p-value, Benjamini-Hochberg en tire une q-value sur toutes les "
+           "de Poisson-binomiale qui compte une seule fois une rafale de sources et, pour des findings reçus dans "
+           "l'ordre, pèche par excès donne la p-value, Benjamini-Hochberg en tire une q-value sur toutes les "
            "paires qui pouvaient s'apparier, et la paire est publiée quand q vaut au plus fdr_alpha et K au moins "
            "min_co_occurrences.")
 # English label -> French label; formulas map to themselves, `code` spans are

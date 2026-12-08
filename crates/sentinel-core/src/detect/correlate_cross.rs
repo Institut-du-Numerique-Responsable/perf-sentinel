@@ -158,9 +158,10 @@ pub struct CrossTraceCorrelation {
     pub q_value: Option<f64>,
     /// `true` when `p_value` rests on an approximation beyond the edge
     /// effects of the strata: the normal tail (over 200 sources), a lag over
-    /// half a stratum, or a stratum holding more sources than fit
-    /// `lag_threshold_ms` apart (findings out of order or stamped in the
-    /// future). Absent from a producer older than 0.52.0.
+    /// half a stratum, a null that expects no coincidence although the pair
+    /// co-occurred (`expected_co_occurrences` of 0), or a stratum holding more
+    /// sources than fit `lag_threshold_ms` apart (findings out of order or
+    /// stamped in the future). Absent from a producer older than 0.52.0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approximate: Option<bool>,
     /// Median event-time lag, in milliseconds, between source and target.
@@ -333,7 +334,7 @@ struct EndpointCounts {
 impl EndpointCounts {
     /// Count one occurrence at `event_ms` in `stratum`, and return whether
     /// it is a new source. An out-of-order occurrence is compared with the
-    /// latest counted source only, so a late burst can count twice.
+    /// latest counted source only, so a late burst can count more than once.
     fn record(&mut self, stratum: u64, floor: u64, event_ms: u64, lag_ms: u64) -> bool {
         self.occurrences.record(stratum, floor);
         if self
