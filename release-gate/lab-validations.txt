@@ -921,3 +921,20 @@ v0.51.0	fa189e4	2026-12-06	PASS
 # (RUSTSEC-2026-0649/0650) is pinned by a unit test that aborts on 1.0.154.
 # Not run: the cluster scenarios, multiformat-input included.
 v0.51.1	72c67e9	2026-12-07	PASS
+#
+# v0.52.0 targeted pass, lab main b40aa8b, on the local release binary of
+# release/0.52.0 at b4168bc2 (no cluster): correlation-significance (new: a
+# coupled pair published with q 8.3e-14, lift 7.33, approximate false; a
+# shared traffic peak not published; a burst of 4 sources counted once, K 16
+# from 64 findings; fdr_alpha and fdr_method in /api/config; min_confidence
+# deprecation, lag and window warnings), ack-kind (new: --kind false-positive
+# to the API, the JSONL and the KIND column; clap exit 2 and API 422 on an
+# unknown kind; a pre-0.52 JSONL line; typed include_toml rows),
+# correlation-event-time (now eight rounds: four passed the q-value gate or
+# not depending on the stratum phase), ack-lifecycle-warning, appsec-hardening,
+# path-id-masking, endpoint-resolution, incident-window-capture,
+# query-monitor-api (on a local daemon). All PASS. Control: the 0.51.1 binary,
+# built from its tag, fails every new leg but K3 (compatibility). Not run: the
+# cluster scenarios, correlation-finding, grafana-dashboard and
+# hub-correlations-push included.
+v0.52.0	b40aa8b	2026-12-08	PASS
