@@ -874,8 +874,8 @@ ordre. Tableau vide quand `[daemon.correlation] enabled = false` (défaut).
 Plafonné à 1000 entrées.
 
 La liste vient d'un instantané reconstruit au plus une fois par seconde
-de l'horloge du lecteur, elle peut donc retarder d'au plus 1 s sur le
-dernier lot. `/api/export/report` lit le même instantané.
+de l'horloge du lecteur, elle peut donc avoir jusqu'à 1 s de retard sur
+le dernier lot. `/api/export/report` lit le même instantané.
 [04-DETECTION-FR.md](design/04-DETECTION-FR.md#test-de-significativité-et-publication)
 décrit le test derrière `p_value` et `q_value`.
 

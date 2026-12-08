@@ -645,7 +645,7 @@ curl -s http://perf-sentinel:4318/api/correlations | jq 'length'
    - `lag_threshold_ms = 5000`: 5-second window between cause and effect
 
    Short bursts of traffic rarely accumulate 5 co-occurrences. Lower for dev/staging, keep conservative in prod.
-3. **q above `fdr_alpha`.** A pair with enough co-occurrences is published only when its q-value is at most `fdr_alpha` (default 0.05). Pairs whose co-occurrences a shared traffic peak explains, or that sit among many tested pairs, stay above it. To see the pairs near the threshold, raise `fdr_alpha` for a while, for example to `0.2`, and read their `q_value`, `lift` and `expected_co_occurrences`. Set it back afterwards: at 0.2, up to a fifth of the published pairs may be false discoveries on average.
+3. **q above `fdr_alpha`.** A pair with enough co-occurrences is published only when its q-value is at most `fdr_alpha` (default 0.05). Pairs whose co-occurrences a shared traffic peak explains, or that sit among many tested pairs, stay above it. To see the pairs near the threshold, raise `fdr_alpha` for a while, for example to `0.2`, restart the daemon to apply it, and read their `q_value`, `lift` and `expected_co_occurrences`. Set it back afterwards, with another restart: at 0.2, up to a fifth of the published pairs may be false discoveries on average.
 4. **Services legitimately independent.** Healthy decoupled services produce no correlations. Absence is not always a bug.
 
 **Fix.**

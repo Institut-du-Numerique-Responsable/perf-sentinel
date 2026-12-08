@@ -18,6 +18,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 - **Breaking.** Correlation counts follow the findings' event time bounded by the ingest time, on 30 s strata, in place of the ingest-time grid. A finding stamped in the future counts at the time the daemon analysed it, and `ingest_skew_ms` stays a pairing tolerance only. A daemon that receives live traffic and a replay of traces older than the window at once does not count the replayed findings.
 - `/api/correlations` and `/api/export/report` sort correlations by q-value ascending, then lift descending, then co-occurrence count descending, then source and target, so the 1000-entry cap keeps the lowest q-values. Both read a snapshot rebuilt at most once a second, so they may lag the latest batch by up to 1 s.
 - `confidence` is documented as the trigger rate, Donges et al. 2016 Eq. 4. Its value is unchanged.
+- The config loader warns when `[daemon.correlation] lag_threshold_ms` exceeds 15 s, half the 30 s stratum: every correlation is then marked `approximate`.
 - The TUI, `query correlations`, the demo and the HTML dashboard show lift and q-value. `query correlations` colours the q-value, red at 0.01 or less and yellow at 0.05 or less, and keeps the confidence percentage for a daemon older than 0.52.0. The TUI marks an approximate q-value with `~`, the dashboard with `≈`, and the dashboard sorts correlations by q-value, then lift, then count.
 - The dashboard's correlations CSV appends `expected_co_occurrences`, `lift`, `p_value`, `q_value` and `approximate` after its existing columns, so a reader that goes by position keeps working.
 - In the Grafana findings dashboard, the daemon `Correlations` table renames `Confidence` to `Trigger rate`, adds `Lift` and `q-value`, and sorts on q-value ascending. The Hub `Correlated pairs` table renames `Peak confidence` to `Peak trigger rate` and adds `Peak lift` and `Min q-value`. The new columns stay empty on an older daemon or Hub. The French dashboard follows.
@@ -29,7 +30,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ### Deprecated
 
-- `[daemon.correlation] min_confidence` is deprecated and defaults to 0 in place of 0.7. The loader warns when it is set, and a value above 0 only adds a floor on the trigger rate. `docs/CONFIGURATION.md`, `docs/RUNBOOK.md` and `examples/perf-sentinel.toml` drop it from their examples.
+- `[daemon.correlation] min_confidence` is deprecated and defaults to 0 in place of 0.7. The loader warns when it is set, and a value above 0 only adds a floor on the trigger rate. `docs/CONFIGURATION.md`, `docs/RUNBOOK.md` and `examples/perf-sentinel.toml` comment it out or drop it.
 
 ### Fixed
 

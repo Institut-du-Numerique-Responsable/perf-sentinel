@@ -939,7 +939,7 @@ min_co_occurrences = 10
 max_tracked_pairs = 50000
 ```
 
-Les corrélations sont exposées via `GET /api/correlations` (quand `api_enabled = true`) et figées sous `correlations` dans `GET /api/export/report`. Les deux lisent un instantané reconstruit au plus une fois par seconde, et peuvent donc retarder d'au plus 1 s sur le dernier lot. Le flux stdout du daemon ne les porte jamais.
+Les corrélations sont exposées via `GET /api/correlations` (quand `api_enabled = true`) et figées sous `correlations` dans `GET /api/export/report`. Les deux lisent un instantané reconstruit au plus une fois par seconde, et peuvent donc avoir jusqu'à 1 s de retard sur le dernier lot. Le flux stdout du daemon ne les porte jamais.
 
 Avec `[daemon.hub_export]` actif aussi, le daemon pousse les périodes actives de chaque paire
 vers PerfSentinelHub 0.6.0 ou ultérieur sous forme d'épisodes, depuis 0.30.0, donc une

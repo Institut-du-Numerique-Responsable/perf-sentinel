@@ -657,7 +657,7 @@ curl -s http://perf-sentinel:4318/api/correlations | jq 'length'
    - `lag_threshold_ms = 5000` : fenêtre de 5 secondes entre cause et effet
 
    Des pics de trafic courts accumulent rarement 5 co-occurrences. Baissez pour dev/staging, gardez conservateur en prod.
-3. **q au-dessus de `fdr_alpha`.** Une paire qui a assez de co-occurrences n'est publiée que si sa q-value vaut au plus `fdr_alpha` (0.05 par défaut). Les paires dont un pic de trafic commun explique les co-occurrences, ou qui se trouvent parmi beaucoup de paires testées, restent au-dessus. Pour voir les paires proches du seuil, relevez `fdr_alpha` un moment, par exemple à `0.2`, et lisez leurs `q_value`, `lift` et `expected_co_occurrences`. Remettez-le ensuite : à 0.2, jusqu'à un cinquième des paires publiées peuvent être de fausses découvertes en moyenne.
+3. **q au-dessus de `fdr_alpha`.** Une paire qui a assez de co-occurrences n'est publiée que si sa q-value vaut au plus `fdr_alpha` (0.05 par défaut). Les paires dont un pic de trafic commun explique les co-occurrences, ou qui se trouvent parmi beaucoup de paires testées, restent au-dessus. Pour voir les paires proches du seuil, relevez `fdr_alpha` un moment, par exemple à `0.2`, redémarrez le daemon pour l'appliquer, et lisez leurs `q_value`, `lift` et `expected_co_occurrences`. Remettez-le ensuite, avec un nouveau redémarrage : à 0.2, jusqu'à un cinquième des paires publiées peuvent être de fausses découvertes en moyenne.
 4. **Services légitimement indépendants.** Des services découplés sains ne produisent aucune corrélation. L'absence n'est pas toujours un bug.
 
 **Correctif.**
