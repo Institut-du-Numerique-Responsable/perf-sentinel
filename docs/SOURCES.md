@@ -656,6 +656,24 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Used in Perf Sentinel for:** the trigger rate `confidence` and the coincidence test `stats::eca_test` of the cross-trace correlator in `detect/correlate_cross/stats.rs`, [04-DETECTION.md, significance test and publication](design/04-DETECTION.md#significance-test-and-publication), [LIMITATIONS.md, cross-trace correlation](LIMITATIONS.md#cross-trace-correlation).
 - **Does not support:** a closed-form null for bursty streams or for a traffic peak that source and target share (the paper leaves clustered events to Monte Carlo and surrogate tests), or the per-stratum form and its edge term, which are Perf Sentinel's own.
 
+### Fay 2010
+
+- **Citation:** M. P. Fay, "Two-sided Exact Tests and Matching Confidence Intervals for Discrete Data", The R Journal 2(1), pp. 53-58, 2010. doi:10.32614/RJ-2010-008
+- **Status:** peer-reviewed journal
+- **Read:** full text of the article on the R Journal site, checked 2026-12.
+- **Establishes:** Three two-sided p-values for a discrete statistic, central (twice the smaller tail, capped at 1), minlike and blaker, each with its matching confidence interval. The central p-value matches the Clopper-Pearson interval, so the test and the interval never contradict each other, while R's `poisson.test` pairs a minlike p-value with a central interval and can (2 events over 17,877 against 10 over 20,000: minlike p 0.042 beside the central interval 0.024 to 1.050). Two Poisson rates reduce to a binomial through θ = m1ρ/(m0 + m1ρ) (Equation 1), which maps the binomial interval to a rate-ratio interval.
+- **Used in Perf Sentinel for:** the central p-value and the matching interval of `RateRatio.Compare` in the Hub's [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs), [API.md, Recap](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/API.md#recap), [LIMITATIONS.md, what a trend claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-a-trend-claims).
+- **Does not support:** the agreement of the p-value and the interval once the Hub widens the interval by `√φ`: the match holds for the exact interval only, so a p-value under 0.05 can sit beside a `flat` trend.
+
+### Gu et al. 2008
+
+- **Citation:** K. Gu, H. K. T. Ng, M. L. Tang, W. R. Schucany, "Testing the Ratio of Two Poisson Rates", Biometrical Journal 50(2), pp. 283-298, 2008. doi:10.1002/bimj.200710403
+- **Status:** peer-reviewed journal
+- **Read:** full text of the SMU technical report TR356, through its Wayback Machine copy, checked 2026-12. The journal version was not read, its wording and numbering may differ.
+- **Establishes:** A Monte Carlo comparison, at α 0.05 and 1 to 60 expected events, of asymptotic tests, tests on approximate p-values, the exact conditional test with and without mid-p, and the likelihood ratio test. The exact conditional test is conservative for every ratio studied, the tests behave differently under about 10 expected events, and the report recommends the variance-stabilizing test W5 as the most reliable asymptotic one.
+- **Used in Perf Sentinel for:** the conservativeness of the Hub's exact test, [LIMITATIONS.md, what a trend claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-a-trend-claims).
+- **Does not support:** a minimum count below which the test should not run: the report gives none, and the Hub's floor is derived from the test itself.
+
 ### Hämäläinen, Webb 2019
 
 - **Citation:** W. Hämäläinen, G. I. Webb, "A tutorial on statistically sound pattern discovery", Data Mining and Knowledge Discovery 33(2), pp. 325-377, 2019. doi:10.1007/s10618-018-0590-x (preprint arXiv:1709.03904v4).
@@ -664,6 +682,23 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Establishes:** Lift, P(A, B) / (P(A) P(B)), equals 1 under independence (Eq. 3), and it reports rules found by minimum support and minimum confidence that are in fact negative dependencies. Benjamini-Hochberg needs independence or certain kinds of positive dependence, Benjamini-Yekutieli needs none at a cost in power (Table 4).
 - **Used in Perf Sentinel for:** `lift` of the cross-trace correlator, [04-DETECTION.md, significance test and publication](design/04-DETECTION.md#significance-test-and-publication).
 - **Does not support:** the correlator's lift as a contingency-table ratio: it is the coincidence analogue, observed co-occurrences over the count expected by chance.
+
+### Przyborowski, Wilenski 1940
+
+- **Citation:** J. Przyborowski, H. Wilenski, "Homogeneity of results in testing samples from Poisson series: with an application to testing clover seed for dodder", Biometrika 31(3-4), pp. 313-323, 1940. doi:10.1093/biomet/31.3-4.313
+- **Status:** peer-reviewed journal
+- **Read:** via Krishnamoorthy and Thomson 2004, [Gu et al. 2008](#gu-et-al-2008) and [Fay 2010](#fay-2010), which describe the test, checked 2026-12. The paper itself was not read, its title, volume, issue and pages were checked on Crossref, which dates it 1940 where Gu et al. write 1939.
+- **Establishes:** Through the secondary sources only: Krishnamoorthy and Thomson 2004 credit the paper with first proposing the conditional test of two Poisson means, in which one count, given the total of both, is binomial with a success probability set by the exposures and the rate ratio.
+- **Used in Perf Sentinel for:** the exact conditional test of the Hub's trends and action confirmation, `RateRatio.Compare` in [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs), [API.md, Recap](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/API.md#recap).
+
+### Spiegelhalter 2005
+
+- **Citation:** D. J. Spiegelhalter, "Handling over-dispersion of performance indicators", Quality and Safety in Health Care 14(5), pp. 347-351, 2005. doi:10.1136/qshc.2005.013755
+- **Status:** peer-reviewed journal
+- **Read:** abstract only, from Europe PMC and PMC (PMC1744077), checked 2026-12. The body of the paper was not read.
+- **Establishes:** Performance indicators can vary more than chance alone predicts, and ignoring that over-dispersion can classify many institutions as abnormal when they are not. Multiplicative and additive adjustments both give reasonable results, the additive random-effects one on a stronger conceptual foundation.
+- **Used in Perf Sentinel for:** the `√φ` widening of the trend and confirmation interval, a multiplicative (quasi-Poisson) adjustment, `RateRatio.Dispersion` in the Hub's [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs), [LIMITATIONS.md, what a trend claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-a-trend-claims).
+- **Does not support:** the Hub's estimator of φ (Pearson's chi-square of the daily counts per degree of freedom) or its widening on the log scale: the abstract gives neither formula.
 
 ## Detection quality and developer feedback
 
@@ -758,6 +793,10 @@ Every figure of the engine, with its value and the entries it rests on. A `judge
 | 1000 operations, 10 and 0.1 | 1000; 10; 0.1 | `MIN_CALIBRATION_OPS`, `MAX_PLAUSIBLE_FACTOR`, `MIN_PLAUSIBLE_FACTOR` | `calibrate.rs` | E | judgement | "A judgement threshold, not a statistical bound". | — | — | checked |
 | IIS 2, 5, 10 and waste ratio 0.10, 0.30, 0.50 | 2; 5; 10; 0.10; 0.30; 0.50 | `IIS_MODERATE`, `IIS_HIGH`, `IIS_CRITICAL`, `WASTE_RATIO_MODERATE`, `WASTE_RATIO_HIGH`, `WASTE_RATIO_CRITICAL` | `report/interpret.rs` | detection | judgement | Interpretation bands, "heuristic, not empirical". IIS 5 equals `n_plus_one_threshold` and IIS 10 `CRITICAL_OCCURRENCE_THRESHOLD` by choice, waste 0.30 equals `io_waste_ratio_max`. | — | — | checked |
 | ratios 3 and 1.5, saturation 0.9, 2 earlier incidents, share 0.5, factor 2 | — | `HighIntensityRatio`, `MediumIntensityRatio`, `SaturationBoost`, `RecurrenceMinEarlier`, `RecurrenceHighShare`, `RecurrenceHighFactor` | Hub, [`Links/IncidentLinkRules.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Links/IncidentLinkRules.cs) | detection | judgement | Incident link rules of the Hub, no source. | — | — | not checked by CI |
+| 7 days before the done day | 7 | `ActionConfirmation.PreDays` | Hub, [`Recaps/ActionConfirmation.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/ActionConfirmation.cs) | detection | judgement | The sealed days a done action's confirmation compares the days after it with, no source. | — | — | not checked by CI |
+| 95 % interval, α 0.05 | 0.05 | `RateRatio.Compare` `alpha` | Hub, [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs) | detection | judgement | The risk of the trend and confirmation test, the default both callers keep: a trend reads up or down only when the 95 % interval of the rate ratio lies wholly above or under 1, and a done action confirms only when its upper end is under 1. A conventional level, no source sets it. | — | — | not checked by CI |
+| n ≥ ⌈ln(α/2) / ln(max(θ0, 1−θ0))⌉, 6 at equal exposures | — | `RateRatio.EnoughData` | Hub, [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs) | detection | judgement | The smallest total of detections for which the heavier side of the split can reach α in the central test: below it no split can read up or down, and the trend reads `not_enough_data`. Derived from the central p-value of [Fay 2010](#fay-2010), applied to trends only. | [Fay 2010](#fay-2010) | [Gu et al. 2008](#gu-et-al-2008) | not checked by CI |
+| interval widened ×/÷√φ on the log scale around the observed ratio, φ ≥ 1 | — | `RateRatio.Dispersion`, `RateRatio.Widen` | Hub, [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs) | detection | judgement | Quasi-Poisson dispersion: φ is Pearson's chi-square of the daily counts against each period's own rate, per degree of freedom, never below 1, so the interval only widens and the p-value stays the exact one. A multiplicative adjustment of the kind [Spiegelhalter 2005](#spiegelhalter-2005) finds feasible, its formula not taken from the paper. | [Spiegelhalter 2005](#spiegelhalter-2005) | [Spiegelhalter 2005](#spiegelhalter-2005) | not checked by CI |
 | carbon = E × PUE × I + M | — | `carbon formula` | `score/carbon.rs` | model | sourced | The SCI frame of the Green Software Foundation: operational emissions, here energy times PUE times grid intensity, plus embodied emissions M. | [Green Software Foundation 2024](#green-software-foundation-2024) | — | not checked by CI |
 | 95 % interval, value ÷ k to value × k, k = GSD² | ghg_lognormal_bounds_v1 | `UNCERTAINTY_MODEL` | `score/uncertainty.rs` | model | sourced | The log-normal convention of the GHG Protocol uncertainty guidance, whose approximate 95 % geometric interval runs from the mean ÷ GSD² to the mean × GSD². | [GHG Protocol 2011](#ghg-protocol-2011) | [GHG Protocol 2011](#ghg-protocol-2011) | not checked by CI |
 
