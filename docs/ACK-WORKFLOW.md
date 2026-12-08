@@ -191,15 +191,20 @@ open report.html
 `perf-sentinel query inspect` opens an interactive TUI that exposes
 the daemon findings list, span trees, and cross-trace correlations.
 With 0.5.24, pressing `a` on the selected finding opens an
-acknowledgment modal (reason / expires / by) that posts to the same
-daemon endpoint, and `u` opens a revoke confirmation. The Findings
+acknowledgment modal (reason / kind / expires / by) that posts to the
+same daemon endpoint, and `u` opens a revoke confirmation. The Findings
 panel renders an `[acked by <user>]` italic gray indicator next to
 already-acknowledged findings. See [`INSPECT.md`](./INSPECT.md) for
 the keybinding map and the auth flow.
 
+The kind has no default: the Kind field starts on `< choose with ←/→ >`
+and Submit refuses to go on until one is chosen. `→` or `Space` moves to
+the next kind (false positive, intentional, other, then back to false
+positive) and `←` to the previous one.
+
 ```bash
 perf-sentinel query --daemon http://localhost:4318 inspect
-# Press 'a' on a finding → modal → fill reason → Tab to Submit → Enter
+# Press 'a' on a finding → modal → fill reason → Tab → ←/→ to pick a kind → Tab to Submit → Enter
 ```
 
 `a` and `u` are no-op in batch mode (`inspect --input`) since

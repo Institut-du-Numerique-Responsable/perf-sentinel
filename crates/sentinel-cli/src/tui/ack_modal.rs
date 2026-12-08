@@ -9,6 +9,7 @@ use ratatui::layout::{Constraint, Direction, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Clear, Paragraph, Wrap};
+use sentinel_core::acknowledgments::AckKind;
 use sentinel_core::daemon::query_api::AckSource;
 use sentinel_core::text_safety::sanitize_for_terminal;
 use tokio::sync::mpsc;
@@ -27,6 +28,10 @@ pub struct AckModalState {
     pub expires_buf: String,
     /// Acknowledger identity buffer (max 128 chars). Pre-filled from $USER.
     pub by_buf: String,
+    /// Chosen kind. `None` until the operator picks one: the form has
+    /// no default, so the TUI never invents a verdict, and submit
+    /// refuses to go on while it is unset.
+    pub kind: Option<AckKind>,
     pub focus: AckFormField,
     /// Error message displayed at the bottom of the modal.
     pub error_message: Option<String>,
@@ -48,6 +53,7 @@ pub enum AckModalMode {
 pub enum AckFormField {
     #[default]
     Reason,
+    Kind,
     Expires,
     By,
     Submit,
@@ -62,6 +68,14 @@ pub(super) const REASON_MAX: usize = 256;
 pub(super) const EXPIRES_MAX: usize = 64;
 pub(super) const BY_MAX: usize = 128;
 
+/// Order the Kind field walks, matching the three-choice list of the
+/// docs and the other ack surfaces.
+const KIND_ORDER: [AckKind; 3] = [AckKind::FalsePositive, AckKind::Intentional, AckKind::Other];
+
+/// Shown when submit finds no kind. The arrows are the keys of the field.
+const KIND_REQUIRED_MSG: &str =
+    "kind: choose false positive, intentional or other (\u{2190}/\u{2192})";
+
 impl AckModalState {
     #[must_use]
     pub fn is_visible(&self) -> bool {
@@ -75,6 +89,7 @@ impl AckModalState {
         self.reason_buf.clear();
         self.expires_buf.clear();
         self.by_buf = std::env::var("USER").unwrap_or_default();
+        self.kind = None;
         self.focus = AckFormField::Reason;
         self.error_message = None;
         self.submitting = false;
@@ -87,6 +102,7 @@ impl AckModalState {
         self.reason_buf.clear();
         self.expires_buf.clear();
         self.by_buf.clear();
+        self.kind = None;
         self.focus = AckFormField::Submit;
         self.error_message = None;
         self.submitting = false;
@@ -106,6 +122,24 @@ impl AckModalState {
         self.focus = step_focus(self.focus_cycle(), self.focus, -1_isize);
     }
 
+    /// Move the kind along [`KIND_ORDER`], wrapping at both ends. Only
+    /// the sign of `step` counts. From unset, forward lands on the first
+    /// kind and backward on the last. Once set, the kind never goes
+    /// back to unset.
+    pub fn cycle_kind(&mut self, step: isize) {
+        let len = KIND_ORDER.len();
+        let current = self
+            .kind
+            .and_then(|k| KIND_ORDER.iter().position(|o| *o == k));
+        let next = match (current, step > 0) {
+            (None, true) => 0,
+            (None, false) => len - 1,
+            (Some(p), true) => (p + 1) % len,
+            (Some(p), false) => (p + len - 1) % len,
+        };
+        self.kind = Some(KIND_ORDER[next]);
+    }
+
     /// Tab-cycle for the current modal mode. Unack mode only exposes
     /// Submit/Cancel buttons, Ack mode walks the full form.
     fn focus_cycle(&self) -> &'static [AckFormField] {
@@ -116,8 +150,9 @@ impl AckModalState {
     }
 }
 
-pub(super) const ACK_FOCUS_CYCLE: [AckFormField; 5] = [
+pub(super) const ACK_FOCUS_CYCLE: [AckFormField; 6] = [
     AckFormField::Reason,
+    AckFormField::Kind,
     AckFormField::Expires,
     AckFormField::By,
     AckFormField::Submit,
@@ -201,6 +236,7 @@ pub(crate) enum AckSubmitOp {
     Create {
         by: String,
         reason: String,
+        kind: AckKind,
         expires_at: Option<Timestamp>,
     },
     Revoke,
@@ -220,25 +256,7 @@ impl AckSubmitPayload {
             .ok_or_else(|| crate::ack::AckSubmitError::Validation("modal not visible".into()))?;
         let api_key = app.api_key.clone();
         let op = match app.ack_modal.mode {
-            AckModalMode::Ack { .. } => {
-                let expires_at = if app.ack_modal.expires_buf.trim().is_empty() {
-                    None
-                } else {
-                    match crate::ack::parse_expires(&app.ack_modal.expires_buf) {
-                        Ok(dt) => Some(dt),
-                        Err(e) => {
-                            return Err(crate::ack::AckSubmitError::Validation(format!(
-                                "expires: {e}"
-                            )));
-                        }
-                    }
-                };
-                AckSubmitOp::Create {
-                    by: app.ack_modal.by_buf.clone(),
-                    reason: app.ack_modal.reason_buf.clone(),
-                    expires_at,
-                }
-            }
+            AckModalMode::Ack { .. } => create_op_from_modal(&app.ack_modal)?,
             AckModalMode::Unack { .. } => AckSubmitOp::Revoke,
             AckModalMode::Hidden => unreachable!("guarded by signature_for_modal_mode above"),
         };
@@ -249,6 +267,28 @@ impl AckSubmitPayload {
             op,
         })
     }
+}
+
+/// Build the create op from the form. The kind is checked first, in field
+/// order, so the operator is sent to the first thing to fix.
+fn create_op_from_modal(modal: &AckModalState) -> Result<AckSubmitOp, crate::ack::AckSubmitError> {
+    use crate::ack::AckSubmitError::Validation;
+    let Some(kind) = modal.kind else {
+        return Err(Validation(KIND_REQUIRED_MSG.into()));
+    };
+    let expires_at = if modal.expires_buf.trim().is_empty() {
+        None
+    } else {
+        let parsed = crate::ack::parse_expires(&modal.expires_buf)
+            .map_err(|e| Validation(format!("expires: {e}")))?;
+        Some(parsed)
+    };
+    Ok(AckSubmitOp::Create {
+        by: modal.by_buf.clone(),
+        reason: modal.reason_buf.clone(),
+        kind,
+        expires_at,
+    })
 }
 
 /// Pure function that maps a `KeyCode` to a `ModalAction` while mutating
@@ -272,6 +312,14 @@ pub fn handle_modal_key(modal: &mut AckModalState, code: KeyCode) -> ModalAction
                 ModalAction::None
             }
         },
+        KeyCode::Right if modal.focus == AckFormField::Kind => {
+            modal.cycle_kind(1);
+            ModalAction::None
+        }
+        KeyCode::Left if modal.focus == AckFormField::Kind => {
+            modal.cycle_kind(-1);
+            ModalAction::None
+        }
         KeyCode::Char(c) => {
             push_char_into_focused_buffer(modal, c);
             ModalAction::None
@@ -287,7 +335,7 @@ pub fn handle_modal_key(modal: &mut AckModalState, code: KeyCode) -> ModalAction
                 AckFormField::By => {
                     modal.by_buf.pop();
                 }
-                AckFormField::Submit | AckFormField::Cancel => {}
+                AckFormField::Kind | AckFormField::Submit | AckFormField::Cancel => {}
             }
             ModalAction::None
         }
@@ -313,6 +361,9 @@ fn push_char_into_focused_buffer(modal: &mut AckModalState, c: char) {
         AckFormField::By if modal.by_buf.chars().count() < BY_MAX => {
             modal.by_buf.push(c);
         }
+        // Space is the select key of a list-like field, any other
+        // character has nothing to type into.
+        AckFormField::Kind if c == ' ' => modal.cycle_kind(1),
         _ => {}
     }
 }
@@ -360,7 +411,7 @@ pub(super) fn draw_ack_modal(f: &mut Frame, app: &App) {
     // narrow terminals to keep the modal inside the screen.
     let modal_w = 70.min(area.width.saturating_sub(4));
     let modal_h: u16 = match app.ack_modal.mode {
-        AckModalMode::Ack { .. } => 16,
+        AckModalMode::Ack { .. } => 18,
         AckModalMode::Unack { .. } => 8,
         AckModalMode::Hidden => return,
     };
@@ -392,6 +443,8 @@ fn draw_ack_form(f: &mut Frame, app: &App, area: Rect, signature: &str) {
         Constraint::Length(1), // blank
         Constraint::Length(1), // reason label
         Constraint::Length(1), // reason input
+        Constraint::Length(1), // kind label
+        Constraint::Length(1), // kind value
         Constraint::Length(1), // expires label
         Constraint::Length(1), // expires input
         Constraint::Length(1), // by label
@@ -422,25 +475,38 @@ fn draw_ack_form(f: &mut Frame, app: &App, area: Rect, signature: &str) {
     render_field_label(
         f,
         rows[4],
+        "Kind (required, \u{2190}/\u{2192} or Space to choose)",
+        app.ack_modal.focus,
+        AckFormField::Kind,
+    );
+    render_kind_value(
+        f,
+        rows[5],
+        app.ack_modal.kind,
+        app.ack_modal.focus == AckFormField::Kind,
+    );
+    render_field_label(
+        f,
+        rows[6],
         "Expires (e.g. 24h, 7d, ISO8601)",
         app.ack_modal.focus,
         AckFormField::Expires,
     );
     render_field_input(
         f,
-        rows[5],
+        rows[7],
         &app.ack_modal.expires_buf,
         app.ack_modal.focus == AckFormField::Expires,
     );
-    render_field_label(f, rows[6], "By", app.ack_modal.focus, AckFormField::By);
+    render_field_label(f, rows[8], "By", app.ack_modal.focus, AckFormField::By);
     render_field_input(
         f,
-        rows[7],
+        rows[9],
         &app.ack_modal.by_buf,
         app.ack_modal.focus == AckFormField::By,
     );
-    render_modal_buttons(f, rows[9], &app.ack_modal);
-    render_modal_footer(f, rows[10], app.ack_modal.error_message.as_deref());
+    render_modal_buttons(f, rows[11], &app.ack_modal);
+    render_modal_footer(f, rows[12], app.ack_modal.error_message.as_deref());
 }
 
 fn draw_unack_form(f: &mut Frame, app: &App, area: Rect, signature: &str) {
@@ -513,6 +579,27 @@ fn render_field_input(f: &mut Frame, area: Rect, value: &str, focused: bool) {
         Style::default().fg(Color::Reset)
     };
     f.render_widget(Paragraph::new(display).style(style), area);
+}
+
+/// The Kind field has no text cursor: it shows the chosen kind between
+/// angle brackets, or a dimmed prompt while none is chosen. The focused
+/// field keeps the highlight block of the text inputs, undimmed so it
+/// stays readable.
+fn render_kind_value(f: &mut Frame, area: Rect, kind: Option<AckKind>, focused: bool) {
+    let (text, unset) = match kind {
+        Some(AckKind::FalsePositive) => ("< false positive >", false),
+        Some(AckKind::Intentional) => ("< intentional >", false),
+        Some(AckKind::Other) => ("< other >", false),
+        None => ("< choose with \u{2190}/\u{2192} >", true),
+    };
+    let style = if focused {
+        Style::default().fg(Color::White).bg(Color::DarkGray)
+    } else if unset {
+        dim_style()
+    } else {
+        Style::default().fg(Color::Reset)
+    };
+    f.render_widget(Paragraph::new(text).style(style), area);
 }
 
 fn render_modal_buttons(f: &mut Frame, area: Rect, modal: &AckModalState) {
@@ -609,6 +696,7 @@ async fn execute_ack_submit(payload: AckSubmitPayload, tx: mpsc::UnboundedSender
         AckSubmitOp::Create {
             by,
             reason,
+            kind,
             expires_at,
         } => {
             crate::ack::post_ack_via_daemon(
@@ -616,8 +704,7 @@ async fn execute_ack_submit(payload: AckSubmitPayload, tx: mpsc::UnboundedSender
                 &payload.signature,
                 by,
                 reason,
-                // The modal has no kind field.
-                None,
+                Some(*kind),
                 *expires_at,
                 payload.api_key.as_deref(),
             )

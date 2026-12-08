@@ -192,7 +192,7 @@ Revert the commit. The next CI run will re-surface the finding.
 Yes, since 0.5.20. `POST /api/findings/{sig}/ack` creates, `DELETE /api/findings/{sig}/ack` revokes, `GET /api/acks` lists the runtime acks, and the active TOML baseline too with `?include_toml=true` (since 0.24.0). The CLI exposes the same surface via `perf-sentinel ack create / revoke / list` (since 0.5.22). Auth via `PERF_SENTINEL_DAEMON_API_KEY` or `--api-key-file`.
 
 **Q: Does `inspect` (TUI) honor acknowledgments?**
-Yes, the TOML CI flags apply. Since 0.5.24, `perf-sentinel query inspect` (live daemon mode) also exposes `a` to acknowledge the highlighted finding via the daemon API and `u` to revoke, with a modal form for reason / expires / by.
+Yes, the TOML CI flags apply. Since 0.5.24, `perf-sentinel query inspect` (live daemon mode) also exposes `a` to acknowledge the highlighted finding via the daemon API and `u` to revoke, with a modal form for reason / kind / expires / by.
 
 **Q: Does the HTML dashboard surface ack metadata?**
 Yes. The static report shows `acknowledged_findings` in the embedded JSON payload (`--show-acknowledged` to keep them in the visible list). Since 0.5.23, `perf-sentinel report --daemon-url <url>` flips the dashboard into live mode: per-finding `Ack` buttons, an `Acks` tab listing active acks with per-row `Revoke`, and a `Show acknowledged` toggle in the Findings panel. See the visual reference at the top of this page.

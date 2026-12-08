@@ -160,15 +160,22 @@ apparaissent dans la liste avec un indicateur italique gris
 ### `a` : créer un ack
 
 Presser `a` sur un finding sélectionné ouvre une modale centrée sur
-l'écran avec trois champs de saisie :
+l'écran avec quatre champs :
 
-| Champ   | Contrainte                      | Défaut                  |
-|---------|---------------------------------|-------------------------|
-| Reason  | 1 à 256 caractères, une ligne   | vide (requis)           |
-| Expires | vide, `24h`, `7d`, ISO8601, etc | vide (pas d'expiration) |
-| By      | 1 à 128 caractères              | variable d'env `$USER`  |
+| Champ   | Contrainte                                | Défaut                  |
+|---------|-------------------------------------------|-------------------------|
+| Reason  | 1 à 256 caractères, une ligne             | vide (requis)           |
+| Kind    | false positive, intentional ou other      | aucun choisi (requis)   |
+| Expires | vide, `24h`, `7d`, ISO8601, etc           | vide (pas d'expiration) |
+| By      | 1 à 128 caractères                        | variable d'env `$USER`  |
 
 Plus deux boutons (`Submit` / `Cancel`).
+
+Le champ Kind est un choix, pas une saisie de texte, et n'a pas de valeur
+par défaut : le TUI n'enregistre jamais un verdict que l'opérateur n'a pas
+choisi. Submit sans type choisi affiche `kind: choose false positive,
+intentional or other (←/→)` dans le pied de la modale et n'envoie aucune
+requête.
 
 Navigation modale :
 
@@ -177,6 +184,8 @@ Navigation modale :
 | `Tab`            | Focus sur le champ ou bouton suivant         |
 | `BackTab`        | Focus sur le champ ou bouton précédent       |
 | `Enter` (texte)  | Avance au champ suivant                      |
+| `Right`, `Space` | Champ Kind : type suivant, avec bouclage     |
+| `Left`           | Champ Kind : type précédent, avec bouclage   |
 | `Enter` (Submit) | Envoie le formulaire                         |
 | `Enter` (Cancel) | Ferme la modale sans envoyer                 |
 | `Esc`            | Annule la modale                             |

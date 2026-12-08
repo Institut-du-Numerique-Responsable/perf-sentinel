@@ -90,11 +90,19 @@ Sleep 1500ms
 Screenshot docs/img/ack/tui-modal.png
 Sleep 2s
 
-# Fill the form: type the reason, Tab, type the expires shortcut, Tab
-# to skip the By field (pre-filled from $USER), then Tab to land on the
-# Acknowledge button. A longer pause on the filled modal lets the
-# GIF viewer read the form before the Enter submits it.
+# Fill the form: type the reason, Tab, pick the kind with Right (twice
+# lands on "intentional", the form has no default), Tab, type the
+# expires shortcut, Tab to skip the By field (pre-filled from $USER),
+# then Tab to land on the Acknowledge button. A longer pause on the
+# filled modal lets the GIF viewer read the form before the Enter
+# submits it.
 Type "Known intentional batch in checkout, JIRA-1234"
+Sleep 800ms
+Tab
+Sleep 400ms
+Right
+Sleep 400ms
+Right
 Sleep 800ms
 Tab
 Sleep 400ms

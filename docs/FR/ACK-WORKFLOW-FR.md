@@ -198,16 +198,21 @@ open report.html
 `perf-sentinel query inspect` ouvre un TUI interactif qui expose la
 liste des findings du daemon, les arbres de spans et les corrélations
 cross-trace. Avec 0.5.24, presser `a` sur le finding sélectionné ouvre
-une modale d'acquittement (reason / expires / by) qui poste sur le
-même endpoint daemon. `u` ouvre une modale de confirmation de révocation.
+une modale d'acquittement (reason / kind / expires / by) qui poste sur
+le même endpoint daemon. `u` ouvre une modale de confirmation de révocation.
 Le panneau Findings affiche un indicateur italique gris
 `[acked by <user>]` à côté des findings déjà acquittés. Voir
 [`INSPECT-FR.md`](./INSPECT-FR.md) pour la liste des raccourcis clavier
 et le flux d'authentification.
 
+Le type n'a pas de valeur par défaut : le champ Kind démarre sur
+`< choose with ←/→ >` et Submit refuse d'aller plus loin tant qu'un type
+n'est pas choisi. `→` ou `Espace` passe au type suivant (false positive,
+intentional, other, puis retour à false positive) et `←` au précédent.
+
 ```bash
 perf-sentinel query --daemon http://localhost:4318 inspect
-# Sur un finding, appuyer sur 'a' → modale → remplir reason → Tab vers Submit → Enter
+# Sur un finding, appuyer sur 'a' → modale → remplir reason → Tab → ←/→ pour choisir un type → Tab vers Submit → Enter
 ```
 
 `a` et `u` sont sans effet en mode batch (`inspect --input`) puisque
