@@ -199,6 +199,8 @@ Options :
   stocke et liste, est acceptée aussi, et toute autre valeur est refusée
   avant l'envoi d'une requête. Voir les
   [types d'acquittement](./ACKNOWLEDGMENTS-FR.md#types-dacquittement).
+  Un daemon antérieur à 0.52.0 abandonne le type sans rien dire et stocke
+  un ack sans type, alors que le CLI affiche quand même `Kind: …`.
 - `--expires <ISO8601_OR_DURATION>` : expiration de l'ack. Accepte un
   datetime ISO8601 (`2026-05-11T00:00:00Z`) ou une durée relative
   (`7d`, `24h`, `30m`). Omettre pour un ack permanent.

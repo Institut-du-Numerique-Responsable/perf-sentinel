@@ -187,7 +187,9 @@ Options:
   pattern is real and kept on purpose) or `other` (deferred, duplicate,
   out of scope). `false_positive`, the form the daemon stores and lists,
   is accepted too, and any other value is refused before a request is
-  sent. See [ack kinds](./ACKNOWLEDGMENTS.md#ack-kinds).
+  sent. A daemon older than 0.52.0 drops the kind silently and stores an
+  untyped ack, although the CLI still prints `Kind: …`. See
+  [ack kinds](./ACKNOWLEDGMENTS.md#ack-kinds).
 - `--expires <ISO8601_OR_DURATION>`: ack expiration. Accepts ISO8601
   datetimes (`2026-05-11T00:00:00Z`) or relative durations (`7d`,
   `24h`, `30m`). Omit for a permanent ack.

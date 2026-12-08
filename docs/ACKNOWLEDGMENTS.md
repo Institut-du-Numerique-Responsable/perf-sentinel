@@ -103,7 +103,7 @@ A missing required field fails the run with a clear error so a typo does not sil
 
 The CLI spelling `false-positive` is accepted too. Any other value fails the load, and the error names the accepted values. A file without `kind` keeps its meaning: its acks read as written before kinds existed. The kind is not part of the signature, so adding one to an existing ack changes nothing it suppresses.
 
-Coverity's triage classification sets the precedent: it keeps "False Positive" apart from "Intentional" (Imtiaz, Murphy, Williams, ISSRE 2019, section III.A, doi:10.1109/ISSRE.2019.00040). The Hub counts kinds per detector and derives an observed detector precision from them, among acknowledged findings, not among all findings. That precision will carry a Wilson score interval ([Wilson 1927](SOURCES.md#wilson-1927); [Brown, Cai, DasGupta 2001](SOURCES.md#brown-cai-dasgupta-2001)).
+Coverity's triage classification sets the precedent: it keeps "False Positive" apart from "Intentional" ([Imtiaz et al. 2019](SOURCES.md#imtiaz-et-al-2019), section III.A, doi:10.1109/ISSRE.2019.00040). The Hub will count kinds per detector and derive an observed detector precision from them, among acknowledged findings, not among all findings. That precision will carry a Wilson score interval ([Wilson 1927](SOURCES.md#wilson-1927); [Brown, Cai, DasGupta 2001](SOURCES.md#brown-cai-dasgupta-2001)). It is a ratio among the findings that got a typed ack, as Tricorder's not-useful rate is a ratio among the findings a developer clicked ([Sadowski et al. 2015](SOURCES.md#sadowski-et-al-2015)), and a `false_positive` label can hide a true error the user misunderstood ([Bessey et al. 2010](SOURCES.md#bessey-et-al-2010)).
 
 ## Signature format
 

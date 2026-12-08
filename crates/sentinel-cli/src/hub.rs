@@ -129,7 +129,7 @@ pub(crate) enum HubAction {
         /// Why the finding is acknowledged.
         #[arg(short, long)]
         reason: String,
-        /// The kind of acknowledgment. Omit when none of them fits.
+        /// The kind of acknowledgment. Optional. An ack without a kind stays untyped.
         #[arg(long, value_enum)]
         kind: Option<crate::ack::AckKindArg>,
         /// Expiration: ISO 8601 datetime or relative duration ("7d", "24h").

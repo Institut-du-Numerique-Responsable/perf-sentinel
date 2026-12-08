@@ -76,7 +76,7 @@ pub(crate) enum AckAction {
         /// Reason for the acknowledgment. Required.
         #[arg(short, long)]
         reason: String,
-        /// The kind of acknowledgment. Omit when none of them fits.
+        /// The kind of acknowledgment. Optional. An ack without a kind stays untyped.
         #[arg(long, value_enum)]
         kind: Option<AckKindArg>,
         /// Expiration: ISO8601 datetime ("2026-05-11T00:00:00Z") or relative

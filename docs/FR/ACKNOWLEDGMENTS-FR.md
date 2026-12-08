@@ -89,7 +89,7 @@ reason = "Long-running aggregation, accepted by product."
 | `expires_at`      | non    | Date ISO 8601 `YYYY-MM-DD`. Validée au chargement. Omettre pour un ack permanent.                                          |
 | `service`         | non    | Le `service` du finding, tel quel. Avec `source_endpoint`, permet au warning unmatched de dire si l'endpoint a été exercé. |
 | `source_endpoint` | non    | Le `source_endpoint` du finding, tel quel (ex. `GET /api/orders`).                                                         |
-| `kind`            | non    | Le motif de l'acquittement : `false_positive`, `intentional` ou `other` (voir [Types d'acquittement](#types-dacquittement)). |
+| `kind`            | non    | Le type de l'acquittement : `false_positive`, `intentional` ou `other` (voir [Types d'acquittement](#types-dacquittement)). |
 
 Un champ requis manquant fait échouer le run avec une erreur claire, donc une coquille n'élargit pas silencieusement l'ensemble acquitté.
 
@@ -103,7 +103,7 @@ Un champ requis manquant fait échouer le run avec une erreur claire, donc une c
 
 L'orthographe de la CLI, `false-positive`, est acceptée aussi. Toute autre valeur fait échouer le chargement, et l'erreur cite les valeurs admises. Un fichier sans `kind` garde son sens : ses acquittements se lisent comme écrits avant l'arrivée des types. Le type n'entre pas dans la signature, donc en ajouter un à un acquittement existant ne change rien à ce qu'il masque.
 
-La classification de tri de Coverity fait office de précédent : elle sépare « False Positive » et « Intentional » (Imtiaz, Murphy, Williams, ISSRE 2019, section III.A, doi:10.1109/ISSRE.2019.00040). Le Hub compte les types par détecteur et en tire une précision observée par détecteur, parmi les findings acquittés, pas parmi tous les findings. Cette précision portera un intervalle de score de Wilson ([Wilson 1927](SOURCES-FR.md#wilson-1927) ; [Brown, Cai, DasGupta 2001](SOURCES-FR.md#brown-cai-dasgupta-2001)).
+La classification de tri de Coverity fait office de précédent : elle sépare « False Positive » et « Intentional » ([Imtiaz et al. 2019](SOURCES-FR.md#imtiaz-et-al-2019), section III.A, doi:10.1109/ISSRE.2019.00040). Le Hub comptera les types par détecteur et en tirera une précision observée par détecteur, parmi les findings acquittés, pas parmi tous les findings. Cette précision portera un intervalle de score de Wilson ([Wilson 1927](SOURCES-FR.md#wilson-1927) ; [Brown, Cai, DasGupta 2001](SOURCES-FR.md#brown-cai-dasgupta-2001)). Elle se calcule parmi les findings qui ont reçu un acquittement typé, comme le taux « not useful » de Tricorder se calcule parmi les findings sur lesquels un développeur a cliqué ([Sadowski et al. 2015](SOURCES-FR.md#sadowski-et-al-2015)), et une étiquette `false_positive` peut cacher une vraie erreur que l'utilisateur a mal comprise ([Bessey et al. 2010](SOURCES-FR.md#bessey-et-al-2010)).
 
 ## Format de signature
 
