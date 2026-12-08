@@ -445,19 +445,20 @@ fn fdr_method_accepts_upper_case_and_rejects_unknown() {
 }
 
 #[test]
-fn fdr_alpha_outside_zero_one_is_rejected_when_enabled() {
+fn fdr_alpha_outside_zero_one_is_rejected_enabled_or_not() {
     let parse = |alpha: &str, enabled: bool| {
         load_from_str(&format!(
             "[daemon.correlation]\nenabled = {enabled}\nfdr_alpha = {alpha}"
         ))
     };
-    for rejected in ["0.0", "-0.1", "1.5", "nan"] {
-        let err = parse(rejected, true).unwrap_err().to_string();
-        assert!(err.contains("correlation.fdr_alpha"), "{rejected}: {err}");
+    // Checked while disabled too: `/api/config` serves the value.
+    for enabled in [true, false] {
+        for rejected in ["0.0", "-0.1", "1.5", "nan"] {
+            let err = parse(rejected, enabled).unwrap_err().to_string();
+            assert!(err.contains("correlation.fdr_alpha"), "{rejected}: {err}");
+        }
     }
     assert!((parse("1.0", true).unwrap().daemon.correlation.fdr_alpha - 1.0).abs() < f64::EPSILON);
-    // Not checked while correlation is disabled.
-    assert!(parse("0.0", false).is_ok());
 }
 
 #[test]

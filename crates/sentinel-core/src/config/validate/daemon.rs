@@ -513,8 +513,9 @@ impl Config {
                 &1,
                 &10_080,
             )?;
-            check_fdr_alpha(self.daemon.correlation.fdr_alpha)?;
         }
+        // Checked even while disabled: `/api/config` serves it, and NaN there is `null`.
+        check_fdr_alpha(self.daemon.correlation.fdr_alpha)?;
         check_range(
             "ingest_queue_capacity",
             &self.daemon.ingest_queue_capacity,
