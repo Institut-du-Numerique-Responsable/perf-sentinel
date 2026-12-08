@@ -67,7 +67,7 @@ An entry follows this template. The heading is the author-year key, identical in
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_dark.svg">
-  <img alt="Sources map: the six stages of the chain, from ingestion to the statistics of the correlator and the Hub, each tied to the registry domain behind it and to the status most of its entries carry. Detection, energy E and the statistics rest on peer-reviewed work, intensity I and PUE on datasets, embodied M on standards and guidance. Ingestion has no domain, and the judgement factors feed every stage but ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map.svg">
+  <img alt="Sources map: the six stages of the chain, from ingestion to the statistics of the correlator and the Hub, each tied to the registry domain behind it and to the status most of its entries carry. Energy E and the statistics rest on peer-reviewed work, detection quality on one peer-reviewed study of developer triage, intensity I and PUE on datasets, embodied M on standards and guidance. Ingestion has no domain, and the judgement factors feed every stage but ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map.svg">
 </picture>
 
 ## What Perf Sentinel does not claim to know

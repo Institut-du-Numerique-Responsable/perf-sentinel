@@ -18,9 +18,10 @@ DESC = ("Six stages, from ingestion to the statistics of the correlator and the 
         "backs it and to the status most of that domain's entries carry. Ingestion and normalization have no "
         "domain. Energy E rests on peer-reviewed work on energy measurement, power models and database energy. "
         "Intensity I and PUE rest on datasets, the PUE values on provider and Uptime Institute reports. "
-        "Embodied M rests on standards and guidance, the Boavizta envelope on tool documentation. Detection "
-        "and the statistics rest on peer-reviewed work. Judgement factors, Perf Sentinel's own choices, feed "
-        "detection, E, I and PUE, M and the Hub incident rules.")
+        "Embodied M rests on standards and guidance, the Boavizta envelope on tool documentation. The "
+        "statistics rest on peer-reviewed work, detection quality on one peer-reviewed study of developer "
+        "triage. Judgement factors, Perf Sentinel's own choices, feed detection, E, I and PUE, M and the Hub "
+        "incident rules.")
 W = 960
 
 TITLE_FR = "Les sources de chaque étape de la chaîne"
@@ -30,9 +31,10 @@ DESC_FR = ("Six étapes, de l'ingestion aux statistiques du corrélateur et du H
            "modèles de puissance, énergie des bases de données. L'intensité I et le PUE s'appuient sur des jeux "
            "de données, les valeurs de PUE sur des rapports des fournisseurs et de l'Uptime Institute. Le carbone "
            "embarqué M s'appuie sur des normes et des guides, l'enveloppe Boavizta sur une documentation d'outil. "
-           "La détection et les statistiques s'appuient sur des travaux à comité de lecture. Les facteurs de "
-           "jugement, choix propres à Perf Sentinel, alimentent la détection, E, I et le PUE, M et les règles "
-           "d'incident du Hub.")
+           "Les statistiques s'appuient sur des travaux à comité de lecture, la qualité de la détection sur une "
+           "seule étude évaluée par les pairs, consacrée au tri des alertes par les développeurs. Les facteurs "
+           "de jugement, choix propres à Perf Sentinel, alimentent la détection, E, I et le PUE, M et les "
+           "règles d'incident du Hub.")
 
 REGISTRY = pathlib.Path(__file__).resolve().parents[3] / "SOURCES.md"
 # Status label of the registry -> drawn class. Other labels (preprint, thesis,
@@ -101,7 +103,7 @@ FR = {
     "No registry domain": "Aucun domaine au registre",
     "formats parsed, nothing estimated": "des formats lus, aucune estimation",
     "No entry yet": "Pas encore d'entrée",
-    "Peer-reviewed": "À comité de lecture",
+    "Peer-reviewed": "Évalué par les pairs",
     "Dataset": "Jeu de données",
     "Standard or guidance": "Norme ou guide",
     "Judgement": "Jugement",

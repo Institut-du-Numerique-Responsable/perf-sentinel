@@ -1119,7 +1119,7 @@ fn an_unknown_kind_fails_the_load_and_names_the_values() {
 }
 
 #[test]
-fn a_kind_leaves_the_signature_unchanged() {
+fn a_kinded_ack_still_filters_the_finding() {
     let mut findings = vec![make_finding(FindingType::NPlusOneSql, Severity::Warning)];
     let before = compute_signature(&findings[0]);
     enrich_with_signatures(&mut findings);
@@ -1136,7 +1136,10 @@ fn a_kind_leaves_the_signature_unchanged() {
         now_2026_05_02(),
         ReportOrigin::FreshAnalysis,
     );
-    assert!(report.findings.is_empty(), "kinded ack still filters");
+    assert!(
+        report.findings.is_empty(),
+        "a kinded ack still filters the finding"
+    );
     assert_eq!(report.acknowledged_findings.len(), 1);
     assert_eq!(
         compute_signature(&report.acknowledged_findings[0].finding),
