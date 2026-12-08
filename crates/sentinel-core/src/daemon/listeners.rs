@@ -1071,7 +1071,7 @@ mod correlator_tests {
         let t = 1_000_000;
         let _ = correlator.ingest(&[finding("svc-a", t)], t);
         let _ = correlator.ingest(&[finding("svc-b", t + 1_000)], t + 150_000);
-        assert_eq!(correlator.active_correlations().len(), 1);
+        assert_eq!(correlator.active_correlations(t + 150_000).len(), 1);
     }
 }
 

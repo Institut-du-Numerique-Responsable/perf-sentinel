@@ -68,7 +68,7 @@ fn saturated() -> CrossTraceCorrelator {
 
 fn bench_rebuild(c: &mut Criterion) {
     // Guard the shape: every pair is a published candidate at N = K = 200.
-    let published = saturated().active_correlations();
+    let published = saturated().active_correlations(T0 + 200_000);
     assert_eq!(published.len(), SERVICES * (SERVICES - 1) / 2);
     assert!(
         published
@@ -80,7 +80,7 @@ fn bench_rebuild(c: &mut Criterion) {
     group.bench_function("snapshot_rebuild_10k_pairs_n200_k200", |b| {
         b.iter_batched_ref(
             saturated,
-            |correlator| black_box(correlator.active_correlations()),
+            |correlator| black_box(correlator.active_correlations(T0 + 200_000)),
             BatchSize::PerIteration,
         );
     });

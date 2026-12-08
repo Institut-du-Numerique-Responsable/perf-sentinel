@@ -741,7 +741,10 @@ async fn handle_correlations(
         Some(correlator) => {
             // Cap response size. `active_correlations` sorts by q-value
             // ascending, so the most significant correlations survive.
-            let mut correlations = correlator.lock().await.active_correlations();
+            let mut correlations = correlator
+                .lock()
+                .await
+                .active_correlations(super::event_loop::current_time_ms());
             correlations.truncate(MAX_CORRELATIONS_LIMIT);
             Json(correlations)
         }
@@ -1238,7 +1241,10 @@ async fn handle_export_report(State(state): State<Arc<QueryApiState>>) -> Json<R
     // Snapshot correlations, capped identically to `/api/correlations`
     // over the same `active_correlations` order (q-value ascending).
     let correlations = if let Some(correlator) = &state.correlator {
-        let mut list = correlator.lock().await.active_correlations();
+        let mut list = correlator
+            .lock()
+            .await
+            .active_correlations(super::event_loop::current_time_ms());
         list.truncate(MAX_CORRELATIONS_LIMIT);
         list
     } else {

@@ -221,7 +221,7 @@ const MAX_LAG_SAMPLES: usize = 64;
 /// via an arbitrarily long trace id.
 const MAX_SAMPLE_TRACE_ID_BYTES: usize = 128;
 
-/// Minimum ingest-clock time between two snapshot rebuilds. The event loop
+/// Minimum reader-clock time between two snapshot rebuilds. The event loop
 /// ingests every batch and a rebuild holds the lock about 90 ms at the pair
 /// cap (`benches/correlator.rs`), so readers share one snapshot a second.
 const SNAPSHOT_MIN_INTERVAL_MS: u64 = 1_000;
@@ -498,10 +498,8 @@ pub struct CrossTraceCorrelator {
     snapshot: Option<Vec<CrossTraceCorrelation>>,
     /// An `ingest` ran since the snapshot was built.
     snapshot_stale: bool,
-    /// Ingest clock when the snapshot was built.
+    /// Reader's clock when the snapshot was built.
     snapshot_built_ms: u64,
-    /// `now_ms` of the latest `ingest`.
-    ingest_now_ms: u64,
     #[cfg(test)]
     snapshot_builds: u32,
 }
@@ -530,7 +528,6 @@ impl CrossTraceCorrelator {
             snapshot: None,
             snapshot_stale: false,
             snapshot_built_ms: 0,
-            ingest_now_ms: 0,
             #[cfg(test)]
             snapshot_builds: 0,
         }
@@ -550,7 +547,6 @@ impl CrossTraceCorrelator {
     pub fn ingest(&mut self, findings: &[Finding], now_ms: u64) -> usize {
         // Even an empty batch moves the ingest clock, which drops pairs.
         self.snapshot_stale = true;
-        self.ingest_now_ms = now_ms;
         self.evict_stale(now_ms);
         let cutoff = now_ms.saturating_sub(self.config.window_ms);
         self.pair_counts
@@ -801,13 +797,13 @@ impl CrossTraceCorrelator {
     /// q-value ascending, then lift and co-occurrence count descending,
     /// then source and target, so truncations keep the most significant.
     /// Rebuilt after an `ingest` at most once per
-    /// [`SNAPSHOT_MIN_INTERVAL_MS`] of ingest clock, otherwise cloned, so a
-    /// read may lag the latest batch by up to that interval.
+    /// [`SNAPSHOT_MIN_INTERVAL_MS`] of the reader's clock `now_ms`, otherwise
+    /// cloned, so a read may lag the latest batch by up to that interval.
+    /// A clock that steps back counts as elapsed, so it never freezes.
     #[must_use]
-    pub fn active_correlations(&mut self) -> Vec<CrossTraceCorrelation> {
+    pub fn active_correlations(&mut self, now_ms: u64) -> Vec<CrossTraceCorrelation> {
         let due = self.snapshot_stale
-            && self.ingest_now_ms.saturating_sub(self.snapshot_built_ms)
-                >= SNAPSHOT_MIN_INTERVAL_MS;
+            && now_ms.abs_diff(self.snapshot_built_ms) >= SNAPSHOT_MIN_INTERVAL_MS;
         if self.snapshot.is_none() || due {
             #[cfg(test)]
             {
@@ -815,9 +811,16 @@ impl CrossTraceCorrelator {
             }
             self.snapshot = Some(self.compute_correlations());
             self.snapshot_stale = false;
-            self.snapshot_built_ms = self.ingest_now_ms;
+            self.snapshot_built_ms = now_ms;
         }
         self.snapshot.clone().unwrap_or_default()
+    }
+
+    /// Drop the snapshot so the next read rebuilds whatever its clock, for
+    /// tests whose reader runs on wall time.
+    #[cfg(test)]
+    pub(crate) fn drop_snapshot(&mut self) {
+        self.snapshot = None;
     }
 
     /// Test every candidate pair, adjust over the whole family, publish.

@@ -434,8 +434,9 @@ impl CorrelationExport {
         if self.closed || self.buffer.is_unsupported() {
             return;
         }
-        let snapshot = self.correlator.lock().await.active_correlations();
-        let mut episodes = self.tracker.observe(&snapshot, current_time_ms());
+        let now_ms = current_time_ms();
+        let snapshot = self.correlator.lock().await.active_correlations(now_ms);
+        let mut episodes = self.tracker.observe(&snapshot, now_ms);
         if draining {
             episodes.extend(self.tracker.close_all());
             self.closed = true;

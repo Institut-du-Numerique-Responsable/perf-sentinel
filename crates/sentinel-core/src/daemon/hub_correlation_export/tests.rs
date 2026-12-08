@@ -388,7 +388,9 @@ pub(crate) fn empty_correlator() -> Arc<tokio::sync::Mutex<CrossTraceCorrelator>
     )))
 }
 
-/// Feed `svc-a` then `svc-b` one second apart, analysed at `now_ms`.
+/// Feed `svc-a` then `svc-b` one second apart, analysed at `now_ms`. The
+/// rounds read on wall time well under the snapshot throttle apart, so the
+/// snapshot is dropped and the next round sees this pair.
 pub(crate) async fn co_occur(correlator: &tokio::sync::Mutex<CrossTraceCorrelator>, now_ms: u64) {
     let finding = |service: &str, at_ms: u64| {
         let mut finding =
@@ -400,6 +402,7 @@ pub(crate) async fn co_occur(correlator: &tokio::sync::Mutex<CrossTraceCorrelato
     let mut correlator = correlator.lock().await;
     let _ = correlator.ingest(&[finding("svc-a", now_ms)], now_ms);
     let _ = correlator.ingest(&[finding("svc-b", now_ms + 1_000)], now_ms);
+    correlator.drop_snapshot();
 }
 
 /// A correlator reporting one pair, `svc-a` then `svc-b`, active now.
