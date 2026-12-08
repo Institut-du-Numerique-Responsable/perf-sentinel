@@ -154,3 +154,7 @@ harness = false
 name = "findings_store"
 harness = false
 required-features = ["daemon"]
+
+[[bench]]
+name = "correlator"
+harness = false

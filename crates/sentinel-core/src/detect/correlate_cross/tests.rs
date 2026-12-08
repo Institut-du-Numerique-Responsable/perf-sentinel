@@ -1554,17 +1554,35 @@ fn lag_over_half_a_stratum_marks_every_pair_approximate() {
     assert!(all.iter().all(|c| c.approximate == Some(true)));
 }
 
-#[test]
-fn snapshot_is_computed_once_per_ingest() {
+/// `coupled_ab`, one read, then an unfollowed svc-a source ingested at
+/// `extra_ms`, and the A -> B source total and build count of a second read.
+fn read_after_extra_source(extra_ms: u64) -> (u32, u32) {
     let mut correlator = CrossTraceCorrelator::new(CorrelationConfig::default());
     coupled_ab(&mut correlator);
     let first = correlator.active_correlations();
-    let second = correlator.active_correlations();
-    assert_eq!(pair_names(&first), pair_names(&second));
+    let pair = find_pair(&first, "svc-a", "svc-b").expect("A -> B");
+    assert_eq!(pair.source_total_occurrences, 10);
     assert_eq!(correlator.snapshot_builds, 1);
-    let _ = correlator.ingest(&[], T0 + 300_000);
-    let _ = correlator.active_correlations();
-    assert_eq!(correlator.snapshot_builds, 2);
+    let a = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
+    let _ = ingest_at(&mut correlator, &[a], extra_ms);
+    let second = correlator.active_correlations();
+    let pair = find_pair(&second, "svc-a", "svc-b").expect("A -> B");
+    (pair.source_total_occurrences, correlator.snapshot_builds)
+}
+
+#[test]
+fn snapshot_is_reused_within_a_second_of_ingest_clock() {
+    // The last coupled ingest, and the build, ran at T0 + 272 s.
+    assert_eq!(
+        read_after_extra_source(T0 + 272_999),
+        (10, 1),
+        "the second read serves the previous snapshot"
+    );
+}
+
+#[test]
+fn snapshot_is_rebuilt_a_second_after_the_last_build() {
+    assert_eq!(read_after_extra_source(T0 + 273_000), (11, 2));
 }
 
 #[test]

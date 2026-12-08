@@ -136,23 +136,26 @@ pub struct CrossTraceCorrelation {
     pub confidence: f64,
     /// Co-occurrences expected if source and target were independent,
     /// summed over the event-time strata. Always set by a 0.52.0 or later
-    /// daemon, absent from older producers.
+    /// daemon, absent from an older producer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_co_occurrences: Option<f64>,
-    /// `co_occurrence_count / expected_co_occurrences`. `None` when the
-    /// expectation is 0.
+    /// `co_occurrence_count / expected_co_occurrences`. Absent when the
+    /// expectation is 0 and from a producer older than 0.52.0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lift: Option<f64>,
     /// Probability of at least `co_occurrence_count` co-occurrences under
-    /// independence, from the stratified event-coincidence test.
+    /// independence, from the stratified event-coincidence test. Absent
+    /// from a producer older than 0.52.0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub p_value: Option<f64>,
     /// `p_value` adjusted for the false discovery rate over every eligible
-    /// pair. The pair is reported when it is at most `fdr_alpha`.
+    /// pair. The pair is reported when it is at most `fdr_alpha`. Absent
+    /// from a producer older than 0.52.0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub q_value: Option<f64>,
     /// `true` when `p_value` is not an exact tail: normal approximation,
     /// overlapping coincidence windows, or a lag over half a stratum.
+    /// Absent from a producer older than 0.52.0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approximate: Option<bool>,
     /// Median event-time lag, in milliseconds, between source and target.
@@ -217,6 +220,11 @@ const MAX_LAG_SAMPLES: usize = 64;
 /// upstream from inflating the daemon's memory and exported report size
 /// via an arbitrarily long trace id.
 const MAX_SAMPLE_TRACE_ID_BYTES: usize = 128;
+
+/// Minimum ingest-clock time between two snapshot rebuilds. The event loop
+/// ingests every batch and a rebuild holds the lock about 90 ms at the pair
+/// cap (`benches/correlator.rs`), so readers share one snapshot a second.
+const SNAPSHOT_MIN_INTERVAL_MS: u64 = 1_000;
 
 /// Count over the last half-to-full window on the shared grid
 /// `event_now_ms / (window_ms / 2)`. Counts on the event clock bounded by
@@ -486,8 +494,14 @@ pub struct CrossTraceCorrelator {
     /// Grid index of the last endpoint prune.
     pruned_idx: u64,
     config: CorrelationConfig,
-    /// Published correlations since the last `ingest`, built on demand.
+    /// Last published correlations, built on demand.
     snapshot: Option<Vec<CrossTraceCorrelation>>,
+    /// An `ingest` ran since the snapshot was built.
+    snapshot_stale: bool,
+    /// Ingest clock when the snapshot was built.
+    snapshot_built_ms: u64,
+    /// `now_ms` of the latest `ingest`.
+    ingest_now_ms: u64,
     #[cfg(test)]
     snapshot_builds: u32,
 }
@@ -514,6 +528,9 @@ impl CrossTraceCorrelator {
             pruned_idx: 0,
             config,
             snapshot: None,
+            snapshot_stale: false,
+            snapshot_built_ms: 0,
+            ingest_now_ms: 0,
             #[cfg(test)]
             snapshot_builds: 0,
         }
@@ -532,7 +549,8 @@ impl CrossTraceCorrelator {
     #[must_use = "the eviction count feeds perf_sentinel_correlator_pairs_evicted_total"]
     pub fn ingest(&mut self, findings: &[Finding], now_ms: u64) -> usize {
         // Even an empty batch moves the ingest clock, which drops pairs.
-        self.snapshot = None;
+        self.snapshot_stale = true;
+        self.ingest_now_ms = now_ms;
         self.evict_stale(now_ms);
         let cutoff = now_ms.saturating_sub(self.config.window_ms);
         self.pair_counts
@@ -782,15 +800,22 @@ impl CrossTraceCorrelator {
     /// Return the correlations that pass the false-discovery-rate gate, by
     /// q-value ascending, then lift and co-occurrence count descending,
     /// then source and target, so truncations keep the most significant.
-    /// Built once per `ingest`, then cloned.
+    /// Rebuilt after an `ingest` at most once per
+    /// [`SNAPSHOT_MIN_INTERVAL_MS`] of ingest clock, otherwise cloned, so a
+    /// read may lag the latest batch by up to that interval.
     #[must_use]
     pub fn active_correlations(&mut self) -> Vec<CrossTraceCorrelation> {
-        if self.snapshot.is_none() {
+        let due = self.snapshot_stale
+            && self.ingest_now_ms.saturating_sub(self.snapshot_built_ms)
+                >= SNAPSHOT_MIN_INTERVAL_MS;
+        if self.snapshot.is_none() || due {
             #[cfg(test)]
             {
                 self.snapshot_builds += 1;
             }
             self.snapshot = Some(self.compute_correlations());
+            self.snapshot_stale = false;
+            self.snapshot_built_ms = self.ingest_now_ms;
         }
         self.snapshot.clone().unwrap_or_default()
     }
