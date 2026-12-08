@@ -670,6 +670,26 @@ impl Config {
             "TTL above 10min keeps near-dead traces in the active set",
         );
         self.warn_correlation_lag_vs_stratum();
+        self.warn_long_correlation_window();
+    }
+
+    /// Past an hour the snapshot rebuild, which walks every candidate pair's
+    /// occupied strata under the correlator lock, and each endpoint's strata
+    /// grow with the window.
+    fn warn_long_correlation_window(&self) {
+        let c = &self.daemon.correlation;
+        if c.enabled {
+            warn_outside_comfort_zone(
+                "correlation.window_minutes",
+                &(c.window_ms / 60_000),
+                &1,
+                &60,
+                "",
+                "each snapshot rebuild walks every candidate pair's occupied 30 s strata under the \
+                 correlator lock, up to 2 880 per pair at a day, and each endpoint keeps two 16-byte \
+                 counts per occupied stratum, about 90 KiB per day of window",
+            );
+        }
     }
 
     /// A lag beyond half a stratum reaches past the next stratum, which the

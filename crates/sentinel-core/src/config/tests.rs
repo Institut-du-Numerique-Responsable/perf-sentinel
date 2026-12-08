@@ -476,6 +476,66 @@ fn correlation_lag_above_half_a_stratum_loads_with_a_warning() {
     assert_eq!(config.daemon.correlation.lag_threshold_ms, 20_000);
 }
 
+/// Warning messages emitted on this thread while `f` runs.
+fn warnings_during(f: impl FnOnce()) -> Vec<String> {
+    use std::sync::{Arc, Mutex};
+    use tracing::field::{Field, Visit};
+    use tracing::span::{Attributes, Id, Record};
+
+    #[derive(Default)]
+    struct Capture(Mutex<Vec<String>>);
+    struct Message<'a>(&'a mut String);
+    impl Visit for Message<'_> {
+        fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
+            if field.name() == "message" {
+                *self.0 = format!("{value:?}");
+            }
+        }
+    }
+    impl tracing::Subscriber for Capture {
+        fn enabled(&self, metadata: &tracing::Metadata<'_>) -> bool {
+            *metadata.level() == tracing::Level::WARN
+        }
+        fn new_span(&self, _: &Attributes<'_>) -> Id {
+            Id::from_u64(1)
+        }
+        fn record(&self, _: &Id, _: &Record<'_>) {}
+        fn record_follows_from(&self, _: &Id, _: &Id) {}
+        fn event(&self, event: &tracing::Event<'_>) {
+            let mut message = String::new();
+            event.record(&mut Message(&mut message));
+            self.0.lock().unwrap().push(message);
+        }
+        fn enter(&self, _: &Id) {}
+        fn exit(&self, _: &Id) {}
+    }
+
+    let capture = Arc::new(Capture::default());
+    tracing::subscriber::with_default(Arc::clone(&capture), f);
+    capture.0.lock().unwrap().clone()
+}
+
+#[test]
+fn correlation_window_over_an_hour_warns_about_rebuild_and_memory() {
+    let warnings = |toml: &str| warnings_during(|| drop(load_from_str(toml).unwrap()));
+    let long = warnings("[daemon.correlation]\nenabled = true\nwindow_minutes = 61");
+    let warning = long
+        .iter()
+        .find(|w| w.contains("correlation.window_minutes"))
+        .unwrap_or_else(|| panic!("no window warning in {long:?}"));
+    assert!(warning.contains("snapshot rebuild"), "{warning}");
+    assert!(warning.contains("90 KiB per day"), "{warning}");
+    let quiet = |toml| {
+        let all = warnings(toml);
+        assert!(
+            !all.iter().any(|w| w.contains("correlation.window_minutes")),
+            "{toml}: {all:?}"
+        );
+    };
+    quiet("[daemon.correlation]\nenabled = true\nwindow_minutes = 60");
+    quiet("[daemon.correlation]\nenabled = false\nwindow_minutes = 1440");
+}
+
 #[test]
 fn correlation_window_minutes_bounded() {
     let parse = |minutes: u64| {
