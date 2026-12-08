@@ -10,6 +10,19 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.52.0]
+
+### Changed
+
+- **`appVersion` moves to `0.52.0`.** Cross-trace correlations are published
+  on the q-value of a stratified coincidence test instead of their
+  confidence, set by `[daemon.correlation] fdr_alpha` (default 0.05) and
+  `fdr_method` (`"bh"` or `"by"`), and `min_confidence` is deprecated.
+  Acknowledgments take an optional kind (`false_positive`, `intentional`,
+  `other`).
+- The commented `[daemon.correlation]` example documents `fdr_alpha` and
+  `fdr_method`. No value or template changes.
+
 ## [0.51.1]
 
 ### Changed
