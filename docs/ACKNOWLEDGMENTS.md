@@ -68,6 +68,7 @@ expires_at = "2026-12-31"  # Optional, omit for permanent.
 # Optional: lets the unmatched warning tell "fixed" from "did not run".
 service = "order-service"
 source_endpoint = "POST /api/orders"
+kind = "intentional"  # Optional: false_positive, intentional or other.
 
 [[acknowledged]]
 signature = "slow_sql:report-service:GET__api_reports:deadbeefdeadbeefdeadbeefdeadbeef"
@@ -88,8 +89,21 @@ reason = "Long-running aggregation, accepted by product."
 | `expires_at`      | no       | ISO 8601 date `YYYY-MM-DD`. Validated at load time. Omit for a permanent ack.                                                 |
 | `service`         | no       | The finding's `service`, verbatim. With `source_endpoint`, lets the unmatched warning say whether the endpoint was exercised. |
 | `source_endpoint` | no       | The finding's `source_endpoint`, verbatim (e.g. `GET /api/orders`).                                                           |
+| `kind`            | no       | Why the finding was acknowledged: `false_positive`, `intentional` or `other` (see [Ack kinds](#ack-kinds)).                    |
 
 A missing required field fails the run with a clear error so a typo does not silently widen the acked set.
+
+### Ack kinds
+
+| `kind`           | Meaning                                                         |
+|------------------|-----------------------------------------------------------------|
+| `false_positive` | False positive: the pattern is not there, the detector is wrong |
+| `intentional`    | Intentional: the pattern is real and kept on purpose            |
+| `other`          | Other: deferred, duplicate, out of scope                        |
+
+The CLI spelling `false-positive` is accepted too. Any other value fails the load, and the error names the accepted values. A file without `kind` keeps its meaning: its acks read as written before kinds existed. The kind is not part of the signature, so adding one to an existing ack changes nothing it suppresses.
+
+Coverity's triage classification sets the precedent: it keeps "False Positive" apart from "Intentional" ([Imtiaz et al. 2019](SOURCES.md#imtiaz-et-al-2019), section III.A, doi:10.1109/ISSRE.2019.00040). The Hub will count kinds per detector and derive an observed detector precision from them, among acknowledged findings, not among all findings. That precision will carry a Wilson score interval ([Wilson 1927](SOURCES.md#wilson-1927); [Brown, Cai, DasGupta 2001](SOURCES.md#brown-cai-dasgupta-2001)). It is a ratio among the findings that got a typed ack, as Tricorder's not-useful rate is a ratio among the findings a developer clicked ([Sadowski et al. 2015](SOURCES.md#sadowski-et-al-2015)), and a `false_positive` label can hide a true error the user misunderstood ([Bessey et al. 2010](SOURCES.md#bessey-et-al-2010)).
 
 ## Signature format
 
@@ -178,7 +192,7 @@ Revert the commit. The next CI run will re-surface the finding.
 Yes, since 0.5.20. `POST /api/findings/{sig}/ack` creates, `DELETE /api/findings/{sig}/ack` revokes, `GET /api/acks` lists the runtime acks, and the active TOML baseline too with `?include_toml=true` (since 0.24.0). The CLI exposes the same surface via `perf-sentinel ack create / revoke / list` (since 0.5.22). Auth via `PERF_SENTINEL_DAEMON_API_KEY` or `--api-key-file`.
 
 **Q: Does `inspect` (TUI) honor acknowledgments?**
-Yes, the TOML CI flags apply. Since 0.5.24, `perf-sentinel query inspect` (live daemon mode) also exposes `a` to acknowledge the highlighted finding via the daemon API and `u` to revoke, with a modal form for reason / expires / by.
+Yes, the TOML CI flags apply. Since 0.5.24, `perf-sentinel query inspect` (live daemon mode) also exposes `a` to acknowledge the highlighted finding via the daemon API and `u` to revoke, with a modal form for reason / kind / expires / by.
 
 **Q: Does the HTML dashboard surface ack metadata?**
 Yes. The static report shows `acknowledged_findings` in the embedded JSON payload (`--show-acknowledged` to keep them in the visible list). Since 0.5.23, `perf-sentinel report --daemon-url <url>` flips the dashboard into live mode: per-finding `Ack` buttons, an `Acks` tab listing active acks with per-row `Revoke`, and a `Show acknowledged` toggle in the Findings panel. See the visual reference at the top of this page.

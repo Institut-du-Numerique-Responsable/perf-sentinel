@@ -15,6 +15,8 @@ use tokio::fs::{File, OpenOptions};
 use tokio::io::{AsyncWriteExt, BufReader};
 use tokio::sync::{Mutex, RwLock};
 
+use crate::acknowledgments::AckKind;
+
 /// Hard cap on the JSONL file size. A daemon that accumulates this much
 /// churn without a restart should restart anyway. The startup
 /// compaction reclaims the space.
@@ -65,6 +67,10 @@ pub struct AckEntry {
         with = "crate::time::rfc3339_serde::option"
     )]
     pub expires_at: Option<Timestamp>,
+    /// Why the finding was acked. Absent on lines written before kinds
+    /// existed, and only written when set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<AckKind>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -242,6 +248,7 @@ impl AckStore {
             reason: None,
             at: Timestamp::now(),
             expires_at: None,
+            kind: None,
         };
         append_line(&mut file, &entry).await?;
         new_map.remove(signature);
@@ -664,6 +671,7 @@ mod tests {
             reason: Some("test".to_string()),
             at: Timestamp::now(),
             expires_at: None,
+            kind: None,
         }
     }
 
@@ -802,6 +810,46 @@ mod tests {
         let active = store.list_active().await;
         assert_eq!(active.len(), 1);
         assert_eq!(active[0].signature, sig);
+    }
+
+    #[tokio::test]
+    async fn a_kind_survives_replay_and_compaction() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("acks.jsonl");
+        let sig = valid_sig("foo:svc:_endpoint");
+        {
+            let store = AckStore::new(path.clone()).await.unwrap();
+            let entry = AckEntry {
+                kind: Some(AckKind::Intentional),
+                ..sample_entry(&sig, AckAction::Ack)
+            };
+            store.ack(entry).await.unwrap();
+            let content = tokio::fs::read_to_string(&path).await.unwrap();
+            assert!(content.contains("\"kind\":\"intentional\""), "{content}");
+        }
+        // The reopen replays, then rewrites the file compacted.
+        let store = AckStore::new(path.clone()).await.unwrap();
+        assert_eq!(
+            store.list_active().await[0].kind,
+            Some(AckKind::Intentional)
+        );
+        let content = tokio::fs::read_to_string(&path).await.unwrap();
+        assert!(content.contains("\"kind\":\"intentional\""), "{content}");
+    }
+
+    #[tokio::test]
+    async fn a_line_written_before_kinds_replays_untyped() {
+        let dir = TempDir::new().unwrap();
+        let path = dir.path().join("acks.jsonl");
+        let line = r#"{"action":"ack","signature":"n_plus_one_sql:svc:GET_/x:0123456789abcdef0123456789abcdef","by":"a","at":"2026-01-01T00:00:00Z"}"#;
+        tokio::fs::write(&path, format!("{line}\n")).await.unwrap();
+        let store = AckStore::new(path.clone()).await.unwrap();
+        let active = store.list_active().await;
+        assert_eq!(active.len(), 1);
+        assert_eq!(active[0].kind, None);
+        // Compaction does not invent the key either.
+        let content = tokio::fs::read_to_string(&path).await.unwrap();
+        assert!(!content.contains("kind"), "{content}");
     }
 
     #[tokio::test]

@@ -1679,6 +1679,7 @@ pub(crate) mod tests {
                         expires_at: None,
                         service: None,
                         source_endpoint: None,
+                        kind: None,
                     },
                     expires_at_dt: None,
                 },

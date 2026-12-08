@@ -1033,6 +1033,7 @@ mod tests {
                 expires_at: None,
                 service: None,
                 source_endpoint: None,
+                kind: None,
             },
         };
         let result = acknowledged_finding_to_result(&ack);

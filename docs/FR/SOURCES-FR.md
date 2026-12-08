@@ -67,7 +67,7 @@ Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr_dark.svg">
-  <img alt="Carte des sources : les six étapes de la chaîne, de l'ingestion aux statistiques du corrélateur et du Hub, chacune reliée au domaine du registre qui la soutient et au statut que portent la plupart de ses entrées. L'énergie E et les statistiques s'appuient sur des travaux à comité de lecture, l'intensité I et le PUE sur des jeux de données, le carbone embarqué M sur des normes et des guides. L'ingestion n'a pas de domaine, la détection n'a pas encore d'entrée, et les facteurs de jugement alimentent toutes les étapes sauf l'ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr.svg">
+  <img alt="Carte des sources : les six étapes de la chaîne, de l'ingestion aux statistiques du corrélateur et du Hub, chacune reliée au domaine du registre qui la soutient et au statut que portent la plupart de ses entrées. L'énergie E et les statistiques s'appuient sur des travaux évalués par les pairs, la qualité de la détection sur des travaux évalués par les pairs consacrés au tri des alertes par les développeurs et à l'usage de l'analyse statique, l'intensité I et le PUE sur des jeux de données, le carbone embarqué M sur des normes et des guides. L'ingestion n'a pas de domaine, et les facteurs de jugement alimentent toutes les étapes sauf l'ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr.svg">
 </picture>
 
 ## Ce que Perf Sentinel ne prétend pas savoir
@@ -646,7 +646,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 ## Statistiques : corrélation, taux et proportions
 
-*Utilisé pour :* le corrélateur cross-trace et les statistiques du Hub.
+*Utilisé pour :* le corrélateur cross-trace, les statistiques du Hub et la précision des détecteurs dans le Hub.
 
 ### Benjamini, Yekutieli 2001
 
@@ -656,6 +656,15 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Établit :** Quand les statistiques de test sont positivement dépendantes par régression sur le sous-ensemble des hypothèses nulles vraies (PRDS), la procédure de Benjamini-Hochberg contrôle le taux de fausses découvertes à (m0/m)·q au plus, statistiques discrètes comprises (théorème 1.2). Appliquée avec q divisé par la somme des 1/i pour i de 1 à m, elle le contrôle sous toute dépendance (théorème 1.3).
 - **Utilisée dans Perf Sentinel pour :** `fdr_method = "bh"` et `"by"` du corrélateur cross-trace, `stats::q_values` dans `detect/correlate_cross/stats.rs`, [04-DETECTION-FR.md, test de significativité et publication](design/04-DETECTION-FR.md#test-de-significativité-et-publication), [LIMITATIONS-FR.md, corrélation cross-trace](LIMITATIONS-FR.md#corrélation-cross-trace).
 - **Ne soutient pas :** une preuve que les comptes de coïncidences du corrélateur sont PRDS (deux paires qui partagent une source partagent son compte), ni un taux de fausses découvertes d'un instantané à l'autre.
+
+### Brown, Cai, DasGupta 2001
+
+- **Référence :** L. D. Brown, T. T. Cai, A. DasGupta, "Interval Estimation for a Binomial Proportion", Statistical Science 16(2), p. 101-133, 2001. doi:10.1214/ss/1009213286
+- **Statut :** revue à comité de lecture
+- **Lecture :** quelques sections, le résumé sur JSTOR et la section 5, « Concluding Remarks », p. 115 du PDF publié, dans une copie d'auteur archivée, vérifié en 2026-12.
+- **Établit :** Pour une proportion binomiale, les auteurs recommandent l'intervalle de Wilson ou l'intervalle de Jeffreys à queues égales quand n ≤ 40, l'intervalle d'Agresti-Coull quand n ≥ 40, et ils déconseillent l'intervalle de Wald standard, dont ils jugent les performances mauvaises (section 5, p. 115).
+- **Utilisée dans Perf Sentinel pour :** l'intervalle autour de la précision observée des détecteurs dans le Hub, [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
+- **Ne soutient pas :** un intervalle pour les findings que personne n'a acquittés : l'intervalle traite les acquittements comptés comme des épreuves binomiales, ce que n'est pas un ensemble d'acquittements volontaires et autosélectionnés.
 
 ### Donges et al. 2016
 
@@ -693,6 +702,15 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Utilisée dans Perf Sentinel pour :** le `lift` du corrélateur cross-trace, [04-DETECTION-FR.md, test de significativité et publication](design/04-DETECTION-FR.md#test-de-significativité-et-publication).
 - **Ne soutient pas :** le lift du corrélateur comme rapport d'un tableau de contingence : c'est son analogue pour les coïncidences, les co-occurrences observées sur le compte attendu par hasard.
 
+### Wilson 1927
+
+- **Référence :** E. B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference", Journal of the American Statistical Association 22(158), p. 209-212, 1927. doi:10.1080/01621459.1927.10502953
+- **Statut :** revue à comité de lecture
+- **Lecture :** texte intégral, le scan JSTOR des p. 209-212, dans le domaine public aux États-Unis depuis 2023, hébergé sur statisticshowto.com, vérifié en 2026-12. La version de Taylor & Francis n'a pas été lue. Le texte paraît sous la rubrique « NOTES » de la revue, et il n'a pas pu être établi que JASA l'ait fait relire en 1927.
+- **Établit :** Résoudre (p0 − p)² = λ²pq/n pour le taux réel p donne un intervalle centré en (p0 + t/2)/(1 + t), avec t = λ²/n, tiré vers 1/2, que Wilson appelle « the proper form of probable inference » à la place de p0 ± λσ0 (p. 209-210). Sans aucun succès, il garde la borne supérieure λ²/(n + λ²) (p. 211).
+- **Utilisée dans Perf Sentinel pour :** l'intervalle de score de Wilson autour de la précision observée des détecteurs dans le Hub, [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
+- **Ne soutient pas :** une propriété de couverture de l'intervalle : la note n'en calcule aucune. Ni des épreuves binomiales pour des données surdispersées : Wilson élargit λ quand la dispersion est supernormale (p. 212).
+
 ### Przyborowski, Wilenski 1940
 
 - **Référence :** J. Przyborowski, H. Wilenski, "Homogeneity of results in testing samples from Poisson series: with an application to testing clover seed for dodder", Biometrika 31(3-4), p. 313-323, 1940. doi:10.1093/biomet/31.3-4.313
@@ -714,9 +732,34 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 ## Qualité de la détection et retours des développeurs
 
-*Utilisé pour :* la détection.
+*Utilisé pour :* la détection et la précision observée des détecteurs dans le Hub.
 
-Aucune entrée pour l'instant.
+### Bessey et al. 2010
+
+- **Référence :** A. Bessey, K. Block, B. Chelf, A. Chou, B. Fulton, S. Hallem, C. Henri-Gros, A. Kamsky, S. McPeak, D. Engler, "A Few Billion Lines of Code Later: Using Static Analysis to Find Bugs in the Real World", Communications of the ACM 53(2), p. 66-75, 2010. doi:10.1145/1646353.1646374
+- **Statut :** revue à comité de lecture
+- **Lecture :** texte intégral, la version web sur cacm.acm.org, sans les images de code, les figures 1-2 et le tableau, vérifié en 2026-12. L'article paraît comme « Contributed Article » de CACM. La lettre de l'éditeur de CACM de mars 2009 ([Vardi 2009](https://cacm.acm.org/opinion/yes-it-can-be-done/)) dit que chaque soumission va à un éditeur associé qui supervise une relecture savante, et aucune trace de la relecture de cet article n'a été vue.
+- **Établit :** Les utilisateurs de Coverity étiquettent les rapports d'erreur stockés comme vraies erreurs ou comme faux positifs, et les étiquettes sont réappliquées quand le même rapport revient à une analyse suivante (Introduction). Selon les auteurs, un utilisateur étiquette fausse une erreur qu'il ne comprend pas, si bien qu'une étiquette de faux positif peut cacher une vraie erreur (False Positives). Ils visent moins de 20 % de faux positifs pour les vérificateurs stables (False Positives). L'article est un retour d'expérience d'un éditeur de logiciel : des anecdotes et des objectifs, aucun taux de faux positifs mesuré.
+- **Utilisée dans Perf Sentinel pour :** la lecture du type `false_positive` et de la précision observée des détecteurs dans le Hub, [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
+- **Ne soutient pas :** le type `false_positive` comme mesure d'une erreur technique : de l'aveu même des auteurs, de vraies erreurs mal comprises sont étiquetées faux positifs (Bugs, False Positives). Ni un taux de faux positifs mesuré : l'article n'en donne aucun.
+
+### Imtiaz et al. 2019
+
+- **Référence :** N. Imtiaz, B. Murphy, L. Williams, "How Do Developers Act on Static Analysis Alerts? An Empirical Study of Coverity Usage", IEEE ISSRE 2019, p. 323-333. doi:10.1109/ISSRE.2019.00040
+- **Statut :** conférence à comité de lecture
+- **Lecture :** texte intégral, copie camera-ready des auteurs, vérifié en 2026-12. La version IEEE n'a pas été lue.
+- **Établit :** Les étiquettes de tri de Coverity séparent « False Positive », une alerte fausse par une limite de l'outil, et « Intentional », une alerte juste sur du code écrit ainsi exprès (section III.A). Sur cinq projets open source, 15,2 % à 56,5 % des alertes étaient triées (section III.C).
+- **Utilisée dans Perf Sentinel pour :** les trois types d'acquittement, [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
+- **Ne soutient pas :** une précision sur l'ensemble des findings : les développeurs ne trient qu'une partie des alertes, et une alerte disparue n'est pas une alerte corrigée (section III.B).
+
+### Sadowski et al. 2015
+
+- **Référence :** C. Sadowski, J. van Gogh, C. Jaspan, E. Söderberg, C. Winter, "Tricorder: Building a Program Analysis Ecosystem", IEEE/ACM ICSE 2015, p. 598-608. doi:10.1109/ICSE.2015.76
+- **Statut :** conférence à comité de lecture
+- **Lecture :** texte intégral, la copie hébergée par Google Research, vérifié en 2026-12. La version IEEE n'a pas été lue.
+- **Établit :** Tricorder appelle faux positif effectif tout rapport sur lequel un développeur choisit de ne pas agir, quelle que soit sa justesse technique (section III.A). Son taux « not useful » par analyseur divise les clics NOT USEFUL par les clics NOT USEFUL, PLEASE FIX et APPLY FIX, si bien que le dénominateur ne compte que les findings cliqués, et un taux de 10 % ou plus met l'analyseur sous surveillance (section IV.E).
+- **Utilisée dans Perf Sentinel pour :** la précision observée des détecteurs dans le Hub, une part parmi les findings qui ont reçu un acquittement typé, [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
+- **Ne soutient pas :** un intervalle pour le taux tiré des clics : l'article n'en donne aucun, et l'échantillon statistiquement fondé qu'il mentionne concerne la vérification manuelle avant le lancement (section IV.C).
 
 <a id="reference-frameworks"></a>
 
@@ -807,6 +850,7 @@ Chaque chiffre du moteur, avec sa valeur et les entrées sur lesquelles il repos
 | 1000 opérations ; 10 et 0,1 | 1000; 10; 0.1 | `MIN_CALIBRATION_OPS`, `MAX_PLAUSIBLE_FACTOR`, `MIN_PLAUSIBLE_FACTOR` | `calibrate.rs` | E | jugement | « A judgement threshold, not a statistical bound ». | — | — | vérifié |
 | IIS 2 ; 5 ; 10 et taux de gaspillage 0,10 ; 0,30 ; 0,50 | 2; 5; 10; 0.10; 0.30; 0.50 | `IIS_MODERATE`, `IIS_HIGH`, `IIS_CRITICAL`, `WASTE_RATIO_MODERATE`, `WASTE_RATIO_HIGH`, `WASTE_RATIO_CRITICAL` | `report/interpret.rs` | détection | jugement | Bandes d'interprétation, « heuristic, not empirical ». IIS 5 vaut `n_plus_one_threshold` et IIS 10 `CRITICAL_OCCURRENCE_THRESHOLD` par choix, le gaspillage 0,30 vaut `io_waste_ratio_max`. | — | — | vérifié |
 | ratios 3 et 1,5 ; saturation 0,9 ; 2 incidents antérieurs ; part 0,5 ; facteur 2 | — | `HighIntensityRatio`, `MediumIntensityRatio`, `SaturationBoost`, `RecurrenceMinEarlier`, `RecurrenceHighShare`, `RecurrenceHighFactor` | Hub, [`Links/IncidentLinkRules.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Links/IncidentLinkRules.cs) | détection | jugement | Règles de liaison des incidents du Hub, sans source. | — | — | non vérifié par la CI |
+| 5 acquittements typés | 5 | `DetectorPrecision.MinTypedAcks` | Hub, `Recaps/DetectorPrecision.cs` | détection | jugement | Acquittements typés qu'un détecteur doit réunir avant que le Hub n'affiche sa précision observée. À venir : `Recaps/DetectorPrecision.cs` n'existe pas encore. Un choix de la spécification, sans source. | — | — | non vérifié par la CI |
 | 7 jours avant le jour où l'action a été terminée | 7 | `ActionConfirmation.PreDays` | Hub, [`Recaps/ActionConfirmation.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/ActionConfirmation.cs) | détection | jugement | Les jours scellés auxquels la confirmation d'une action terminée compare les jours qui la suivent, sans source. | — | — | non vérifié par la CI |
 | intervalle à 95 %, α 0,05 | 0.05 | `RateRatio.Compare` `alpha` | Hub, [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs) | détection | jugement | Le risque du test des tendances et de la confirmation, la valeur par défaut que gardent les deux appelants : une tendance ne vaut hausse ou baisse que si l'intervalle à 95 % du rapport de taux est tout entier au-dessus ou au-dessous de 1, et une action terminée n'est confirmée que si sa borne haute est sous 1. Un niveau conventionnel, qu'aucune source ne fixe. | — | — | non vérifié par la CI |
 | n ≥ ⌈ln(α/2) / ln(max(θ0, 1−θ0))⌉, 6 à expositions égales | — | `RateRatio.EnoughData` | Hub, [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs) | détection | jugement | Le plus petit total de détections pour lequel le côté le plus lourd du partage peut atteindre α dans le test central : en dessous, aucun partage ne peut valoir hausse ou baisse, et la tendance vaut `not_enough_data`. Déduit de la p-value centrale de [Fay 2010](#fay-2010), appliqué aux tendances seulement. | [Fay 2010](#fay-2010) | [Gu et al. 2008](#gu-et-al-2008) | non vérifié par la CI |

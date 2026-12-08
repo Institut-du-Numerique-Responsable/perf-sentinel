@@ -616,6 +616,7 @@
   dialog.ps-modal .ps-modal-btn:hover { border-color: var(--border-2); color: var(--text); }
   dialog.ps-modal .ps-modal-btn.primary { background: var(--brand); color: #fff; border: 0; font-weight: 600; }
   dialog.ps-modal .ps-modal-scope { display: none; margin: 8px 0 0; padding: 8px 10px; font-size: 11px; background: var(--surface-2); color: var(--text-2); border-radius: var(--r-sm); }
+  dialog.ps-modal .ps-modal-hint { margin: 6px 0 0; padding-left: 16px; font-size: 11px; line-height: 1.5; color: var(--text-2); }
   dialog.ps-modal .ps-modal-error { display: none; margin-top: 10px; padding: 8px 10px; font-size: 11px; background: var(--crit-bg); color: var(--crit-fg); border-radius: var(--r-sm); }
 
   /* -------- live mode -------- */
@@ -965,7 +966,7 @@
   <div id="panel-acknowledgments" role="tabpanel" aria-labelledby="tab-acknowledgments" class="ps-panel ps-panel-narrow" style="display: none;">
     <div class="ps-card" id="acks-card" style="display: none;">
       <table class="ps-table" id="acks-table">
-        <thead><tr><th>Signature</th><th style="width: 140px;">By</th><th>Reason</th><th style="width: 120px;">Expires</th><th style="width: 90px;"></th></tr></thead>
+        <thead><tr><th scope="col">Signature</th><th scope="col" style="width: 140px;">By</th><th scope="col" style="width: 130px;">Kind</th><th scope="col">Reason</th><th scope="col" style="width: 120px;">Expires</th><th scope="col" style="width: 90px;"></th></tr></thead>
         <tbody id="acks-body"></tbody>
       </table>
     </div>
@@ -1022,12 +1023,26 @@
 <dialog id="ack-modal" class="ps-modal" aria-labelledby="ack-modal-title">
   <button type="button" class="ps-modal-close" id="ack-modal-close" aria-label="Close">x</button>
   <h2 id="ack-modal-title">Acknowledge finding</h2>
-  <form id="ack-modal-form">
+  <form id="ack-modal-form" novalidate>
     <label for="ack-modal-sig">Signature</label>
     <input type="text" id="ack-modal-sig" readonly />
     <p class="ps-modal-scope" id="ack-modal-scope"></p>
     <label for="ack-modal-reason">Reason</label>
     <textarea id="ack-modal-reason" required></textarea>
+    <label for="ack-modal-kind">Kind</label>
+    <!-- Short option text: the full labels clip in a closed select on a
+         phone-width dialog, so they live in the hint the select points to. -->
+    <select id="ack-modal-kind" required aria-describedby="ack-modal-kind-hint">
+      <option value="" selected>Choose a kind</option>
+      <option value="false_positive">False positive</option>
+      <option value="intentional">Intentional</option>
+      <option value="other">Other</option>
+    </select>
+    <ul class="ps-modal-hint" id="ack-modal-kind-hint">
+      <li>False positive: the pattern is not there, the detector is wrong</li>
+      <li>Intentional: the pattern is real and kept on purpose</li>
+      <li>Other: deferred, duplicate, out of scope</li>
+    </ul>
     <label for="ack-modal-expires">Expires</label>
     <select id="ack-modal-expires">
       <option value="">Never (permanent)</option>
@@ -6760,6 +6775,21 @@
     }
   }
 
+  // Same short labels as the modal's options.
+  var ACK_KIND_LABELS = {
+    false_positive: "False positive",
+    intentional: "Intentional",
+    other: "Other"
+  };
+
+  // An ack written before kinds shows "-". A kind newer than this page shows
+  // as sent, so it is not mistaken for an untyped ack. The own-property
+  // check keeps a kind like "constructor" off the prototype.
+  function ackKindLabel(kind) {
+    if (!kind) return "-";
+    return Object.prototype.hasOwnProperty.call(ACK_KIND_LABELS, kind) ? ACK_KIND_LABELS[kind] : String(kind);
+  }
+
   function buildAckRow(ack) {
     var tr = document.createElement("tr");
     var sig = document.createElement("td");
@@ -6768,6 +6798,9 @@
     var by = document.createElement("td");
     by.textContent = ack.by || "-";
     tr.appendChild(by);
+    var kind = document.createElement("td");
+    kind.textContent = ackKindLabel(ack.kind);
+    tr.appendChild(kind);
     var reason = document.createElement("td");
     reason.textContent = ack.reason || "";
     tr.appendChild(reason);
@@ -6844,12 +6877,18 @@
     var sigInput = document.getElementById("ack-modal-sig");
     var reasonInput = document.getElementById("ack-modal-reason");
     var byInput = document.getElementById("ack-modal-by");
+    var kindInput = document.getElementById("ack-modal-kind");
     var err = document.getElementById("ack-modal-error");
     var scope = document.getElementById("ack-modal-scope");
     if (!dlg || !sigInput || !reasonInput) return;
     sigInput.value = sig;
     reasonInput.value = "";
     if (byInput) byInput.value = "";
+    if (kindInput) kindInput.value = "";
+    ACK_CHECKED_FIELDS.forEach(function (id) {
+      var field = document.getElementById(id);
+      if (field) clearAckFieldError(field);
+    });
     if (err) { err.style.display = "none"; err.textContent = ""; }
     if (scope) {
       var text = ackScopeText(sig);
@@ -6884,17 +6923,67 @@
     var reason = ((document.getElementById("ack-modal-reason") || {}).value || "").trim();
     var expiresValue = (document.getElementById("ack-modal-expires") || {}).value || "";
     var by = ((document.getElementById("ack-modal-by") || {}).value || "").trim();
+    var kind = (document.getElementById("ack-modal-kind") || {}).value || "";
     var err = document.getElementById("ack-modal-error");
     if (!sig) return;
     if (!reason) {
-      if (err) { err.textContent = "Reason is required."; err.style.display = "block"; }
+      refuseAckModal(err, "ack-modal-reason", "Reason is required.");
       return;
     }
-    var body = { reason: reason };
+    if (!kind) {
+      refuseAckModal(err, "ack-modal-kind", "Kind is required.");
+      return;
+    }
+    var body = { reason: reason, kind: kind };
     if (by) body.by = by;
     var expiresIso = expiresIsoFromShortcut(expiresValue);
     if (expiresIso) body.expires_at = expiresIso;
     postAck(sig, body, err);
+  }
+
+  var ACK_CHECKED_FIELDS = ["ack-modal-reason", "ack-modal-kind"];
+
+  // The form is novalidate so the message lands in the alert region rather
+  // than a browser bubble; focus moves to the field, as the bubble did.
+  // Moving focus can cut the alert short, so the field also points at the
+  // message and says it is invalid.
+  function refuseAckModal(errEl, fieldId, message) {
+    if (errEl) { errEl.textContent = message; errEl.style.display = "block"; }
+    // Only the refused field points at the message.
+    ACK_CHECKED_FIELDS.forEach(function (id) {
+      if (id !== fieldId) {
+        var other = document.getElementById(id);
+        if (other) clearAckFieldError(other);
+      }
+    });
+    var field = document.getElementById(fieldId);
+    if (!field) return;
+    var ids = (field.getAttribute("aria-describedby") || "").split(" ").filter(Boolean);
+    if (ids.indexOf("ack-modal-error") === -1) ids.push("ack-modal-error");
+    field.setAttribute("aria-describedby", ids.join(" "));
+    field.setAttribute("aria-invalid", "true");
+    field.focus();
+  }
+
+  function clearAckFieldError(field) {
+    var ids = (field.getAttribute("aria-describedby") || "").split(" ").filter(function (id) {
+      return id && id !== "ack-modal-error";
+    });
+    if (ids.length) field.setAttribute("aria-describedby", ids.join(" "));
+    else field.removeAttribute("aria-describedby");
+    field.removeAttribute("aria-invalid");
+  }
+
+  // Fixing the refused field takes its message away with it.
+  function wireAckFieldErrorReset(field) {
+    var reset = function () {
+      if (field.getAttribute("aria-invalid") !== "true") return;
+      clearAckFieldError(field);
+      var err = document.getElementById("ack-modal-error");
+      if (err) { err.style.display = "none"; err.textContent = ""; }
+    };
+    field.addEventListener("input", reset);
+    field.addEventListener("change", reset);
   }
 
   function postAck(sig, body, errEl) {
@@ -7112,6 +7201,10 @@
     var cancel = document.getElementById("ack-modal-cancel");
     var close = document.getElementById("ack-modal-close");
     if (form) form.addEventListener("submit", submitAckModal);
+    ACK_CHECKED_FIELDS.forEach(function (id) {
+      var field = document.getElementById(id);
+      if (field) wireAckFieldErrorReset(field);
+    });
     if (cancel) cancel.addEventListener("click", closeAckModal);
     if (close) close.addEventListener("click", closeAckModal);
   }

@@ -68,6 +68,7 @@ expires_at = "2026-12-31"  # Optionnel, omettre pour rendre l'ack permanent.
 # Optionnel : permet au warning unmatched de distinguer "corrigé" de "pas rejoué".
 service = "order-service"
 source_endpoint = "POST /api/orders"
+kind = "intentional"  # Optionnel : false_positive, intentional ou other.
 
 [[acknowledged]]
 signature = "slow_sql:report-service:GET__api_reports:deadbeefdeadbeefdeadbeefdeadbeef"
@@ -88,8 +89,21 @@ reason = "Long-running aggregation, accepted by product."
 | `expires_at`      | non    | Date ISO 8601 `YYYY-MM-DD`. Validée au chargement. Omettre pour un ack permanent.                                          |
 | `service`         | non    | Le `service` du finding, tel quel. Avec `source_endpoint`, permet au warning unmatched de dire si l'endpoint a été exercé. |
 | `source_endpoint` | non    | Le `source_endpoint` du finding, tel quel (ex. `GET /api/orders`).                                                         |
+| `kind`            | non    | Le type de l'acquittement : `false_positive`, `intentional` ou `other` (voir [Types d'acquittement](#types-dacquittement)). |
 
 Un champ requis manquant fait échouer le run avec une erreur claire, donc une coquille n'élargit pas silencieusement l'ensemble acquitté.
+
+### Types d'acquittement
+
+| `kind`           | Sens                                                         |
+|------------------|--------------------------------------------------------------|
+| `false_positive` | Faux positif : le motif n'existe pas, le détecteur se trompe |
+| `intentional`    | Assumé : le motif est réel et gardé exprès                   |
+| `other`          | Autre : reporté, doublon, hors périmètre                     |
+
+L'orthographe de la CLI, `false-positive`, est acceptée aussi. Toute autre valeur fait échouer le chargement, et l'erreur cite les valeurs admises. Un fichier sans `kind` garde son sens : ses acquittements se lisent comme écrits avant l'arrivée des types. Le type n'entre pas dans la signature, donc en ajouter un à un acquittement existant ne change rien à ce qu'il masque.
+
+La classification de tri de Coverity fait office de précédent : elle sépare « False Positive » et « Intentional » ([Imtiaz et al. 2019](SOURCES-FR.md#imtiaz-et-al-2019), section III.A, doi:10.1109/ISSRE.2019.00040). Le Hub comptera les types par détecteur et en tirera une précision observée par détecteur, parmi les findings acquittés, pas parmi tous les findings. Cette précision portera un intervalle de score de Wilson ([Wilson 1927](SOURCES-FR.md#wilson-1927) ; [Brown, Cai, DasGupta 2001](SOURCES-FR.md#brown-cai-dasgupta-2001)). Elle se calcule parmi les findings qui ont reçu un acquittement typé, comme le taux « not useful » de Tricorder se calcule parmi les findings sur lesquels un développeur a cliqué ([Sadowski et al. 2015](SOURCES-FR.md#sadowski-et-al-2015)), et une étiquette `false_positive` peut cacher une vraie erreur que l'utilisateur a mal comprise ([Bessey et al. 2010](SOURCES-FR.md#bessey-et-al-2010)).
 
 ## Format de signature
 
@@ -178,7 +192,7 @@ Revertez le commit. Le run CI suivant fera réapparaître le finding.
 Oui, depuis 0.5.20. `POST /api/findings/{sig}/ack` crée, `DELETE /api/findings/{sig}/ack` révoque, `GET /api/acks` liste les acks runtime, et aussi la baseline TOML active avec `?include_toml=true` (depuis 0.24.0). La CLI expose la même surface via `perf-sentinel ack create / revoke / list` (depuis 0.5.22). Auth via `PERF_SENTINEL_DAEMON_API_KEY` ou `--api-key-file`.
 
 **Q : `inspect` (TUI) honore-t-il les acknowledgments ?**
-Oui, les flags CI TOML s'appliquent. Depuis 0.5.24, `perf-sentinel query inspect` (mode daemon live) expose aussi `a` pour acquitter le finding sélectionné via l'API daemon et `u` pour révoquer, avec une modale qui demande reason / expires / by.
+Oui, les flags CI TOML s'appliquent. Depuis 0.5.24, `perf-sentinel query inspect` (mode daemon live) expose aussi `a` pour acquitter le finding sélectionné via l'API daemon et `u` pour révoquer, avec une modale qui demande reason / kind / expires / by.
 
 **Q : Le dashboard HTML affiche-t-il les métadonnées d'ack ?**
 Oui. Le rapport statique expose `acknowledged_findings` dans le payload JSON embarqué (`--show-acknowledged` pour les garder dans la liste visible). Depuis 0.5.23, `perf-sentinel report --daemon-url <url>` bascule le dashboard en mode live : boutons `Ack` par finding, onglet `Acks` listant les acks actifs avec `Revoke` par ligne, et interrupteur `Show acknowledged` dans le panneau Findings. Voir la référence visuelle en haut de cette page.

@@ -414,7 +414,8 @@ function injectDemoCorrelations(htmlPath: string) {
 // POST, 204 for DELETE) and keeps a small in-memory store so toggling
 // "Show acknowledged" or revoking a row updates the panel as a real
 // daemon would. Three pre-populated acks make the panel non-empty
-// from the first paint, which is what the stills capture.
+// from the first paint, which is what the stills capture. The payment-svc
+// one carries no kind, like an ack written before kinds existed.
 //
 // The three signatures match real findings in report_realistic.json (the
 // order-svc n+1 on /api/orders/8/checkout, the payment-svc redundant read
@@ -448,6 +449,7 @@ function injectDemoAckMock(htmlPath: string) {
     '      signature: "n_plus_one_sql:order-svc:POST__api_orders_8_checkout:c69d2f3ae7f5c6cdb2c6762367852ec7",',
     '      by: "alice@example.com",',
     '      reason: "Known intentional batch in checkout, JIRA-1234",',
+    '      kind: "intentional",',
     '      at: "2026-05-02T09:14:22Z",',
     '      expires_at: "2026-05-09T09:14:22Z"',
     "    },",
@@ -455,6 +457,7 @@ function injectDemoAckMock(htmlPath: string) {
     '      signature: "slow_http:chat-svc:POST__api_chat_send:bd3e45c20f28c3d821b86615f85b6c21",',
     '      by: "bob@example.com",',
     '      reason: "Notify endpoint pending move to gRPC, see ADR-0042",',
+    '      kind: "other",',
     '      at: "2026-05-04T16:02:11Z",',
     "      expires_at: null",
     "    },",
@@ -496,6 +499,7 @@ function injectDemoAckMock(htmlPath: string) {
     "          signature: sig,",
     '          by: body.by || "demo@perf-sentinel",',
     '          reason: body.reason || "(no reason)",',
+    "          kind: body.kind,",
     "          at: new Date().toISOString(),",
     "          expires_at: body.expires_at || null",
     "        });",

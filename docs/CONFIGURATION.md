@@ -1450,7 +1450,10 @@ signature = "redundant_sql:order-service:POST__api_orders:cafebabecafebabecafeba
 acknowledged_by = "alice@example.com"
 acknowledged_at = "2026-05-02"
 reason = "Cache invalidation pattern, intentional. See ADR-0042."
+kind = "intentional"
 ```
+
+The optional `kind` field says why the finding was acknowledged: `false_positive`, `intentional` or `other`. See [`ACKNOWLEDGMENTS.md`](ACKNOWLEDGMENTS.md#ack-kinds).
 
 The `expires_at = "YYYY-MM-DD"` field is optional. Omitting it makes the ack permanent. Setting it lets you require a periodic re-evaluation: when the date passes, the ack stops applying and the finding reappears in the next CI run.
 

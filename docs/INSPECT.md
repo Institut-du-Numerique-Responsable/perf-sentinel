@@ -156,15 +156,21 @@ the line.
 ### `a`: create an acknowledgment
 
 Pressing `a` on a selected finding opens a modal centered on the
-screen with three input fields:
+screen with four fields:
 
 | Field   | Constraint                                 | Default                |
 |---------|--------------------------------------------|------------------------|
 | Reason  | 1 to 256 chars, single line                | empty (required)       |
+| Kind    | false positive, intentional or other       | none chosen (required) |
 | Expires | empty, `24h`, `7d`, ISO8601, etc           | empty (no expiration)  |
 | By      | 1 to 128 chars                             | `$USER` env var        |
 
 Plus two buttons (`Submit` / `Cancel`).
+
+The Kind field is a choice, not a text input, and has no default so the
+TUI never records a verdict the operator did not pick. Submit with no
+kind chosen shows `kind: choose false positive, intentional or other
+(←/→)` in the modal footer and sends no request.
 
 Modal navigation:
 
@@ -173,6 +179,8 @@ Modal navigation:
 | `Tab`            | Move focus to the next field / button      |
 | `BackTab`        | Move focus backwards                       |
 | `Enter` (text)   | Advance to the next field                  |
+| `Right`, `Space` | Kind field: next kind, wrapping            |
+| `Left`           | Kind field: previous kind, wrapping        |
 | `Enter` (Submit) | Submit the form                            |
 | `Enter` (Cancel) | Close the modal without submitting         |
 | `Esc`            | Cancel the modal                           |

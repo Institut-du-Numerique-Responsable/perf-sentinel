@@ -9,6 +9,8 @@ use super::*;
 use core::assert_matches;
 #[cfg(feature = "daemon")]
 use jiff::Timestamp;
+#[cfg(feature = "daemon")]
+use sentinel_core::acknowledgments::AckKind;
 use sentinel_core::detect::{Confidence, GreenImpact, Pattern};
 use sentinel_core::event::GroupingAttribute;
 
@@ -1438,6 +1440,7 @@ fn ack_modal_open_ack_focuses_reason_and_clears_buffers() {
     let mut modal = AckModalState {
         reason_buf: "old".to_string(),
         expires_buf: "old".to_string(),
+        kind: Some(AckKind::Other),
         error_message: Some("stale".to_string()),
         ..AckModalState::default()
     };
@@ -1452,13 +1455,17 @@ fn ack_modal_open_ack_focuses_reason_and_clears_buffers() {
     assert_eq!(modal.focus, AckFormField::Reason);
     assert_eq!(modal.reason_buf, "");
     assert_eq!(modal.expires_buf, "");
+    assert_eq!(modal.kind, None, "a stale kind must not carry over");
     assert!(modal.error_message.is_none());
 }
 
 #[cfg(feature = "daemon")]
 #[test]
 fn ack_modal_open_unack_focuses_submit_directly() {
-    let mut modal = AckModalState::default();
+    let mut modal = AckModalState {
+        kind: Some(AckKind::Intentional),
+        ..AckModalState::default()
+    };
     modal.open_unack("sig-456".to_string());
     assert_eq!(
         modal.mode,
@@ -1467,6 +1474,7 @@ fn ack_modal_open_unack_focuses_submit_directly() {
         }
     );
     assert_eq!(modal.focus, AckFormField::Submit);
+    assert_eq!(modal.kind, None);
 }
 
 #[cfg(feature = "daemon")]
@@ -1484,10 +1492,12 @@ fn ack_modal_close_resets_state() {
 
 #[cfg(feature = "daemon")]
 #[test]
-fn ack_modal_next_field_cycles_5_steps_then_loops() {
+fn ack_modal_next_field_cycles_6_steps_then_loops() {
     let mut modal = AckModalState::default();
     modal.open_ack("sig".to_string());
     assert_eq!(modal.focus, AckFormField::Reason);
+    modal.next_field();
+    assert_eq!(modal.focus, AckFormField::Kind);
     modal.next_field();
     assert_eq!(modal.focus, AckFormField::Expires);
     modal.next_field();
@@ -1513,6 +1523,8 @@ fn ack_modal_prev_field_cycles_backwards() {
     assert_eq!(modal.focus, AckFormField::By);
     modal.prev_field();
     assert_eq!(modal.focus, AckFormField::Expires);
+    modal.prev_field();
+    assert_eq!(modal.focus, AckFormField::Kind);
     modal.prev_field();
     assert_eq!(modal.focus, AckFormField::Reason);
 }
@@ -1593,7 +1605,7 @@ fn handle_modal_key_tab_advances_focus() {
     modal.open_ack("sig".to_string());
     let action = handle_modal_key(&mut modal, KeyCode::Tab);
     assert_eq!(action, ModalAction::None);
-    assert_eq!(modal.focus, AckFormField::Expires);
+    assert_eq!(modal.focus, AckFormField::Kind);
 }
 
 #[cfg(feature = "daemon")]
@@ -1632,7 +1644,7 @@ fn handle_modal_key_enter_on_text_field_advances_focus() {
     modal.open_ack("sig".to_string());
     let action = handle_modal_key(&mut modal, KeyCode::Enter);
     assert_eq!(action, ModalAction::None);
-    assert_eq!(modal.focus, AckFormField::Expires);
+    assert_eq!(modal.focus, AckFormField::Kind);
 }
 
 #[cfg(feature = "daemon")]
@@ -1766,6 +1778,7 @@ fn ack_submit_payload_validation_error_uses_validation_variant() {
     let mut app = make_test_app();
     app.daemon_url = Some("http://localhost:14318".to_string());
     app.ack_modal.open_ack("sig".to_string());
+    app.ack_modal.kind = Some(AckKind::Other);
     app.ack_modal.expires_buf = "not a date".to_string();
     let err =
         AckSubmitPayload::from_modal(&app).expect_err("invalid expires must surface an error");
@@ -1782,6 +1795,239 @@ fn ack_submit_payload_validation_error_uses_validation_variant() {
         }
         other => panic!("expected Validation, got {other:?}"),
     }
+}
+
+#[cfg(feature = "daemon")]
+fn ack_modal_focused_on_kind() -> AckModalState {
+    let mut modal = AckModalState::default();
+    modal.open_ack("sig".to_string());
+    modal.reason_buf.clear();
+    modal.by_buf.clear();
+    let _ = handle_modal_key(&mut modal, KeyCode::Tab);
+    modal
+}
+
+#[cfg(feature = "daemon")]
+#[test]
+fn ack_focus_cycle_visits_kind_after_reason() {
+    assert_eq!(
+        ACK_FOCUS_CYCLE,
+        [
+            AckFormField::Reason,
+            AckFormField::Kind,
+            AckFormField::Expires,
+            AckFormField::By,
+            AckFormField::Submit,
+            AckFormField::Cancel,
+        ]
+    );
+    let mut modal = AckModalState::default();
+    modal.open_ack("sig".to_string());
+    assert_eq!(modal.focus, AckFormField::Reason, "opening focus stays");
+    let _ = handle_modal_key(&mut modal, KeyCode::Tab);
+    assert_eq!(modal.focus, AckFormField::Kind);
+}
+
+#[cfg(feature = "daemon")]
+#[test]
+fn right_cycles_kind_and_wraps() {
+    let mut modal = ack_modal_focused_on_kind();
+    assert_eq!(modal.kind, None, "no kind is preselected");
+    let mut seen = Vec::new();
+    for _ in 0..4 {
+        let action = handle_modal_key(&mut modal, KeyCode::Right);
+        assert_eq!(action, ModalAction::None);
+        seen.push(modal.kind);
+    }
+    assert_eq!(
+        seen,
+        [
+            Some(AckKind::FalsePositive),
+            Some(AckKind::Intentional),
+            Some(AckKind::Other),
+            Some(AckKind::FalsePositive),
+        ]
+    );
+    assert_eq!(modal.focus, AckFormField::Kind, "the arrow keeps the focus");
+}
+
+#[cfg(feature = "daemon")]
+#[test]
+fn left_from_unset_kind_gives_other() {
+    let mut modal = ack_modal_focused_on_kind();
+    let _ = handle_modal_key(&mut modal, KeyCode::Left);
+    assert_eq!(modal.kind, Some(AckKind::Other));
+    let _ = handle_modal_key(&mut modal, KeyCode::Left);
+    assert_eq!(modal.kind, Some(AckKind::Intentional));
+    let _ = handle_modal_key(&mut modal, KeyCode::Left);
+    assert_eq!(modal.kind, Some(AckKind::FalsePositive));
+    let _ = handle_modal_key(&mut modal, KeyCode::Left);
+    assert_eq!(modal.kind, Some(AckKind::Other), "wraps backwards");
+}
+
+#[cfg(feature = "daemon")]
+#[test]
+fn space_cycles_kind_and_types_nothing() {
+    let mut modal = ack_modal_focused_on_kind();
+    let _ = handle_modal_key(&mut modal, KeyCode::Char(' '));
+    assert_eq!(modal.kind, Some(AckKind::FalsePositive));
+    let _ = handle_modal_key(&mut modal, KeyCode::Char(' '));
+    assert_eq!(modal.kind, Some(AckKind::Intentional));
+    assert_eq!(modal.reason_buf, "");
+    assert_eq!(modal.expires_buf, "");
+    assert_eq!(modal.by_buf, "");
+}
+
+#[cfg(feature = "daemon")]
+#[test]
+fn space_still_types_into_the_text_fields() {
+    for field in [
+        AckFormField::Reason,
+        AckFormField::Expires,
+        AckFormField::By,
+    ] {
+        let mut modal = AckModalState::default();
+        modal.open_ack("sig".to_string());
+        modal.reason_buf.clear();
+        modal.by_buf.clear();
+        modal.focus = field;
+        for c in ['a', ' ', 'b'] {
+            let _ = handle_modal_key(&mut modal, KeyCode::Char(c));
+        }
+        let buf = match field {
+            AckFormField::Reason => &modal.reason_buf,
+            AckFormField::Expires => &modal.expires_buf,
+            _ => &modal.by_buf,
+        };
+        assert_eq!(buf, "a b", "{field:?}");
+        assert_eq!(modal.kind, None, "{field:?} must not cycle the kind");
+    }
+}
+
+#[cfg(feature = "daemon")]
+#[test]
+fn other_chars_on_kind_are_ignored() {
+    let mut modal = ack_modal_focused_on_kind();
+    let _ = handle_modal_key(&mut modal, KeyCode::Right);
+    let _ = handle_modal_key(&mut modal, KeyCode::Char('x'));
+    let _ = handle_modal_key(&mut modal, KeyCode::Backspace);
+    assert_eq!(modal.kind, Some(AckKind::FalsePositive));
+    assert_eq!(modal.reason_buf, "");
+    assert_eq!(modal.expires_buf, "");
+    assert_eq!(modal.by_buf, "");
+}
+
+#[cfg(feature = "daemon")]
+#[test]
+fn arrows_outside_the_kind_field_leave_the_kind_alone() {
+    let mut modal = AckModalState::default();
+    modal.open_ack("sig".to_string());
+    for focus in [
+        AckFormField::Reason,
+        AckFormField::Expires,
+        AckFormField::By,
+        AckFormField::Submit,
+        AckFormField::Cancel,
+    ] {
+        modal.focus = focus;
+        let _ = handle_modal_key(&mut modal, KeyCode::Right);
+        let _ = handle_modal_key(&mut modal, KeyCode::Left);
+        assert_eq!(modal.kind, None, "arrow on {focus:?} must not pick a kind");
+    }
+}
+
+#[cfg(feature = "daemon")]
+#[test]
+fn enter_on_kind_advances_to_expires() {
+    let mut modal = ack_modal_focused_on_kind();
+    let action = handle_modal_key(&mut modal, KeyCode::Enter);
+    assert_eq!(action, ModalAction::None);
+    assert_eq!(modal.focus, AckFormField::Expires);
+}
+
+#[cfg(feature = "daemon")]
+#[test]
+fn submit_without_kind_is_a_validation_error() {
+    let mut app = make_test_app();
+    app.daemon_url = Some("http://localhost:14318".to_string());
+    app.ack_modal.open_ack("sig".to_string());
+    app.ack_modal.reason_buf = "kept on purpose".to_string();
+    match AckSubmitPayload::from_modal(&app).expect_err("no kind must be refused") {
+        crate::ack::AckSubmitError::Validation(msg) => {
+            assert!(msg.contains("kind"), "got: {msg}");
+            assert_eq!(
+                msg,
+                "kind: choose false positive, intentional or other (\u{2190}/\u{2192})"
+            );
+        }
+        other => panic!("expected Validation, got {other:?}"),
+    }
+}
+
+#[cfg(feature = "daemon")]
+#[test]
+fn submit_with_kind_carries_it() {
+    let mut app = make_test_app();
+    app.daemon_url = Some("http://localhost:14318".to_string());
+    app.ack_modal.open_ack("sig".to_string());
+    app.ack_modal.reason_buf = "kept on purpose".to_string();
+    app.ack_modal.kind = Some(AckKind::Intentional);
+    let payload = AckSubmitPayload::from_modal(&app).expect("a kind makes the form valid");
+    match payload.op {
+        AckSubmitOp::Create { kind, reason, .. } => {
+            assert_eq!(kind, AckKind::Intentional);
+            assert_eq!(reason, "kept on purpose");
+        }
+        AckSubmitOp::Revoke => panic!("expected Create"),
+    }
+}
+
+#[cfg(feature = "daemon")]
+#[test]
+fn unack_submit_needs_no_kind() {
+    let mut app = make_test_app();
+    app.daemon_url = Some("http://localhost:14318".to_string());
+    app.ack_modal.open_unack("sig".to_string());
+    let payload = AckSubmitPayload::from_modal(&app).expect("revoke has no kind");
+    assert!(matches!(payload.op, AckSubmitOp::Revoke));
+}
+
+#[cfg(feature = "daemon")]
+#[test]
+fn ack_modal_renders_the_kind_field() {
+    use ratatui::Terminal;
+    use ratatui::backend::TestBackend;
+
+    let render = |app: &App| {
+        let mut terminal = Terminal::new(TestBackend::new(120, 30)).unwrap();
+        terminal.draw(|f| draw(f, app)).unwrap();
+        render_buffer_to_string(&terminal.backend().buffer().clone())
+    };
+    let mut app = make_test_app();
+    app.daemon_url = Some("http://localhost:14318".to_string());
+    app.ack_modal.open_ack("sig-123".to_string());
+
+    let unset = render(&app);
+    assert!(unset.contains("Kind"), "expected a Kind label:\n{unset}");
+    assert!(
+        unset.contains("< choose with \u{2190}/\u{2192} >"),
+        "expected the unset placeholder:\n{unset}"
+    );
+    assert!(
+        unset.contains("[Submit]"),
+        "buttons must survive the taller form:\n{unset}"
+    );
+
+    app.ack_modal.kind = Some(AckKind::FalsePositive);
+    let chosen = render(&app);
+    assert!(
+        chosen.contains("< false positive >"),
+        "expected the chosen kind:\n{chosen}"
+    );
+    app.ack_modal.kind = Some(AckKind::Intentional);
+    assert!(render(&app).contains("< intentional >"));
+    app.ack_modal.kind = Some(AckKind::Other);
+    assert!(render(&app).contains("< other >"));
 }
 
 #[cfg(feature = "daemon")]

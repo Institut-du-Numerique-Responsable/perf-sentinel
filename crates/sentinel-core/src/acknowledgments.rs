@@ -45,6 +45,33 @@ pub enum ReportOrigin {
     Precomputed,
 }
 
+/// Why a finding was acknowledged. Absent on acks written before kinds
+/// existed. Never part of the signature.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AckKind {
+    /// The pattern is not there, the detector is wrong.
+    // The CLI spelling, so a file copied from `--kind` still loads.
+    #[serde(alias = "false-positive")]
+    FalsePositive,
+    /// The pattern is real and kept on purpose.
+    Intentional,
+    /// Deferred, duplicate, out of scope.
+    Other,
+}
+
+impl AckKind {
+    /// The `snake_case` wire form, as written in TOML and JSON.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::FalsePositive => "false_positive",
+            Self::Intentional => "intentional",
+            Self::Other => "other",
+        }
+    }
+}
+
 /// A single acknowledgment entry deserialized from the TOML file.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Acknowledgment {
@@ -68,6 +95,10 @@ pub struct Acknowledgment {
     /// Optional endpoint of the acked finding (`.findings[].source_endpoint`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source_endpoint: Option<String>,
+    /// Optional kind of the ack. `None` reads as an ack written before
+    /// kinds existed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<AckKind>,
 }
 
 /// Container for the deserialized TOML file.

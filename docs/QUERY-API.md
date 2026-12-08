@@ -971,9 +971,18 @@ forever.
 {
   "by": "alice@example.com",
   "reason": "deferred to next quarter, see TICKET-1234",
+  "kind": "other",
   "expires_at": "2026-08-01T00:00:00Z"
 }
 ```
+
+`kind` says why the finding is acknowledged: `false_positive`,
+`intentional` or `other`, see [ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
+It is stored with the ack and listed by `GET /api/acks`. The CLI
+spelling `false-positive` is accepted and stored as `false_positive`.
+Any other value answers `422`, and the plain-text body names the value
+and the accepted ones. Without `kind` the ack is untyped, as before. A
+daemon older than 0.52.0 ignores the field.
 
 **Responses:**
 
@@ -984,7 +993,7 @@ forever.
 | 401    | `[daemon.ack] api_key` is set, header is missing or wrong        |
 | 409    | Already acked, at the daemon or by the CI TOML baseline (below)  |
 | 415    | `Content-Type: application/json` is missing                      |
-| 422    | Valid JSON, but a field does not parse, `expires_at` for one     |
+| 422    | Valid JSON, but a field does not parse, `expires_at` or `kind`   |
 | 500    | The store write failed, `ack store write failed` in the body     |
 | 503    | `[daemon.ack] enabled = false`, the runtime ack store is offline |
 | 507    | A store cap is reached, the body names which one (see below)     |
@@ -1083,12 +1092,16 @@ configured key governs reads too.
     "action": "ack",
     "signature": "n_plus_one_sql:order-svc:_api_v1_orders:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "by": "alice@example.com",
-    "reason": "deferred to next quarter",
+    "reason": "kept on purpose, see ADR-0042",
     "at": "2026-05-04T13:30:00Z",
-    "expires_at": "2026-08-01T00:00:00Z"
+    "expires_at": "2026-08-01T00:00:00Z",
+    "kind": "intentional"
   }
 ]
 ```
+
+`kind` is there only when the ack has one: acks written before 0.52.0
+and acks posted without it carry no `kind` key.
 
 With `include_toml=true`:
 
@@ -1098,18 +1111,20 @@ With `include_toml=true`:
     "action": "ack",
     "signature": "n_plus_one_sql:order-svc:_api_v1_orders:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "by": "alice@example.com",
-    "reason": "deferred to next quarter",
+    "reason": "kept on purpose, see ADR-0042",
     "at": "2026-05-04T13:30:00Z",
     "expires_at": "2026-08-01T00:00:00Z",
+    "kind": "intentional",
     "source": "daemon"
   },
   {
     "action": "ack",
     "signature": "slow_sql:billing-svc:GET__invoices:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "by": "ci-bot",
-    "reason": "permanent baseline",
+    "reason": "detector misreads the batched call",
     "at": "2026-05-04",
     "expires_at": "2026-12-31T23:59:59Z",
+    "kind": "false_positive",
     "source": "toml"
   }
 ]
@@ -1118,7 +1133,9 @@ With `include_toml=true`:
 A `toml` row maps the baseline entry onto the same fields. `by` is its
 `acknowledged_by`. `at` is its `acknowledged_at` exactly as the file
 writes it, which may not be a timestamp. `expires_at` is the end of its
-expiry day in UTC. Its `service` and `source_endpoint` are not served,
+expiry day in UTC. `kind` is its `kind`, as `false_positive`,
+`intentional` or `other`, and absent when the entry has none. Its
+`service` and `source_endpoint` are not served,
 and an expired entry is left out. The listing holds at most 1000 rows,
 the daemon acks first, then the baseline sorted by signature, so a
 baseline that passes the cap loses its tail.

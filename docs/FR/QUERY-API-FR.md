@@ -1001,9 +1001,18 @@ peut pas s'accumuler à l'infini.
 {
   "by": "alice@example.com",
   "reason": "deferred to next quarter, see TICKET-1234",
+  "kind": "other",
   "expires_at": "2026-08-01T00:00:00Z"
 }
 ```
+
+`kind` dit pourquoi le finding est acquitté : `false_positive`,
+`intentional` ou `other`, voir les [types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
+Il est enregistré avec l'ack et listé par `GET /api/acks`. L'orthographe
+de la CLI, `false-positive`, est acceptée et enregistrée comme
+`false_positive`. Toute autre valeur répond `422`, et le corps en texte
+brut nomme la valeur et celles qui sont admises. Sans `kind`, l'ack n'a
+pas de type, comme avant. Un daemon antérieur à 0.52.0 ignore le champ.
 
 **Réponses :**
 
@@ -1014,7 +1023,7 @@ peut pas s'accumuler à l'infini.
 | 401    | `[daemon.ack] api_key` est défini, en-tête manquant ou mauvais     |
 | 409    | Déjà acquittée, côté daemon ou par la baseline TOML CI (plus bas)  |
 | 415    | `Content-Type: application/json` manquant                          |
-| 422    | JSON valide, mais un champ ne parse pas, `expires_at` par exemple  |
+| 422    | JSON valide, mais un champ ne parse pas, `expires_at` ou `kind`    |
 | 500    | L'écriture dans le store a échoué, `ack store write failed` dans le corps |
 | 503    | `[daemon.ack] enabled = false`, le store ack runtime est hors ligne |
 | 507    | Un plafond du store est atteint, le corps dit lequel (plus bas)    |
@@ -1118,12 +1127,16 @@ configurée gouverne aussi les lectures.
     "action": "ack",
     "signature": "n_plus_one_sql:order-svc:_api_v1_orders:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "by": "alice@example.com",
-    "reason": "deferred to next quarter",
+    "reason": "kept on purpose, see ADR-0042",
     "at": "2026-05-04T13:30:00Z",
-    "expires_at": "2026-08-01T00:00:00Z"
+    "expires_at": "2026-08-01T00:00:00Z",
+    "kind": "intentional"
   }
 ]
 ```
+
+`kind` n'est présent que si l'ack en a un : les acks écrits avant 0.52.0
+et ceux postés sans lui n'ont pas de clé `kind`.
 
 Avec `include_toml=true` :
 
@@ -1133,18 +1146,20 @@ Avec `include_toml=true` :
     "action": "ack",
     "signature": "n_plus_one_sql:order-svc:_api_v1_orders:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "by": "alice@example.com",
-    "reason": "deferred to next quarter",
+    "reason": "kept on purpose, see ADR-0042",
     "at": "2026-05-04T13:30:00Z",
     "expires_at": "2026-08-01T00:00:00Z",
+    "kind": "intentional",
     "source": "daemon"
   },
   {
     "action": "ack",
     "signature": "slow_sql:billing-svc:GET__invoices:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "by": "ci-bot",
-    "reason": "permanent baseline",
+    "reason": "detector misreads the batched call",
     "at": "2026-05-04",
     "expires_at": "2026-12-31T23:59:59Z",
+    "kind": "false_positive",
     "source": "toml"
   }
 ]
@@ -1153,8 +1168,9 @@ Avec `include_toml=true` :
 Une ligne `toml` reporte l'entrée de la baseline sur les mêmes champs.
 `by` est son `acknowledged_by`. `at` est son `acknowledged_at` tel que
 le fichier l'écrit, qui n'est pas forcément un horodatage. `expires_at`
-est la fin de son jour d'expiration en UTC. Ses champs `service` et
-`source_endpoint` ne sont pas servis, et une entrée expirée est écartée.
+est la fin de son jour d'expiration en UTC. `kind` est son `kind`, soit
+`false_positive`, `intentional` ou `other`, et absent quand l'entrée n'en
+a pas. Ses champs `service` et `source_endpoint` ne sont pas servis, et une entrée expirée est écartée.
 La liste contient au plus 1000 lignes, les acks du daemon d'abord, puis
 la baseline triée par signature : une baseline qui dépasse le plafond
 perd sa fin.

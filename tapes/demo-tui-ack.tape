@@ -3,7 +3,7 @@
 #
 # Showcases the live TUI ack flow exposed by `perf-sentinel query
 # inspect` (since 0.5.24): the user navigates to a finding, presses
-# `a` to open the ack modal, fills reason + expires + by, submits,
+# `a` to open the ack modal, fills reason + kind + expires + by, submits,
 # and the finding moves out of the active list. The companion `u`
 # key (revoke) is not exercised here because one screenshot per
 # action keeps the tape compact, but the modal renders the same way.
@@ -90,11 +90,19 @@ Sleep 1500ms
 Screenshot docs/img/ack/tui-modal.png
 Sleep 2s
 
-# Fill the form: type the reason, Tab, type the expires shortcut, Tab
-# to skip the By field (pre-filled from $USER), then Tab to land on the
-# Acknowledge button. A longer pause on the filled modal lets the
-# GIF viewer read the form before the Enter submits it.
+# Fill the form: type the reason, Tab, pick the kind with Right (twice
+# lands on "intentional", the form has no default), Tab, type the
+# expires shortcut, Tab to skip the By field (pre-filled from $USER),
+# then Tab to land on the Acknowledge button. A longer pause on the
+# filled modal lets the GIF viewer read the form before the Enter
+# submits it.
 Type "Known intentional batch in checkout, JIRA-1234"
+Sleep 800ms
+Tab
+Sleep 400ms
+Right
+Sleep 400ms
+Right
 Sleep 800ms
 Tab
 Sleep 400ms
