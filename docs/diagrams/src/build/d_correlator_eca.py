@@ -5,7 +5,8 @@ coincidence probability, Poisson-binomial tail, BH and BY q-values) and
 correlate_cross.rs (defaults: 5 s lag, `min_co_occurrences` 5, `fdr_alpha` 0.05),
 and against the "Significance test and publication" section of
 docs/design/04-DETECTION.md. The timeline is a made-up example: counts only, no
-p-value is computed from it.
+p-value is computed from it. Its sources lie at least 5 s apart, so de-clustering
+counts every one of them.
 """
 from lib import Fig, fmt
 
@@ -15,7 +16,8 @@ DESC = ("Source and target findings sit on an event-time axis, capped at ingest 
         "Each stratum counts its sources and targets and gives the chance that a target falls in a source's lag "
         "window by chance, so a traffic spike shared by both services is expected inside its own stratum. The "
         "observed count K is set against the count independence predicts, E[K], the sum over strata of sources "
-        "times that chance. A conservative Poisson-binomial tail gives the p-value, Benjamini-Hochberg turns it "
+        "times that chance. A Poisson-binomial tail that counts a burst of sources once and errs toward larger "
+        "values gives the p-value, Benjamini-Hochberg turns it "
         "into a q-value over every pair that could pair, and the pair is published when q is at most fdr_alpha "
         "and K at least min_co_occurrences.")
 W = 1040
@@ -43,7 +45,8 @@ DESC_FR = ("Les findings source et cible se placent sur un axe en temps d'évén
            "qu'une cible tombe par hasard dans la fenêtre de décalage d'une source : un pic de trafic commun aux deux "
            "services est donc attendu dans sa propre strate. Le compte observé K est comparé au compte que prédit "
            "l'indépendance, E[K], la somme sur les strates des sources multipliées par cette probabilité. Une queue "
-           "de Poisson-binomiale prudente donne la p-value, Benjamini-Hochberg en tire une q-value sur toutes les "
+           "de Poisson-binomiale qui compte une seule fois une rafale de sources et pèche par excès donne la "
+           "p-value, Benjamini-Hochberg en tire une q-value sur toutes les "
            "paires qui pouvaient s'apparier, et la paire est publiée quand q vaut au plus fdr_alpha et K au moins "
            "min_co_occurrences.")
 # English label -> French label; formulas map to themselves, `code` spans are
@@ -73,9 +76,10 @@ FR = {
     "within the lag window": "dans la fenêtre de décalage",
     "E[K] = sum over b of N_b · p_b": "E[K] = somme sur b de N_b · p_b",
     "the count independence predicts": "le compte que prédit l'indépendance",
-    "p-value, conservative": "p-value, prudente",
+    "p-value": "p-value",
     "p = P(X >= K)": "p = P(X >= K)",
     "X: Poisson-binomial, one trial per source": "X : Poisson-binomiale, un essai par source",
+    "a burst within the lag is one source": "une rafale dans le délai vaut une source",
     "errs high where the model simplifies": "pèche par excès là où le modèle simplifie",
     f"normal approximation above {EXACT_MAX_SOURCES} sources":
         f"loi normale au-delà de {EXACT_MAX_SOURCES} sources",
@@ -112,8 +116,9 @@ def draw(theme, prefix, lang="en"):
         ("focal", [("name", "Observed against expected"), ("body", "K: sources followed by a target"),
                    ("body", "within the lag window"), ("mono", "E[K] = sum over b of N_b · p_b"),
                    ("body", "the count independence predicts")]),
-        ("step", [("name", "p-value, conservative"), ("mono", "p = P(X >= K)"),
+        ("step", [("name", "p-value"), ("mono", "p = P(X >= K)"),
                   ("body", "X: Poisson-binomial, one trial per source"),
+                  ("body", "a burst within the lag is one source"),
                   ("body", "errs high where the model simplifies"),
                   ("body", f"normal approximation above {EXACT_MAX_SOURCES} sources")]),
         ("step", [("tag", "Over the whole family"), ("name", "Benjamini-Hochberg q-value"),

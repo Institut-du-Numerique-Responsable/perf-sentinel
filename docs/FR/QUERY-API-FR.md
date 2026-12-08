@@ -889,8 +889,8 @@ entrée contient :
 | `source`                   | object | Endpoint en tête, le finding à l'horodatage de premier span le plus ancien : `{ finding_type, service, template }` |
 | `target`                   | object | Endpoint en queue, dont le premier span a démarré après `source` dans `lag_threshold_ms`                           |
 | `co_occurrence_count`      | number | Nombre de co-occurrences dans la fenêtre roulante                                                                  |
-| `source_total_occurrences` | number | Occurrences totales de `source` sur les mêmes seaux de fenêtre que `co_occurrence_count`                           |
-| `confidence`               | number | Taux de déclenchement ([Donges et al. 2016](SOURCES-FR.md#donges-et-al-2016), éq. 4) : `co_occurrence_count / source_total_occurrences` |
+| `source_total_occurrences` | number | Occurrences de `source` sur les mêmes seaux de fenêtre que `co_occurrence_count`, une rafale à moins de `lag_threshold_ms` d'écart comptée une fois |
+| `confidence`               | number | Taux de déclenchement ([Donges et al. 2016](SOURCES-FR.md#donges-et-al-2016), éq. 4) : `co_occurrence_count / source_total_occurrences`, par rafale de sources |
 | `expected_co_occurrences`  | number | Co-occurrences attendues si source et cible étaient indépendantes, sommées sur les strates de 30 s. Absent d'un daemon antérieur à 0.52.0 |
 | `lift`                     | number | `co_occurrence_count / expected_co_occurrences`. Absent quand l'attendu vaut 0 et d'un daemon antérieur à 0.52.0 |
 | `p_value`                  | number | Probabilité d'au moins `co_occurrence_count` co-occurrences sous l'indépendance, d'après le test de coïncidence stratifié. Absent d'un daemon antérieur à 0.52.0 |
@@ -944,7 +944,7 @@ curl -sS "http://127.0.0.1:4318/api/correlations"
 
 Les chiffres de l'exemple découlent de huit strates pleines de 30 s consécutives, chacune avec une occurrence source et une occurrence cible, puis d'une neuvième strate pleine avec une cible, au `lag_threshold_ms` par défaut de 5000. Une source coïncide alors par hasard avec une probabilité de 77/432, environ 0,178 : on attend 1,43 co-occurrence sur 8, et 6 donnent un lift de 4,2. La paire est la seule candidate d'une famille de 12 paires éligibles, les onze autres comptant avec p = 1, donc sa q-value vaut 12 fois sa p-value.
 
-`approximate` vaut `true` quand les fenêtres de deux sources se chevauchent dans une strate, quand plus de 200 occurrences sources font passer la queue à une approximation normale, ou quand `2 × lag_threshold_ms` dépasse la strate de 30 s. `false` ne rend pas la p-value exacte : le modèle penche vers des p-values plus grandes, voir [04-DETECTION-FR.md](design/04-DETECTION-FR.md#test-de-significativité-et-publication).
+`approximate` vaut `true` quand une strate contient plus de sources qu'il n'en tient à `lag_threshold_ms` d'écart, ce que seuls des findings reçus dans le désordre ou horodatés dans le futur produisent, quand plus de 200 occurrences sources font passer la queue à une approximation normale, ou quand `2 × lag_threshold_ms` dépasse la strate de 30 s. `false` ne rend pas la p-value exacte : avec une rafale de sources comptée une fois, le modèle penche vers des p-values plus grandes, voir [04-DETECTION-FR.md](design/04-DETECTION-FR.md#test-de-significativité-et-publication).
 
 `grouping_key` et `grouping_value` portent l'attribut et la valeur de regroupement effectifs du côté concerné. Les deux sont omis quand les spans ne portent aucun attribut de regroupement configuré. Deux findings dont la clé ou la valeur de regroupement diffère ne sont jamais appariés : une corrélation décrit toujours un seul déploiement.
 

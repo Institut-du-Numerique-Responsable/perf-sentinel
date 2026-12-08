@@ -859,8 +859,8 @@ describes the test behind `p_value` and `q_value`.
 | `source`                   | object | Leading endpoint, the finding with the earlier first-span timestamp: `{ finding_type, service, template }` |
 | `target`                   | object | Trailing endpoint, whose first span started after `source` within `lag_threshold_ms`                       |
 | `co_occurrence_count`      | number | Number of co-occurrences within the rolling window                                                         |
-| `source_total_occurrences` | number | Total occurrences of `source` over the same window buckets as `co_occurrence_count`                        |
-| `confidence`               | number | Trigger rate ([Donges et al. 2016](SOURCES.md#donges-et-al-2016) Eq. 4): `co_occurrence_count / source_total_occurrences` |
+| `source_total_occurrences` | number | Occurrences of `source` over the same window buckets as `co_occurrence_count`, a burst less than `lag_threshold_ms` apart counted once |
+| `confidence`               | number | Trigger rate ([Donges et al. 2016](SOURCES.md#donges-et-al-2016) Eq. 4): `co_occurrence_count / source_total_occurrences`, per burst of sources |
 | `expected_co_occurrences`  | number | Co-occurrences expected if source and target were independent, summed over the 30 s strata. Absent from a daemon older than 0.52.0 |
 | `lift`                     | number | `co_occurrence_count / expected_co_occurrences`. Absent when the expectation is 0 and from a daemon older than 0.52.0 |
 | `p_value`                  | number | Probability of at least `co_occurrence_count` co-occurrences under independence, from the stratified coincidence test. Absent from a daemon older than 0.52.0 |
@@ -914,7 +914,7 @@ curl -sS "http://127.0.0.1:4318/api/correlations"
 
 The figures of the example follow from eight consecutive full 30 s strata, each holding one source occurrence and one target occurrence, then a ninth full stratum holding one target, at the default `lag_threshold_ms` of 5000. A source then coincides by chance with probability 77/432, about 0.178, so 1.43 co-occurrences are expected out of 8 and 6 give a lift of 4.2. The pair is the only candidate in a family of 12 eligible pairs, the other eleven counting with p = 1, so its q-value is 12 times its p-value.
 
-`approximate` is `true` when the windows of two sources overlap inside a stratum, when more than 200 source occurrences switch the tail to a normal approximation, or when `2 × lag_threshold_ms` exceeds the 30 s stratum. `false` does not make the p-value exact: the model leans toward larger p-values, see [04-DETECTION.md](design/04-DETECTION.md#significance-test-and-publication).
+`approximate` is `true` when a stratum holds more sources than fit `lag_threshold_ms` apart, which only findings that arrive out of order or stamped in the future produce, when more than 200 source occurrences switch the tail to a normal approximation, or when `2 × lag_threshold_ms` exceeds the 30 s stratum. `false` does not make the p-value exact: with a burst of sources counted once, the model leans toward larger p-values, see [04-DETECTION.md](design/04-DETECTION.md#significance-test-and-publication).
 
 `grouping_key` and `grouping_value` carry the effective grouping attribute and value for that side. Both are omitted when the spans carry no configured grouping attribute. Two findings with different grouping keys or values are never paired: a correlation always describes one deployment.
 

@@ -539,7 +539,7 @@ if let Some(correlator) = correlator {
 
 With this ordering, the `FindingsStore` always has the findings before the correlator processes them.
 
-Lock contention on the shared mutex is a non-issue at the intended scale: the single analysis worker is the only writer, and the `/api/correlations` readers run at dashboard frequency over a bounded structure (capped pairs, 64-sample lag reservoirs). A read can also rebuild the correlation snapshot under the mutex, at most once a second, and otherwise clones the previous one. `enforce_pair_cap` early-returns under the cap and uses an O(n) quickselect when it trips. The tokio mutex yields rather than blocking the runtime.
+Lock contention on the shared mutex is a non-issue at the intended scale: the single analysis worker is the only writer, and the `/api/correlations` readers run at dashboard frequency over a bounded structure (capped pairs, 64-sample lag reservoirs). A read can also rebuild the correlation snapshot under the mutex, at most once a second, and otherwise clones the previous one. A rebuild walks the occupied strata of every candidate pair, so the time it holds the mutex scales with occupied strata times candidates, and a long `window_minutes` raises it: up to 2 880 strata per pair at a day, 20 160 at 7 days. The config loader warns above 60 minutes. `enforce_pair_cap` early-returns under the cap and uses an O(n) quickselect when it trips. The tokio mutex yields rather than blocking the runtime.
 
 ### NDJSON output
 
