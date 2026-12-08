@@ -971,10 +971,13 @@ une table sans erreur nulle part.
 La table `Correlations` sous les findings lit `GET /api/correlations` :
 une ligne par paire orientée de findings qui se sont déclenchés ensemble
 entre services, la source d'abord et la cible dans les
-`[daemon.correlation] lag_threshold_ms`. Chaque ligne porte le ratio
-`Confidence`, les deux comptes qui le fondent, le décalage médian, et
-`Source trace` et `Target trace`, les deux côtés de la dernière
-co-occurrence. La table reste vide tant que `[daemon.correlation] enabled`
+`[daemon.correlation] lag_threshold_ms`, dont la q-value vaut au plus
+`fdr_alpha`. Chaque ligne porte le ratio `Trigger rate` et les deux
+comptes qui le fondent, `Lift`, les co-occurrences sur le compte attendu
+par hasard, `q-value`, le décalage médian, et `Source trace` et
+`Target trace`, les deux côtés de la dernière co-occurrence. La table se
+trie sur `q-value`, la plus petite d'abord, et sur un daemon antérieur
+à 0.52.0 `Lift` et `q-value` restent vides. La table reste vide tant que `[daemon.correlation] enabled`
 n'est pas à `true`. Une paire vit une fenêtre (`window_minutes`) après
 sa dernière co-occurrence et rien ne la sauvegarde, si bien qu'un
 redémarrage vide la table. La route ne prend aucun paramètre,

@@ -1164,6 +1164,11 @@ fn make_correlation(src_svc: &str, tgt_svc: &str) -> CrossTraceCorrelation {
         co_occurrence_count: 47,
         source_total_occurrences: 50,
         confidence: 0.92,
+        expected_co_occurrences: None,
+        lift: None,
+        p_value: None,
+        q_value: None,
+        approximate: None,
         median_lag_ms: 214.0,
         first_seen: "2026-04-25T10:00:00.000Z".to_string(),
         last_seen: "2026-04-25T10:30:00.000Z".to_string(),
@@ -1304,6 +1309,54 @@ fn correlations_panel_renders_at_typical_width() {
         buffer_contains(&buf, "svc-gamma"),
         "second source service prefix must remain visible"
     );
+}
+
+/// The rendered row of the correlation whose source service is `source`.
+fn correlation_row(c: CrossTraceCorrelation) -> String {
+    let source = c.source.service.clone();
+    let mut app = make_test_app().with_correlations(vec![c]);
+    app.active_panel = Panel::Correlations;
+    let text = buffer_text(&render_once(&mut app, 320, 40));
+    text.lines()
+        .find(|l| l.contains(&source))
+        .expect("correlation row")
+        .to_string()
+}
+
+#[test]
+fn correlation_line_shows_lift_and_q() {
+    let mut c = make_correlation("svc-tested", "svc-b");
+    c.expected_co_occurrences = Some(12.24);
+    c.lift = Some(3.84);
+    c.p_value = Some(1.2e-7);
+    c.q_value = Some(3.6e-7);
+    c.approximate = Some(false);
+    let row = correlation_row(c);
+
+    assert!(row.contains("lift 3.8 "), "{row}");
+    assert!(row.contains("q <0.001 "), "{row}");
+    assert!(row.contains("214ms (47x)"), "{row}");
+    assert!(!row.contains("92%"), "confidence leaves the row: {row}");
+}
+
+#[test]
+fn correlation_line_marks_an_approximate_q_value() {
+    let mut c = make_correlation("svc-tested", "svc-b");
+    c.lift = Some(2.0);
+    c.q_value = Some(0.0123);
+    c.approximate = Some(true);
+    let row = correlation_row(c);
+
+    assert!(row.contains("q 0.012~ "), "{row}");
+}
+
+#[test]
+fn correlation_line_without_test_fields_omits_lift_and_q() {
+    let row = correlation_row(make_correlation("svc-old", "svc-b"));
+
+    assert!(row.contains("92% 214ms (47x)"), "{row}");
+    assert!(!row.contains("lift"), "{row}");
+    assert!(!row.contains("q "), "{row}");
 }
 
 #[test]

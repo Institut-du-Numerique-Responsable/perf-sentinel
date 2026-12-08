@@ -224,6 +224,11 @@ struct ConfigSlim {
     correlation_min_co_occurrences: u32,
     #[serde(default)]
     correlation_min_confidence: f64,
+    /// Absent before 0.52.0, which had no q-value gate.
+    #[serde(default)]
+    correlation_fdr_alpha: Option<f64>,
+    #[serde(default)]
+    correlation_fdr_method: Option<String>,
     #[serde(default)]
     correlation_max_tracked_pairs: usize,
 }
@@ -1521,13 +1526,7 @@ fn build_config_lines(latest: Option<&Snapshot>) -> Vec<Line<'static>> {
         &cd.min_co_occurrences.to_string(),
         "Minimum co-occurrence count before a correlation is reported.",
     );
-    config_row(
-        &mut lines,
-        "correlation.min_confidence",
-        &format!("{:.2}", c.correlation_min_confidence),
-        &format!("{:.2}", cd.min_confidence),
-        "Minimum confidence (co-occurrences / occurrences of A) to report a correlation.",
-    );
+    push_fdr_rows(&mut lines, c, &cd);
     config_row(
         &mut lines,
         "correlation.max_tracked_pairs",
@@ -1537,6 +1536,67 @@ fn build_config_lines(latest: Option<&Snapshot>) -> Vec<Line<'static>> {
     );
 
     lines
+}
+
+/// The q-value rows of the Correlation block. A daemon before 0.52.0 reports
+/// neither `fdr_*` field, and its `min_confidence` is the gate itself, with
+/// that version's default of 0.70.
+fn push_fdr_rows(
+    lines: &mut Vec<Line<'static>>,
+    c: &ConfigSlim,
+    cd: &sentinel_core::detect::correlate_cross::CorrelationConfig,
+) {
+    optional_config_row(
+        lines,
+        "correlation.fdr_alpha",
+        c.correlation_fdr_alpha.map(|a| a.to_string()),
+        &cd.fdr_alpha.to_string(),
+        "False discovery rate per snapshot: a pair is reported when its q-value is at most this.",
+    );
+    optional_config_row(
+        lines,
+        "correlation.fdr_method",
+        c.correlation_fdr_method.clone(),
+        cd.fdr_method.as_str(),
+        "bh (Benjamini-Hochberg) or by (Benjamini-Yekutieli, valid under any dependence, stricter).",
+    );
+    let min_confidence_default = c
+        .correlation_fdr_alpha
+        .map_or(PRE_0_52_MIN_CONFIDENCE, |_| cd.min_confidence);
+    config_row(
+        lines,
+        "correlation.min_confidence",
+        &format!("{:.2}", c.correlation_min_confidence),
+        &format!("{min_confidence_default:.2}"),
+        "Deprecated: extra floor on the trigger rate (co-occurrences / occurrences of A); 0 disables it.",
+    );
+}
+
+/// `min_confidence` default of the daemons before 0.52.0.
+const PRE_0_52_MIN_CONFIDENCE: f64 = 0.7;
+
+/// [`config_row`] for a field an older daemon does not send: absent, the row
+/// says so instead of comparing an empty value with the default.
+fn optional_config_row(
+    lines: &mut Vec<Line<'static>>,
+    name: &str,
+    current: Option<String>,
+    default: &str,
+    desc: &str,
+) {
+    if let Some(current) = current {
+        config_row(lines, name, &current, default, desc);
+        return;
+    }
+    let dim = crate::tui::dim_style();
+    lines.push(Line::from(vec![
+        Span::styled(
+            format!("{name} = "),
+            Style::default().add_modifier(Modifier::BOLD),
+        ),
+        Span::styled("not reported (daemon < 0.52.0)", dim),
+    ]));
+    lines.push(Line::from(Span::styled(format!("    {desc}"), dim)));
 }
 
 /// The `Sub-systems` block of the Config tab: TLS, the ack store, the two

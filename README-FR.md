@@ -642,7 +642,7 @@ Les GIFs de l'[Aperçu rapide](#aperçu-rapide) en images fixes, pour zoomer sur
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/report/correlations-dark.png">
-  <img alt="dashboard report : onglet Correlations, trois paires cross-trace avec confiance et décalage médian" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/report/correlations.png">
+  <img alt="dashboard report : onglet Correlations, trois paires cross-trace avec lift, q-value et décalage médian" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/report/correlations.png">
 </picture>
 
 <picture>

@@ -525,6 +525,8 @@ fn full_config() -> ConfigSlim {
         incidents_enabled: Some(d.incidents.enabled),
         hub_export_enabled: Some(d.hub_export.enabled),
         findings_stdout: Some(d.findings_stdout),
+        correlation_fdr_alpha: Some(d.correlation.fdr_alpha),
+        correlation_fdr_method: Some(d.correlation.fdr_method.as_str().to_string()),
         ..Default::default()
     }
 }
@@ -541,6 +543,8 @@ fn config_renders_params_with_defaults() {
         text.contains("correlation.max_tracked_pairs ="),
         "got: {text}"
     );
+    assert!(text.contains("correlation.fdr_alpha ="), "got: {text}");
+    assert!(text.contains("correlation.fdr_method ="), "got: {text}");
     let gline = text
         .lines()
         .find(|l| l.contains("per_grouping_labels ="))
@@ -581,6 +585,64 @@ fn config_flags_modified_params() {
         .expect("trace_ttl_ms row");
     assert!(ttl.contains("400"), "got: {ttl}");
     assert!(ttl.contains("modified"), "non-default value flagged: {ttl}");
+}
+
+#[test]
+fn config_prints_a_small_fdr_alpha_in_full() {
+    let mut snapshot = snapshot_with_warnings(Vec::new());
+    let mut cfg = full_config();
+    cfg.correlation_fdr_alpha = Some(0.001);
+    snapshot.config = Some(cfg);
+    let text = line_text(&build_config_lines(Some(&snapshot)));
+    let row = text
+        .lines()
+        .find(|l| l.contains("correlation.fdr_alpha ="))
+        .expect("fdr_alpha row");
+    assert!(
+        row.contains("= 0.001  (default 0.05, modified)"),
+        "got: {row}"
+    );
+}
+
+#[test]
+fn config_leaves_the_fdr_rows_unflagged_on_a_daemon_older_than_0_52() {
+    let row = |text: &str, name: &str| {
+        text.lines()
+            .find(|l| l.contains(name))
+            .unwrap_or_else(|| panic!("{name} row: {text}"))
+            .to_string()
+    };
+    let old: ConfigSlim = serde_json::from_str(
+        r#"{"listen_port":4318,"correlation_enabled":true,"correlation_min_confidence":0.7}"#,
+    )
+    .unwrap();
+    assert!(old.correlation_fdr_alpha.is_none());
+    assert!(old.correlation_fdr_method.is_none());
+    let mut snapshot = snapshot_with_warnings(Vec::new());
+    snapshot.config = Some(old);
+    let text = line_text(&build_config_lines(Some(&snapshot)));
+    for name in ["correlation.fdr_alpha =", "correlation.fdr_method ="] {
+        let r = row(&text, name);
+        assert!(r.ends_with("= not reported (daemon < 0.52.0)"), "{r}");
+    }
+    let r = row(&text, "correlation.min_confidence =");
+    assert!(r.contains("= 0.70  (default 0.70)"), "{r}");
+
+    // A 0.52.0 daemon at its defaults: nothing reads as modified.
+    let mut snapshot = snapshot_with_warnings(Vec::new());
+    snapshot.config = Some(full_config());
+    let text = line_text(&build_config_lines(Some(&snapshot)));
+    for name in [
+        "correlation.fdr_alpha =",
+        "correlation.fdr_method =",
+        "correlation.min_confidence =",
+    ] {
+        let r = row(&text, name);
+        assert!(
+            !r.contains("modified") && !r.contains("not reported"),
+            "{r}"
+        );
+    }
 }
 
 #[test]

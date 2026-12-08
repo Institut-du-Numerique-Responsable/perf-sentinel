@@ -403,7 +403,9 @@ startup.
 `incidents_enabled`, `hub_export_enabled`, `cors_allowed_origins`, `archive_configured`), and the correlation
 block (`correlation_enabled`, `correlation_window_ms`,
 `correlation_lag_threshold_ms`, `correlation_min_co_occurrences`,
-`correlation_min_confidence`, `correlation_max_tracked_pairs`).
+`correlation_min_confidence`, `correlation_fdr_alpha`, `correlation_fdr_method`,
+`correlation_max_tracked_pairs`). The two `correlation_fdr_*` fields are absent from a
+daemon older than 0.52.0.
 
 **Example:**
 
@@ -836,10 +838,17 @@ curl -sS "http://127.0.0.1:4318/api/explain/trace-does-not-exist"
 
 ### GET /api/correlations
 
-Returns active cross-trace temporal correlations, sorted by confidence
-then co-occurrence count, both descending, then by source and target, so
-the same state always lists in the same order. Empty array when `[daemon.correlation] enabled = false`
-(default). Capped at 1000 entries.
+Returns the cross-trace temporal correlations whose q-value is at most
+`[daemon.correlation] fdr_alpha`, sorted by q-value ascending, then lift
+descending, then co-occurrence count descending, then source and target,
+so the same state always lists in the same order. Empty array when
+`[daemon.correlation] enabled = false` (default). Capped at 1000 entries.
+
+The list comes from a snapshot rebuilt at most once a second of the
+reader's clock, so it may lag the latest batch by up to 1 s.
+`/api/export/report` reads the same snapshot.
+[04-DETECTION.md](design/04-DETECTION.md#significance-test-and-publication)
+describes the test behind `p_value` and `q_value`.
 
 **Query parameters:** none.
 
@@ -850,8 +859,13 @@ the same state always lists in the same order. Empty array when `[daemon.correla
 | `source`                   | object | Leading endpoint, the finding with the earlier first-span timestamp: `{ finding_type, service, template }` |
 | `target`                   | object | Trailing endpoint, whose first span started after `source` within `lag_threshold_ms`                       |
 | `co_occurrence_count`      | number | Number of co-occurrences within the rolling window                                                         |
-| `source_total_occurrences` | number | Total occurrences of `source` over the same window buckets as `co_occurrence_count`                        |
-| `confidence`               | number | Ratio `co_occurrence_count / source_total_occurrences`                                                     |
+| `source_total_occurrences` | number | Occurrences of `source` over the same window buckets as `co_occurrence_count`, a burst less than `lag_threshold_ms` apart counted once |
+| `confidence`               | number | Trigger rate ([Donges et al. 2016](SOURCES.md#donges-et-al-2016) Eq. 4): `co_occurrence_count / source_total_occurrences`, per burst of sources |
+| `expected_co_occurrences`  | number | Co-occurrences expected if source and target were independent, summed over the 30 s strata. Absent from a daemon older than 0.52.0 |
+| `lift`                     | number | `co_occurrence_count / expected_co_occurrences`. Absent when the expectation is 0 and from a daemon older than 0.52.0 |
+| `p_value`                  | number | Probability of at least `co_occurrence_count` co-occurrences under independence, from the stratified coincidence test. Absent from a daemon older than 0.52.0 |
+| `q_value`                  | number | `p_value` adjusted for the false discovery rate over every eligible pair (`fdr_method`). Absent from a daemon older than 0.52.0 |
+| `approximate`              | bool   | `true` when the p-value rests on an approximation, see below. Absent from a daemon older than 0.52.0 |
 | `median_lag_ms`            | number | Median event-time lag between `source` and `target` first-span timestamps                                  |
 | `first_seen`               | string | ISO 8601 timestamp of the first co-occurrence, on the daemon's analysis clock                              |
 | `last_seen`                | string | ISO 8601 timestamp of the most recent co-occurrence, on the daemon's analysis clock                        |
@@ -884,6 +898,11 @@ curl -sS "http://127.0.0.1:4318/api/correlations"
     "co_occurrence_count": 6,
     "source_total_occurrences": 8,
     "confidence": 0.75,
+    "expected_co_occurrences": 1.4259259259259256,
+    "lift": 4.207792207792209,
+    "p_value": 0.0006448945351262023,
+    "q_value": 0.007738734421514427,
+    "approximate": false,
     "median_lag_ms": 1250.0,
     "first_seen": "2026-04-16T14:31:40.120Z",
     "last_seen": "2026-04-16T14:36:02.450Z",
@@ -892,6 +911,10 @@ curl -sS "http://127.0.0.1:4318/api/correlations"
   }
 ]
 ```
+
+The figures of the example follow from eight consecutive full 30 s strata, each holding one source occurrence and one target occurrence, then a ninth full stratum holding one target, at the default `lag_threshold_ms` of 5000. A source then coincides by chance with probability 77/432, about 0.178, so 1.43 co-occurrences are expected out of 8 and 6 give a lift of 4.2. The pair is the only candidate in a family of 12 eligible pairs, the other eleven counting with p = 1, so its q-value is 12 times its p-value.
+
+`approximate` is `true` when a stratum holds more sources than fit `lag_threshold_ms` apart, which only findings that arrive out of order or stamped in the future produce, when more than 200 source occurrences switch the tail to a normal approximation, when `expected_co_occurrences` is 0 although the pair co-occurred, or when `2 × lag_threshold_ms` exceeds the 30 s stratum. `false` does not make the p-value exact: for findings that arrive in order, with a burst of sources counted once, the model leans toward larger p-values, and out of order a burst can count more than once and make it too small, see [04-DETECTION.md](design/04-DETECTION.md#significance-test-and-publication).
 
 `grouping_key` and `grouping_value` carry the effective grouping attribute and value for that side. Both are omitted when the spans carry no configured grouping attribute. Two findings with different grouping keys or values are never paired: a correlation always describes one deployment.
 

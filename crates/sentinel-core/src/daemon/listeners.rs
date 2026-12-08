@@ -1054,6 +1054,7 @@ mod correlator_tests {
         config.daemon.correlation.enabled = true;
         config.daemon.correlation.min_co_occurrences = 1;
         config.daemon.correlation.min_confidence = 0.0;
+        config.daemon.correlation.fdr_alpha = 1.0;
         config.daemon.trace_ttl_ms = 100_000;
         let correlator = setup_correlator(&config).expect("enabled");
         let mut correlator = correlator.try_lock().expect("uncontended");
@@ -1070,7 +1071,7 @@ mod correlator_tests {
         let t = 1_000_000;
         let _ = correlator.ingest(&[finding("svc-a", t)], t);
         let _ = correlator.ingest(&[finding("svc-b", t + 1_000)], t + 150_000);
-        assert_eq!(correlator.active_correlations().len(), 1);
+        assert_eq!(correlator.active_correlations(t + 150_000).len(), 1);
     }
 }
 

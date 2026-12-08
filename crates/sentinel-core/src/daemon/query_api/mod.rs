@@ -21,7 +21,7 @@ use super::findings_store::{FindingsFilter, FindingsStore, StoredFinding};
 use crate::acknowledgments::{Acknowledgment, compute_signature};
 use crate::correlate::Trace;
 use crate::correlate::window::TraceWindow;
-use crate::detect::correlate_cross::{CrossTraceCorrelation, CrossTraceCorrelator};
+use crate::detect::correlate_cross::{CrossTraceCorrelation, CrossTraceCorrelator, FdrMethod};
 #[cfg(test)]
 use crate::detect::sanitizer_aware::SanitizerAwareMode;
 use crate::detect::{self, DetectConfig};
@@ -739,9 +739,12 @@ async fn handle_correlations(
 ) -> Json<Vec<CrossTraceCorrelation>> {
     match &state.correlator {
         Some(correlator) => {
-            // Cap response size. `active_correlations` sorts by confidence
-            // descending, so the most-significant correlations survive.
-            let mut correlations = correlator.lock().await.active_correlations();
+            // Cap response size. `active_correlations` sorts by q-value
+            // ascending, so the most significant correlations survive.
+            let mut correlations = correlator
+                .lock()
+                .await
+                .active_correlations(super::event_loop::current_time_ms());
             correlations.truncate(MAX_CORRELATIONS_LIMIT);
             Json(correlations)
         }
@@ -889,6 +892,8 @@ struct ConfigResponse {
     correlation_lag_threshold_ms: u64,
     correlation_min_co_occurrences: u32,
     correlation_min_confidence: f64,
+    correlation_fdr_alpha: f64,
+    correlation_fdr_method: FdrMethod,
     correlation_max_tracked_pairs: usize,
 }
 
@@ -928,6 +933,8 @@ async fn handle_config(State(state): State<Arc<QueryApiState>>) -> Json<ConfigRe
         correlation_lag_threshold_ms: d.correlation.lag_threshold_ms,
         correlation_min_co_occurrences: d.correlation.min_co_occurrences,
         correlation_min_confidence: d.correlation.min_confidence,
+        correlation_fdr_alpha: d.correlation.fdr_alpha,
+        correlation_fdr_method: d.correlation.fdr_method,
         correlation_max_tracked_pairs: d.correlation.max_tracked_pairs,
     })
 }
@@ -1232,9 +1239,12 @@ async fn handle_export_report(State(state): State<Arc<QueryApiState>>) -> Json<R
     let findings: Vec<detect::Finding> = stored.into_iter().map(|s| s.finding).collect();
 
     // Snapshot correlations, capped identically to `/api/correlations`
-    // over the same `active_correlations` order.
+    // over the same `active_correlations` order (q-value ascending).
     let correlations = if let Some(correlator) = &state.correlator {
-        let mut list = correlator.lock().await.active_correlations();
+        let mut list = correlator
+            .lock()
+            .await
+            .active_correlations(super::event_loop::current_time_ms());
         list.truncate(MAX_CORRELATIONS_LIMIT);
         list
     } else {

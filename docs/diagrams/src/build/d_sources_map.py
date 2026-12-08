@@ -14,23 +14,24 @@ from lib import Fig, fmt
 
 SLUG = "sources-map"
 TITLE = "Sources behind each stage of the chain"
-DESC = ("Six stages, from ingestion to the Hub statistics, each tied to the domain of docs/SOURCES.md that "
+DESC = ("Six stages, from ingestion to the statistics of the correlator and the Hub, each tied to the domain of docs/SOURCES.md that "
         "backs it and to the status most of that domain's entries carry. Ingestion and normalization have no "
         "domain. Energy E rests on peer-reviewed work on energy measurement, power models and database energy. "
         "Intensity I and PUE rest on datasets, the PUE values on provider and Uptime Institute reports. "
-        "Embodied M rests on standards and guidance, the Boavizta envelope on tool documentation. Detection "
-        "quality and Hub statistics have no entry yet. Judgement factors, Perf Sentinel's own choices, feed "
+        "Embodied M rests on standards and guidance, the Boavizta envelope on tool documentation. The "
+        "statistics rest on peer-reviewed work. Detection quality has no entry yet. Judgement factors, Perf Sentinel's own choices, feed "
         "detection, E, I and PUE, M and the Hub incident rules.")
 W = 960
 
 TITLE_FR = "Les sources de chaque étape de la chaîne"
-DESC_FR = ("Six étapes, de l'ingestion aux statistiques du Hub, chacune reliée au domaine de docs/SOURCES.md qui "
+DESC_FR = ("Six étapes, de l'ingestion aux statistiques du corrélateur et du Hub, chacune reliée au domaine de docs/SOURCES.md qui "
            "la soutient et au statut que portent la plupart de ses entrées. L'ingestion et la normalisation "
            "n'ont pas de domaine. L'énergie E s'appuie sur des travaux à comité de lecture : mesure de l'énergie, "
            "modèles de puissance, énergie des bases de données. L'intensité I et le PUE s'appuient sur des jeux "
            "de données, les valeurs de PUE sur des rapports des fournisseurs et de l'Uptime Institute. Le carbone "
            "embarqué M s'appuie sur des normes et des guides, l'enveloppe Boavizta sur une documentation d'outil. "
-           "La qualité de la détection et les statistiques du Hub n'ont encore aucune entrée. Les facteurs de "
+           "Les statistiques s'appuient sur des travaux à comité de lecture. La qualité de la détection n'a "
+           "encore aucune entrée. Les facteurs de "
            "jugement, choix propres à Perf Sentinel, alimentent la détection, E, I et le PUE, M et les règles "
            "d'incident du Hub.")
 
@@ -50,7 +51,7 @@ STATS = "Statistics: correlation, rates and proportions"
 # Domain -> drawn class, "none" for a domain with no entry yet. The drawing
 # takes its marks and status labels from here, check_registry() holds it to
 # the registry.
-DRAWN = {ENERGY: "peer", DATABASE: "peer", GRID: "data", LIFE: "guide", DETECT_Q: "none", STATS: "none"}
+DRAWN = {ENERGY: "peer", DATABASE: "peer", GRID: "data", LIFE: "guide", DETECT_Q: "none", STATS: "peer"}
 LABEL = {"peer": "Peer-reviewed", "guide": "Standard or guidance", "data": "Dataset", "none": "No entry yet"}
 # English domain names too long for one line of the annotation column.
 EN_BREAK = {LIFE: "Life cycle, embodied carbon\nand accounting frameworks"}
@@ -89,7 +90,7 @@ FR = {
     "Energy E": "Énergie E",
     "Intensity I and PUE": "Intensité I et PUE",
     "Embodied M": "Carbone embarqué M",
-    "Hub statistics": "Statistiques du Hub",
+    "Statistics": "Statistiques",
     "Judgement factors": "Facteurs de jugement",
     "Perf Sentinel's own choices,": "Choix propres à Perf Sentinel,",
     "no source sets their value": "aucune source n'en fixe la valeur",
@@ -146,7 +147,7 @@ STAGES = [
     ("Energy E", [ENERGY, DATABASE], None, "E factors and operation weights"),
     ("Intensity I and PUE", [GRID], "PUE values: provider and Uptime reports", "I and PUE factors"),
     ("Embodied M", [LIFE], "Boavizta envelope: tool documentation", "M factor and allocation"),
-    ("Hub statistics", [STATS], None, "incident link rules\n(heuristics)"),
+    ("Statistics", [STATS], None, "incident link rules\n(heuristics)"),
 ]
 
 

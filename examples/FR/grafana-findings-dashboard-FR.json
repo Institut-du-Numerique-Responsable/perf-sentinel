@@ -1384,7 +1384,7 @@
     {
       "type": "table",
       "title": "Corrélations",
-      "description": "GET /api/correlations : paires source-cible de findings déclenchés ensemble entre services d'un même regroupement, la cible à moins de lag_threshold_ms de la source. Vide tant que [daemon.correlation] enabled ne vaut pas true. Les paires ne sont pas persistées : elles disparaissent window_minutes après la dernière co-occurrence, et au redémarrage.\n\nConfiance vaut Co-occurrences divisé par Total source, 100 % quand la cible a toujours suivi. Délai médian donne le délai habituel. Les colonnes d'opération sont des modèles SQL ou HTTP, pas des routes. Trace source et Trace cible sont les deux côtés de la dernière co-occurrence, pour /api/explain.\n\nNamespace des services et Service ne restreignent pas ce tableau, ce sont les en-têtes qui le font. Plafonné à 1000 lignes, par confiance décroissante.",
+      "description": "GET /api/correlations : paires source-cible de findings déclenchés ensemble entre services d'un même regroupement, la cible à moins de lag_threshold_ms de la source. Vide tant que [daemon.correlation] enabled ne vaut pas true. Les paires ne sont pas persistées : elles disparaissent window_minutes après la dernière co-occurrence, et au redémarrage.\n\nTaux de déclenchement vaut Co-occurrences divisé par Total source, 100 % quand la cible a toujours suivi. Lift vaut Co-occurrences divisé par le nombre attendu par hasard. q-value est le plus petit taux de fausses découvertes auquel la paire serait publiée, et chaque ligne a une q-value d'au plus fdr_alpha. Lift et q-value restent vides sur un daemon plus ancien. Délai médian donne le délai habituel. Les colonnes d'opération sont des modèles SQL ou HTTP, pas des routes. Trace source et Trace cible sont les deux côtés de la dernière co-occurrence, pour /api/explain.\n\nNamespace des services et Service ne restreignent pas ce tableau, ce sont les en-têtes qui le font. Plafonné à 1000 lignes, par q-value croissante.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -1434,7 +1434,17 @@
             },
             {
               "selector": "confidence",
-              "text": "Confiance",
+              "text": "Taux de déclenchement",
+              "type": "number"
+            },
+            {
+              "selector": "lift",
+              "text": "Lift",
+              "type": "number"
+            },
+            {
+              "selector": "q_value",
+              "text": "q-value",
               "type": "number"
             },
             {
@@ -1633,7 +1643,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Confiance"
+              "options": "Taux de déclenchement"
             },
             "properties": [
               {
@@ -1643,6 +1653,38 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lift"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "q-value"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "sci"
+              },
+              {
+                "id": "decimals",
+                "value": 2
               },
               {
                 "id": "custom.width",
@@ -1744,8 +1786,8 @@
         "showHeader": true,
         "sortBy": [
           {
-            "displayName": "Confiance",
-            "desc": true
+            "displayName": "q-value",
+            "desc": false
           }
         ]
       },
@@ -1759,17 +1801,19 @@
               "Type source": 1,
               "Service cible": 2,
               "Type cible": 3,
-              "Confiance": 4,
-              "Co-occurrences": 5,
-              "Total source": 6,
-              "Délai médian": 7,
-              "Namespace des services": 8,
-              "Opération source": 9,
-              "Opération cible": 10,
-              "Première détection": 11,
-              "Vu le": 12,
-              "Trace source": 13,
-              "Trace cible": 14
+              "Taux de déclenchement": 4,
+              "Lift": 5,
+              "q-value": 6,
+              "Co-occurrences": 7,
+              "Total source": 8,
+              "Délai médian": 9,
+              "Namespace des services": 10,
+              "Opération source": 11,
+              "Opération cible": 12,
+              "Première détection": 13,
+              "Vu le": 14,
+              "Trace source": 15,
+              "Trace cible": 16
             },
             "renameByName": {}
           }
@@ -3171,7 +3215,7 @@
           "type": "table",
           "id": 103,
           "title": "Paires corrélées",
-          "description": "Une ligne par paire et par daemon sur la période du dashboard, regroupée depuis les mêmes épisodes : combien d'épisodes, la plus haute confiance atteinte par l'un d'eux, le début du plus récent et s'il en reste un ouvert. Paire ouvre l'écran Corrélations du Hub sur cette paire, une fois URL du Hub renseignée.\n\nDemande PerfSentinelHub 0.6.0. La lecture s'arrête à 1000 épisodes, donc une large période sur un parc chargé peut manquer des paires plus anciennes.",
+          "description": "Une ligne par paire et par daemon sur la période du dashboard, regroupée depuis les mêmes épisodes : combien d'épisodes, le taux de déclenchement et le lift les plus hauts atteints par l'un d'eux, la q-value la plus basse, le début du plus récent et s'il en reste un ouvert. Paire ouvre l'écran Corrélations du Hub sur cette paire, une fois URL du Hub renseignée.\n\nDemande PerfSentinelHub 0.6.0. Lift maximal et q-value minimale restent vides tant que le Hub ne les renvoie pas. La lecture s'arrête à 1000 épisodes, donc une large période sur un parc chargé peut manquer des paires plus anciennes.",
           "datasource": {
             "type": "yesoreyeram-infinity-datasource",
             "uid": "${DS_HUB}"
@@ -3197,7 +3241,7 @@
               "url_options": {
                 "method": "GET"
               },
-              "root_selector": "$count($) > 0 ? $each($ {pair_key & \"|\" & source_id: $}, function($v, $k) {($f := $v[0]; {\"pair\": $f.source.service & \" \" & $f.source.finding_type & \" -> \" & $f.target.service & \" \" & $f.target.finding_type, \"episodes\": $count($v), \"peak_confidence\": $max($v.peak_confidence), \"last_episode\": $max($v.started_at_ms), \"status\": $count($v[$not($exists(ended_at_ms)) or ended_at_ms = null]) > 0 ? \"active\" : \"closed\", \"daemon\": $f.source_name ? $f.source_name : $f.source_id, \"pair_key\": $f.pair_key})}) : []",
+              "root_selector": "$count($) > 0 ? $each($ {pair_key & \"|\" & source_id: $}, function($v, $k) {($f := $v[0]; {\"pair\": $f.source.service & \" \" & $f.source.finding_type & \" -> \" & $f.target.service & \" \" & $f.target.finding_type, \"episodes\": $count($v), \"peak_confidence\": $max($v.peak_confidence), \"peak_lift\": $max($v[peak_lift != null].peak_lift), \"min_q_value\": $min($v[min_q_value != null].min_q_value), \"last_episode\": $max($v.started_at_ms), \"status\": $count($v[$not($exists(ended_at_ms)) or ended_at_ms = null]) > 0 ? \"active\" : \"closed\", \"daemon\": $f.source_name ? $f.source_name : $f.source_id, \"pair_key\": $f.pair_key})}) : []",
               "columns": [
                 {
                   "selector": "pair",
@@ -3216,7 +3260,17 @@
                 },
                 {
                   "selector": "peak_confidence",
-                  "text": "Confiance maximale",
+                  "text": "Taux de déclenchement maximal",
+                  "type": "number"
+                },
+                {
+                  "selector": "peak_lift",
+                  "text": "Lift maximal",
+                  "type": "number"
+                },
+                {
+                  "selector": "min_q_value",
+                  "text": "q-value minimale",
                   "type": "number"
                 },
                 {
@@ -3264,6 +3318,38 @@
                         "targetBlank": true
                       }
                     ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Lift maximal"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 110
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "q-value minimale"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "sci"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 120
                   }
                 ]
               },
@@ -3337,10 +3423,12 @@
                   "Paire": 0,
                   "Statut": 1,
                   "Épisodes": 2,
-                  "Confiance maximale": 3,
-                  "Dernier épisode": 4,
-                  "Daemon": 5,
-                  "pair_key": 6
+                  "Taux de déclenchement maximal": 3,
+                  "Lift maximal": 4,
+                  "q-value minimale": 5,
+                  "Dernier épisode": 6,
+                  "Daemon": 7,
+                  "pair_key": 8
                 },
                 "renameByName": {}
               }

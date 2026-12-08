@@ -139,7 +139,7 @@ curl -sf http://perf-sentinel:4318/api/correlations \
 
 Use `GET /api/export/report` instead if you want findings and correlations in one consistent snapshot.
 
-Two things to know before relying on it. `[daemon.correlation] enabled` is **`false` by default**, so without it there is never anything to capture. And `/api/correlations` truncates its response to 1000 entries while the correlator tracks up to `max_tracked_pairs` (10000): the truncation keeps the highest-confidence pairs, but a heavily correlated fleet will not be captured exhaustively. Watch `perf_sentinel_correlator_pairs_evicted_total` to know whether you are hitting the internal cap as well.
+Two things to know before relying on it. `[daemon.correlation] enabled` is **`false` by default**, so without it there is never anything to capture. And `/api/correlations` truncates its response to 1000 entries while the correlator tracks up to `max_tracked_pairs` (10000): the truncation keeps the lowest q-values, but a heavily correlated fleet will not be captured exhaustively. Watch `perf_sentinel_correlator_pairs_evicted_total` to know whether you are hitting the internal cap as well.
 
 Archiving correlations natively would not be the four-line change the code layout suggests. The correlator holds rolling state while the archive writes one line per analysis window, so every line would repeat the same set. At the 10000-pair cap that is roughly 2 MB per line, which fills the default 100 MB `max_size_mb` in about fifty lines, nearly all of it duplication. A correct implementation would archive newly-qualifying correlations as a delta, not the running snapshot.
 
@@ -414,7 +414,7 @@ Work top-to-bottom by elimination. Cases 1 and 2 account for the vast majority.
 4. **Correlate across services** if the incident spans multiple teams:
 
    ```bash
-   curl -s http://perf-sentinel:4318/api/correlations | jq 'sort_by(-.confidence)[:10]'
+   curl -s http://perf-sentinel:4318/api/correlations | jq 'sort_by(.q_value)[:10]'
    ```
 
 **Common root causes.**
@@ -642,11 +642,11 @@ curl -s http://perf-sentinel:4318/api/correlations | jq 'length'
 1. **Correlator disabled.** The default is `[daemon.correlation] enabled = false`. Enable it.
 2. **Thresholds too strict.** Defaults:
    - `min_co_occurrences = 5`: need 5 joint incidents before a pair is considered
-   - `min_confidence = 0.7`: 70 % correlation confidence
    - `lag_threshold_ms = 5000`: 5-second window between cause and effect
 
    Short bursts of traffic rarely accumulate 5 co-occurrences. Lower for dev/staging, keep conservative in prod.
-3. **Services legitimately independent.** Healthy decoupled services produce no correlations. Absence is not always a bug.
+3. **q above `fdr_alpha`.** A pair with enough co-occurrences is published only when its q-value is at most `fdr_alpha` (default 0.05). Pairs whose co-occurrences a shared traffic peak explains, or that sit among many tested pairs, stay above it. To see the pairs near the threshold, raise `fdr_alpha` for a while, for example to `0.2`, restart the daemon to apply it, and read their `q_value`, `lift` and `expected_co_occurrences`. Set it back afterwards, with another restart: at 0.2, up to a fifth of the published pairs may be false discoveries on average.
+4. **Services legitimately independent.** Healthy decoupled services produce no correlations. Absence is not always a bug.
 
 **Fix.**
 
@@ -654,7 +654,6 @@ curl -s http://perf-sentinel:4318/api/correlations | jq 'length'
 [daemon.correlation]
 enabled            = true
 min_co_occurrences = 3
-min_confidence     = 0.6
 lag_threshold_ms   = 10000
 max_tracked_pairs  = 20000
 ```

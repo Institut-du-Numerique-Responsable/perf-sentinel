@@ -41,7 +41,7 @@
     <section>
       <h2>Light figure</h2>
       <div class="diagram-container">
-        <svg viewBox="0 0 1040 972" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="detection-title detection-desc">
+        <svg viewBox="0 0 1040 988" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="detection-title detection-desc">
           <title id="detection-title">Detection orchestration</title>
           <desc id="detection-desc">Each trace runs seven detectors, N+1 first so redundant skips its templates; with two traces or more a cross-trace pass flags slow templates by p99; fix hints are added and the findings sorted; batch analyze stops there, while the daemon can feed them to an opt-in cross-trace correlator.</desc>
           <defs><marker id="detection-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f6357"/></marker><marker id="detection-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#107a56"/></marker></defs>
@@ -59,7 +59,7 @@
           <path d="M856,484 L856,560" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#detection-arrow)"/>
           <path d="M804,616 L804,636 A8,8 0 0 1 796,644 L518,644 A8,8 0 0 0 510,652 L510,672" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#detection-arrow)"/>
           <path d="M908,616 L908,672" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#detection-arrow)"/>
-          <path d="M856,840 L856,872" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#detection-arrow)"/>
+          <path d="M856,856 L856,888" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#detection-arrow)"/>
           <path d="M488,84 L488,90 A6,6 0 0 1 482,96 L360,96 A8,8 0 0 0 352,104 L352,112" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#detection-arrow)"/>
           <path d="M552,84 L552,90 A6,6 0 0 0 558,96 L848,96 A8,8 0 0 1 856,104 L856,176" fill="none" stroke="#4f6357" stroke-width="1.2" marker-end="url(#detection-arrow)"/>
           <!-- labels -->
@@ -177,8 +177,8 @@
           <rect x="404.71" y="734.39" width="87.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="408.71" y="745.92" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">correlations</text>
           <text x="491.91" y="745.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> field stays empty</text>
-          <rect x="704" y="672" width="304" height="168" rx="6" fill="#ffffff"/>
-          <rect x="704" y="672" width="304" height="168" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <rect x="704" y="672" width="304" height="184" rx="6" fill="#ffffff"/>
+          <rect x="704" y="672" width="304" height="184" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
           <text x="720" y="694.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">DAEMON · OPT-IN</text>
           <text x="720" y="713.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Cross-trace correlation</text>
           <rect x="716" y="718.39" width="192.8" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
@@ -186,19 +186,20 @@
           <text x="720" y="745.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">pairs findings of two services</text>
           <text x="720" y="761.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">that start at most 5 s apart,</text>
           <text x="720" y="777.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">over a 10-minute rolling window;</text>
-          <text x="720" y="793.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">reports a pair seen 5 times or more</text>
-          <text x="720" y="809.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">with confidence 0.7 or more (defaults)</text>
+          <text x="720" y="793.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">publishes a pair seen 5 times or more</text>
+          <text x="720" y="809.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">and a q-value at most 0.05 (defaults);</text>
           <rect x="716" y="814.39" width="74" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
           <text x="720" y="825.92" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">confidence</text>
-          <text x="790" y="825.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> = pairs / source findings</text>
-          <rect x="704" y="872" width="304" height="76" rx="6" fill="#ffffff"/>
-          <rect x="704" y="872" width="304" height="76" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
-          <text x="720" y="898.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Findings and correlations</text>
-          <rect x="716" y="903.39" width="179.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="720" y="914.92" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">Vec&lt;CrossTraceCorrelation&gt;</text>
-          <text x="720" y="932.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">served on </text>
-          <rect x="775.9" y="921.39" width="120.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
-          <text x="779.9" y="932.28" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/correlations</text>
+          <text x="790" y="825.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> is the trigger rate,</text>
+          <text x="720" y="841.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">with no floor by default</text>
+          <rect x="704" y="888" width="304" height="76" rx="6" fill="#ffffff"/>
+          <rect x="704" y="888" width="304" height="76" rx="6" fill="#ffffff" stroke="#7b8a81" stroke-width="1"/>
+          <text x="720" y="914.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Findings and correlations</text>
+          <rect x="716" y="919.39" width="179.6" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="720" y="930.92" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">Vec&lt;CrossTraceCorrelation&gt;</text>
+          <text x="720" y="948.5" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">served on </text>
+          <rect x="775.9" y="937.39" width="120.2" height="14.63" rx="3" fill="#eef1ef" stroke="#d3dad5" stroke-width="0.8"/>
+          <text x="779.9" y="948.28" fill="#20261f" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/correlations</text>
           <text x="52" y="688" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">Batch and daemon share these</text>
           <text x="52" y="704" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">detectors. Only the daemon keeps</text>
           <text x="52" y="720" fill="#4f6357" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">findings long enough to pair them</text>
@@ -209,7 +210,7 @@
     <section>
       <h2>Dark figure</h2>
       <div class="diagram-container">
-        <svg viewBox="0 0 1040 972" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="detection-dark-title detection-dark-desc">
+        <svg viewBox="0 0 1040 988" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="detection-dark-title detection-dark-desc">
           <title id="detection-dark-title">Detection orchestration</title>
           <desc id="detection-dark-desc">Each trace runs seven detectors, N+1 first so redundant skips its templates; with two traces or more a cross-trace pass flags slow templates by p99; fix hints are added and the findings sorted; batch analyze stops there, while the daemon can feed them to an opt-in cross-trace correlator.</desc>
           <defs><marker id="detection-dark-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a9b9b0"/></marker><marker id="detection-dark-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#3ecf9d"/></marker></defs>
@@ -227,7 +228,7 @@
           <path d="M856,484 L856,560" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#detection-dark-arrow)"/>
           <path d="M804,616 L804,636 A8,8 0 0 1 796,644 L518,644 A8,8 0 0 0 510,652 L510,672" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#detection-dark-arrow)"/>
           <path d="M908,616 L908,672" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#detection-dark-arrow)"/>
-          <path d="M856,840 L856,872" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#detection-dark-arrow)"/>
+          <path d="M856,856 L856,888" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#detection-dark-arrow)"/>
           <path d="M488,84 L488,90 A6,6 0 0 1 482,96 L360,96 A8,8 0 0 0 352,104 L352,112" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#detection-dark-arrow)"/>
           <path d="M552,84 L552,90 A6,6 0 0 0 558,96 L848,96 A8,8 0 0 1 856,104 L856,176" fill="none" stroke="#a9b9b0" stroke-width="1.2" marker-end="url(#detection-dark-arrow)"/>
           <!-- labels -->
@@ -345,8 +346,8 @@
           <rect x="404.71" y="734.39" width="87.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="408.71" y="745.92" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">correlations</text>
           <text x="491.91" y="745.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> field stays empty</text>
-          <rect x="704" y="672" width="304" height="168" rx="6" fill="#141a17"/>
-          <rect x="704" y="672" width="304" height="168" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <rect x="704" y="672" width="304" height="184" rx="6" fill="#141a17"/>
+          <rect x="704" y="672" width="304" height="184" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
           <text x="720" y="694.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">DAEMON · OPT-IN</text>
           <text x="720" y="713.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Cross-trace correlation</text>
           <rect x="716" y="718.39" width="192.8" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
@@ -354,19 +355,20 @@
           <text x="720" y="745.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">pairs findings of two services</text>
           <text x="720" y="761.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">that start at most 5 s apart,</text>
           <text x="720" y="777.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">over a 10-minute rolling window;</text>
-          <text x="720" y="793.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">reports a pair seen 5 times or more</text>
-          <text x="720" y="809.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">with confidence 0.7 or more (defaults)</text>
+          <text x="720" y="793.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">publishes a pair seen 5 times or more</text>
+          <text x="720" y="809.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">and a q-value at most 0.05 (defaults);</text>
           <rect x="716" y="814.39" width="74" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="720" y="825.92" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">confidence</text>
-          <text x="790" y="825.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> = pairs / source findings</text>
-          <rect x="704" y="872" width="304" height="76" rx="6" fill="#141a17"/>
-          <rect x="704" y="872" width="304" height="76" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
-          <text x="720" y="898.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Findings and correlations</text>
-          <rect x="716" y="903.39" width="179.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="720" y="914.92" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">Vec&lt;CrossTraceCorrelation&gt;</text>
-          <text x="720" y="932.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">served on </text>
-          <rect x="775.9" y="921.39" width="120.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="779.9" y="932.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/correlations</text>
+          <text x="790" y="825.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> is the trigger rate,</text>
+          <text x="720" y="841.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">with no floor by default</text>
+          <rect x="704" y="888" width="304" height="76" rx="6" fill="#141a17"/>
+          <rect x="704" y="888" width="304" height="76" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>
+          <text x="720" y="914.5" fill="#e8ede9" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Findings and correlations</text>
+          <rect x="716" y="919.39" width="179.6" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="720" y="930.92" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">Vec&lt;CrossTraceCorrelation&gt;</text>
+          <text x="720" y="948.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">served on </text>
+          <rect x="775.9" y="937.39" width="120.2" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="779.9" y="948.28" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">/api/correlations</text>
           <text x="52" y="688" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">Batch and daemon share these</text>
           <text x="52" y="704" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">detectors. Only the daemon keeps</text>
           <text x="52" y="720" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" font-style="italic">findings long enough to pair them</text>

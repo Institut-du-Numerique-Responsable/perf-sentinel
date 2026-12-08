@@ -488,6 +488,17 @@ fn quality_gate_rules_scaffold_and_csv_confidence_present() {
 }
 
 #[test]
+fn correlations_csv_header_carries_the_test_columns() {
+    let no_ws: String = TEMPLATE.chars().filter(|c| !c.is_whitespace()).collect();
+    assert!(
+        no_ws.contains(
+            r#""source_sample_trace_id","sample_trace_id","expected_co_occurrences","lift","p_value","q_value","approximate"];"#
+        ),
+        "Correlations CSV header must append the test columns after the existing ones"
+    );
+}
+
+#[test]
 fn escapes_closing_script_tag_in_embedded_json() {
     let hostile = "</script><img src=x onerror=alert(1)>";
     let f = finding("t1", "svc", "/ep", hostile);
@@ -2281,6 +2292,11 @@ fn embeds_correlations_when_report_carries_them() {
         co_occurrence_count: 8,
         source_total_occurrences: 10,
         confidence: 0.8,
+        expected_co_occurrences: None,
+        lift: None,
+        p_value: None,
+        q_value: None,
+        approximate: None,
         median_lag_ms: 120.0,
         first_seen: "2026-04-21T10:00:00Z".to_string(),
         last_seen: "2026-04-21T10:05:00Z".to_string(),

@@ -67,7 +67,7 @@ An entry follows this template. The heading is the author-year key, identical in
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_dark.svg">
-  <img alt="Sources map: the six stages of the chain, from ingestion to the Hub statistics, each tied to the registry domain behind it and to the status most of its entries carry. Energy E rests on peer-reviewed work, intensity I and PUE on datasets, embodied M on standards and guidance. Ingestion has no domain, detection and the Hub statistics have no entry yet, and the judgement factors feed every stage but ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map.svg">
+  <img alt="Sources map: the six stages of the chain, from ingestion to the statistics of the correlator and the Hub, each tied to the registry domain behind it and to the status most of its entries carry. Energy E and the statistics rest on peer-reviewed work, intensity I and PUE on datasets, embodied M on standards and guidance. Ingestion has no domain, detection has no entry yet, and the judgement factors feed every stage but ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map.svg">
 </picture>
 
 ## What Perf Sentinel does not claim to know
@@ -636,9 +636,34 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 ## Statistics: correlation, rates and proportions
 
-*Used for:* the Hub statistics.
+*Used for:* the cross-trace correlator and the Hub statistics.
 
-No entry yet.
+### Benjamini, Yekutieli 2001
+
+- **Citation:** Y. Benjamini, D. Yekutieli, "The control of the false discovery rate in multiple testing under dependency", The Annals of Statistics 29(4), pp. 1165-1188, 2001. doi:10.1214/aos/1013699998
+- **Status:** peer-reviewed journal
+- **Read:** some sections, the abstract, the step-up rule (1), the PRDS definition and Theorems 1.2 and 1.3 of section 1, and section 5 of the authors' copy, checked 2026-12.
+- **Establishes:** When the test statistics are positively regression dependent on the subset of true null hypotheses (PRDS), the Benjamini-Hochberg step-up procedure controls the false discovery rate at (m0/m)·q or less, discrete statistics included (Theorem 1.2). Run with q divided by the sum of 1/i for i from 1 to m, it controls the rate under any dependence (Theorem 1.3).
+- **Used in Perf Sentinel for:** `fdr_method = "bh"` and `"by"` of the cross-trace correlator, `stats::q_values` in `detect/correlate_cross/stats.rs`, [04-DETECTION.md, significance test and publication](design/04-DETECTION.md#significance-test-and-publication), [LIMITATIONS.md, cross-trace correlation](LIMITATIONS.md#cross-trace-correlation).
+- **Does not support:** a proof that the correlator's coincidence counts are PRDS (pairs that share a source share its count), or a false discovery rate across successive snapshots.
+
+### Donges et al. 2016
+
+- **Citation:** J. F. Donges, C.-F. Schleussner, J. F. Siegmund, R. V. Donner, "Event coincidence analysis for quantifying statistical interrelationships between event time series: On the role of flood events as triggers of epidemic outbreaks", The European Physical Journal Special Topics 225(3), pp. 471-487, 2016. doi:10.1140/epjst/e2015-50233-y (preprint arXiv:1508.03534v2).
+- **Status:** peer-reviewed journal
+- **Read:** full text of arXiv v2, checked 2026-12. The journal version was not read.
+- **Establishes:** The trigger coincidence rate, the share of B events followed by at least one A event within ΔT (Eq. 4), and, when both series are independent and spread uniformly over the window, a binomial upper tail for the number of coinciding events (Eqs. 18 and 21 for the trigger direction). The analytical test assumes many events and coincidence windows that do not overlap (Eqs. 7 and 17), and the paper names shared seasonality as a cause of coincidences between unrelated events.
+- **Used in Perf Sentinel for:** the trigger rate `confidence` and the coincidence test `stats::eca_test` of the cross-trace correlator in `detect/correlate_cross/stats.rs`, [04-DETECTION.md, significance test and publication](design/04-DETECTION.md#significance-test-and-publication), [LIMITATIONS.md, cross-trace correlation](LIMITATIONS.md#cross-trace-correlation).
+- **Does not support:** a closed-form null for bursty streams or for a traffic peak that source and target share (the paper leaves clustered events to Monte Carlo and surrogate tests), or the per-stratum form and its edge term, which are Perf Sentinel's own.
+
+### Hämäläinen, Webb 2019
+
+- **Citation:** W. Hämäläinen, G. I. Webb, "A tutorial on statistically sound pattern discovery", Data Mining and Knowledge Discovery 33(2), pp. 325-377, 2019. doi:10.1007/s10618-018-0590-x (preprint arXiv:1709.03904v4).
+- **Status:** peer-reviewed journal
+- **Read:** some sections, the definitions of leverage and lift (Eqs. 2 and 3), the passages on multiple testing and Table 4 of arXiv v4, checked 2026-12. The journal version was not read.
+- **Establishes:** Lift, P(A, B) / (P(A) P(B)), equals 1 under independence (Eq. 3), and it reports rules found by minimum support and minimum confidence that are in fact negative dependencies. Benjamini-Hochberg needs independence or certain kinds of positive dependence, Benjamini-Yekutieli needs none at a cost in power (Table 4).
+- **Used in Perf Sentinel for:** `lift` of the cross-trace correlator, [04-DETECTION.md, significance test and publication](design/04-DETECTION.md#significance-test-and-publication).
+- **Does not support:** the correlator's lift as a contingency-table ratio: it is the coincidence analogue, observed co-occurrences over the count expected by chance.
 
 ## Detection quality and developer feedback
 
@@ -728,7 +753,8 @@ Every figure of the engine, with its value and the entries it rests on. A `judge
 | coefficient of variation 0.5 | 0.5 | `DEFAULT_MIN_CV` | `detect/sanitizer_aware.rs` | detection | judgement | Set from the asymmetry of harms and one lab case, no source. | — | — | checked |
 | 0.75 and 0.80 | 0.75; 0.80 | `MIN_PERIOD_COVERAGE_FOR_OFFICIAL`, `LOW_TEMPORAL_COVERAGE_WARN_THRESHOLD` | `report/periodic/validator.rs` | model | judgement | Coverage required for an official disclosure, and an informational warning. No source. | — | — | checked |
 | 2 and 10 | 2; 10 | `DISCLOSURE_N_PLUS_ONE_THRESHOLD`, `CRITICAL_OCCURRENCE_THRESHOLD` | `detect/n_plus_one.rs` | detection | judgement | The most sensitive defensible threshold for disclosure, and the critical severity threshold. No source. | — | — | checked |
-| `window_ms` 600000, `lag_threshold_ms` 5000, `min_co_occurrences` 5, `min_confidence` 0.7, `max_tracked_pairs` 10000, `ingest_skew_ms` 60000 | — | `CorrelationConfig::default` | `detect/correlate_cross.rs` | detection | judgement | Cross-trace correlator defaults, no source. | — | — | not checked by CI |
+| `window_ms` 600000, `lag_threshold_ms` 5000, `min_co_occurrences` 5, `min_confidence` 0, `fdr_alpha` 0.05, `fdr_method` `bh`, `max_tracked_pairs` 10000, `ingest_skew_ms` 60000 | — | `CorrelationConfig::default` | `detect/correlate_cross.rs` | detection | judgement | Cross-trace correlator defaults, no source. | — | — | not checked by CI |
+| 30000 ms and 200 sources | 30000; 200 | `STRATUM_MS`, `EXACT_MAX_SOURCES` | `detect/correlate_cross/stats.rs` | detection | judgement | The 30 s stratum width keeps a burst inside one stratum from inflating the expectation of the whole window. The exact dynamic programme runs up to 200 sources, a normal approximation with continuity correction takes over beyond. | — | — | checked |
 | 1000 operations, 10 and 0.1 | 1000; 10; 0.1 | `MIN_CALIBRATION_OPS`, `MAX_PLAUSIBLE_FACTOR`, `MIN_PLAUSIBLE_FACTOR` | `calibrate.rs` | E | judgement | "A judgement threshold, not a statistical bound". | — | — | checked |
 | IIS 2, 5, 10 and waste ratio 0.10, 0.30, 0.50 | 2; 5; 10; 0.10; 0.30; 0.50 | `IIS_MODERATE`, `IIS_HIGH`, `IIS_CRITICAL`, `WASTE_RATIO_MODERATE`, `WASTE_RATIO_HIGH`, `WASTE_RATIO_CRITICAL` | `report/interpret.rs` | detection | judgement | Interpretation bands, "heuristic, not empirical". IIS 5 equals `n_plus_one_threshold` and IIS 10 `CRITICAL_OCCURRENCE_THRESHOLD` by choice, waste 0.30 equals `io_waste_ratio_max`. | — | — | checked |
 | ratios 3 and 1.5, saturation 0.9, 2 earlier incidents, share 0.5, factor 2 | — | `HighIntensityRatio`, `MediumIntensityRatio`, `SaturationBoost`, `RecurrenceMinEarlier`, `RecurrenceHighShare`, `RecurrenceHighFactor` | Hub, [`Links/IncidentLinkRules.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Links/IncidentLinkRules.cs) | detection | judgement | Incident link rules of the Hub, no source. | — | — | not checked by CI |

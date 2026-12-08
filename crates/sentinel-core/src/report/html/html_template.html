@@ -4814,6 +4814,41 @@
     return tag;
   }
   var UNRESOLVED_SIDE_HINT = "No matching finding in this report";
+  function fmtQ(q) {
+    return q < 0.001 ? "<0.001" : q.toFixed(3);
+  }
+  // A producer older than the coincidence test sends no q-value: it sorts
+  // after every tested pair.
+  function qOrOne(c) {
+    return typeof c.q_value === "number" ? c.q_value : 1;
+  }
+  function liftOrLowest(c) {
+    return typeof c.lift === "number" ? c.lift : -Infinity;
+  }
+  // Same order as the core's publication order: q ascending, then lift and
+  // co-occurrence count descending, so tied BH q-values stay stable.
+  function compareCorrelationEvidence(a, b) {
+    return qOrOne(a) - qOrOne(b) ||
+      liftOrLowest(b) - liftOrLowest(a) ||
+      (b.co_occurrence_count || 0) - (a.co_occurrence_count || 0);
+  }
+  function correlationMeta(c) {
+    var conf = Math.round((c.confidence || 0) * 100);
+    var tail = " · lag " + (c.median_lag_ms || 0).toFixed(0) + " ms · " + (c.co_occurrence_count || 0) + " traces";
+    if (typeof c.q_value !== "number") {
+      return el("span", "ps-corr-meta", "conf " + conf + "%" + tail);
+    }
+    var lift = typeof c.lift === "number" ? "lift " + c.lift.toFixed(1) + " · " : "";
+    var meta = el("span", "ps-corr-meta", lift + "q " + fmtQ(c.q_value));
+    if (c.approximate === true) {
+      var mark = el("span", null, " ≈");
+      setAttrs(mark, { title: "approximate: the test's assumptions are stretched for this pair", "aria-hidden": "true" });
+      meta.appendChild(mark);
+      meta.appendChild(el("span", "ps-sr-only", " (approximate)"));
+    }
+    meta.appendChild(document.createTextNode(" · trigger " + conf + "%" + tail));
+    return meta;
+  }
   function renderCorrelationsPanel() {
     if (!hasCorrelations) return;
     var list = document.getElementById("correlations-list");
@@ -4833,7 +4868,7 @@
         };
       })
       .sort(function (a, b) {
-        return a.rank !== b.rank ? a.rank - b.rank : (b.c.confidence || 0) - (a.c.confidence || 0);
+        return a.rank - b.rank || compareCorrelationEvidence(a.c, b.c);
       });
     ordered.forEach(function (entry) {
       var c = entry.c;
@@ -4875,12 +4910,7 @@
         tgtZone.title = UNRESOLVED_SIDE_HINT;
       }
       card.appendChild(tgtZone);
-      var conf = Math.round((c.confidence || 0) * 100);
-      var lag = (c.median_lag_ms || 0).toFixed(0);
-      var n = c.co_occurrence_count || 0;
-      card.appendChild(
-        el("span", "ps-corr-meta", "conf " + conf + "% · lag " + lag + " ms · " + n + " traces")
-      );
+      card.appendChild(correlationMeta(c));
       list.appendChild(card);
     });
     syncCorrelationsEmpty();
@@ -5696,7 +5726,8 @@
       "confidence", "co_occurrence_count",
       "source_total_occurrences", "median_lag_ms",
       "first_seen", "last_seen",
-      "source_sample_trace_id", "sample_trace_id"
+      "source_sample_trace_id", "sample_trace_id",
+      "expected_co_occurrences", "lift", "p_value", "q_value", "approximate"
     ];
     var rows = correlations.filter(function (c) {
       return matchesSearch(correlationMatchBlob(c), term);
@@ -5713,7 +5744,12 @@
         c.source_total_occurrences ?? "",
         c.median_lag_ms ?? "",
         c.first_seen || "", c.last_seen || "",
-        c.source_sample_trace_id || "", c.sample_trace_id || ""
+        c.source_sample_trace_id || "", c.sample_trace_id || "",
+        c.expected_co_occurrences ?? "",
+        c.lift ?? "",
+        c.p_value ?? "",
+        c.q_value ?? "",
+        c.approximate ?? ""
       ];
     });
     downloadCsv("correlations", buildCsv(header, rows));

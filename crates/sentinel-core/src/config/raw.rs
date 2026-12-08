@@ -388,6 +388,8 @@ struct CorrelationSection {
     lag_threshold_ms: Option<u64>,
     min_co_occurrences: Option<u32>,
     min_confidence: Option<f64>,
+    fdr_alpha: Option<f64>,
+    fdr_method: Option<crate::detect::correlate_cross::FdrMethod>,
     max_tracked_pairs: Option<usize>,
 }
 
@@ -788,6 +790,7 @@ impl From<RawConfig> for Config {
                 },
                 correlation: {
                     let c = &raw.daemon.correlation;
+                    warn_min_confidence_deprecated(c);
                     crate::detect::correlate_cross::CorrelationConfig {
                         enabled: c.enabled.unwrap_or(correlation_defaults.enabled),
                         window_ms: c
@@ -802,6 +805,8 @@ impl From<RawConfig> for Config {
                         min_confidence: c
                             .min_confidence
                             .unwrap_or(correlation_defaults.min_confidence),
+                        fdr_alpha: c.fdr_alpha.unwrap_or(correlation_defaults.fdr_alpha),
+                        fdr_method: c.fdr_method.unwrap_or(correlation_defaults.fdr_method),
                         max_tracked_pairs: c
                             .max_tracked_pairs
                             .unwrap_or(correlation_defaults.max_tracked_pairs),
@@ -883,6 +888,18 @@ impl From<RawConfig> for Config {
                     .unwrap_or(DEFAULT_FETCH_CONCURRENCY),
             },
         }
+    }
+}
+
+/// `min_confidence` is still honoured as a floor on the trigger rate, but the
+/// q-value is what gates a correlation now, so a config that sets it is told.
+fn warn_min_confidence_deprecated(c: &CorrelationSection) {
+    if c.min_confidence.is_some() {
+        tracing::warn!(
+            "[daemon.correlation] min_confidence is deprecated since 0.52.0: correlations are \
+             gated by their q-value (fdr_alpha); the value still applies as an extra floor on \
+             the trigger rate"
+        );
     }
 }
 

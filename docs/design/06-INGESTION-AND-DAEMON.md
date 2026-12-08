@@ -483,7 +483,7 @@ Ten routes are mounted via `query_api_router()`. The router is only merged into 
 | `/api/findings`                 | GET         | `?limit=` clamped to `MAX_FINDINGS_LIMIT = 1000`                         | Query recent findings with optional `?service=`, `?type=`, `?severity=`, `?limit=` filters |
 | `/api/findings/{trace_id}`      | GET         | none                                                                     | All findings for a specific trace                                                          |
 | `/api/explain/{trace_id}`       | GET         | none                                                                     | Trace tree with findings inline, built from daemon memory                                  |
-| `/api/correlations`             | GET         | truncated at `MAX_CORRELATIONS_LIMIT = 1000` (sorted by confidence desc) | Active cross-trace correlations from the correlator. Empty when `correlator` is `None`     |
+| `/api/correlations`             | GET         | truncated at `MAX_CORRELATIONS_LIMIT = 1000` (sorted by q-value ascending) | Active cross-trace correlations from the correlator. Empty when `correlator` is `None`     |
 | `/api/status`                   | GET         | none                                                                     | Daemon health: version, uptime, active traces, stored findings count                       |
 | `/api/config`                   | GET         | none                                                                     | Effective `[daemon]` configuration, read-only, secrets summarized (since 0.8.8)            |
 | `/api/energy`                   | GET         | none                                                                     | Live health of the energy/intensity backends (since 0.8.8)                                 |
@@ -539,7 +539,7 @@ if let Some(correlator) = correlator {
 
 With this ordering, the `FindingsStore` always has the findings before the correlator processes them.
 
-Lock contention on the shared mutex is a non-issue at the intended scale: the single analysis worker is the only writer, and the `/api/correlations` readers run at dashboard frequency over a bounded structure (capped pairs, 256-sample lag reservoirs). `enforce_pair_cap` early-returns under the cap and uses an O(n) quickselect when it trips. The tokio mutex yields rather than blocking the runtime.
+Lock contention on the shared mutex is a non-issue at the intended scale: the single analysis worker is the only writer, and the `/api/correlations` readers run at dashboard frequency over a bounded structure (capped pairs, 64-sample lag reservoirs). A read can also rebuild the correlation snapshot under the mutex, at most once a second, and otherwise clones the previous one. A rebuild walks the occupied strata of every candidate pair, so the time it holds the mutex scales with occupied strata times candidates, and a long `window_minutes` raises it: up to 2 880 strata per pair at a day, 20 160 at 7 days. The config loader warns above 60 minutes. `enforce_pair_cap` early-returns under the cap and uses an O(n) quickselect when it trips. The tokio mutex yields rather than blocking the runtime.
 
 ### NDJSON output
 

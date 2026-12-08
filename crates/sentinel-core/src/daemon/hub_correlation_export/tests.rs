@@ -38,6 +38,11 @@ pub(crate) fn correlation(
         co_occurrence_count: co_occurrences,
         source_total_occurrences: co_occurrences,
         confidence,
+        expected_co_occurrences: None,
+        lift: None,
+        p_value: None,
+        q_value: None,
+        approximate: None,
         median_lag_ms: 1_200.0,
         first_seen: crate::time::millis_to_iso8601(first_seen_ms),
         last_seen: crate::time::millis_to_iso8601(last_seen_ms),
@@ -143,6 +148,92 @@ fn an_episode_serializes_to_the_wire_format() {
     assert_eq!("n_plus_one_sql", json["source"]["finding_type"]);
     assert_eq!("payment-svc", json["target"]["service"]);
     assert_eq!(GAP, json["gap_ms"]);
+}
+
+/// A snapshot row carrying the significance test's output.
+fn tested(
+    last_seen_ms: u64,
+    lift: Option<f64>,
+    q_value: Option<f64>,
+    approximate: Option<bool>,
+) -> CrossTraceCorrelation {
+    CrossTraceCorrelation {
+        lift,
+        q_value,
+        approximate,
+        ..correlation(T0, last_seen_ms, 0.8, 10)
+    }
+}
+
+#[test]
+fn an_episode_keeps_the_peak_lift_and_the_lowest_q_value() {
+    let mut tracker = EpisodeTracker::new(WINDOW, MAX_CLOSED);
+    tracker.observe(&[tested(T0, Some(4.0), Some(0.01), Some(false))], T0);
+    tracker.observe(
+        &[tested(T0 + 1_000, Some(2.0), Some(0.001), Some(false))],
+        T0 + 1_000,
+    );
+
+    let queued = tracker.observe(
+        &[tested(T0 + 60_000, Some(2.5), Some(0.02), Some(true))],
+        T0 + 60_000,
+    );
+
+    let sent = &queued[0];
+    assert_eq!(Some(4.0), sent.peak_lift);
+    assert_eq!(Some(0.001), sent.min_q_value);
+    assert_eq!(Some(2.5), sent.last_lift);
+    assert_eq!(Some(0.02), sent.last_q_value);
+    assert_eq!(Some(true), sent.last_approximate);
+}
+
+#[test]
+fn a_row_without_the_test_output_leaves_the_peak_and_the_minimum() {
+    let mut tracker = EpisodeTracker::new(WINDOW, MAX_CLOSED);
+    tracker.observe(&[tested(T0, Some(3.0), Some(0.01), Some(false))], T0);
+
+    // Confidence peak forces the copy out.
+    let mut row = tested(T0 + 1_000, None, None, None);
+    row.confidence = 0.9;
+    let queued = tracker.observe(&[row], T0 + 1_000);
+
+    let sent = &queued[0];
+    assert_eq!(Some(3.0), sent.peak_lift);
+    assert_eq!(Some(0.01), sent.min_q_value);
+    assert_eq!(None, sent.last_lift);
+    assert_eq!(None, sent.last_q_value);
+    assert_eq!(None, sent.last_approximate);
+}
+
+#[test]
+fn the_episode_payload_names_the_test_fields() {
+    let row = tested(T0, Some(3.0), Some(0.01), Some(true));
+    let opened = Episode::open(&row, pair_key(&row.source, &row.target), T0, T0, GAP);
+    let buffer = CorrelationExportBuffer::new(10);
+    buffer.push(&opened);
+
+    let body = episode_body(&buffer.snapshot(10)).expect("body");
+    let json: serde_json::Value = serde_json::from_slice(&body).expect("json");
+
+    let sent = &json["episodes"][0];
+    assert_eq!(3.0, sent["peak_lift"]);
+    assert_eq!(3.0, sent["last_lift"]);
+    assert_eq!(0.01, sent["min_q_value"]);
+    assert_eq!(0.01, sent["last_q_value"]);
+    assert_eq!(true, sent["last_approximate"]);
+}
+
+#[test]
+fn a_falling_q_value_alone_does_not_requeue_within_a_minute() {
+    let mut tracker = EpisodeTracker::new(WINDOW, MAX_CLOSED);
+    tracker.observe(&[tested(T0, Some(3.0), Some(0.02), Some(false))], T0);
+
+    let queued = tracker.observe(
+        &[tested(T0 + 10_000, Some(3.0), Some(0.001), Some(false))],
+        T0 + 10_000,
+    );
+
+    assert_eq!(0, queued.len());
 }
 
 #[test]
@@ -383,7 +474,9 @@ pub(crate) fn empty_correlator() -> Arc<tokio::sync::Mutex<CrossTraceCorrelator>
     )))
 }
 
-/// Feed `svc-a` then `svc-b` one second apart, analysed at `now_ms`.
+/// Feed `svc-a` then `svc-b` one second apart, analysed at `now_ms`. The
+/// rounds read on wall time well under the snapshot throttle apart, so the
+/// snapshot is dropped and the next round sees this pair.
 pub(crate) async fn co_occur(correlator: &tokio::sync::Mutex<CrossTraceCorrelator>, now_ms: u64) {
     let finding = |service: &str, at_ms: u64| {
         let mut finding =
@@ -395,6 +488,7 @@ pub(crate) async fn co_occur(correlator: &tokio::sync::Mutex<CrossTraceCorrelato
     let mut correlator = correlator.lock().await;
     let _ = correlator.ingest(&[finding("svc-a", now_ms)], now_ms);
     let _ = correlator.ingest(&[finding("svc-b", now_ms + 1_000)], now_ms);
+    correlator.drop_snapshot();
 }
 
 /// A correlator reporting one pair, `svc-a` then `svc-b`, active now.
@@ -404,6 +498,7 @@ pub(crate) async fn correlator_with_one_pair() -> Arc<tokio::sync::Mutex<CrossTr
             enabled: true,
             min_co_occurrences: 1,
             min_confidence: 0.0,
+            fdr_alpha: 1.0,
             ..CorrelationConfig::default()
         },
     )));

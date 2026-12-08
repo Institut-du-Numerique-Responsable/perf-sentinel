@@ -52,6 +52,19 @@ pub(crate) struct Episode {
     pub(crate) peak_co_occurrences: u32,
     pub(crate) last_confidence: f64,
     pub(crate) last_co_occurrences: u32,
+    /// Highest lift over the episode. The statistics below are absent for
+    /// a producer older than 0.52.0.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) peak_lift: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) last_lift: Option<f64>,
+    /// Lowest q-value over the episode.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) min_q_value: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) last_q_value: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) last_approximate: Option<bool>,
     pub(crate) median_lag_ms: f64,
     pub(crate) sample_trace_id: Option<String>,
     pub(crate) source_sample_trace_id: Option<String>,
@@ -86,6 +99,11 @@ impl Episode {
             peak_co_occurrences: correlation.co_occurrence_count,
             last_confidence: correlation.confidence,
             last_co_occurrences: correlation.co_occurrence_count,
+            peak_lift: correlation.lift,
+            last_lift: correlation.lift,
+            min_q_value: correlation.q_value,
+            last_q_value: correlation.q_value,
+            last_approximate: correlation.approximate,
             median_lag_ms: correlation.median_lag_ms,
             sample_trace_id: correlation.sample_trace_id.clone(),
             source_sample_trace_id: correlation.source_sample_trace_id.clone(),
@@ -142,6 +160,14 @@ fn hex32(digest: &[u8]) -> String {
     out
 }
 
+/// `pick` of both values, or the one that is set.
+fn fold(kept: Option<f64>, new: Option<f64>, pick: fn(f64, f64) -> f64) -> Option<f64> {
+    match (kept, new) {
+        (Some(kept), Some(new)) => Some(pick(kept, new)),
+        (kept, new) => kept.or(new),
+    }
+}
+
 struct OpenEpisode {
     episode: Episode,
     /// `last_seen_ms` of the copy last queued, for the one-minute throttle.
@@ -178,6 +204,13 @@ impl OpenEpisode {
             .max(correlation.co_occurrence_count);
         episode.last_confidence = correlation.confidence;
         episode.last_co_occurrences = correlation.co_occurrence_count;
+        // Not part of `peaked`: q moves with the count of tested pairs, so
+        // it alone would requeue the episode every round.
+        episode.peak_lift = fold(episode.peak_lift, correlation.lift, f64::max);
+        episode.min_q_value = fold(episode.min_q_value, correlation.q_value, f64::min);
+        episode.last_lift = correlation.lift;
+        episode.last_q_value = correlation.q_value;
+        episode.last_approximate = correlation.approximate;
         episode.median_lag_ms = correlation.median_lag_ms;
         episode
             .sample_trace_id
@@ -434,8 +467,9 @@ impl CorrelationExport {
         if self.closed || self.buffer.is_unsupported() {
             return;
         }
-        let snapshot = self.correlator.lock().await.active_correlations();
-        let mut episodes = self.tracker.observe(&snapshot, current_time_ms());
+        let now_ms = current_time_ms();
+        let snapshot = self.correlator.lock().await.active_correlations(now_ms);
+        let mut episodes = self.tracker.observe(&snapshot, now_ms);
         if draining {
             episodes.extend(self.tracker.close_all());
             self.closed = true;

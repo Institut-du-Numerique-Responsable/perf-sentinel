@@ -488,7 +488,7 @@ Dix routes sont montées via `query_api_router()`. Le routeur n'est fusionné da
 | `/api/findings`                 | GET         | `?limit=` plafonné à `MAX_FINDINGS_LIMIT = 1000`                            | Findings récents, avec filtres `?service=`, `?type=`, `?severity=`, `?limit=`      |
 | `/api/findings/{trace_id}`      | GET         | aucun                                                                       | Findings pour un trace_id spécifique                                               |
 | `/api/explain/{trace_id}`       | GET         | aucun                                                                       | Arbre de trace avec findings en ligne (depuis la mémoire du daemon)                |
-| `/api/correlations`             | GET         | tronqué à `MAX_CORRELATIONS_LIMIT = 1000` (trié par confiance décroissante) | Corrélations cross-trace actives. Vide quand `correlator` est `None`               |
+| `/api/correlations`             | GET         | tronqué à `MAX_CORRELATIONS_LIMIT = 1000` (trié par q-value croissante)     | Corrélations cross-trace actives. Vide quand `correlator` est `None`               |
 | `/api/status`                   | GET         | aucun                                                                       | Santé du daemon : version, uptime, traces actives, findings stockés                |
 | `/api/config`                   | GET         | aucun                                                                       | Configuration `[daemon]` effective, lecture seule, secrets résumés (depuis 0.8.8)  |
 | `/api/energy`                   | GET         | aucun                                                                       | Santé live des backends énergie/intensité (depuis 0.8.8)                           |
@@ -544,7 +544,7 @@ if let Some(correlator) = correlator {
 
 Avec cet ordre, le `FindingsStore` dispose toujours des findings avant que le corrélateur ne les traite.
 
-La contention sur le mutex partagé ne pose pas de problème à l'échelle visée : l'unique worker d'analyse est le seul écrivain, et les lecteurs de `/api/correlations` s'exécutent au rythme d'un dashboard sur une structure bornée (paires plafonnées, réservoirs de délais de 256 échantillons). `enforce_pair_cap` retourne immédiatement tant que le plafond n'est pas atteint et utilise un quickselect en O(n) une fois le plafond atteint. Le mutex tokio cède la main plutôt que de bloquer le runtime.
+La contention sur le mutex partagé ne pose pas de problème à l'échelle visée : l'unique worker d'analyse est le seul écrivain, et les lecteurs de `/api/correlations` s'exécutent au rythme d'un dashboard sur une structure bornée (paires plafonnées, réservoirs de délais de 64 échantillons). Une lecture peut aussi reconstruire l'instantané des corrélations sous le mutex, au plus une fois par seconde, et clone sinon le précédent. Une reconstruction parcourt les strates occupées de chaque paire candidate, donc le temps pendant lequel elle tient le mutex croît avec les strates occupées multipliées par les candidates, et un `window_minutes` long l'augmente : jusqu'à 2 880 strates par paire sur une journée, 20 160 sur 7 jours. Le chargement de la configuration avertit au-delà de 60 minutes. `enforce_pair_cap` retourne immédiatement tant que le plafond n'est pas atteint et utilise un quickselect en O(n) une fois le plafond atteint. Le mutex tokio cède la main plutôt que de bloquer le runtime.
 
 ### Sortie NDJSON
 

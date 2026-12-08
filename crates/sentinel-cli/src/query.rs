@@ -383,20 +383,8 @@ fn print_correlation_entry(
 ) {
     use sentinel_core::text_safety::sanitize_for_terminal;
     let AnsiColors {
-        bold,
-        red,
-        yellow,
-        dim,
-        reset,
-        ..
+        bold, dim, reset, ..
     } = colors;
-    let conf_color = if c.confidence >= 0.8 {
-        red
-    } else if c.confidence >= 0.5 {
-        yellow
-    } else {
-        dim
-    };
     println!(
         "  {bold}#{} {}{reset} in {}",
         index + 1,
@@ -408,20 +396,93 @@ fn print_correlation_entry(
         c.target.finding_type.as_str(),
         sanitize_for_terminal(&c.target.service)
     );
-    println!(
-        "    {dim}Observed:{reset} {} times, \
-         {dim}median lag:{reset} {:.1}ms, \
-         {conf_color}confidence: {:.0}%{reset}",
-        c.co_occurrence_count,
-        c.median_lag_ms,
-        c.confidence * 100.0
-    );
+    for line in correlation_evidence_lines(c, colors) {
+        println!("    {line}");
+    }
     println!(
         "    {dim}Period:{reset} {} .. {}",
         fmt_local_iso(&c.first_seen, LOCAL_TIME_FORMAT),
         fmt_local_iso(&c.last_seen, LOCAL_TIME_FORMAT)
     );
     println!();
+}
+
+/// q-value or p-value as printed: below 0.001 it reads `<0.001`.
+fn fmt_q(q: f64) -> String {
+    if q < 0.001 {
+        "<0.001".to_string()
+    } else {
+        format!("{q:.3}")
+    }
+}
+
+/// The observation and evidence lines of a correlation. A producer older
+/// than the coincidence test sends no q-value, so the row falls back to the
+/// single trigger-rate line it always had.
+fn correlation_evidence_lines(
+    c: &sentinel_core::detect::correlate_cross::CrossTraceCorrelation,
+    colors: AnsiColors,
+) -> Vec<String> {
+    let AnsiColors {
+        red,
+        yellow,
+        dim,
+        reset,
+        ..
+    } = colors;
+    let conf = c.confidence * 100.0;
+    let Some(q) = c.q_value else {
+        let conf_color = if c.confidence >= 0.8 {
+            red
+        } else if c.confidence >= 0.5 {
+            yellow
+        } else {
+            dim
+        };
+        return vec![format!(
+            "{dim}Observed:{reset} {} times, {dim}median lag:{reset} {:.1}ms, \
+             {conf_color}confidence: {conf:.0}%{reset}",
+            c.co_occurrence_count, c.median_lag_ms
+        )];
+    };
+    let q_color = if q <= 0.01 {
+        red
+    } else if q <= 0.05 {
+        yellow
+    } else {
+        dim
+    };
+    let evidence = [
+        c.expected_co_occurrences
+            .map(|e| format!("expected {e:.1}")),
+        c.lift.map(|l| format!("lift {l:.1}")),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join(", ");
+    let evidence = if evidence.is_empty() {
+        String::new()
+    } else {
+        format!(" ({evidence})")
+    };
+    let p = c.p_value.map_or_default(|p| format!(", p {}", fmt_q(p)));
+    let approx = if c.approximate == Some(true) {
+        " (approximate)"
+    } else {
+        ""
+    };
+    vec![
+        format!(
+            "{dim}Observed:{reset} {} times{evidence}, \
+             {dim}median lag:{reset} {:.1}ms",
+            c.co_occurrence_count, c.median_lag_ms
+        ),
+        format!(
+            "{dim}Trigger rate:{reset} {conf:.0}%{p}, {q_color}q {}{approx}{reset}",
+            fmt_q(q)
+        ),
+    ]
 }
 
 fn render_status_response(body: &[u8], format: QueryOutputFormat) {
@@ -1021,6 +1082,63 @@ async fn fetch_report(
 mod tests {
     use super::*;
     use sentinel_core::daemon::findings_store::StoredFinding;
+
+    fn correlation(
+        q_value: Option<f64>,
+    ) -> sentinel_core::detect::correlate_cross::CrossTraceCorrelation {
+        serde_json::from_value(serde_json::json!({
+            "source": { "finding_type": "n_plus_one_sql", "service": "a", "template": "select 1" },
+            "target": { "finding_type": "slow_http", "service": "b", "template": "GET /x" },
+            "co_occurrence_count": 47,
+            "source_total_occurrences": 50,
+            "confidence": 0.94,
+            "expected_co_occurrences": 12.24,
+            "lift": 3.84,
+            "p_value": 1.2e-7,
+            "q_value": q_value,
+            "approximate": true,
+            "median_lag_ms": 214.0,
+            "first_seen": "2026-04-25T10:00:00.000Z",
+            "last_seen": "2026-04-25T10:30:00.000Z"
+        }))
+        .expect("CrossTraceCorrelation deserializes")
+    }
+
+    #[test]
+    fn correlation_lines_show_expected_lift_and_q_value() {
+        let lines =
+            correlation_evidence_lines(&correlation(Some(0.0123)), crate::render::no_colors());
+        assert_eq!(
+            vec![
+                "Observed: 47 times (expected 12.2, lift 3.8), median lag: 214.0ms".to_string(),
+                "Trigger rate: 94%, p <0.001, q 0.012 (approximate)".to_string(),
+            ],
+            lines
+        );
+    }
+
+    #[test]
+    fn correlation_lines_leave_out_a_missing_expectation() {
+        let mut c = correlation(Some(0.0123));
+        c.expected_co_occurrences = None;
+        let lines = correlation_evidence_lines(&c, crate::render::no_colors());
+        assert_eq!(
+            "Observed: 47 times (lift 3.8), median lag: 214.0ms",
+            lines[0]
+        );
+        c.lift = None;
+        let lines = correlation_evidence_lines(&c, crate::render::no_colors());
+        assert_eq!("Observed: 47 times, median lag: 214.0ms", lines[0]);
+    }
+
+    #[test]
+    fn correlation_lines_without_a_q_value_keep_the_confidence_line() {
+        let lines = correlation_evidence_lines(&correlation(None), crate::render::no_colors());
+        assert_eq!(
+            vec!["Observed: 47 times, median lag: 214.0ms, confidence: 94%".to_string()],
+            lines
+        );
+    }
 
     #[test]
     fn auth_header_for_wraps_the_key_and_refuses_an_unsendable_one() {

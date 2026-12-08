@@ -1,4 +1,5 @@
 use super::*;
+use crate::detect::correlate_cross::FdrMethod;
 use crate::score::carbon::DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH;
 
 #[test]
@@ -404,6 +405,135 @@ fn parse_daemon_correlation_section() {
     assert_eq!(c.min_co_occurrences, 7);
     assert!((c.min_confidence - 0.8).abs() < f64::EPSILON);
     assert_eq!(c.max_tracked_pairs, 500);
+}
+
+#[test]
+fn correlation_fdr_defaults() {
+    let c = Config::default().daemon.correlation;
+    assert!((c.fdr_alpha - 0.05).abs() < f64::EPSILON);
+    assert_eq!(c.fdr_method, FdrMethod::Bh);
+    // The q-value gates now, the old floor is off unless the operator sets it.
+    assert!(c.min_confidence.abs() < f64::EPSILON);
+}
+
+#[test]
+fn correlation_fdr_keys_parse() {
+    let config = load_from_str(
+        "[daemon.correlation]\n\
+         enabled = true\n\
+         fdr_alpha = 0.1\n\
+         fdr_method = \"by\"",
+    )
+    .unwrap();
+    let c = &config.daemon.correlation;
+    assert!((c.fdr_alpha - 0.1).abs() < f64::EPSILON);
+    assert_eq!(c.fdr_method, FdrMethod::By);
+}
+
+#[test]
+fn fdr_method_accepts_upper_case_and_rejects_unknown() {
+    let method = |value: &str| {
+        load_from_str(&format!("[daemon.correlation]\nfdr_method = \"{value}\""))
+            .map(|c| c.daemon.correlation.fdr_method)
+    };
+    assert_eq!(method("bh").unwrap(), FdrMethod::Bh);
+    assert_eq!(method("by").unwrap(), FdrMethod::By);
+    assert_eq!(method("BH").unwrap(), FdrMethod::Bh);
+    assert_eq!(method("BY").unwrap(), FdrMethod::By);
+    let err = method("holm").unwrap_err().to_string();
+    assert!(err.contains("fdr_method"), "{err}");
+}
+
+#[test]
+fn fdr_alpha_outside_zero_one_is_rejected_enabled_or_not() {
+    let parse = |alpha: &str, enabled: bool| {
+        load_from_str(&format!(
+            "[daemon.correlation]\nenabled = {enabled}\nfdr_alpha = {alpha}"
+        ))
+    };
+    // Checked while disabled too: `/api/config` serves the value.
+    for enabled in [true, false] {
+        for rejected in ["0.0", "-0.1", "1.5", "nan"] {
+            let err = parse(rejected, enabled).unwrap_err().to_string();
+            assert!(err.contains("correlation.fdr_alpha"), "{rejected}: {err}");
+        }
+    }
+    assert!((parse("1.0", true).unwrap().daemon.correlation.fdr_alpha - 1.0).abs() < f64::EPSILON);
+}
+
+#[test]
+fn min_confidence_still_parses() {
+    // Deprecated, but an existing config keeps its extra floor.
+    let config = load_from_str("[daemon.correlation]\nmin_confidence = 0.8").unwrap();
+    assert!((config.daemon.correlation.min_confidence - 0.8).abs() < f64::EPSILON);
+}
+
+#[test]
+fn correlation_lag_above_half_a_stratum_loads_with_a_warning() {
+    // Advisory only: the load must still succeed.
+    let config =
+        load_from_str("[daemon.correlation]\nenabled = true\nlag_threshold_ms = 20000").unwrap();
+    assert_eq!(config.daemon.correlation.lag_threshold_ms, 20_000);
+}
+
+/// Warning messages emitted on this thread while `f` runs.
+fn warnings_during(f: impl FnOnce()) -> Vec<String> {
+    use std::sync::{Arc, Mutex};
+    use tracing::field::{Field, Visit};
+    use tracing::span::{Attributes, Id, Record};
+
+    #[derive(Default)]
+    struct Capture(Mutex<Vec<String>>);
+    struct Message<'a>(&'a mut String);
+    impl Visit for Message<'_> {
+        fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
+            if field.name() == "message" {
+                *self.0 = format!("{value:?}");
+            }
+        }
+    }
+    impl tracing::Subscriber for Capture {
+        fn enabled(&self, metadata: &tracing::Metadata<'_>) -> bool {
+            *metadata.level() == tracing::Level::WARN
+        }
+        fn new_span(&self, _: &Attributes<'_>) -> Id {
+            Id::from_u64(1)
+        }
+        fn record(&self, _: &Id, _: &Record<'_>) {}
+        fn record_follows_from(&self, _: &Id, _: &Id) {}
+        fn event(&self, event: &tracing::Event<'_>) {
+            let mut message = String::new();
+            event.record(&mut Message(&mut message));
+            self.0.lock().unwrap().push(message);
+        }
+        fn enter(&self, _: &Id) {}
+        fn exit(&self, _: &Id) {}
+    }
+
+    let capture = Arc::new(Capture::default());
+    tracing::subscriber::with_default(Arc::clone(&capture), f);
+    capture.0.lock().unwrap().clone()
+}
+
+#[test]
+fn correlation_window_over_an_hour_warns_about_rebuild_and_memory() {
+    let warnings = |toml: &str| warnings_during(|| drop(load_from_str(toml).unwrap()));
+    let long = warnings("[daemon.correlation]\nenabled = true\nwindow_minutes = 61");
+    let warning = long
+        .iter()
+        .find(|w| w.contains("correlation.window_minutes"))
+        .unwrap_or_else(|| panic!("no window warning in {long:?}"));
+    assert!(warning.contains("snapshot rebuild"), "{warning}");
+    assert!(warning.contains("90 KiB per day"), "{warning}");
+    let quiet = |toml| {
+        let all = warnings(toml);
+        assert!(
+            !all.iter().any(|w| w.contains("correlation.window_minutes")),
+            "{toml}: {all:?}"
+        );
+    };
+    quiet("[daemon.correlation]\nenabled = true\nwindow_minutes = 60");
+    quiet("[daemon.correlation]\nenabled = false\nwindow_minutes = 1440");
 }
 
 #[test]

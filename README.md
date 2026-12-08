@@ -642,7 +642,7 @@ The [Quick look](#quick-look) GIFs as still images, to zoom in on one panel at a
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/report/correlations-dark.png">
-  <img alt="report dashboard: Correlations tab, three cross-trace pairs with confidence and median lag" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/report/correlations.png">
+  <img alt="report dashboard: Correlations tab, three cross-trace pairs with lift, q-value and median lag" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/report/correlations.png">
 </picture>
 
 <picture>

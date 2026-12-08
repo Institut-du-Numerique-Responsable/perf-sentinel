@@ -293,6 +293,8 @@ async fn config_exposes_daemon_params_without_secrets() {
     assert!(cfg.get("trace_ttl_ms").is_some());
     assert!(cfg.get("sampling_rate").is_some());
     assert!(cfg.get("correlation_enabled").is_some());
+    assert_eq!(cfg["correlation_fdr_alpha"], 0.05);
+    assert_eq!(cfg["correlation_fdr_method"], "bh");
     assert_eq!(cfg["per_service_labels"], true);
     assert_eq!(cfg["per_grouping_labels"], true);
     assert_eq!(cfg["findings_stdout"], true);
@@ -1506,6 +1508,7 @@ async fn correlations_returns_active_correlations_when_correlator_present() {
     let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
         min_co_occurrences: 2,
         min_confidence: 0.5,
+        fdr_alpha: 1.0,
         lag_threshold_ms: 5_000,
         ..Default::default()
     });
@@ -1759,6 +1762,7 @@ async fn handle_export_report_returns_report_shape_when_events_ingested() {
     let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
         min_co_occurrences: 2,
         min_confidence: 0.5,
+        fdr_alpha: 1.0,
         lag_threshold_ms: 5_000,
         ..Default::default()
     });

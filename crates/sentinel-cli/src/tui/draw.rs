@@ -9,6 +9,7 @@ use ratatui::widgets::{Block, Borders, List, ListItem, ListState, Paragraph, Wra
 #[cfg(feature = "daemon")]
 use sentinel_core::daemon::query_api::AckSource;
 use sentinel_core::detect::Finding;
+use sentinel_core::detect::correlate_cross::CrossTraceCorrelation;
 use sentinel_core::report::periodic::schema::{Confidentiality, ReportIntent};
 use sentinel_core::text_safety::{safe_url, sanitize_for_terminal, strip_code_ticks};
 
@@ -570,6 +571,31 @@ fn draw_findings_panel(f: &mut Frame, app: &App, area: Rect) {
     f.render_stateful_widget(list, area, &mut state);
 }
 
+/// q-value as printed on every surface: below 0.001 it reads `<0.001`.
+fn fmt_q(q: f64) -> String {
+    if q < 0.001 {
+        "<0.001".to_string()
+    } else {
+        format!("{q:.3}")
+    }
+}
+
+/// Lift and q-value of a correlation row, or the trigger rate when the
+/// producer predates the coincidence test.
+fn correlation_evidence_spans(c: &CrossTraceCorrelation) -> Vec<Span<'static>> {
+    let bold = Style::default().add_modifier(Modifier::BOLD);
+    let Some(q) = c.q_value else {
+        return vec![Span::styled(format!("{:.0}% ", c.confidence * 100.0), bold)];
+    };
+    let mut spans = Vec::with_capacity(2);
+    if let Some(lift) = c.lift {
+        spans.push(Span::raw(format!("lift {lift:.1} ")));
+    }
+    let approx = if c.approximate == Some(true) { "~" } else { "" };
+    spans.push(Span::styled(format!("q {}{approx} ", fmt_q(q)), bold));
+    spans
+}
+
 fn draw_correlations_panel(f: &mut Frame, app: &App, area: Rect) {
     let block = Block::default()
         .title(" Correlations ")
@@ -591,7 +617,7 @@ fn draw_correlations_panel(f: &mut Frame, app: &App, area: Rect) {
         .correlations
         .iter()
         .map(|c| {
-            let line = Line::from(vec![
+            let mut spans = vec![
                 Span::styled(
                     format!(
                         "{}{}:{} ",
@@ -617,14 +643,14 @@ fn draw_correlations_panel(f: &mut Frame, app: &App, area: Rect) {
                     ),
                     Style::default().fg(Color::Cyan),
                 ),
-                Span::styled(
-                    format!("{:.0}% ", c.confidence * 100.0),
-                    Style::default().add_modifier(Modifier::BOLD),
-                ),
-                Span::styled(format!("{:.0}ms ", c.median_lag_ms), dim_style()),
-                Span::raw(format!("({}x)", c.co_occurrence_count)),
-            ]);
-            ListItem::new(line)
+            ];
+            spans.extend(correlation_evidence_spans(c));
+            spans.push(Span::styled(
+                format!("{:.0}ms ", c.median_lag_ms),
+                dim_style(),
+            ));
+            spans.push(Span::raw(format!("({}x)", c.co_occurrence_count)));
+            ListItem::new(Line::from(spans))
         })
         .collect();
 
