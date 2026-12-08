@@ -15,6 +15,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use hyper::header::{AUTHORIZATION, CONTENT_TYPE, HeaderName, HeaderValue};
+use sentinel_core::acknowledgments::AckKind;
 use sentinel_core::http_client::{FetchError, HttpClientWithBody, MAX_BODY_BYTES};
 use serde::{Deserialize, Serialize};
 
@@ -128,6 +129,9 @@ pub(crate) enum HubAction {
         /// Why the finding is acknowledged.
         #[arg(short, long)]
         reason: String,
+        /// The kind of acknowledgment. Omit when none of them fits.
+        #[arg(long, value_enum)]
+        kind: Option<crate::ack::AckKindArg>,
         /// Expiration: ISO 8601 datetime or relative duration ("7d", "24h").
         /// Omit for a permanent acknowledgment. The Hub names you itself.
         #[arg(long, value_name = "ISO8601_OR_DURATION")]
@@ -813,6 +817,7 @@ async fn run_action(hub: Option<&str>, action: HubAction) -> Result<(), String> 
             source_id,
             signature,
             reason,
+            kind,
             expires,
         } => {
             ack(
@@ -820,6 +825,7 @@ async fn run_action(hub: Option<&str>, action: HubAction) -> Result<(), String> 
                 &source_id,
                 signature,
                 Some(reason),
+                kind.map(AckKind::from),
                 expires.as_deref(),
             )
             .await
@@ -827,7 +833,7 @@ async fn run_action(hub: Option<&str>, action: HubAction) -> Result<(), String> 
         HubAction::Unack {
             source_id,
             signature,
-        } => ack(&target, &source_id, signature, None, None).await,
+        } => ack(&target, &source_id, signature, None, None, None).await,
         HubAction::Analyze {
             source_id,
             service,
@@ -933,6 +939,7 @@ async fn ack(
     source_id: &str,
     signature: Option<String>,
     reason: Option<String>,
+    kind: Option<AckKind>,
     expires: Option<&str>,
 ) -> Result<(), String> {
     let signature = crate::ack::resolve_signature(signature)?;
@@ -940,6 +947,9 @@ async fn ack(
     let revoke = reason.is_none();
     if let Some(reason) = reason {
         body["reason"] = reason.into();
+    }
+    if let Some(kind) = kind {
+        body["kind"] = kind.as_str().into();
     }
     if let Some(expires) = expires {
         let at = crate::ack::parse_expires(expires)

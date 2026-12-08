@@ -21,6 +21,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use jiff::Timestamp;
+use sentinel_core::acknowledgments::AckKind;
 use serde::{Deserialize, Serialize};
 
 use crate::QueryOutputFormat;
@@ -38,6 +39,30 @@ pub(crate) const FINDINGS_FETCH_LIMIT: usize = sentinel_core::daemon::query_api:
 /// [`sentinel_core::daemon::query_api`] so a `grep` finds both sides.
 const MAX_ACKS_RESPONSE: usize = sentinel_core::daemon::query_api::MAX_ACKS_RESPONSE;
 
+/// `--kind` of `ack create` and `hub ack`. clap writes `false-positive`,
+/// the underscore spelling of the wire form is an alias, and both reach
+/// the daemon as `false_positive` through [`AckKind`].
+#[derive(Clone, Copy, clap::ValueEnum)]
+pub(crate) enum AckKindArg {
+    /// The pattern is not there, the detector is wrong.
+    #[value(alias = "false_positive")]
+    FalsePositive,
+    /// The pattern is real and kept on purpose.
+    Intentional,
+    /// Deferred, duplicate, out of scope.
+    Other,
+}
+
+impl From<AckKindArg> for AckKind {
+    fn from(kind: AckKindArg) -> Self {
+        match kind {
+            AckKindArg::FalsePositive => Self::FalsePositive,
+            AckKindArg::Intentional => Self::Intentional,
+            AckKindArg::Other => Self::Other,
+        }
+    }
+}
+
 /// Subactions for the `perf-sentinel ack` command. Defined here rather
 /// than in `main.rs` so the dispatch surface stays cohesive with the
 /// HTTP plumbing in this module.
@@ -51,6 +76,9 @@ pub(crate) enum AckAction {
         /// Reason for the acknowledgment. Required.
         #[arg(short, long)]
         reason: String,
+        /// The kind of acknowledgment. Omit when none of them fits.
+        #[arg(long, value_enum)]
+        kind: Option<AckKindArg>,
         /// Expiration: ISO8601 datetime ("2026-05-11T00:00:00Z") or relative
         /// duration ("7d", "24h", "30m"). If omitted, the ack never expires.
         #[arg(long, value_name = "ISO8601_OR_DURATION")]
@@ -91,6 +119,8 @@ struct AckRequestBody {
     by: Option<String>,
     reason: String,
     #[serde(skip_serializing_if = "Option::is_none")]
+    kind: Option<AckKind>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     expires_at: Option<Timestamp>,
 }
 
@@ -106,6 +136,10 @@ struct AckListEntry {
     at: Timestamp,
     #[serde(default)]
     expires_at: Option<Timestamp>,
+    /// A string, not [`AckKind`], so a kind a newer daemon adds does
+    /// not break the listing.
+    #[serde(default)]
+    kind: Option<String>,
 }
 
 /// Entry point dispatched from `main.rs`. Returns an exit code rather
@@ -124,6 +158,7 @@ pub(crate) async fn cmd_ack(daemon_url: &str, action: AckAction) -> i32 {
         AckAction::Create {
             signature,
             reason,
+            kind,
             expires,
             by,
             api_key_file,
@@ -132,6 +167,7 @@ pub(crate) async fn cmd_ack(daemon_url: &str, action: AckAction) -> i32 {
                 &base,
                 signature,
                 reason,
+                kind.map(AckKind::from),
                 expires,
                 by,
                 api_key_file.as_deref(),
@@ -153,6 +189,7 @@ async fn run_create(
     base: &str,
     signature: Option<String>,
     reason: String,
+    kind: Option<AckKind>,
     expires: Option<String>,
     by: Option<String>,
     api_key_file: Option<&Path>,
@@ -183,6 +220,7 @@ async fn run_create(
     let body = AckRequestBody {
         by: Some(resolved_by.clone()),
         reason: reason.clone(),
+        kind,
         expires_at,
     };
     let payload = match serde_json::to_vec(&body) {
@@ -212,7 +250,15 @@ async fn run_create(
         }
     };
 
-    finish_create(status, &signature, &resolved_by, &reason, expires_at, base)
+    finish_create(
+        status,
+        &signature,
+        &resolved_by,
+        &reason,
+        kind,
+        expires_at,
+        base,
+    )
 }
 
 fn finish_create(
@@ -220,11 +266,12 @@ fn finish_create(
     signature: &str,
     by: &str,
     reason: &str,
+    kind: Option<AckKind>,
     expires_at: Option<Timestamp>,
     daemon_url: &str,
 ) -> i32 {
     if status.as_u16() == 201 {
-        print_create_summary(signature, by, reason, expires_at);
+        print_create_summary(signature, by, reason, kind, expires_at);
         0
     } else {
         eprint_status_error(status, "create", signature, daemon_url);
@@ -633,7 +680,13 @@ fn resolve_by(arg: Option<String>) -> String {
         .unwrap_or_else(|| "anonymous".to_string())
 }
 
-fn print_create_summary(signature: &str, by: &str, reason: &str, expires_at: Option<Timestamp>) {
+fn print_create_summary(
+    signature: &str,
+    by: &str,
+    reason: &str,
+    kind: Option<AckKind>,
+    expires_at: Option<Timestamp>,
+) {
     let colors = if std::io::stdout().is_terminal() {
         ansi_colors(false)
     } else {
@@ -654,6 +707,9 @@ fn print_create_summary(signature: &str, by: &str, reason: &str, expires_at: Opt
     );
     println!("  {dim}By:{reset}        {}", sanitize_for_terminal(by));
     println!("  {dim}Reason:{reset}    {}", sanitize_for_terminal(reason));
+    if let Some(kind) = kind {
+        println!("  {dim}Kind:{reset}      {}", kind.as_str());
+    }
     match expires_at {
         Some(dt) => {
             let delta = dt.duration_since(Timestamp::now());
@@ -727,6 +783,7 @@ fn format_ack_table(entries: &[AckListEntry], colored: bool) -> String {
     struct Row {
         signature: String,
         by: String,
+        kind: String,
         at: String,
         expires: String,
         reason: String,
@@ -736,6 +793,10 @@ fn format_ack_table(entries: &[AckListEntry], colored: bool) -> String {
         .map(|e| Row {
             signature: sanitize_for_terminal(&e.signature).into_owned(),
             by: sanitize_for_terminal(&e.by).into_owned(),
+            kind: e.kind.as_deref().map_or_else(
+                || "-".to_string(),
+                |k| sanitize_for_terminal(k).into_owned(),
+            ),
             at: crate::render::to_local(e.at)
                 .strftime("%Y-%m-%d %H:%M")
                 .to_string(),
@@ -754,19 +815,20 @@ fn format_ack_table(entries: &[AckListEntry], colored: bool) -> String {
 
     let sig_w = column_width("SIGNATURE", rows.iter().map(|r| r.signature.as_str()));
     let by_w = column_width("BY", rows.iter().map(|r| r.by.as_str()));
+    let kind_w = column_width("KIND", rows.iter().map(|r| r.kind.as_str()));
     let at_w = column_width("AT", rows.iter().map(|r| r.at.as_str()));
     let exp_w = column_width("EXPIRES_AT", rows.iter().map(|r| r.expires.as_str()));
 
     let _ = writeln!(
         out,
-        "{bold}{:<sig_w$}  {:<by_w$}  {:<at_w$}  {:<exp_w$}  REASON{reset}",
-        "SIGNATURE", "BY", "AT", "EXPIRES_AT"
+        "{bold}{:<sig_w$}  {:<by_w$}  {:<kind_w$}  {:<at_w$}  {:<exp_w$}  REASON{reset}",
+        "SIGNATURE", "BY", "KIND", "AT", "EXPIRES_AT"
     );
     for row in &rows {
         let _ = writeln!(
             out,
-            "{:<sig_w$}  {:<by_w$}  {:<at_w$}  {:<exp_w$}  {}",
-            row.signature, row.by, row.at, row.expires, row.reason
+            "{:<sig_w$}  {:<by_w$}  {:<kind_w$}  {:<at_w$}  {:<exp_w$}  {}",
+            row.signature, row.by, row.kind, row.at, row.expires, row.reason
         );
     }
     let _ = writeln!(out);
@@ -941,12 +1003,14 @@ pub(crate) async fn post_ack_via_daemon(
     signature: &str,
     by: &str,
     reason: &str,
+    kind: Option<AckKind>,
     expires_at: Option<Timestamp>,
     api_key: Option<&str>,
 ) -> Result<(), AckSubmitError> {
     let body = AckRequestBody {
         by: Some(by.to_string()),
         reason: reason.to_string(),
+        kind,
         expires_at,
     };
     // Encode failure is unreachable on the current AckRequestBody
@@ -1287,6 +1351,7 @@ mod tests {
                 reason: Some("deferred".to_string()),
                 at: "2026-05-05T12:00:00Z".parse::<Timestamp>().unwrap(),
                 expires_at: Some("2026-05-12T13:30:00Z".parse::<Timestamp>().unwrap()),
+                kind: Some("intentional".to_string()),
             },
             AckListEntry {
                 signature: "slow_http:other:_api:fedcba9876543210fedcba9876543210".to_string(),
@@ -1294,6 +1359,7 @@ mod tests {
                 reason: None,
                 at: "2026-05-04T09:15:00Z".parse::<Timestamp>().unwrap(),
                 expires_at: None,
+                kind: None,
             },
         ];
         let out = format_ack_table(&entries, false);
@@ -1310,6 +1376,21 @@ mod tests {
             .to_string();
         assert!(out.contains(&expires), "{out}");
         assert!(out.contains("2 daemon acknowledgments active (showing up to 1000)"));
+    }
+
+    #[test]
+    fn format_ack_table_strips_terminal_escapes_from_the_kind() {
+        let entries = vec![AckListEntry {
+            signature: "slow_sql:svc:_api:0123456789abcdef0123456789abcdef".to_string(),
+            by: "alice".to_string(),
+            reason: None,
+            at: "2026-05-05T12:00:00Z".parse::<Timestamp>().unwrap(),
+            expires_at: None,
+            kind: Some("\u{1b}[31mred".to_string()),
+        }];
+        let out = format_ack_table(&entries, false);
+        assert!(!out.contains('\u{1b}'), "{out:?}");
+        assert!(out.contains("KIND"));
     }
 
     #[test]

@@ -616,6 +616,8 @@ async fn execute_ack_submit(payload: AckSubmitPayload, tx: mpsc::UnboundedSender
                 &payload.signature,
                 by,
                 reason,
+                // The modal has no kind field.
+                None,
                 *expires_at,
                 payload.api_key.as_deref(),
             )

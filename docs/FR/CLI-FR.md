@@ -192,6 +192,13 @@ Options :
   validateur côté daemon rejette l'entrée.
 - `--reason <TEXT>` (ou `-r`) : requis, description libre de la
   raison de l'acquittement.
+- `--kind <KIND>` : optionnel, le motif de l'acquittement :
+  `false-positive` (le motif n'existe pas, le détecteur se trompe),
+  `intentional` (le motif est réel et gardé exprès) ou `other` (reporté,
+  doublon, hors périmètre). `false_positive`, la forme que le daemon
+  stocke et liste, est acceptée aussi, et toute autre valeur est refusée
+  avant l'envoi d'une requête. Voir les
+  [types d'acquittement](./ACKNOWLEDGMENTS-FR.md#types-dacquittement).
 - `--expires <ISO8601_OR_DURATION>` : expiration de l'ack. Accepte un
   datetime ISO8601 (`2026-05-11T00:00:00Z`) ou une durée relative
   (`7d`, `24h`, `30m`). Omettre pour un ack permanent.
@@ -221,7 +228,9 @@ perf-sentinel ack list --output json
 visibles directement dans
 `.perf-sentinel-acknowledgments.toml`. Le daemon plafonne la réponse
 à 1000 entrées. Les colonnes `AT` et `EXPIRES_AT` sont en heure
-locale, `--output json` reste en UTC.
+locale, `--output json` reste en UTC. La colonne `KIND` suit `BY` et
+affiche `-` pour un ack sans type, `--output json` ne porte `kind` que
+sur les acks qui en ont un.
 
 ### Authentification
 
@@ -358,7 +367,7 @@ perf-sentinel hub analyze --source-id tempo --service order-svc --lookback 1h -o
 |---|---|---|
 | `findings` | `GET /api/findings` | `--service`, `--finding-type`, `--severity`, `--status`, `--source-id`, `--environment`, `--from`/`--to` (RFC 3339 UTC comme `2026-10-21T00:00:00Z`, ou millisecondes epoch ; un `--from` postérieur à `--to` est refusé avant toute requête), `--offset`, `--include-acked true\|false` (le défaut du Hub s'il est omis), `--signature`, `--limit` (50), `--format text\|json` |
 | `incidents [ID]` | `GET /api/incidents[/{id}]` | `--service`, `--namespace`, `--source-id`, `--environment`, `--offset`, `--limit` (50), `--format` |
-| `ack` | `POST /api/sources/{source_id}/acks` | `--source-id`, `-s/--signature` (stdin s'il est omis), `-r/--reason`, `--expires`. Pas de `--by` : le Hub vous nomme |
+| `ack` | `POST /api/sources/{source_id}/acks` | `--source-id`, `-s/--signature` (stdin s'il est omis), `-r/--reason`, `--kind false-positive\|intentional\|other`, `--expires`. Pas de `--by` : le Hub vous nomme |
 | `unack` | `POST /api/sources/{source_id}/acks/revoke` | `--source-id`, `-s/--signature` |
 | `analyze` | `POST /api/analyses`, `GET /api/analyses/{id}` toutes les 2 s, puis `GET /reports/{id}.html` | `--source-id`, `--service`, `--lookback`, `--from`/`--to` (RFC 3339 UTC ou millisecondes epoch, envoyés en `from_ms`/`to_ms`), `--trace-id`, `--max-traces`, `-o/--output` (par défaut `hub-report-<id>.html`) |
 

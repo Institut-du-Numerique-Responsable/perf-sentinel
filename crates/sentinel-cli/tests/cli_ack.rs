@@ -432,6 +432,86 @@ fn ack_create_with_relative_expires_resolves_to_future_datetime() {
     );
 }
 
+/// The JSON body of the single request the mock captured.
+fn captured_body(log: &Mutex<Vec<CapturedRequest>>) -> serde_json::Value {
+    let captured = log.lock().unwrap();
+    assert_eq!(captured.len(), 1);
+    serde_json::from_str(&captured[0].body).expect("request body is JSON")
+}
+
+#[test]
+fn ack_create_sends_the_kind() {
+    // clap writes `false-positive`, the wire form is `false_positive`,
+    // and the underscore spelling is accepted as well.
+    for spelling in ["false-positive", "false_positive"] {
+        let (port, log) = spawn_mock(vec![ScriptedResponse::ok_201("")]);
+        let output = run_cli(&[
+            "ack",
+            "--daemon",
+            &url_for(port),
+            "create",
+            "--signature",
+            TEST_SIG,
+            "--reason",
+            "the detector is wrong",
+            "--kind",
+            spelling,
+        ]);
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert_eq!(output.status.code(), Some(0), "{spelling}: {stdout}");
+        assert_eq!(captured_body(&log)["kind"], "false_positive", "{spelling}");
+        assert!(
+            stdout
+                .lines()
+                .any(|l| l.contains("Kind:") && l.contains("false_positive")),
+            "stdout missing the Kind line, got:\n{stdout}"
+        );
+    }
+}
+
+#[test]
+fn ack_create_without_kind_sends_none() {
+    let (port, log) = spawn_mock(vec![ScriptedResponse::ok_201("")]);
+    let output = run_cli(&[
+        "ack",
+        "--daemon",
+        &url_for(port),
+        "create",
+        "--signature",
+        TEST_SIG,
+        "--reason",
+        "x",
+    ]);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(output.status.code(), Some(0));
+    assert!(captured_body(&log).get("kind").is_none());
+    assert!(!stdout.contains("Kind:"), "{stdout}");
+}
+
+#[test]
+fn ack_create_refuses_an_unknown_kind() {
+    let (port, log) = spawn_mock(vec![ScriptedResponse::ok_201("")]);
+    let output = run_cli(&[
+        "ack",
+        "--daemon",
+        &url_for(port),
+        "create",
+        "--signature",
+        TEST_SIG,
+        "--reason",
+        "x",
+        "--kind",
+        "wontfix",
+    ]);
+    assert_eq!(output.status.code(), Some(2));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("false-positive") && stderr.contains("intentional"),
+        "clap lists the possible values, got:\n{stderr}"
+    );
+    assert!(log.lock().unwrap().is_empty(), "nothing reached the daemon");
+}
+
 #[test]
 fn ack_revoke_204_returns_0() {
     let (port, log) = spawn_mock(vec![ScriptedResponse::no_content_204()]);
@@ -487,6 +567,26 @@ fn ack_list_text_format_renders_table() {
     assert!(stdout.contains("never"));
     assert!(stdout.contains("2 daemon acknowledgments active (showing up to 1000)"));
     assert!(stdout.contains(".perf-sentinel-acknowledgments.toml"));
+}
+
+#[test]
+fn ack_list_text_shows_the_kind() {
+    let body = r#"[
+        {"action":"ack","signature":"n_plus_one_sql:svc:_api:0123456789abcdef0123456789abcdef","by":"alice","at":"2026-05-05T12:00:00Z","kind":"intentional"},
+        {"action":"ack","signature":"slow_http:other:_api:fedcba9876543210fedcba9876543210","by":"bob","at":"2026-05-04T09:15:00Z"}
+    ]"#;
+    let (port, _log) = spawn_mock(vec![ScriptedResponse::ok_200(body)]);
+    let output = run_cli(&["ack", "--daemon", &url_for(port), "list"]);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert_eq!(output.status.code(), Some(0));
+    // KIND sits right after BY, and an ack without a kind shows `-`.
+    let kind_cell = |needle: &str| {
+        let line = stdout.lines().find(|l| l.contains(needle)).unwrap();
+        line.split_whitespace().nth(2).unwrap().to_string()
+    };
+    assert_eq!(kind_cell("alice"), "intentional", "{stdout}");
+    assert_eq!(kind_cell("bob"), "-", "{stdout}");
+    assert_eq!(kind_cell("SIGNATURE"), "KIND", "{stdout}");
 }
 
 #[test]

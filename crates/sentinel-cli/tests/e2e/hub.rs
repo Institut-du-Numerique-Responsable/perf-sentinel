@@ -589,6 +589,42 @@ fn hub_ack_and_unack_post_to_the_source() {
 }
 
 #[test]
+fn hub_ack_sends_the_kind() {
+    let home = tempfile::tempdir().unwrap();
+    let (base, rx) = spawn_hub(vec![(204, String::new()), (204, String::new())]);
+    // The CLI spelling `false-positive` goes out in its wire form.
+    for (flag, wire) in [
+        ("intentional", "intentional"),
+        ("false-positive", "false_positive"),
+    ] {
+        let out = run(
+            home.path(),
+            &[
+                "hub",
+                "--hub",
+                &base,
+                "ack",
+                "--source-id",
+                "prod-eu",
+                "-s",
+                "sig:1",
+                "-r",
+                "kept on purpose",
+                "--kind",
+                flag,
+            ],
+            &[],
+        );
+        assert!(out.status.success(), "{flag}: {}", text(&out.stderr));
+        let body: serde_json::Value = serde_json::from_str(&next(&rx).body).unwrap();
+        assert_eq!(
+            body,
+            serde_json::json!({"signature":"sig:1","reason":"kept on purpose","kind":wire})
+        );
+    }
+}
+
+#[test]
 fn hub_analyze_waits_for_the_run_and_writes_the_report() {
     let home = tempfile::tempdir().unwrap();
     let report = home.path().join("run.html");
