@@ -103,7 +103,7 @@ Un champ requis manquant fait échouer le run avec une erreur claire, donc une c
 
 L'orthographe de la CLI, `false-positive`, est acceptée aussi. Toute autre valeur fait échouer le chargement, et l'erreur cite les valeurs admises. Un fichier sans `kind` garde son sens : ses acquittements se lisent comme écrits avant l'arrivée des types. Le type n'entre pas dans la signature, donc en ajouter un à un acquittement existant ne change rien à ce qu'il masque.
 
-La classification de tri de Coverity fait office de précédent : elle sépare « False Positive » et « Intentional » (Imtiaz, Murphy, Williams, ISSRE 2019, section III.A, doi:10.1109/ISSRE.2019.00040). Le Hub compte les types par détecteur et en tire une précision observée par détecteur, parmi les findings acquittés, pas parmi tous les findings.
+La classification de tri de Coverity fait office de précédent : elle sépare « False Positive » et « Intentional » (Imtiaz, Murphy, Williams, ISSRE 2019, section III.A, doi:10.1109/ISSRE.2019.00040). Le Hub compte les types par détecteur et en tire une précision observée par détecteur, parmi les findings acquittés, pas parmi tous les findings. Cette précision portera un intervalle de score de Wilson ([Wilson 1927](SOURCES-FR.md#wilson-1927) ; [Brown, Cai, DasGupta 2001](SOURCES-FR.md#brown-cai-dasgupta-2001)).
 
 ## Format de signature
 

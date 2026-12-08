@@ -654,7 +654,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Read:** some sections, the abstract on JSTOR and section 5, "Concluding Remarks", p. 115 of the published PDF in an archived author copy, checked 2026-12.
 - **Establishes:** For a binomial proportion, the authors recommend the Wilson or the equal-tailed Jeffreys prior interval when n ≤ 40 and the Agresti-Coull interval when n ≥ 40, and they advise against the standard Wald interval, whose performance they find poor (section 5, p. 115).
 - **Used in Perf Sentinel for:** the interval around the Hub's observed detector precision, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
-- **Does not support:** an interval for the findings nobody acknowledged: it treats the counted acks as binomial trials, which a voluntary, self-selected set of acks is not.
+- **Does not support:** an interval for the findings nobody acknowledged: the interval treats the counted acks as binomial trials, which a voluntary, self-selected set of acks is not.
 
 ### Donges et al. 2016
 
@@ -678,10 +678,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** E. B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference", Journal of the American Statistical Association 22(158), pp. 209-212, 1927. doi:10.1080/01621459.1927.10502953
 - **Status:** peer-reviewed journal
-- **Read:** page checked 2026-12, the Crossref record of the article. The text was not read.
-- **Establishes:** The record of the paper the Wilson interval is named after, nothing of its content. What the Hub takes about the interval comes from [Brown, Cai, DasGupta 2001](#brown-cai-dasgupta-2001).
-- **Used in Perf Sentinel for:** the attribution of the interval around the Hub's observed detector precision, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
-- **Does not support:** any property of the interval: the text was not read.
+- **Read:** full text, the JSTOR scan of pp. 209-212, public domain in the US since 2023, hosted at statisticshowto.com, checked 2026-12. The Taylor & Francis version was not read. The piece runs under the journal's "NOTES" heading, and whether JASA refereed it in 1927 could not be established.
+- **Establishes:** Solving (p0 − p)² = λ²pq/n for the true rate p gives an interval centred at (p0 + t/2)/(1 + t), with t = λ²/n, pulled toward 1/2, which Wilson calls "the proper form of probable inference" in place of p0 ± λσ0 (pp. 209-210). With no successes it still gives the upper bound λ²/(n + λ²) (p. 211).
+- **Used in Perf Sentinel for:** the Wilson score interval around the Hub's observed detector precision, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
+- **Does not support:** any coverage property of the interval: the note computes none. Nor binomial trials for overdispersed data: Wilson widens λ when the dispersion is supernormal (p. 212).
 
 ## Detection quality and developer feedback
 
@@ -691,10 +691,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** A. Bessey, K. Block, B. Chelf, A. Chou, B. Fulton, S. Hallem, C. Henri-Gros, A. Kamsky, S. McPeak, D. Engler, "A Few Billion Lines of Code Later: Using Static Analysis to Find Bugs in the Real World", Communications of the ACM 53(2), pp. 66-75, 2010. doi:10.1145/1646353.1646374
 - **Status:** peer-reviewed journal
-- **Read:** full text, the typeset CACM article hosted on the Stanford site, checked 2026-12.
-- **Establishes:** Coverity's users label stored error reports as true errors or false positives, and the labels are reapplied when the same report comes back on a later run. By the authors' account, users who do not understand an error label it false, so a false-positive label can hide a true error. They aim for below 20% false positives on stable checkers.
+- **Read:** full text, the web version on cacm.acm.org, without the code images, Figures 1-2 and the table, checked 2026-12. It runs as a CACM "Contributed Article". CACM's March 2009 editor's letter ([Vardi 2009](https://cacm.acm.org/opinion/yes-it-can-be-done/)) says each submission goes to an associate editor who oversees a scholarly review process, and no review record of this article was seen.
+- **Establishes:** Coverity's users label stored error reports as true errors or false positives, and the labels are reapplied when the same report comes back on a later run (Introduction). By the authors' account, users label an error they do not understand as false, so a false-positive label can hide a true error (False Positives). They aim for below 20% false positives on stable checkers (False Positives). The article is a vendor experience report: anecdotes and targets, no measured false-positive rate.
 - **Used in Perf Sentinel for:** the reading of the `false_positive` kind and of the Hub's observed detector precision, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
-- **Does not support:** the `false_positive` kind as a measure of technical error: by the authors' own account, such labels include misunderstood true errors.
+- **Does not support:** the `false_positive` kind as a measure of technical error: by the authors' own account, misunderstood true errors get labeled false positives (Bugs, False Positives). Nor a measured false-positive rate: the article reports none.
 
 ### Imtiaz et al. 2019
 
@@ -710,9 +710,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** C. Sadowski, J. van Gogh, C. Jaspan, E. Söderberg, C. Winter, "Tricorder: Building a Program Analysis Ecosystem", IEEE/ACM ICSE 2015, pp. 598-608. doi:10.1109/ICSE.2015.76
 - **Status:** peer-reviewed conference
 - **Read:** full text, the copy hosted by Google Research, checked 2026-12. The IEEE version was not read.
-- **Establishes:** Tricorder calls an effective false positive any report a developer chooses not to act on, whatever its technical correctness (section III.A). Its not-useful rate per analyzer divides NOT USEFUL clicks by NOT USEFUL, PLEASE FIX and APPLY FIX clicks, so a finding nobody clicks on is left out, and a rate of 10% or more puts the analyzer on probation (section IV.E).
+- **Establishes:** Tricorder calls an effective false positive any report a developer chooses not to act on, whatever its technical correctness (section III.A). Its not-useful rate per analyzer divides NOT USEFUL clicks by NOT USEFUL, PLEASE FIX and APPLY FIX clicks, so the denominator counts only clicked findings, and a rate of 10% or more puts the analyzer on probation (section IV.E).
 - **Used in Perf Sentinel for:** the Hub's observed detector precision, a share among the findings that got a typed ack, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
-- **Does not support:** a rate over all findings: on average, 93,000 findings a day get 716 PLEASE FIX and 48 NOT USEFUL clicks (section VII), and the paper gives no interval or minimum sample for its 10% rule.
+- **Does not support:** an interval for the click-based rate: the paper gives none, and the statistically sound sample it mentions concerns the manual check before launch (section IV.C).
 
 ## Reference frameworks
 

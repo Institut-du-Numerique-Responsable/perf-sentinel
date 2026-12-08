@@ -6951,8 +6951,10 @@
     if (errEl) { errEl.textContent = message; errEl.style.display = "block"; }
     // Only the refused field points at the message.
     ACK_CHECKED_FIELDS.forEach(function (id) {
-      var other = id === fieldId ? null : document.getElementById(id);
-      if (other) clearAckFieldError(other);
+      if (id !== fieldId) {
+        var other = document.getElementById(id);
+        if (other) clearAckFieldError(other);
+      }
     });
     var field = document.getElementById(fieldId);
     if (!field) return;

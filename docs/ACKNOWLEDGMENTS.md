@@ -103,7 +103,7 @@ A missing required field fails the run with a clear error so a typo does not sil
 
 The CLI spelling `false-positive` is accepted too. Any other value fails the load, and the error names the accepted values. A file without `kind` keeps its meaning: its acks read as written before kinds existed. The kind is not part of the signature, so adding one to an existing ack changes nothing it suppresses.
 
-Coverity's triage classification sets the precedent: it keeps "False Positive" apart from "Intentional" (Imtiaz, Murphy, Williams, ISSRE 2019, section III.A, doi:10.1109/ISSRE.2019.00040). The Hub counts kinds per detector and derives an observed detector precision from them, among acknowledged findings, not among all findings.
+Coverity's triage classification sets the precedent: it keeps "False Positive" apart from "Intentional" (Imtiaz, Murphy, Williams, ISSRE 2019, section III.A, doi:10.1109/ISSRE.2019.00040). The Hub counts kinds per detector and derives an observed detector precision from them, among acknowledged findings, not among all findings. That precision will carry a Wilson score interval ([Wilson 1927](SOURCES.md#wilson-1927); [Brown, Cai, DasGupta 2001](SOURCES.md#brown-cai-dasgupta-2001)).
 
 ## Signature format
 
