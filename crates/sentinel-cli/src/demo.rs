@@ -178,8 +178,8 @@ fn demo_correlations(
                 source_total_occurrences: u32,
                 targets: u32,
                 median_lag_ms: f64,
-                sample_trace_id: &str,
-                source_sample_trace_id: &str|
+                // (target sample, source sample)
+                (sample_trace_id, source_sample_trace_id): (&str, &str)|
      -> Option<CrossTraceCorrelation> {
         let stratum = Stratum {
             sources: source_total_occurrences,
@@ -231,8 +231,7 @@ fn demo_correlations(
             50,
             60,
             18.0,
-            "trace-demo-chatty",
-            "trace-demo-order",
+            ("trace-demo-chatty", "trace-demo-order"),
         ),
         pair(
             endpoint(FindingType::PoolSaturation, "payment-svc"),
@@ -241,8 +240,7 @@ fn demo_correlations(
             40,
             45,
             55.0,
-            "trace-demo-serial",
-            "trace-demo-pool",
+            ("trace-demo-serial", "trace-demo-pool"),
         ),
         pair(
             endpoint(FindingType::NPlusOneHttp, "inventory-svc"),
@@ -251,8 +249,7 @@ fn demo_correlations(
             33,
             36,
             9.0,
-            "trace-demo-fanout",
-            "trace-demo-nplus-http",
+            ("trace-demo-fanout", "trace-demo-nplus-http"),
         ),
     ]
     .into_iter()

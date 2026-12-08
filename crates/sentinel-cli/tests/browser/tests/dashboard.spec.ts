@@ -508,7 +508,7 @@ test("24b. the correlations CSV carries both sample traces", async ({ page }) =>
   // The tested pair carries its q-value, the older one leaves the cell empty.
   const tested = lines.find((l) => l.includes(",trace-order-01,trace-chat-05,"))!.split(",");
   expect(tested[q]).toBe("4.2e-12");
-  expect(lines.slice(1).filter((l) => l.split(",")[q] === "").length).toBe(1);
+  expect(lines.slice(1).filter((l) => l.split(",")[q] === "")).toHaveLength(1);
 });
 
 test("24c. a correlation card shows lift and q-value, an older one shows neither", async ({ page }) => {
