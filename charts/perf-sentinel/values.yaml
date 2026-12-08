@@ -446,6 +446,11 @@ config:
     # window_minutes = 10
     # lag_threshold_ms = 2000
     # max_tracked_pairs = 10000
+    # A pair is reported when its q-value is at most fdr_alpha, the false
+    # discovery rate of one snapshot (Benjamini-Hochberg). "by" is the stricter
+    # Benjamini-Yekutieli bound. min_confidence is deprecated since 0.52.0.
+    # fdr_alpha = 0.05
+    # fdr_method = "bh"
 
     # Push findings to PerfSentinelHub. Off by default. A signature is sent
     # when first discovered or when its severity worsens, then at most hourly
