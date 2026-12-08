@@ -420,7 +420,9 @@ jamais renvoyés. Les valeurs sont figées au démarrage du daemon.
 `incidents_enabled`, `hub_export_enabled`, `cors_allowed_origins`, `archive_configured`) et le bloc de corrélation
 (`correlation_enabled`, `correlation_window_ms`,
 `correlation_lag_threshold_ms`, `correlation_min_co_occurrences`,
-`correlation_min_confidence`, `correlation_max_tracked_pairs`).
+`correlation_min_confidence`, `correlation_fdr_alpha`, `correlation_fdr_method`,
+`correlation_max_tracked_pairs`). Les deux champs `correlation_fdr_*` sont absents d'un
+daemon antérieur à 0.52.0.
 
 **Exemple :**
 
@@ -864,11 +866,18 @@ curl -sS "http://127.0.0.1:4318/api/explain/trace-does-not-exist"
 
 ### GET /api/correlations
 
-Retourne les corrélations temporelles cross-trace actives, triées par
-confiance puis par nombre de co-occurrences, tous deux décroissants, puis
+Retourne les corrélations temporelles cross-trace dont la q-value vaut au
+plus `[daemon.correlation] fdr_alpha`, triées par q-value croissante, puis
+par lift décroissant, puis par nombre de co-occurrences décroissant, puis
 par source et cible, donc un même état se liste toujours dans le même
-ordre. Tableau vide quand
-`[daemon.correlation] enabled = false` (défaut). Plafonné à 1000 entrées.
+ordre. Tableau vide quand `[daemon.correlation] enabled = false` (défaut).
+Plafonné à 1000 entrées.
+
+La liste vient d'un instantané reconstruit au plus une fois par seconde
+de l'horloge du lecteur, elle peut donc retarder d'au plus 1 s sur le
+dernier lot. `/api/export/report` lit le même instantané.
+[04-DETECTION-FR.md](design/04-DETECTION-FR.md#test-de-significativité-et-publication)
+décrit le test derrière `p_value` et `q_value`.
 
 **Paramètres de requête :** aucun.
 
@@ -881,7 +890,12 @@ entrée contient :
 | `target`                   | object | Endpoint en queue, dont le premier span a démarré après `source` dans `lag_threshold_ms`                           |
 | `co_occurrence_count`      | number | Nombre de co-occurrences dans la fenêtre roulante                                                                  |
 | `source_total_occurrences` | number | Occurrences totales de `source` sur les mêmes seaux de fenêtre que `co_occurrence_count`                           |
-| `confidence`               | number | Ratio `co_occurrence_count / source_total_occurrences`                                                             |
+| `confidence`               | number | Taux de déclenchement ([Donges et al. 2016](SOURCES-FR.md#donges-et-al-2016), éq. 4) : `co_occurrence_count / source_total_occurrences` |
+| `expected_co_occurrences`  | number | Co-occurrences attendues si source et cible étaient indépendantes, sommées sur les strates de 30 s. Absent d'un daemon antérieur à 0.52.0 |
+| `lift`                     | number | `co_occurrence_count / expected_co_occurrences`. Absent quand l'attendu vaut 0 et d'un daemon antérieur à 0.52.0 |
+| `p_value`                  | number | Probabilité d'au moins `co_occurrence_count` co-occurrences sous l'indépendance, d'après le test de coïncidence stratifié. Absent d'un daemon antérieur à 0.52.0 |
+| `q_value`                  | number | `p_value` ajustée pour le taux de fausses découvertes sur toutes les paires éligibles (`fdr_method`). Absent d'un daemon antérieur à 0.52.0 |
+| `approximate`              | bool   | `true` quand la p-value repose sur une approximation, voir plus bas. Absent d'un daemon antérieur à 0.52.0 |
 | `median_lag_ms`            | number | Lag médian en temps d'événement entre les horodatages de premier span de `source` et `target`                      |
 | `first_seen`               | string | Horodatage ISO 8601 de la première co-occurrence, sur l'horloge d'analyse du daemon                                |
 | `last_seen`                | string | Horodatage ISO 8601 de la co-occurrence la plus récente, sur l'horloge d'analyse du daemon                         |
@@ -914,6 +928,11 @@ curl -sS "http://127.0.0.1:4318/api/correlations"
     "co_occurrence_count": 6,
     "source_total_occurrences": 8,
     "confidence": 0.75,
+    "expected_co_occurrences": 1.4259259259259256,
+    "lift": 4.207792207792209,
+    "p_value": 0.0006448945351262023,
+    "q_value": 0.007738734421514427,
+    "approximate": false,
     "median_lag_ms": 1250.0,
     "first_seen": "2026-04-16T14:31:40.120Z",
     "last_seen": "2026-04-16T14:36:02.450Z",
@@ -922,6 +941,10 @@ curl -sS "http://127.0.0.1:4318/api/correlations"
   }
 ]
 ```
+
+Les chiffres de l'exemple découlent de huit strates pleines de 30 s consécutives, chacune avec une occurrence source et une occurrence cible, puis d'une neuvième strate pleine avec une cible, au `lag_threshold_ms` par défaut de 5000. Une source coïncide alors par hasard avec une probabilité de 77/432, environ 0,178 : on attend 1,43 co-occurrence sur 8, et 6 donnent un lift de 4,2. La paire est la seule candidate d'une famille de 12 paires éligibles, les onze autres comptant avec p = 1, donc sa q-value vaut 12 fois sa p-value.
+
+`approximate` vaut `true` quand les fenêtres de deux sources se chevauchent dans une strate, quand plus de 200 occurrences sources font passer la queue à une approximation normale, ou quand `2 × lag_threshold_ms` dépasse la strate de 30 s. `false` ne rend pas la p-value exacte : le modèle penche vers des p-values plus grandes, voir [04-DETECTION-FR.md](design/04-DETECTION-FR.md#test-de-significativité-et-publication).
 
 `grouping_key` et `grouping_value` portent l'attribut et la valeur de regroupement effectifs du côté concerné. Les deux sont omis quand les spans ne portent aucun attribut de regroupement configuré. Deux findings dont la clé ou la valeur de regroupement diffère ne sont jamais appariés : une corrélation décrit toujours un seul déploiement.
 

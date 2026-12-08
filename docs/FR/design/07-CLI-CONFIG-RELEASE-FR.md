@@ -262,7 +262,7 @@ Toutes les sous-actions sauf `inspect` acceptent `--format text|json`. Le défau
 
 `inspect` récupère tous les findings via `/api/findings?limit=10000`, puis, pour chaque `trace_id` distinct, récupère l'arbre explain via `/api/explain/{trace_id}` et le désérialise en `ExplainTree`. Les arbres colorés pré-rendus sont passés au TUI via `App::with_pre_rendered_trees`, donc le panneau de détail affiche de vrais arbres de spans (pas des coquilles vides) pour chaque trace encore présente dans la `TraceWindow` du daemon. Les traces évincées renvoient le panneau de détail sans arbre (omission silencieuse, pas de panneau vide déroutant).
 
-`correlations` affiche un tableau coloré dédié, avec le pourcentage de confiance coloré selon sa valeur (rouge >= 80%, jaune >= 50%).
+`correlations` affiche un tableau coloré dédié, avec la q-value colorée selon sa valeur (rouge <= 0.01, jaune <= 0.05), à côté du compte attendu et du lift. Un daemon antérieur à 0.52.0 n'envoie pas de q-value, et la ligne revient au pourcentage de confiance (rouge >= 80%, jaune >= 50%).
 
 `status` affiche des paires clé-valeur avec la version, l'uptime formaté (Xh Ym Zs), les traces actives et le nombre de findings stockés.
 

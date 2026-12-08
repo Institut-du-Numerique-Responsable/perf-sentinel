@@ -262,7 +262,7 @@ All sub-actions except `inspect` accept `--format text|json`. The default is `te
 
 `inspect` fetches all findings from `/api/findings?limit=10000`, then for each distinct `trace_id` it fetches the explain tree from `/api/explain/{trace_id}` and deserializes it into an `ExplainTree`. The pre-rendered colored trees are passed to the TUI via `App::with_pre_rendered_trees`, so the detail panel shows real span trees (not empty stubs) for every trace still in the daemon's `TraceWindow`. Traces that aged out return the detail panel without a tree (silent skip, no confusing empty panel).
 
-`correlations` renders a custom colored table with confidence percentage color-coded (red >= 80%, yellow >= 50%).
+`correlations` renders a custom colored table with the q-value color-coded (red <= 0.01, yellow <= 0.05), beside the expected count and the lift. A daemon older than 0.52.0 sends no q-value, and the row falls back to the confidence percentage (red >= 80%, yellow >= 50%).
 
 `status` renders a key-value display with version, formatted uptime (Xh Ym Zs), active traces and stored findings count.
 

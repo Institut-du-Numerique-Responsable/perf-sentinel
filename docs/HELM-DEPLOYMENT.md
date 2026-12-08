@@ -1243,10 +1243,13 @@ table without erroring anywhere.
 The `Correlations` table under the findings reads `GET /api/correlations`:
 one row per directional pair of findings that fired together across
 services, the source first and the target within
-`[daemon.correlation] lag_threshold_ms`. Each row carries the ratio
-`Confidence`, the two counts behind it, the median lag, and
-`Source trace` and `Target trace`, the two sides of the latest
-co-occurrence. The table stays empty until
+`[daemon.correlation] lag_threshold_ms`, whose q-value is at most
+`fdr_alpha`. Each row carries the ratio `Trigger rate` and the two
+counts behind it, `Lift`, the co-occurrences over the count expected by
+chance, `q-value`, the median lag, and `Source trace` and `Target trace`,
+the two sides of the latest co-occurrence. The table sorts on `q-value`,
+lowest first, and on a daemon older than 0.52.0 `Lift` and `q-value`
+stay empty. The table stays empty until
 `[daemon.correlation] enabled = true`. A pair lives one
 `window_minutes` past its last co-occurrence and nothing persists it,
 so a restart empties the table. The route takes no parameter, so

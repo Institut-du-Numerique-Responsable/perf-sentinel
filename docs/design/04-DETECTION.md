@@ -433,7 +433,7 @@ In daemon mode (`perf-sentinel watch`), Perf Sentinel sees findings from all tra
 
 ### Two clocks
 
-Every finding carries two times. Its **event time** is `first_timestamp`, the start of its first offending span, parsed with `time::parse_iso8601_utc_to_ms`. A missing or non-UTC value falls back to the ingest time. Its **ingest time** is the `now_ms` of the analysis tick that produced it. Pairing, orientation and lag use event time, so two findings pair when their own spans started within `lag_threshold_ms` of each other, whichever ticks analysed them. Retention, eviction and the reporting window use ingest time, so replayed or skewed traffic still ages out.
+Every finding carries two times. Its **event time** is `first_timestamp`, the start of its first offending span, parsed with `time::parse_iso8601_utc_to_ms`. A missing or non-UTC value falls back to the ingest time. Its **ingest time** is the `now_ms` of the analysis tick that produced it. Pairing, orientation and lag use the raw event time, so two findings pair when their own spans started within `lag_threshold_ms` of each other, whichever ticks analysed them. Counting uses the event time bounded by the ingest time, `count_ms = min(event_ms, now_ms)`, so a finding stamped in the future counts when it was analysed and cannot push the counting clock ahead of on-time findings. Retention and eviction use the ingest time, so replayed or skewed traffic still ages out.
 
 ### Internal state
 
@@ -441,46 +441,78 @@ Every finding carries two times. Its **event time** is `first_timestamp`, the st
 pub struct CrossTraceCorrelator {
     occurrences: VecDeque<FindingOccurrence>,
     pair_counts: HashMap<PairKey, PairState>,
-    endpoints: HashMap<Arc<CorrelationEndpoint>, HalfWindowCount>,
+    endpoints: HashMap<Arc<CorrelationEndpoint>, StrataCounts>,
+    event_now_ms: u64,
+    half_window_ms: u64,
+    stratum_ms: u64,
     now_idx: u64,
     pruned_idx: u64,
     config: CorrelationConfig,
+    snapshot: Option<Vec<CrossTraceCorrelation>>,
+    snapshot_stale: bool,
+    snapshot_built_ms: u64,
 }
 ```
 
-- **`occurrences`**: the pairing horizon, a `VecDeque` in ingest order. Each entry holds the interned endpoint, `event_ms`, `ingest_ms`, the grid index at ingest, a capped trace id and `counted_targets`, the targets this occurrence already counted for as a source. An entry leaves once `ingest_ms + lag_threshold_ms + ingest_skew_ms < now_ms`. The horizon depends on the lag and the skew only, never on `window_ms`, so a 24 h window holds the same deque as a 10 min one. The skew is `2 x trace_ttl_ms`, so the deque and the scan each finding makes over it scale with the TTL (about a minute of findings at the default 30 s).
-- **`endpoints`**: the endpoint registry. Each distinct `CorrelationEndpoint` (finding type, service, template, grouping) is stored once behind an `Arc`. The deque, the pair keys and `counted_targets` share that allocation: a long SQL template is kept once however many findings carry it. The value is the endpoint's occurrence count, the confidence denominator.
-- **`pair_counts`**: keyed by `PairKey` (source, target), two interned `Arc`s. Each `PairState` holds the co-occurrence count, a bounded lag reservoir, a `total_observations` counter, a `SplitMix64` PRNG state, `first_seen_ms`/`last_seen_ms` on the ingest clock and the source and target trace ids of the latest match.
+- **`occurrences`**: the pairing horizon, a `VecDeque` in ingest order. Each entry holds the interned endpoint, `event_ms`, `ingest_ms`, the grid index of its counting time, a capped trace id and `counted_targets`, the targets this occurrence already counted for as a source. An entry leaves once `ingest_ms + lag_threshold_ms + ingest_skew_ms < now_ms`. The horizon depends on the lag and the skew only, never on `window_ms`, so a 24 h window holds the same deque as a 10 min one. The skew is `2 x trace_ttl_ms`, so the deque and the scan each finding makes over it scale with the TTL (about a minute of findings at the default 30 s).
+- **`endpoints`**: the endpoint registry. Each distinct `CorrelationEndpoint` (finding type, service, template, grouping) is stored once behind an `Arc`. The deque, the pair keys and `counted_targets` share that allocation: a long SQL template is kept once however many findings carry it. The value is a `StrataCounts`, the endpoint's occurrences per 30 s stratum of the span, non-empty strata only.
+- **`pair_counts`**: keyed by `PairKey` (source, target), two interned `Arc`s. Each `PairState` holds the co-occurrence count on the half-window grid, a bounded lag reservoir, a `total_observations` counter, a `SplitMix64` PRNG state, `first_seen_ms`/`last_seen_ms` on the ingest clock and the source and target trace ids of the latest match.
+- **`event_now_ms`**: the counting clock, the latest `count_ms` seen. It never decreases and never passes the ingest time. `now_idx` is its grid index.
+- **`snapshot`**: the last published list, with `snapshot_stale` set by every `ingest` and `snapshot_built_ms` on the reader's clock.
 
-### Global half-window grid
+### Event-time grid and strata
 
-Both counters, the pair's co-occurrences and the endpoint's occurrences, are a `HalfWindowCount { idx, cur, prev }` on one grid shared by the whole correlator: `idx = now_ms / (window_ms / 2)`. A count reads `prev + cur` in its own bucket, `cur` one step later and 0 beyond, so it covers between half a window and one window, never more. Numerator and denominator sit on the same buckets and cover the same span: a co-occurrence is credited to the bucket where its source occurrence was counted, not to the bucket of the later ingest. A credit one bucket behind the counter's goes to `prev`, an older one is dropped. Reads are lazy: nothing rotates counters on each tick, and a counter nobody touches reads 0 one window after its last increment. `now_idx` never decreases, so a wall clock stepping back does not reset counts.
+The counting clock `event_now_ms` drives one grid shared by the whole correlator, `idx = count_ms / (window_ms / 2)`, and K's span is the two half-window buckets ending at `now_idx`: between half a window and one window, never more. The pair's co-occurrences are a `HalfWindowCount { idx, cur, prev }` on that grid. A co-occurrence is credited to the bucket of its source occurrence's counting time, not to the bucket of the later ingest, so the count and the source's occurrences cover the same span. A credit one bucket behind goes to `prev`, an older one is dropped. Reads are lazy: nothing rotates counters on each tick, and a counter nobody touches reads 0 one window after its last increment.
+
+The span is cut into strata of `STRATUM_MS` = 30 s, a divisor of the half window for any whole-minute window. An endpoint counts its occurrences per stratum in `StrataCounts`, a sorted `VecDeque<(stratum, count)>` that keeps non-empty strata only and drops those before the span once per grid step. The head stratum, the one holding `event_now_ms`, is partial: its width is `event_now_ms - head x 30 s + 1` ms.
 
 ### Ingest skew
 
-`ingest_skew_ms` is the extra ingest-time reach that lets findings analysed in different ticks meet in the horizon. It is not a TOML key: `setup_correlator` derives it as `2 x trace_ttl_ms`. A trace flushed by LRU pressure reaches analysis at once, while a TTL flush waits the TTL plus up to one eviction tick (half a TTL). The rest of the budget covers exporter and collector batching. The struct default (60 s) matches the default 30 s TTL.
+`ingest_skew_ms` is the extra ingest-time reach that lets findings analysed in different ticks meet in the horizon. It is a pairing tolerance only and does not move the counting clock. It is not a TOML key: `setup_correlator` derives it as `2 x trace_ttl_ms`. A trace flushed by LRU pressure reaches analysis at once, while a TTL flush waits the TTL plus up to one eviction tick (half a TTL). The rest of the budget covers exporter and collector batching. The struct default (60 s) matches the default 30 s TTL.
 
 ### The `ingest()` algorithm
 
 `ingest()` is called from `process_traces` after findings are produced and confidence is stamped, with the batch and the tick's `now_ms`:
 
-1. **Advance the grid.** `now_idx = max(now_idx, now_ms / half_window)`.
+1. **Mark the snapshot stale.** Even an empty batch moves the ingest clock, which drops pairs.
 2. **Evict the horizon.** Pop occurrences from the front while they are past `lag_threshold_ms + ingest_skew_ms` of ingest time. Eviction touches no counter.
 3. **Prune stale pairs.** One `HashMap::retain` pass drops pairs whose `last_seen_ms` is older than `window_ms`.
-4. **Prune the registry.** Once per grid step, drop endpoints whose count reads 0 and that no pair or horizon occurrence still pins (`Arc::strong_count == 1`).
-5. **Pair each finding.** Intern its endpoint and count it on the grid, then scan the whole horizon. An occurrence pairs when its event time is within `lag_threshold_ms`, it is a different endpoint from a different service, and both share the same grouping key and value. The earlier event is the **source** and the later one the **target**. On equal event times the earlier arrival stays the source. The lag is the event-time delta. The finding is then pushed onto the deque, so findings of one batch pair with each other too.
+4. **Advance the counting clock.** For each finding, `count_ms = min(event_ms, now_ms)` and `event_now_ms = max(event_now_ms, count_ms)`. On a grid step, drop the strata before the span and the endpoints left with none that no pair or horizon occurrence still pins (`Arc::strong_count == 1`).
+5. **Pair each finding.** Intern its endpoint and count it in the stratum of `count_ms`, then scan the whole horizon. An occurrence pairs when its event time is within `lag_threshold_ms`, it is a different endpoint from a different service, and both share the same grouping key and value. The earlier event is the **source** and the later one the **target**. On equal event times the earlier arrival stays the source. The lag is the event-time delta. The finding is then pushed onto the deque, so findings of one batch pair with each other too.
 6. **Count once per source occurrence.** Every match refreshes `last_seen_ms` and the sample trace id (the target's). The co-occurrence count, credited at the source occurrence's grid index, and the lag reservoir only move when the source occurrence has not yet counted for that target endpoint, tracked on the source's `counted_targets`. One source occurrence followed by three targets counts once, and the result does not depend on the order in which the four findings arrived.
 7. **Enforce the pair cap.** A new pair is refused while the map is at `max_tracked_pairs` (default 10,000). When a batch saw refusals, the map is cut to 90% of the cap in one pass: pairs are ranked by `(windowed co-occurrence count, last_seen_ms)` ascending, so the lowest counts go first and, among equal counts, the stalest. The threshold comes from `select_nth_unstable` on the rank tuples, so only the removed keys are cloned.
 
 The return value is the number of pairs lost to the cap in that batch (refusals plus evictions), fed to `perf_sentinel_correlator_pairs_evicted_total`.
 
-### The `active_correlations()` filter
+### Significance test and publication
 
-For each pair, with every count read at `now_idx`:
+`active_correlations(now_ms)` tests every candidate pair, adjusts the p-values over the whole family and publishes the pairs that pass. The statistics live in `detect/correlate_cross/stats.rs`, pure functions over numbers.
 
-- `co_occurrence_count` is the pair's windowed count. Pairs below `min_co_occurrences` (default 5) are skipped.
-- `source_total_occurrences` is the source endpoint's windowed count. A source missing from the registry or reading 0 has nothing to measure the pair against, and the pair is skipped.
-- `confidence = co_occurrence_count / source_total_occurrences`. Each co-occurrence sits in its source occurrence's bucket and counts once per source occurrence, so the ratio stays in `[0, 1]`. The clamp to 1 is defensive only. Pairs below `min_confidence` (default 0.7) are skipped.
+**Candidates.** A pair is a candidate when its co-occurrence count K, read at `now_idx`, reaches `min_co_occurrences` (default 5) and its source counted at least once in the span. `confidence = K / source_total_occurrences` is the trigger rate of [Donges et al. 2016](../SOURCES.md#donges-et-al-2016) Eq. 4. Each co-occurrence counts once per source occurrence, so it stays in `[0, 1]`, and the clamp to 1 is defensive only.
+
+**Coincidence probability.** For each stratum b where the source occurred, with width T_b, n_b target occurrences, and n'_b target occurrences in the next stratum of width T'_b, a source of the stratum is followed by a target within the lag Δ = `lag_threshold_ms` by chance with probability
+
+```
+p_b = 1 - (1 - min(Δ / T_b, 1))^n_b x (1 - min(Δ² / (2 T_b T'_b), 1))^n'_b
+```
+
+The first factor is the trigger form of Donges et al. Eq. 18, inside the stratum. The second is the edge term: a source near the end of stratum b still reaches the targets that open stratum b + 1, and without it such a coincidence would have probability 0 under the null. The head stratum has no next stratum.
+
+**Tail.** With N source occurrences, N_b of them in stratum b, each its own Bernoulli trial of probability p_b, K follows a Poisson-binomial law, and the p-value is P(X ≥ K). Up to `EXACT_MAX_SOURCES` = 200 sources, a dynamic programme truncated at K computes it exactly in O(N x K). Beyond 200, a normal approximation with continuity correction takes over, with mean Σ_b N_b p_b and variance Σ_b N_b p_b (1 - p_b).
+
+**Expectation and lift.** E[K] = Σ_b N_b p_b is the count expected if source and target were independent, `expected_co_occurrences`. `lift = K / E[K]` is the coincidence analogue of lift, P(A, B) / (P(A) P(B)) in [Hämäläinen, Webb 2019](../SOURCES.md#hämäläinen-webb-2019) Eq. 3. It equals 1 under independence and is absent when E[K] = 0.
+
+**Approximate.** `approximate` is `true` when two sources of one stratum have overlapping windows (N_b x Δ > T_b, Donges et al. Eq. 17), when the normal approximation is used, when E[K] = 0 with K > 0, or when `2 x lag_threshold_ms` exceeds the stratum, a lag the edge term does not model.
+
+The p-value is conservative, not exact, even with `approximate: false`: the inside term ignores that a source near the end of its stratum has less than Δ left in it, the edge term is kept when Δ exceeds the next stratum's width, and the head stratum's term is clamped to 1. Each of these makes p larger and the lift smaller than an exact count would. The pinned test vectors encode this model, so a change that makes it tighter has to change them on purpose.
+
+**Family and q-values.** m is the number of ordered pairs of endpoints counted in the span that could pair: per grouping, n² - Σ_s c_s², with n endpoints and c_s of them on service s. Pairs that were never tested count with p = 1, which pushes no q-value below 1, so they are not materialised. `fdr_method = "bh"` (default) gives the Benjamini-Hochberg q-values, q_(i) = min over j ≥ i of m p_(j) / j. `fdr_method = "by"` multiplies them by the harmonic number H(m) = Σ_{i=1..m} 1/i, which holds under any dependence ([Benjamini, Yekutieli 2001](../SOURCES.md#benjamini-yekutieli-2001), Theorem 1.3). BH needs positive dependence (PRDS, Theorem 1.2).
+
+**Publication.** A candidate is published when q ≤ `fdr_alpha` (default 0.05) and its trigger rate is at least `min_confidence`, deprecated and 0 by default. The list is sorted by q-value ascending, then lift descending, then K descending, then source and target, so truncations keep the lowest q-values and the same state always lists in the same order.
+
+**Snapshot.** The published list is a snapshot. A read rebuilds it when none exists, or when an `ingest` ran since the last build and at least 1 s (`SNAPSHOT_MIN_INTERVAL_MS`) of the reader's clock passed, otherwise it clones the previous one. A clock that steps back counts as elapsed, so the snapshot never freezes. `/api/correlations` and `/api/export/report` may therefore lag the latest batch by up to 1 s. The criterion bench `benches/correlator.rs` puts a worst-case rebuild (about 10 000 candidate pairs, each with 200 sources and 200 co-occurrences) at about 90 to 100 ms on a laptop, held under the correlator's lock, which the throttle bounds to once a second.
+
+**Worked example.** The test `coupled_pair_is_published_with_a_small_q_value` feeds one source at 1 s and one target at 2 s into each of ten 30 s strata. Strata 0 to 7 each give p_b = 1 - (5/6)(71/72) = 77/432. Stratum 8 reaches into a head stratum 2 001 ms wide, which gives p_8 = 1 - (5/6)(1 - 5² / (2 x 30 x 2.001)), and the head stratum itself gives p = 1. All ten sources coincide: p = 3.4656·10⁻⁷, q = 6.9312·10⁻⁷ for a family of m = 2, E[K] = 2.7661 and lift = 3.6152.
 
 `median_lag_ms` is the median of the reservoir, an event-time lag. `first_seen` and `last_seen` are on the ingest clock.
 
@@ -500,7 +532,8 @@ The `median()` helper sorts a clone of the lag values and returns the middle ele
 ### Memory management
 
 - **Horizon deque**: about `(lag_threshold_ms + ingest_skew_ms) x findings per second` entries of roughly 100 bytes, whatever `window_ms` is.
-- **Endpoint registry**: one entry per distinct endpoint seen in the window, template included, pruned once per grid step. Uncapped: it grows with the number of distinct endpoints, so templates that normalize poorly stay for the whole window.
+- **Endpoint registry**: one entry per distinct endpoint seen in the window, template included, pruned once per grid step. Each holds 16 bytes per occupied stratum, at most 20 strata at the default 10 min window, up to about 315 KiB at the 7-day maximum. Uncapped: it grows with the number of distinct endpoints, so templates that normalize poorly stay for the whole window.
+- **Snapshot**: a clone of every published correlation, bounded by `max_tracked_pairs`.
 - **Pairs**: at most `max_tracked_pairs`, each well under 1 KB with the 64-sample reservoir.
 - **CPU**: one horizon scan per incoming finding, no per-tick pass over the pairs.
 
