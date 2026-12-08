@@ -1412,6 +1412,20 @@ test("47. the ack modal refuses to submit without a kind", async ({ page }) => {
   await page.locator("#ack-modal-cancel").click();
   await page.locator("#findings-list .ps-fin-action-btn:not(.revoke)").first().click();
   await expect(kind).toHaveValue("");
+
+  // Refused on kind, then the reason is emptied and the form resubmitted:
+  // only the reason, now refused, points at the message.
+  const reason = page.locator("#ack-modal-reason");
+  await reason.fill("tracked in ops/1234");
+  await page.locator("#ack-modal-submit").click();
+  await expect(kind).toHaveAttribute("aria-invalid", "true");
+  await reason.fill("");
+  await page.locator("#ack-modal-submit").click();
+  await expect(page.locator("#ack-modal-error")).toHaveText("Reason is required.");
+  await expect(reason).toHaveAttribute("aria-invalid", "true");
+  await expect(reason).toHaveAttribute("aria-describedby", "ack-modal-error");
+  await expect(kind).not.toHaveAttribute("aria-invalid", "true");
+  await expect(kind).toHaveAttribute("aria-describedby", "ack-modal-kind-hint");
 });
 
 test("48. the ack modal sends the chosen kind, and the acks table shows it", async ({ page }) => {
