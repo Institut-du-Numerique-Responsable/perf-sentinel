@@ -150,6 +150,92 @@ fn an_episode_serializes_to_the_wire_format() {
     assert_eq!(GAP, json["gap_ms"]);
 }
 
+/// A snapshot row carrying the significance test's output.
+fn tested(
+    last_seen_ms: u64,
+    lift: Option<f64>,
+    q_value: Option<f64>,
+    approximate: Option<bool>,
+) -> CrossTraceCorrelation {
+    CrossTraceCorrelation {
+        lift,
+        q_value,
+        approximate,
+        ..correlation(T0, last_seen_ms, 0.8, 10)
+    }
+}
+
+#[test]
+fn an_episode_keeps_the_peak_lift_and_the_lowest_q_value() {
+    let mut tracker = EpisodeTracker::new(WINDOW, MAX_CLOSED);
+    tracker.observe(&[tested(T0, Some(3.0), Some(0.01), Some(false))], T0);
+    tracker.observe(
+        &[tested(T0 + 1_000, Some(2.0), Some(0.001), Some(false))],
+        T0 + 1_000,
+    );
+
+    let queued = tracker.observe(
+        &[tested(T0 + 60_000, Some(4.0), Some(0.02), Some(true))],
+        T0 + 60_000,
+    );
+
+    let sent = &queued[0];
+    assert_eq!(Some(4.0), sent.peak_lift);
+    assert_eq!(Some(0.001), sent.min_q_value);
+    assert_eq!(Some(4.0), sent.last_lift);
+    assert_eq!(Some(0.02), sent.last_q_value);
+    assert_eq!(Some(true), sent.last_approximate);
+}
+
+#[test]
+fn a_row_without_the_test_output_leaves_the_peak_and_the_minimum() {
+    let mut tracker = EpisodeTracker::new(WINDOW, MAX_CLOSED);
+    tracker.observe(&[tested(T0, Some(3.0), Some(0.01), Some(false))], T0);
+
+    // Confidence peak forces the copy out.
+    let mut row = tested(T0 + 1_000, None, None, None);
+    row.confidence = 0.9;
+    let queued = tracker.observe(&[row], T0 + 1_000);
+
+    let sent = &queued[0];
+    assert_eq!(Some(3.0), sent.peak_lift);
+    assert_eq!(Some(0.01), sent.min_q_value);
+    assert_eq!(None, sent.last_lift);
+    assert_eq!(None, sent.last_q_value);
+    assert_eq!(None, sent.last_approximate);
+}
+
+#[test]
+fn the_episode_payload_names_the_test_fields() {
+    let row = tested(T0, Some(3.0), Some(0.01), Some(true));
+    let opened = Episode::open(&row, pair_key(&row.source, &row.target), T0, T0, GAP);
+    let buffer = CorrelationExportBuffer::new(10);
+    buffer.push(&opened);
+
+    let body = episode_body(&buffer.snapshot(10)).expect("body");
+    let json: serde_json::Value = serde_json::from_slice(&body).expect("json");
+
+    let sent = &json["episodes"][0];
+    assert_eq!(3.0, sent["peak_lift"]);
+    assert_eq!(3.0, sent["last_lift"]);
+    assert_eq!(0.01, sent["min_q_value"]);
+    assert_eq!(0.01, sent["last_q_value"]);
+    assert_eq!(true, sent["last_approximate"]);
+}
+
+#[test]
+fn a_falling_q_value_alone_does_not_requeue_within_a_minute() {
+    let mut tracker = EpisodeTracker::new(WINDOW, MAX_CLOSED);
+    tracker.observe(&[tested(T0, Some(3.0), Some(0.02), Some(false))], T0);
+
+    let queued = tracker.observe(
+        &[tested(T0 + 10_000, Some(3.0), Some(0.001), Some(false))],
+        T0 + 10_000,
+    );
+
+    assert_eq!(0, queued.len());
+}
+
 #[test]
 fn the_gap_is_the_window_up_to_thirty_minutes() {
     assert_eq!(600_000, episode_gap_ms(600_000));
