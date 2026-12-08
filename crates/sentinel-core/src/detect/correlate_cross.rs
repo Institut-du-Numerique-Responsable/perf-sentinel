@@ -13,6 +13,9 @@ use serde::Serialize;
 use super::FindingType;
 use crate::detect::Finding;
 
+pub mod stats;
+pub use stats::FdrMethod;
+
 /// Configuration for cross-trace correlation.
 #[derive(Debug, Clone)]
 pub struct CorrelationConfig {
