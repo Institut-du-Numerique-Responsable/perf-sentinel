@@ -512,6 +512,9 @@
      sideways. Breaks land after the commas addCommaBreaks marks, and
      fall back to mid-token on a list written without spaces. */
   .ps-pg-template { overflow-wrap: anywhere; }
+  /* A signature is one long token: without a break point the Kind column
+     pushes the Revoke button out of a 1280 px wide card. */
+  #acks-table td:first-child { overflow-wrap: anywhere; }
   #pgstat-body tr.hilite { background: var(--crit-bg); }
   #pgstat-body tr.hilite td:first-child { color: var(--crit-fg); font-weight: 600; }
   /* pg_stat controls row: "rank by" label + ranking chips, then the actions.
