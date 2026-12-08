@@ -225,6 +225,10 @@ struct ConfigSlim {
     #[serde(default)]
     correlation_min_confidence: f64,
     #[serde(default)]
+    correlation_fdr_alpha: f64,
+    #[serde(default)]
+    correlation_fdr_method: String,
+    #[serde(default)]
     correlation_max_tracked_pairs: usize,
 }
 
@@ -1523,10 +1527,24 @@ fn build_config_lines(latest: Option<&Snapshot>) -> Vec<Line<'static>> {
     );
     config_row(
         &mut lines,
+        "correlation.fdr_alpha",
+        &format!("{:.2}", c.correlation_fdr_alpha),
+        &format!("{:.2}", cd.fdr_alpha),
+        "False discovery rate per snapshot: a pair is reported when its q-value is at most this.",
+    );
+    config_row(
+        &mut lines,
+        "correlation.fdr_method",
+        &c.correlation_fdr_method,
+        cd.fdr_method.as_str(),
+        "bh (Benjamini-Hochberg) or by (Benjamini-Yekutieli, valid under any dependence, stricter).",
+    );
+    config_row(
+        &mut lines,
         "correlation.min_confidence",
         &format!("{:.2}", c.correlation_min_confidence),
         &format!("{:.2}", cd.min_confidence),
-        "Minimum confidence (co-occurrences / occurrences of A) to report a correlation.",
+        "Deprecated: extra floor on the trigger rate (co-occurrences / occurrences of A); 0 disables it.",
     );
     config_row(
         &mut lines,

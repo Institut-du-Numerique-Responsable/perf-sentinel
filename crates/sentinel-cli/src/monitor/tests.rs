@@ -541,6 +541,8 @@ fn config_renders_params_with_defaults() {
         text.contains("correlation.max_tracked_pairs ="),
         "got: {text}"
     );
+    assert!(text.contains("correlation.fdr_alpha ="), "got: {text}");
+    assert!(text.contains("correlation.fdr_method ="), "got: {text}");
     let gline = text
         .lines()
         .find(|l| l.contains("per_grouping_labels ="))

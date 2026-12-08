@@ -293,6 +293,8 @@ async fn config_exposes_daemon_params_without_secrets() {
     assert!(cfg.get("trace_ttl_ms").is_some());
     assert!(cfg.get("sampling_rate").is_some());
     assert!(cfg.get("correlation_enabled").is_some());
+    assert_eq!(cfg["correlation_fdr_alpha"], 0.05);
+    assert_eq!(cfg["correlation_fdr_method"], "bh");
     assert_eq!(cfg["per_service_labels"], true);
     assert_eq!(cfg["per_grouping_labels"], true);
     assert_eq!(cfg["findings_stdout"], true);

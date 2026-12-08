@@ -320,7 +320,9 @@ enabled = true             # default false
 window_minutes = 10        # default 10, in MINUTES here
 lag_threshold_ms = 5000    # default 5000, max lag between two events
 min_co_occurrences = 5     # default 5, pairs seen fewer times are dropped
-min_confidence = 0.7       # default 0.7, below this a pair is not reported
+fdr_alpha = 0.05           # default 0.05, a pair is reported when its q-value is at most this
+fdr_method = "bh"          # default "bh", or "by" (valid under any dependence, stricter)
+# min_confidence = 0       # deprecated since 0.52.0, default 0, kept only as an extra floor on the trigger rate
 # Pairs are keyed by (finding type, service, template, grouping), so the
 # count grows with the topology, not with traffic: a handful of services
 # overruns this default. Past the cap the correlator recycles pairs and

@@ -1,11 +1,23 @@
 //! Validation of the `[daemon]` section: limits, TLS, CORS, API keys and its subsections.
 
 use crate::config::K8S_NAMESPACE_ATTRIBUTE;
+use crate::detect::correlate_cross::stats::STRATUM_MS;
 
 use super::{
     Config, check_range, has_control_char, snapshot_budget_warning, validate_http_authority,
     warn_outside_comfort_zone,
 };
+
+/// A false discovery rate is a probability, and 0 would report nothing.
+fn check_fdr_alpha(alpha: f64) -> Result<(), String> {
+    // Negated form so NaN is rejected too.
+    if !(alpha > 0.0 && alpha <= 1.0) {
+        return Err(format!(
+            "correlation.fdr_alpha must be greater than 0 and at most 1, got {alpha}"
+        ));
+    }
+    Ok(())
+}
 
 /// The shared-secret floor for every write route on the daemon API.
 ///
@@ -501,6 +513,7 @@ impl Config {
                 &1,
                 &10_080,
             )?;
+            check_fdr_alpha(self.daemon.correlation.fdr_alpha)?;
         }
         check_range(
             "ingest_queue_capacity",
@@ -655,5 +668,22 @@ impl Config {
             "TTL below 1s flushes traces before slow spans land",
             "TTL above 10min keeps near-dead traces in the active set",
         );
+        self.warn_correlation_lag_vs_stratum();
+    }
+
+    /// A lag beyond half a stratum reaches past the next stratum, which the
+    /// stratified test does not model: the p-value is then approximate.
+    fn warn_correlation_lag_vs_stratum(&self) {
+        let c = &self.daemon.correlation;
+        let half = STRATUM_MS / 2;
+        if c.enabled && c.lag_threshold_ms > half {
+            tracing::warn!(
+                field = "correlation.lag_threshold_ms",
+                value = c.lag_threshold_ms,
+                "correlation.lag_threshold_ms above {half} spans more than half a {} s stratum: \
+                 every correlation is marked approximate",
+                STRATUM_MS / 1_000
+            );
+        }
     }
 }

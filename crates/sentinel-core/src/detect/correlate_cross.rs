@@ -29,8 +29,15 @@ pub struct CorrelationConfig {
     pub lag_threshold_ms: u64,
     /// Minimum co-occurrence count to report a correlation.
     pub min_co_occurrences: u32,
-    /// Minimum confidence to report a correlation.
+    /// Deprecated since 0.52.0: correlations are gated by their q-value
+    /// ([`Self::fdr_alpha`]). Still applies as an extra floor on the trigger
+    /// rate (co-occurrences / occurrences of the source); `0` disables it.
     pub min_confidence: f64,
+    /// False discovery rate: a pair is reported when its q-value is at most
+    /// this. Must be in `(0, 1]` while correlation is enabled.
+    pub fdr_alpha: f64,
+    /// How the false discovery rate is controlled across the tested pairs.
+    pub fdr_method: FdrMethod,
     /// Maximum tracked pairs to prevent unbounded memory growth.
     pub max_tracked_pairs: usize,
     /// Extra ingest-time reach so findings analysed in different ticks
@@ -45,7 +52,9 @@ impl Default for CorrelationConfig {
             window_ms: 600_000,
             lag_threshold_ms: 5_000,
             min_co_occurrences: 5,
-            min_confidence: 0.7,
+            min_confidence: 0.0,
+            fdr_alpha: 0.05,
+            fdr_method: FdrMethod::Bh,
             max_tracked_pairs: 10_000,
             ingest_skew_ms: 60_000,
         }

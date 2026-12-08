@@ -66,6 +66,17 @@ pub enum FdrMethod {
     By,
 }
 
+impl FdrMethod {
+    /// The lowercase name used in the config file and on `/api/config`.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Bh => "bh",
+            Self::By => "by",
+        }
+    }
+}
+
 /// Probability that one source of the stratum has at least one target within
 /// `lag_ms` after it.
 ///

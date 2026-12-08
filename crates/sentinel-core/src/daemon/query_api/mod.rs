@@ -21,7 +21,7 @@ use super::findings_store::{FindingsFilter, FindingsStore, StoredFinding};
 use crate::acknowledgments::{Acknowledgment, compute_signature};
 use crate::correlate::Trace;
 use crate::correlate::window::TraceWindow;
-use crate::detect::correlate_cross::{CrossTraceCorrelation, CrossTraceCorrelator};
+use crate::detect::correlate_cross::{CrossTraceCorrelation, CrossTraceCorrelator, FdrMethod};
 #[cfg(test)]
 use crate::detect::sanitizer_aware::SanitizerAwareMode;
 use crate::detect::{self, DetectConfig};
@@ -889,6 +889,8 @@ struct ConfigResponse {
     correlation_lag_threshold_ms: u64,
     correlation_min_co_occurrences: u32,
     correlation_min_confidence: f64,
+    correlation_fdr_alpha: f64,
+    correlation_fdr_method: FdrMethod,
     correlation_max_tracked_pairs: usize,
 }
 
@@ -928,6 +930,8 @@ async fn handle_config(State(state): State<Arc<QueryApiState>>) -> Json<ConfigRe
         correlation_lag_threshold_ms: d.correlation.lag_threshold_ms,
         correlation_min_co_occurrences: d.correlation.min_co_occurrences,
         correlation_min_confidence: d.correlation.min_confidence,
+        correlation_fdr_alpha: d.correlation.fdr_alpha,
+        correlation_fdr_method: d.correlation.fdr_method,
         correlation_max_tracked_pairs: d.correlation.max_tracked_pairs,
     })
 }
