@@ -129,10 +129,13 @@ pub struct CrossTraceCorrelation {
     /// Times source and target fired together over roughly the rolling
     /// window (half-window bucket estimate, not a lifetime counter).
     pub co_occurrence_count: u32,
-    /// Total occurrences of the source endpoint over the same buckets.
+    /// Occurrences of the source endpoint over the same buckets, a burst
+    /// within `lag_threshold_ms` counted once since 0.52.0.
     pub source_total_occurrences: u32,
     /// Ratio `co_occurrence_count / source_total_occurrences`, in `[0, 1]`:
-    /// the trigger rate, Donges et al. 2016 Eq. 4.
+    /// the trigger rate, Donges et al. 2016 Eq. 4. Since 0.52.0 both counts
+    /// are of de-clustered sources: occurrences of the source endpoint less
+    /// than `lag_threshold_ms` after its last counted source count once.
     pub confidence: f64,
     /// Co-occurrences expected if source and target were independent,
     /// summed over the event-time strata. Always set by a 0.52.0 or later
@@ -153,9 +156,11 @@ pub struct CrossTraceCorrelation {
     /// from a producer older than 0.52.0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub q_value: Option<f64>,
-    /// `true` when `p_value` is not an exact tail: normal approximation,
-    /// overlapping coincidence windows, or a lag over half a stratum.
-    /// Absent from a producer older than 0.52.0.
+    /// `true` when `p_value` rests on an approximation beyond the edge
+    /// effects of the strata: the normal tail (over 200 sources), a lag over
+    /// half a stratum, or a stratum holding more sources than fit
+    /// `lag_threshold_ms` apart (findings out of order or stamped in the
+    /// future). Absent from a producer older than 0.52.0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approximate: Option<bool>,
     /// Median event-time lag, in milliseconds, between source and target.
@@ -263,9 +268,9 @@ impl HalfWindowCount {
     }
 }
 
-/// Occurrences of one endpoint per event-time stratum, non-empty strata
-/// only, in ascending order. One 16-byte entry per occupied stratum of
-/// the span, older strata are dropped once per grid step.
+/// Counts of one endpoint per event-time stratum, non-empty strata only,
+/// in ascending order. One 16-byte entry per occupied stratum of the span,
+/// older strata are dropped once per grid step.
 #[derive(Debug, Default)]
 struct StrataCounts {
     slots: VecDeque<(u64, u32)>,
@@ -307,6 +312,39 @@ impl StrataCounts {
 
     fn is_empty(&self) -> bool {
         self.slots.is_empty()
+    }
+}
+
+/// What the correlator counts of one endpoint. An occurrence less than
+/// `lag_threshold_ms` after the endpoint's last counted source is part of
+/// the same burst: it stays a target for other endpoints but is not a new
+/// source. Without this a burst of sources would share its targets and
+/// make the p-value too small.
+#[derive(Debug, Default)]
+struct EndpointCounts {
+    /// Every occurrence, the target side of the test.
+    occurrences: StrataCounts,
+    /// De-clustered occurrences, the source side and the source total.
+    sources: StrataCounts,
+    /// Latest event time of a counted source.
+    last_source_ms: Option<u64>,
+}
+
+impl EndpointCounts {
+    /// Count one occurrence at `event_ms` in `stratum`, and return whether
+    /// it is a new source. An out-of-order occurrence is compared with the
+    /// latest counted source only, so a late burst can count twice.
+    fn record(&mut self, stratum: u64, floor: u64, event_ms: u64, lag_ms: u64) -> bool {
+        self.occurrences.record(stratum, floor);
+        if self
+            .last_source_ms
+            .is_some_and(|last| event_ms.abs_diff(last) < lag_ms)
+        {
+            return false;
+        }
+        self.last_source_ms = Some(self.last_source_ms.unwrap_or(0).max(event_ms));
+        self.sources.record(stratum, floor);
+        true
     }
 }
 
@@ -467,6 +505,9 @@ struct FindingOccurrence {
     count_idx: u64,
     /// Capped trace id, the sample when this occurrence is a target.
     trace_id: Box<str>,
+    /// Whether it counted as a source, see [`EndpointCounts`]. Only a
+    /// source opens a pairing window.
+    is_source: bool,
     /// Targets this occurrence already counted for as a source.
     counted_targets: Vec<Arc<CorrelationEndpoint>>,
 }
@@ -481,8 +522,9 @@ pub struct CrossTraceCorrelator {
     occurrences: VecDeque<FindingOccurrence>,
     pair_counts: HashMap<PairKey, PairState>,
     // Uncapped, bounded by distinct endpoints seen per window; cap like pairs if it ever dominates RSS.
-    // Each holds up to window / 30 s strata of 16 B, about 315 KiB at the 7-day maximum window.
-    endpoints: HashMap<Arc<CorrelationEndpoint>, StrataCounts>,
+    // Each holds two counts of up to window / 30 s strata of 16 B (occurrences and de-clustered
+    // sources), about 90 KiB a day of window and 630 KiB at the 7-day maximum.
+    endpoints: HashMap<Arc<CorrelationEndpoint>, EndpointCounts>,
     /// Latest counting time seen, never decreasing nor past ingest time.
     event_now_ms: u64,
     /// `window_ms / 2`, at least 1.
@@ -560,9 +602,10 @@ impl CrossTraceCorrelator {
             // ingest time: a clock let past it would start the span after on-time findings.
             let count_ms = event_ms.min(now_ms);
             self.advance_event_clock(count_ms);
-            let endpoint = self.intern(finding, count_ms);
+            let (endpoint, is_source) = self.intern(finding, event_ms, count_ms);
             let mut incoming = FindingOccurrence {
                 endpoint,
+                is_source,
                 event_ms,
                 ingest_ms: now_ms,
                 count_idx: count_ms / self.half_window_ms,
@@ -613,9 +656,15 @@ impl CrossTraceCorrelator {
         }
     }
 
-    /// Return the shared endpoint `Arc` for `finding` and count one
-    /// occurrence of it in the stratum of `count_ms`.
-    fn intern(&mut self, finding: &Finding, count_ms: u64) -> Arc<CorrelationEndpoint> {
+    /// Return the shared endpoint `Arc` for `finding`, count one occurrence
+    /// of it in the stratum of `count_ms`, and say whether it is a new
+    /// source, de-clustered on the event time `event_ms`.
+    fn intern(
+        &mut self,
+        finding: &Finding,
+        event_ms: u64,
+        count_ms: u64,
+    ) -> (Arc<CorrelationEndpoint>, bool) {
         let grouping = finding.effective_grouping();
         let ep = CorrelationEndpoint {
             finding_type: finding.finding_type.clone(),
@@ -629,11 +678,17 @@ impl CrossTraceCorrelator {
             None => Arc::new(ep),
         };
         let first = self.span_first_stratum();
-        self.endpoints
+        let is_source = self
+            .endpoints
             .entry(Arc::clone(&endpoint))
             .or_default()
-            .record(count_ms / self.stratum_ms, first);
-        endpoint
+            .record(
+                count_ms / self.stratum_ms,
+                first,
+                event_ms,
+                self.config.lag_threshold_ms,
+            );
+        (endpoint, is_source)
     }
 
     /// Drop strata before K's span, then endpoints with none left and no
@@ -644,9 +699,11 @@ impl CrossTraceCorrelator {
         }
         self.pruned_idx = self.now_idx;
         let first = self.span_first_stratum();
-        self.endpoints.retain(|ep, strata| {
-            strata.drop_before(first);
-            !strata.is_empty() || Arc::strong_count(ep) > 1
+        self.endpoints.retain(|ep, counts| {
+            counts.occurrences.drop_before(first);
+            counts.sources.drop_before(first);
+            // Every source is also an occurrence of its stratum.
+            !counts.occurrences.is_empty() || Arc::strong_count(ep) > 1
         });
     }
 
@@ -668,9 +725,10 @@ impl CrossTraceCorrelator {
     /// Pair `incoming` with every horizon occurrence within
     /// `lag_threshold_ms` of event time and count the matches.
     ///
-    /// The earlier event is the source (ties keep arrival order). One
-    /// source occurrence counts once per pair, tracked on the source's
-    /// `counted_targets`, so the count does not depend on arrival order.
+    /// The earlier event is the source (ties keep arrival order), and it
+    /// pairs only if it counted as a source. One source occurrence counts
+    /// once per pair, tracked on the source's `counted_targets`, so the
+    /// count does not depend on arrival order.
     /// Pairs refused at the `max_tracked_pairs` cap go to `refused`
     /// instead of being stored. This admission control bounds
     /// intra-batch growth on wide topologies.
@@ -693,22 +751,17 @@ impl CrossTraceCorrelator {
             } else {
                 (occ, &*incoming)
             };
-            let key = PairKey {
-                source: Arc::clone(&source.endpoint),
-                target: Arc::clone(&target.endpoint),
-            };
-            // Single-hash admission: read the length before `entry` so
-            // the vacant arm can refuse without a second lookup.
-            let len = self.pair_counts.len();
-            let state = match self.pair_counts.entry(key) {
-                std::collections::hash_map::Entry::Occupied(e) => e.into_mut(),
-                std::collections::hash_map::Entry::Vacant(v) => {
-                    if len >= max_tracked_pairs {
-                        refused.record(v.into_key());
-                        continue;
-                    }
-                    v.insert(PairState::new(now_ms, &source.endpoint, &target.endpoint))
-                }
+            if !source.is_source {
+                continue;
+            }
+            let Some(state) = admit_pair(
+                &mut self.pair_counts,
+                max_tracked_pairs,
+                now_ms,
+                (&source.endpoint, &target.endpoint),
+                refused,
+            ) else {
+                continue;
             };
             state.last_seen_ms = now_ms;
             state.update_sample_trace_ids(&source.trace_id, &target.trace_id);
@@ -851,14 +904,14 @@ impl CrossTraceCorrelator {
                 if co_occurrences < self.config.min_co_occurrences {
                     return None;
                 }
-                let source = self.endpoints.get(key.source.as_ref())?;
+                let source = &self.endpoints.get(key.source.as_ref())?.sources;
                 // A source with no count in the window has nothing to
                 // measure the pair against.
                 let source_total = source.total_from(first);
                 if source_total == 0 {
                     return None;
                 }
-                let target = self.endpoints.get(key.target.as_ref())?;
+                let target = &self.endpoints.get(key.target.as_ref())?.occurrences;
                 let mut outcome =
                     stats::eca_test(&self.pair_strata(source, target), lag_ms, co_occurrences);
                 outcome.approximate |= lag_over_half_stratum;
@@ -873,8 +926,8 @@ impl CrossTraceCorrelator {
             .collect()
     }
 
-    /// The source's strata of K's span, each with the target counts of
-    /// the same and the next stratum.
+    /// The source's de-clustered strata of K's span, each with the target
+    /// occurrences of the same and the next stratum.
     fn pair_strata(&self, source: &StrataCounts, target: &StrataCounts) -> Vec<Stratum> {
         let head = self.head_stratum();
         source
@@ -903,8 +956,8 @@ impl CrossTraceCorrelator {
         let first = self.span_first_stratum();
         let mut per_grouping: HashMap<_, u64> = HashMap::new();
         let mut per_service: HashMap<_, u64> = HashMap::new();
-        for (endpoint, strata) in &self.endpoints {
-            if strata.total_from(first) == 0 {
+        for (endpoint, counts) in &self.endpoints {
+            if counts.occurrences.total_from(first) == 0 {
                 continue;
             }
             let grouping = (
@@ -955,6 +1008,34 @@ impl CrossTraceCorrelator {
             sample_trace_id: state.last_trace_id.clone(),
             source_sample_trace_id: state.last_source_trace_id.clone(),
         })
+    }
+}
+
+/// The state of the pair `source -> target`, created if the map is under
+/// `max_tracked_pairs`, otherwise `None` and the key goes to `refused`.
+fn admit_pair<'a>(
+    pair_counts: &'a mut HashMap<PairKey, PairState>,
+    max_tracked_pairs: usize,
+    now_ms: u64,
+    (source, target): (&Arc<CorrelationEndpoint>, &Arc<CorrelationEndpoint>),
+    refused: &mut RefusedPairs,
+) -> Option<&'a mut PairState> {
+    let key = PairKey {
+        source: Arc::clone(source),
+        target: Arc::clone(target),
+    };
+    // Single-hash admission: read the length before `entry` so the vacant
+    // arm can refuse without a second lookup.
+    let len = pair_counts.len();
+    match pair_counts.entry(key) {
+        std::collections::hash_map::Entry::Occupied(e) => Some(e.into_mut()),
+        std::collections::hash_map::Entry::Vacant(v) => {
+            if len >= max_tracked_pairs {
+                refused.record(v.into_key());
+                return None;
+            }
+            Some(v.insert(PairState::new(now_ms, source, target)))
+        }
     }
 }
 

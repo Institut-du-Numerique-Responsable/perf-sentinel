@@ -47,8 +47,9 @@ pub struct EcaOutcome {
     /// Probability of at least the observed number of coincidences under the
     /// null hypothesis.
     pub p_value: f64,
-    /// `true` when the p-value rests on an approximation or on a null that
-    /// cannot produce the observation, so it is not an exact tail.
+    /// `true` when the p-value rests on an approximation (normal tail, or a
+    /// stratum with more sources than fit `lag_ms` apart) or on a null that
+    /// cannot produce the observation.
     pub approximate: bool,
 }
 
@@ -119,10 +120,12 @@ pub fn eca_test(strata: &[Stratum], lag_ms: u64, observed: u32) -> EcaOutcome {
         .zip(&probs)
         .map(|(s, p)| f64::from(s.sources) * p)
         .sum();
-    // Donges Eq. 17 stratum by stratum: the windows of two sources overlap.
+    // Donges Eq. 17 stratum by stratum: more sources than fit `lag_ms` apart,
+    // so two windows overlap. The correlator counts sources at least `lag_ms`
+    // apart, so only out-of-order or future-stamped findings get here.
     let overlap = strata
         .iter()
-        .any(|s| s.sources >= 2 && u64::from(s.sources).saturating_mul(lag_ms) > s.width_ms);
+        .any(|s| s.sources >= 2 && u64::from(s.sources - 1).saturating_mul(lag_ms) >= s.width_ms);
     let observed = observed.min(u32::try_from(total).unwrap_or(u32::MAX));
 
     if observed == 0 {
@@ -355,8 +358,11 @@ mod tests {
 
     #[test]
     fn overlapping_source_windows_mark_approximate() {
-        assert!(eca_test(&[s(7, 1, 30_000, 0, 0)], 5_000, 1).approximate); // 7 x 5 s > 30 s
-        assert!(!eca_test(&[s(6, 1, 30_000, 0, 0)], 5_000, 1).approximate); // 6 x 5 s = 30 s
+        assert!(eca_test(&[s(7, 1, 30_000, 0, 0)], 5_000, 1).approximate); // 6 gaps of 5 s need 30 s
+        assert!(!eca_test(&[s(6, 1, 30_000, 0, 0)], 5_000, 1).approximate); // 0, 5, ..., 25 s
+        assert!(!eca_test(&[s(5, 1, 30_000, 0, 0)], 7_000, 1).approximate); // 0, 7, ..., 28 s
+        assert!(!eca_test(&[s(2, 1, 5_001, 0, 0)], 5_000, 1).approximate); // 0 and 5 s in a head
+        assert!(eca_test(&[s(2, 1, 5_000, 0, 0)], 5_000, 1).approximate); // 0 to 4.999 s only
         assert!(!eca_test(&[s(1, 1, 2_001, 0, 0)], 5_000, 1).approximate); // one source cannot overlap itself
     }
 
