@@ -1085,7 +1085,8 @@ a:not([data-plain]){text-decoration:underline;text-underline-offset:2px}a:not([d
   .ps-th-btn:hover{border-color:var(--accent);color:var(--text)}
   .ps-th-btn .ps-th-ico{display:flex;color:var(--accent);animation:psSpinIn .44s cubic-bezier(.2,.8,.2,1)}@media(prefers-reduced-motion:reduce){.ps-th-btn .ps-th-ico{animation:none}}
   .ps-th-btn .ps-th-lbl{animation:psFade .3s ease}
-  @media(max-width:1040px){.ps-th-btn{width:34px;padding:0}}
+  /* Compact theme button from 1120px, as on the home page: leaves the bar room for a wider fallback font */
+  @media(max-width:1120px){.ps-th-btn{width:34px;padding:0}.ps-th-lbl{display:none}}
   .ps-lang-btn{display:inline-flex;align-items:center;gap:6px;height:34px;box-sizing:border-box;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text-2);text-decoration:none;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:600;line-height:1;transition:border-color .25s ease}
   .ps-lang-btn:hover,.ps-lang-btn:focus-visible{border-color:var(--accent)}
   .ps-lang-btn .ps-lang-ico{display:flex;color:var(--accent);transition:transform .45s cubic-bezier(.34,1.4,.5,1)}
@@ -1107,7 +1108,6 @@ a:not([data-plain]){text-decoration:underline;text-underline-offset:2px}a:not([d
 @media(max-width:1040px){
 .ps-hdr-nav{display:none!important}
 [data-burger]{display:inline-flex}
-.ps-th-lbl{display:none}
 [data-mobnav]{position:absolute;top:calc(100% - 4px);right:8px;min-width:200px;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 18px 40px -20px rgba(6,31,44,.55);padding:8px;z-index:60}
 #ps-navtoggle:checked~[data-mobnav]{display:flex}
 [data-mobnav] a{padding:10px 14px;border-radius:8px;font-size:15px;font-weight:500;color:var(--text);text-decoration:none!important;display:flex;align-items:center;gap:6px}
