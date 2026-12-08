@@ -488,6 +488,17 @@ fn quality_gate_rules_scaffold_and_csv_confidence_present() {
 }
 
 #[test]
+fn correlations_csv_header_carries_the_test_columns() {
+    let no_ws: String = TEMPLATE.chars().filter(|c| !c.is_whitespace()).collect();
+    assert!(
+        no_ws.contains(
+            r#""confidence","expected_co_occurrences","lift","p_value","q_value","approximate","co_occurrence_count","#
+        ),
+        "Correlations CSV header must carry the test columns right after confidence"
+    );
+}
+
+#[test]
 fn escapes_closing_script_tag_in_embedded_json() {
     let hostile = "</script><img src=x onerror=alert(1)>";
     let f = finding("t1", "svc", "/ep", hostile);

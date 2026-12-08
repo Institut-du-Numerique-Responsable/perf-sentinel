@@ -1311,6 +1311,54 @@ fn correlations_panel_renders_at_typical_width() {
     );
 }
 
+/// The rendered row of the correlation whose source service is `source`.
+fn correlation_row(c: CrossTraceCorrelation) -> String {
+    let source = c.source.service.clone();
+    let mut app = make_test_app().with_correlations(vec![c]);
+    app.active_panel = Panel::Correlations;
+    let text = buffer_text(&render_once(&mut app, 320, 40));
+    text.lines()
+        .find(|l| l.contains(&source))
+        .expect("correlation row")
+        .to_string()
+}
+
+#[test]
+fn correlation_line_shows_lift_and_q() {
+    let mut c = make_correlation("svc-tested", "svc-b");
+    c.expected_co_occurrences = Some(12.24);
+    c.lift = Some(3.84);
+    c.p_value = Some(1.2e-7);
+    c.q_value = Some(3.6e-7);
+    c.approximate = Some(false);
+    let row = correlation_row(c);
+
+    assert!(row.contains("lift 3.8 "), "{row}");
+    assert!(row.contains("q <0.001 "), "{row}");
+    assert!(row.contains("214ms (47x)"), "{row}");
+    assert!(!row.contains("92%"), "confidence leaves the row: {row}");
+}
+
+#[test]
+fn correlation_line_marks_an_approximate_q_value() {
+    let mut c = make_correlation("svc-tested", "svc-b");
+    c.lift = Some(2.0);
+    c.q_value = Some(0.0123);
+    c.approximate = Some(true);
+    let row = correlation_row(c);
+
+    assert!(row.contains("q 0.012~ "), "{row}");
+}
+
+#[test]
+fn correlation_line_without_test_fields_omits_lift_and_q() {
+    let row = correlation_row(make_correlation("svc-old", "svc-b"));
+
+    assert!(row.contains("92% 214ms (47x)"), "{row}");
+    assert!(!row.contains("lift"), "{row}");
+    assert!(!row.contains("q "), "{row}");
+}
+
 #[test]
 fn correlations_panel_qualifies_each_side_with_its_grouping() {
     let mut c = make_correlation("order-svc", "payment-svc");

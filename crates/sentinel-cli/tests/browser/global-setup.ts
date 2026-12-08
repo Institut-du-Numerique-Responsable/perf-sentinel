@@ -79,6 +79,11 @@ const DEMO_CORRELATIONS = [
     co_occurrence_count: 42,
     source_total_occurrences: 48,
     confidence: 0.875,
+    expected_co_occurrences: 15.0,
+    lift: 2.8,
+    p_value: 2.1e-12,
+    q_value: 4.2e-12,
+    approximate: false,
     median_lag_ms: 37.5,
     first_seen: "2026-04-20T09:55:12Z",
     last_seen: "2026-04-20T11:42:08Z",
@@ -105,6 +110,11 @@ const DEMO_CORRELATIONS = [
     co_occurrence_count: 19,
     source_total_occurrences: 22,
     confidence: 0.864,
+    expected_co_occurrences: 7.6,
+    lift: 2.5,
+    p_value: 0.0042,
+    q_value: 0.0042,
+    approximate: false,
     median_lag_ms: 12.1,
     first_seen: "2026-04-20T10:02:03Z",
     last_seen: "2026-04-20T11:38:44Z",
@@ -113,6 +123,7 @@ const DEMO_CORRELATIONS = [
     sample_trace_id: "trace-order-01",
     source_sample_trace_id: "trace-payment-01"
   },
+  // relayed from a daemon older than 0.52.0: no test fields
   {
     source: {
       // Same finding as correlation 1's target, so the same template: a stale

@@ -1528,8 +1528,8 @@ fn build_config_lines(latest: Option<&Snapshot>) -> Vec<Line<'static>> {
     config_row(
         &mut lines,
         "correlation.fdr_alpha",
-        &format!("{:.2}", c.correlation_fdr_alpha),
-        &format!("{:.2}", cd.fdr_alpha),
+        &c.correlation_fdr_alpha.to_string(),
+        &cd.fdr_alpha.to_string(),
         "False discovery rate per snapshot: a pair is reported when its q-value is at most this.",
     );
     config_row(

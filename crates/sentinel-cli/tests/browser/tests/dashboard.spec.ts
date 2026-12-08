@@ -499,6 +499,30 @@ test("24b. the correlations CSV carries both sample traces", async ({ page }) =>
   expect(src, "source column present").toBeGreaterThan(-1);
   expect(header[src + 1]).toBe("sample_trace_id");
   expect(lines.some((l) => l.endsWith(",trace-order-01,trace-chat-05"))).toBe(true);
+  const q = header.indexOf("q_value");
+  expect(q, "q_value column present").toBeGreaterThan(-1);
+  expect(header.slice(header.indexOf("confidence") + 1, q + 2))
+    .toEqual(["expected_co_occurrences", "lift", "p_value", "q_value", "approximate"]);
+  // The tested pair carries its q-value, the older one leaves the cell empty.
+  const tested = lines.find((l) => l.endsWith(",trace-order-01,trace-chat-05"))!.split(",");
+  expect(tested[q]).toBe("4.2e-12");
+  expect(lines.slice(1).filter((l) => l.split(",")[q] === "").length).toBe(1);
+});
+
+test("24c. a correlation card shows lift and q-value, an older one shows neither", async ({ page }) => {
+  await page.goto("/dashboard-demo.html#correlations");
+  await page.waitForSelector("[role=tablist]");
+  const metas = page.locator("#correlations-list .ps-corr-meta");
+  await expect(metas).toHaveCount(3);
+  // Sorted by q ascending within a severity rank: the tested pairs lead.
+  await expect(metas.nth(0)).toContainText("lift ");
+  await expect(metas.nth(0)).toContainText(" · q ");
+  const all = await metas.allTextContents();
+  expect(all).toContain("lift 2.8 · q <0.001 · trigger 88% · lag 38 ms · 42 traces");
+  expect(all).toContain("lift 2.5 · q 0.004 · trigger 86% · lag 12 ms · 19 traces");
+  // The card relayed from an older daemon keeps the trigger rate alone.
+  expect(all).toContain("conf 57% · lag 98 ms · 8 traces");
+  expect(all.join(" ")).not.toMatch(/undefined|NaN/);
 });
 
 test("25. a hash naming an absent service does not silently empty the list", async ({ page }) => {

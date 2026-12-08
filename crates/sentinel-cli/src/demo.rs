@@ -152,7 +152,7 @@ fn demo_diff(
 
 /// Hand-built cross-trace correlations for the demo. Batch analysis never
 /// emits these (the correlator is daemon-only), so they are illustrative
-/// and coherent with the demo traces rather than computed.
+/// and coherent with the demo traces rather than detected.
 ///
 /// Each side names a `(type, service)` pair and borrows the rest from the
 /// finding it points at. The dashboard match is strict and the demo findings
@@ -161,31 +161,47 @@ fn demo_diff(
 ///
 /// A pair whose sides name no finding is dropped rather than emitted with an
 /// empty template, which would put a dead click zone on the card.
+///
+/// The test fields come from the real coincidence test on a single stratum
+/// per pair, for illustration: a 10-minute window, a 5-second lag and a
+/// hand-picked target count. The q-values adjust the three pairs together.
 fn demo_correlations(
     findings: &[sentinel_core::detect::Finding],
 ) -> Vec<sentinel_core::detect::correlate_cross::CrossTraceCorrelation> {
     use sentinel_core::detect::FindingType;
+    use sentinel_core::detect::correlate_cross::stats::{FdrMethod, Stratum, eca_test, q_values};
     use sentinel_core::detect::correlate_cross::{CorrelationEndpoint, CrossTraceCorrelation};
 
     let pair = |source: Option<CorrelationEndpoint>,
                 target: Option<CorrelationEndpoint>,
                 co_occurrence_count: u32,
                 source_total_occurrences: u32,
+                targets: u32,
                 median_lag_ms: f64,
                 sample_trace_id: &str,
                 source_sample_trace_id: &str|
      -> Option<CrossTraceCorrelation> {
+        let stratum = Stratum {
+            sources: source_total_occurrences,
+            targets,
+            width_ms: 600_000,
+            next_targets: 0,
+            next_width_ms: 0,
+        };
+        let outcome = eca_test(&[stratum], 5_000, co_occurrence_count);
         Some(CrossTraceCorrelation {
             confidence: f64::from(co_occurrence_count) / f64::from(source_total_occurrences),
             source: source?,
             target: target?,
             co_occurrence_count,
             source_total_occurrences,
-            expected_co_occurrences: None,
-            lift: None,
-            p_value: None,
+            expected_co_occurrences: Some(outcome.expected),
+            lift: (outcome.expected > 0.0)
+                .then(|| f64::from(co_occurrence_count) / outcome.expected),
+            p_value: Some(outcome.p_value),
+            // Filled in once the three pairs are tested.
             q_value: None,
-            approximate: None,
+            approximate: Some(outcome.approximate),
             median_lag_ms,
             first_seen: "2025-07-10T14:00:00.000Z".to_string(),
             last_seen: "2025-07-10T14:32:00.000Z".to_string(),
@@ -207,12 +223,13 @@ fn demo_correlations(
         })
     };
 
-    [
+    let mut correlations: Vec<CrossTraceCorrelation> = [
         pair(
             endpoint(FindingType::NPlusOneSql, "order-svc"),
             endpoint(FindingType::ChattyService, "gateway"),
             42,
             50,
+            60,
             18.0,
             "trace-demo-chatty",
             "trace-demo-order",
@@ -222,6 +239,7 @@ fn demo_correlations(
             endpoint(FindingType::SerializedCalls, "checkout-svc"),
             32,
             40,
+            45,
             55.0,
             "trace-demo-serial",
             "trace-demo-pool",
@@ -231,6 +249,7 @@ fn demo_correlations(
             endpoint(FindingType::ExcessiveFanout, "catalog-svc"),
             27,
             33,
+            36,
             9.0,
             "trace-demo-fanout",
             "trace-demo-nplus-http",
@@ -238,7 +257,15 @@ fn demo_correlations(
     ]
     .into_iter()
     .flatten()
-    .collect()
+    .collect();
+    let p_values: Vec<f64> = correlations.iter().filter_map(|c| c.p_value).collect();
+    for (c, q) in correlations
+        .iter_mut()
+        .zip(q_values(&p_values, 3, FdrMethod::Bh))
+    {
+        c.q_value = Some(q);
+    }
+    correlations
 }
 
 #[cfg(test)]
@@ -284,6 +311,24 @@ mod tests {
                     endpoint.grouping_value
                 );
             }
+        }
+    }
+
+    #[test]
+    fn demo_correlations_carry_a_significant_q_value() {
+        let (report, _, _) = load_report_from_input(DEMO_DATA.as_bytes(), &Config::default());
+        for c in demo_correlations(&report.findings) {
+            let q = c.q_value.expect("q-value");
+            assert!(
+                q <= 0.05,
+                "{} -> {}: q {q}",
+                c.source.service,
+                c.target.service
+            );
+            assert!(c.lift.expect("lift") > 1.0);
+            assert!(c.p_value.expect("p-value") <= q);
+            assert!(c.expected_co_occurrences.expect("expected") > 0.0);
+            assert_eq!(Some(false), c.approximate);
         }
     }
 }

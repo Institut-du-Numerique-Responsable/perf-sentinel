@@ -586,6 +586,23 @@ fn config_flags_modified_params() {
 }
 
 #[test]
+fn config_prints_a_small_fdr_alpha_in_full() {
+    let mut snapshot = snapshot_with_warnings(Vec::new());
+    let mut cfg = full_config();
+    cfg.correlation_fdr_alpha = 0.001;
+    snapshot.config = Some(cfg);
+    let text = line_text(&build_config_lines(Some(&snapshot)));
+    let row = text
+        .lines()
+        .find(|l| l.contains("correlation.fdr_alpha ="))
+        .expect("fdr_alpha row");
+    assert!(
+        row.contains("= 0.001  (default 0.05, modified)"),
+        "got: {row}"
+    );
+}
+
+#[test]
 fn config_degrades_when_endpoint_missing() {
     let snapshot = snapshot_with_warnings(Vec::new());
     let text = line_text(&build_config_lines(Some(&snapshot)));
