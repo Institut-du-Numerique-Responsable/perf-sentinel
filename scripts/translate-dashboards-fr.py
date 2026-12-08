@@ -406,8 +406,8 @@ f("noValue", "Unknown", "Inconnue")
 f("title", "Correlations", "Corrélations")
 
 f("description",
-  "GET /api/correlations: source-target pairs of findings fired together across services in the same grouping, the target within lag_threshold_ms of the source. Empty until [daemon.correlation] enabled is true. Pairs are not persisted: gone window_minutes after the last co-occurrence and on restart.\n\nConfidence is Co-occurrences over Source total, 100% when the target always followed. Median lag is the typical delay. Operation columns are SQL or HTTP templates, not routes. Source trace and Target trace are the two sides of the latest co-occurrence, for /api/explain.\n\nGrouping and Service do not narrow this table, the headers do. Capped at 1000 rows, highest confidence first.",
-  "GET /api/correlations : paires source-cible de findings déclenchés ensemble entre services d'un même regroupement, la cible à moins de lag_threshold_ms de la source. Vide tant que [daemon.correlation] enabled ne vaut pas true. Les paires ne sont pas persistées : elles disparaissent window_minutes après la dernière co-occurrence, et au redémarrage.\n\nConfiance vaut Co-occurrences divisé par Total source, 100 % quand la cible a toujours suivi. Délai médian donne le délai habituel. Les colonnes d'opération sont des modèles SQL ou HTTP, pas des routes. Trace source et Trace cible sont les deux côtés de la dernière co-occurrence, pour /api/explain.\n\nNamespace des services et Service ne restreignent pas ce tableau, ce sont les en-têtes qui le font. Plafonné à 1000 lignes, par confiance décroissante.")
+  "GET /api/correlations: source-target pairs of findings fired together across services in the same grouping, the target within lag_threshold_ms of the source. Empty until [daemon.correlation] enabled is true. Pairs are not persisted: gone window_minutes after the last co-occurrence and on restart.\n\nTrigger rate is Co-occurrences over Source total, 100% when the target always followed. Lift is Co-occurrences over the count expected by chance. q-value is the false discovery rate controlled at fdr_alpha. Lift and q-value stay empty on an older daemon. Median lag is the typical delay. Operation columns are SQL or HTTP templates, not routes. Source trace and Target trace are the two sides of the latest co-occurrence, for /api/explain.\n\nGrouping and Service do not narrow this table, the headers do. Capped at 1000 rows, lowest q-value first.",
+  "GET /api/correlations : paires source-cible de findings déclenchés ensemble entre services d'un même regroupement, la cible à moins de lag_threshold_ms de la source. Vide tant que [daemon.correlation] enabled ne vaut pas true. Les paires ne sont pas persistées : elles disparaissent window_minutes après la dernière co-occurrence, et au redémarrage.\n\nTaux de déclenchement vaut Co-occurrences divisé par Total source, 100 % quand la cible a toujours suivi. Lift vaut Co-occurrences divisé par le nombre attendu par hasard. q-value est le taux de fausses découvertes contrôlé à fdr_alpha. Lift et q-value restent vides sur un daemon plus ancien. Délai médian donne le délai habituel. Les colonnes d'opération sont des modèles SQL ou HTTP, pas des routes. Trace source et Trace cible sont les deux côtés de la dernière co-occurrence, pour /api/explain.\n\nNamespace des services et Service ne restreignent pas ce tableau, ce sont les en-têtes qui le font. Plafonné à 1000 lignes, par q-value croissante.")
 
 # --- display names of finding types and states, findings dashboard ---
 f("text", "Daemon $1 too old", "Daemon $1 trop ancien")
@@ -496,8 +496,8 @@ f("text", "Quiet", "Calme")
 f("title", "Correlated pairs", "Paires corrélées")
 
 f("description",
-  "One row per pair and daemon over the dashboard's time range, grouped from the same episodes: how many episodes, the highest confidence any of them reached, when the latest one started and whether one is still open. Pair opens the Hub's Correlations screen on that pair, once Hub URL is set.\n\nNeeds PerfSentinelHub 0.6.0. The read stops at 1000 episodes, so a wide range on a busy fleet can miss older pairs.",
-  "Une ligne par paire et par daemon sur la période du dashboard, regroupée depuis les mêmes épisodes : combien d'épisodes, la plus haute confiance atteinte par l'un d'eux, le début du plus récent et s'il en reste un ouvert. Paire ouvre l'écran Corrélations du Hub sur cette paire, une fois URL du Hub renseignée.\n\nDemande PerfSentinelHub 0.6.0. La lecture s'arrête à 1000 épisodes, donc une large période sur un parc chargé peut manquer des paires plus anciennes.")
+  "One row per pair and daemon over the dashboard's time range, grouped from the same episodes: how many episodes, the highest trigger rate and lift any of them reached, the lowest q-value, when the latest one started and whether one is still open. Pair opens the Hub's Correlations screen on that pair, once Hub URL is set.\n\nNeeds PerfSentinelHub 0.6.0. Peak lift and Min q-value stay empty until the Hub returns them. The read stops at 1000 episodes, so a wide range on a busy fleet can miss older pairs.",
+  "Une ligne par paire et par daemon sur la période du dashboard, regroupée depuis les mêmes épisodes : combien d'épisodes, le taux de déclenchement et le lift les plus hauts atteints par l'un d'eux, la q-value la plus basse, le début du plus récent et s'il en reste un ouvert. Paire ouvre l'écran Corrélations du Hub sur cette paire, une fois URL du Hub renseignée.\n\nDemande PerfSentinelHub 0.6.0. Lift maximal et q-value minimale restent vides tant que le Hub ne les renvoie pas. La lecture s'arrête à 1000 épisodes, donc une large période sur un parc chargé peut manquer des paires plus anciennes.")
 
 f("title", "Open this pair in the Hub", "Ouvrir cette paire dans le Hub")
 f("text", "Closed", "Terminé")
@@ -569,6 +569,9 @@ COLUMNS = [
     ("Target service", "Service cible"),
     ("Target type", "Type cible"),
     ("Confidence", "Confiance"),
+    ("Trigger rate", "Taux de déclenchement"),
+    ("Lift", "Lift"),
+    ("q-value", "q-value"),
     ("Co-occurrences", "Co-occurrences"),
     ("Source total", "Total source"),
     ("Median lag", "Délai médian"),
@@ -576,7 +579,9 @@ COLUMNS = [
     ("Target operation", "Opération cible"),
     ("Pair", "Paire"),
     ("Episodes", "Épisodes"),
-    ("Peak confidence", "Confiance maximale"),
+    ("Peak trigger rate", "Taux de déclenchement maximal"),
+    ("Peak lift", "Lift maximal"),
+    ("Min q-value", "q-value minimale"),
     ("Last episode", "Dernier épisode"),
     ("Retained", "Retenues"),
     ("Detections", "Détections"),
