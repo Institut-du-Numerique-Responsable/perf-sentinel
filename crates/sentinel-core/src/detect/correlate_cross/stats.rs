@@ -419,4 +419,169 @@ mod tests {
         assert!((harmonic(1_001) - 7.486469861549346).abs() < 1e-12);
         assert!((harmonic(10_000) - 9.787606036044382).abs() < 1e-12);
     }
+
+    /// Seeded Monte Carlo runs of the test on synthetic streams. They pin the
+    /// behaviour that the pinned vectors above cannot: calibration under the
+    /// null, and what a shared load spike does to the global and stratified
+    /// nulls. A failure here means a wrong stratum or boundary term, not a
+    /// threshold to relax.
+    // Every simulated time is non-negative, so the f64 to unsigned casts keep their value.
+    #[allow(clippy::cast_sign_loss)]
+    mod simulation {
+        use super::super::{STRATUM_MS, Stratum, eca_test};
+        use crate::detect::correlate_cross::splitmix64;
+
+        const SEED: u64 = 20_261_206;
+        const WINDOW_MS: f64 = 600_000.0;
+        const LAG_MS: u64 = 5_000;
+
+        struct Rng(u64);
+
+        impl Rng {
+            /// Uniform on `[0, 1)` from the top 53 bits.
+            fn unit(&mut self) -> f64 {
+                (splitmix64(&mut self.0) >> 11) as f64 / (1_u64 << 53) as f64
+            }
+
+            fn between(&mut self, lo: f64, hi: f64) -> f64 {
+                lo + (hi - lo) * self.unit()
+            }
+        }
+
+        fn sorted(mut times: Vec<f64>) -> Vec<f64> {
+            times.sort_by(f64::total_cmp);
+            times
+        }
+
+        fn uniform(rng: &mut Rng, n: usize) -> Vec<f64> {
+            sorted((0..n).map(|_| rng.between(0.0, WINDOW_MS)).collect())
+        }
+
+        /// Each event falls with probability 0.6 in one shared 60 s spike.
+        fn spiky(rng: &mut Rng, n: usize) -> Vec<f64> {
+            sorted(
+                (0..n)
+                    .map(|_| {
+                        if rng.unit() < 0.6 {
+                            rng.between(200_000.0, 260_000.0)
+                        } else {
+                            rng.between(0.0, WINDOW_MS)
+                        }
+                    })
+                    .collect(),
+            )
+        }
+
+        /// Uniform sources; each emits a target 0.1 to 3 s later with
+        /// probability `frac`, and uniform targets complete the count.
+        fn coupled(rng: &mut Rng, n_src: usize, n_tgt: usize, frac: f64) -> (Vec<f64>, Vec<f64>) {
+            let src = uniform(rng, n_src);
+            let mut tgt = Vec::with_capacity(n_tgt);
+            for &t in &src {
+                if rng.unit() < frac {
+                    tgt.push((t + rng.between(100.0, 3_000.0)) % WINDOW_MS);
+                }
+            }
+            while tgt.len() < n_tgt {
+                tgt.push(rng.between(0.0, WINDOW_MS));
+            }
+            (src, sorted(tgt))
+        }
+
+        /// Sources followed by at least one target in `(t, t + LAG_MS]`.
+        fn k_trigger(src: &[f64], tgt: &[f64]) -> u32 {
+            let hits = src.iter().filter(|&&t| {
+                let next = tgt.partition_point(|&x| x <= t);
+                tgt.get(next).is_some_and(|&x| x <= t + LAG_MS as f64)
+            });
+            hits.count() as u32
+        }
+
+        fn global_strata(src: &[f64], tgt: &[f64]) -> Vec<Stratum> {
+            vec![Stratum {
+                sources: src.len() as u32,
+                targets: tgt.len() as u32,
+                width_ms: WINDOW_MS as u64,
+                next_targets: 0,
+                next_width_ms: 0,
+            }]
+        }
+
+        /// 20 strata of `STRATUM_MS`, each with the targets of the next one.
+        /// Strata without a source are left out, as the correlator does.
+        fn stratified_strata(src: &[f64], tgt: &[f64]) -> Vec<Stratum> {
+            let count = (WINDOW_MS as u64 / STRATUM_MS) as usize;
+            let bucket = |times: &[f64]| {
+                let mut counts = vec![0_u32; count];
+                for &t in times {
+                    counts[((t / STRATUM_MS as f64) as usize).min(count - 1)] += 1;
+                }
+                counts
+            };
+            let (sources, targets) = (bucket(src), bucket(tgt));
+            (0..count)
+                .filter(|&b| sources[b] > 0)
+                .map(|b| Stratum {
+                    sources: sources[b],
+                    targets: targets[b],
+                    width_ms: STRATUM_MS,
+                    next_targets: targets.get(b + 1).copied().unwrap_or(0),
+                    next_width_ms: if b + 1 < count { STRATUM_MS } else { 0 },
+                })
+                .collect()
+        }
+
+        /// Stratified and global p-values of `reps` draws.
+        fn p_values(
+            rng: &mut Rng,
+            reps: usize,
+            mut draw: impl FnMut(&mut Rng) -> (Vec<f64>, Vec<f64>),
+        ) -> (Vec<f64>, Vec<f64>) {
+            let (mut stratified, mut global) = (Vec::new(), Vec::new());
+            for _ in 0..reps {
+                let (src, tgt) = draw(rng);
+                let k = k_trigger(&src, &tgt);
+                let p = |strata: Vec<Stratum>| eca_test(&strata, LAG_MS, k).p_value;
+                stratified.push(p(stratified_strata(&src, &tgt)));
+                global.push(p(global_strata(&src, &tgt)));
+            }
+            (stratified, global)
+        }
+
+        fn rate(p_values: &[f64], alpha: f64) -> f64 {
+            p_values.iter().filter(|&&p| p <= alpha).count() as f64 / p_values.len() as f64
+        }
+
+        #[test]
+        fn h0_p_values_are_calibrated() {
+            let mut rng = Rng(SEED);
+            let (stratified, global) =
+                p_values(&mut rng, 2000, |r| (uniform(r, 20), uniform(r, 30)));
+            // Each bound is alpha + 3 standard errors of 2000 draws.
+            for (alpha, bound) in [(0.01, 0.0167), (0.05, 0.065), (0.10, 0.12)] {
+                for (name, p) in [("stratified", &stratified), ("global", &global)] {
+                    let fpr = rate(p, alpha);
+                    assert!(fpr <= bound, "{name} FPR {fpr} at {alpha} above {bound}");
+                }
+            }
+        }
+
+        #[test]
+        fn shared_spike_stratified_fpr_stays_low() {
+            let mut rng = Rng(SEED);
+            let (stratified, global) = p_values(&mut rng, 400, |r| (spiky(r, 20), spiky(r, 30)));
+            let (stratified_fpr, global_fpr) = (rate(&stratified, 0.05), rate(&global, 0.05));
+            assert!(stratified_fpr <= 0.15, "stratified FPR {stratified_fpr}");
+            // The global null mistakes the shared spike for coupling.
+            assert!(global_fpr >= 0.5, "global FPR {global_fpr}");
+        }
+
+        #[test]
+        fn coupled_streams_are_detected() {
+            let mut rng = Rng(SEED);
+            let (stratified, _) = p_values(&mut rng, 400, |r| coupled(r, 20, 30, 0.5));
+            let power = rate(&stratified, 0.05);
+            assert!(power >= 0.8, "stratified power {power}");
+        }
+    }
 }
