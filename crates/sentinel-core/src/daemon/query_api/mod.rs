@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use super::ack::{self, AckAction, AckEntry, AckError, AckStore};
 use super::detection_ledger::LedgerCursor;
 use super::findings_store::{FindingsFilter, FindingsStore, StoredFinding};
-use crate::acknowledgments::{Acknowledgment, compute_signature};
+use crate::acknowledgments::{AckKind, Acknowledgment, compute_signature};
 use crate::correlate::Trace;
 use crate::correlate::window::TraceWindow;
 use crate::detect::correlate_cross::{CrossTraceCorrelation, CrossTraceCorrelator, FdrMethod};
@@ -387,6 +387,9 @@ struct AckRequest {
     by: Option<String>,
     reason: Option<String>,
     expires_at: Option<Timestamp>,
+    /// Why the finding is acked. An unknown value is refused by the `Json`
+    /// extractor (422), which names the accepted ones.
+    kind: Option<AckKind>,
 }
 
 /// CI TOML ack with its expiry pre-parsed at startup. Stored in
@@ -476,6 +479,8 @@ enum AckListItem {
             serialize_with = "crate::time::rfc3339_serde::option::serialize"
         )]
         expires_at: Option<Timestamp>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        kind: Option<AckKind>,
         source: &'static str,
     },
 }
@@ -683,6 +688,7 @@ fn toml_ack_items(toml: &HashMap<String, ResolvedTomlAck>, now: Timestamp) -> Ve
             reason: t.inner.reason.clone(),
             at: t.inner.acknowledged_at.clone(),
             expires_at: t.expires_at_dt,
+            kind: t.inner.kind,
             source: "toml",
         })
         .collect()
@@ -1348,6 +1354,7 @@ async fn handle_ack(
         reason: body.reason,
         at: Timestamp::now(),
         expires_at: body.expires_at,
+        kind: body.kind,
     };
     match store.ack(entry).await {
         Ok(()) => {

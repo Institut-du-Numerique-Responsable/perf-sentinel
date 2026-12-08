@@ -2706,6 +2706,17 @@ fn post_ack_request(sig: &str) -> Request<Body> {
         .unwrap()
 }
 
+/// Build a POST `/api/findings/{sig}/ack` request carrying `body`, no
+/// auth headers.
+fn post_ack_with_body(sig: &str, body: &str) -> Request<Body> {
+    Request::builder()
+        .method("POST")
+        .uri(format!("/api/findings/{sig}/ack"))
+        .header("Content-Type", "application/json")
+        .body(Body::from(body.to_string()))
+        .unwrap()
+}
+
 /// Build a DELETE `/api/findings/{sig}/ack` request, no body, no
 /// auth headers.
 fn delete_ack_request(sig: &str) -> Request<Body> {
@@ -3216,6 +3227,81 @@ async fn list_acks_with_include_toml_lists_both_sources() {
     assert_eq!(baseline["reason"], "permanent baseline");
     assert_eq!(baseline["at"], "2026-05-04");
     assert!(baseline.get("expires_at").is_none());
+}
+
+/// Acks `sig` with `body`, then lists the daemon acks.
+async fn ack_with_body_and_list(body: &str) -> (StatusCode, Vec<serde_json::Value>) {
+    let (_dir, store) = fresh_ack_store().await;
+    let state = make_state_with_acks(Some(store), HashMap::new(), None).await;
+    let sig = seed_finding(&state, "order-svc").await;
+    let app = query_api_router(state);
+    let status = status_of(&app, post_ack_with_body(&sig, body)).await;
+    (status, list_acks(&app, "/api/acks").await)
+}
+
+#[tokio::test]
+async fn ack_endpoint_stores_and_lists_the_kind() {
+    let (status, list) = ack_with_body_and_list(r#"{"reason":"r","kind":"false_positive"}"#).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(list.len(), 1);
+    assert_eq!(list[0]["kind"], "false_positive");
+}
+
+#[tokio::test]
+async fn ack_endpoint_accepts_the_cli_spelling() {
+    let (status, list) = ack_with_body_and_list(r#"{"reason":"r","kind":"false-positive"}"#).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(list[0]["kind"], "false_positive");
+}
+
+#[tokio::test]
+async fn ack_endpoint_refuses_an_unknown_kind() {
+    let (_dir, store) = fresh_ack_store().await;
+    let state = make_state_with_acks(Some(store), HashMap::new(), None).await;
+    let sig = seed_finding(&state, "order-svc").await;
+    let app = query_api_router(state);
+
+    let resp = app
+        .clone()
+        .oneshot(post_ack_with_body(&sig, r#"{"kind":"wontfix"}"#))
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::UNPROCESSABLE_ENTITY);
+    let body = axum::body::to_bytes(resp.into_body(), 64 * 1024)
+        .await
+        .unwrap();
+    let message = String::from_utf8_lossy(&body);
+    assert!(
+        message.contains("wontfix") && message.contains("false_positive"),
+        "the refusal names the value and the accepted ones: {message}"
+    );
+    let listed = list_acks(&app, "/api/acks").await;
+    assert!(listed.is_empty(), "{listed:?}");
+}
+
+#[tokio::test]
+async fn ack_endpoint_without_kind_lists_no_kind() {
+    let (status, list) = ack_with_body_and_list(r#"{"reason":"r"}"#).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert!(list[0].get("kind").is_none(), "{:?}", list[0]);
+}
+
+#[tokio::test]
+async fn toml_rows_of_the_listing_carry_their_kind() {
+    let mut typed = toml_baseline_fixture(TOML_SIG);
+    typed.inner.kind = Some(AckKind::Other);
+    let untyped_sig = "slow_sql:billing-svc:GET__plain:00112233445566778899aabbccddeeff";
+    let toml = HashMap::from([
+        (TOML_SIG.to_string(), typed),
+        (untyped_sig.to_string(), toml_baseline_fixture(untyped_sig)),
+    ]);
+    let app = query_api_router(make_state_with_acks(None, toml, None).await);
+
+    let list = list_acks(&app, "/api/acks?include_toml=true").await;
+    let row = |sig: &str| list.iter().find(|a| a["signature"] == sig).unwrap();
+    assert_eq!(row(TOML_SIG)["source"], "toml");
+    assert_eq!(row(TOML_SIG)["kind"], "other");
+    assert!(row(untyped_sig).get("kind").is_none());
 }
 
 #[tokio::test]

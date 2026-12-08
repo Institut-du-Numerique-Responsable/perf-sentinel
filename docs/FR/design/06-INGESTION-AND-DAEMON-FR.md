@@ -563,6 +563,8 @@ JSONL append-only à `~/.local/share/perf-sentinel/acks.jsonl` par défaut. Chaq
 {"action":"unack","signature":"<sig>","by":"alice","at":"2026-05-04T14:00:00Z"}
 ```
 
+Une ligne `ack` ne porte `kind` (`false_positive`, `intentional` ou `other`) que si l'ack en a reçu un. Une ligne écrite avant l'arrivée des types n'en a pas et se rejoue sans type.
+
 ### Compaction au démarrage
 
 Le daemon rejoue le JSONL dans une `HashMap<Signature, AckEntry>` (application sur `Ack`, suppression sur `Unack`, abandon à l'expiration), puis réécrit atomiquement le fichier via tmp + rename avec uniquement les entrées actives. Une boucle ack/unack qui s'emballe ne peut donc pas accumuler indéfiniment, puisque le fichier se réinitialise à chaque redémarrage.
