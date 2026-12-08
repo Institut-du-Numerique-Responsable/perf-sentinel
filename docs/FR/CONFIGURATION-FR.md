@@ -1497,7 +1497,10 @@ signature = "redundant_sql:order-service:POST__api_orders:cafebabecafebabecafeba
 acknowledged_by = "alice@example.com"
 acknowledged_at = "2026-05-02"
 reason = "Cache invalidation pattern, intentional. See ADR-0042."
+kind = "intentional"
 ```
+
+Le champ optionnel `kind` donne le motif de l'acquittement : `false_positive`, `intentional` ou `other`. Voir [`ACKNOWLEDGMENTS-FR.md`](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
 
 Le champ `expires_at = "YYYY-MM-DD"` est optionnel. L'omettre rend l'ack permanent. Le définir permet d'imposer une réévaluation périodique : quand la date passe, l'ack cesse de s'appliquer et le finding réapparaît au prochain run CI.
 

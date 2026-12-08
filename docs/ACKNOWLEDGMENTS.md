@@ -68,6 +68,7 @@ expires_at = "2026-12-31"  # Optional, omit for permanent.
 # Optional: lets the unmatched warning tell "fixed" from "did not run".
 service = "order-service"
 source_endpoint = "POST /api/orders"
+kind = "intentional"  # Optional: false_positive, intentional or other.
 
 [[acknowledged]]
 signature = "slow_sql:report-service:GET__api_reports:deadbeefdeadbeefdeadbeefdeadbeef"
@@ -88,8 +89,21 @@ reason = "Long-running aggregation, accepted by product."
 | `expires_at`      | no       | ISO 8601 date `YYYY-MM-DD`. Validated at load time. Omit for a permanent ack.                                                 |
 | `service`         | no       | The finding's `service`, verbatim. With `source_endpoint`, lets the unmatched warning say whether the endpoint was exercised. |
 | `source_endpoint` | no       | The finding's `source_endpoint`, verbatim (e.g. `GET /api/orders`).                                                           |
+| `kind`            | no       | Why the finding was acknowledged: `false_positive`, `intentional` or `other` (see [Ack kinds](#ack-kinds)).                    |
 
 A missing required field fails the run with a clear error so a typo does not silently widen the acked set.
+
+### Ack kinds
+
+| `kind`           | Meaning                                                         |
+|------------------|-----------------------------------------------------------------|
+| `false_positive` | False positive: the pattern is not there, the detector is wrong |
+| `intentional`    | Intentional: the pattern is real and kept on purpose            |
+| `other`          | Other: deferred, duplicate, out of scope                        |
+
+The CLI spelling `false-positive` is accepted too. Any other value fails the load, and the error names the accepted values. A file without `kind` keeps its meaning: its acks read as written before kinds existed. The kind is not part of the signature, so adding one to an existing ack changes nothing it suppresses.
+
+Coverity's triage classification sets the precedent: it keeps "False Positive" apart from "Intentional" (Imtiaz, Murphy, Williams, ISSRE 2019, section III.A, doi:10.1109/ISSRE.2019.00040). The Hub counts kinds per detector and derives an observed detector precision from them, among acknowledged findings, not among all findings.
 
 ## Signature format
 

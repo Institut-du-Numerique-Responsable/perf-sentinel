@@ -2689,6 +2689,7 @@ fn toml_baseline_fixture(sig: &str) -> ResolvedTomlAck {
             expires_at: None,
             service: None,
             source_endpoint: None,
+            kind: None,
         },
         expires_at_dt: None,
     }

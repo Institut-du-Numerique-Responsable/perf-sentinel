@@ -69,6 +69,7 @@ fn ack(signature: &str, expires_at: Option<&str>) -> Acknowledgment {
         expires_at: expires_at.map(str::to_string),
         service: None,
         source_endpoint: None,
+        kind: None,
     }
 }
 
@@ -223,6 +224,7 @@ fn apply_to_report_clears_prior_acked_entries() {
         expires_at: None,
         service: None,
         source_endpoint: None,
+        kind: None,
     };
     let mut findings = vec![make_finding(FindingType::NPlusOneSql, Severity::Warning)];
     enrich_with_signatures(&mut findings);
@@ -1055,4 +1057,93 @@ fn signature_head_and_digest_rebuild_compute_signature() {
             .map(|byte| format!("{byte:02x}")),
     );
     assert_eq!(rebuilt, compute_signature(&finding));
+}
+
+const KIND_TOML_HEAD: &str = r#"
+[[acknowledged]]
+signature = "n_plus_one_sql:svc:GET_/x:0123456789abcdef0123456789abcdef"
+acknowledged_by = "a"
+acknowledged_at = "2026-12-06"
+reason = "r"
+"#;
+
+fn kind_of(toml_text: &str) -> Option<AckKind> {
+    let file: AcknowledgmentsFile = toml::from_str(toml_text).expect("valid TOML");
+    file.acknowledged[0].kind
+}
+
+#[test]
+fn toml_kind_round_trips() {
+    let text = format!("{KIND_TOML_HEAD}kind = \"false_positive\"\n");
+    let file: AcknowledgmentsFile = toml::from_str(&text).unwrap();
+    assert_eq!(file.acknowledged[0].kind, Some(AckKind::FalsePositive));
+    assert!(
+        toml::to_string(&file)
+            .unwrap()
+            .contains(r#"kind = "false_positive""#)
+    );
+}
+
+#[test]
+fn toml_without_kind_reads_none() {
+    assert_eq!(kind_of(KIND_TOML_HEAD), None);
+    let file: AcknowledgmentsFile = toml::from_str(KIND_TOML_HEAD).unwrap();
+    assert!(!toml::to_string(&file).unwrap().contains("kind"));
+}
+
+#[test]
+fn toml_accepts_the_cli_spelling_of_false_positive() {
+    let text = format!("{KIND_TOML_HEAD}kind = \"false-positive\"\n");
+    assert_eq!(kind_of(&text), Some(AckKind::FalsePositive));
+}
+
+#[test]
+fn ack_kind_as_str_is_the_wire_form() {
+    for kind in [AckKind::FalsePositive, AckKind::Intentional, AckKind::Other] {
+        let text = format!("{KIND_TOML_HEAD}kind = \"{}\"\n", kind.as_str());
+        assert_eq!(kind_of(&text), Some(kind));
+    }
+    assert_eq!(AckKind::FalsePositive.as_str(), "false_positive");
+}
+
+#[test]
+fn an_unknown_kind_fails_the_load_and_names_the_values() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("acks.toml");
+    std::fs::write(&path, format!("{KIND_TOML_HEAD}kind = \"wontfix\"\n")).unwrap();
+    let err = load_from_file(&path).unwrap_err().to_string();
+    assert!(
+        err.contains("wontfix") && err.contains("false_positive"),
+        "{err}"
+    );
+}
+
+#[test]
+fn a_kind_leaves_the_signature_unchanged() {
+    let mut findings = vec![make_finding(FindingType::NPlusOneSql, Severity::Warning)];
+    let before = compute_signature(&findings[0]);
+    enrich_with_signatures(&mut findings);
+    let mut acked = ack(&before, None);
+    acked.kind = Some(AckKind::Other);
+    let acks = AcknowledgmentsFile {
+        acknowledged: vec![acked],
+    };
+    let mut report = empty_report(findings);
+    apply_to_report(
+        &mut report,
+        &acks,
+        &Config::default(),
+        now_2026_05_02(),
+        ReportOrigin::FreshAnalysis,
+    );
+    assert!(report.findings.is_empty(), "kinded ack still filters");
+    assert_eq!(report.acknowledged_findings.len(), 1);
+    assert_eq!(
+        compute_signature(&report.acknowledged_findings[0].finding),
+        before
+    );
+    assert_eq!(
+        report.acknowledged_findings[0].acknowledgment.kind,
+        Some(AckKind::Other)
+    );
 }

@@ -67,7 +67,7 @@ Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr_dark.svg">
-  <img alt="Carte des sources : les six étapes de la chaîne, de l'ingestion aux statistiques du corrélateur et du Hub, chacune reliée au domaine du registre qui la soutient et au statut que portent la plupart de ses entrées. L'énergie E et les statistiques s'appuient sur des travaux à comité de lecture, l'intensité I et le PUE sur des jeux de données, le carbone embarqué M sur des normes et des guides. L'ingestion n'a pas de domaine, la détection n'a pas encore d'entrée, et les facteurs de jugement alimentent toutes les étapes sauf l'ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr.svg">
+  <img alt="Carte des sources : les six étapes de la chaîne, de l'ingestion aux statistiques du corrélateur et du Hub, chacune reliée au domaine du registre qui la soutient et au statut que portent la plupart de ses entrées. La détection, l'énergie E et les statistiques s'appuient sur des travaux à comité de lecture, l'intensité I et le PUE sur des jeux de données, le carbone embarqué M sur des normes et des guides. L'ingestion n'a pas de domaine, et les facteurs de jugement alimentent toutes les étapes sauf l'ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr.svg">
 </picture>
 
 ## Ce que Perf Sentinel ne prétend pas savoir
@@ -679,9 +679,16 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 ## Qualité de la détection et retours des développeurs
 
-*Utilisé pour :* la détection.
+*Utilisé pour :* la détection et la précision observée des détecteurs dans le Hub.
 
-Aucune entrée pour l'instant.
+### Imtiaz et al. 2019
+
+- **Référence :** N. Imtiaz, B. Murphy, L. Williams, "How Do Developers Act on Static Analysis Alerts? An Empirical Study of Coverity Usage", IEEE ISSRE 2019, p. 323-333. doi:10.1109/ISSRE.2019.00040
+- **Statut :** conférence à comité de lecture
+- **Lecture :** texte intégral, copie camera-ready des auteurs, vérifié en 2026-12. La version IEEE n'a pas été lue.
+- **Établit :** Les étiquettes de tri de Coverity séparent « False Positive », une alerte fausse par une limite de l'outil, et « Intentional », une alerte juste sur du code écrit ainsi exprès (section III.A). Sur cinq projets open source, 15,2 % à 56,5 % des alertes étaient triées (section III.C).
+- **Utilisée dans Perf Sentinel pour :** les trois types d'acquittement, [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
+- **Ne soutient pas :** une précision sur l'ensemble des findings : les développeurs ne trient qu'une partie des alertes, et une alerte disparue n'est pas une alerte corrigée (section III.B).
 
 <a id="reference-frameworks"></a>
 

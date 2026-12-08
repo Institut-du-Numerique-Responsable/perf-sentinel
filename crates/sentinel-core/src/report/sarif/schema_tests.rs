@@ -151,6 +151,7 @@ fn acknowledged_finding() -> AcknowledgedFinding {
             expires_at: Some("2026-12-31".to_string()),
             service: Some("order-svc".to_string()),
             source_endpoint: Some("GET /api/items".to_string()),
+            kind: None,
         },
         finding,
     }

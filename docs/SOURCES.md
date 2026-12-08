@@ -67,7 +67,7 @@ An entry follows this template. The heading is the author-year key, identical in
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_dark.svg">
-  <img alt="Sources map: the six stages of the chain, from ingestion to the statistics of the correlator and the Hub, each tied to the registry domain behind it and to the status most of its entries carry. Energy E and the statistics rest on peer-reviewed work, intensity I and PUE on datasets, embodied M on standards and guidance. Ingestion has no domain, detection has no entry yet, and the judgement factors feed every stage but ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map.svg">
+  <img alt="Sources map: the six stages of the chain, from ingestion to the statistics of the correlator and the Hub, each tied to the registry domain behind it and to the status most of its entries carry. Detection, energy E and the statistics rest on peer-reviewed work, intensity I and PUE on datasets, embodied M on standards and guidance. Ingestion has no domain, and the judgement factors feed every stage but ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map.svg">
 </picture>
 
 ## What Perf Sentinel does not claim to know
@@ -667,9 +667,16 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 ## Detection quality and developer feedback
 
-*Used for:* detection.
+*Used for:* detection and the Hub's observed detector precision.
 
-No entry yet.
+### Imtiaz et al. 2019
+
+- **Citation:** N. Imtiaz, B. Murphy, L. Williams, "How Do Developers Act on Static Analysis Alerts? An Empirical Study of Coverity Usage", IEEE ISSRE 2019, pp. 323-333. doi:10.1109/ISSRE.2019.00040
+- **Status:** peer-reviewed conference
+- **Read:** full text, camera-ready author copy, checked 2026-12. The IEEE version was not read.
+- **Establishes:** Coverity's triage labels separate "False Positive", an alert wrong through a tool limitation, from "Intentional", a correct alert on code written that way on purpose (section III.A). Across five open-source projects, 15.2% to 56.5% of alerts were triaged at all (section III.C).
+- **Used in Perf Sentinel for:** the three ack kinds, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
+- **Does not support:** a precision over all findings: developers triage only part of the alerts, and an alert that disappears is not a fixed one (section III.B).
 
 ## Reference frameworks
 

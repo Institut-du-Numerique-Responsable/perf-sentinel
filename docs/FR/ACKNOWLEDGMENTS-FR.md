@@ -68,6 +68,7 @@ expires_at = "2026-12-31"  # Optionnel, omettre pour rendre l'ack permanent.
 # Optionnel : permet au warning unmatched de distinguer "corrigé" de "pas rejoué".
 service = "order-service"
 source_endpoint = "POST /api/orders"
+kind = "intentional"  # Optionnel : false_positive, intentional ou other.
 
 [[acknowledged]]
 signature = "slow_sql:report-service:GET__api_reports:deadbeefdeadbeefdeadbeefdeadbeef"
@@ -88,8 +89,21 @@ reason = "Long-running aggregation, accepted by product."
 | `expires_at`      | non    | Date ISO 8601 `YYYY-MM-DD`. Validée au chargement. Omettre pour un ack permanent.                                          |
 | `service`         | non    | Le `service` du finding, tel quel. Avec `source_endpoint`, permet au warning unmatched de dire si l'endpoint a été exercé. |
 | `source_endpoint` | non    | Le `source_endpoint` du finding, tel quel (ex. `GET /api/orders`).                                                         |
+| `kind`            | non    | Le motif de l'acquittement : `false_positive`, `intentional` ou `other` (voir [Types d'acquittement](#types-dacquittement)). |
 
 Un champ requis manquant fait échouer le run avec une erreur claire, donc une coquille n'élargit pas silencieusement l'ensemble acquitté.
+
+### Types d'acquittement
+
+| `kind`           | Sens                                                         |
+|------------------|--------------------------------------------------------------|
+| `false_positive` | Faux positif : le motif n'existe pas, le détecteur se trompe |
+| `intentional`    | Assumé : le motif est réel et gardé exprès                   |
+| `other`          | Autre : reporté, doublon, hors périmètre                     |
+
+L'orthographe de la CLI, `false-positive`, est acceptée aussi. Toute autre valeur fait échouer le chargement, et l'erreur cite les valeurs admises. Un fichier sans `kind` garde son sens : ses acquittements se lisent comme écrits avant l'arrivée des types. Le type n'entre pas dans la signature, donc en ajouter un à un acquittement existant ne change rien à ce qu'il masque.
+
+La classification de tri de Coverity fait office de précédent : elle sépare « False Positive » et « Intentional » (Imtiaz, Murphy, Williams, ISSRE 2019, section III.A, doi:10.1109/ISSRE.2019.00040). Le Hub compte les types par détecteur et en tire une précision observée par détecteur, parmi les findings acquittés, pas parmi tous les findings.
 
 ## Format de signature
 
