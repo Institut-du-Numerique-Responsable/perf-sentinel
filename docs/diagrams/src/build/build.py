@@ -32,6 +32,7 @@ MODULES = {
     "ingestion": "d_ingestion",
     "otlp-conversion": "d_otlp",
     "detection": "d_detection",
+    "correlator-eca": "d_correlator_eca",
     "daemon": "d_daemon",
     "query-api": "d_query_api",
     "ack-stores": "d_ack_stores",

@@ -1,13 +1,13 @@
 # Documentation diagrams: build
 
-`build.py` draws sixteen figures in light and dark, in English and in French: the carbon-model figures `attributed-vs-saved`, `uncertainty-bounds`, `carbon-scoring` and `calibration-workflow`, the engine-flow figures `pipeline`, `ingestion`, `otlp-conversion` and `detection`, the daemon figures `daemon`, `query-api`, `ack-stores` and `helm-topology`, the CI and integration figures `baseline-flow`, `diff-classification` and `dd-trace-bridge`, and the sources map `sources-map` of `docs/SOURCES.md`. It writes:
+`build.py` draws seventeen figures in light and dark, in English and in French: the carbon-model figures `attributed-vs-saved`, `uncertainty-bounds`, `carbon-scoring` and `calibration-workflow`, the engine-flow figures `pipeline`, `ingestion`, `otlp-conversion`, `detection` and `correlator-eca`, the daemon figures `daemon`, `query-api`, `ack-stores` and `helm-topology`, the CI and integration figures `baseline-flow`, `diff-classification` and `dd-trace-bridge`, and the sources map `sources-map` of `docs/SOURCES.md`. It writes:
 
 - the working sources to `docs/diagrams/src/<name>.html` and `<name>_fr.html`;
 - the four SVGs of each figure to `docs/diagrams/svg/<name>.svg`, `<name>_dark.svg`, `<name>_fr.svg` and `<name>_fr_dark.svg`.
 
 ```bash
 DIAGRAM_DESIGN_SKILL=/path/to/diagram-design/skills/diagram-design \
-  python3 docs/diagrams/src/build/build.py            # all sixteen
+  python3 docs/diagrams/src/build/build.py            # all seventeen
   python3 docs/diagrams/src/build/build.py carbon-scoring   # one
 ```
 
@@ -17,9 +17,9 @@ Dependencies:
 - The `diagram-design` skill, pinned at version 2.6.193, from [github.com/cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design). Installed as a Claude Code plugin, it sits under `~/.claude/plugins/cache/diagram-design/diagram-design/2.6.193/skills/diagram-design`. The build runs its `scripts/`: `self_check.py` and `verify_geometry.py` check each figure, and `export_svg.py --system-fonts` exports it. `DIAGRAM_DESIGN_SKILL` points at the directory holding `scripts/`. Another version can change the checks or the export bytes.
 - The fonts come from `crates/sentinel-core/src/report/html/fonts.css`, the OFL subsets the HTML report already embeds. The build injects DM Sans 400 and 600 and JetBrains Mono 400 and 500 into each SVG, so GitHub renders them through an `<img>` without fetching anything. The subsets lack `→`, `≥`, `≤`, `√` and `Σ`: a label with one of them falls back to a system face, so the engine-flow figures spell those out.
 
-Each figure lives in one module: `d_attributed.py`, `d_bounds.py`, `d_scoring.py`, `d_calibration.py`, `d_pipeline.py`, `d_ingestion.py`, `d_otlp.py`, `d_detection.py`, `d_daemon.py`, `d_query_api.py`, `d_ack_stores.py`, `d_helm.py`, `d_baseline.py`, `d_diff.py`, `d_ddtrace.py`, `d_sources_map.py`. `lib.py` holds the palette, the type ramp and the node and connector helpers. The figures other than the carbon-model ones name the code and docs they follow in their comments: a change there means checking the module. `d_sources_map.py` reads `docs/SOURCES.md` when it loads and fails when the status it draws for a domain is no longer the one most of that domain's entries carry.
+Each figure lives in one module: `d_attributed.py`, `d_bounds.py`, `d_scoring.py`, `d_calibration.py`, `d_pipeline.py`, `d_ingestion.py`, `d_otlp.py`, `d_detection.py`, `d_correlator_eca.py`, `d_daemon.py`, `d_query_api.py`, `d_ack_stores.py`, `d_helm.py`, `d_baseline.py`, `d_diff.py`, `d_ddtrace.py`, `d_sources_map.py`. `lib.py` holds the palette, the type ramp and the node and connector helpers. The figures other than the carbon-model ones name the code and docs they follow in their comments: a change there means checking the module. `d_sources_map.py` reads `docs/SOURCES.md` when it loads and fails when the status it draws for a domain is no longer the one most of that domain's entries carry.
 
-The carbon-model figures, and the daemon figures that print a limit, draw constants of the engine. Each such module lists them in `RUST_INPUTS`, by Rust file, with the value it draws. `build.py` reads those constants from the Rust sources (`const NAME: f64 = …;`, integers, and `Factor { low, high }` literals) and fails when one differs or is gone. Change the module's value, then rebuild.
+The carbon-model figures, the daemon figures that print a limit, and `correlator-eca`, draw constants of the engine. Each such module lists them in `RUST_INPUTS`, by Rust file, with the value it draws. `build.py` reads those constants from the Rust sources (`const NAME: f64 = …;`, integers, and `Factor { low, high }` literals) and fails when one differs or is gone. Change the module's value, then rebuild.
 
 `python3 docs/diagrams/src/build/build.py --check-constants` runs that check alone, for every figure, on the standard library: it needs no skill and writes nothing. The `Diagram constants` workflow (`.github/workflows/diagram-constants.yml`) runs it on every pull request and push to `main` that touches `docs/diagrams/src/build/` or `crates/sentinel-core/src/`, since `ci.yml` skips changes under `docs/`.
 

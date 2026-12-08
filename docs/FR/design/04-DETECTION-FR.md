@@ -488,6 +488,11 @@ La valeur de retour est le nombre de paires perdues au plafond dans ce lot (refu
 
 `active_correlations(now_ms)` teste chaque paire candidate, ajuste les p-values sur toute la famille et publie les paires qui passent. Les statistiques vivent dans `detect/correlate_cross/stats.rs`, des fonctions pures sur des nombres.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/correlator-eca_fr_dark.svg">
+  <img alt="Findings source et cible sur un axe en temps d'événement découpé en strates de 30 s, avec une fenêtre de décalage après chaque source et les comptes par strate. Le compte observé K est comparé au compte attendu sous indépendance, puis une p-value prudente et une q-value de Benjamini-Hochberg décident de la publication." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/correlator-eca_fr.svg">
+</picture>
+
 **Candidates.** Une paire est candidate quand son nombre de co-occurrences K, lu à `now_idx`, atteint `min_co_occurrences` (défaut 5) et que sa source a compté au moins une fois dans la période. `confidence = K / source_total_occurrences` est le taux de déclenchement de [Donges et al. 2016](../SOURCES-FR.md#donges-et-al-2016), éq. 4. Chaque co-occurrence compte une fois par occurrence source, donc il reste dans `[0, 1]`, et le plafond à 1 n'est qu'une précaution.
 
 **Probabilité de coïncidence.** Pour chaque strate b où la source est apparue, de largeur T_b, avec n_b occurrences cibles, et n'_b occurrences cibles dans la strate suivante de largeur T'_b, une source de la strate est suivie par hasard d'une cible dans le délai Δ = `lag_threshold_ms` avec la probabilité

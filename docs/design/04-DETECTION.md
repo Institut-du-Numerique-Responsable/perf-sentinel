@@ -488,6 +488,11 @@ The return value is the number of pairs lost to the cap in that batch (refusals 
 
 `active_correlations(now_ms)` tests every candidate pair, adjusts the p-values over the whole family and publishes the pairs that pass. The statistics live in `detect/correlate_cross/stats.rs`, pure functions over numbers.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/correlator-eca_dark.svg">
+  <img alt="Source and target findings on an event-time axis cut into 30 s strata, with a lag window after each source and the per-stratum counts. The observed count K is set against the count expected under independence, then a conservative p-value and a Benjamini-Hochberg q-value decide publication." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/correlator-eca.svg">
+</picture>
+
 **Candidates.** A pair is a candidate when its co-occurrence count K, read at `now_idx`, reaches `min_co_occurrences` (default 5) and its source counted at least once in the span. `confidence = K / source_total_occurrences` is the trigger rate of [Donges et al. 2016](../SOURCES.md#donges-et-al-2016) Eq. 4. Each co-occurrence counts once per source occurrence, so it stays in `[0, 1]`, and the clamp to 1 is defensive only.
 
 **Coincidence probability.** For each stratum b where the source occurred, with width T_b, n_b target occurrences, and n'_b target occurrences in the next stratum of width T'_b, a source of the stratum is followed by a target within the lag Δ = `lag_threshold_ms` by chance with probability
