@@ -616,6 +616,7 @@
   dialog.ps-modal .ps-modal-btn:hover { border-color: var(--border-2); color: var(--text); }
   dialog.ps-modal .ps-modal-btn.primary { background: var(--brand); color: #fff; border: 0; font-weight: 600; }
   dialog.ps-modal .ps-modal-scope { display: none; margin: 8px 0 0; padding: 8px 10px; font-size: 11px; background: var(--surface-2); color: var(--text-2); border-radius: var(--r-sm); }
+  dialog.ps-modal .ps-modal-hint { margin: 6px 0 0; padding-left: 16px; font-size: 11px; line-height: 1.5; color: var(--text-2); }
   dialog.ps-modal .ps-modal-error { display: none; margin-top: 10px; padding: 8px 10px; font-size: 11px; background: var(--crit-bg); color: var(--crit-fg); border-radius: var(--r-sm); }
 
   /* -------- live mode -------- */
@@ -1029,12 +1030,19 @@
     <label for="ack-modal-reason">Reason</label>
     <textarea id="ack-modal-reason" required></textarea>
     <label for="ack-modal-kind">Kind</label>
-    <select id="ack-modal-kind" required>
+    <!-- Short option text: the full labels clip in a closed select on a
+         phone-width dialog, so they live in the hint the select points to. -->
+    <select id="ack-modal-kind" required aria-describedby="ack-modal-kind-hint">
       <option value="" selected>Choose a kind</option>
-      <option value="false_positive">False positive: the pattern is not there, the detector is wrong</option>
-      <option value="intentional">Intentional: the pattern is real and kept on purpose</option>
-      <option value="other">Other: deferred, duplicate, out of scope</option>
+      <option value="false_positive">False positive</option>
+      <option value="intentional">Intentional</option>
+      <option value="other">Other</option>
     </select>
+    <ul class="ps-modal-hint" id="ack-modal-kind-hint">
+      <li>False positive: the pattern is not there, the detector is wrong</li>
+      <li>Intentional: the pattern is real and kept on purpose</li>
+      <li>Other: deferred, duplicate, out of scope</li>
+    </ul>
     <label for="ack-modal-expires">Expires</label>
     <select id="ack-modal-expires">
       <option value="">Never (permanent)</option>
@@ -6767,13 +6775,20 @@
     }
   }
 
-  // Short forms of the modal's kind labels. An ack written before kinds,
-  // or with a kind this page does not know, shows "-".
+  // Same short labels as the modal's options.
   var ACK_KIND_LABELS = {
     false_positive: "False positive",
     intentional: "Intentional",
     other: "Other"
   };
+
+  // An ack written before kinds shows "-". A kind newer than this page shows
+  // as sent, so it is not mistaken for an untyped ack. The own-property
+  // check keeps a kind like "constructor" off the prototype.
+  function ackKindLabel(kind) {
+    if (!kind) return "-";
+    return Object.prototype.hasOwnProperty.call(ACK_KIND_LABELS, kind) ? ACK_KIND_LABELS[kind] : String(kind);
+  }
 
   function buildAckRow(ack) {
     var tr = document.createElement("tr");
@@ -6784,7 +6799,7 @@
     by.textContent = ack.by || "-";
     tr.appendChild(by);
     var kind = document.createElement("td");
-    kind.textContent = Object.prototype.hasOwnProperty.call(ACK_KIND_LABELS, ack.kind) ? ACK_KIND_LABELS[ack.kind] : "-";
+    kind.textContent = ackKindLabel(ack.kind);
     tr.appendChild(kind);
     var reason = document.createElement("td");
     reason.textContent = ack.reason || "";
@@ -6870,6 +6885,10 @@
     reasonInput.value = "";
     if (byInput) byInput.value = "";
     if (kindInput) kindInput.value = "";
+    ACK_CHECKED_FIELDS.forEach(function (id) {
+      var field = document.getElementById(id);
+      if (field) clearAckFieldError(field);
+    });
     if (err) { err.style.display = "none"; err.textContent = ""; }
     if (scope) {
       var text = ackScopeText(sig);
@@ -6907,8 +6926,14 @@
     var kind = (document.getElementById("ack-modal-kind") || {}).value || "";
     var err = document.getElementById("ack-modal-error");
     if (!sig) return;
-    if (!reason) return refuseAckModal(err, "ack-modal-reason", "Reason is required.");
-    if (!kind) return refuseAckModal(err, "ack-modal-kind", "Kind is required.");
+    if (!reason) {
+      refuseAckModal(err, "ack-modal-reason", "Reason is required.");
+      return;
+    }
+    if (!kind) {
+      refuseAckModal(err, "ack-modal-kind", "Kind is required.");
+      return;
+    }
     var body = { reason: reason, kind: kind };
     if (by) body.by = by;
     var expiresIso = expiresIsoFromShortcut(expiresValue);
@@ -6916,12 +6941,42 @@
     postAck(sig, body, err);
   }
 
+  var ACK_CHECKED_FIELDS = ["ack-modal-reason", "ack-modal-kind"];
+
   // The form is novalidate so the message lands in the alert region rather
   // than a browser bubble; focus moves to the field, as the bubble did.
+  // Moving focus can cut the alert short, so the field also points at the
+  // message and says it is invalid.
   function refuseAckModal(errEl, fieldId, message) {
     if (errEl) { errEl.textContent = message; errEl.style.display = "block"; }
     var field = document.getElementById(fieldId);
-    if (field) field.focus();
+    if (!field) return;
+    var ids = (field.getAttribute("aria-describedby") || "").split(" ").filter(Boolean);
+    if (ids.indexOf("ack-modal-error") === -1) ids.push("ack-modal-error");
+    field.setAttribute("aria-describedby", ids.join(" "));
+    field.setAttribute("aria-invalid", "true");
+    field.focus();
+  }
+
+  function clearAckFieldError(field) {
+    var ids = (field.getAttribute("aria-describedby") || "").split(" ").filter(function (id) {
+      return id && id !== "ack-modal-error";
+    });
+    if (ids.length) field.setAttribute("aria-describedby", ids.join(" "));
+    else field.removeAttribute("aria-describedby");
+    field.removeAttribute("aria-invalid");
+  }
+
+  // Fixing the refused field takes its message away with it.
+  function wireAckFieldErrorReset(field) {
+    var reset = function () {
+      if (field.getAttribute("aria-invalid") !== "true") return;
+      clearAckFieldError(field);
+      var err = document.getElementById("ack-modal-error");
+      if (err) { err.style.display = "none"; err.textContent = ""; }
+    };
+    field.addEventListener("input", reset);
+    field.addEventListener("change", reset);
   }
 
   function postAck(sig, body, errEl) {
@@ -7139,6 +7194,10 @@
     var cancel = document.getElementById("ack-modal-cancel");
     var close = document.getElementById("ack-modal-close");
     if (form) form.addEventListener("submit", submitAckModal);
+    ACK_CHECKED_FIELDS.forEach(function (id) {
+      var field = document.getElementById(id);
+      if (field) wireAckFieldErrorReset(field);
+    });
     if (cancel) cancel.addEventListener("click", closeAckModal);
     if (close) close.addEventListener("click", closeAckModal);
   }

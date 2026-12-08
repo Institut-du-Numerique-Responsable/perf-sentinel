@@ -1397,9 +1397,18 @@ test("47. the ack modal refuses to submit without a kind", async ({ page }) => {
   await expect(page.locator("#ack-modal-error")).toContainText("Kind is required.");
   await expect(page.locator("#ack-modal")).toBeVisible();
   await expect(kind, "the refusal moves focus to the missing field").toBeFocused();
+  // Moving focus can cut the alert short: the field itself must carry it.
+  await expect(kind).toHaveAttribute("aria-invalid", "true");
+  await expect(kind).toHaveAttribute("aria-describedby", "ack-modal-kind-hint ack-modal-error");
+  await expect(page.locator("#ack-modal-reason")).not.toHaveAttribute("aria-invalid", "true");
+
+  // Choosing a kind clears the refusal, and the hint stays described.
+  await kind.selectOption("other");
+  await expect(kind).not.toHaveAttribute("aria-invalid", "true");
+  await expect(kind).toHaveAttribute("aria-describedby", "ack-modal-kind-hint");
+  await expect(page.locator("#ack-modal-error")).toBeHidden();
 
   // Reopening starts unset again, even after a kind was chosen.
-  await kind.selectOption("other");
   await page.locator("#ack-modal-cancel").click();
   await page.locator("#findings-list .ps-fin-action-btn:not(.revoke)").first().click();
   await expect(kind).toHaveValue("");
@@ -1442,7 +1451,65 @@ test("48. the ack modal sends the chosen kind, and the acks table shows it", asy
   await expect(page.locator("#acks-table thead th").nth(2)).toHaveText(/^Kind/);
   const row = page.locator("#acks-body tr", { hasText: sig });
   await expect(row.locator("td").nth(2)).toHaveText("Intentional");
-  // A pre-kind ack, or one whose kind this page does not know, shows "-".
+  // An ack written before kinds shows "-".
   const untyped = page.locator("#acks-body tr", { hasText: "redundant_sql:payment-svc" });
   await expect(untyped.locator("td").nth(2)).toHaveText("-");
+});
+
+test("49. the ack modal refuses an empty reason in its own alert and focuses the field", async ({ page }) => {
+  // The form is novalidate, so the page, not a browser bubble, refuses an
+  // empty reason. That has to stay heard and point at the field.
+  await page.goto("/dashboard-demo.html#findings");
+  await page.waitForSelector("[role=tablist]");
+  test.skip(await page.locator("#findings-list .ps-fin-action-btn").count() === 0,
+    "demo fixture is not in live mode");
+
+  await page.locator("#findings-list .ps-fin-action-btn:not(.revoke)").first().click();
+  const reason = page.locator("#ack-modal-reason");
+  await page.locator("#ack-modal-kind").selectOption("intentional");
+  await page.locator("#ack-modal-submit").click();
+  await expect(page.locator("#ack-modal-error")).toHaveText("Reason is required.");
+  await expect(page.locator("#ack-modal")).toBeVisible();
+  await expect(reason).toBeFocused();
+  await expect(reason).toHaveAttribute("aria-invalid", "true");
+  await expect(reason).toHaveAttribute("aria-describedby", "ack-modal-error");
+
+  // A reopened modal starts clean.
+  await page.locator("#ack-modal-cancel").click();
+  await page.locator("#findings-list .ps-fin-action-btn:not(.revoke)").first().click();
+  await expect(reason).not.toHaveAttribute("aria-invalid", "true");
+  await expect(reason).not.toHaveAttribute("aria-describedby", /./);
+  await expect(page.locator("#ack-modal-error")).toBeHidden();
+
+  // Typing into the refused field clears the refusal.
+  await page.locator("#ack-modal-kind").selectOption("intentional");
+  await page.locator("#ack-modal-submit").click();
+  await expect(reason).toHaveAttribute("aria-invalid", "true");
+  await page.keyboard.type("x");
+  await expect(reason).not.toHaveAttribute("aria-invalid", "true");
+  await expect(reason).not.toHaveAttribute("aria-describedby", /./);
+  await expect(page.locator("#ack-modal-error")).toBeHidden();
+});
+
+test("50. the acks table shows a kind newer than the page as sent, never a prototype member", async ({ page }) => {
+  // A daemon newer than this page may list a kind the page has no label for.
+  // Showing it raw keeps it apart from an untyped ack ("-"), and a kind named
+  // after an Object.prototype member must not resolve to one.
+  await page.goto("/dashboard-demo.html#acknowledgments");
+  await page.waitForSelector("[role=tablist]");
+  test.skip(await page.locator("#acks-table").count() === 0, "demo fixture is not in live mode");
+
+  await page.evaluate(async () => {
+    for (const [sig, kind] of [["future-kind-sig", "wont_fix"], ["proto-kind-sig", "constructor"]]) {
+      await fetch("/api/findings/" + sig + "/ack", {
+        method: "POST",
+        body: JSON.stringify({ reason: "seeded", kind }),
+      });
+    }
+  });
+  await page.locator("#ps-refresh-btn").click();
+  const kindCell = (sig: string) =>
+    page.locator("#acks-body tr", { hasText: sig }).locator("td").nth(2);
+  await expect(kindCell("future-kind-sig")).toHaveText("wont_fix");
+  await expect(kindCell("proto-kind-sig")).toHaveText("constructor");
 });

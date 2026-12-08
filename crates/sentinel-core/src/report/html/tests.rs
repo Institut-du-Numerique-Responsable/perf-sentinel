@@ -2122,7 +2122,8 @@ fn live_ack_modal_offers_the_three_kinds() {
     let (html, _) = render(&report, &[], &options);
     for needle in [
         r#"<label for="ack-modal-kind">"#,
-        r#"<select id="ack-modal-kind" required>"#,
+        r#"<select id="ack-modal-kind" required aria-describedby="ack-modal-kind-hint">"#,
+        r#"<ul class="ps-modal-hint" id="ack-modal-kind-hint">"#,
         r#"<option value="" selected>Choose a kind</option>"#,
         r#"value="false_positive""#,
         r#"value="intentional""#,
