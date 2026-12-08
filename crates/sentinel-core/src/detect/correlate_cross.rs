@@ -16,7 +16,7 @@ use crate::detect::Finding;
 
 pub mod stats;
 pub use stats::FdrMethod;
-use stats::STRATUM_MS;
+use stats::{EcaOutcome, STRATUM_MS, Stratum};
 
 /// Configuration for cross-trace correlation.
 #[derive(Debug, Clone)]
@@ -131,8 +131,30 @@ pub struct CrossTraceCorrelation {
     pub co_occurrence_count: u32,
     /// Total occurrences of the source endpoint over the same buckets.
     pub source_total_occurrences: u32,
-    /// Ratio `co_occurrence_count / source_total_occurrences`, in `[0, 1]`.
+    /// Ratio `co_occurrence_count / source_total_occurrences`, in `[0, 1]`:
+    /// the trigger rate, Donges et al. 2016 Eq. 4.
     pub confidence: f64,
+    /// Co-occurrences expected if source and target were independent,
+    /// summed over the event-time strata. Always set by a 0.52.0 or later
+    /// daemon, absent from older producers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_co_occurrences: Option<f64>,
+    /// `co_occurrence_count / expected_co_occurrences`. `None` when the
+    /// expectation is 0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lift: Option<f64>,
+    /// Probability of at least `co_occurrence_count` co-occurrences under
+    /// independence, from the stratified event-coincidence test.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub p_value: Option<f64>,
+    /// `p_value` adjusted for the false discovery rate over every eligible
+    /// pair. The pair is reported when it is at most `fdr_alpha`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub q_value: Option<f64>,
+    /// `true` when `p_value` is not an exact tail: normal approximation,
+    /// overlapping coincidence windows, or a lag over half a stratum.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approximate: Option<bool>,
     /// Median event-time lag, in milliseconds, between source and target.
     pub median_lag_ms: f64,
     /// ISO 8601 timestamp of the first observed co-occurrence.
@@ -253,7 +275,6 @@ impl StrataCounts {
         }
     }
 
-    #[cfg_attr(not(test), expect(dead_code, reason = "read by the significance test"))]
     fn get(&self, stratum: u64) -> u32 {
         self.slots
             .binary_search_by_key(&stratum, |&(s, _)| s)
@@ -465,6 +486,10 @@ pub struct CrossTraceCorrelator {
     /// Grid index of the last endpoint prune.
     pruned_idx: u64,
     config: CorrelationConfig,
+    /// Published correlations since the last `ingest`, built on demand.
+    snapshot: Option<Vec<CrossTraceCorrelation>>,
+    #[cfg(test)]
+    snapshot_builds: u32,
 }
 
 impl CrossTraceCorrelator {
@@ -488,6 +513,9 @@ impl CrossTraceCorrelator {
             now_idx: 0,
             pruned_idx: 0,
             config,
+            snapshot: None,
+            #[cfg(test)]
+            snapshot_builds: 0,
         }
     }
 
@@ -503,6 +531,8 @@ impl CrossTraceCorrelator {
     /// counts again, so the lifetime counter reads as "pair-batches lost".
     #[must_use = "the eviction count feeds perf_sentinel_correlator_pairs_evicted_total"]
     pub fn ingest(&mut self, findings: &[Finding], now_ms: u64) -> usize {
+        // Even an empty batch moves the ingest clock, which drops pairs.
+        self.snapshot = None;
         self.evict_stale(now_ms);
         let cutoff = now_ms.saturating_sub(self.config.window_ms);
         self.pair_counts
@@ -555,13 +585,11 @@ impl CrossTraceCorrelator {
     }
 
     /// Stratum holding `event_now_ms`, the last of the span.
-    #[cfg_attr(not(test), expect(dead_code, reason = "read by the significance test"))]
     fn head_stratum(&self) -> u64 {
         self.event_now_ms / self.stratum_ms
     }
 
     /// Width of `stratum` in milliseconds: the head ends at `event_now_ms`.
-    #[cfg_attr(not(test), expect(dead_code, reason = "read by the significance test"))]
     fn stratum_width(&self, stratum: u64) -> u64 {
         let head = self.head_stratum();
         if stratum == head {
@@ -751,56 +779,178 @@ impl CrossTraceCorrelator {
         removed
     }
 
-    /// Return all active correlations above the configured thresholds,
-    /// by confidence then co-occurrence count, both descending, then by
-    /// source and target, so the order does not follow the pair map.
+    /// Return the correlations that pass the false-discovery-rate gate, by
+    /// q-value ascending, then lift and co-occurrence count descending,
+    /// then source and target, so truncations keep the most significant.
+    /// Built once per `ingest`, then cloned.
     #[must_use]
-    pub fn active_correlations(&self) -> Vec<CrossTraceCorrelation> {
+    pub fn active_correlations(&mut self) -> Vec<CrossTraceCorrelation> {
+        if self.snapshot.is_none() {
+            #[cfg(test)]
+            {
+                self.snapshot_builds += 1;
+            }
+            self.snapshot = Some(self.compute_correlations());
+        }
+        self.snapshot.clone().unwrap_or_default()
+    }
+
+    /// Test every candidate pair, adjust over the whole family, publish.
+    fn compute_correlations(&self) -> Vec<CrossTraceCorrelation> {
+        let candidates = self.candidates();
+        let p_values: Vec<f64> = candidates.iter().map(|c| c.outcome.p_value).collect();
+        let q_values = stats::q_values(&p_values, self.family_size(), self.config.fdr_method);
+        let mut correlations: Vec<CrossTraceCorrelation> = candidates
+            .iter()
+            .zip(q_values)
+            .filter_map(|(candidate, q)| self.publish(candidate, q))
+            .collect();
+        correlations.sort_unstable_by(publication_order);
+        correlations
+    }
+
+    /// Pairs over the co-occurrence floor whose source counted in the
+    /// span, each with its event-coincidence test.
+    fn candidates(&self) -> Vec<Candidate<'_>> {
         let first = self.span_first_stratum();
-        let mut correlations: Vec<CrossTraceCorrelation> = self
-            .pair_counts
+        let lag_ms = self.config.lag_threshold_ms;
+        // The test only models a lag reaching into the next stratum.
+        let lag_over_half_stratum = lag_ms.saturating_mul(2) > self.stratum_ms;
+        self.pair_counts
             .iter()
             .filter_map(|(key, state)| {
                 let co_occurrences = state.co.total(self.now_idx);
                 if co_occurrences < self.config.min_co_occurrences {
                     return None;
                 }
+                let source = self.endpoints.get(key.source.as_ref())?;
                 // A source with no count in the window has nothing to
                 // measure the pair against.
-                let source_total = self
-                    .endpoints
-                    .get(key.source.as_ref())
-                    .map(|strata| strata.total_from(first))
-                    .filter(|&total| total > 0)?;
-                // Defensive: per bucket a pair never outcounts its source.
-                let confidence = (f64::from(co_occurrences) / f64::from(source_total)).min(1.0);
-                if confidence < self.config.min_confidence {
+                let source_total = source.total_from(first);
+                if source_total == 0 {
                     return None;
                 }
-                Some(CrossTraceCorrelation {
-                    source: (*key.source).clone(),
-                    target: (*key.target).clone(),
-                    co_occurrence_count: co_occurrences,
-                    source_total_occurrences: source_total,
-                    confidence,
-                    median_lag_ms: median(&state.lags_ms),
-                    first_seen: crate::time::millis_to_iso8601(state.first_seen_ms),
-                    last_seen: crate::time::millis_to_iso8601(state.last_seen_ms),
-                    sample_trace_id: state.last_trace_id.clone(),
-                    source_sample_trace_id: state.last_source_trace_id.clone(),
+                let target = self.endpoints.get(key.target.as_ref())?;
+                let mut outcome =
+                    stats::eca_test(&self.pair_strata(source, target), lag_ms, co_occurrences);
+                outcome.approximate |= lag_over_half_stratum;
+                Some(Candidate {
+                    key,
+                    state,
+                    co_occurrences,
+                    source_total,
+                    outcome,
                 })
             })
-            .collect();
-        // `total_cmp` orders a NaN confidence deterministically, last.
-        correlations.sort_unstable_by(|a, b| {
-            b.confidence
-                .total_cmp(&a.confidence)
-                .then_with(|| b.co_occurrence_count.cmp(&a.co_occurrence_count))
-                .then_with(|| a.source.cmp(&b.source))
-                .then_with(|| a.target.cmp(&b.target))
-        });
-        correlations
+            .collect()
     }
+
+    /// The source's strata of K's span, each with the target counts of
+    /// the same and the next stratum.
+    fn pair_strata(&self, source: &StrataCounts, target: &StrataCounts) -> Vec<Stratum> {
+        let head = self.head_stratum();
+        source
+            .iter_from(self.span_first_stratum())
+            .map(|(stratum, sources)| {
+                let has_next = stratum < head;
+                Stratum {
+                    sources,
+                    targets: target.get(stratum),
+                    width_ms: self.stratum_width(stratum),
+                    next_targets: if has_next { target.get(stratum + 1) } else { 0 },
+                    next_width_ms: if has_next {
+                        self.stratum_width(stratum + 1)
+                    } else {
+                        0
+                    },
+                }
+            })
+            .collect()
+    }
+
+    /// Ordered pairs of endpoints counted in the span that could pair:
+    /// per grouping, `n² − Σ c_s²` with `n` endpoints and `c_s` of them
+    /// on service `s`. Untested pairs count with p = 1.
+    fn family_size(&self) -> u64 {
+        let first = self.span_first_stratum();
+        let mut per_grouping: HashMap<_, u64> = HashMap::new();
+        let mut per_service: HashMap<_, u64> = HashMap::new();
+        for (endpoint, strata) in &self.endpoints {
+            if strata.total_from(first) == 0 {
+                continue;
+            }
+            let grouping = (
+                endpoint.grouping_key.as_deref(),
+                endpoint.grouping_value.as_deref(),
+            );
+            *per_grouping.entry(grouping).or_default() += 1;
+            *per_service
+                .entry((grouping, endpoint.service.as_str()))
+                .or_default() += 1;
+        }
+        // Σ c_s² ≤ n² per grouping, so the difference never underflows.
+        per_grouping.values().map(|n| n * n).sum::<u64>()
+            - per_service.values().map(|c| c * c).sum::<u64>()
+    }
+
+    /// The published correlation for `candidate`, or `None` above the
+    /// FDR threshold or under the `min_confidence` floor.
+    fn publish(&self, candidate: &Candidate<'_>, q_value: f64) -> Option<CrossTraceCorrelation> {
+        let Candidate {
+            key,
+            state,
+            co_occurrences,
+            source_total,
+            outcome,
+        } = *candidate;
+        // Defensive: per bucket a pair never outcounts its source.
+        let confidence = (f64::from(co_occurrences) / f64::from(source_total)).min(1.0);
+        // Written so a NaN q-value is not published.
+        let significant = q_value <= self.config.fdr_alpha;
+        if !significant || confidence < self.config.min_confidence {
+            return None;
+        }
+        Some(CrossTraceCorrelation {
+            source: (*key.source).clone(),
+            target: (*key.target).clone(),
+            co_occurrence_count: co_occurrences,
+            source_total_occurrences: source_total,
+            confidence,
+            expected_co_occurrences: Some(outcome.expected),
+            lift: (outcome.expected > 0.0).then(|| f64::from(co_occurrences) / outcome.expected),
+            p_value: Some(outcome.p_value),
+            q_value: Some(q_value),
+            approximate: Some(outcome.approximate),
+            median_lag_ms: median(&state.lags_ms),
+            first_seen: crate::time::millis_to_iso8601(state.first_seen_ms),
+            last_seen: crate::time::millis_to_iso8601(state.last_seen_ms),
+            sample_trace_id: state.last_trace_id.clone(),
+            source_sample_trace_id: state.last_source_trace_id.clone(),
+        })
+    }
+}
+
+/// A pair over the count floors, with its significance test.
+#[derive(Clone, Copy)]
+struct Candidate<'a> {
+    key: &'a PairKey,
+    state: &'a PairState,
+    co_occurrences: u32,
+    source_total: u32,
+    outcome: EcaOutcome,
+}
+
+/// q-value ascending, lift descending with `None` last, co-occurrences
+/// descending, then source and target, so the order never follows the
+/// pair map. `total_cmp` orders a NaN deterministically.
+fn publication_order(a: &CrossTraceCorrelation, b: &CrossTraceCorrelation) -> std::cmp::Ordering {
+    let q = |c: &CrossTraceCorrelation| c.q_value.unwrap_or(f64::INFINITY);
+    let lift = |c: &CrossTraceCorrelation| c.lift.unwrap_or(f64::NEG_INFINITY);
+    q(a).total_cmp(&q(b))
+        .then_with(|| lift(b).total_cmp(&lift(a)))
+        .then_with(|| b.co_occurrence_count.cmp(&a.co_occurrence_count))
+        .then_with(|| a.source.cmp(&b.source))
+        .then_with(|| a.target.cmp(&b.target))
 }
 
 /// Compute the median of a slice of lag values.

@@ -38,6 +38,11 @@ pub(crate) fn correlation(
         co_occurrence_count: co_occurrences,
         source_total_occurrences: co_occurrences,
         confidence,
+        expected_co_occurrences: None,
+        lift: None,
+        p_value: None,
+        q_value: None,
+        approximate: None,
         median_lag_ms: 1_200.0,
         first_seen: crate::time::millis_to_iso8601(first_seen_ms),
         last_seen: crate::time::millis_to_iso8601(last_seen_ms),
@@ -404,6 +409,7 @@ pub(crate) async fn correlator_with_one_pair() -> Arc<tokio::sync::Mutex<CrossTr
             enabled: true,
             min_co_occurrences: 1,
             min_confidence: 0.0,
+            fdr_alpha: 1.0,
             ..CorrelationConfig::default()
         },
     )));

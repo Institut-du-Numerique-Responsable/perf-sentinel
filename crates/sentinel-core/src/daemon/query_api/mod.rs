@@ -739,8 +739,8 @@ async fn handle_correlations(
 ) -> Json<Vec<CrossTraceCorrelation>> {
     match &state.correlator {
         Some(correlator) => {
-            // Cap response size. `active_correlations` sorts by confidence
-            // descending, so the most-significant correlations survive.
+            // Cap response size. `active_correlations` sorts by q-value
+            // ascending, so the most significant correlations survive.
             let mut correlations = correlator.lock().await.active_correlations();
             correlations.truncate(MAX_CORRELATIONS_LIMIT);
             Json(correlations)
@@ -1236,7 +1236,7 @@ async fn handle_export_report(State(state): State<Arc<QueryApiState>>) -> Json<R
     let findings: Vec<detect::Finding> = stored.into_iter().map(|s| s.finding).collect();
 
     // Snapshot correlations, capped identically to `/api/correlations`
-    // over the same `active_correlations` order.
+    // over the same `active_correlations` order (q-value ascending).
     let correlations = if let Some(correlator) = &state.correlator {
         let mut list = correlator.lock().await.active_correlations();
         list.truncate(MAX_CORRELATIONS_LIMIT);

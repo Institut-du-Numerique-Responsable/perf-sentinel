@@ -1508,6 +1508,7 @@ async fn correlations_returns_active_correlations_when_correlator_present() {
     let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
         min_co_occurrences: 2,
         min_confidence: 0.5,
+        fdr_alpha: 1.0,
         lag_threshold_ms: 5_000,
         ..Default::default()
     });
@@ -1761,6 +1762,7 @@ async fn handle_export_report_returns_report_shape_when_events_ingested() {
     let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
         min_co_occurrences: 2,
         min_confidence: 0.5,
+        fdr_alpha: 1.0,
         lag_threshold_ms: 5_000,
         ..Default::default()
     });

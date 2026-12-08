@@ -2945,6 +2945,7 @@ async fn correlator_pair_evictions_recorded_in_metrics() {
             lag_threshold_ms: 100_000,
             min_co_occurrences: 1,
             min_confidence: 0.0,
+            fdr_alpha: 1.0,
             ..Default::default()
         },
     ));

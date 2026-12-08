@@ -49,6 +49,7 @@ fn capped_correlator(max_tracked_pairs: usize) -> CrossTraceCorrelator {
         lag_threshold_ms: 100_000,
         min_co_occurrences: 1,
         min_confidence: 0.0,
+        fdr_alpha: 1.0,
         ..Default::default()
     })
 }
@@ -72,6 +73,7 @@ fn detects_simple_a_then_b_pattern() {
     let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
         min_co_occurrences: 2,
         min_confidence: 0.5,
+        fdr_alpha: 1.0,
         lag_threshold_ms: 5_000,
         ..Default::default()
     });
@@ -112,6 +114,7 @@ fn sample_trace_id_truncated_to_max_bytes() {
     let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
         min_co_occurrences: 1,
         min_confidence: 0.1,
+        fdr_alpha: 1.0,
         lag_threshold_ms: 5_000,
         ..Default::default()
     });
@@ -152,6 +155,7 @@ fn same_service_not_correlated() {
     let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
         min_co_occurrences: 2,
         min_confidence: 0.1,
+        fdr_alpha: 1.0,
         ..Default::default()
     });
 
@@ -176,6 +180,7 @@ fn eviction_removes_stale_entries() {
         window_ms: 10_000,
         min_co_occurrences: 1,
         min_confidence: 0.1,
+        fdr_alpha: 1.0,
         ..Default::default()
     });
 
@@ -426,6 +431,7 @@ fn long_lived_pair_confidence_does_not_saturate_at_one() {
         lag_threshold_ms: 1_000,
         min_co_occurrences: 1,
         min_confidence: 0.0,
+        fdr_alpha: 1.0,
         ..Default::default()
     });
     let fa = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
@@ -466,6 +472,7 @@ fn quiesced_pair_decays_while_unrelated_traffic_continues() {
         lag_threshold_ms: 1_000,
         min_co_occurrences: 1,
         min_confidence: 0.0,
+        fdr_alpha: 1.0,
         ..Default::default()
     });
     let fa = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
@@ -498,6 +505,7 @@ fn windowed_count_never_covers_more_than_one_window() {
         lag_threshold_ms: 1_000,
         min_co_occurrences: 1,
         min_confidence: 0.0,
+        fdr_alpha: 1.0,
         ..Default::default()
     });
     let fa = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
@@ -571,6 +579,7 @@ fn low_confidence_filtered_out() {
     let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
         min_co_occurrences: 1,
         min_confidence: 0.9,
+        fdr_alpha: 1.0,
         lag_threshold_ms: 5_000,
         ..Default::default()
     });
@@ -599,6 +608,7 @@ fn delay_exceeding_lag_threshold_not_counted() {
         lag_threshold_ms: 1_000,
         min_co_occurrences: 1,
         min_confidence: 0.1,
+        fdr_alpha: 1.0,
         ..Default::default()
     });
 
@@ -620,6 +630,7 @@ fn lags_ms_bounded_by_reservoir_cap() {
     let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
         min_co_occurrences: 1,
         min_confidence: 0.1,
+        fdr_alpha: 1.0,
         lag_threshold_ms: 10_000,
         window_ms: 10_000_000,
         ..Default::default()
@@ -729,6 +740,7 @@ fn event_time_correlator() -> CrossTraceCorrelator {
         lag_threshold_ms: 2_000,
         min_co_occurrences: 1,
         min_confidence: 0.0,
+        fdr_alpha: 1.0,
         ..Default::default()
     })
 }
@@ -749,6 +761,7 @@ fn endpoints_pruned_after_window_and_horizon() {
         window_ms: 1_000,
         min_co_occurrences: 1,
         min_confidence: 0.1,
+        fdr_alpha: 1.0,
         ..Default::default()
     });
     let fa = make_finding("order-svc", FindingType::NPlusOneSql, "SELECT 1");
@@ -858,6 +871,7 @@ fn occurrence_deque_bounded_by_horizon_not_window() {
         lag_threshold_ms: 2_000,
         min_co_occurrences: 1,
         min_confidence: 0.0,
+        fdr_alpha: 1.0,
         ..Default::default()
     });
     let reach = correlator.config.lag_threshold_ms + correlator.config.ingest_skew_ms;
@@ -896,6 +910,7 @@ fn numerator_and_denominator_share_the_grid() {
         lag_threshold_ms: 1_000,
         min_co_occurrences: 1,
         min_confidence: 0.0,
+        fdr_alpha: 1.0,
         ..Default::default()
     });
     let fa = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
@@ -924,6 +939,7 @@ fn endpoints_are_interned() {
         lag_threshold_ms: 5_000,
         min_co_occurrences: 1,
         min_confidence: 0.0,
+        fdr_alpha: 1.0,
         ingest_skew_ms: 50_000,
         ..Default::default()
     });
@@ -974,6 +990,7 @@ fn missing_or_zero_source_total_drops_correlation() {
         lag_threshold_ms: 5_000,
         min_co_occurrences: 1,
         min_confidence: 0.0,
+        fdr_alpha: 1.0,
         ingest_skew_ms: 50_000,
         ..Default::default()
     });
@@ -1004,8 +1021,11 @@ fn missing_or_zero_source_total_drops_correlation() {
             *count = StrataCounts::default();
         }
     }
+    // Direct state edits bypass `ingest`, so drop the snapshot by hand.
+    correlator.snapshot = None;
     assert!(correlator.active_correlations().is_empty());
     correlator.endpoints.retain(|ep, _| ep.service != "svc-a");
+    correlator.snapshot = None;
     assert!(correlator.active_correlations().is_empty());
 }
 
@@ -1017,6 +1037,7 @@ fn pair_counts_in_the_source_bucket_across_a_grid_step() {
         lag_threshold_ms: 5_000,
         min_co_occurrences: 1,
         min_confidence: 0.0,
+        fdr_alpha: 1.0,
         ingest_skew_ms: 60_000,
         ..Default::default()
     });
@@ -1121,6 +1142,7 @@ fn grouped_pairs(source: (&str, &str), target: (&str, &str)) -> Vec<CrossTraceCo
     let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
         min_co_occurrences: 2,
         min_confidence: 0.5,
+        fdr_alpha: 1.0,
         lag_threshold_ms: 5_000,
         ..Default::default()
     });
@@ -1190,6 +1212,11 @@ fn correlation_serde_roundtrip() {
         co_occurrence_count: 12,
         source_total_occurrences: 15,
         confidence: 0.8,
+        expected_co_occurrences: Some(2.5),
+        lift: Some(4.8),
+        p_value: Some(1e-6),
+        q_value: Some(3e-6),
+        approximate: Some(false),
         median_lag_ms: 1200.0,
         first_seen: "2025-07-10T14:32:00.000Z".to_string(),
         last_seen: "2025-07-10T14:42:00.000Z".to_string(),
@@ -1204,6 +1231,11 @@ fn correlation_serde_roundtrip() {
     assert!((back.confidence - 0.8).abs() < f64::EPSILON);
     assert_eq!(back.sample_trace_id.as_deref(), Some("trace-abc"));
     assert_eq!(back.source_sample_trace_id.as_deref(), Some("trace-src"));
+    assert_eq!(back.expected_co_occurrences, Some(2.5));
+    assert_eq!(back.lift, Some(4.8));
+    assert_eq!(back.p_value, Some(1e-6));
+    assert_eq!(back.q_value, Some(3e-6));
+    assert_eq!(back.approximate, Some(false));
     assert!(
         json.contains("\"sample_trace_id\":\"trace-abc\""),
         "field must be present in JSON when populated"
@@ -1356,6 +1388,7 @@ fn span_stamped_at_ingest_plus_skew_does_not_blank_on_time_counts() {
         lag_threshold_ms: 2_000,
         min_co_occurrences: 1,
         min_confidence: 0.0,
+        fdr_alpha: 1.0,
         ..Default::default()
     });
     let skew = correlator.config.ingest_skew_ms;
@@ -1374,4 +1407,193 @@ fn span_stamped_at_ingest_plus_skew_does_not_blank_on_time_counts() {
     let pair = find_pair(&correlations, "svc-a", "svc-b").expect("A -> B still counted");
     assert_eq!(pair.co_occurrence_count, 1);
     assert_eq!(pair.source_total_occurrences, 1);
+}
+
+/// a at T0 + i·30 s + 1 s and b one second later, i in 0..10, ingest = event.
+fn coupled_ab(correlator: &mut CrossTraceCorrelator) {
+    let a = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
+    let b = make_finding("svc-b", FindingType::RedundantSql, "tpl");
+    for i in 0..10 {
+        let t = T0 + i * STRATUM_MS + 1_000;
+        let _ = ingest_at(correlator, std::slice::from_ref(&a), t);
+        let _ = ingest_at(correlator, std::slice::from_ref(&b), t + 1_000);
+    }
+}
+
+/// The coupled pair's test fields under `config`.
+fn coupled_pair(config: CorrelationConfig) -> CrossTraceCorrelation {
+    let mut correlator = CrossTraceCorrelator::new(config);
+    coupled_ab(&mut correlator);
+    find_pair(&correlator.active_correlations(), "svc-a", "svc-b")
+        .expect("A -> B")
+        .clone()
+}
+
+#[test]
+fn coupled_pair_is_published_with_a_small_q_value() {
+    let mut correlator = CrossTraceCorrelator::new(CorrelationConfig::default());
+    coupled_ab(&mut correlator);
+    let all = correlator.active_correlations();
+    let c = find_pair(&all, "svc-a", "svc-b").expect("A -> B");
+    assert_eq!(c.co_occurrence_count, 10);
+    // One source and one target per stratum. Strata 0-7: p = 1 − (5/6)(71/72)
+    // = 77/432. Stratum 8 reaches into the 2001 ms head:
+    // p = 1 − (5/6)(1 − 5²/(2 · 30 · 2.001)). The head itself: p = 1.
+    // P(all 10) = (77/432)^8 · p₈ · 1, q = 2p for a family of two.
+    assert!((c.p_value.unwrap() - 3.465_601_848_828_504e-7).abs() < 1e-15);
+    assert!((c.q_value.unwrap() - 6.931_203_697_657_008e-7).abs() < 1e-15);
+    assert!((c.expected_co_occurrences.unwrap() - 2.766_116_941_529_235_3).abs() < 1e-12);
+    assert!((c.lift.unwrap() - 3.615_176_151_761_518).abs() < 1e-9);
+    assert_eq!(c.approximate, Some(false));
+    assert!(find_pair(&all, "svc-b", "svc-a").is_none());
+}
+
+#[test]
+fn shared_burst_inside_one_stratum_is_not_published() {
+    let mut correlator = CrossTraceCorrelator::new(CorrelationConfig::default());
+    let a = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
+    let b = make_finding("svc-b", FindingType::RedundantSql, "tpl");
+    for i in 0..6 {
+        let t = T0 + 1_000 + 4_000 * i;
+        let _ = ingest_at(&mut correlator, std::slice::from_ref(&a), t);
+        let _ = ingest_at(&mut correlator, std::slice::from_ref(&b), t + 500);
+    }
+    let c = make_finding("svc-c", FindingType::SlowSql, "other");
+    let _ = ingest_at(&mut correlator, &[c], T0 + 200_000);
+    let published = pair_names(&correlator.active_correlations());
+    assert!(published.is_empty(), "{published:?}");
+    // The same counts under the global test would pass.
+    let global = stats::Stratum {
+        sources: 6,
+        targets: 6,
+        width_ms: 600_000,
+        next_targets: 0,
+        next_width_ms: 0,
+    };
+    assert!(stats::eca_test(&[global], 5_000, 6).p_value < 1e-7);
+}
+
+#[test]
+fn family_size_counts_eligible_ordered_pairs() {
+    let mut correlator = CrossTraceCorrelator::new(CorrelationConfig::default());
+    let grouped = |service: &str, template: &str, group: &str| {
+        let mut f = make_finding(service, FindingType::NPlusOneSql, template);
+        f.grouping = crate::test_helpers::grouping("tenant.id", group);
+        f
+    };
+    let findings = [
+        grouped("svc-a", "tpl-1", "g1"),
+        grouped("svc-a", "tpl-2", "g1"),
+        grouped("svc-b", "tpl-1", "g1"),
+        grouped("svc-c", "tpl-1", "g2"),
+        grouped("svc-d", "tpl-1", "g2"),
+    ];
+    let _ = ingest_at(&mut correlator, &findings, T0);
+    // g1: 3² − (2² + 1²) = 4, g2: 2² − (1² + 1²) = 2.
+    assert_eq!(correlator.family_size(), 6);
+}
+
+#[test]
+fn q_value_grows_with_the_family() {
+    let alone = coupled_pair(CorrelationConfig::default());
+
+    let mut correlator = CrossTraceCorrelator::new(CorrelationConfig::default());
+    for j in 0..10u8 {
+        let service = format!("svc-{}", char::from(b'c' + j));
+        let t = T0 + 100 + u64::from(j) * 6_000;
+        let f = make_finding(&service, FindingType::SlowSql, "other");
+        let _ = ingest_at(&mut correlator, &[f], t);
+    }
+    coupled_ab(&mut correlator);
+    let all = correlator.active_correlations();
+    let extra = find_pair(&all, "svc-a", "svc-b").expect("A -> B");
+
+    assert_eq!(extra.p_value, alone.p_value);
+    // m: 2 → 12² − 12 = 132.
+    assert!((extra.q_value.unwrap() / alone.q_value.unwrap() - 66.0).abs() < 1e-9);
+}
+
+#[test]
+fn by_method_is_stricter_than_bh() {
+    let bh = coupled_pair(CorrelationConfig::default());
+    let by = coupled_pair(CorrelationConfig {
+        fdr_method: FdrMethod::By,
+        ..Default::default()
+    });
+    // H(2) for a family of two.
+    assert!((by.q_value.unwrap() / bh.q_value.unwrap() - 1.5).abs() < 1e-12);
+}
+
+#[test]
+fn min_confidence_stays_an_extra_floor() {
+    let published = |min_confidence: f64| {
+        let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
+            min_confidence,
+            ..Default::default()
+        });
+        coupled_ab(&mut correlator);
+        // One more source with no follower: confidence 10/11.
+        let a = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
+        let _ = ingest_at(&mut correlator, &[a], T0 + 285_000);
+        find_pair(&correlator.active_correlations(), "svc-a", "svc-b").is_some()
+    };
+    assert!(published(0.0));
+    assert!(!published(1.0));
+}
+
+#[test]
+fn lag_over_half_a_stratum_marks_every_pair_approximate() {
+    let mut correlator = CrossTraceCorrelator::new(CorrelationConfig {
+        lag_threshold_ms: 20_000,
+        fdr_alpha: 1.0,
+        ..Default::default()
+    });
+    coupled_ab(&mut correlator);
+    let all = correlator.active_correlations();
+    assert!(!all.is_empty());
+    assert!(all.iter().all(|c| c.approximate == Some(true)));
+}
+
+#[test]
+fn snapshot_is_computed_once_per_ingest() {
+    let mut correlator = CrossTraceCorrelator::new(CorrelationConfig::default());
+    coupled_ab(&mut correlator);
+    let first = correlator.active_correlations();
+    let second = correlator.active_correlations();
+    assert_eq!(pair_names(&first), pair_names(&second));
+    assert_eq!(correlator.snapshot_builds, 1);
+    let _ = correlator.ingest(&[], T0 + 300_000);
+    let _ = correlator.active_correlations();
+    assert_eq!(correlator.snapshot_builds, 2);
+}
+
+#[test]
+fn correlation_from_an_older_producer_has_no_test_fields() {
+    // A pre-0.52 daemon wrote none of the five test fields.
+    let older = r#"{
+            "source": {"finding_type": "n_plus_one_sql", "service": "a", "template": "t"},
+            "target": {"finding_type": "pool_saturation", "service": "b", "template": "t"},
+            "co_occurrence_count": 6,
+            "source_total_occurrences": 8,
+            "confidence": 0.75,
+            "median_lag_ms": 120.0,
+            "first_seen": "2025-01-01T00:00:00Z",
+            "last_seen": "2025-01-01T00:05:00Z"
+        }"#;
+    let c: CrossTraceCorrelation = serde_json::from_str(older).unwrap();
+    assert!(c.expected_co_occurrences.is_none());
+    assert!(c.lift.is_none());
+    assert!(c.p_value.is_none());
+    assert!(c.q_value.is_none());
+    assert!(c.approximate.is_none());
+    let json = serde_json::to_string(&c).unwrap();
+    for key in [
+        "expected_co_occurrences",
+        "lift",
+        "p_value",
+        "q_value",
+        "approximate",
+    ] {
+        assert!(!json.contains(key), "{key} must be omitted: {json}");
+    }
 }
