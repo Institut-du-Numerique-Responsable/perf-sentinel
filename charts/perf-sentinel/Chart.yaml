@@ -6,8 +6,8 @@ description: |
   pool saturation, serialized parallelizable calls, fanout. Scores I/O
   intensity per endpoint (GreenOps).
 type: application
-version: 0.51.1
-appVersion: "0.51.1"
+version: 0.52.0
+appVersion: "0.52.0"
 kubeVersion: ">=1.24.0-0"
 home: https://github.com/Institut-du-Numerique-Responsable/perf-sentinel
 icon: https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/logo/logo-horizontal.svg
@@ -37,10 +37,10 @@ annotations:
       url: https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/docs/HELM-DEPLOYMENT.md
   artifacthub.io/changes: |
     - kind: changed
-      description: "appVersion 0.51.1. The image is built with serde_json 1.0.157, which fixes RUSTSEC-2026-0649 and RUSTSEC-2026-0650: a crafted JSON input could overflow the daemon's stack. The share card says observed instead of measured. No chart value or template changes."
+      description: "appVersion 0.52.0. Cross-trace correlations are published on the q-value of a stratified coincidence test, controlled by [daemon.correlation] fdr_alpha and fdr_method, and min_confidence is deprecated. Acknowledgments take an optional kind. The commented [daemon.correlation] example documents fdr_alpha and fdr_method. No value or template changes."
   artifacthub.io/images: |
     - name: perf-sentinel
-      image: ghcr.io/institut-du-numerique-responsable/perf-sentinel:0.51.1
+      image: ghcr.io/institut-du-numerique-responsable/perf-sentinel:0.52.0
       platforms:
         - linux/amd64
         - linux/arm64
