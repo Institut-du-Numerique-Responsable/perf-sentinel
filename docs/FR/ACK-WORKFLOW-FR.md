@@ -212,7 +212,7 @@ intentional, other, puis retour à false positive) et `←` au précédent.
 
 ```bash
 perf-sentinel query --daemon http://localhost:4318 inspect
-# Sur un finding, appuyer sur 'a' → modale → remplir reason → Tab → ←/→ pour choisir un type → Tab vers Submit → Enter
+# Sur un finding, appuyer sur 'a' → modale → remplir reason → Tab → ←/→ pour choisir un type → Tab trois fois (Expires, By, Submit) → Enter
 ```
 
 `a` et `u` sont sans effet en mode batch (`inspect --input`) puisque

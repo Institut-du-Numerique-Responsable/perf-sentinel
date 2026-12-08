@@ -1880,6 +1880,32 @@ fn space_cycles_kind_and_types_nothing() {
 
 #[cfg(feature = "daemon")]
 #[test]
+fn space_still_types_into_the_text_fields() {
+    for field in [
+        AckFormField::Reason,
+        AckFormField::Expires,
+        AckFormField::By,
+    ] {
+        let mut modal = AckModalState::default();
+        modal.open_ack("sig".to_string());
+        modal.reason_buf.clear();
+        modal.by_buf.clear();
+        modal.focus = field;
+        for c in ['a', ' ', 'b'] {
+            let _ = handle_modal_key(&mut modal, KeyCode::Char(c));
+        }
+        let buf = match field {
+            AckFormField::Reason => &modal.reason_buf,
+            AckFormField::Expires => &modal.expires_buf,
+            _ => &modal.by_buf,
+        };
+        assert_eq!(buf, "a b", "{field:?}");
+        assert_eq!(modal.kind, None, "{field:?} must not cycle the kind");
+    }
+}
+
+#[cfg(feature = "daemon")]
+#[test]
 fn other_chars_on_kind_are_ignored() {
     let mut modal = ack_modal_focused_on_kind();
     let _ = handle_modal_key(&mut modal, KeyCode::Right);

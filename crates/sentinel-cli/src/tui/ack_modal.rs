@@ -122,10 +122,10 @@ impl AckModalState {
         self.focus = step_focus(self.focus_cycle(), self.focus, -1_isize);
     }
 
-    /// Move the kind along [`KIND_ORDER`], wrapping at both ends. Only
-    /// the sign of `step` counts. From unset, forward lands on the first
-    /// kind and backward on the last. Once set, the kind never goes
-    /// back to unset.
+    /// Move the kind along [`KIND_ORDER`], wrapping at both ends. A
+    /// positive `step` is forward, otherwise backward. From unset, forward
+    /// lands on the first kind and backward on the last. Once set, the
+    /// kind never goes back to unset.
     pub fn cycle_kind(&mut self, step: isize) {
         let len = KIND_ORDER.len();
         let current = self

@@ -3,7 +3,7 @@
 #
 # Showcases the live TUI ack flow exposed by `perf-sentinel query
 # inspect` (since 0.5.24): the user navigates to a finding, presses
-# `a` to open the ack modal, fills reason + expires + by, submits,
+# `a` to open the ack modal, fills reason + kind + expires + by, submits,
 # and the finding moves out of the active list. The companion `u`
 # key (revoke) is not exercised here because one screenshot per
 # action keeps the tape compact, but the modal renders the same way.

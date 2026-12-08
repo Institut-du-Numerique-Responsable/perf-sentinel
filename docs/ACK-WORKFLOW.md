@@ -204,7 +204,7 @@ positive) and `←` to the previous one.
 
 ```bash
 perf-sentinel query --daemon http://localhost:4318 inspect
-# Press 'a' on a finding → modal → fill reason → Tab → ←/→ to pick a kind → Tab to Submit → Enter
+# Press 'a' on a finding → modal → fill reason → Tab → ←/→ to pick a kind → Tab three times (Expires, By, Submit) → Enter
 ```
 
 `a` and `u` are no-op in batch mode (`inspect --input`) since
