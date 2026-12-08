@@ -67,7 +67,7 @@ An entry follows this template. The heading is the author-year key, identical in
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_dark.svg">
-  <img alt="Sources map: the six stages of the chain, from ingestion to the statistics of the correlator and the Hub, each tied to the registry domain behind it and to the status most of its entries carry. Energy E and the statistics rest on peer-reviewed work, detection quality on one peer-reviewed study of developer triage, intensity I and PUE on datasets, embodied M on standards and guidance. Ingestion has no domain, and the judgement factors feed every stage but ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map.svg">
+  <img alt="Sources map: the six stages of the chain, from ingestion to the statistics of the correlator and the Hub, each tied to the registry domain behind it and to the status most of its entries carry. Energy E and the statistics rest on peer-reviewed work, detection quality on peer-reviewed reports of developer triage and static-analysis use, intensity I and PUE on datasets, embodied M on standards and guidance. Ingestion has no domain, and the judgement factors feed every stage but ingestion." src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map.svg">
 </picture>
 
 ## What Perf Sentinel does not claim to know
@@ -636,7 +636,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 ## Statistics: correlation, rates and proportions
 
-*Used for:* the cross-trace correlator and the Hub statistics.
+*Used for:* the cross-trace correlator, the Hub statistics and the Hub's detector precision.
 
 ### Benjamini, Yekutieli 2001
 
@@ -646,6 +646,15 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Establishes:** When the test statistics are positively regression dependent on the subset of true null hypotheses (PRDS), the Benjamini-Hochberg step-up procedure controls the false discovery rate at (m0/m)·q or less, discrete statistics included (Theorem 1.2). Run with q divided by the sum of 1/i for i from 1 to m, it controls the rate under any dependence (Theorem 1.3).
 - **Used in Perf Sentinel for:** `fdr_method = "bh"` and `"by"` of the cross-trace correlator, `stats::q_values` in `detect/correlate_cross/stats.rs`, [04-DETECTION.md, significance test and publication](design/04-DETECTION.md#significance-test-and-publication), [LIMITATIONS.md, cross-trace correlation](LIMITATIONS.md#cross-trace-correlation).
 - **Does not support:** a proof that the correlator's coincidence counts are PRDS (pairs that share a source share its count), or a false discovery rate across successive snapshots.
+
+### Brown, Cai, DasGupta 2001
+
+- **Citation:** L. D. Brown, T. T. Cai, A. DasGupta, "Interval Estimation for a Binomial Proportion", Statistical Science 16(2), pp. 101-133, 2001. doi:10.1214/ss/1009213286
+- **Status:** peer-reviewed journal
+- **Read:** some sections, the abstract on JSTOR and section 5, "Concluding Remarks", p. 115 of the published PDF in an archived author copy, checked 2026-12.
+- **Establishes:** For a binomial proportion, the authors recommend the Wilson or the equal-tailed Jeffreys prior interval when n ≤ 40 and the Agresti-Coull interval when n ≥ 40, and they advise against the standard Wald interval, whose performance they find poor (section 5, p. 115).
+- **Used in Perf Sentinel for:** the interval around the Hub's observed detector precision, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
+- **Does not support:** an interval for the findings nobody acknowledged: it treats the counted acks as binomial trials, which a voluntary, self-selected set of acks is not.
 
 ### Donges et al. 2016
 
@@ -665,9 +674,27 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Used in Perf Sentinel for:** `lift` of the cross-trace correlator, [04-DETECTION.md, significance test and publication](design/04-DETECTION.md#significance-test-and-publication).
 - **Does not support:** the correlator's lift as a contingency-table ratio: it is the coincidence analogue, observed co-occurrences over the count expected by chance.
 
+### Wilson 1927
+
+- **Citation:** E. B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference", Journal of the American Statistical Association 22(158), pp. 209-212, 1927. doi:10.1080/01621459.1927.10502953
+- **Status:** peer-reviewed journal
+- **Read:** page checked 2026-12, the Crossref record of the article. The text was not read.
+- **Establishes:** The record of the paper the Wilson interval is named after, nothing of its content. What the Hub takes about the interval comes from [Brown, Cai, DasGupta 2001](#brown-cai-dasgupta-2001).
+- **Used in Perf Sentinel for:** the attribution of the interval around the Hub's observed detector precision, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
+- **Does not support:** any property of the interval: the text was not read.
+
 ## Detection quality and developer feedback
 
 *Used for:* detection and the Hub's observed detector precision.
+
+### Bessey et al. 2010
+
+- **Citation:** A. Bessey, K. Block, B. Chelf, A. Chou, B. Fulton, S. Hallem, C. Henri-Gros, A. Kamsky, S. McPeak, D. Engler, "A Few Billion Lines of Code Later: Using Static Analysis to Find Bugs in the Real World", Communications of the ACM 53(2), pp. 66-75, 2010. doi:10.1145/1646353.1646374
+- **Status:** peer-reviewed journal
+- **Read:** full text, the typeset CACM article hosted on the Stanford site, checked 2026-12.
+- **Establishes:** Coverity's users label stored error reports as true errors or false positives, and the labels are reapplied when the same report comes back on a later run. By the authors' account, users who do not understand an error label it false, so a false-positive label can hide a true error. They aim for below 20% false positives on stable checkers.
+- **Used in Perf Sentinel for:** the reading of the `false_positive` kind and of the Hub's observed detector precision, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
+- **Does not support:** the `false_positive` kind as a measure of technical error: by the authors' own account, such labels include misunderstood true errors.
 
 ### Imtiaz et al. 2019
 
@@ -677,6 +704,15 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Establishes:** Coverity's triage labels separate "False Positive", an alert wrong through a tool limitation, from "Intentional", a correct alert on code written that way on purpose (section III.A). Across five open-source projects, 15.2% to 56.5% of alerts were triaged at all (section III.C).
 - **Used in Perf Sentinel for:** the three ack kinds, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
 - **Does not support:** a precision over all findings: developers triage only part of the alerts, and an alert that disappears is not a fixed one (section III.B).
+
+### Sadowski et al. 2015
+
+- **Citation:** C. Sadowski, J. van Gogh, C. Jaspan, E. Söderberg, C. Winter, "Tricorder: Building a Program Analysis Ecosystem", IEEE/ACM ICSE 2015, pp. 598-608. doi:10.1109/ICSE.2015.76
+- **Status:** peer-reviewed conference
+- **Read:** full text, the copy hosted by Google Research, checked 2026-12. The IEEE version was not read.
+- **Establishes:** Tricorder calls an effective false positive any report a developer chooses not to act on, whatever its technical correctness (section III.A). Its not-useful rate per analyzer divides NOT USEFUL clicks by NOT USEFUL, PLEASE FIX and APPLY FIX clicks, so a finding nobody clicks on is left out, and a rate of 10% or more puts the analyzer on probation (section IV.E).
+- **Used in Perf Sentinel for:** the Hub's observed detector precision, a share among the findings that got a typed ack, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
+- **Does not support:** a rate over all findings: on average, 93,000 findings a day get 716 PLEASE FIX and 48 NOT USEFUL clicks (section VII), and the paper gives no interval or minimum sample for its 10% rule.
 
 ## Reference frameworks
 
@@ -765,6 +801,7 @@ Every figure of the engine, with its value and the entries it rests on. A `judge
 | 1000 operations, 10 and 0.1 | 1000; 10; 0.1 | `MIN_CALIBRATION_OPS`, `MAX_PLAUSIBLE_FACTOR`, `MIN_PLAUSIBLE_FACTOR` | `calibrate.rs` | E | judgement | "A judgement threshold, not a statistical bound". | — | — | checked |
 | IIS 2, 5, 10 and waste ratio 0.10, 0.30, 0.50 | 2; 5; 10; 0.10; 0.30; 0.50 | `IIS_MODERATE`, `IIS_HIGH`, `IIS_CRITICAL`, `WASTE_RATIO_MODERATE`, `WASTE_RATIO_HIGH`, `WASTE_RATIO_CRITICAL` | `report/interpret.rs` | detection | judgement | Interpretation bands, "heuristic, not empirical". IIS 5 equals `n_plus_one_threshold` and IIS 10 `CRITICAL_OCCURRENCE_THRESHOLD` by choice, waste 0.30 equals `io_waste_ratio_max`. | — | — | checked |
 | ratios 3 and 1.5, saturation 0.9, 2 earlier incidents, share 0.5, factor 2 | — | `HighIntensityRatio`, `MediumIntensityRatio`, `SaturationBoost`, `RecurrenceMinEarlier`, `RecurrenceHighShare`, `RecurrenceHighFactor` | Hub, [`Links/IncidentLinkRules.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Links/IncidentLinkRules.cs) | detection | judgement | Incident link rules of the Hub, no source. | — | — | not checked by CI |
+| 5 typed acks | 5 | `DetectorPrecision.MinTypedAcks` | Hub, `Recaps/DetectorPrecision.cs` | detection | judgement | Typed acks a detector needs before the Hub shows its observed precision. A spec choice, no source. | — | — | not checked by CI |
 | carbon = E × PUE × I + M | — | `carbon formula` | `score/carbon.rs` | model | sourced | The SCI frame of the Green Software Foundation: operational emissions, here energy times PUE times grid intensity, plus embodied emissions M. | [Green Software Foundation 2024](#green-software-foundation-2024) | — | not checked by CI |
 | 95 % interval, value ÷ k to value × k, k = GSD² | ghg_lognormal_bounds_v1 | `UNCERTAINTY_MODEL` | `score/uncertainty.rs` | model | sourced | The log-normal convention of the GHG Protocol uncertainty guidance, whose approximate 95 % geometric interval runs from the mean ÷ GSD² to the mean × GSD². | [GHG Protocol 2011](#ghg-protocol-2011) | [GHG Protocol 2011](#ghg-protocol-2011) | not checked by CI |
 
