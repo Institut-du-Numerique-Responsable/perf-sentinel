@@ -54,7 +54,7 @@ Sleep 2s
 Show
 
 # 1. Create the first ack and screenshot the standalone success footer.
-Type "perf-sentinel ack create --signature n_plus_one_sql:order-svc:_api_v1_orders:0123456789abcdef0123456789abcdef --reason 'Known intentional N+1 in checkout, JIRA-1234' --expires 7d --by alice@example.com"
+Type "perf-sentinel ack create --signature n_plus_one_sql:order-svc:_api_v1_orders:0123456789abcdef0123456789abcdef --reason 'Known intentional N+1 in checkout, JIRA-1234' --kind intentional --expires 7d --by alice@example.com"
 Sleep 600ms
 Enter
 Sleep 2500ms
@@ -62,7 +62,8 @@ Screenshot docs/img/ack/cli-create.png
 Sleep 1500ms
 
 # 2. Two more creates back-to-back, no clear: the terminal accumulates.
-Type "perf-sentinel ack create --signature slow_sql:payment-svc:_internal_balance:fedcba9876543210fedcba9876543210 --reason 'Slow batch SQL pending optimisation' --expires 30d --by bob@example.com"
+# The last one carries no kind, like an ack written before kinds existed.
+Type "perf-sentinel ack create --signature slow_sql:payment-svc:_internal_balance:fedcba9876543210fedcba9876543210 --reason 'Slow batch SQL pending optimisation' --kind other --expires 30d --by bob@example.com"
 Sleep 600ms
 Enter
 Sleep 1500ms
