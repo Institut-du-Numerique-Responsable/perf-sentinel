@@ -23,7 +23,7 @@ let browser;
 let EXPECT;
 before(async () => {
   server = await startServer();
-  browser = await chromium.launch();
+  browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
   EXPECT = process.env.ENGINE_DIR ? fromData(loadSiteData(process.env.ENGINE_DIR)) : await fromPages();
 });
 after(async () => {
