@@ -2698,12 +2698,7 @@ fn toml_baseline_fixture(sig: &str) -> ResolvedTomlAck {
 /// Build a POST `/api/findings/{sig}/ack` request with an empty
 /// JSON body and no auth headers.
 fn post_ack_request(sig: &str) -> Request<Body> {
-    Request::builder()
-        .method("POST")
-        .uri(format!("/api/findings/{sig}/ack"))
-        .header("Content-Type", "application/json")
-        .body(Body::from("{}"))
-        .unwrap()
+    post_ack_with_body(sig, "{}")
 }
 
 /// Build a POST `/api/findings/{sig}/ack` request carrying `body`, no
@@ -3229,7 +3224,7 @@ async fn list_acks_with_include_toml_lists_both_sources() {
     assert!(baseline.get("expires_at").is_none());
 }
 
-/// Acks `sig` with `body`, then lists the daemon acks.
+/// Acks a freshly seeded finding with `body`, then lists the daemon acks.
 async fn ack_with_body_and_list(body: &str) -> (StatusCode, Vec<serde_json::Value>) {
     let (_dir, store) = fresh_ack_store().await;
     let state = make_state_with_acks(Some(store), HashMap::new(), None).await;
@@ -3284,6 +3279,43 @@ async fn ack_endpoint_without_kind_lists_no_kind() {
     let (status, list) = ack_with_body_and_list(r#"{"reason":"r"}"#).await;
     assert_eq!(status, StatusCode::CREATED);
     assert!(list[0].get("kind").is_none(), "{:?}", list[0]);
+}
+
+#[tokio::test]
+async fn re_acking_after_a_delete_lists_the_latest_kind() {
+    let (_dir, store) = fresh_ack_store().await;
+    let state = make_state_with_acks(Some(store), HashMap::new(), None).await;
+    let sig = seed_finding(&state, "order-svc").await;
+    let app = query_api_router(state);
+
+    let first = post_ack_with_body(&sig, r#"{"kind":"false_positive"}"#);
+    assert_eq!(status_of(&app, first).await, StatusCode::CREATED);
+    assert_eq!(
+        status_of(&app, delete_ack_request(&sig)).await,
+        StatusCode::NO_CONTENT
+    );
+    let second = post_ack_with_body(&sig, r#"{"kind":"intentional"}"#);
+    assert_eq!(status_of(&app, second).await, StatusCode::CREATED);
+
+    let list = list_acks(&app, "/api/acks").await;
+    assert_eq!(list.len(), 1, "{list:?}");
+    assert_eq!(list[0]["kind"], "intentional");
+}
+
+#[tokio::test]
+async fn daemon_rows_of_the_include_toml_listing_carry_their_kind() {
+    let (_dir, store) = fresh_ack_store().await;
+    let toml = HashMap::from([(TOML_SIG.to_string(), toml_baseline_fixture(TOML_SIG))]);
+    let state = make_state_with_acks(Some(store), toml, None).await;
+    let sig = seed_finding(&state, "order-svc").await;
+    let app = query_api_router(state);
+    let acked = post_ack_with_body(&sig, r#"{"kind":"other"}"#);
+    assert_eq!(status_of(&app, acked).await, StatusCode::CREATED);
+
+    let list = list_acks(&app, "/api/acks?include_toml=true").await;
+    let daemon = list.iter().find(|a| a["signature"] == sig).unwrap();
+    assert_eq!(daemon["source"], "daemon");
+    assert_eq!(daemon["kind"], "other");
 }
 
 #[tokio::test]

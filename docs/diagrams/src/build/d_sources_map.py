@@ -27,11 +27,11 @@ W = 960
 TITLE_FR = "Les sources de chaque étape de la chaîne"
 DESC_FR = ("Six étapes, de l'ingestion aux statistiques du corrélateur et du Hub, chacune reliée au domaine de docs/SOURCES.md qui "
            "la soutient et au statut que portent la plupart de ses entrées. L'ingestion et la normalisation "
-           "n'ont pas de domaine. L'énergie E s'appuie sur des travaux à comité de lecture : mesure de l'énergie, "
+           "n'ont pas de domaine. L'énergie E s'appuie sur des travaux évalués par les pairs : mesure de l'énergie, "
            "modèles de puissance, énergie des bases de données. L'intensité I et le PUE s'appuient sur des jeux "
            "de données, les valeurs de PUE sur des rapports des fournisseurs et de l'Uptime Institute. Le carbone "
            "embarqué M s'appuie sur des normes et des guides, l'enveloppe Boavizta sur une documentation d'outil. "
-           "Les statistiques s'appuient sur des travaux à comité de lecture, la qualité de la détection sur une "
+           "Les statistiques s'appuient sur des travaux évalués par les pairs, la qualité de la détection sur une "
            "seule étude évaluée par les pairs, consacrée au tri des alertes par les développeurs. Les facteurs "
            "de jugement, choix propres à Perf Sentinel, alimentent la détection, E, I et le PUE, M et les "
            "règles d'incident du Hub.")

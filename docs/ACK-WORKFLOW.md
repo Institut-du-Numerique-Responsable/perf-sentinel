@@ -67,7 +67,7 @@ optional expiration timestamps.
 ```bash
 curl -X POST http://daemon:4318/api/findings/<sig>/ack \
   -H "Content-Type: application/json" \
-  -d '{"by":"alice","reason":"deferred","kind":"intentional","expires_at":"2026-05-11T00:00:00Z"}'
+  -d '{"by":"alice","reason":"kept on purpose, see ADR-0042","kind":"intentional","expires_at":"2026-05-11T00:00:00Z"}'
 ```
 
 When auth is enabled server-side (`[daemon.ack] api_key`), add
