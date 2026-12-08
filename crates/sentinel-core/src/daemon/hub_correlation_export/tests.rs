@@ -170,19 +170,19 @@ fn an_episode_keeps_the_peak_lift_and_the_lowest_q_value() {
     let mut tracker = EpisodeTracker::new(WINDOW, MAX_CLOSED);
     tracker.observe(&[tested(T0, Some(3.0), Some(0.01), Some(false))], T0);
     tracker.observe(
-        &[tested(T0 + 1_000, Some(2.0), Some(0.001), Some(false))],
+        &[tested(T0 + 1_000, Some(4.0), Some(0.001), Some(false))],
         T0 + 1_000,
     );
 
     let queued = tracker.observe(
-        &[tested(T0 + 60_000, Some(4.0), Some(0.02), Some(true))],
+        &[tested(T0 + 60_000, Some(2.5), Some(0.02), Some(true))],
         T0 + 60_000,
     );
 
     let sent = &queued[0];
     assert_eq!(Some(4.0), sent.peak_lift);
     assert_eq!(Some(0.001), sent.min_q_value);
-    assert_eq!(Some(4.0), sent.last_lift);
+    assert_eq!(Some(2.5), sent.last_lift);
     assert_eq!(Some(0.02), sent.last_q_value);
     assert_eq!(Some(true), sent.last_approximate);
 }
