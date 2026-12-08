@@ -394,15 +394,15 @@ tourner le daemon en HTTP en clair.
 
 ### Qui vit où
 
-| Élément                                          | Mode | Détails                                                                                                      |
-|--------------------------------------------------|------|--------------------------------------------------------------------------------------------------------------|
-| Badge statut daemon dans la barre du haut        | Live | Trois états : `Connected` (vert), `Authentication required` (orange), `Disconnected` / `Unreachable` (rouge) |
-| Bouton de rafraîchissement dans la barre du haut | Live | Récupère à nouveau `/api/status`, `/api/acks`, et réaffiche l'état live                                      |
-| Boutons par ligne `Ack` / `Revoke`               | Live | Cachés en mode statique via CSS, révélés sous `body.ps-live`                                                 |
-| Bascule `Show acknowledged`                      | Live | Filtre la liste statique des findings contre l'ensemble live `/api/acks`                                     |
-| Panneau Acknowledgments                          | Live | Nouvel onglet `Acks` listant les acks daemon (paginé à 1000, plafond du daemon)                              |
+| Élément                                          | Mode | Détails                                                                                                             |
+|--------------------------------------------------|------|---------------------------------------------------------------------------------------------------------------------|
+| Badge statut daemon dans la barre du haut        | Live | Trois états : `Connected` (vert), `Authentication required` (orange), `Disconnected` / `Unreachable` (rouge)        |
+| Bouton de rafraîchissement dans la barre du haut | Live | Récupère à nouveau `/api/status`, `/api/acks`, et réaffiche l'état live                                             |
+| Boutons par ligne `Ack` / `Revoke`               | Live | Cachés en mode statique via CSS, révélés sous `body.ps-live`                                                        |
+| Bascule `Show acknowledged`                      | Live | Filtre la liste statique des findings contre l'ensemble live `/api/acks`                                            |
+| Panneau Acknowledgments                          | Live | Nouvel onglet `Acks` listant les acks daemon (paginé à 1000, plafond du daemon)                                     |
 | Modale d'authentification                        | Live | Déclenchée par le premier 401 sur un appel en écriture, ou sur `/api/status` sous `require_read_key` jusqu'au refus |
-| Modale d'acquittement                            | Live | Déclenchée par `Ack`. Champs : reason (requis), expires (Never / 24h / 7d / 30d), by (optionnel)             |
+| Modale d'acquittement                            | Live | Déclenchée par `Ack`. Champs : reason (requis), kind (requis), expires (Never / 24h / 7d / 30d), by (optionnel)     |
 
 ### Limitations
 

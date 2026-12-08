@@ -1274,6 +1274,7 @@ test("45. a read key refused on an ack stays stored, and the prompt then takes t
   const ack = async () => {
     await page.locator("#findings-list .ps-fin-action-btn").first().click();
     await page.locator("#ack-modal-reason").fill("tracked in ops/1234");
+    await page.locator("#ack-modal-kind").selectOption("other");
     await page.locator("#ack-modal-submit").click();
   };
 
@@ -1335,7 +1336,7 @@ test("46. through the Hub relay, the report lists, acks and revokes with the ses
       return;
     }
     if (request.url().endsWith("/revoke")) acks.splice(acks.findIndex((a) => a.signature === body.signature), 1);
-    else acks.push({ signature: body.signature, by: "alice", reason: body.reason, at: "2026-10-16T10:00:00Z" });
+    else acks.push({ signature: body.signature, by: "alice", reason: body.reason, kind: body.kind, at: "2026-10-16T10:00:00Z" });
     await route.fulfill({ status: 204 });
   });
   const status = page.locator("#ps-daemon-status-text");
@@ -1349,18 +1350,21 @@ test("46. through the Hub relay, the report lists, acks and revokes with the ses
   await button.click();
   await expect(page.locator("#ack-modal-by")).toBeHidden();
   await page.locator("#ack-modal-reason").fill("tracked in ops/1234");
+  await page.locator("#ack-modal-kind").selectOption("intentional");
   await page.locator("#ack-modal-submit").click();
   await expect(page.locator("#ack-modal")).toBeHidden();
   expect(writes[0].url).toMatch(/\/api\/sources\/demo\/acks$/);
   expect(writes[0].headers["x-api-key"]).toBeUndefined();
   expect(writes[0].body.reason).toBe("tracked in ops/1234");
   expect(writes[0].body.by).toBeUndefined();
+  expect(writes[0].body.kind).toBe("intentional");
   expect(typeof writes[0].body.signature).toBe("string");
 
   page.once("dialog", (dialog) => dialog.accept());
   await page.goto("/dashboard-relay.html#acknowledgments");
   await expect(page.locator("#acks-body tr")).toHaveCount(1);
   await expect(page.locator("#acks-body")).toContainText("alice");
+  await expect(page.locator("#acks-body tr td").nth(2)).toHaveText("Intentional");
   await page.locator("#acks-body .ps-fin-action-btn.revoke").first().click();
   await expect(page.locator("#acks-body tr")).toHaveCount(0);
   expect(writes[1].url).toMatch(/\/acks\/revoke$/);
@@ -1370,7 +1374,75 @@ test("46. through the Hub relay, the report lists, acks and revokes with the ses
   await page.locator("#tab-findings").click();
   await page.locator("#findings-list .ps-fin-action-btn").first().click();
   await page.locator("#ack-modal-reason").fill("no rights");
+  await page.locator("#ack-modal-kind").selectOption("false_positive");
   await page.locator("#ack-modal-submit").click();
   await expect(page.locator("#ack-modal-error")).toHaveText("You may not acknowledge findings at this source.");
   await expect(page.locator("#auth-modal")).toBeHidden();
+});
+
+test("47. the ack modal refuses to submit without a kind", async ({ page }) => {
+  // The kind has no default: a preselected value would put a verdict in the
+  // operator's mouth. Submit must say so and leave the modal open.
+  await page.goto("/dashboard-demo.html#findings");
+  await page.waitForSelector("[role=tablist]");
+  test.skip(await page.locator("#findings-list .ps-fin-action-btn").count() === 0,
+    "demo fixture is not in live mode");
+
+  await page.locator("#findings-list .ps-fin-action-btn:not(.revoke)").first().click();
+  const kind = page.locator("#ack-modal-kind");
+  await expect(kind).toHaveValue("");
+  await expect(page.getByLabel("Kind")).toHaveCount(1);
+  await page.locator("#ack-modal-reason").fill("tracked in ops/1234");
+  await page.locator("#ack-modal-submit").click();
+  await expect(page.locator("#ack-modal-error")).toContainText("Kind is required.");
+  await expect(page.locator("#ack-modal")).toBeVisible();
+  await expect(kind, "the refusal moves focus to the missing field").toBeFocused();
+
+  // Reopening starts unset again, even after a kind was chosen.
+  await kind.selectOption("other");
+  await page.locator("#ack-modal-cancel").click();
+  await page.locator("#findings-list .ps-fin-action-btn:not(.revoke)").first().click();
+  await expect(kind).toHaveValue("");
+});
+
+test("48. the ack modal sends the chosen kind, and the acks table shows it", async ({ page }) => {
+  await page.goto("/dashboard-demo.html#findings");
+  await page.waitForSelector("[role=tablist]");
+  test.skip(await page.locator("#findings-list .ps-fin-action-btn").count() === 0,
+    "demo fixture is not in live mode");
+  // The demo mock answers in-page, before the network, so page.route never
+  // sees the POST: spy on the fetch the dashboard calls instead.
+  await page.evaluate(() => {
+    const inner = window.fetch;
+    (window as any).__ackBodies = [];
+    window.fetch = (input: any, init?: any) => {
+      const url = typeof input === "string" ? input : input.url;
+      if (/\/api\/findings\/[^/]+\/ack$/.test(url) && init && init.method === "POST") {
+        (window as any).__ackBodies.push(JSON.parse(init.body));
+      }
+      return inner(input, init);
+    };
+  });
+
+  await page.locator("#findings-list .ps-fin-action-btn:not(.revoke)").first().click();
+  const sig = await page.locator("#ack-modal-sig").inputValue();
+  await page.locator("#ack-modal-reason").fill("kept on purpose");
+  // Keyboard only: focus the select and type the option's first letter,
+  // which picks it on every platform (arrow keys open the menu on macOS).
+  await page.locator("#ack-modal-kind").focus();
+  await page.keyboard.press("i");
+  await expect(page.locator("#ack-modal-kind")).toHaveValue("intentional");
+  await page.locator("#ack-modal-submit").click();
+  await expect(page.locator("#ack-modal")).toBeHidden();
+  const bodies = await page.evaluate(() => (window as any).__ackBodies);
+  expect(bodies).toHaveLength(1);
+  expect(bodies[0].kind).toBe("intentional");
+
+  await page.locator("#tab-acknowledgments").click();
+  await expect(page.locator("#acks-table thead th").nth(2)).toHaveText(/^Kind/);
+  const row = page.locator("#acks-body tr", { hasText: sig });
+  await expect(row.locator("td").nth(2)).toHaveText("Intentional");
+  // A pre-kind ack, or one whose kind this page does not know, shows "-".
+  const untyped = page.locator("#acks-body tr", { hasText: "redundant_sql:payment-svc" });
+  await expect(untyped.locator("td").nth(2)).toHaveText("-");
 });

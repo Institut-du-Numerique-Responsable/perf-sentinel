@@ -2114,6 +2114,37 @@ fn template_finding_action_button_default_label_is_ack() {
 }
 
 #[test]
+fn live_ack_modal_offers_the_three_kinds() {
+    let f = finding("t1", "svc", "/ep", "SELECT 1");
+    let report = minimal_report(vec![f]);
+    let mut options = opts("normal.json", None);
+    options.daemon_url = Some("http://localhost:4318".to_string());
+    let (html, _) = render(&report, &[], &options);
+    for needle in [
+        r#"<label for="ack-modal-kind">"#,
+        r#"<select id="ack-modal-kind" required>"#,
+        r#"<option value="" selected>Choose a kind</option>"#,
+        r#"value="false_positive""#,
+        r#"value="intentional""#,
+        r#"value="other""#,
+        "False positive: the pattern is not there, the detector is wrong",
+        "Intentional: the pattern is real and kept on purpose",
+        "Other: deferred, duplicate, out of scope",
+        "Kind is required.",
+    ] {
+        assert!(html.contains(needle), "ack modal is missing {needle}");
+    }
+}
+
+#[test]
+fn acks_table_has_a_kind_column_after_by() {
+    assert!(TEMPLATE.contains(
+        r#"<th scope="col" style="width: 140px;">By</th><th scope="col" style="width: 130px;">Kind</th>"#
+    ));
+    assert!(TEMPLATE.contains("var ACK_KIND_LABELS = {"));
+}
+
+#[test]
 fn ack_toast_offers_undo_without_confirm() {
     // A successful POST ack shows a toast with a direct Undo button.
     // The classic Revoke path keeps its confirmation dialog.

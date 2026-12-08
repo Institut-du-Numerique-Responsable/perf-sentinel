@@ -369,15 +369,15 @@ the daemon on cleartext HTTP.
 
 ### What lives where
 
-| Element                          | Mode | Details                                                                                                     |
-|----------------------------------|------|-------------------------------------------------------------------------------------------------------------|
-| Top bar daemon status badge      | Live | Three states: `Connected` (green), `Authentication required` (orange), `Disconnected` / `Unreachable` (red) |
-| Top bar refresh button           | Live | Re-fetches `/api/status`, `/api/acks`, and re-renders the live state                                        |
-| Per-row `Ack` / `Revoke` buttons | Live | Hidden in static mode via CSS, revealed under `body.ps-live`                                                |
-| `Show acknowledged` toggle       | Live | Filters the static findings list against the live `/api/acks` set                                           |
-| Acknowledgments panel            | Live | New tab `Acks` listing the daemon-side acks (paginated at 1000, daemon cap)                                 |
-| Authentication modal             | Live | Triggered by the first 401 on a write call, or on `/api/status` under `require_read_key` until declined     |
-| Acknowledgment modal             | Live | Triggered by `Ack`. Form fields: reason (required), expires (Never / 24h / 7d / 30d), by (optional)         |
+| Element                          | Mode | Details                                                                                                              |
+|----------------------------------|------|----------------------------------------------------------------------------------------------------------------------|
+| Top bar daemon status badge      | Live | Three states: `Connected` (green), `Authentication required` (orange), `Disconnected` / `Unreachable` (red)          |
+| Top bar refresh button           | Live | Re-fetches `/api/status`, `/api/acks`, and re-renders the live state                                                 |
+| Per-row `Ack` / `Revoke` buttons | Live | Hidden in static mode via CSS, revealed under `body.ps-live`                                                         |
+| `Show acknowledged` toggle       | Live | Filters the static findings list against the live `/api/acks` set                                                    |
+| Acknowledgments panel            | Live | New tab `Acks` listing the daemon-side acks (paginated at 1000, daemon cap)                                          |
+| Authentication modal             | Live | Triggered by the first 401 on a write call, or on `/api/status` under `require_read_key` until declined              |
+| Acknowledgment modal             | Live | Triggered by `Ack`. Form fields: reason (required), kind (required), expires (Never / 24h / 7d / 30d), by (optional) |
 
 ### Limitations
 

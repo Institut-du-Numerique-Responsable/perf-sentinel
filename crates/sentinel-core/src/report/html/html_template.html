@@ -965,7 +965,7 @@
   <div id="panel-acknowledgments" role="tabpanel" aria-labelledby="tab-acknowledgments" class="ps-panel ps-panel-narrow" style="display: none;">
     <div class="ps-card" id="acks-card" style="display: none;">
       <table class="ps-table" id="acks-table">
-        <thead><tr><th>Signature</th><th style="width: 140px;">By</th><th>Reason</th><th style="width: 120px;">Expires</th><th style="width: 90px;"></th></tr></thead>
+        <thead><tr><th scope="col">Signature</th><th scope="col" style="width: 140px;">By</th><th scope="col" style="width: 130px;">Kind</th><th scope="col">Reason</th><th scope="col" style="width: 120px;">Expires</th><th scope="col" style="width: 90px;"></th></tr></thead>
         <tbody id="acks-body"></tbody>
       </table>
     </div>
@@ -1022,12 +1022,19 @@
 <dialog id="ack-modal" class="ps-modal" aria-labelledby="ack-modal-title">
   <button type="button" class="ps-modal-close" id="ack-modal-close" aria-label="Close">x</button>
   <h2 id="ack-modal-title">Acknowledge finding</h2>
-  <form id="ack-modal-form">
+  <form id="ack-modal-form" novalidate>
     <label for="ack-modal-sig">Signature</label>
     <input type="text" id="ack-modal-sig" readonly />
     <p class="ps-modal-scope" id="ack-modal-scope"></p>
     <label for="ack-modal-reason">Reason</label>
     <textarea id="ack-modal-reason" required></textarea>
+    <label for="ack-modal-kind">Kind</label>
+    <select id="ack-modal-kind" required>
+      <option value="" selected>Choose a kind</option>
+      <option value="false_positive">False positive: the pattern is not there, the detector is wrong</option>
+      <option value="intentional">Intentional: the pattern is real and kept on purpose</option>
+      <option value="other">Other: deferred, duplicate, out of scope</option>
+    </select>
     <label for="ack-modal-expires">Expires</label>
     <select id="ack-modal-expires">
       <option value="">Never (permanent)</option>
@@ -6760,6 +6767,14 @@
     }
   }
 
+  // Short forms of the modal's kind labels. An ack written before kinds,
+  // or with a kind this page does not know, shows "-".
+  var ACK_KIND_LABELS = {
+    false_positive: "False positive",
+    intentional: "Intentional",
+    other: "Other"
+  };
+
   function buildAckRow(ack) {
     var tr = document.createElement("tr");
     var sig = document.createElement("td");
@@ -6768,6 +6783,9 @@
     var by = document.createElement("td");
     by.textContent = ack.by || "-";
     tr.appendChild(by);
+    var kind = document.createElement("td");
+    kind.textContent = Object.prototype.hasOwnProperty.call(ACK_KIND_LABELS, ack.kind) ? ACK_KIND_LABELS[ack.kind] : "-";
+    tr.appendChild(kind);
     var reason = document.createElement("td");
     reason.textContent = ack.reason || "";
     tr.appendChild(reason);
@@ -6844,12 +6862,14 @@
     var sigInput = document.getElementById("ack-modal-sig");
     var reasonInput = document.getElementById("ack-modal-reason");
     var byInput = document.getElementById("ack-modal-by");
+    var kindInput = document.getElementById("ack-modal-kind");
     var err = document.getElementById("ack-modal-error");
     var scope = document.getElementById("ack-modal-scope");
     if (!dlg || !sigInput || !reasonInput) return;
     sigInput.value = sig;
     reasonInput.value = "";
     if (byInput) byInput.value = "";
+    if (kindInput) kindInput.value = "";
     if (err) { err.style.display = "none"; err.textContent = ""; }
     if (scope) {
       var text = ackScopeText(sig);
@@ -6884,17 +6904,24 @@
     var reason = ((document.getElementById("ack-modal-reason") || {}).value || "").trim();
     var expiresValue = (document.getElementById("ack-modal-expires") || {}).value || "";
     var by = ((document.getElementById("ack-modal-by") || {}).value || "").trim();
+    var kind = (document.getElementById("ack-modal-kind") || {}).value || "";
     var err = document.getElementById("ack-modal-error");
     if (!sig) return;
-    if (!reason) {
-      if (err) { err.textContent = "Reason is required."; err.style.display = "block"; }
-      return;
-    }
-    var body = { reason: reason };
+    if (!reason) return refuseAckModal(err, "ack-modal-reason", "Reason is required.");
+    if (!kind) return refuseAckModal(err, "ack-modal-kind", "Kind is required.");
+    var body = { reason: reason, kind: kind };
     if (by) body.by = by;
     var expiresIso = expiresIsoFromShortcut(expiresValue);
     if (expiresIso) body.expires_at = expiresIso;
     postAck(sig, body, err);
+  }
+
+  // The form is novalidate so the message lands in the alert region rather
+  // than a browser bubble; focus moves to the field, as the bubble did.
+  function refuseAckModal(errEl, fieldId, message) {
+    if (errEl) { errEl.textContent = message; errEl.style.display = "block"; }
+    var field = document.getElementById(fieldId);
+    if (field) field.focus();
   }
 
   function postAck(sig, body, errEl) {
