@@ -10831,6 +10831,10 @@
         const table = wrap.querySelector('table');
         table.classList.add('precision-table');
         table.setAttribute('aria-labelledby', 'recap-h-precision');
+        // Wider than a phone: a tab stop, so the keyboard can scroll it too, named as its table is.
+        wrap.setAttribute('role', 'region');
+        wrap.setAttribute('tabindex', '0');
+        wrap.setAttribute('aria-labelledby', 'recap-h-precision');
         return wrap;
     }
 
