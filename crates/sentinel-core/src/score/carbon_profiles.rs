@@ -449,12 +449,12 @@ pub(crate) static FLAT_YEAR_PROFILES: &[(&str, [f64; 24])] = &[
     // Belgium (europe-west1): nuclear + gas. Moderate diurnal variation.
     // Nuclear provides ~50% baseload and gas fills the rest.
     // Shape: ENTSO-E, Elia. Level renormalized to the Ember annual row
-    // of the carbon table. Annual: 109.3.
+    // of the carbon table. Annual: 151.3.
     (
         "europe-west1",
         [
-            97.4, 93.9, 91.6, 89.9, 93.9, 101.5, 113.1, 121.8, 122.9, 118.8, 114.8, 110.2, 107.2,
-            104.4, 105.5, 110.2, 118.8, 126.4, 128.7, 122.9, 116.0, 110.2, 103.2, 99.8,
+            134.8, 130.0, 126.8, 124.4, 130.0, 140.5, 156.6, 168.6, 170.1, 164.5, 158.9, 152.5,
+            148.4, 144.5, 146.0, 152.5, 164.5, 175.0, 178.2, 170.1, 160.6, 152.5, 142.9, 138.1,
         ],
     ),
     // Finland (europe-north1): nuclear + hydro + wind. Very clean, nearly flat.
@@ -555,12 +555,13 @@ pub(crate) static FLAT_YEAR_PROFILES: &[(&str, [f64; 24])] = &[
     // Australia / Sydney (ap-southeast-2): AEMO NEM, coal + solar.
     // High coal baseload with midday solar dip. Australia is UTC+10/11,
     // so local midday is ~01-03 UTC.
-    // Source: AEMO NEM, OpenNEM (2022-2024). Annual: 550.
+    // Shape: AEMO NEM, OpenNEM (2022-2024). Level renormalized to the
+    // Ember annual row of the carbon table. Annual: 518.0.
     (
         "ap-southeast-2",
         [
-            530.0, 520.0, 510.0, 505.0, 515.0, 530.0, 545.0, 555.0, 560.0, 565.0, 570.0, 575.0,
-            575.0, 572.0, 568.0, 562.0, 555.0, 548.0, 545.0, 540.0, 542.0, 545.0, 540.0, 535.0,
+            502.7, 493.2, 483.7, 479.0, 488.5, 502.7, 516.9, 526.4, 531.2, 535.9, 540.6, 545.4,
+            545.4, 542.5, 538.7, 533.1, 526.4, 519.8, 516.9, 512.2, 514.1, 516.9, 512.2, 507.4,
         ],
     ),
     // ── Asia + South America (best-effort) ─────────────────────────
