@@ -1100,6 +1100,11 @@ a.shell-identity[aria-current="page"] {
     font-family: var(--font-mono);
 }
 
+/* Held in every q cell so the digits line up, shown only where the latest test was approximate. */
+.q-approx:not([data-shown]) {
+    visibility: hidden;
+}
+
 /* A sortable column head reads as the header it replaces, plus its arrow: one
    for the sorted column, both, muted, for the others. */
 .sort-head {
@@ -5745,6 +5750,11 @@ a.chip {
     list-style: none;
 }
 
+/* Four columns: the width the sources table holds would scroll this one for nothing. */
+.table.precision-table {
+    min-width: 560px;
+}
+
 .recap-row {
     display: grid;
     grid-template-columns: 26px minmax(0, 1fr) minmax(128px, auto);
@@ -6737,6 +6747,26 @@ a.chip {
     font-size: 12.5px;
     line-height: 1.45;
     color: var(--text-2);
+}
+
+/* A legend that reads as the label of a field, which a fieldset's own padding would indent. */
+legend.field-label {
+    padding: 0;
+}
+
+/* The kind of an ack, once the reason is left behind and no kind is picked: the same red as an invalid field. */
+.share-group[aria-invalid="true"] .choice:not(:hover) {
+    border-color: var(--crit-fg);
+}
+
+/* A group the form does not ask for, as the kind is while only a revoke is ticked. */
+.share-group:disabled .choice {
+    cursor: default;
+    opacity: .55;
+}
+
+.share-group:disabled .choice:hover {
+    border-color: var(--border-2);
 }
 
 .period-row {
