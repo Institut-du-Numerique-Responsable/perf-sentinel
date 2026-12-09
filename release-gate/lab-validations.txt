@@ -938,3 +938,12 @@ v0.51.1	72c67e9	2026-12-07	PASS
 # cluster scenarios, correlation-finding, grafana-dashboard and
 # hub-correlations-push included.
 v0.52.0	b40aa8b	2026-12-08	PASS
+
+# v0.52.1 (2026-12-09), lab 5105c8d, local release binary built from the
+# release branch (d94f6379), no cluster. grid-intensity-2025 (new): analyze
+# with be, europe-west1, au and ap-southeast-2 as default_region, hourly
+# profiles on and off, reads 151.3 and 146.0 for Belgium, 518.0 and 538.7 for
+# Australia. All PASS. Control: the published 0.52.0 macOS arm64 binary fails
+# every leg (109.3, 105.5, 524.6, 568.0). The rest of 0.52.1 is a script fix
+# and documentation, outside the binary.
+v0.52.1	5105c8d	2026-12-09	PASS

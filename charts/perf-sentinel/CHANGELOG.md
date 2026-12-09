@@ -10,6 +10,16 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.52.1]
+
+### Changed
+
+- **`appVersion` moves to `0.52.1`.** The embedded grid intensities are
+  refreshed from Ember's 2025 data: Belgium (`europe-west1`) rises from
+  109.3 to 151.3 gCO2e/kWh, the other national rows move by less than
+  3 percent, and the Belgian and Australian hourly profiles are
+  renormalized. No chart value or template changes.
+
 ## [0.52.0]
 
 ### Changed

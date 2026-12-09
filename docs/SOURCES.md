@@ -341,10 +341,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 ### Ember 2025
 
-- **Citation:** Ember, yearly electricity data, long format, CC BY 4.0. https://ember-energy.org/data/
+- **Citation:** Ember, yearly electricity data, global generation release (one row per country, year and source), CC BY 4.0. https://ember-energy.org/data/
 - **Status:** dataset
-- **Read:** via `scripts/refresh-carbon-data.py`, checked 2026-12.
-- **Establishes:** Generation-based CO2 intensity of electricity per country, latest year per country.
+- **Read:** via `scripts/refresh-carbon-data.py`, the emissions intensity of each country's "Total generation" row, refreshed 2026-12-09.
+- **Establishes:** Generation-based emissions intensity of electricity (gCO2e/kWh) per country, latest year per country.
 - **Used in Perf Sentinel for:** the nationally gridded rows of the annual table (`score/carbon_data.rs`, `CARBON_TABLE_VINTAGE` = `ember-2025`) and the levels of the hourly profiles, [METHODOLOGY.md, operational CO2](METHODOLOGY.md#operational-co2), [design 05, carbon intensity data](design/05-GREENOPS-AND-CARBON.md#carbon-intensity-data).
 - **Does not support:** subnational grids, a consumption-based intensity.
 

@@ -345,10 +345,10 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 ### Ember 2025
 
-- **Référence :** Ember, données électriques annuelles, format long, CC BY 4.0. https://ember-energy.org/data/
+- **Référence :** Ember, données électriques annuelles, publication mondiale de la production (une ligne par pays, année et source), CC BY 4.0. https://ember-energy.org/data/
 - **Statut :** jeu de données
-- **Lecture :** via `scripts/refresh-carbon-data.py`, vérifié en 2026-12.
-- **Établit :** L'intensité CO2 de l'électricité produite, par pays, dernière année disponible pour chaque pays.
+- **Lecture :** via `scripts/refresh-carbon-data.py`, l'intensité d'émissions de la ligne « Total generation » de chaque pays, rafraîchie le 2026-12-09.
+- **Établit :** L'intensité d'émissions de l'électricité produite (gCO2e/kWh), par pays, dernière année disponible pour chaque pays.
 - **Utilisée dans Perf Sentinel pour :** les lignes nationales de la table annuelle (`score/carbon_data.rs`, `CARBON_TABLE_VINTAGE` = `ember-2025`) et les niveaux des profils horaires, [METHODOLOGY-FR.md, CO2 opérationnel](METHODOLOGY-FR.md#co2-opérationnel), [design 05, données d'intensité carbone](design/05-GREENOPS-AND-CARBON-FR.md#données-dintensité-carbone).
 - **Ne soutient pas :** les réseaux infranationaux, une intensité fondée sur la consommation.
 

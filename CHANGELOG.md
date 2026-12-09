@@ -4,6 +4,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.52.1] - 2026-12-09
+
 ### Changed
 
 - The national rows of the embedded grid-intensity table are refreshed from Ember's yearly release, latest year 2025: most rows move by less than 3 percent, and Belgium (`be`, `europe-west1`) rises from 109.3 to 151.3 gCO2e/kWh as its nuclear share fell from 41 to 34 percent of generation. The hourly profiles of Belgium and of Australia (`ap-southeast-2`, whose profile sat 5 percent above the new annual 518.0) keep their shape and are renormalized to the annual value.
@@ -11,6 +13,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 ### Fixed
 
 - `scripts/refresh-carbon-data.py` reads Ember's `release_generation_yearly_global.csv`, the "Total generation" row of each country. Ember stopped updating the long-format file the script read, which made the `refresh-datasets` workflow fail.
+- The TOML examples of `docs/ACK-WORKFLOW.md` and its French mirror carry the `kind` field, the hand-written entry and the `jq` recipe that builds one from a JSON report.
 
 ## [0.52.0] - 2026-12-08
 
