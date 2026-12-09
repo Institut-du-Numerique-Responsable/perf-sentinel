@@ -6,8 +6,8 @@ description: |
   pool saturation, serialized parallelizable calls, fanout. Scores I/O
   intensity per endpoint (GreenOps).
 type: application
-version: 0.52.0
-appVersion: "0.52.0"
+version: 0.52.1
+appVersion: "0.52.1"
 kubeVersion: ">=1.24.0-0"
 home: https://github.com/Institut-du-Numerique-Responsable/perf-sentinel
 icon: https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/logo/logo-horizontal.svg
@@ -37,10 +37,10 @@ annotations:
       url: https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/docs/HELM-DEPLOYMENT.md
   artifacthub.io/changes: |
     - kind: changed
-      description: "appVersion 0.52.0. Cross-trace correlations are published on the q-value of a stratified coincidence test, controlled by [daemon.correlation] fdr_alpha and fdr_method, and min_confidence is deprecated. Acknowledgments take an optional kind. The commented [daemon.correlation] example documents fdr_alpha and fdr_method. No value or template changes."
+      description: "appVersion 0.52.1. The embedded grid intensities are refreshed from Ember's 2025 data: Belgium (europe-west1) rises from 109.3 to 151.3 gCO2e/kWh, the other national rows move by less than 3 percent, and the Belgian and Australian hourly profiles are renormalized. No chart value or template changes."
   artifacthub.io/images: |
     - name: perf-sentinel
-      image: ghcr.io/institut-du-numerique-responsable/perf-sentinel:0.52.0
+      image: ghcr.io/institut-du-numerique-responsable/perf-sentinel:0.52.1
       platforms:
         - linux/amd64
         - linux/arm64

@@ -44,6 +44,7 @@ signature = "n_plus_one_sql:order-svc:_api_orders:0123456789abcdef0123456789abcd
 acknowledged_by = "team-architecture"
 acknowledged_at = "2026-05-04T13:30:00Z"
 reason = "Intentional fanout for batch reporting endpoint"
+kind = "intentional"
 ```
 
 Commit, open a pull request, get review, merge. The next CI run will
@@ -148,7 +149,8 @@ the `select(...)` to pick your finding:
 perf-sentinel analyze --input traces.json --format json \
   | jq -r --arg by "$(git config user.email)" \
           --arg why "Intentional, see ADR-0042" \
-          --arg on "$(date +%F)" '
+          --arg on "$(date +%F)" \
+          --arg kind "intentional" '
       .findings[]
       | select(.type == "n_plus_one_sql" and .service == "order-svc")
       | "
@@ -157,6 +159,7 @@ signature = \"\(.signature)\"
 acknowledged_by = \"\($by)\"
 acknowledged_at = \"\($on)\"
 reason = \"\($why)\"
+kind = \"\($kind)\"
 service = \"\(.service)\"
 source_endpoint = \"\(.source_endpoint)\""' \
   >> .perf-sentinel-acknowledgments.toml
