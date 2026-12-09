@@ -300,7 +300,7 @@ html:not(.js) .sp .tools{display:none}
 .sp table.ft td.kt{min-width:110px}
 .sp table.ft .tm{display:block;width:fit-content;margin-top:6px;padding:1px 8px;border:1px solid var(--border);border-radius:999px;font-size:12px;color:var(--text-2);white-space:nowrap}
 .sp table.ft td.w{color:var(--text-2);min-width:22ch}
-.sp table.ft td.w code{overflow-wrap:break-word}
+.sp table.ft td.w code{overflow-wrap:anywhere} /* a long constant name in the prose breaks rather than set the column's minimum */
 .sp table.ft td.gr{font-size:12.5px;min-width:130px;overflow-wrap:normal}
 .sp table.ft td.gr>span{display:flex;margin-bottom:3px}
 .sp table.ft .kind{font-size:12.5px}
