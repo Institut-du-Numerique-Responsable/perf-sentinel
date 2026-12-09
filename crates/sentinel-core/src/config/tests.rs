@@ -511,7 +511,12 @@ fn warnings_during(f: impl FnOnce()) -> Vec<String> {
     }
 
     let capture = Arc::new(Capture::default());
-    tracing::subscriber::with_default(Arc::clone(&capture), f);
+    tracing::subscriber::with_default(Arc::clone(&capture), || {
+        // A test on another thread may have hit the warning's callsite first and cached
+        // `Interest::never` for it, which would hide the event from this thread's subscriber.
+        tracing::callsite::rebuild_interest_cache();
+        f();
+    });
     capture.0.lock().unwrap().clone()
 }
 
