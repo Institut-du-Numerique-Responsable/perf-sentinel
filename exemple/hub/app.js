@@ -2303,8 +2303,7 @@
             return section;
         }
 
-        section.appendChild(el('div', {class: 'sources-wrap', 'data-guide': 'sources.table'},
-            [sourcesTable(state.sources)]));
+        section.appendChild(tableFrame(sourcesTable(state.sources), t('sources.title'), {'data-guide': 'sources.table'}));
         return section;
     }
 
@@ -6072,8 +6071,7 @@
             appendCopyNote(section);
             return section;
         }
-        section.appendChild(el('div', {class: 'sources-wrap', 'data-guide': 'incidents.table'},
-            [incidentsTable(state.incidents)]));
+        section.appendChild(tableFrame(incidentsTable(state.incidents), t('incidents.title'), {'data-guide': 'incidents.table'}));
         if (!state.incidentsDone) {
             const older = el('button', {type: 'button', class: 'pill-button', 'data-guide': 'incidents.older'}, [
                 svg([['path', {d: 'M12 5v14M5 12l7 7 7-7'}]], 14),
@@ -6887,8 +6885,7 @@
             ]));
             return section;
         }
-        section.appendChild(el('div', {class: 'sources-wrap', 'data-guide': 'correlations.table'},
-            [correlationsTable(pairs)]));
+        section.appendChild(tableFrame(correlationsTable(pairs), t('correlations.title'), {'data-guide': 'correlations.table'}));
         if (state.correlations.length === CORRELATION_LIMIT) {
             section.appendChild(el('p', {
                 class: 'sources-note',
@@ -7096,7 +7093,7 @@
         return el('div', {class: 'daemon-panel', ...guide}, [
             held === 'error' ? el('p', {class: 'table-muted', text: t('correlations.pair.incidents_error')}) : null,
             timelineStrip(episodes, incidents, fromMs, toMs),
-            el('div', {class: 'sources-wrap'}, [episodesTable(pair.episodes, incidents)])
+            tableFrame(episodesTable(pair.episodes, incidents), t('correlations.col.episodes'))
         ]);
     }
 
@@ -7442,9 +7439,8 @@
             }));
         } else if (held.rows.length > 0) {
             const whole = state.incidentCorrelationsAll[cacheKey] || held.rows.length <= INCIDENT_EPISODES_FIRST;
-            block.appendChild(el('div', {class: 'sources-wrap'}, [
-                incidentEpisodesTable(whole ? held.rows : held.rows.slice(0, INCIDENT_EPISODES_FIRST))
-            ]));
+            block.appendChild(tableFrame(incidentEpisodesTable(whole ? held.rows : held.rows.slice(0, INCIDENT_EPISODES_FIRST)),
+                t('correlations.incident.title')));
             if (!whole) block.appendChild(incidentEpisodesMore(incident, cacheKey, held.rows.length));
         } else {
             block.appendChild(el('p', {
@@ -7856,7 +7852,7 @@
                         class: 'daemon-lead',
                         text: t(rows.length === 0 ? 'ack.none.no_source' : 'ack.none.no_writable')
                     }),
-                    rows.length === 0 ? null : el('div', {class: 'field sources-wrap'}, [ackSourcesTable(rows)])
+                    rows.length === 0 ? null : tableFrame(ackSourcesTable(rows), t('ack.sources.region'), {class: 'field sources-wrap'})
                 ]),
                 daemonAckBlock(rows)
             ]);
@@ -7866,7 +7862,7 @@
             ackKindField(rows),
             field(t('ack.field.expires'), expiry, t('ack.field.expires_gloss')),
             expiryLine,
-            el('div', {class: 'field sources-wrap'}, [ackSourcesTable(rows)]),
+            tableFrame(ackSourcesTable(rows), t('ack.sources.region'), {class: 'field sources-wrap'}),
             el('div', {class: 'submit-row'}, [
                 acknowledge,
                 revoke,
@@ -10827,14 +10823,10 @@
         const columns = ['detector', 'coverage', 'fp', 'effective'].map(function (column) {
             return t('recap.precision.col.' + column);
         });
-        const wrap = simpleTable(columns, detectors.map(precisionRow), columns.slice(1));
+        const wrap = simpleTable(t('recap.precision.title'), columns, detectors.map(precisionRow), columns.slice(1));
         const table = wrap.querySelector('table');
         table.classList.add('precision-table');
         table.setAttribute('aria-labelledby', 'recap-h-precision');
-        // Wider than a phone: a tab stop, so the keyboard can scroll it too, named as its table is.
-        wrap.setAttribute('role', 'region');
-        wrap.setAttribute('tabindex', '0');
-        wrap.setAttribute('aria-labelledby', 'recap-h-precision');
         return wrap;
     }
 
@@ -12812,22 +12804,57 @@
         ]).concat(children));
     }
 
+    // A table wider than its frame scrolls in it, and only then is the frame a tab stop, so the keyboard
+    // can scroll it too, and a region with the table's name, so a screen reader says what scrolls.
+    // Measured, like the incident templates: a frame that fits stays out of the tab order.
+    /** @type {WeakMap<Element, string>} */
+    const FRAME_NAME = new WeakMap();
+    const FRAME_FIT = typeof ResizeObserver === 'function' ? new ResizeObserver(function (entries) {
+        entries.forEach(function (entry) {
+            const frame = entry.target.closest('.sources-wrap');
+            if (!frame || !frame.isConnected) return FRAME_FIT.unobserve(entry.target);
+            const scrolls = frame.scrollWidth > frame.clientWidth;
+            const region = {role: 'region', tabindex: '0', 'aria-label': FRAME_NAME.get(frame) || ''};
+            Object.keys(region).forEach(function (key) {
+                if (scrolls) frame.setAttribute(key, region[key]);
+                else frame.removeAttribute(key);
+            });
+        });
+    }) : null;
+
     /**
+     * The frame a table scrolls in. Observed with its table, which can widen without the frame moving.
+     * @param {HTMLElement} table
+     * @param {string} name the table's name; a panel heading's "// " is dropped, a screen reader would say it
+     * @param {Object<string, string>} [attrs]
+     */
+    function tableFrame(table, name, attrs) {
+        const frame = el('div', Object.assign({class: 'sources-wrap'}, attrs), [table]);
+        FRAME_NAME.set(frame, name.replace(/^\/\/\s*/, ''));
+        if (FRAME_FIT) {
+            FRAME_FIT.observe(frame);
+            FRAME_FIT.observe(table);
+        }
+        return frame;
+    }
+
+    /**
+     * @param {string} name
      * @param {string[]} columns
      * @param {HTMLElement[]} rows
      * @param {string[]} [right]
      */
-    function simpleTable(columns, rows, right) {
-        return el('div', {class: 'sources-wrap'}, [el('table', {class: 'table'}, [
-            el('thead', {}, [el('tr', {}, columns.map(function (name) {
+    function simpleTable(name, columns, rows, right) {
+        return tableFrame(el('table', {class: 'table'}, [
+            el('thead', {}, [el('tr', {}, columns.map(function (column) {
                 return el('th', {
                     scope: 'col',
-                    text: name,
-                    'data-align': (right || []).indexOf(name) >= 0 ? 'right' : null
+                    text: column,
+                    'data-align': (right || []).indexOf(column) >= 0 ? 'right' : null
                 });
             }))]),
             el('tbody', {}, rows)
-        ])]);
+        ]), name);
     }
 
     /**
@@ -12971,7 +12998,7 @@
             return t('disc.apps.col.' + id);
         });
         return detailPanel(t('disc.apps.head'), [coverage, hostNote].filter(Boolean).join(' ') || null,
-            [simpleTable(heads, rows, [heads[1], heads[3], heads[4], heads[5]])], 'disc.apps');
+            [simpleTable(t('disc.apps.head'), heads, rows, [heads[1], heads[3], heads[4], heads[5]])], 'disc.apps');
     }
 
     /**
@@ -12997,7 +13024,8 @@
         const item = detail.disclosure;
         return detailPanel(t('disc.integrity.head'), t('disc.integrity.sub'),
             [
-                simpleTable([t('disc.integrity.col.claim'), t('disc.integrity.col.by'), t('disc.integrity.col.outcome')], rows),
+                simpleTable(t('disc.integrity.head'),
+                    [t('disc.integrity.col.claim'), t('disc.integrity.col.by'), t('disc.integrity.col.outcome')], rows),
                 el('dl', {class: 'disc-defs'}, [
                     el('dt', {text: 'content_hash'}), el('dd', {class: 'table-mono', text: item.content_hash}),
                     el('dt', {text: 'report_uuid'}), el('dd', {class: 'table-mono', text: item.report_uuid}),
@@ -13032,7 +13060,7 @@
             ]);
         });
         return detailPanel(t('disc.files.head'), t('disc.files.sub'),
-            [simpleTable([t('disc.files.col.file'), t('disc.files.col.role'), ''], rows), status], 'disc.files');
+            [simpleTable(t('disc.files.head'), [t('disc.files.col.file'), t('disc.files.col.role'), ''], rows), status], 'disc.files');
     }
 
     /**
@@ -13079,7 +13107,7 @@
             return t('disc.links.col.' + id);
         });
         children.push(rows.length
-            ? simpleTable(heads.concat(['']), rows, [heads[3]])
+            ? simpleTable(t('disc.links.head'), heads.concat(['']), rows, [heads[3]])
             : el('p', {
                 class: 'sources-note',
                 text: t(item.confidentiality === 'internal' ? 'disc.links.internal' : 'disc.links.none')
@@ -13122,7 +13150,7 @@
         const heads = ['webhook', 'event', 'last_attempt', 'outcome'].map(function (id) {
             return t('disc.deliveries.col.' + id);
         });
-        return detailPanel(t('disc.deliveries.head'), t('disc.deliveries.sub'), [simpleTable(heads.concat(['']), rows)],
+        return detailPanel(t('disc.deliveries.head'), t('disc.deliveries.sub'), [simpleTable(t('disc.deliveries.head'), heads.concat(['']), rows)],
             'disc.deliveries');
     }
 
@@ -13186,7 +13214,7 @@
             }))) : null,
             // The rows exactly as the report publishes them; the source is engine text.
             factors.length ? el('p', {class: 'disc-panel-sub', text: t('disc.method.factors')}) : null,
-            factors.length ? factorTable(simpleTable(columns, factors.map(function (row) {
+            factors.length ? factorTable(simpleTable(t('disc.method.head'), columns, factors.map(function (row) {
                 /** @param {number | undefined} factor */
                 const factor = function (factor) {
                     return el('td', {
@@ -13490,7 +13518,7 @@
      * @param {Array<Array<string | string[] | Node>>} rows
      */
     function accessTable(caption, headings, rows) {
-        return el('div', {class: 'sources-wrap'}, [
+        return tableFrame(
             el('table', {class: 'table access-table'}, [
                 el('caption', {class: 'visually-hidden', text: caption}),
                 el('thead', {}, [el('tr', {}, headings.map(function (heading) {
@@ -13506,8 +13534,7 @@
                             : el('td', {text: cell});
                     }));
                 }))
-            ])
-        ]);
+            ]), caption);
     }
 
     /**

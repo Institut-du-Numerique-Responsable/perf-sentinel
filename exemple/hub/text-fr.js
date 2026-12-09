@@ -1279,6 +1279,7 @@
         'ack.col.source': 'Source',
         'ack.col.current': 'Acquittement actuel',
         'ack.col.can_do': 'Ce que cette page peut faire',
+        'ack.sources.region': 'Les sources de ce finding',
         'ack.row.revoke': 'Révoquer cet acquittement.',
         'ack.row.ack': 'Acquitter.',
         'ack.cell.none': 'aucun connu',

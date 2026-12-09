@@ -1212,6 +1212,7 @@
         'ack.col.source': 'Source',
         'ack.col.current': 'Current ack',
         'ack.col.can_do': 'What this page can do',
+        'ack.sources.region': 'The sources of this finding',
         'ack.row.revoke': 'Revoke this ack.',
         'ack.row.ack': 'Acknowledge.',
         'ack.cell.none': 'none known',

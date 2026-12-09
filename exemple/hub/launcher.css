@@ -1017,6 +1017,8 @@ a.shell-identity[aria-current="page"] {
    the page. */
 .sources-wrap {
     overflow-x: auto;
+    /* The box of a table's visually hidden text, which would otherwise widen the page from its cell. */
+    position: relative;
     /* For the detail rule below: 100cqi is the width this scroller shows. */
     container-type: inline-size;
     border-radius: var(--r);
