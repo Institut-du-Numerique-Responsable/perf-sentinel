@@ -24,8 +24,8 @@ import urllib.request
 from pathlib import Path
 
 EMBER_URL = (
-    "https://storage.googleapis.com/emb-prod-bkt-publicdata"
-    "/public-downloads/yearly_full_release_long_format.csv"
+    "https://files.ember-energy.org/public-downloads/generation/outputs"
+    "/release_generation_yearly_global.csv"
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -157,7 +157,7 @@ pub(super) static GENERATED_CARBON_ROWS: &[(&str, f64, Provider)] = &[
 
 
 def fetch_ember(source: str) -> "dict[str, tuple[float, int]]":
-    """Latest CO2 intensity (gCO2/kWh) and its year, keyed by ISO3."""
+    """Latest generation intensity (gCO2e/kWh) and its year, keyed by ISO3."""
     if source.startswith(("http://", "https://")):
         stream = io.TextIOWrapper(urllib.request.urlopen(source, timeout=120), encoding="utf-8")
     else:
@@ -165,16 +165,17 @@ def fetch_ember(source: str) -> "dict[str, tuple[float, int]]":
     out: "dict[str, tuple[float, int]]" = {}
     with stream:
         for row in csv.DictReader(stream):
-            if row["Variable"] != "CO2 intensity" or row["Unit"] != "gCO2/kWh":
+            # One row per country, year and source: the "Total generation" row carries the grid's intensity.
+            if row["Electricity source"] != "Total generation":
                 continue
-            iso3, value = row["ISO 3 code"], row["Value"]
+            iso3, value = row["ISO 3 code"], row["Emissions intensity (gCO2e/kWh)"]
             if not iso3 or not value:
                 continue
             year = int(row["Year"])
             if iso3 not in out or year > out[iso3][1]:
                 out[iso3] = (float(value), year)
     if not out:
-        raise ValueError("no 'CO2 intensity' rows found, Ember format changed?")
+        raise ValueError("no 'Total generation' rows found, Ember format changed?")
     return out
 
 
