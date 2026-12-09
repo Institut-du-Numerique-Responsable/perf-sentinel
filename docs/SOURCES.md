@@ -636,7 +636,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 ## Statistics: correlation, rates and proportions
 
-*Used for:* the cross-trace correlator, the Hub statistics and the Hub's upcoming detector precision.
+*Used for:* the cross-trace correlator, the Hub statistics and the Hub's detector precision.
 
 ### Benjamini, Yekutieli 2001
 
@@ -653,7 +653,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Status:** peer-reviewed journal
 - **Read:** some sections, the abstract on JSTOR and section 5, "Concluding Remarks", p. 115 of the published PDF in an archived author copy, checked 2026-12.
 - **Establishes:** For a binomial proportion, the authors recommend the Wilson or the equal-tailed Jeffreys prior interval when n ≤ 40 and the Agresti-Coull interval when n ≥ 40, and they advise against the standard Wald interval, whose performance they find poor (section 5, p. 115).
-- **Used in Perf Sentinel for:** the interval around the Hub's upcoming observed detector precision, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
+- **Used in Perf Sentinel for:** the interval around the Hub's observed detector precision, `Wilson.Interval` in the Hub's [`Recaps/Wilson.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/Wilson.cs), [LIMITATIONS.md, what the detector precision claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-the-detector-precision-claims), [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
 - **Does not support:** an interval for the findings nobody acknowledged: the interval treats the counted acks as binomial trials, which a voluntary, self-selected set of acks is not.
 
 ### Donges et al. 2016
@@ -698,7 +698,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Status:** peer-reviewed journal
 - **Read:** full text, the JSTOR scan of pp. 209-212, public domain in the US since 2023, hosted at statisticshowto.com, checked 2026-12. The Taylor & Francis version was not read. The piece runs under the journal's "NOTES" heading, and whether JASA refereed it in 1927 could not be established.
 - **Establishes:** Solving (p0 − p)² = λ²pq/n for the true rate p gives an interval centred at (p0 + t/2)/(1 + t), with t = λ²/n, pulled toward 1/2, which Wilson calls "the proper form of probable inference" in place of p0 ± λσ0 (pp. 209-210). With no successes it still gives the upper bound λ²/(n + λ²) (p. 211).
-- **Used in Perf Sentinel for:** the Wilson score interval around the Hub's upcoming observed detector precision, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
+- **Used in Perf Sentinel for:** the Wilson score interval around the Hub's observed detector precision, `Wilson.Interval` in the Hub's [`Recaps/Wilson.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/Wilson.cs), [LIMITATIONS.md, what the detector precision claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-the-detector-precision-claims), [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
 - **Does not support:** any coverage property of the interval: the note computes none. Nor binomial trials for overdispersed data: Wilson widens λ when the dispersion is supernormal (p. 212).
 
 ### Przyborowski, Wilenski 1940
@@ -720,7 +720,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 ## Detection quality and developer feedback
 
-*Used for:* detection and the Hub's upcoming observed detector precision.
+*Used for:* detection and the Hub's observed detector precision.
 
 ### Bessey et al. 2010
 
@@ -728,7 +728,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Status:** peer-reviewed journal
 - **Read:** full text, the web version on cacm.acm.org, without the code images, Figures 1-2 and the table, checked 2026-12. It runs as a CACM "Contributed Article". CACM's March 2009 editor's letter ([Vardi 2009](https://cacm.acm.org/opinion/yes-it-can-be-done/)) says each submission goes to an associate editor who oversees a scholarly review process, and no review record of this article was seen.
 - **Establishes:** Coverity's users label stored error reports as true errors or false positives, and the labels are reapplied when the same report comes back on a later run (Introduction). By the authors' account, users label an error they do not understand as false, so a false-positive label can hide a true error (False Positives). They aim for below 20% false positives on stable checkers (False Positives). The article is a vendor experience report: anecdotes and targets, no measured false-positive rate.
-- **Used in Perf Sentinel for:** the reading of the `false_positive` kind and of the Hub's upcoming observed detector precision, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
+- **Used in Perf Sentinel for:** the reading of the `false_positive` kind and of the Hub's observed detector precision, with the labelling bias it names, [LIMITATIONS.md, what the detector precision claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-the-detector-precision-claims), [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
 - **Does not support:** the `false_positive` kind as a measure of technical error: by the authors' own account, misunderstood true errors get labeled false positives (Bugs, False Positives). Nor a measured false-positive rate: the article reports none.
 
 ### Imtiaz et al. 2019
@@ -737,7 +737,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Status:** peer-reviewed conference
 - **Read:** full text, camera-ready author copy, checked 2026-12. The IEEE version was not read.
 - **Establishes:** Coverity's triage labels separate "False Positive", an alert wrong through a tool limitation, from "Intentional", a correct alert on code written that way on purpose (section III.A). Across five open-source projects, 15.2% to 56.5% of alerts were triaged at all (section III.C).
-- **Used in Perf Sentinel for:** the three ack kinds, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
+- **Used in Perf Sentinel for:** the three ack kinds and the split between `false_positive` and `intentional` in the Hub's observed detector precision, [LIMITATIONS.md, what the detector precision claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-the-detector-precision-claims), [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
 - **Does not support:** a precision over all findings: developers triage only part of the alerts, and an alert that disappears is not a fixed one (section III.B).
 
 ### Sadowski et al. 2015
@@ -746,7 +746,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Status:** peer-reviewed conference
 - **Read:** full text, the copy hosted by Google Research, checked 2026-12. The IEEE version was not read.
 - **Establishes:** Tricorder calls an effective false positive any report a developer chooses not to act on, whatever its technical correctness (section III.A). Its not-useful rate per analyzer divides NOT USEFUL clicks by NOT USEFUL, PLEASE FIX and APPLY FIX clicks, so the denominator counts only clicked findings, and a rate of 10% or more puts the analyzer on probation (section IV.E).
-- **Used in Perf Sentinel for:** the Hub's upcoming observed detector precision, a share among the findings that got a typed ack, [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
+- **Used in Perf Sentinel for:** the Hub's observed detector precision, a share among the findings that got a typed ack, `effective_rate` in [API.md, detector precision](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/API.md#detector-precision), [LIMITATIONS.md, what the detector precision claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-the-detector-precision-claims), [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
 - **Does not support:** an interval for the click-based rate: the paper gives none, and the statistically sound sample it mentions concerns the manual check before launch (section IV.C).
 
 ## Reference frameworks
@@ -836,7 +836,7 @@ Every figure of the engine, with its value and the entries it rests on. A `judge
 | 1000 operations, 10 and 0.1 | 1000; 10; 0.1 | `MIN_CALIBRATION_OPS`, `MAX_PLAUSIBLE_FACTOR`, `MIN_PLAUSIBLE_FACTOR` | `calibrate.rs` | E | judgement | "A judgement threshold, not a statistical bound". | — | — | checked |
 | IIS 2, 5, 10 and waste ratio 0.10, 0.30, 0.50 | 2; 5; 10; 0.10; 0.30; 0.50 | `IIS_MODERATE`, `IIS_HIGH`, `IIS_CRITICAL`, `WASTE_RATIO_MODERATE`, `WASTE_RATIO_HIGH`, `WASTE_RATIO_CRITICAL` | `report/interpret.rs` | detection | judgement | Interpretation bands, "heuristic, not empirical". IIS 5 equals `n_plus_one_threshold` and IIS 10 `CRITICAL_OCCURRENCE_THRESHOLD` by choice, waste 0.30 equals `io_waste_ratio_max`. | — | — | checked |
 | ratios 3 and 1.5, saturation 0.9, 2 earlier incidents, share 0.5, factor 2 | — | `HighIntensityRatio`, `MediumIntensityRatio`, `SaturationBoost`, `RecurrenceMinEarlier`, `RecurrenceHighShare`, `RecurrenceHighFactor` | Hub, [`Links/IncidentLinkRules.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Links/IncidentLinkRules.cs) | detection | judgement | Incident link rules of the Hub, no source. | — | — | not checked by CI |
-| 5 typed acks | 5 | `DetectorPrecision.MinTypedAcks` | Hub, `Recaps/DetectorPrecision.cs` | detection | judgement | Typed acks a detector needs before the Hub shows its observed precision. Upcoming: `Recaps/DetectorPrecision.cs` does not exist yet. A spec choice, no source. | — | — | not checked by CI |
+| 5 typed acks | 5 | `DetectorPrecision.MinTypedAcks` | Hub, [`Recaps/DetectorPrecision.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/DetectorPrecision.cs) | detection | judgement | Typed acks a detector needs before the Hub shows its observed precision, [LIMITATIONS.md, what the detector precision claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-the-detector-precision-claims). A spec choice, no source. | — | — | not checked by CI |
 | 7 days before the done day | 7 | `ActionConfirmation.PreDays` | Hub, [`Recaps/ActionConfirmation.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/ActionConfirmation.cs) | detection | judgement | The sealed days a done action's confirmation compares the days after it with, no source. | — | — | not checked by CI |
 | 95 % interval, α 0.05 | 0.05 | `RateRatio.Compare` `alpha` | Hub, [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs) | detection | judgement | The risk of the trend and confirmation test, the default both callers keep: a trend reads up or down only when the 95 % interval of the rate ratio lies wholly above or under 1, and a done action confirms only when its upper end is under 1. A conventional level, no source sets it. | — | — | not checked by CI |
 | n ≥ ⌈ln(α/2) / ln(max(θ0, 1−θ0))⌉, 6 at equal exposures | — | `RateRatio.EnoughData` | Hub, [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs) | detection | judgement | The smallest total of detections for which the heavier side of the split can reach α in the central test: below it no split can read up or down, and the trend reads `not_enough_data`. Derived from the central p-value of [Fay 2010](#fay-2010), applied to trends only. | [Fay 2010](#fay-2010) | [Gu et al. 2008](#gu-et-al-2008) | not checked by CI |
