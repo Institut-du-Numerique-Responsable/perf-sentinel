@@ -219,6 +219,16 @@ pub fn make_redundant_events() -> Vec<SpanEvent> {
         .collect()
 }
 
+/// Timestamp `total_ms` after `14:32:01.000`, second-rollover-safe up to
+/// one minute (the fixed-format series helpers cap at 999 ms).
+pub fn ts_at(total_ms: usize) -> String {
+    format!(
+        "2025-07-10T14:32:{:02}.{:03}Z",
+        1 + total_ms / 1000,
+        total_ms % 1000
+    )
+}
+
 /// Build `count` SQL events with the same template and different
 /// `order_id` params, spaced `stride_ms` milliseconds apart starting
 /// from `14:32:01`. Used to construct N+1-style test fixtures with

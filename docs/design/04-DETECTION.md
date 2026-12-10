@@ -34,9 +34,17 @@ For a trace with 50 spans, each having a 40-character template string, borrowed 
 2. Skip groups with fewer than `threshold` occurrences (default 5)
 3. Count distinct parameter sets via `HashSet<&[String]>`
 4. Skip groups with fewer than `threshold` distinct params (same params = redundant, not N+1)
-5. Compute time window between earliest and latest timestamp
-6. Skip groups where the window exceeds `window_limit_ms` (default 500ms)
+5. Sort the occurrences by start and measure each pause, from the latest end seen so far to the next start, in microseconds (an overlap is a pause of 0)
+6. Skip groups where one pause exceeds `window_limit_ms` (`[detection] window_duration_ms`, default 500 ms), counting them per event type
 7. Assign severity: Critical if >= 10 occurrences, Warning otherwise
+
+Messaging groups go through steps 5 and 6 too. The finding's `window_ms` is the extent between the earliest and the latest start, computed as described below. It describes the group and decides nothing.
+
+### Why the window measures pauses
+
+The window separates a loop from the same query repeated by unrelated steps of a long trace. A batch job or a long-lived consumer can issue one lookup per step, minutes apart, and those calls are not a loop anyone can batch. The window used to bound the whole group, from the earliest start to the latest one, which made the slowest loops the least likely to be reported: 16 back-to-back calls of 50 ms each start over 750 ms and were dropped, while the same loop at 5 ms per call was reported. A loop runs its iterations back to back, so what sets it apart is the pause between two occurrences, not the length of the whole group. A group is therefore kept when no pause exceeds the window, however long it runs.
+
+Each pause starts at the latest end seen so far rather than at the end of the previous span, so a long occurrence covers the shorter ones that overlap it. Spans whose timestamp does not parse are skipped, and a group with fewer than two parseable timestamps is kept. A dropped group is not silent: a batch report carries an `n_plus_one_window_dropped` warning with the count per event type, and the daemon counts the drops in `perf_sentinel_n_plus_one_window_dropped_total`.
 
 ### Distinct params via borrowed slices
 

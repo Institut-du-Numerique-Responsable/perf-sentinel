@@ -873,6 +873,17 @@ valeurs dynamiques telles que des compteurs.
   court de mémoire. Un 404 seul veut dire que les traces ont quitté la
   rétention depuis la recherche.
 
+- `n_plus_one_window_dropped` (**par exécution**, batch seulement) :
+  l'exécution a écarté des groupes N+1 parce que deux occurrences
+  consécutives étaient séparées de plus de `[detection] window_duration_ms`.
+  Le message donne le nombre par type d'événement. Soit une boucle marque
+  une pause entre deux itérations, sur un appel distant par exemple,
+  soit une même requête est répétée par des étapes sans lien d'une
+  longue trace, que la fenêtre est là pour ignorer. Relevez ce réglage
+  quand la trace montre une boucle. Le daemon compte les mêmes écarts dans
+  `perf_sentinel_n_plus_one_window_dropped_total` et n'émet aucun
+  avertissement.
+
 Le champ legacy `Report.warnings: Vec<String>` (0.5.16+) reste émis
 pour la rétrocompatibilité. Les renderers CLI et HTML préfèrent
 `warning_details` quand non vide et se rabattent sur `warnings` sinon.

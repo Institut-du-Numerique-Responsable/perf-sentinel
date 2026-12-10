@@ -4,6 +4,17 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+### Added
+
+- `perf_sentinel_n_plus_one_window_dropped_total{type}` counts, per event type (`sql`, `http_out`, `messaging`), the N+1 groups the daemon dropped because two consecutive occurrences sat more than `[detection] window_duration_ms` apart. Each label is present at 0 from startup. `docs/METRICS.md` and its French mirror document it.
+- A batch report that dropped such groups carries a `warning_details` entry of the new stable kind `n_plus_one_window_dropped`, which names `[detection] window_duration_ms` with its value and gives the count per event type. Before, a dropped group left no trace in the report.
+- `perf-sentinel-core` gains `detect::run_full_detection_with_stats`, `DetectionStats`, `WindowDrops`, `MetricsState::record_n_plus_one_window_drops` with its `n_plus_one_window_dropped_total` field, and the `report::warnings::N_PLUS_ONE_WINDOW_DROPPED` kind. `detect`, `run_full_detection`, `run_full_detection_with_below` and `detect_n_plus_one` keep their signatures.
+
+### Changed
+
+- `[detection] window_duration_ms` bounds the pause between two consecutive occurrences of an N+1 group instead of the time between its first and last occurrence. Each pause runs from the latest end seen so far to the next start, so overlapping occurrences pause for 0 ms. An N+1 loop that lasts longer than the window as a whole is now reported, so some findings appear that did not before: 16 sequential calls of 50 ms each, whose starts span 750 ms, used to read only as `chatty_service`. The finding's `window_ms` is still the time between its first and last start. `docs/design/04-DETECTION.md`, `docs/LIMITATIONS.md`, `docs/CONFIGURATION.md`, `docs/QUERY-API.md` and their French mirrors explain the rule and why the window exists.
+- **Breaking.** `analyze --ci` can turn red on this release with no configuration change. A loop of 10 or more SQL queries with distinct parameters whose starts spanned more than the default 500 ms is now an `n_plus_one_sql` finding at critical, and the default `n_plus_one_sql_critical_max = 0` fails on it. A template reported as N+1 is not reported as `redundant_sql` or `redundant_http`, so on a loop the old rule dropped, redundant findings give way to an N+1 finding under another signature, and an acknowledgment of the redundant finding now raises `unmatched_acknowledgment`. Long groups with identical parameters now reach the sanitizer-aware heuristic too, which can read a poll or retry loop with uneven latency as N+1. `avoidable_io_ops`, `io_waste_ratio` and the canonical tier of a disclosure rise under the same `window_duration_ms`, which matters when comparing periods across the upgrade.
+
 ## [0.52.1] - 2026-12-09
 
 ### Changed

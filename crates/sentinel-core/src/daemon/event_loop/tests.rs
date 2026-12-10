@@ -221,6 +221,46 @@ async fn process_traces_with_n_plus_one() {
     .await;
 }
 
+/// Five quick queries and a sixth 1.96 s later: the gap rule drops the
+/// group, and the daemon counts the drop under its event type.
+#[tokio::test]
+async fn process_traces_counts_window_drops() {
+    let events: Vec<_> = ["01.000", "01.010", "01.020", "01.030", "01.040", "03.000"]
+        .iter()
+        .enumerate()
+        .map(|(i, seconds)| {
+            normalize::normalize(crate::test_helpers::make_sql_event_with_duration(
+                "t1",
+                &format!("s{i}"),
+                &format!("SELECT * FROM order_item WHERE order_id = {i}"),
+                &format!("2025-07-10T14:32:{seconds}Z"),
+                100,
+            ))
+        })
+        .collect();
+    let metrics = MetricsState::new();
+    let ctx = empty_carbon_ctx();
+    let store = findings_store::FindingsStore::new(100);
+    let detect_config = default_detect_config();
+    let cell = fresh_green_cell();
+
+    process_traces(
+        vec![("t1".to_string(), events)],
+        test_ctx(&detect_config, &ctx, &metrics, &store, true, &cell),
+    )
+    .await;
+
+    let dropped = |event_type| {
+        metrics
+            .n_plus_one_window_dropped_total
+            .with_label_values(&[event_type])
+            .get()
+    };
+    assert_eq!(dropped("sql"), 1);
+    assert_eq!(dropped("http_out"), 0);
+    assert_eq!(store.len().await, 0);
+}
+
 #[tokio::test]
 async fn ledger_counts_even_with_zero_retention() {
     let events = || -> Vec<_> {

@@ -1,8 +1,8 @@
 //! N+1 detection for SQL queries and HTTP calls.
 //!
 //! Detects patterns where the same normalized template is called N times
-//! with different parameters within a single trace, inside a configurable
-//! time window.
+//! with different parameters within a single trace, with no pause between
+//! two consecutive calls longer than a configurable window.
 
 use std::collections::{HashMap, HashSet};
 
@@ -31,10 +31,43 @@ pub const DISCLOSURE_N_PLUS_ONE_THRESHOLD: u32 = 2;
 
 type NPlusOneKey<'a> = (&'a EventType, &'a str, Option<(&'a str, &'a str)>);
 
+/// Groups that classified as N+1 but were dropped because two consecutive
+/// occurrences sat more than the window apart, per event type.
+#[non_exhaustive]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct WindowDrops {
+    pub sql: u64,
+    pub http_out: u64,
+    pub messaging: u64,
+}
+
+impl WindowDrops {
+    /// `(event type, count)` pairs in a fixed order. The names are the
+    /// serialized `EventType` values, a bounded set fit for a metric label.
+    #[must_use]
+    pub const fn by_type(&self) -> [(&'static str, u64); 3] {
+        [
+            ("sql", self.sql),
+            ("http_out", self.http_out),
+            ("messaging", self.messaging),
+        ]
+    }
+
+    fn record(&mut self, event_type: &EventType) {
+        let count = match event_type {
+            EventType::Sql => &mut self.sql,
+            EventType::HttpOut => &mut self.http_out,
+            EventType::Messaging => &mut self.messaging,
+        };
+        *count += 1;
+    }
+}
+
 /// Detect N+1 patterns in a single trace.
 ///
 /// Groups spans by (`event_type`, template, effective grouping) and emits a finding when the
-/// number of occurrences reaches `threshold` within `window_limit` ms.
+/// number of occurrences reaches `threshold` and no pause between two
+/// consecutive occurrences exceeds `window_limit` ms.
 /// The classification of each group is decided in one of two ways:
 ///
 /// - **Direct** (`distinct_params >= threshold`): the standard rule. The
@@ -58,6 +91,20 @@ pub fn detect_n_plus_one(
     window_limit: u64,
     mode: SanitizerAwareMode,
     min_cv: f64,
+) -> Vec<Finding> {
+    let mut drops = WindowDrops::default();
+    detect_n_plus_one_counted(trace, threshold, window_limit, mode, min_cv, &mut drops)
+}
+
+/// [`detect_n_plus_one`], adding to `drops` every classified group the
+/// gap rule rejects.
+pub(crate) fn detect_n_plus_one_counted(
+    trace: &Trace,
+    threshold: u32,
+    window_limit: u64,
+    mode: SanitizerAwareMode,
+    min_cv: f64,
+    drops: &mut WindowDrops,
 ) -> Vec<Finding> {
     let threshold = threshold as usize;
 
@@ -85,19 +132,49 @@ pub fn detect_n_plus_one(
         else {
             continue;
         };
-        if let Some(finding) = build_finding(
+        if !gaps_within_window(&trace.spans, indices, window_limit) {
+            drops.record(event_type);
+            continue;
+        }
+        findings.push(build_finding(
             trace,
             event_type,
             template,
             indices,
-            window_limit,
             distinct_params,
             classification_method,
-        ) {
-            findings.push(finding);
-        }
+        ));
     }
     findings
+}
+
+/// Whether no pause between two consecutive occurrences exceeds
+/// `window_limit` ms. A pause runs from the latest end seen so far to the
+/// next start, so an overlap counts as zero. Spans whose timestamp does
+/// not parse are skipped, and with fewer than two left the group is kept.
+fn gaps_within_window(spans: &[NormalizedEvent], indices: &[usize], window_limit: u64) -> bool {
+    let mut bounds: Vec<(u64, u64)> = indices
+        .iter()
+        .filter_map(|&i| span_bounds_us(&spans[i]))
+        .collect();
+    bounds.sort_unstable_by_key(|&(start, _)| start);
+    let limit_us = window_limit.saturating_mul(1000);
+    let mut bounds = bounds.into_iter();
+    let Some((_, mut latest_end)) = bounds.next() else {
+        return true;
+    };
+    bounds.all(|(start, end)| {
+        let within = start.saturating_sub(latest_end) <= limit_us;
+        latest_end = latest_end.max(end);
+        within
+    })
+}
+
+/// `(start, end)` of a span in microseconds, `None` when its timestamp
+/// does not parse.
+fn span_bounds_us(span: &NormalizedEvent) -> Option<(u64, u64)> {
+    let start_us = parse_timestamp_ms(&span.event.timestamp)?.saturating_mul(1000);
+    Some((start_us, start_us.saturating_add(span.event.duration_us)))
 }
 
 /// Decide whether an `(event_type, template, effective grouping)` group qualifies as N+1 and
@@ -215,20 +292,15 @@ fn sequential_siblings_indexed(spans: &[NormalizedEvent], indices: &[usize]) -> 
     {
         return false;
     }
-    let mut bounds = Vec::with_capacity(indices.len());
-    for &i in indices {
-        let span = &spans[i];
-        // Skip spans with unparseable timestamps instead of rejecting the
-        // whole group: a single corrupted span (adversarial input or rare
-        // ingest glitch) should not silently disable detection for the
-        // 99 valid siblings around it. Re-test `bounds.len() >= 3` below
-        // so the sequentiality verdict still has a stable variance sample.
-        if let Some(start_ms) = parse_timestamp_ms(&span.event.timestamp) {
-            let start_us = start_ms.saturating_mul(1000);
-            let end_us = start_us.saturating_add(span.event.duration_us);
-            bounds.push((start_us, end_us));
-        }
-    }
+    // Skip spans with unparseable timestamps instead of rejecting the
+    // whole group: a single corrupted span (adversarial input or rare
+    // ingest glitch) should not silently disable detection for the
+    // 99 valid siblings around it. Re-test `bounds.len() >= 3` below
+    // so the sequentiality verdict still has a stable variance sample.
+    let mut bounds: Vec<(u64, u64)> = indices
+        .iter()
+        .filter_map(|&i| span_bounds_us(&spans[i]))
+        .collect();
     if bounds.len() < 3 {
         return false;
     }
@@ -240,26 +312,21 @@ fn sequential_siblings_indexed(spans: &[NormalizedEvent], indices: &[usize]) -> 
     bounds.array_windows::<2>().all(|[a, b]| a.1 <= b.0)
 }
 
-/// Build a finding for a classified group. Returns `None` if the group's
-/// time window exceeds `window_limit` ms.
-#[allow(clippy::too_many_arguments)] // every arg is irreducibly distinct
+/// Build a finding for a group that passed the classification and the gap
+/// rule. Its `window_ms` is the whole extent, first start to last start.
 fn build_finding(
     trace: &Trace,
     event_type: &EventType,
     template: &str,
     indices: &[usize],
-    window_limit: u64,
     distinct_params: usize,
     classification_method: Option<ClassificationMethod>,
-) -> Option<Finding> {
+) -> Finding {
     let (window_ms, min_ts, max_ts) = compute_window_and_bounds_iter(
         indices
             .iter()
             .map(|&i| trace.spans[i].event.timestamp.as_str()),
     );
-    if window_ms > window_limit {
-        return None;
-    }
 
     let first = &trace.spans[indices[0]];
     let severity = if indices.len() >= CRITICAL_OCCURRENCE_THRESHOLD {
@@ -282,7 +349,7 @@ fn build_finding(
         ),
     };
 
-    Some(super::build_per_trace_finding(super::PerTraceFindingArgs {
+    super::build_per_trace_finding(super::PerTraceFindingArgs {
         finding_type: FindingType::from_event_type_n_plus_one(event_type),
         severity,
         trace_id: &trace.trace_id,
@@ -304,7 +371,7 @@ fn build_finding(
                 .map(|&i| trace.spans[i].event.duration_us)
                 .collect(),
         ),
-    }))
+    })
 }
 
 /// Slice-based variant for computing window from a slice of timestamps.
@@ -650,8 +717,8 @@ mod tests {
 
     #[test]
     fn window_at_exact_limit_still_detected() {
-        // 5 events spanning exactly 500ms: window_ms == 500, limit == 500
-        // Code uses `>` so `==` should pass
+        // 5 events spanning exactly 500ms: the reported window is the
+        // extent from the first start to the last one.
         let events: Vec<SpanEvent> = (0..5)
             .map(|i| {
                 make_sql_event(
@@ -760,6 +827,178 @@ mod tests {
         assert_eq!(findings.len(), 1);
         assert_eq!(findings[0].first_timestamp, "2025-07-10T14:32:01.050Z");
         assert_eq!(findings[0].last_timestamp, "2025-07-10T14:32:01.300Z");
+    }
+
+    // --- Gap rule ---
+
+    /// One SQL template with distinct ids, a span per `(start_ms, duration_us)`.
+    fn sql_at(spans: &[(usize, u64)]) -> Vec<SpanEvent> {
+        spans
+            .iter()
+            .enumerate()
+            .map(|(i, &(start_ms, duration_us))| {
+                crate::test_helpers::make_sql_event_with_duration(
+                    "trace-1",
+                    &format!("span-{i}"),
+                    &format!("SELECT * FROM order_item WHERE order_id = {}", i + 1),
+                    &crate::test_helpers::ts_at(start_ms),
+                    duration_us,
+                )
+            })
+            .collect()
+    }
+
+    /// `count` back-to-back spans of `duration_ms` each.
+    fn back_to_back(count: usize, duration_ms: usize) -> Vec<(usize, u64)> {
+        (0..count)
+            .map(|i| (i * duration_ms, duration_ms as u64 * 1000))
+            .collect()
+    }
+
+    fn detect_counting_drops(events: Vec<SpanEvent>) -> (Vec<Finding>, WindowDrops) {
+        let mut drops = WindowDrops::default();
+        let findings = detect_n_plus_one_counted(
+            &make_trace(events),
+            5,
+            500,
+            SanitizerAwareMode::Auto,
+            DEFAULT_MIN_CV,
+            &mut drops,
+        );
+        (findings, drops)
+    }
+
+    /// The slower each iteration, the longer the loop: 16 back-to-back
+    /// 50 ms calls start over 750 ms, past the window, yet never pause.
+    #[test]
+    fn slow_http_loop_longer_than_the_window_is_reported() {
+        let events: Vec<SpanEvent> = back_to_back(16, 50)
+            .into_iter()
+            .enumerate()
+            .map(|(i, (start_ms, duration_us))| {
+                make_http_event_with_duration(
+                    "trace-1",
+                    &format!("span-{i}"),
+                    &format!("http://user-svc:5000/api/users/{}", i + 1),
+                    &crate::test_helpers::ts_at(start_ms),
+                    duration_us,
+                )
+            })
+            .collect();
+
+        let (findings, drops) = detect_counting_drops(events);
+
+        assert_eq!(findings.len(), 1, "{findings:#?}");
+        assert_eq!(findings[0].finding_type, FindingType::NPlusOneHttp);
+        assert_eq!(findings[0].pattern.occurrences, 16);
+        assert_eq!(findings[0].pattern.window_ms, 750);
+        assert_eq!(drops, WindowDrops::default());
+    }
+
+    #[test]
+    fn slow_sql_loop_longer_than_the_window_is_reported() {
+        let (findings, _) = detect_counting_drops(sql_at(&back_to_back(10, 60)));
+
+        assert_eq!(findings.len(), 1, "{findings:#?}");
+        assert_eq!(findings[0].finding_type, FindingType::NPlusOneSql);
+        assert_eq!(findings[0].pattern.occurrences, 10);
+        assert_eq!(findings[0].pattern.window_ms, 540);
+    }
+
+    /// Five quick occurrences, then a sixth after a 550 ms pause, for each
+    /// event type: every group is dropped and counted under its own type.
+    #[test]
+    fn a_pause_longer_than_the_window_drops_and_counts_the_group() {
+        let starts = [0, 10, 20, 30, 40, 600];
+        let mut events = sql_at(&starts.map(|start_ms| (start_ms, 10_000)));
+        events.extend(starts.iter().enumerate().map(|(i, &start_ms)| {
+            make_http_event_with_duration(
+                "trace-1",
+                &format!("http-{i}"),
+                &format!("http://user-svc:5000/api/users/{}", i + 1),
+                &crate::test_helpers::ts_at(start_ms),
+                10_000,
+            )
+        }));
+        events.extend(starts.iter().enumerate().map(|(i, &start_ms)| {
+            let mut event = crate::test_helpers::make_sql_event_with_duration(
+                "trace-1",
+                &format!("publish-{i}"),
+                "orders",
+                &crate::test_helpers::ts_at(start_ms),
+                10_000,
+            );
+            event.event_type = EventType::Messaging;
+            event.operation = "publish".to_string();
+            event
+        }));
+
+        let (findings, drops) = detect_counting_drops(events);
+
+        assert_eq!(findings, []);
+        assert_eq!(
+            drops,
+            WindowDrops {
+                sql: 1,
+                http_out: 1,
+                messaging: 1
+            }
+        );
+    }
+
+    /// A pause runs from the latest end seen so far: the long first span
+    /// covers the short ones and the late one, so nothing pauses.
+    #[test]
+    fn overlapping_occurrences_are_kept() {
+        let spans = [
+            (0, 2_000_000),
+            (100, 1_000),
+            (200, 1_000),
+            (300, 1_000),
+            (1_500, 1_000),
+        ];
+
+        let (findings, drops) = detect_counting_drops(sql_at(&spans));
+
+        assert_eq!(findings.len(), 1, "{findings:#?}");
+        assert_eq!(findings[0].pattern.window_ms, 1_500);
+        assert_eq!(drops, WindowDrops::default());
+    }
+
+    #[test]
+    fn a_pause_of_exactly_the_window_is_kept_and_one_microsecond_more_is_not() {
+        // The first span ends at `first_us`, the second starts at 501 ms.
+        let group = |first_us| {
+            sql_at(&[
+                (0, first_us),
+                (501, 800),
+                (502, 800),
+                (503, 800),
+                (504, 800),
+            ])
+        };
+
+        let (kept, _) = detect_counting_drops(group(1_000));
+        let (dropped, drops) = detect_counting_drops(group(999));
+
+        assert_eq!(kept.len(), 1, "a 500 ms pause is within the window");
+        assert_eq!(dropped, []);
+        assert_eq!(drops.sql, 1);
+    }
+
+    #[test]
+    fn unparseable_timestamps_leave_no_pause_to_measure() {
+        let mut none_parse = sql_at(&back_to_back(5, 10));
+        for event in &mut none_parse {
+            event.timestamp = "not-a-timestamp".to_string();
+        }
+        // A bad span between two good ones is skipped, not read as a start
+        // at the epoch, which would open a pause of decades.
+        let mut one_bad = sql_at(&back_to_back(5, 100));
+        one_bad[2].timestamp = "not-a-timestamp".to_string();
+
+        assert_eq!(detect_counting_drops(none_parse).0.len(), 1);
+        assert_eq!(detect_counting_drops(one_bad).0.len(), 1);
     }
 
     // --- Sanitizer-aware reclassification ---

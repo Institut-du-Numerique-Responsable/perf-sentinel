@@ -55,6 +55,12 @@ pub const UNMATCHED_ACKNOWLEDGMENT: &str = "unmatched_acknowledgment";
 /// where every number comes from the same pass over the input.
 pub const SNAPSHOT_SCOPE: &str = "snapshot_scope";
 
+/// Stable kind for a batch run that dropped N+1 groups because two
+/// consecutive occurrences sat more than `[detection] window_duration_ms`
+/// apart. The message gives the count per event type. The daemon counts
+/// the same drops in `perf_sentinel_n_plus_one_window_dropped_total`.
+pub const N_PLUS_ONE_WINDOW_DROPPED: &str = "n_plus_one_window_dropped";
+
 /// Operator-facing snapshot warning with a stable category.
 ///
 /// `kind` is suitable for alerting and aggregation across runs (e.g.
@@ -137,5 +143,6 @@ mod tests {
         assert_eq!(UNMATCHED_ACKNOWLEDGMENT, "unmatched_acknowledgment");
         assert_eq!(SNAPSHOT_SCOPE, "snapshot_scope");
         assert_eq!(PARTIAL_FETCH, "partial_fetch");
+        assert_eq!(N_PLUS_ONE_WINDOW_DROPPED, "n_plus_one_window_dropped");
     }
 }

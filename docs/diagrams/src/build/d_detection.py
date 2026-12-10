@@ -28,7 +28,7 @@ FR = {
         "la plupart des détecteurs séparent les spans par regroupement, `k8s.namespace.name` par exemple",
     "N+1": "N+1",
     "same template, distinct params,": "même template, paramètres distincts,",
-    "`threshold` or more within `window_ms`": "au moins `threshold` fois en `window_ms`",
+    "`threshold` or more, no pause over `window_ms`": "au moins `threshold` fois, pauses d'au plus `window_ms`",
     "SQL · HTTP · messaging": "SQL · HTTP · messaging",
     "Redundant": "Redondance",
     "same template and same params,": "même template, mêmes paramètres,",
@@ -104,7 +104,7 @@ def draw(theme, prefix, lang="en"):
     c1, c2, cw = 52, 368, 284
     grid = [
         ([("name", "N+1"), ("body", "same template, distinct params,"),
-          ("body", "`threshold` or more within `window_ms`"), ("monom", "SQL · HTTP · messaging")],
+          ("body", "`threshold` or more, no pause over `window_ms`"), ("monom", "SQL · HTTP · messaging")],
          [("name", "Redundant"), ("body", "same template and same params,"),
           ("body", "twice or more, unless already N+1"), ("monom", "SQL · HTTP")]),
         ([("name", "Slow"), ("body", "above `threshold_ms`, one template"),

@@ -14,7 +14,7 @@ pub mod serialized;
 pub mod slow;
 pub mod suggestions;
 
-pub use n_plus_one::DISCLOSURE_N_PLUS_ONE_THRESHOLD;
+pub use n_plus_one::{DISCLOSURE_N_PLUS_ONE_THRESHOLD, WindowDrops};
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
@@ -369,7 +369,7 @@ pub enum ClassificationMethod {
 pub struct Pattern {
     /// Normalized query or URL template shared by the matched spans.
     pub template: String,
-    /// Number of spans that matched this template within the window.
+    /// Number of spans that matched this template.
     pub occurrences: usize,
     /// Span count per service when the group spans more than one service,
     /// `service` always among the keys. Empty for a single-service group.
@@ -747,9 +747,7 @@ pub fn apply_confidence(findings: &mut [Finding], confidence: Confidence) {
 /// observations to compute a meaningful p50/p95/p99.
 #[must_use]
 pub fn run_full_detection(traces: &[Trace], config: &DetectConfig) -> Vec<Finding> {
-    let mut findings = detect(traces, config);
-    append_cross_trace(traces, config, &mut findings);
-    findings
+    run_full_detection_with_stats(traces, config, None).0
 }
 
 /// [`run_full_detection`], also counting the below-threshold passes of the
@@ -764,13 +762,41 @@ pub fn run_full_detection_with_below(
     config: &DetectConfig,
     watch: Option<&WatchIndex>,
 ) -> (Vec<Finding>, HashMap<Arc<str>, u64>) {
-    let Some(watch) = watch.filter(|watch| !watch.is_empty()) else {
-        return (run_full_detection(traces, config), HashMap::new());
-    };
-    let mut pass = BelowPass::new(watch);
-    let mut findings = detect_impl(traces, config, Some(&mut pass));
+    let (findings, stats) = run_full_detection_with_stats(traces, config, watch);
+    (findings, stats.below)
+}
+
+/// What a detection pass counted besides its findings.
+#[non_exhaustive]
+#[derive(Debug, Default)]
+pub struct DetectionStats {
+    /// Below-threshold passes per watched signature, as
+    /// [`run_full_detection_with_below`] returns them.
+    pub below: HashMap<Arc<str>, u64>,
+    /// N+1 groups dropped for a pause longer than `window_ms`.
+    pub window_drops: WindowDrops,
+}
+
+/// [`run_full_detection_with_below`], also counting the N+1 groups the
+/// window rejected. The findings equal `run_full_detection`'s.
+#[must_use]
+pub fn run_full_detection_with_stats(
+    traces: &[Trace],
+    config: &DetectConfig,
+    watch: Option<&WatchIndex>,
+) -> (Vec<Finding>, DetectionStats) {
+    let mut window_drops = WindowDrops::default();
+    let mut pass = watch.filter(|watch| !watch.is_empty()).map(BelowPass::new);
+    let mut findings = detect_impl(traces, config, pass.as_mut(), &mut window_drops);
     append_cross_trace(traces, config, &mut findings);
-    (findings, pass.into_counts())
+    let below = pass.map_or_default(BelowPass::into_counts);
+    (
+        findings,
+        DetectionStats {
+            below,
+            window_drops,
+        },
+    )
 }
 
 /// The cross-trace slow findings, merged in [`sort_findings`] order.
@@ -793,17 +819,24 @@ fn append_cross_trace(traces: &[Trace], config: &DetectConfig, findings: &mut Ve
 /// in [`sort_findings`] order, which `explain` and the daemon rely on.
 #[must_use]
 pub fn detect(traces: &[Trace], config: &DetectConfig) -> Vec<Finding> {
-    detect_impl(traces, config, None)
+    detect_impl(traces, config, None, &mut WindowDrops::default())
 }
 
 fn detect_impl<'t>(
     traces: &'t [Trace],
     config: &DetectConfig,
     mut below: Option<&mut BelowPass<'_, 't>>,
+    window_drops: &mut WindowDrops,
 ) -> Vec<Finding> {
     let mut findings = Vec::new();
     for trace in traces {
-        detect_trace(trace, config, below.as_deref_mut(), &mut findings);
+        detect_trace(
+            trace,
+            config,
+            below.as_deref_mut(),
+            &mut findings,
+            window_drops,
+        );
     }
     suggestions::enrich(&mut findings);
     sort_findings(&mut findings);
@@ -818,6 +851,7 @@ fn detect_trace<'t>(
     config: &DetectConfig,
     below: Option<&mut BelowPass<'_, 't>>,
     findings: &mut Vec<Finding>,
+    window_drops: &mut WindowDrops,
 ) {
     let mut below = below.and_then(|b| b.touches(trace).then_some(b));
     // Span-relationship indices are built once per trace and shared
@@ -827,12 +861,13 @@ fn detect_trace<'t>(
     // overhead. n_plus_one must run before redundant: redundant
     // receives its findings to skip templates already classified
     // as N+1 (including sanitizer-heuristic reclassifications).
-    let mut n_plus_one_findings = n_plus_one::detect_n_plus_one(
+    let mut n_plus_one_findings = n_plus_one::detect_n_plus_one_counted(
         trace,
         config.n_plus_one_threshold,
         config.window_ms,
         config.sanitizer_aware_classification,
         config.sanitizer_aware_min_cv,
+        window_drops,
     );
     let mut redundant_findings = redundant::detect_redundant(trace, &n_plus_one_findings);
     findings.append(&mut n_plus_one_findings);

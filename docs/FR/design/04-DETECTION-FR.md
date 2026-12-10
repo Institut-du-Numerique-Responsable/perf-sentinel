@@ -34,9 +34,17 @@ Pour une trace avec 50 spans, chacun ayant un template de 40 caractères, les cl
 2. Ignorer les groupes avec moins de `threshold` occurrences (défaut 5)
 3. Compter les jeux de paramètres distincts via `HashSet<&[String]>`
 4. Ignorer les groupes avec moins de `threshold` paramètres distincts (mêmes paramètres = redondant, pas N+1)
-5. Calculer la fenêtre temporelle entre le plus ancien et le plus récent horodatage
-6. Ignorer les groupes où la fenêtre dépasse `window_limit_ms` (défaut 500ms)
+5. Trier les occurrences par début et mesurer chaque pause, de la fin la plus tardive vue jusque-là au début suivant, en microsecondes (un chevauchement compte comme une pause nulle)
+6. Ignorer les groupes dont une pause dépasse `window_limit_ms` (`[detection] window_duration_ms`, défaut 500 ms), en les comptant par type d'événement
 7. Assigner la sévérité : Critical si >= 10 occurrences, Warning sinon
+
+Les groupes de messaging passent aussi par les étapes 5 et 6. Le `window_ms` du finding est l'étendue entre le plus ancien et le plus récent début, calculée comme décrit plus bas. Il décrit le groupe et ne décide de rien.
+
+### Pourquoi la fenêtre mesure les pauses
+
+La fenêtre sépare une boucle de la même requête répétée par des étapes sans lien d'une longue trace. Un traitement par lots ou un consommateur de longue durée peut émettre une recherche par étape, à plusieurs minutes d'écart, et ces appels ne forment pas une boucle que l'on pourrait regrouper. La fenêtre bornait auparavant le groupe entier, du plus ancien début au plus récent, si bien que les boucles les plus lentes étaient les moins signalées : 16 appels consécutifs de 50 ms chacun démarrent sur 750 ms et étaient écartés, alors que la même boucle à 5 ms par appel était signalée. Une boucle enchaîne ses itérations, ce qui la distingue est donc la pause entre deux occurrences, pas la durée du groupe entier. Un groupe est ainsi conservé quand aucune pause ne dépasse la fenêtre, quelle que soit sa durée totale.
+
+Chaque pause part de la fin la plus tardive vue jusque-là plutôt que de la fin du span précédent, si bien qu'une occurrence longue couvre les plus courtes qui la chevauchent. Les spans dont l'horodatage ne se lit pas sont ignorés, et un groupe qui compte moins de deux horodatages lisibles est conservé. Un groupe écarté ne passe pas sous silence : un rapport batch porte un avertissement `n_plus_one_window_dropped` avec le nombre par type d'événement, et le daemon compte ces écarts dans `perf_sentinel_n_plus_one_window_dropped_total`.
 
 ### Paramètres distincts via slices empruntés
 

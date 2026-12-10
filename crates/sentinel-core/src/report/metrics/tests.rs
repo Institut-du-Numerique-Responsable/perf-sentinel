@@ -1131,6 +1131,37 @@ fn archive_drops_start_at_zero_for_all_reasons() {
     }
 }
 
+#[test]
+fn window_drops_land_under_their_event_type() {
+    let state = MetricsState::new();
+    let rendered = state.render();
+    for event_type in ["sql", "http_out", "messaging"] {
+        assert!(
+            rendered.contains(&format!(
+                "perf_sentinel_n_plus_one_window_dropped_total{{type=\"{event_type}\"}} 0"
+            )),
+            "pre-warmed line for {event_type}, got: {rendered}"
+        );
+    }
+
+    state.record_n_plus_one_window_drops(&crate::detect::WindowDrops {
+        sql: 2,
+        http_out: 0,
+        messaging: 1,
+    });
+
+    let count = |event_type| {
+        state
+            .n_plus_one_window_dropped_total
+            .with_label_values(&[event_type])
+            .get()
+    };
+    assert_eq!(
+        [count("sql"), count("http_out"), count("messaging")],
+        [2, 0, 1]
+    );
+}
+
 #[cfg(feature = "daemon")]
 #[test]
 fn record_archive_drop_increments_correct_label() {

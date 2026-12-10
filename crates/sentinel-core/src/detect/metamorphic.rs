@@ -36,7 +36,8 @@
 //!   removing a span can create a finding under `Auto`, kept as a
 //!   characterization test so the trade-off stays documented
 //! - **window boundary**: an above-threshold group fires iff its
-//!   min..max span fits in `window_ms`, with the limit itself inclusive
+//!   longest pause between consecutive occurrences fits in `window_ms`,
+//!   with the limit itself inclusive, however long the whole group lasts
 //!
 //! The amplification, permutation, silence, and span-removal properties
 //! run twice, on SQL workloads and on their HTTP twins (`*_http_*`):
@@ -58,7 +59,7 @@ use crate::correlate::Trace;
 use crate::event::SpanEvent;
 use crate::test_helpers::{
     make_http_event, make_http_event_with_duration, make_sanitized_n_plus_one_events,
-    make_sql_event, make_sql_event_with_duration, make_trace,
+    make_sql_event, make_sql_event_with_duration, make_trace, ts_at,
 };
 
 const THRESHOLD: u32 = 5;
@@ -142,16 +143,6 @@ fn mixed_http_workload() -> impl Strategy<Value = Vec<SpanEvent>> {
         ));
         events
     })
-}
-
-/// Timestamp `total_ms` after `14:32:01.000`, second-rollover-safe up to
-/// one minute (the fixed-format series helpers above cap at 999 ms).
-fn ts_at(total_ms: usize) -> String {
-    format!(
-        "2025-07-10T14:32:{:02}.{:03}Z",
-        1 + total_ms / 1000,
-        total_ms % 1000
-    )
 }
 
 fn any_mode() -> impl Strategy<Value = SanitizerAwareMode> {
@@ -659,38 +650,43 @@ proptest! {
     }
 
     /// Window boundary: an above-threshold distinct-params group fires
-    /// if and only if its min..max timestamp span fits in `window_ms`.
-    /// Locks the `build_finding` window gate on both sides of the limit
-    /// (strides are drawn wide enough to straddle it) and pins the
-    /// reported `window_ms` to the generated span.
+    /// if and only if its longest pause fits in `window_ms`, whatever its
+    /// total extent. One extra pause, drawn wide enough to straddle the
+    /// limit, is inserted after occurrence `at`. The reported `window_ms`
+    /// stays the generated extent.
     #[test]
-    fn n_plus_one_fires_iff_window_within_limit(
+    fn n_plus_one_fires_iff_every_pause_within_limit(
         count in (THRESHOLD as usize)..=15,
         stride in 1usize..=120,
+        at in 0usize..15,
+        pause in 0usize..=700,
     ) {
+        let at = at % (count - 1);
+        let start = |i: usize| i * stride + if i > at { pause } else { 0 };
         let events: Vec<SpanEvent> = (0..count)
             .map(|i| {
                 make_sql_event(
                     "trace-p",
                     &format!("span-{i}"),
                     &format!("SELECT * FROM users WHERE id = {}", i + 1),
-                    &ts_at(i * stride),
+                    &ts_at(start(i)),
                 )
             })
             .collect();
-        let window = ((count - 1) * stride) as u64;
+        // `make_sql_event` spans last 800 us.
+        let longest_pause_us = ((stride + pause) * 1000) as u64 - 800;
 
         let findings =
             detect_n_plus_one(&make_trace(events), THRESHOLD, WINDOW_MS, SanitizerAwareMode::Auto, DEFAULT_MIN_CV);
 
-        if window <= WINDOW_MS {
-            prop_assert_eq!(findings.len(), 1, "window {}ms within limit must fire", window);
-            prop_assert_eq!(findings[0].pattern.window_ms, window);
+        if longest_pause_us <= WINDOW_MS * 1000 {
+            prop_assert_eq!(findings.len(), 1, "pause {}us within limit must fire", longest_pause_us);
+            prop_assert_eq!(findings[0].pattern.window_ms, start(count - 1) as u64);
         } else {
             prop_assert!(
                 findings.is_empty(),
-                "window {}ms beyond limit must stay silent",
-                window
+                "pause {}us beyond limit must stay silent",
+                longest_pause_us
             );
         }
     }
@@ -788,18 +784,19 @@ fn cross_trace_slow_findings_are_not_additive() {
     assert_eq!(slow_count(&combined), 1);
 }
 
-/// The window gate is inclusive: a group spanning exactly `window_ms`
-/// still fires. Deterministic companion to the boundary property above
-/// (6 spans, 100 ms stride, window == limit == 500 ms).
+/// The window gate is inclusive: a pause of exactly `window_ms` still
+/// fires. Deterministic companion to the boundary property above (6 spans
+/// of 100 ms back to back, then a 500 ms pause before a seventh).
 #[test]
-fn window_exactly_at_limit_fires() {
-    let events: Vec<SpanEvent> = (0..6)
+fn pause_exactly_at_limit_fires() {
+    let events: Vec<SpanEvent> = (0..7)
         .map(|i| {
-            make_sql_event(
+            make_sql_event_with_duration(
                 "trace-p",
                 &format!("span-{i}"),
                 &format!("SELECT * FROM users WHERE id = {}", i + 1),
-                &ts_at(i * 100),
+                &ts_at(if i < 6 { i * 100 } else { 1_100 }),
+                100_000,
             )
         })
         .collect();
@@ -813,5 +810,5 @@ fn window_exactly_at_limit_fires() {
     );
 
     assert_eq!(findings.len(), 1);
-    assert_eq!(findings[0].pattern.window_ms, WINDOW_MS);
+    assert_eq!(findings[0].pattern.window_ms, 1_100);
 }
