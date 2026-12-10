@@ -732,7 +732,7 @@ Run one tracer per JVM. With the Java agent attached to a service that also has 
 </dependency>
 ```
 
-The 2.x line of [datasource-micrometer](https://github.com/jdbc-observations/datasource-micrometer) targets Spring Boot 4, the 1.x line Spring Boot 3. Keep both modules on the same version. Without the OpenTelemetry module, the statement goes into a `jdbc.query[0]` tag that Perf Sentinel does not read, so the SQL spans are skipped. With it, the statement is sanitized before export (`?` in place of literals), which the sanitizer-aware N+1 detection handles.
+The 2.x line of [datasource-micrometer](https://github.com/jdbc-observations/datasource-micrometer) targets Spring Boot 4, the 1.x line Spring Boot 3. Keep both modules on the same version. Without the OpenTelemetry module, the statement goes into a `jdbc.query[0]` tag that Perf Sentinel does not read, so the SQL spans are skipped. With it, the statement is sanitized before export (`?` in place of literals), which the sanitizer-aware N+1 detection handles. No span names Hibernate on this stack, so the detection reads the ORM from the table aliases Hibernate 6 puts in each SELECT it generates (`from book b1_0`): under the default `auto` mode, a lazy-loading loop is reported as `n_plus_one_sql` even when its latencies are steady (`strict` still asks for timing variance or a high occurrence count).
 
 #### 2. Configuration
 
@@ -1296,5 +1296,7 @@ Different database drivers emit different placeholder syntax in the `db.statemen
 **ORM scope markers.** The sanitizer-aware detection path also consults the OTel instrumentation scope (the library name) to decide whether a group of sanitized queries is likely N+1 or just redundant. The following scopes are recognized as ORM-level instrumentations, which raises the confidence that a repeated parameterized query is a loop iteration rather than a cache-warm pattern:
 
 `spring-data`, `hibernate`, `jpa`, `micronaut-data`, `jdbi`, `r2dbc`, `entityframeworkcore`, `entity-framework`, `sqlalchemy`, `django`, `active-record`, `activerecord`, `gorm`, `sequelize`, `prisma`, `typeorm`, `mongoose`, `sea-orm`, `diesel`.
+
+A SELECT carrying Hibernate 6's table aliases (`select b1_0.id from book b1_0`) counts as an ORM scope, whatever scope the span carries, so a Spring Boot service traced through Micrometer Observation (`org.springframework.boot`) or exported to Zipkin (no scope) keeps the ORM signal.
 
 Stacks without an ORM scope (bare driver: `otelpgx`, `asyncpg`, `node-pg`, `psycopg` without Django/SQLAlchemy) rely on the timing-variance and high-occurrence signals instead. See `docs/design/04-DETECTION.md` for the full classification algorithm.

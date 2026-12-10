@@ -1056,6 +1056,46 @@ mod tests {
     }
 
     #[test]
+    fn reclassifies_hibernate_n_plus_one_under_the_spring_boot_scope() {
+        // No ORM scope and steady latencies: only Hibernate's aliases name the ORM.
+        let hibernate_loop = |target: &str| {
+            let mut events = crate::test_helpers::make_sanitized_n_plus_one_events(
+                6,
+                Some("org.springframework.boot"),
+                Some(&[400; 6]),
+            );
+            for event in &mut events {
+                event.target = target.to_string();
+            }
+            make_trace(events)
+        };
+        let trace = hibernate_loop(
+            "select b1_0.author_id,b1_0.id,b1_0.title from book b1_0 where b1_0.author_id=?",
+        );
+        let findings = detect_n_plus_one(&trace, 5, 500, SanitizerAwareMode::Auto, DEFAULT_MIN_CV);
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].finding_type, FindingType::NPlusOneSql);
+        assert_eq!(
+            findings[0].classification_method,
+            Some(ClassificationMethod::SanitizerHeuristic)
+        );
+        assert_eq!(findings[0].pattern.occurrences, 6);
+        assert_eq!(
+            detect_n_plus_one(&trace, 5, 500, SanitizerAwareMode::Never, DEFAULT_MIN_CV),
+            []
+        );
+
+        // The same loop written by hand stays with the redundant detector.
+        let trace =
+            hibernate_loop("select b.author_id,b.id,b.title from book b where b.author_id=?");
+        let findings = detect_n_plus_one(&trace, 5, 500, SanitizerAwareMode::Auto, DEFAULT_MIN_CV);
+        assert_eq!(findings, []);
+        let redundant = crate::detect::redundant::detect_redundant(&trace, &findings);
+        assert_eq!(redundant.len(), 1);
+        assert_eq!(redundant[0].finding_type, FindingType::RedundantSql);
+    }
+
+    #[test]
     fn mode_never_disables_reclassification_entirely() {
         let events = crate::test_helpers::make_sanitized_n_plus_one_events(
             10,

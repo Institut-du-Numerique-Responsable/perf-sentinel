@@ -143,7 +143,7 @@ If a query normalizes incorrectly, open an issue with the raw SQL anonymized.
 
 ORMs that use named bind parameters (Entity Framework Core with `@__param_0`, Hibernate with `?1`) produce SQL spans where the parameter values are not visible in the `db.statement`/`db.query.text` attribute. Perf Sentinel sees the template with the bind placeholders but not the actual values.
 
-This means that N+1 patterns (same query, different values) may be classified as `redundant_sql` (same query, same visible params) instead of `n_plus_one_sql` (same query, different params). Both findings correctly identify the repeated query pattern and the suggestion to batch or cache remains valid.
+This means that N+1 patterns (same query, different values) may be classified as `redundant_sql` (same query, same visible params) instead of `n_plus_one_sql` (same query, different params). Both findings correctly identify the repeated query pattern and the suggestion to batch or cache remains valid. When the placeholders are sanitized, the [sanitizer-aware classification](design/04-DETECTION.md#sanitizer-aware-classification) recovers `n_plus_one_sql` under the default `auto` mode from an ORM scope, from the table aliases of a SELECT Hibernate generated, or from timing variance. `redundant_sql` remains for hand-written SQL with steady latencies, under `never`, and under `strict` when nothing corroborates the ORM signal.
 
 ORMs that inline literal values (SeaORM with raw statements, JDBC without prepared statements) produce spans with visible parameter values, enabling accurate N+1 vs redundant classification.
 

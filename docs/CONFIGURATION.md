@@ -132,14 +132,17 @@ instead of `n_plus_one_sql`. This setting controls the heuristic that
 recovers the correct classification:
 
 - `"auto"` (default): emit `n_plus_one_sql` when either the ORM
-  scope signal (Spring Data, Hibernate, EF Core, SQLAlchemy,
-  ActiveRecord, GORM, Prisma, Diesel, Laravel/Eloquent, Doctrine, ...)
-  or the per-span timing
-  variance is high enough to indicate distinct row lookups. Otherwise
-  leave the group to the redundant detector. Best recall on production
-  Spring Data, EF Core and similar ORM stacks.
-- `"strict"`: reclassify only when a primary signal (ORM scope marker,
-  high occurrence >= 3 x `n_plus_one_min_occurrences`, or sequential
+  signal fires or the per-span timing variance is high enough to
+  indicate distinct row lookups. The ORM signal is an ORM scope
+  (Spring Data, Hibernate, EF Core, SQLAlchemy, ActiveRecord, GORM,
+  Prisma, Diesel, Laravel/Eloquent, Doctrine, ...) or a SELECT carrying
+  Hibernate 6's table aliases (`from book b1_0`), which a Spring Boot
+  service traced through Micrometer Observation shows under its
+  `org.springframework.boot` scope. Otherwise leave the group to the
+  redundant detector. Best recall on production Spring Data, EF Core
+  and similar ORM stacks.
+- `"strict"`: reclassify only when a primary signal (ORM scope marker
+  or Hibernate aliases, high occurrence >= 3 x `n_plus_one_min_occurrences`, or sequential
   siblings) fires conjointly with a corroborating signal (high timing
   variance or high occurrence). Preserves `redundant_sql` precision on
   moderate-count cached identical queries (legacy polling loops,
@@ -188,8 +191,9 @@ repeated outbound call with few distinct parameters reads as
 verdicts. What still reports a real N+1 whatever the variance depends
 on the mode and the path:
 
-- SQL under `"auto"`: the ORM scope marker alone, so raising the
-  threshold changes nothing on an ORM-instrumented group.
+- SQL under `"auto"`: the ORM signal alone (an ORM scope marker or
+  Hibernate's table aliases), so raising the threshold changes nothing
+  on a group that carries one.
 - SQL under `"strict"`: the high-occurrence bar
   (`3 x n_plus_one_min_occurrences`).
 - HTTP: the direct rule, since distinct path or query parameters

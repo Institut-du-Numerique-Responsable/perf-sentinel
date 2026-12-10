@@ -1297,6 +1297,16 @@ fn hand_written_sql_keeps_the_java_generic() {
 }
 
 #[test]
+fn hibernate_alias_scan_stays_linear_on_a_long_template() {
+    // Near the 64 KiB template cap, one qualifier repeated and never declared.
+    let select = format!("select {}x from t", "a1_0.x,".repeat(9_000));
+    assert!(!has_hibernate_alias(&format!("{select} where a1_0.x=?")));
+    assert!(has_hibernate_alias(&format!(
+        "{select} a1_0 where a1_0.x=?"
+    )));
+}
+
+#[test]
 fn hibernate_reactive_over_vertx_keeps_the_java_generic() {
     let mut f = finding_with_scopes(
         FindingType::NPlusOneSql,

@@ -1,11 +1,13 @@
 //! Sanitizer-aware classification for N+1 vs redundant.
 //!
-//! SQL path: gated on `looks_sanitized`, uses ORM scope + timing variance.
+//! SQL path: gated on `looks_sanitized`, uses the ORM signal (scope or
+//! Hibernate aliases) + timing variance.
 //! HTTP path: gated on timing variance, optionally uses HTTP placeholders.
 //!
 //! See `docs/design/04-DETECTION.md` § "Sanitizer-aware classification"
 //! for the rationale and the JSONB known-limit.
 
+use super::suggestions::is_hibernate_select;
 use crate::normalize::NormalizedEvent;
 
 /// How aggressively to reclassify sanitizer-collapsed SQL groups as N+1.
@@ -20,9 +22,10 @@ use crate::normalize::NormalizedEvent;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SanitizerAwareMode {
-    /// Reclassify when **either** the ORM scope signal **or** the timing
-    /// variance signal fires. Default. Best recall on production stacks
-    /// where the ORM scope is almost always present, at the cost of
+    /// Reclassify when **either** the ORM signal (an ORM scope or a SELECT
+    /// carrying Hibernate's table aliases) **or** the timing variance
+    /// signal fires. Default. Best recall on production stacks where the
+    /// ORM signal is almost always present, at the cost of
     /// hiding `redundant_sql` findings on legitimate repeated identical
     /// queries served from cache.
     #[default]
@@ -33,9 +36,9 @@ pub enum SanitizerAwareMode {
     /// Disable the heuristic entirely. Falls back to the strict
     /// `distinct_params` check.
     Never,
-    /// Reclassify when a primary signal (ORM scope, high occurrence
-    /// `>= 3x` threshold, or sequential siblings) fires conjointly
-    /// with a corroborating signal (timing variance or high
+    /// Reclassify when a primary signal (ORM scope or Hibernate aliases,
+    /// high occurrence `>= 3x` threshold, or sequential siblings) fires
+    /// conjointly with a corroborating signal (timing variance or high
     /// occurrence). High occurrence serves both roles: 15+ sanitized
     /// identical templates in one trace is structurally N+1 under the
     /// `looks_sanitized` guard. See `docs/design/04-DETECTION.md`.
@@ -259,6 +262,17 @@ pub fn collect_scopes(spans: &[&NormalizedEvent]) -> Vec<String> {
     out
 }
 
+/// The ORM signal of a group: an ORM instrumentation scope, or a SELECT
+/// Hibernate generated, which Micrometer Observation spans (scope
+/// `org.springframework.boot`) and Zipkin spans (no scope) still carry.
+/// A group shares one template, so its first span stands for all.
+fn has_orm_signal(spans: &[&NormalizedEvent], scopes: &[String]) -> bool {
+    has_orm_scope(scopes)
+        || spans
+            .first()
+            .is_some_and(|s| is_hibernate_select(&s.template))
+}
+
 /// Default for `[detection] sanitizer_aware_min_cv`, the value the
 /// heuristic hard-wired before the knob existed.
 pub const DEFAULT_MIN_CV: f64 = 0.5;
@@ -301,12 +315,13 @@ pub fn timing_variance_suggests_n_plus_one(spans: &[&NormalizedEvent], cv_thresh
     cv > cv_threshold
 }
 
-/// Combined verdict for `Auto` mode: ORM scope or timing variance.
+/// Combined verdict for `Auto` mode: ORM signal (see [`has_orm_signal`])
+/// or timing variance.
 /// Either signal alone is enough to return `LikelyNPlusOne`.
 ///
 /// `high_occurrence` is NOT consulted here: Auto is the precision-first
 /// mode, and 15+ identical sanitized queries can be a legitimate
-/// cache-warm pattern (all hitting cache, uniform timing, no ORM scope)
+/// cache-warm pattern (all hitting cache, uniform timing, no ORM signal)
 /// where the correct classification is `redundant_sql` not
 /// `n_plus_one_sql`. Users who need the `high_occurrence` signal should
 /// set `sanitizer_aware_classification = "strict"`.
@@ -316,7 +331,7 @@ pub fn classify_sanitized_sql_group(
     scopes: &[String],
     min_cv: f64,
 ) -> SanitizerVerdict {
-    if has_orm_scope(scopes) || timing_variance_suggests_n_plus_one(spans, min_cv) {
+    if has_orm_signal(spans, scopes) || timing_variance_suggests_n_plus_one(spans, min_cv) {
         SanitizerVerdict::LikelyNPlusOne
     } else {
         SanitizerVerdict::Inconclusive
@@ -325,7 +340,8 @@ pub fn classify_sanitized_sql_group(
 
 /// Combined verdict for `Strict` mode. Two gates, both must pass:
 ///
-/// 1. **Primary**: `orm || high_occurrence || sequential()`.
+/// 1. **Primary**: `orm || high_occurrence || sequential()`, where `orm`
+///    is the ORM signal of [`has_orm_signal`].
 /// 2. **Corroboration**: `variance || high_occurrence`.
 ///
 /// `high_occurrence` (>= 3x threshold, default 15) is both primary
@@ -341,7 +357,7 @@ pub fn classify_sanitized_sql_group_strict(
     high_occurrence: bool,
     min_cv: f64,
 ) -> SanitizerVerdict {
-    let orm = has_orm_scope(scopes);
+    let orm = has_orm_signal(spans, scopes);
     let primary_ok = orm || high_occurrence || sequential();
     if !primary_ok {
         return SanitizerVerdict::Inconclusive;
@@ -853,6 +869,18 @@ mod tests {
         scope: Option<&str>,
         durations: &[u64],
     ) -> (Vec<NormalizedEvent>, Vec<String>) {
+        sanitized_group(
+            "SELECT * FROM order_items WHERE order_id = ?",
+            scope,
+            durations,
+        )
+    }
+
+    fn sanitized_group(
+        template: &str,
+        scope: Option<&str>,
+        durations: &[u64],
+    ) -> (Vec<NormalizedEvent>, Vec<String>) {
         let events: Vec<SpanEvent> = durations
             .iter()
             .enumerate()
@@ -860,7 +888,7 @@ mod tests {
                 let mut e = make_sql_event_with_duration(
                     "trace-1",
                     &format!("span-{i}"),
-                    "SELECT * FROM order_items WHERE order_id = ?",
+                    template,
                     &format!("2025-07-10T14:32:01.{:03}Z", i * 30),
                     *d,
                 );
@@ -1035,6 +1063,85 @@ mod tests {
         let refs: Vec<&NormalizedEvent> = normalized.iter().collect();
         assert_eq!(
             classify_sanitized_sql_group_strict(&refs, &scopes, || false, false, DEFAULT_MIN_CV),
+            SanitizerVerdict::Inconclusive
+        );
+    }
+
+    // --- Hibernate aliases as the ORM signal ---
+
+    /// The lazy-load SELECT of a Spring Boot 4.1.1 capture, traced through
+    /// Micrometer Observation and datasource-micrometer (`db.query.text`).
+    const HIBERNATE_SELECT: &str =
+        "select b1_0.author_id,b1_0.id,b1_0.title from book b1_0 where b1_0.author_id=?";
+    /// The same loop of that capture run cold, CV 0.6.
+    const COLD_LOOP_US: [u64; 6] = [654, 236, 188, 160, 175, 305];
+
+    fn classify(template: &str, scope: Option<&str>, durations: &[u64]) -> SanitizerVerdict {
+        let (normalized, scopes) = sanitized_group(template, scope, durations);
+        let refs: Vec<&NormalizedEvent> = normalized.iter().collect();
+        classify_sanitized_sql_group(&refs, &scopes, DEFAULT_MIN_CV)
+    }
+
+    fn classify_strict(template: &str, durations: &[u64]) -> SanitizerVerdict {
+        let (normalized, scopes) =
+            sanitized_group(template, Some("org.springframework.boot"), durations);
+        let refs: Vec<&NormalizedEvent> = normalized.iter().collect();
+        classify_sanitized_sql_group_strict(&refs, &scopes, || false, false, DEFAULT_MIN_CV)
+    }
+
+    #[test]
+    fn auto_reads_hibernate_aliases_as_the_orm_signal() {
+        // Steady latencies silence the variance signal, so the aliases decide,
+        // under the Spring Boot scope (OTLP) or with no scope (Zipkin).
+        for scope in [Some("org.springframework.boot"), None] {
+            assert_eq!(
+                classify(HIBERNATE_SELECT, scope, &[400; 6]),
+                SanitizerVerdict::LikelyNPlusOne,
+                "{scope:?}"
+            );
+        }
+        // Behind the comment `hibernate.use_sql_comments` adds.
+        let commented = format!("/* <criteria> */ {HIBERNATE_SELECT}");
+        assert_eq!(
+            classify(&commented, None, &[400; 6]),
+            SanitizerVerdict::LikelyNPlusOne
+        );
+    }
+
+    #[test]
+    fn auto_keeps_hand_written_sql_and_bulk_updates_inconclusive() {
+        for template in [
+            "select b.author_id,b.id,b.title from book b where b.author_id=?",
+            "update book b1_0 set title=? where b1_0.author_id=?",
+            "delete from book b1_0 where b1_0.author_id=?",
+        ] {
+            assert_eq!(
+                classify(template, Some("org.springframework.boot"), &[400; 6]),
+                SanitizerVerdict::Inconclusive,
+                "{template}"
+            );
+        }
+    }
+
+    #[test]
+    fn strict_counts_hibernate_aliases_as_a_primary_signal() {
+        // Corroborated by the variance of a cold loop, with neither
+        // sequential siblings nor a high occurrence count.
+        assert_eq!(
+            classify_strict(HIBERNATE_SELECT, &COLD_LOOP_US),
+            SanitizerVerdict::LikelyNPlusOne
+        );
+        // Without the aliases nothing is primary.
+        assert_eq!(
+            classify_strict(
+                "select b.author_id,b.id,b.title from book b where b.author_id=?",
+                &COLD_LOOP_US
+            ),
+            SanitizerVerdict::Inconclusive
+        );
+        // A steady loop stays uncorroborated, as under an ORM scope.
+        assert_eq!(
+            classify_strict(HIBERNATE_SELECT, &[400; 6]),
             SanitizerVerdict::Inconclusive
         );
     }

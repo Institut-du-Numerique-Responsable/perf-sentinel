@@ -868,6 +868,45 @@ fn ruby_active_record_first_request_fixture_adopts_no_neighbour_statement() {
 }
 
 #[test]
+fn spring_boot_micrometer_hibernate_loop_fixture_is_an_n_plus_one() {
+    use sentinel_core::detect::ClassificationMethod;
+    use sentinel_core::detect::sanitizer_aware::SanitizerAwareMode;
+
+    // A real Micrometer Observation capture: a warm loop of 6 Hibernate
+    // SELECTs under `org.springframework.boot`, with no ORM scope.
+    let events = load_fixture("otlp_spring_boot_micrometer_hibernate_loop.ndjson");
+    assert_eq!(events.len(), 7, "SELECT author and the 6 SELECT book");
+    let book_loop = |config: &Config| {
+        let report = pipeline::analyze(events.clone(), config);
+        let mut found = report
+            .findings
+            .into_iter()
+            .filter(|f| f.pattern.template.contains("from book b1_0"));
+        let finding = found.next().expect("a finding on the loop");
+        assert!(found.next().is_none());
+        finding
+    };
+
+    let finding = book_loop(&Config::default());
+    assert_eq!(finding.finding_type, FindingType::NPlusOneSql);
+    assert_eq!(
+        finding.classification_method,
+        Some(ClassificationMethod::SanitizerHeuristic)
+    );
+    assert_eq!(finding.pattern.occurrences, 6);
+    assert_eq!(finding.source_endpoint, "/batch");
+    assert_eq!(
+        finding.suggested_fix.as_ref().map(|f| f.framework.as_str()),
+        Some("java_jpa")
+    );
+
+    // Under strict the steady loop has nothing to corroborate the aliases.
+    let mut strict = Config::default();
+    strict.detection.sanitizer_aware_classification = SanitizerAwareMode::Strict;
+    assert_eq!(book_loop(&strict).finding_type, FindingType::RedundantSql);
+}
+
+#[test]
 fn full_pipeline_runs_on_new_fixtures() {
     let config = Config::default();
     for fixture in [
