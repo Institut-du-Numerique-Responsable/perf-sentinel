@@ -1220,7 +1220,7 @@ fn micrometer_method_and_status_tags_are_read() {
     assert_eq!(events[0].status_code, Some(201));
 }
 
-/// A span of a Spring Boot 4.1 service traced through Micrometer
+/// A span of a Spring Boot 4 service traced through Micrometer
 /// Observation, its Micrometer tags as captured, kind as Jaeger stores it.
 fn micrometer_span(
     id: &str,

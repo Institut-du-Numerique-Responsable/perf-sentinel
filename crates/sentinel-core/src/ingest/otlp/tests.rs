@@ -1857,9 +1857,9 @@ fn blank_destination_name_falls_back_to_the_legacy_key() {
     assert_eq!(events[0].target, "orders");
 }
 
-// ── Publishes without messaging.system (Spring Boot 4.1 Micrometer bridge) ──
+// ── Publishes without messaging.system (Spring Boot 4 Micrometer bridge) ──
 
-/// Publish span as the Spring Boot 4.1 Micrometer bridge exports it: PRODUCER,
+/// Publish span as the Spring Boot 4 Micrometer bridge exports it: PRODUCER,
 /// named `<destination> <operation>`, every attribute a string.
 fn spring_publish_span(span_id: u8, name: &str, attributes: Vec<KeyValue>) -> Span {
     let mut span = make_bare_span(&[span_id; 8], attributes);
@@ -2799,7 +2799,7 @@ fn micrometer_method_tag_without_url_is_not_http() {
     );
 }
 
-/// `RestClient` call of a Spring Boot 4.1 service traced through Micrometer
+/// `RestClient` call of a Spring Boot 4 service traced through Micrometer
 /// Observation, keys and values as captured: the template sits in `uri`.
 fn make_rest_client_span(span_id: &[u8], parent: &[u8], url: &str, uri: &str) -> Span {
     Span {
@@ -2993,7 +2993,7 @@ fn micrometer_server_uri_is_the_source_endpoint() {
     );
     assert_eq!(endpoint_under(server.clone()), "/api/users/{name}/access");
 
-    // The static resource handler serves an unmapped path on Boot 4.1.
+    // The static resource handler serves an unmapped path on Boot 4.
     let fallback = make_micrometer_server_span(&[10; 8], SPAN_KIND_SERVER, "/api/nowhere", "/**");
     assert_eq!(endpoint_under(fallback), "/**");
 
@@ -6230,7 +6230,7 @@ fn endpoint_reads_the_renamed_messaging_system_key() {
     assert_eq!(sql_endpoint(vec![consumer, sql]), "rabbitmq crm.dossiers");
 }
 
-/// A Spring Boot 4.1 listener span as captured, with no `messaging.system`.
+/// A Spring Boot 4 listener span as captured, with no `messaging.system`.
 fn spring_listener_span(span_id: u8, name: &str, attributes: Vec<KeyValue>) -> Span {
     let mut span = make_consumer_span(&[span_id; 8], SPAN_KIND_CONSUMER, attributes);
     span.name = name.to_string();

@@ -910,7 +910,7 @@ fn spring_boot_micrometer_hibernate_loop_fixture_is_an_n_plus_one() {
 
 #[test]
 fn spring_boot_micrometer_uri_groups_the_client_loop_on_both_formats() {
-    // One real Spring Boot 4.1 request over OTLP and the Zipkin bridge: 6
+    // One real Spring Boot 4 request over OTLP and the Zipkin bridge: 6
     // templated RestClient calls, 2 with `uri = none`.
     let mut signatures = Vec::new();
     for fixture in [
@@ -949,7 +949,7 @@ fn spring_boot_micrometer_publishes_without_messaging_system_are_read() {
     use sentinel_core::event::EventType;
     use std::collections::BTreeMap;
 
-    // A real Spring Boot 4.1 capture: Pulsar, Rabbit, JMS and Spring Integration
+    // A real Spring Boot 4 capture: Pulsar, Rabbit, JMS and Spring Integration
     // sends under one request, none with messaging.system. Artemis ids have their MAC zeroed.
     let events = load_fixture("otlp_spring_boot_micrometer_publishes.ndjson");
     let mut publishes = BTreeMap::new();
@@ -1005,7 +1005,7 @@ fn spring_boot_micrometer_publishes_without_messaging_system_are_read() {
 fn spring_boot_micrometer_listeners_name_their_entry_point() {
     use std::collections::BTreeMap;
 
-    // Spring Boot 4.1 Pulsar, Rabbit and JMS listener spans, one SELECT each,
+    // Spring Boot 4 Pulsar, Rabbit and JMS listener spans, one SELECT each,
     // without the publisher and without messaging.system.
     let events = load_fixture("otlp_spring_boot_micrometer_listeners.ndjson");
     let mut endpoints = BTreeMap::new();

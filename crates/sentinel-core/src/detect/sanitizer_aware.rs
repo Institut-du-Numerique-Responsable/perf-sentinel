@@ -1071,7 +1071,7 @@ mod tests {
 
     // --- Hibernate aliases as the ORM signal ---
 
-    /// The lazy-load SELECT of a Spring Boot 4.1.1 capture, traced through
+    /// The lazy-load SELECT of a Spring Boot 4 capture, traced through
     /// Micrometer Observation and datasource-micrometer (`db.query.text`).
     const HIBERNATE_SELECT: &str =
         "select b1_0.author_id,b1_0.id,b1_0.title from book b1_0 where b1_0.author_id=?";
