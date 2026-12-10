@@ -477,13 +477,22 @@ fn correlation_lag_above_half_a_stratum_loads_with_a_warning() {
 }
 
 /// Warning messages emitted on this thread while `f` runs.
+///
+/// Global, not scoped: a callsite first hit on a thread with no subscriber caches `Interest::never`.
 fn warnings_during(f: impl FnOnce()) -> Vec<String> {
-    use std::sync::{Arc, Mutex};
+    use std::cell::RefCell;
+    use std::sync::Once;
     use tracing::field::{Field, Visit};
+    use tracing::level_filters::LevelFilter;
     use tracing::span::{Attributes, Id, Record};
+    use tracing::subscriber::Interest;
 
-    #[derive(Default)]
-    struct Capture(Mutex<Vec<String>>);
+    thread_local! {
+        static CAPTURED: RefCell<Option<Vec<String>>> = const { RefCell::new(None) };
+    }
+    static INSTALL: Once = Once::new();
+
+    struct Capture;
     struct Message<'a>(&'a mut String);
     impl Visit for Message<'_> {
         fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
@@ -493,8 +502,19 @@ fn warnings_during(f: impl FnOnce()) -> Vec<String> {
         }
     }
     impl tracing::Subscriber for Capture {
+        // `sometimes`, so `enabled` decides per thread and the other tests build no event.
+        fn register_callsite(&self, metadata: &'static tracing::Metadata<'static>) -> Interest {
+            if *metadata.level() == tracing::Level::WARN {
+                Interest::sometimes()
+            } else {
+                Interest::never()
+            }
+        }
         fn enabled(&self, metadata: &tracing::Metadata<'_>) -> bool {
-            *metadata.level() == tracing::Level::WARN
+            *metadata.level() == tracing::Level::WARN && CAPTURED.with_borrow(Option::is_some)
+        }
+        fn max_level_hint(&self) -> Option<LevelFilter> {
+            Some(LevelFilter::WARN)
         }
         fn new_span(&self, _: &Attributes<'_>) -> Id {
             Id::from_u64(1)
@@ -502,22 +522,41 @@ fn warnings_during(f: impl FnOnce()) -> Vec<String> {
         fn record(&self, _: &Id, _: &Record<'_>) {}
         fn record_follows_from(&self, _: &Id, _: &Id) {}
         fn event(&self, event: &tracing::Event<'_>) {
-            let mut message = String::new();
-            event.record(&mut Message(&mut message));
-            self.0.lock().unwrap().push(message);
+            CAPTURED.with_borrow_mut(|captured| {
+                if let Some(captured) = captured {
+                    let mut message = String::new();
+                    event.record(&mut Message(&mut message));
+                    captured.push(message);
+                }
+            });
         }
         fn enter(&self, _: &Id) {}
         fn exit(&self, _: &Id) {}
     }
 
-    let capture = Arc::new(Capture::default());
-    tracing::subscriber::with_default(Arc::clone(&capture), || {
-        // A test on another thread may have hit the warning's callsite first and cached
-        // `Interest::never` for it, which would hide the event from this thread's subscriber.
-        tracing::callsite::rebuild_interest_cache();
-        f();
+    INSTALL.call_once(|| {
+        tracing::subscriber::set_global_default(Capture)
+            .expect("no other global subscriber in the core unit tests");
     });
-    capture.0.lock().unwrap().clone()
+    // On every call: a registration racing the install can store `Interest::never` after it.
+    tracing::callsite::rebuild_interest_cache();
+    CAPTURED.set(Some(Vec::new()));
+    f();
+    CAPTURED.take().unwrap_or_default()
+}
+
+/// A callsite of its own, so the test below is the one that registers it.
+fn capture_probe() {
+    tracing::warn!("capture probe");
+}
+
+#[test]
+fn warnings_during_sees_a_callsite_another_thread_registered_first() {
+    let warnings = warnings_during(|| {
+        std::thread::spawn(capture_probe).join().unwrap();
+        capture_probe();
+    });
+    assert_eq!(warnings, ["capture probe"]);
 }
 
 #[test]
