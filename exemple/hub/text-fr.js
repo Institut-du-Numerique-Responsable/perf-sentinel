@@ -447,8 +447,8 @@
             + 'plus, publié pour les configurations qui le définissent encore.',
         'detect.n_plus_one_min_occurrences': 'Combien de requêtes quasi identiques dans une trace comptent '
             + 'comme un N+1. Montez-le et les petites boucles cessent d\'être signalées.',
-        'detect.window_duration_ms': 'À quel point ces requêtes doivent être rapprochées. Une fenêtre plus '
-            + 'courte coupe une boucle lente en plusieurs groupes qui passent chacun sous le seuil.',
+        'detect.window_duration_ms': 'La plus longue pause admise entre deux de ces requêtes qui se suivent. '
+            + 'Une boucle avec une seule pause plus longue n\'est pas signalée, quelle que soit sa durée totale.',
         'detect.slow_query_threshold_ms': 'Au-dessus de ce seuil, une opération est dite lente.',
         'detect.slow_query_min_occurrences': 'Combien de fois un modèle lent doit apparaître avant de mériter '
             + 'd\'être signalé. En dessous, une requête lente isolée reste invisible.',

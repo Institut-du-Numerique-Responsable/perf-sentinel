@@ -413,8 +413,8 @@
             + 'applies, published for configurations that still set it.',
         'detect.n_plus_one_min_occurrences': 'How many near-identical queries in one trace count as an N+1. '
             + 'Raise it and smaller loops stop being reported at all.',
-        'detect.window_duration_ms': 'How close together those queries have to be. A shorter window splits one '
-            + 'slow loop into several groups that each fall under the count.',
+        'detect.window_duration_ms': 'The longest pause allowed between two of those queries in a row. A loop '
+            + 'with one longer pause is not reported, however long it lasts as a whole.',
         'detect.slow_query_threshold_ms': 'Above this, one operation is called slow.',
         'detect.slow_query_min_occurrences': 'How many times a slow template has to appear before it is worth '
             + 'reporting. One slow query stays invisible below this.',
