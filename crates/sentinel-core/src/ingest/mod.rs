@@ -828,7 +828,7 @@ mod tests {
 
     #[test]
     fn spring_listeners_without_messaging_system_name_their_destination() {
-        // The listener spans of a Spring Boot 4.1 capture, and the handler
+        // The listener spans of a Spring Boot 4 capture, and the handler
         // span Spring Integration nests under an in-memory channel send.
         let rabbit_keys = [
             "messaging.destination.name",

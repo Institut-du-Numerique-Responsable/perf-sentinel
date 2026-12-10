@@ -1494,7 +1494,7 @@ mod tests {
         assert_eq!(events[0].status_code, Some(201));
     }
 
-    /// A span of a Spring Boot 4.1 service through the Micrometer Brave
+    /// A span of a Spring Boot 4 service through the Micrometer Brave
     /// bridge, shape and tags as captured.
     fn micrometer_span(
         id: &str,

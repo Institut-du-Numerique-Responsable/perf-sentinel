@@ -10,6 +10,21 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.53.0]
+
+### Changed
+
+- **`appVersion` moves to `0.53.0`.** An N+1 loop longer than
+  `window_duration_ms` is now reported: the window bounds the pause
+  between two occurrences, and the groups still dropped are counted in
+  the new `perf_sentinel_n_plus_one_window_dropped_total` counter.
+  Spring Boot services traced through Micrometer get exact URL
+  templates, their route as source endpoint, Pulsar, RabbitMQ and JMS
+  publishes and listeners, and Hibernate loops read as
+  `n_plus_one_sql`. Some finding signatures change, so acknowledgments
+  of those findings need a new look. No chart value or template
+  changes.
+
 ## [0.52.1]
 
 ### Changed

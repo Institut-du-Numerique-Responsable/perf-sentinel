@@ -529,7 +529,7 @@ pub fn split_grouping_keys_same_value(events: &mut [SpanEvent]) {
     }
 }
 
-/// Spans of one Spring Boot 4.1 request traced through Micrometer
+/// Spans of one Spring Boot 4 request traced through Micrometer
 /// Observation, tags as captured: the `/batch` handler calls six users
 /// through a templated `RestClient`, then one through a `URI` (`uri=none`).
 /// `span(id, parent, server, tags)` builds one span in the caller's format.
