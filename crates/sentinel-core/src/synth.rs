@@ -238,6 +238,7 @@ impl TraceCtx {
             event_type,
             operation: operation.to_string(),
             target,
+            url_template: None,
             duration_us,
             source: EventSource {
                 endpoint: self.endpoint.to_string(),

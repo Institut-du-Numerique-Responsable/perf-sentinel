@@ -75,6 +75,34 @@ pub(crate) fn http_route_endpoint(
     Some(canonical_http_route(route))
 }
 
+/// A URL template or Micrometer Observation `uri` tag that names a path.
+/// The test on the leading `/` turns away a blank value, Micrometer's `none`
+/// (a client call built without a template) and its server placeholders
+/// `UNKNOWN`, `NOT_FOUND`, `REDIRECTION` and `root`.
+fn path_template(value: Option<&str>) -> Option<&str> {
+    value.filter(|v| v.starts_with('/'))
+}
+
+/// URL template of an outbound HTTP call: the `OTel` `url.template`, then
+/// the Micrometer `uri` tag. Read only on a span already classified as an
+/// outbound call through its URL, like the Micrometer `method` and `status`.
+pub(crate) fn outbound_url_template(
+    url_template: Option<&str>,
+    micrometer_uri: Option<&str>,
+) -> Option<std::sync::Arc<str>> {
+    path_template(url_template)
+        .or_else(|| path_template(micrometer_uri))
+        .map(std::sync::Arc::from)
+}
+
+/// Inbound route a Micrometer server span carries in its `uri` tag. The
+/// caller reads it on SERVER and kind-unspecified spans only: on a CLIENT
+/// span the tag is the callee's path. Masked like a raw URL, since other
+/// instrumentations (tower-http's `TraceLayer`) put the request URI there.
+pub(crate) fn micrometer_route_endpoint(micrometer_uri: Option<&str>) -> Option<String> {
+    path_template(micrometer_uri).map(crate::event::raw_url_endpoint)
+}
+
 /// `db.system` values for datastores whose `db.statement` is not
 /// relational SQL and would be mangled by the SQL tokenizer (cache,
 /// document, wide-column, graph, search, time-series stores).
@@ -343,7 +371,10 @@ pub(crate) fn code_frame_endpoint(
     function: Option<&str>,
 ) -> Option<String> {
     let frame = match (
-        namespace.and_then(usable_code_frame_part),
+        // Spring writes `ANONYMOUS` for a class with no canonical name.
+        namespace
+            .and_then(usable_code_frame_part)
+            .filter(|ns| *ns != "ANONYMOUS"),
         function.and_then(usable_code_frame_part),
     ) {
         // The legacy pair and the stable name spell one origin the same way.
@@ -482,9 +513,62 @@ mod tests {
     use super::{
         NON_SQL_DB_SYSTEMS, SQL_DB_SYSTEMS, canonical_db_system, canonical_http_route,
         code_frame_endpoint, consumer_entry_endpoint, http_route_endpoint, is_non_sql_db_system,
-        is_sql_db_system,
+        is_sql_db_system, micrometer_route_endpoint, outbound_url_template,
     };
     use crate::test_helpers::{row_id, site_data_rows};
+
+    #[test]
+    fn micrometer_uri_placeholders_are_no_template() {
+        for uri in [
+            "",
+            " ",
+            "none",
+            "UNKNOWN",
+            "NOT_FOUND",
+            "REDIRECTION",
+            "root",
+        ] {
+            assert_eq!(micrometer_route_endpoint(Some(uri)), None, "{uri}");
+            assert_eq!(outbound_url_template(None, Some(uri)), None, "{uri}");
+        }
+        // The static resource handler's pattern is a real route.
+        assert_eq!(
+            micrometer_route_endpoint(Some("/**")).as_deref(),
+            Some("/**")
+        );
+        assert_eq!(
+            micrometer_route_endpoint(Some("/api/users/{name}/access")).as_deref(),
+            Some("/api/users/{name}/access")
+        );
+    }
+
+    #[test]
+    fn raw_request_uri_in_the_uri_tag_is_masked() {
+        // tower-http's default span records the request URI, ids and query included.
+        assert_eq!(
+            micrometer_route_endpoint(Some("/users/42?page=2")).as_deref(),
+            Some("/users/{id}")
+        );
+        // A literal number in a route pattern is masked the same way.
+        assert_eq!(
+            micrometer_route_endpoint(Some("/api/reports/2024")).as_deref(),
+            Some("/api/reports/{id}")
+        );
+    }
+
+    #[test]
+    fn url_template_wins_over_the_micrometer_uri() {
+        let template = |t, uri| outbound_url_template(t, uri).map(|t| t.to_string());
+        assert_eq!(
+            template(Some("/users/{id}"), Some("/users/{name}")).as_deref(),
+            Some("/users/{id}")
+        );
+        assert_eq!(
+            template(Some(""), Some("/users/{name}")).as_deref(),
+            Some("/users/{name}")
+        );
+        assert_eq!(template(None, None), None);
+    }
 
     #[test]
     fn consumer_entry_endpoint_names_stable_destinations_only() {
@@ -696,6 +780,8 @@ mod tests {
                 Some("org.apache.catalina.core.StandardWrapper"),
                 Some("invoke"),
             ),
+            // Spring's `@Scheduled` namespace for an anonymous or local class.
+            (Some("ANONYMOUS"), Some("run")),
         ];
         for (ns, f) in cases {
             assert_eq!(code_frame_endpoint(ns, f), None, "{ns:?} {f:?}");

@@ -1130,3 +1130,70 @@ fn micrometer_method_and_status_tags_are_read() {
     assert_eq!(events[0].operation, "POST");
     assert_eq!(events[0].status_code, Some(201));
 }
+
+/// A span of a Spring Boot 4.1 service traced through Micrometer
+/// Observation, its Micrometer tags as captured, kind as Jaeger stores it.
+fn micrometer_span(
+    id: &str,
+    parent: Option<&str>,
+    kind: &str,
+    tags: &[(&str, &str)],
+) -> serde_json::Value {
+    let mut tags: Vec<_> = tags
+        .iter()
+        .map(|(key, value)| serde_json::json!({ "key": key, "type": "string", "value": value }))
+        .collect();
+    tags.push(serde_json::json!({ "key": "span.kind", "type": "string", "value": kind }));
+    let references: Vec<_> = parent
+        .map(|p| serde_json::json!({ "refType": "CHILD_OF", "traceID": "t1", "spanID": p }))
+        .into_iter()
+        .collect();
+    serde_json::json!({
+        "spanID": id,
+        "operationName": "http get",
+        "references": references,
+        "startTime": 1_796_889_921_632_432_u64,
+        "duration": 12_269,
+        "processID": "p1",
+        "tags": tags
+    })
+}
+
+fn jaeger_kind(server: bool) -> &'static str {
+    if server { "server" } else { "client" }
+}
+
+fn ingest_micrometer(spans: &[serde_json::Value]) -> Vec<SpanEvent> {
+    let json = serde_json::json!({
+        "data": [{
+            "traceID": "t1",
+            "spans": spans,
+            "processes": { "p1": { "serviceName": "micrometer-shapes" } }
+        }]
+    });
+    JaegerIngest::new(1_048_576)
+        .ingest(json.to_string().as_bytes())
+        .unwrap()
+}
+
+#[test]
+fn micrometer_uri_template_groups_the_client_calls() {
+    let spans = crate::test_helpers::micrometer_users_loop(|id, parent, server, tags| {
+        micrometer_span(id, parent, jaeger_kind(server), tags)
+    });
+    let normalized = crate::normalize::normalize_all(ingest_micrometer(&spans));
+    crate::test_helpers::assert_micrometer_users_loop(&normalized);
+}
+
+#[test]
+fn micrometer_server_uri_is_the_route_on_server_spans_only() {
+    crate::test_helpers::assert_micrometer_server_route(|server, tags| {
+        let parent = micrometer_span("p", None, jaeger_kind(server), tags);
+        let mut tags = crate::test_helpers::MICROMETER_JDBC_TAGS.to_vec();
+        tags.push(("peer.service", "LAB"));
+        let query = micrometer_span("q1", Some("p"), "client", &tags);
+        let events = ingest_micrometer(&[parent, query]);
+        let sql = events.iter().find(|e| e.event_type == EventType::Sql);
+        sql.expect("sql event").source.endpoint.clone()
+    });
+}

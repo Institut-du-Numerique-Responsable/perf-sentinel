@@ -47,7 +47,13 @@ pub fn normalize(mut event: SpanEvent) -> NormalizedEvent {
             }
         }
         EventType::HttpOut => {
-            let result = http::normalize_http(&event.operation, &event.target);
+            let result = event
+                .url_template
+                .as_deref()
+                .and_then(|t| {
+                    http::normalize_http_with_template(&event.operation, &event.target, t)
+                })
+                .unwrap_or_else(|| http::normalize_http(&event.operation, &event.target));
             NormalizedEvent {
                 event,
                 template: Arc::from(result.template),
@@ -92,6 +98,7 @@ mod tests {
             event_type: EventType::Sql,
             operation: "SELECT".to_string(),
             target: target.to_string(),
+            url_template: None,
             duration_us: 100,
             source: EventSource {
                 endpoint: "GET /test".to_string(),
@@ -120,6 +127,7 @@ mod tests {
             event_type: EventType::HttpOut,
             operation: method.to_string(),
             target: target.to_string(),
+            url_template: None,
             duration_us: 100,
             source: EventSource {
                 endpoint: "GET /test".to_string(),
@@ -157,6 +165,27 @@ mod tests {
         let event = make_http_event("GET", "/api/users/42");
         let normalized = normalize(event);
         assert_eq!(&*normalized.template, "GET /api/users/{id}");
+    }
+
+    #[test]
+    fn http_url_template_wins_when_it_describes_the_target() {
+        let mut event = make_http_event("GET", "http://localhost:50471/api/users/alice/access");
+        event.url_template = Some(Arc::from("/api/users/{name}/access"));
+        let normalized = normalize(event.clone());
+        assert_eq!(
+            &*normalized.template,
+            "GET localhost/api/users/{name}/access"
+        );
+        assert_eq!(normalized.params, vec!["alice"]);
+
+        // A template of another path falls back to the raw URL.
+        event.url_template = Some(Arc::from("/api/items/{id}"));
+        let normalized = normalize(event);
+        assert_eq!(
+            &*normalized.template,
+            "GET localhost/api/users/alice/access"
+        );
+        assert_eq!(normalized.params, Vec::<String>::new());
     }
 
     #[test]

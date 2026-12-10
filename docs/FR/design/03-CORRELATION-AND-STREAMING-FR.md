@@ -190,7 +190,13 @@ frontière d'ingestion (OTLP, JSON, Jaeger, Zipkin), avec `MAX_TARGET_LENGTH`
 (64 Kio par `target`) comme terme dominant. Un émetteur hostile ou pathologique
 qui envoie un texte SQL de taille maximale dans chaque événement peut porter la
 collection d'événements d'une seule trace à environ 130 Mo (1 000 événements ×
-~130 Kio de chaînes plafonnées, cible plus template). La mémoire reste bornée,
+~130 Kio de chaînes plafonnées, cible plus template). Un événement HTTP qui
+porte aussi un `url_template` maximal, plafonné aux mêmes 64 Kio, atteint
+environ 192 Kio, soit environ 190 Mo par trace de 1 000 événements. Un template
+enregistré qui rendrait le template de regroupement plus long que le chemin brut
+de plus de 256 octets est ignoré, si bien que le template reste à peu près de la
+taille de la cible.
+La mémoire reste bornée,
 mais l'enveloppe inclut le plafond d'événements, le plafond de contextes racines
 et le plafond d'ascendance, multipliés par le plafond de traces. Un opérateur qui
 soupçonne un émetteur de textes surdimensionnés devrait abaisser

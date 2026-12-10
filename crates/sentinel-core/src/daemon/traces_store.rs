@@ -216,6 +216,7 @@ mod tests {
                 event_type: EventType::Sql,
                 operation: "SELECT".to_string(),
                 target: "select * from t where id = 42".to_string(),
+                url_template: None,
                 duration_us: 100,
                 source: EventSource {
                     endpoint: "GET /x".to_string(),

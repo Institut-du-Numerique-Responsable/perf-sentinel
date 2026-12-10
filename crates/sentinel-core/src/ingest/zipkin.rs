@@ -134,13 +134,19 @@ fn convert_zipkin_spans(
 /// kind, remaining HTTP fallbacks on any kind except CLIENT. Unspecified
 /// kinds remain eligible for legacy instrumentation.
 fn inbound_http_endpoint(span: &ZipkinSpan) -> Option<String> {
-    http_endpoint(span, span.kind.as_deref() != Some("CLIENT"))
+    let kind = span.kind.as_deref();
+    http_endpoint(
+        span,
+        kind != Some("CLIENT"),
+        matches!(kind, Some("SERVER") | None),
+    )
 }
 
 /// Inbound endpoint carried by the event span itself. A route template is a
 /// safe inbound signal on any kind. Legacy URL fallbacks require SERVER.
 fn own_inbound_http_endpoint(span: &ZipkinSpan) -> Option<String> {
-    http_endpoint(span, span.kind.as_deref() == Some("SERVER"))
+    let server = span.kind.as_deref() == Some("SERVER");
+    http_endpoint(span, server, server)
 }
 
 /// One tag's value, `None` when the span carries no tags or not this one.
@@ -150,13 +156,24 @@ fn tag<'a>(span: &'a ZipkinSpan, key: &str) -> Option<&'a str> {
         .and_then(|t| t.get(key).map(String::as_str))
 }
 
-fn http_endpoint(span: &ZipkinSpan, allow_url_fallback: bool) -> Option<String> {
+/// `http.route`, then the Micrometer `uri` route where `allow_micrometer_route`
+/// says the span serves the request, then the URL fallbacks.
+fn http_endpoint(
+    span: &ZipkinSpan,
+    allow_url_fallback: bool,
+    allow_micrometer_route: bool,
+) -> Option<String> {
     let present = |key: &str| tag(span, key).filter(|s| !s.trim().is_empty());
     crate::ingest::http_route_endpoint(
         present("http.route"),
         present("url.path"),
         allow_url_fallback,
     )
+    .or_else(|| {
+        crate::ingest::micrometer_route_endpoint(
+            tag(span, "uri").filter(|_| allow_micrometer_route),
+        )
+    })
     .or_else(|| {
         if !allow_url_fallback {
             return None;
@@ -275,6 +292,25 @@ fn resolve_source_endpoint(
         .unwrap_or_else(|| "unknown".to_string())
 }
 
+/// Verb, status and URL template of an outbound call: legacy, then stable
+/// semconv, then the Micrometer Observation tags, only reached on a span with
+/// a URL.
+fn http_out_tags(span: &ZipkinSpan) -> (String, Option<u16>, Option<Arc<str>>) {
+    let get_tag = |key: &str| tag(span, key);
+    let method = get_tag("http.method")
+        .or_else(|| get_tag("http.request.method"))
+        .or_else(|| get_tag("method"))
+        .unwrap_or("GET")
+        .to_string();
+    let status = get_tag("http.status_code")
+        .or_else(|| get_tag("http.response.status_code"))
+        .or_else(|| get_tag("status"))
+        .and_then(|s| s.parse().ok());
+    let url_template =
+        crate::ingest::outbound_url_template(get_tag("url.template"), get_tag("uri"));
+    (method, status, url_template)
+}
+
 fn convert_zipkin_span(
     span: &ZipkinSpan,
     span_index: &HashMap<(&str, &str), &ZipkinSpan>,
@@ -313,14 +349,9 @@ fn convert_zipkin_span(
         };
     let event_type = io_kind.event_type();
 
-    let operation = match io_kind {
-        super::TagIoKind::Sql => db_system.unwrap_or("sql").to_string(),
-        super::TagIoKind::HttpOut => get_tag("http.method")
-            .or_else(|| get_tag("http.request.method"))
-            // Micrometer Observation tag, only reached on a span with a URL
-            .or_else(|| get_tag("method"))
-            .unwrap_or("GET")
-            .to_string(),
+    let (operation, status_code, url_template) = match io_kind {
+        super::TagIoKind::Sql => (db_system.unwrap_or("sql").to_string(), None, None),
+        super::TagIoKind::HttpOut => http_out_tags(span),
     };
 
     let service: Arc<str> = zipkin_service_name(span)
@@ -331,14 +362,6 @@ fn convert_zipkin_span(
 
     let timestamp = span.timestamp.unwrap_or(0);
     let duration_us = span.duration.unwrap_or(0);
-
-    let status_code = match io_kind {
-        super::TagIoKind::HttpOut => get_tag("http.status_code")
-            .or_else(|| get_tag("http.response.status_code"))
-            .or_else(|| get_tag("status"))
-            .and_then(|s| s.parse().ok()),
-        super::TagIoKind::Sql => None,
-    };
 
     // code.* attributes from span tags, stable semconv names first, same
     // precedence as the OTLP path.
@@ -393,6 +416,7 @@ fn convert_zipkin_span(
         event_type,
         operation,
         target,
+        url_template,
         duration_us,
         source: EventSource { endpoint, method },
         status_code,
@@ -1379,5 +1403,67 @@ mod tests {
 
         assert_eq!(events[0].operation, "POST");
         assert_eq!(events[0].status_code, Some(201));
+    }
+
+    /// A span of a Spring Boot 4.1 service through the Micrometer Brave
+    /// bridge, shape and tags as captured.
+    fn micrometer_span(
+        id: &str,
+        parent: Option<&str>,
+        kind: &str,
+        tags: &[(&str, &str)],
+    ) -> serde_json::Value {
+        let tags: serde_json::Map<_, _> = tags
+            .iter()
+            .map(|(key, value)| ((*key).to_string(), (*value).into()))
+            .collect();
+        let mut span = serde_json::json!({
+            "traceId": "6b1a5d489874c03ebdcce85d9d9093d9",
+            "id": id,
+            "kind": kind,
+            "name": "http get",
+            "timestamp": 1_796_889_928_418_651_u64,
+            "duration": 10_545,
+            "localEndpoint": { "serviceName": "micrometer-shapes" },
+            "tags": tags
+        });
+        if let Some(parent) = parent {
+            span["parentId"] = parent.into();
+        }
+        span
+    }
+
+    fn zipkin_kind(server: bool) -> &'static str {
+        if server { "SERVER" } else { "CLIENT" }
+    }
+
+    fn ingest_micrometer(spans: &[serde_json::Value]) -> Vec<SpanEvent> {
+        let json = serde_json::to_string(spans).unwrap();
+        ZipkinIngest::new(1_048_576)
+            .ingest(json.as_bytes())
+            .unwrap()
+    }
+
+    #[test]
+    fn micrometer_uri_template_groups_the_client_calls() {
+        let spans = crate::test_helpers::micrometer_users_loop(|id, parent, server, tags| {
+            micrometer_span(id, parent, zipkin_kind(server), tags)
+        });
+        let normalized = crate::normalize::normalize_all(ingest_micrometer(&spans));
+        crate::test_helpers::assert_micrometer_users_loop(&normalized);
+    }
+
+    #[test]
+    fn micrometer_server_uri_is_the_route_on_server_spans_only() {
+        crate::test_helpers::assert_micrometer_server_route(|server, tags| {
+            let parent = micrometer_span("p", None, zipkin_kind(server), tags);
+            let tags = crate::test_helpers::MICROMETER_JDBC_TAGS;
+            let mut query = micrometer_span("q1", Some("p"), "CLIENT", &tags);
+            query["name"] = "SELECT book".into();
+            query["remoteEndpoint"] = serde_json::json!({ "serviceName": "LAB" });
+            let events = ingest_micrometer(&[parent, query]);
+            let sql = events.iter().find(|e| e.event_type == EventType::Sql);
+            sql.expect("sql event").source.endpoint.clone()
+        });
     }
 }

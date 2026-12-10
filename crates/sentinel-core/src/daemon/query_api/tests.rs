@@ -1704,6 +1704,7 @@ async fn handle_export_report_carries_the_retained_span_trees() {
             event_type: crate::event::EventType::Sql,
             operation: "SELECT".to_string(),
             target: "select * from item where id = 42".to_string(),
+            url_template: None,
             duration_us: 900,
             source: crate::event::EventSource {
                 endpoint: "POST /api/orders".to_string(),

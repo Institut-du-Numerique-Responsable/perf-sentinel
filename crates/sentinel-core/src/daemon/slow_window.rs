@@ -189,6 +189,7 @@ fn record(episodes: &mut VecDeque<Episode>, ev: &SpanEvent, now_ms: u64, episode
 fn without_target(ev: &SpanEvent) -> SpanEvent {
     SpanEvent {
         target: String::new(),
+        url_template: None,
         ..ev.clone()
     }
 }

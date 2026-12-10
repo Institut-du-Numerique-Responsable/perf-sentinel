@@ -400,6 +400,7 @@ Perf Sentinel detects I/O anti-patterns by looking at specific span attributes. 
 | HTTP target URL      | `http.url`                                | `url.full`                           | `http://account-svc:5000/api/account/123` |
 | HTTP method          | `http.method`                             | `http.request.method`                | `GET`, `POST`                             |
 | HTTP status          | `http.status_code`                        | `http.response.status_code`          | `200`, `404`                              |
+| HTTP URL template    | (none)                                    | `url.template`                       | `/api/users/{id}`                         |
 | RPC callee           | `rpc.system` + `rpc.service`/`rpc.method` | (same)                               | `grpc`, `order.v1.OrderService/GetOrder`  |
 | Broker system        | `messaging.system`                        | (same)                               | `kafka`, `rabbitmq`, `pulsar`, `aws_sqs`  |
 | Broker destination   | `messaging.destination`                   | `messaging.destination.name`         | `orders`, `signature.jobs`                |
@@ -411,7 +412,7 @@ Perf Sentinel detects I/O anti-patterns by looking at specific span attributes. 
 | Code function        | `code.namespace` + `code.function`        | `code.function.name`                 | `com.example.OrderService.place`          |
 | Code file and line   | `code.filepath`, `code.lineno`            | `code.file.path`, `code.line.number` | `OrderService.java`, `42`                 |
 
-Spring Boot services traced through Micrometer Observation (the `spring-boot-starter-opentelemetry` starter, or the Micrometer Zipkin bridge) tag their outbound HTTP spans with `method` and `status` instead of the OTel names. Perf Sentinel reads these two tags as a last resort, and only on a span it already classified as an outbound call through its URL. A non-numeric `status` such as `CLIENT_ERROR` leaves the status empty. Through the starter, over OTLP, every span sits under the `org.springframework.boot` scope, and by default no span carries a `code.*` attribute, so the scope names the language only: a SELECT Hibernate generated still gets the JPA fix, since Hibernate 6 signs it with its table aliases (`d1_0.id`), and the other framework-keyed findings get the Java generic fix. The Zipkin bridge carries no scope, so its findings keep the generic suggestion alone. A service that adds `code.*` attributes to its spans, as the [starter section](#6-code-location) describes, gets the fix its code location points to.
+Spring Boot services traced through Micrometer Observation (the `spring-boot-starter-opentelemetry` starter, or the Micrometer Zipkin bridge) tag their outbound HTTP spans with `method`, `status` and `uri` instead of the OTel names. Perf Sentinel reads these tags as a last resort, and only on a span it already classified as an outbound call through its URL. A non-numeric `status` such as `CLIENT_ERROR` leaves the status empty. `uri` is the URI template given to the client (`/api/users/{name}/access`), and it groups the calls after `url.template`, as [Outbound HTTP clients](#3-outbound-http-clients) describes. On a server span `uri` holds the matched route, read as the source endpoint after `http.route` ([Inbound route](#4-inbound-route)). Through the starter, over OTLP, every span sits under the `org.springframework.boot` scope, and by default only the span of a `@Scheduled` method carries `code.*` attributes, so elsewhere the scope names the language only: a SELECT Hibernate generated still gets the JPA fix, since Hibernate 6 signs it with its table aliases (`d1_0.id`), and the other framework-keyed findings get the Java generic fix. The Zipkin bridge carries no scope, so its findings keep the generic suggestion alone. A service that adds `code.*` attributes to its spans, as the [starter section](#6-code-location) describes, gets the fix its code location points to.
 
 The code attributes are optional. A finding carries a code location when its span, or over OTLP its nearest ancestor within the same service (up to eight levels up), has one of them. The stable names win over the legacy ones, a qualified `code.function.name` also yields the namespace, and over OTLP `code.line.number` is read only as an integer: a line number sent as a string is ignored. Jaeger and Zipkin read the code attributes from the I/O span itself, and accept a line number written as a string.
 
@@ -451,7 +452,7 @@ Three consequences to be aware of on messaging findings:
 > Services that emit `http.route` (Spring Boot with the Java agent,
 > ASP.NET Core, Express, any modern auto-instrumentation) get acks that
 > survive restarts and rotating request ids. The Spring Boot starter
-> needs a server convention for it, see
+> gets the same stability from the `uri` tag of its server spans, see
 > [Inbound route](#4-inbound-route). Services that fall back to `http.url` /
 > `url.full` lose that stability. See
 > [`ACK-WORKFLOW.md`](./ACK-WORKFLOW.md#signature-stability-and-service-restarts)
@@ -704,7 +705,7 @@ The trade-off is coverage. The starter traces less than the agent out of the box
 |------------------------------------|-------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
 | SQL text (`db.query.text`)         | No, Spring Boot does not instrument JDBC              | `datasource-micrometer-spring-boot` and `datasource-micrometer-opentelemetry` ([step 1](#1-dependencies)) |
 | Outbound HTTP calls                | Yes, for clients built from the Spring Boot builders  | Build every client from the injected builder ([step 3](#3-outbound-http-clients))                         |
-| Inbound route (`http.route`)       | No, the server span carries the raw path only         | A server observation convention ([step 4](#4-inbound-route))                                              |
+| Inbound route (`uri`)              | Yes, read from the `uri` tag of the server span       | Nothing ([step 4](#4-inbound-route))                                                                      |
 | RabbitMQ and Kafka publishes       | No, observation is off by default                     | The `observation-enabled` properties ([step 2](#2-configuration))                                         |
 | SQL from `@Async` methods and jobs | No, the observation does not follow the thread change | Context propagation, a Quartz listener ([step 5](#5-threads-and-jobs))                                    |
 | Code location (`code.*`)           | Only on `@Scheduled` methods                          | Repository observations and call-site attribution ([step 6](#6-code-location))                            |
@@ -774,26 +775,13 @@ RestClient inventoryClient(RestClient.Builder builder) { // injected, observed
 
 These spans name the method and the status in the Micrometer `method` and `status` tags rather than the OpenTelemetry attributes, and Perf Sentinel reads both forms.
 
+They also carry the URI template in the `uri` tag, the string given to `.uri(...)`, without the `baseUrl`. Perf Sentinel groups the calls on it: `/api/users/{name}/access` called for `alice` and for `bob` is one N+1 group with two parameters, where the path alone gives one template per name. The host still comes from the URL, so two services exposing the same path stay apart, and the path of a `baseUrl` (`http://inventory/api/v1`) stays in front of the template. A call built from a `URI` object carries `uri=none`, and a template that does not describe the URL is ignored: both keep the template derived from the URL. An OpenTelemetry `url.template` attribute wins over `uri`.
+
 #### 4. Inbound route
 
-The default server convention tags the route only on metrics. The span carries the raw path. Perf Sentinel masks the ids it recognizes there (numbers, UUIDs, hex ids, upper-case codes), but any other id (`/account/alice`) still gives one endpoint per value, and [acknowledgments](./ACK-WORKFLOW.md#signature-stability-and-service-restarts) lose their stability. Two ways to put `http.route` on the span:
+The default server convention puts the matched route pattern in the low-cardinality `uri` tag (`/api/users/{name}/access`), and the raw path in `http.url`. Perf Sentinel reads `uri` as the route of a SERVER span, or of a span that sets no kind, when the span carries no `http.route`. Findings then get one endpoint per route rather than one per value, and [acknowledgments](./ACK-WORKFLOW.md#signature-stability-and-service-restarts) keep their stability. The placeholders `UNKNOWN`, `NOT_FOUND`, `REDIRECTION` and `root` name no route, so on those spans the raw path is used, with the ids Perf Sentinel recognizes masked (numbers, UUIDs, hex ids, upper-case codes). On Spring Boot 4.1 the static resource handler answers an unmapped path, and its `/**` pattern is kept as the route. The `uri` of a CLIENT span is the path of the service called, never the route served.
 
-- Declare an `OpenTelemetryServerRequestObservationConvention` bean. The span then follows the OpenTelemetry HTTP conventions, and so do the HTTP server metrics, which are renamed `http.server.request.duration`.
-- Extend the default convention and add the route as a high-cardinality key. High-cardinality keys go to traces only, so the Prometheus metrics keep their names and tags.
-
-```java
-@Bean
-ServerRequestObservationConvention routeConvention() {
-    return new DefaultServerRequestObservationConvention() {
-        @Override
-        public KeyValues getHighCardinalityKeyValues(ServerRequestObservationContext context) {
-            KeyValues keyValues = super.getHighCardinalityKeyValues(context);
-            String route = context.getPathPattern();
-            return route == null ? keyValues : keyValues.and("http.route", route);
-        }
-    };
-}
-```
+An `http.route` attribute still wins over `uri`. An `OpenTelemetryServerRequestObservationConvention` bean adds one, and makes the span and the HTTP server metrics follow the OpenTelemetry conventions, the metrics being renamed `http.server.request.duration`.
 
 #### 5. Threads and jobs
 
@@ -810,8 +798,19 @@ A query belongs to a trace only if an observation is current on its thread when 
   }
   ```
 
-- **`@Scheduled` methods** get an observation automatically.
+- **`@Scheduled` methods** get an observation automatically. Spring sets the class and the method on it as the low-cardinality `code.namespace` and `code.function`, so the findings of the job are reported under `com.example.PurgeJob.purge` rather than `unknown`. A method of an anonymous or local class gets the namespace `ANONYMOUS`, which names no class, so its findings stay under `unknown`.
 - **Quartz jobs** get none, and `@Observed` on a job class does nothing because Quartz instantiates jobs outside Spring AOP. Register a global `JobListener` through a `SchedulerFactoryBeanCustomizer`: open an observation scope in `jobToBeExecuted` and close it in `jobWasExecuted`, since both run on the job thread.
+
+A job or a batch unit has no route, so its findings take as source endpoint the outermost application `code.*` frame above them, and `unknown` without one. Micrometer exports the key values of an observation as span attributes, so an observation you open for a job names its entry point once it carries `code.namespace` and `code.function`. Set them as low-cardinality key values, to the class and the method of the job, as Spring does for `@Scheduled`. Low-cardinality values also tag the metrics of the observation, so nothing that changes per execution, such as a run id or a date, belongs there:
+
+```java
+Observation.createNotStarted("job.execution", registry)
+        .lowCardinalityKeyValue("code.namespace", PurgeJob.class.getCanonicalName())
+        .lowCardinalityKeyValue("code.function", "purge")
+        .observe(purgeJob::purge); // a per-run value, if any, goes in highCardinalityKeyValue
+```
+
+In the Quartz listener, `context.getJobDetail().getJobClass().getCanonicalName()` and `execute` fill the same two keys. `getCanonicalName()` spells a nested class `Outer.Inner` as `@Scheduled` does, where `getName()` gives `Outer$Inner`. A job declared through `MethodInvokingJobDetailFactoryBean` runs under a Spring class, which Perf Sentinel ignores as framework code, so fill the keys with the class and the method of the target bean instead.
 
 SQL that runs outside any observation (start-up, migrations, a cluster check-in) becomes one root trace per statement. That costs volume and adds statements nothing can act on. An `ObservationPredicate` can drop the `jdbc.*` observations that start with no current observation on the thread. Look at the current observation rather than the parent: with `jdbc.includes=query` the parent of a query is the connection observation, a no-op.
 

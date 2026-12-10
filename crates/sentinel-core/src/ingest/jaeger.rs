@@ -195,26 +195,36 @@ fn child_of(span: &JaegerSpan) -> Option<&str> {
 /// kind, remaining HTTP fallbacks on any kind except CLIENT. Unspecified
 /// kinds remain eligible for legacy instrumentation.
 fn inbound_http_endpoint(span: &JaegerSpan) -> Option<String> {
+    let kind = find_tag(&span.tags, "span.kind");
     http_endpoint(
         span,
-        find_tag(&span.tags, "span.kind").as_deref() != Some("client"),
+        kind.as_deref() != Some("client"),
+        matches!(kind.as_deref(), Some("server") | None),
     )
 }
 
 /// Inbound endpoint carried by the event span itself. A route template is a
 /// safe inbound signal on any kind. Legacy URL fallbacks require SERVER.
 fn own_inbound_http_endpoint(span: &JaegerSpan) -> Option<String> {
-    http_endpoint(
-        span,
-        find_tag(&span.tags, "span.kind").as_deref() == Some("server"),
-    )
+    let server = find_tag(&span.tags, "span.kind").as_deref() == Some("server");
+    http_endpoint(span, server, server)
 }
 
-fn http_endpoint(span: &JaegerSpan, allow_url_fallback: bool) -> Option<String> {
+/// `http.route`, then the Micrometer `uri` route where `allow_micrometer_route`
+/// says the span serves the request, then the URL fallbacks.
+fn http_endpoint(
+    span: &JaegerSpan,
+    allow_url_fallback: bool,
+    allow_micrometer_route: bool,
+) -> Option<String> {
     let usable = |s: &String| !s.trim().is_empty();
     let route = find_tag(&span.tags, "http.route");
     let url_path = find_tag(&span.tags, "url.path");
     crate::ingest::http_route_endpoint(route.as_deref(), url_path.as_deref(), allow_url_fallback)
+        .or_else(|| {
+            let uri = find_tag(&span.tags, "uri").filter(|_| allow_micrometer_route);
+            crate::ingest::micrometer_route_endpoint(uri.as_deref())
+        })
         .or_else(|| {
             if !allow_url_fallback {
                 return None;
@@ -374,9 +384,16 @@ fn convert_jaeger_span(
             find_tag(tags, "http.url").or_else(|| find_tag(tags, "url.full"))?,
         )
     };
-    let operation = match io_kind {
-        super::TagIoKind::Sql => db_system.unwrap_or("sql").to_string(),
-        super::TagIoKind::HttpOut => http_method(tags),
+    let (operation, status_code, url_template) = match io_kind {
+        super::TagIoKind::Sql => (db_system.unwrap_or("sql").to_string(), None, None),
+        super::TagIoKind::HttpOut => (
+            http_method(tags),
+            http_status_code(tags),
+            crate::ingest::outbound_url_template(
+                find_tag(tags, "url.template").as_deref(),
+                find_tag(tags, "uri").as_deref(),
+            ),
+        ),
     };
 
     // Service name from the per-trace Arc cache, cloned (O(1)) per span.
@@ -395,11 +412,6 @@ fn convert_jaeger_span(
     });
 
     let parent_span_id = child_of(span).map(ToString::to_string);
-
-    let status_code = match io_kind {
-        super::TagIoKind::HttpOut => http_status_code(tags),
-        super::TagIoKind::Sql => None,
-    };
 
     // code.* attributes from span tags, stable semconv names first, same
     // precedence as the OTLP path.
@@ -453,6 +465,7 @@ fn convert_jaeger_span(
         event_type: io_kind.event_type(),
         operation,
         target,
+        url_template,
         duration_us: span.duration,
         source: EventSource { endpoint, method },
         status_code,

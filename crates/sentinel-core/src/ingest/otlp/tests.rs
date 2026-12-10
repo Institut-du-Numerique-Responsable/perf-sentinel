@@ -2392,6 +2392,285 @@ fn micrometer_method_tag_without_url_is_not_http() {
     );
 }
 
+/// `RestClient` call of a Spring Boot 4.1 service traced through Micrometer
+/// Observation, keys and values as captured: the template sits in `uri`.
+fn make_rest_client_span(span_id: &[u8], parent: &[u8], url: &str, uri: &str) -> Span {
+    Span {
+        trace_id: vec![1; 16],
+        span_id: span_id.to_vec(),
+        parent_span_id: parent.to_vec(),
+        name: "http get".to_string(),
+        kind: SPAN_KIND_CLIENT,
+        start_time_unix_nano: 1_000_000_000,
+        end_time_unix_nano: 1_012_000_000,
+        attributes: vec![
+            make_kv("client.name", "localhost"),
+            make_kv("exception", "none"),
+            make_kv("http.url", url),
+            make_kv("method", "GET"),
+            make_kv("outcome", "SUCCESS"),
+            make_kv("status", "200"),
+            make_kv("uri", uri),
+        ],
+        ..Default::default()
+    }
+}
+
+/// Server span of the same capture: the route sits in `uri`, never in
+/// `http.route`, and `http.url` is the bare path.
+fn make_micrometer_server_span(span_id: &[u8], kind: i32, path: &str, uri: &str) -> Span {
+    Span {
+        trace_id: vec![1; 16],
+        span_id: span_id.to_vec(),
+        name: "http get".to_string(),
+        kind,
+        start_time_unix_nano: 1_000_000_000,
+        end_time_unix_nano: 1_050_000_000,
+        attributes: vec![
+            make_kv("exception", "none"),
+            make_kv("http.url", path),
+            make_kv("method", "GET"),
+            make_kv("outcome", "SUCCESS"),
+            make_kv("status", "200"),
+            make_kv("uri", uri),
+        ],
+        ..Default::default()
+    }
+}
+
+/// Hibernate SELECT traced by datasource-micrometer, as captured.
+fn make_micrometer_jdbc_span(span_id: &[u8], parent: &[u8]) -> Span {
+    Span {
+        trace_id: vec![1; 16],
+        span_id: span_id.to_vec(),
+        parent_span_id: parent.to_vec(),
+        name: "SELECT book".to_string(),
+        kind: SPAN_KIND_CLIENT,
+        start_time_unix_nano: 1_020_000_000,
+        end_time_unix_nano: 1_020_400_000,
+        attributes: vec![
+            make_kv("db.collection.name", "book"),
+            make_kv("db.operation.name", "SELECT"),
+            make_kv("db.query.summary", "SELECT book"),
+            make_kv(
+                "db.query.text",
+                "select b1_0.author_id,b1_0.id,b1_0.title from book b1_0 where b1_0.author_id=?",
+            ),
+            make_kv("db.system.name", "other_sql"),
+            make_kv("jdbc.datasource.driver", "org.h2.Driver"),
+            make_kv("jdbc.datasource.pool", "HikariPool-1"),
+            make_kv("peer.service", "LAB"),
+            make_kv("server.port", "-1"),
+        ],
+        ..Default::default()
+    }
+}
+
+/// Source endpoint of the JDBC span under `parent`.
+fn endpoint_under(parent: Span) -> String {
+    let query = make_micrometer_jdbc_span(&[20; 8], &parent.span_id);
+    let events = convert_otlp_request(&make_request("micrometer-shapes", vec![parent, query]));
+    assert_eq!(events.len(), 1);
+    events[0].source.endpoint.clone()
+}
+
+#[test]
+fn micrometer_uri_is_the_url_template_of_a_client_call() {
+    let span = make_rest_client_span(
+        &[3; 8],
+        &[],
+        "http://localhost:50471/api/users/alice/access",
+        "/api/users/{name}/access",
+    );
+    let events = convert_otlp_request(&make_request("micrometer-shapes", vec![span]));
+
+    assert_eq!(
+        events[0].url_template.as_deref(),
+        Some("/api/users/{name}/access")
+    );
+    let normalized = crate::normalize::normalize(events[0].clone());
+    assert_eq!(
+        &*normalized.template,
+        "GET localhost/api/users/{name}/access"
+    );
+    assert_eq!(normalized.params, vec!["alice"]);
+}
+
+#[test]
+fn micrometer_uri_none_leaves_the_raw_url_template() {
+    let span = make_rest_client_span(
+        &[3; 8],
+        &[],
+        "http://localhost:50471/api/users/zoe/access",
+        "none",
+    );
+    let events = convert_otlp_request(&make_request("micrometer-shapes", vec![span]));
+
+    assert_eq!(events[0].url_template, None);
+    let normalized = crate::normalize::normalize(events[0].clone());
+    assert_eq!(&*normalized.template, "GET localhost/api/users/zoe/access");
+}
+
+#[test]
+fn url_template_attribute_wins_over_the_micrometer_uri() {
+    let mut span = make_rest_client_span(
+        &[3; 8],
+        &[],
+        "http://localhost:50471/api/users/alice/access",
+        "/api/users/{name}/access",
+    );
+    span.attributes
+        .push(make_kv("url.template", "/api/users/{login}/access"));
+    let events = convert_otlp_request(&make_request("micrometer-shapes", vec![span]));
+
+    assert_eq!(
+        events[0].url_template.as_deref(),
+        Some("/api/users/{login}/access")
+    );
+}
+
+#[test]
+fn uri_tag_on_an_rpc_client_span_is_no_template() {
+    let span = Span {
+        trace_id: vec![1; 16],
+        span_id: vec![3; 8],
+        name: "order.v1.OrderService/GetOrder".to_string(),
+        kind: SPAN_KIND_CLIENT,
+        attributes: vec![
+            make_kv("rpc.system", "grpc"),
+            make_kv("rpc.service", "order.v1.OrderService"),
+            make_kv("rpc.method", "GetOrder"),
+            make_kv("uri", "/order.v1.OrderService/GetOrder"),
+        ],
+        ..Default::default()
+    };
+    let events = convert_otlp_request(&make_request("order-svc", vec![span]));
+
+    assert_eq!(events[0].event_type, EventType::HttpOut);
+    assert_eq!(events[0].url_template, None);
+}
+
+#[test]
+fn otel_agent_client_span_keeps_its_template() {
+    let url = "http://user-svc:8080/api/users/42?expand=roles";
+    let span = Span {
+        trace_id: vec![1; 16],
+        span_id: vec![3; 8],
+        name: "GET".to_string(),
+        kind: SPAN_KIND_CLIENT,
+        attributes: vec![
+            make_kv("http.request.method", "GET"),
+            make_int_kv("http.response.status_code", 200),
+            make_kv("server.address", "user-svc"),
+            make_int_kv("server.port", 8080),
+            make_kv("url.full", url),
+        ],
+        ..Default::default()
+    };
+    let events = convert_otlp_request(&make_request("order-svc", vec![span]));
+
+    assert_eq!(events[0].url_template, None);
+    let normalized = crate::normalize::normalize(events[0].clone());
+    let expected = crate::normalize::http::normalize_http("GET", url);
+    assert_eq!(*normalized.template, *expected.template);
+    assert_eq!(normalized.params, expected.params);
+}
+
+#[test]
+fn micrometer_server_uri_is_the_source_endpoint() {
+    let server = make_micrometer_server_span(
+        &[10; 8],
+        SPAN_KIND_SERVER,
+        "/api/users/alice/access",
+        "/api/users/{name}/access",
+    );
+    assert_eq!(endpoint_under(server.clone()), "/api/users/{name}/access");
+
+    // The static resource handler serves an unmapped path on Boot 4.1.
+    let fallback = make_micrometer_server_span(&[10; 8], SPAN_KIND_SERVER, "/api/nowhere", "/**");
+    assert_eq!(endpoint_under(fallback), "/**");
+
+    // Without a URL, so the span is no outbound call of its own.
+    let mut unspecified = make_micrometer_server_span(
+        &[10; 8],
+        opentelemetry_proto::tonic::trace::v1::span::SpanKind::Unspecified as i32,
+        "/api/users/alice/access",
+        "/api/users/{name}/access",
+    );
+    unspecified.attributes.retain(|kv| kv.key != "http.url");
+    assert_eq!(endpoint_under(unspecified), "/api/users/{name}/access");
+
+    // A real http.route still wins.
+    let mut routed = server;
+    routed
+        .attributes
+        .push(make_kv("http.route", "/api/users/{id}/access"));
+    assert_eq!(endpoint_under(routed), "/api/users/{id}/access");
+}
+
+#[test]
+fn micrometer_server_placeholders_fall_back_to_the_path() {
+    for uri in ["UNKNOWN", "NOT_FOUND", "REDIRECTION", "root", "none", ""] {
+        let server = make_micrometer_server_span(&[10; 8], SPAN_KIND_SERVER, "/legacy", uri);
+        assert_eq!(endpoint_under(server), "/legacy", "{uri}");
+    }
+}
+
+#[test]
+fn client_and_internal_span_uri_is_never_the_inbound_route() {
+    let client = make_rest_client_span(
+        &[10; 8],
+        &[],
+        "http://localhost:50471/api/users/alice/access",
+        "/api/users/{name}/access",
+    );
+    let query = make_micrometer_jdbc_span(&[20; 8], &[10; 8]);
+    let events = convert_otlp_request(&make_request("micrometer-shapes", vec![client, query]));
+    let sql = events
+        .iter()
+        .find(|e| e.event_type == EventType::Sql)
+        .expect("sql event");
+    assert_eq!(sql.source.endpoint, "unknown");
+
+    let mut internal = make_micrometer_server_span(
+        &[10; 8],
+        opentelemetry_proto::tonic::trace::v1::span::SpanKind::Internal as i32,
+        "/api/users/alice/access",
+        "/api/users/{name}/access",
+    );
+    internal.attributes.retain(|kv| kv.key != "http.url");
+    assert_eq!(endpoint_under(internal), "unknown");
+}
+
+#[cfg(feature = "daemon")]
+#[test]
+fn late_source_endpoint_reads_the_micrometer_server_route() {
+    let server = make_micrometer_server_span(
+        &[10; 8],
+        SPAN_KIND_SERVER,
+        "/api/users/alice/access",
+        "/api/users/{name}/access",
+    );
+    let client = make_rest_client_span(
+        &[11; 8],
+        &[],
+        "http://localhost:50471/api/items/1",
+        "/api/items/{id}",
+    );
+    let updates = source_endpoint_updates(&make_request("micrometer-shapes", vec![server, client]));
+    let endpoint_of = |id: &[u8]| {
+        updates
+            .iter()
+            .find(|u| u.span_id == bytes_to_hex(id))
+            .and_then(|u| u.endpoint.clone())
+    };
+    assert_eq!(
+        endpoint_of(&[10; 8]).as_deref(),
+        Some("/api/users/{name}/access")
+    );
+    assert_eq!(endpoint_of(&[11; 8]), None);
+}
+
 #[test]
 fn service_name_from_resource() {
     let span = make_sql_span(&[1; 16], &[2; 8], &[], "SELECT 1", 0, 1000);

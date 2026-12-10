@@ -300,7 +300,11 @@ When traced services emit `http.route`:
 - Acknowledgments survive service restarts.
 - Acknowledgments survive normal traffic with rotating request IDs.
 
-When `http.route` is missing on an explicitly SERVER span, Perf Sentinel falls
+When `http.route` is missing on a SERVER span, or on a span with no kind,
+Perf Sentinel reads the Micrometer Observation `uri` tag as the route, skipping
+its placeholders (`UNKNOWN`, `NOT_FOUND`, `REDIRECTION`, `root`). It masks the
+ids it recognizes there too, since some instrumentations put the raw request
+path in `uri`. Without either on an explicitly SERVER span, Perf Sentinel falls
 back to `http.url`, `url.full`, `url.path`, then `http.target` (depending on
 the ingest format). URL-only CLIENT spans remain outbound operations and are
 not mistaken for entry points. Perf Sentinel masks the ids it recognizes in
@@ -313,7 +317,7 @@ string, not as a recommended posture.
 
 Standard OpenTelemetry agents emit `http.route` automatically:
 
-- Spring Boot 3+ with the OpenTelemetry Java agent. The Spring Boot 4 starter does not by default, see [Inbound route](./INSTRUMENTATION.md#4-inbound-route).
+- Spring Boot 3+ with the OpenTelemetry Java agent. The Spring Boot 4 starter emits no `http.route`, but its server spans carry the route in the `uri` tag, which Perf Sentinel reads, so its acks stay stable with no extra convention, see [Inbound route](./INSTRUMENTATION.md#4-inbound-route).
 - ASP.NET Core with the OpenTelemetry .NET SDK.
 - Express.js, Fastify, Koa with `@opentelemetry/instrumentation-*`.
 - Most modern HTTP framework auto-instrumentations.

@@ -161,6 +161,19 @@ Le host de l'appelé est ensuite gardé dans le template pour les appels adress�
 
 Garder le host empêche deux appels au même chemin sur des backends différents (`http://ms-a/x`, `http://ms-b/x`) de fusionner en un seul template et de lever un faux `redundant_http`. Comme la signature du finding hache le template (`acknowledgments::compute_signature`), la signature d'ack d'un finding HTTP sortant dépend du host de l'appelé.
 
+### Templates d'URL enregistrés
+
+Un événement HTTP peut porter le template d'URL que son instrumentation a enregistré, `SpanEvent.url_template` : l'attribut OpenTelemetry `url.template`, à défaut le tag Micrometer Observation `uri` d'un span client (voir [Conversion OTLP](./06-INGESTION-AND-DAEMON-FR.md#conversion-otlp)). Le masquage des chemins ne reconnaît que des formes d'identifiant, donc `/users/alice` et `/users/bob` donnent deux templates, et une boucle N+1 sur des noms ne forme jamais de groupe. Le template enregistré nomme la variable à la place.
+
+`normalize_http_with_template` prend la forme du chemin dans le template, et le host et les paramètres dans l'URL brute, qui reste le `target` de l'événement :
+
+- Le host est gardé ou retiré comme `host_group_prefix` le décide pour l'URL brute, donc deux services qui exposent un même chemin restent séparés.
+- Le template perd sa partie requête, et ses segments sont alignés sur les derniers segments du chemin brut. Micrometer enregistre la chaîne donnée à `.uri(...)` sans la `baseUrl` du client, donc `http://svc/api/v1` suivi de `/users/{id}` donne un chemin brut plus long que le template. Les segments de tête en plus restent devant le template, masqués.
+- Un segment qui contient `{`, ou un segment `:name` dans le style Express que montrent aussi les exemples de la semconv `url.template`, est une variable : il reste tel qu'écrit et le segment brut devient un paramètre. Un segment littéral doit égaler son segment brut une fois les deux masqués, ce qui permet aussi à un template construit par concaténation (`/users/42`) de correspondre à `/users/43`.
+- Les paramètres sont ceux de la requête brute, puis chaque segment brut aligné sur une variable ou masqué, dans l'ordre du chemin. La règle N+1 les compte, c'est pourquoi le template ne remplace pas `target`.
+
+Un template qui n'est pas un chemin, contient un caractère d'espacement, compte plus de segments que le chemin brut, ou dont un littéral diffère de l'URL ne décrit pas cet appel, et l'événement revient à `normalize_http`. Un événement sans template est normalisé comme avant, donc les templates et les signatures des spans de l'agent OpenTelemetry ne bougent pas. Les findings d'un service dont les spans portent un template changent une fois de signature, puisque la signature hache le template. La sortie est un point fixe de `remask_http_template`, le remasquage appliqué aux anciens rapports : les segments littéraux et de tête sont déjà masqués, et une `{variable}` ou une `:variable` n'a pas la forme d'un identifiant.
+
 ### Limite de paramètres de requête
 
 Les paramètres de requête sont retirés du template URL et collectés dans `params`. La collection est plafonnée à 100 paramètres via `.take(100)` pour prévenir les allocations mémoire illimitées depuis des URLs aux query strings démesurées construites par un attaquant. Les paramètres de requête ne faisant pas partie du template normalisé, les paramètres au-delà de 100 ne sont pas extraits.
@@ -181,7 +194,7 @@ La fonction `normalize()` redirige selon `event_type` :
 pub fn normalize(event: SpanEvent) -> NormalizedEvent {
     match event.event_type {
         EventType::Sql => { /* sql::normalize_sql(...) */ }
-        EventType::HttpOut => { /* http::normalize_http(...) */ }
+        EventType::HttpOut => { /* http::normalize_http_with_template(...), sinon http::normalize_http(...) */ }
         EventType::Messaging => { /* "{operation} {target}", sans params */ }
     }
 }

@@ -404,12 +404,14 @@ pub(super) fn classify_sanitized_sql_group_indexed(
     }
 }
 
-/// Returns `true` when the HTTP template contains a normalizer-generated
-/// placeholder (any `{`-delimited token: `{id}`, `{uuid}`, etc.),
-/// indicating the URL had variable path segments collapsed by the HTTP
-/// normalizer.
+/// Returns `true` when the HTTP template contains a placeholder, from the
+/// normalizer (`{id}`, `{uuid}`) or from a recorded URL template (`{name}`,
+/// `:name`), indicating the URL had variable path segments.
 pub(super) fn template_has_http_placeholder(template: &str) -> bool {
     template.contains('{')
+        || template
+            .split('/')
+            .any(crate::normalize::http::is_colon_variable)
 }
 
 /// Classify an HTTP group that failed the distinct-params rule.
@@ -1158,6 +1160,14 @@ mod tests {
         assert!(template_has_http_placeholder(
             "GET /api/orders/{uuid}/items"
         ));
+    }
+
+    #[test]
+    fn http_placeholder_recognizes_express_variable() {
+        assert!(template_has_http_placeholder("GET svc/users/:name"));
+        assert!(template_has_http_placeholder("GET svc/users/:_id/cart"));
+        assert!(!template_has_http_placeholder("GET svc/users/:"));
+        assert!(!template_has_http_placeholder("GET svc/users/:1"));
     }
 
     #[test]

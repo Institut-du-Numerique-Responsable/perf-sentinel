@@ -334,6 +334,9 @@ struct ClassifiedAttrs<'a> {
     // on a span already classified as outbound HTTP by its URL.
     micrometer_method: Option<&'a str>,
     micrometer_status: Option<&'a str>,
+    // The URL template on a client span, the matched route on a server span.
+    micrometer_uri: Option<&'a str>,
+    url_template: Option<&'a str>,
     // RPC semconv (gRPC, Dubbo, ...): no statement or URL, so these are the
     // only keys that identify the callee. See classify_io_event.
     rpc_system: Option<&'a str>,
@@ -421,6 +424,8 @@ fn classify_span_attrs(attrs: &[KeyValue]) -> ClassifiedAttrs<'_> {
             "http.request.method" => out.http_request_method = any_value_as_str(value),
             "method" => out.micrometer_method = any_value_as_str(value),
             "status" => out.micrometer_status = any_value_as_str(value),
+            "uri" => out.micrometer_uri = any_value_as_str(value),
+            "url.template" => out.url_template = any_value_as_str(value),
             "rpc.system" => out.rpc_system = any_value_as_str(value),
             "rpc.service" => out.rpc_service = any_value_as_str(value),
             "rpc.method" => out.rpc_method = any_value_as_str(value),
@@ -653,9 +658,11 @@ fn index_linked_consumers<'a>(
 /// reached rather than to the route being served. Kinds left unspecified stay
 /// eligible, which is what manual and legacy instrumentation emits.
 fn inbound_http_endpoint(classified: &ClassifiedAttrs<'_>, span_kind: i32) -> Option<String> {
+    use opentelemetry_proto::tonic::trace::v1::span::SpanKind;
     classified_inbound_http_endpoint(
         classified,
-        span_kind != opentelemetry_proto::tonic::trace::v1::span::SpanKind::Client as i32,
+        span_kind != SpanKind::Client as i32,
+        span_kind == SpanKind::Server as i32 || span_kind == SpanKind::Unspecified as i32,
     )
 }
 
@@ -679,27 +686,34 @@ fn consumer_entry_endpoint(classified: &ClassifiedAttrs<'_>, span_kind: i32) -> 
 /// Inbound endpoint carried by the event span itself. A route template is a
 /// safe inbound signal on any kind. Legacy URL fallbacks require SERVER.
 fn own_inbound_http_endpoint(c: &ClassifiedAttrs<'_>, span_kind: i32) -> Option<String> {
-    classified_inbound_http_endpoint(
-        c,
-        span_kind == opentelemetry_proto::tonic::trace::v1::span::SpanKind::Server as i32,
-    )
+    let server = span_kind == opentelemetry_proto::tonic::trace::v1::span::SpanKind::Server as i32;
+    classified_inbound_http_endpoint(c, server, server)
 }
 
+/// `http.route`, then the Micrometer `uri` route where `allow_micrometer_route`
+/// says the span serves the request, then the URL fallbacks.
 fn classified_inbound_http_endpoint(
     c: &ClassifiedAttrs<'_>,
     allow_url_fallback: bool,
+    allow_micrometer_route: bool,
 ) -> Option<String> {
     let usable = |s: &&str| !s.trim().is_empty();
-    crate::ingest::http_route_endpoint(c.http_route, c.url_path, allow_url_fallback).or_else(|| {
-        if !allow_url_fallback {
-            return None;
-        }
-        c.http_url
-            .filter(usable)
-            .or_else(|| c.url_full.filter(usable))
-            .or_else(|| c.url_path.filter(usable))
-            .map(crate::event::raw_url_endpoint)
-    })
+    crate::ingest::http_route_endpoint(c.http_route, c.url_path, allow_url_fallback)
+        .or_else(|| {
+            crate::ingest::micrometer_route_endpoint(
+                c.micrometer_uri.filter(|_| allow_micrometer_route),
+            )
+        })
+        .or_else(|| {
+            if !allow_url_fallback {
+                return None;
+            }
+            c.http_url
+                .filter(usable)
+                .or_else(|| c.url_full.filter(usable))
+                .or_else(|| c.url_path.filter(usable))
+                .map(crate::event::raw_url_endpoint)
+        })
 }
 
 /// Resolve `source.endpoint`: the outermost inbound HTTP route in this
@@ -2453,6 +2467,17 @@ fn micrometer_http_status(c: &ClassifiedAttrs<'_>) -> Option<i64> {
         .and_then(|s| s.parse().ok())
 }
 
+/// URL template of an outbound HTTP event, gated on a URL like the status:
+/// an RPC callee is an `HttpOut` event too, and carries no URL template.
+fn http_url_template(event_type: &EventType, c: &ClassifiedAttrs<'_>) -> Option<Arc<str>> {
+    if *event_type != EventType::HttpOut {
+        return None;
+    }
+    c.http_url
+        .or(c.url_full)
+        .and_then(|_| crate::ingest::outbound_url_template(c.url_template, c.micrometer_uri))
+}
+
 /// Classify an analyzable span as SQL, outbound HTTP or a message publish,
 /// returning `(event_type, target, operation)`. `None` when it carries no
 /// statement, no URL, no RPC client method and no messaging destination.
@@ -2671,6 +2696,7 @@ fn convert_span<'a>(
     };
 
     let response_size_bytes = payload_size_bytes(&event_type, classified);
+    let url_template = http_url_template(&event_type, classified);
 
     // code.* attributes: leaf attrs first, walk parents only when empty.
     // OTel JDBC and HTTP-client spans rarely carry their own code.* attributes.
@@ -2731,6 +2757,7 @@ fn convert_span<'a>(
         event_type,
         operation,
         target,
+        url_template,
         duration_us,
         source: EventSource {
             endpoint: source_endpoint,

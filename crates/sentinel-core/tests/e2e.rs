@@ -565,6 +565,7 @@ fn sanitizer_aware_heuristic_reclassifies_jpa_n_plus_one_end_to_end() {
             event_type: EventType::Sql,
             operation: "SELECT".to_string(),
             target: "SELECT * FROM order_items WHERE order_id = ?".to_string(),
+            url_template: None,
             duration_us: 800,
             source: EventSource {
                 endpoint: "POST /api/orders/42/submit".to_string(),
@@ -644,6 +645,7 @@ fn sanitizer_aware_strict_reclassifies_vertx_reactive_n_plus_one_end_to_end() {
             event_type: EventType::Sql,
             operation: "postgresql".to_string(),
             target: "SELECT count(*) FROM mutiny.order_items WHERE order_id = ?".to_string(),
+            url_template: None,
             duration_us: durations[i],
             source: EventSource {
                 endpoint: "POST /api/fault/n-plus-one-sql".to_string(),
@@ -904,6 +906,42 @@ fn spring_boot_micrometer_hibernate_loop_fixture_is_an_n_plus_one() {
     let mut strict = Config::default();
     strict.detection.sanitizer_aware_classification = SanitizerAwareMode::Strict;
     assert_eq!(book_loop(&strict).finding_type, FindingType::RedundantSql);
+}
+
+#[test]
+fn spring_boot_micrometer_uri_groups_the_client_loop_on_both_formats() {
+    // One real Spring Boot 4.1 request over OTLP and the Zipkin bridge: 6
+    // templated RestClient calls, 2 with `uri = none`.
+    let mut signatures = Vec::new();
+    for fixture in [
+        "otlp_spring_boot_micrometer_uri.ndjson",
+        "zipkin_spring_boot_micrometer_uri.json",
+    ] {
+        let report = pipeline::analyze(load_fixture(fixture), &Config::default());
+        let find = |finding_type| {
+            report
+                .findings
+                .iter()
+                .find(|f| f.finding_type == finding_type)
+                .unwrap_or_else(|| panic!("{fixture}: no {finding_type:?}"))
+        };
+        let loop_finding = find(FindingType::NPlusOneHttp);
+        assert_eq!(
+            loop_finding.pattern.template,
+            "GET localhost/api/users/{name}/access"
+        );
+        assert_eq!(loop_finding.pattern.occurrences, 6, "{fixture}");
+        assert_eq!(loop_finding.pattern.distinct_params, 6, "{fixture}");
+        assert_eq!(loop_finding.source_endpoint, "/batch");
+        // Built from a URI object, so the raw URL still names the call.
+        let repeated = find(FindingType::RedundantHttp);
+        assert_eq!(
+            repeated.pattern.template,
+            "GET localhost/api/users/zoe/access"
+        );
+        signatures.push((loop_finding.signature.clone(), repeated.signature.clone()));
+    }
+    assert_eq!(signatures[0], signatures[1]);
 }
 
 #[test]

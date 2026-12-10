@@ -1,4 +1,5 @@
-//! Metamorphic property tests for SQL normalization.
+//! Metamorphic property tests for SQL normalization, and for HTTP
+//! normalization on a recorded URL template (last block).
 //!
 //! Same approach as `detect::metamorphic`: assert *relations* between
 //! normalization runs on transformed inputs instead of expected outputs,
@@ -16,8 +17,11 @@
 //!   rebuilds the original statement byte for byte, so the tokenizer
 //!   never drops or alters the text between literals
 
+use std::fmt::Write;
+
 use proptest::prelude::*;
 
+use super::http::{normalize_http_with_template, remask_http_template};
 use super::sql::{normalize_sql, normalize_sql_for};
 
 /// Marker stamped on every generated string literal so a leak into the
@@ -378,5 +382,81 @@ proptest! {
             rebuilt.push_str(part);
         }
         prop_assert_eq!(rebuilt, original);
+    }
+}
+
+/// Path segments of a URL template: a literal word, or `None` for a
+/// `{var}` variable. The words are ones the path masking keeps.
+fn template_segments() -> impl Strategy<Value = Vec<Option<&'static str>>> {
+    prop::collection::vec(
+        prop::sample::select(vec![
+            Some("api"),
+            Some("users"),
+            Some("access"),
+            Some("v2"),
+            None,
+        ]),
+        1..6,
+    )
+}
+
+/// One value per variable, the shapes the path masking would not catch.
+fn variable_values() -> impl Strategy<Value = Vec<String>> {
+    prop::collection::vec("[a-z][a-z0-9_-]{0,11}", 6)
+}
+
+/// `(url_template, url)` for `segments`, the URL behind a `baseUrl` path.
+fn render_http(segments: &[Option<&str>], values: &[String]) -> (String, String) {
+    let mut template = String::new();
+    let mut url = String::from("http://user-svc:8080/base");
+    for (i, seg) in segments.iter().enumerate() {
+        template.push('/');
+        url.push('/');
+        if let Some(word) = seg {
+            template.push_str(word);
+            url.push_str(word);
+        } else {
+            write!(template, "{{v{i}}}").unwrap();
+            url.push_str(&values[i]);
+        }
+    }
+    (template, url)
+}
+
+proptest! {
+    /// Variable invariance: the values in the URL never change the
+    /// template, which N+1 grouping depends on.
+    #[test]
+    fn template_variables_never_change_the_http_template(
+        segments in template_segments(),
+        a in variable_values(),
+        b in variable_values(),
+    ) {
+        let (template, url_a) = render_http(&segments, &a);
+        let (_, url_b) = render_http(&segments, &b);
+        let first = normalize_http_with_template("GET", &url_a, &template).unwrap();
+        let second = normalize_http_with_template("GET", &url_b, &template).unwrap();
+        prop_assert_eq!(first.template, second.template);
+    }
+
+    /// Containment: each variable's value comes back as a param, in path
+    /// order, and the template is a fixed point for the older-report remask.
+    #[test]
+    fn template_variables_become_the_http_params(
+        segments in template_segments(),
+        values in variable_values(),
+    ) {
+        let (template, url) = render_http(&segments, &values);
+        let normalized = normalize_http_with_template("GET", &url, &template).unwrap();
+
+        let expected: Vec<&str> = segments
+            .iter()
+            .enumerate()
+            .filter(|(_, seg)| seg.is_none())
+            .map(|(i, _)| values[i].as_str())
+            .collect();
+        prop_assert_eq!(&normalized.params, &expected);
+        prop_assert_eq!(&normalized.template, &format!("GET user-svc/base{template}"));
+        prop_assert_eq!(remask_http_template(&normalized.template), None);
     }
 }

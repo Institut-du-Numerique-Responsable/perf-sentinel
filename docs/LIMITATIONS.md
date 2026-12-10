@@ -132,8 +132,8 @@ The SQL normalizer uses a homemade tokenizer, a single-pass state machine, rathe
 
 - Text between double quotes is kept as an identifier, except on MySQL and MariaDB, where `"..."` is a string literal and is masked like `'...'`. The engine comes from the span's `db.system`, so input that does not carry it (native JSON, whose `operation` is a verb) keeps the identifier reading. A MySQL server in `ANSI_QUOTES` mode loses its double-quoted identifiers to `?`.
 - SQL comments (`-- ...`, `/* ... */`) are not stripped, so the words they contain stay in the template.
-- The HTTP path normalizer masks numeric segments and upper-case alphanumeric codes such as `K7QX2P` (`{id}`) and UUIDs (`{uuid}`), and drops the query string. Hex ids of 16 characters or more become `{id}` too. A code has at least 4 upper-case letters and digits that alternate at least twice or carry a run of 6 digits, so `UTF8` or `H264` stay. Any other segment stays as is, lower-case or mixed-case identifiers included: an email address, a username, a slug or an opaque token in the path reaches the template.
-- The endpoint a finding is attributed to (`source.endpoint`) comes from `http.route` when the instrumentation sets it. Without it, the raw request path is kept, minus its query string, fragment and credentials, and its id segments are masked as in a template. An `http.route` template and the `source.endpoint` of a native-format input are kept as they are.
+- The HTTP path normalizer masks numeric segments and upper-case alphanumeric codes such as `K7QX2P` (`{id}`) and UUIDs (`{uuid}`), and drops the query string. Hex ids of 16 characters or more become `{id}` too. A code has at least 4 upper-case letters and digits that alternate at least twice or carry a run of 6 digits, so `UTF8` or `H264` stay. Any other segment stays as is, lower-case or mixed-case identifiers included: an email address, a username, a slug or an opaque token in the path reaches the template. A span that carries the URL template its instrumentation recorded (`url.template`, or the Micrometer `uri` tag) is grouped on that template instead, which names the variable.
+- The endpoint a finding is attributed to (`source.endpoint`) comes from `http.route` when the instrumentation sets it, then from the Micrometer `uri` tag of a server span. Without either, the raw request path is kept, minus its query string, fragment and credentials, and its id segments are masked as in a template. An `http.route` template and the `source.endpoint` of a native-format input are kept as they are. A `uri` route is masked like the raw path, so a Micrometer pattern such as `/api/users/{name}` comes through unchanged while a literal number in it (`/api/reports/2024`) becomes `{id}`.
 
 If a query normalizes incorrectly, open an issue with the raw SQL anonymized.
 
@@ -371,7 +371,7 @@ Since 0.37.0 the daemon counts how many times it detected each finding signature
 
 ## Field length limits at ingestion
 
-All ingestion boundaries (OTLP, JSON, Jaeger, Zipkin) truncate string fields to prevent unbounded memory growth from oversized attributes. Limits: `service` 256 bytes, `operation` 256 bytes, `target` 64 KB, `source.endpoint` 512 bytes, `source.method` 512 bytes, `timestamp` 64 bytes, `trace_id`/`span_id` 128 bytes. Truncation preserves UTF-8 char boundaries. Fields within the limit are untouched (zero-copy fast path).
+All ingestion boundaries (OTLP, JSON, Jaeger, Zipkin) truncate string fields to prevent unbounded memory growth from oversized attributes. Limits: `service` 256 bytes, `operation` 256 bytes, `target` 64 KB, `url_template` 64 KB, `source.endpoint` 512 bytes, `source.method` 512 bytes, `timestamp` 64 bytes, `trace_id`/`span_id` 128 bytes. Truncation preserves UTF-8 char boundaries. Fields within the limit are untouched (zero-copy fast path).
 
 ## Binary size
 

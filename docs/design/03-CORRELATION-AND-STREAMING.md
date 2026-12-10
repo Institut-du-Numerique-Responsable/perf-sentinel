@@ -183,7 +183,11 @@ ingest boundary (OTLP, JSON, Jaeger, Zipkin), with `MAX_TARGET_LENGTH`
 (64 KiB per `target`) as the dominating term. A hostile or pathological
 emitter shipping maximal SQL text in every event can push a single
 trace's event collection to roughly 130 MB (1,000 events × ~130 KiB of
-capped strings, target plus template). Memory stays bounded, but the
+capped strings, target plus template). An HTTP event that also carries a
+maximal `url_template`, capped at the same 64 KiB, reaches about 192 KiB,
+so about 190 MB per 1,000-event trace. A recorded template that would make
+the grouping template more than 256 bytes longer than the raw path is
+ignored, so the template stays about the size of the target. Memory stays bounded, but the
 envelope includes the event cap, root-context cap, and span-ancestry cap,
 multiplied by the trace cap. Operators who
 suspect an oversized-text emitter should lower `max_events_per_trace`

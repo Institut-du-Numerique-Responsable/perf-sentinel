@@ -724,6 +724,7 @@ mod tests {
             event_type: EventType::Sql,
             operation: "SELECT".to_string(),
             target: "SELECT * FROM t".to_string(),
+            url_template: None,
             duration_us: 100,
             status_code: None,
             response_size_bytes: None,
