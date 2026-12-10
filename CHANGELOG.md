@@ -4,6 +4,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.53.0] - 2026-12-10
+
 ### Added
 
 - `perf_sentinel_n_plus_one_window_dropped_total{type}` counts, per event type (`sql`, `http_out`, `messaging`), the N+1 groups the daemon dropped because two consecutive occurrences sat more than `[detection] window_duration_ms` apart. Each label is present at 0 from startup. `docs/METRICS.md` and its French mirror document it.
