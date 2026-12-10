@@ -266,19 +266,31 @@ fn tag_code_frame(tags: &[JaegerTag]) -> Option<String> {
 
 /// Message-driven entry endpoint of a CONSUMER span, see
 /// [`crate::ingest::consumer_entry_endpoint`].
-fn consumer_entry_endpoint(tags: &[JaegerTag]) -> Option<String> {
+fn consumer_entry_endpoint(span: &JaegerSpan) -> Option<String> {
+    let tags = &span.tags;
     if find_tag(tags, "span.kind").as_deref() != Some("consumer") {
         return None;
     }
-    let flag = |key| find_tag(tags, key).is_some_and(|v| v.eq_ignore_ascii_case("true"));
-    crate::ingest::consumer_entry_endpoint(
-        find_tag(tags, "messaging.system").as_deref(),
-        find_tag(tags, "messaging.destination.template").as_deref(),
-        find_tag(tags, "messaging.destination.name").as_deref(),
-        find_tag(tags, "messaging.destination").as_deref(),
-        flag("messaging.destination.temporary"),
-        flag("messaging.destination.anonymous"),
-    )
+    let tag = |key| find_tag(tags, key);
+    let flag = |key| tag(key).is_some_and(|v| v.eq_ignore_ascii_case("true"));
+    let (system, renamed_system) = (tag("messaging.system"), tag("messaging.system.name"));
+    let template = tag("messaging.destination.template");
+    let (name, legacy_name) = (
+        tag("messaging.destination.name"),
+        tag("messaging.destination"),
+    );
+    let peer_service = tag("peer.service");
+    crate::ingest::consumer_entry_endpoint(&crate::ingest::ConsumerSpan {
+        name: &span.operation_name,
+        system: crate::ingest::messaging_system(system.as_deref(), renamed_system.as_deref()),
+        destination_template: template.as_deref(),
+        destination_name: name.as_deref(),
+        destination: legacy_name.as_deref(),
+        temporary: flag("messaging.destination.temporary"),
+        anonymous: flag("messaging.destination.anonymous"),
+        peer_service: peer_service.as_deref(),
+        hints: crate::ingest::MessagingHints::from_keys(tags.iter().map(|t| t.key.as_str())),
+    })
 }
 
 fn same_jaeger_service(
@@ -336,7 +348,7 @@ fn resolve_source_endpoint(
             outermost_frame = Some(frame);
         }
         if nearest_consumer.is_none() {
-            nearest_consumer = consumer_entry_endpoint(&parent.tags);
+            nearest_consumer = consumer_entry_endpoint(parent);
         }
         current = child_of(parent);
     }

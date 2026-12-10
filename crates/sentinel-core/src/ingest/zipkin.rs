@@ -208,14 +208,21 @@ fn consumer_entry_endpoint(span: &ZipkinSpan) -> Option<String> {
         return None;
     }
     let flag = |key| tag(span, key).is_some_and(|v| v.eq_ignore_ascii_case("true"));
-    crate::ingest::consumer_entry_endpoint(
-        tag(span, "messaging.system"),
-        tag(span, "messaging.destination.template"),
-        tag(span, "messaging.destination.name"),
-        tag(span, "messaging.destination"),
-        flag("messaging.destination.temporary"),
-        flag("messaging.destination.anonymous"),
-    )
+    let keys = span.tags.iter().flat_map(|t| t.keys().map(String::as_str));
+    crate::ingest::consumer_entry_endpoint(&crate::ingest::ConsumerSpan {
+        name: span.name.as_deref().unwrap_or_default(),
+        system: crate::ingest::messaging_system(
+            tag(span, "messaging.system"),
+            tag(span, "messaging.system.name"),
+        ),
+        destination_template: tag(span, "messaging.destination.template"),
+        destination_name: tag(span, "messaging.destination.name"),
+        destination: tag(span, "messaging.destination"),
+        temporary: flag("messaging.destination.temporary"),
+        anonymous: flag("messaging.destination.anonymous"),
+        peer_service: tag(span, "peer.service"),
+        hints: crate::ingest::MessagingHints::from_keys(keys),
+    })
 }
 
 fn zipkin_service_name(span: &ZipkinSpan) -> Option<&str> {
@@ -978,6 +985,29 @@ mod tests {
                 "duration": 500,
                 "localEndpoint": { "serviceName": "web-crm" },
                 "tags": { "db.statement": "SELECT 1", "db.system": "postgresql" }
+            },
+            {
+                "traceId": "renamed",
+                "id": "c3",
+                "kind": "CONSUMER",
+                "name": "crm.dossiers process",
+                "timestamp": 1720621921123000,
+                "duration": 5000,
+                "localEndpoint": { "serviceName": "web-crm" },
+                "tags": {
+                    "messaging.system.name": "rabbitmq",
+                    "messaging.destination.name": "crm.dossiers"
+                }
+            },
+            {
+                "traceId": "renamed",
+                "id": "q3",
+                "parentId": "c3",
+                "name": "query",
+                "timestamp": 1720621921123100,
+                "duration": 500,
+                "localEndpoint": { "serviceName": "web-crm" },
+                "tags": { "db.statement": "SELECT 1", "db.system": "postgresql" }
             }
         ]"#;
         let events = ZipkinIngest::new(1_048_576)
@@ -994,6 +1024,65 @@ mod tests {
         };
         assert_eq!(endpoint_for("named"), "rabbitmq crm.dossiers");
         assert_eq!(endpoint_for("temporary"), "unknown");
+        assert_eq!(endpoint_for("renamed"), "rabbitmq crm.dossiers");
+    }
+
+    #[test]
+    fn endpoint_names_spring_listeners_without_messaging_system() {
+        // The Zipkin bridge carries the OTLP capture's names and tags.
+        let listeners = [
+            (
+                "pulsar",
+                "persistent://public/default/orders receive",
+                serde_json::json!({ "spring.pulsar.listener.id": "listener-0" }),
+                "pulsar persistent://public/default/orders",
+            ),
+            (
+                "rabbit",
+                "orders-q receive",
+                serde_json::json!({
+                    "messaging.destination.name": "orders-q",
+                    "peer.service": "RabbitMQ",
+                    "spring.rabbit.listener.id": "listener-0"
+                }),
+                "rabbitmq orders-q",
+            ),
+            (
+                "jms",
+                "orders-jms process",
+                serde_json::json!({
+                    "messaging.destination.name": "orders-jms",
+                    "messaging.operation": "process"
+                }),
+                "unknown orders-jms",
+            ),
+            (
+                "integration",
+                "app.OrdersHandler.handle.serviceActivator receive",
+                serde_json::json!({ "spring.integration.type": "handler" }),
+                "unknown",
+            ),
+        ];
+        for (trace_id, name, tags, expected) in listeners {
+            let spans = serde_json::json!([
+                {
+                    "traceId": trace_id, "id": "c1", "kind": "CONSUMER", "name": name,
+                    "timestamp": 1_720_621_921_123_000_u64, "duration": 5000,
+                    "localEndpoint": { "serviceName": "listener-shapes" }, "tags": tags
+                },
+                {
+                    "traceId": trace_id, "id": "q1", "parentId": "c1", "name": "SELECT orders",
+                    "timestamp": 1_720_621_921_123_100_u64, "duration": 500,
+                    "localEndpoint": { "serviceName": "listener-shapes" },
+                    "tags": { "db.query.text": "SELECT 1", "db.system.name": "other_sql" }
+                }
+            ]);
+            let events = ZipkinIngest::new(1_048_576)
+                .ingest(spans.to_string().as_bytes())
+                .unwrap();
+            assert_eq!(events.len(), 1, "{trace_id}");
+            assert_eq!(events[0].source.endpoint, expected, "{trace_id}");
+        }
     }
 
     #[test]

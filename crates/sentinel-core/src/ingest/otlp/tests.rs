@@ -1857,6 +1857,413 @@ fn blank_destination_name_falls_back_to_the_legacy_key() {
     assert_eq!(events[0].target, "orders");
 }
 
+// ── Publishes without messaging.system (Spring Boot 4.1 Micrometer bridge) ──
+
+/// Publish span as the Spring Boot 4.1 Micrometer bridge exports it: PRODUCER,
+/// named `<destination> <operation>`, every attribute a string.
+fn spring_publish_span(span_id: u8, name: &str, attributes: Vec<KeyValue>) -> Span {
+    let mut span = make_bare_span(&[span_id; 8], attributes);
+    span.kind = SPAN_KIND_PRODUCER;
+    span.name = name.to_string();
+    span
+}
+
+/// `PulsarTemplate` publish: the topic lives in the span name only.
+fn spring_pulsar_publish(span_id: u8, topic: &str) -> Span {
+    spring_publish_span(
+        span_id,
+        &format!("{topic} send"),
+        vec![make_kv("spring.pulsar.template.name", "pulsarTemplate")],
+    )
+}
+
+/// Request under the scope every Micrometer-bridged span of a Boot app carries.
+fn spring_request(spans: Vec<Span>) -> ExportTraceServiceRequest {
+    scoped_request("order-svc", vec![("org.springframework.boot", spans)])
+}
+
+#[test]
+fn spring_pulsar_publish_without_messaging_system_is_admitted() {
+    let req = spring_request(vec![spring_pulsar_publish(40, "orders")]);
+    let (events, stats) = convert_otlp_request_counted(&req);
+
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].event_type, EventType::Messaging);
+    assert_eq!(events[0].target, "orders");
+    assert_eq!(events[0].operation, "pulsar");
+    assert_eq!((stats.filtered_not_io, stats.retained()), (0, 1));
+}
+
+#[test]
+fn spring_pulsar_fully_qualified_topic_keeps_its_scheme() {
+    let events = convert_otlp_request(&spring_request(vec![spring_pulsar_publish(
+        41,
+        "persistent://public/default/orders",
+    )]));
+
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].target, "persistent://public/default/orders");
+}
+
+#[test]
+fn spring_rabbit_publish_on_a_named_exchange_targets_the_exchange() {
+    let events = convert_otlp_request(&spring_request(vec![spring_publish_span(
+        42,
+        "orders.exchange/order.created send",
+        vec![
+            make_kv("spring.rabbit.template.name", "rabbitTemplate"),
+            make_kv("messaging.destination.name", "orders.exchange"),
+            make_kv(
+                "messaging.rabbitmq.destination.routing_key",
+                "order.created",
+            ),
+            make_kv("peer.service", "RabbitMQ"),
+        ],
+    )]));
+
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].event_type, EventType::Messaging);
+    assert_eq!(events[0].target, "orders.exchange");
+    assert_eq!(events[0].operation, "rabbitmq");
+}
+
+#[test]
+fn spring_rabbit_publish_on_the_default_exchange_targets_the_queue() {
+    // The default exchange is the empty string, so the span reads `/<queue> send`.
+    let events = convert_otlp_request(&spring_request(vec![spring_publish_span(
+        43,
+        "/orders send",
+        vec![
+            make_kv("spring.rabbit.template.name", "rabbitTemplate"),
+            make_kv("messaging.destination.name", ""),
+            make_kv("messaging.rabbitmq.destination.routing_key", "orders"),
+            make_kv("peer.service", "RabbitMQ"),
+        ],
+    )]));
+
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].target, "orders");
+    assert_eq!(events[0].operation, "rabbitmq");
+}
+
+#[test]
+fn jms_publish_reads_its_destination_and_names_no_system() {
+    // micrometer-jakarta9 observes JmsTemplate with no key naming the broker.
+    // Artemis ids are UUID v1 whose node is a local MAC, zeroed here.
+    let events = convert_otlp_request(&spring_request(vec![spring_publish_span(
+        44,
+        "orders-jms publish",
+        vec![
+            make_kv("exception", "none"),
+            make_kv("messaging.destination.name", "orders-jms"),
+            make_kv("messaging.destination.temporary", "false"),
+            make_kv("messaging.message.conversation_id", "unknown"),
+            make_kv(
+                "messaging.message.id",
+                "ID:002a35b2-f485-11f1-831b-000000000000",
+            ),
+            make_kv("messaging.operation", "publish"),
+        ],
+    )]));
+
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].event_type, EventType::Messaging);
+    assert_eq!(events[0].target, "orders-jms");
+    assert_eq!(events[0].operation, "unknown");
+}
+
+#[test]
+fn spring_integration_channel_send_is_not_a_publish() {
+    // A PRODUCER span with a trailing `send`, but over an in-memory channel,
+    // and the CONSUMER handler span Spring Integration nests under each send.
+    let send = spring_publish_span(
+        45,
+        "ordersChannel send",
+        vec![
+            make_kv("spring.integration.name", "ordersChannel"),
+            make_kv("spring.integration.type", "producer"),
+        ],
+    );
+    let mut handler = spring_publish_span(
+        58,
+        "app.OrdersHandler.handle.serviceActivator receive",
+        vec![
+            make_kv(
+                "spring.integration.name",
+                "app.OrdersHandler.handle.serviceActivator",
+            ),
+            make_kv("spring.integration.type", "handler"),
+        ],
+    );
+    handler.kind = SPAN_KIND_CONSUMER;
+    handler.parent_span_id.clone_from(&send.span_id);
+    let (events, stats) = convert_otlp_request_counted(&spring_request(vec![send, handler]));
+
+    assert_eq!(events, []);
+    assert_eq!(stats.filtered_not_io, 2);
+}
+
+#[test]
+fn blank_messaging_system_takes_the_publish_fallback() {
+    let mut span = spring_pulsar_publish(46, "orders");
+    span.attributes.push(make_kv("messaging.system", " "));
+    let events = convert_otlp_request(&spring_request(vec![span]));
+
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].target, "orders");
+    assert_eq!(events[0].operation, "pulsar");
+}
+
+#[test]
+fn messaging_system_name_takes_the_semconv_path() {
+    // The semconv path keeps the span name whole, the fallback would strip
+    // its operation.
+    let span = spring_publish_span(
+        47,
+        "send orders",
+        vec![make_kv("messaging.system.name", "kafka")],
+    );
+    let events = convert_otlp_request(&spring_request(vec![span]));
+
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].target, "send orders");
+    assert_eq!(events[0].operation, "kafka");
+}
+
+#[test]
+fn messaging_system_wins_over_its_renamed_spelling() {
+    for (system, expected) in [("rabbitmq", "rabbitmq"), ("", "kafka")] {
+        let span = spring_publish_span(
+            48,
+            "orders send",
+            vec![
+                make_kv("messaging.system.name", "kafka"),
+                make_kv("messaging.system", system),
+                make_kv("messaging.destination.name", "orders"),
+            ],
+        );
+        let events = convert_otlp_request(&spring_request(vec![span]));
+        assert_eq!(events[0].operation, expected, "messaging.system={system:?}");
+    }
+}
+
+#[test]
+fn unnamed_publish_system_reads_the_template_key_then_peer_service() {
+    for (key, value, expected) in [
+        ("spring.kafka.template.name", "kafkaTemplate", "kafka"),
+        ("spring.pulsar.template.name", "pulsarTemplate", "pulsar"),
+        ("spring.rabbit.template.name", "rabbitTemplate", "rabbitmq"),
+        ("peer.service", "RabbitMQ", "rabbitmq"),
+        ("peer.service", "LAB", "unknown"),
+        ("spring.data.repository.name", "orderRepository", "unknown"),
+    ] {
+        let attrs = [make_kv(key, value)];
+        assert_eq!(
+            unnamed_publish_system(&classify_span_attrs(&attrs)),
+            expected,
+            "{key}={value}"
+        );
+    }
+}
+
+#[test]
+fn span_name_reduced_to_an_operation_is_not_admitted() {
+    let span = spring_publish_span(
+        49,
+        "send",
+        vec![make_kv("spring.pulsar.template.name", "pulsarTemplate")],
+    );
+    assert_eq!(convert_otlp_request(&spring_request(vec![span])), []);
+}
+
+#[test]
+fn only_a_producer_span_takes_the_publish_fallback() {
+    use opentelemetry_proto::tonic::trace::v1::span::SpanKind;
+    for kind in [
+        SpanKind::Consumer,
+        SpanKind::Internal,
+        SpanKind::Client,
+        SpanKind::Server,
+        SpanKind::Unspecified,
+    ] {
+        let mut span = spring_pulsar_publish(50, "orders");
+        span.kind = kind as i32;
+        let events = convert_otlp_request(&spring_request(vec![span]));
+        assert_eq!(events, [], "{kind:?}");
+    }
+}
+
+#[test]
+fn producer_span_with_another_io_signal_keeps_its_reading() {
+    let producer = |span_id, attributes| spring_publish_span(span_id, "orders send", attributes);
+    let spans = vec![
+        producer(
+            51,
+            vec![
+                make_kv("db.system", "postgresql"),
+                make_kv("db.statement", "SELECT 1"),
+            ],
+        ),
+        producer(
+            52,
+            vec![make_kv("url.full", "https://broker.example/orders")],
+        ),
+        producer(53, vec![make_kv("rpc.system", "grpc")]),
+        producer(54, vec![make_kv("rpc.service", "Broker")]),
+        producer(55, vec![make_kv("db.system", "postgresql")]),
+        producer(56, vec![make_kv("http.method", "POST")]),
+    ];
+    let (events, stats) = convert_otlp_request_counted(&spring_request(spans));
+
+    let mut types: Vec<EventType> = events.into_iter().map(|e| e.event_type).collect();
+    types.sort_by_key(|t| format!("{t:?}"));
+    assert_eq!(types, [EventType::HttpOut, EventType::Sql]);
+    assert_eq!(stats.filtered_not_io, 2);
+    assert_eq!(stats.filtered_missing_db_statement, 1);
+    assert_eq!(stats.filtered_missing_http_url, 1);
+}
+
+/// Inbound SERVER span as Spring MVC exports it, parent of the publishes below.
+fn spring_server_span(span_id: u8) -> Span {
+    Span {
+        trace_id: vec![1; 16],
+        span_id: vec![span_id; 8],
+        name: "http post /orders".to_string(),
+        kind: SPAN_KIND_SERVER,
+        start_time_unix_nano: 1_720_621_921_000_000_000,
+        end_time_unix_nano: 1_720_621_925_000_000_000,
+        attributes: vec![
+            make_kv("exception", "none"),
+            make_kv("http.url", "/orders"),
+            make_kv("method", "POST"),
+            make_kv("outcome", "SUCCESS"),
+            make_kv("status", "200"),
+            make_kv("uri", "/orders"),
+        ],
+        ..Default::default()
+    }
+}
+
+/// Pulsar publish under `parent`, starting `offset_ms` after it and lasting `duration_ms`.
+fn child_publish(span_id: u8, parent: u8, topic: &str, offset_ms: u64, duration_ms: u64) -> Span {
+    let mut span = spring_pulsar_publish(span_id, topic);
+    span.parent_span_id = vec![parent; 8];
+    span.start_time_unix_nano = 1_720_621_921_000_000_000 + offset_ms * 1_000_000;
+    span.end_time_unix_nano = span.start_time_unix_nano + duration_ms * 1_000_000;
+    span
+}
+
+fn analyze_spring(spans: Vec<Span>, config: &crate::config::Config) -> Vec<crate::detect::Finding> {
+    crate::pipeline::analyze(convert_otlp_request(&spring_request(spans)), config).findings
+}
+
+#[test]
+fn repeated_unnamed_publishes_are_an_n_plus_one() {
+    let mut spans = vec![spring_server_span(60)];
+    spans.extend((0..6).map(|i| child_publish(61 + i, 60, "orders", u64::from(i), 1)));
+    let findings = analyze_spring(spans, &crate::config::Config::default());
+
+    let finding = findings
+        .iter()
+        .find(|f| f.finding_type == crate::detect::FindingType::NPlusOneMessaging)
+        .expect("an N+1 on the publish loop");
+    assert_eq!(finding.pattern.template, "pulsar orders");
+    assert_eq!(finding.pattern.occurrences, 6);
+    assert_eq!(finding.source_endpoint, "/orders");
+}
+
+#[test]
+fn unnamed_publishes_count_toward_fanout() {
+    // Two queries and three publishes under one handler: five children, over
+    // a limit of four only when the publishes are counted.
+    let mut spans = vec![spring_server_span(70)];
+    for (i, offset) in [(71_u8, 0_u64), (72, 2)] {
+        let start = 1_720_621_921_000_000_000 + offset * 1_000_000;
+        spans.push(make_sql_span(
+            &[1; 16],
+            &[i; 8],
+            &[70; 8],
+            "SELECT id FROM orders WHERE id = 1",
+            start,
+            start + 1_000_000,
+        ));
+    }
+    for (i, topic) in [(73_u8, "orders"), (74, "invoices"), (75, "audit")] {
+        spans.push(child_publish(i, 70, topic, u64::from(i), 1));
+    }
+    let mut config = crate::config::Config::default();
+    config.detection.max_fanout = 4;
+    let findings = analyze_spring(spans, &config);
+
+    assert!(
+        findings
+            .iter()
+            .any(|f| f.finding_type == crate::detect::FindingType::ExcessiveFanout)
+    );
+}
+
+#[test]
+fn slow_unnamed_publishes_reach_the_slow_detector() {
+    let mut spans = vec![spring_server_span(80)];
+    spans.extend((0..3).map(|i| child_publish(81 + i, 80, "orders", u64::from(i) * 700, 600)));
+    let findings = analyze_spring(spans, &crate::config::Config::default());
+
+    let finding = findings
+        .iter()
+        .find(|f| f.finding_type == crate::detect::FindingType::SlowMessaging)
+        .expect("a slow publish finding");
+    assert_eq!(finding.pattern.template, "pulsar orders");
+}
+
+#[test]
+fn publish_named_like_a_query_does_not_adopt_a_sibling_statement() {
+    // Same parent and same Boot scope as the SELECT, and `query` in its name.
+    let start = 1_720_621_921_000_000_000;
+    let spans = vec![
+        spring_server_span(90),
+        make_sql_span(
+            &[1; 16],
+            &[91; 8],
+            &[90; 8],
+            "SELECT id FROM orders WHERE id = 1",
+            start,
+            start + 1_000_000,
+        ),
+        child_publish(92, 90, "order-query-events", 2, 1),
+    ];
+    let (events, stats) = convert_otlp_request_counted(&spring_request(spans));
+
+    let sql = events.iter().filter(|e| e.event_type == EventType::Sql);
+    let publish = events.iter().find(|e| e.event_type == EventType::Messaging);
+    assert_eq!(sql.count(), 1);
+    assert_eq!(
+        publish.map(|e| e.target.as_str()),
+        Some("order-query-events")
+    );
+    assert_eq!(stats.filtered_merged_db_span, 0);
+}
+
+#[test]
+fn micrometer_mail_send_is_not_a_publish() {
+    // micrometer-jakarta9 observes Transport.sendMessage as a PRODUCER span.
+    let req = spring_request(vec![spring_publish_span(
+        57,
+        "mail send",
+        vec![
+            make_kv("server.address", "smtp.example.com"),
+            make_kv("server.port", "587"),
+            make_kv("network.protocol.name", "smtp"),
+            make_kv("smtp.message.subject", "Order confirmed"),
+            make_kv("smtp.message.from", "shop@example.com"),
+            make_kv("smtp.message.to", "client@example.com"),
+        ],
+    )]);
+    let (events, stats) = convert_otlp_request_counted(&req);
+
+    assert_eq!(events, []);
+    assert_eq!(stats.filtered_not_io, 1);
+}
+
 /// Producer trace id used by the span-link tests, distinct from the
 /// `vec![1; 16]` trace `make_bare_span` builds.
 const PRODUCER_TRACE: [u8; 16] = [0xab; 16];
@@ -5806,6 +6213,99 @@ fn endpoint_code_frame_wins_over_consumer_destination() {
     assert_eq!(
         sql_endpoint(vec![consumer, listener, sql]),
         "com.foo.DossierListener.onDossier"
+    );
+}
+
+#[test]
+fn endpoint_reads_the_renamed_messaging_system_key() {
+    let consumer = make_consumer_span(
+        &[10; 8],
+        SPAN_KIND_CONSUMER,
+        vec![
+            make_kv("messaging.system.name", "rabbitmq"),
+            make_kv("messaging.destination.name", "crm.dossiers"),
+        ],
+    );
+    let sql = make_sql_span(&[1; 16], &[20; 8], &[10; 8], "SELECT 1", 0, 1_000_000);
+    assert_eq!(sql_endpoint(vec![consumer, sql]), "rabbitmq crm.dossiers");
+}
+
+/// A Spring Boot 4.1 listener span as captured, with no `messaging.system`.
+fn spring_listener_span(span_id: u8, name: &str, attributes: Vec<KeyValue>) -> Span {
+    let mut span = make_consumer_span(&[span_id; 8], SPAN_KIND_CONSUMER, attributes);
+    span.name = name.to_string();
+    span
+}
+
+fn spring_pulsar_listener() -> Span {
+    spring_listener_span(
+        10,
+        "persistent://public/default/orders receive",
+        vec![make_kv(
+            "spring.pulsar.listener.id",
+            "org.springframework.Pulsar.PulsarListenerEndpointContainer#0-0",
+        )],
+    )
+}
+
+#[test]
+fn endpoint_names_spring_listeners_without_messaging_system() {
+    let rabbit = spring_listener_span(
+        10,
+        "orders-q receive",
+        vec![
+            make_kv("messaging.destination.name", "orders-q"),
+            make_kv("messaging.rabbitmq.message.delivery_tag", "1"),
+            make_kv("peer.service", "RabbitMQ"),
+            make_kv(
+                "spring.rabbit.listener.id",
+                "org.springframework.amqp.rabbit.RabbitListenerEndpointContainer#0",
+            ),
+        ],
+    );
+    let jms = spring_listener_span(
+        10,
+        "orders-jms process",
+        vec![
+            make_kv("exception", "none"),
+            make_kv("messaging.destination.name", "orders-jms"),
+            make_kv("messaging.destination.temporary", "false"),
+            make_kv("messaging.operation", "process"),
+        ],
+    );
+    for (listener, expected) in [
+        (
+            spring_pulsar_listener(),
+            "pulsar persistent://public/default/orders",
+        ),
+        (rabbit, "rabbitmq orders-q"),
+        (jms, "unknown orders-jms"),
+    ] {
+        let sql = make_sql_span(&[1; 16], &[20; 8], &[10; 8], "SELECT 1", 0, 1_000_000);
+        assert_eq!(sql_endpoint(vec![listener, sql]), expected);
+    }
+}
+
+#[test]
+fn spring_integration_handler_names_no_entry_point() {
+    // In-process, so the walk goes on to the listener that delivered the message.
+    let mut handler = spring_listener_span(
+        20,
+        "app.OrdersHandler.handle.serviceActivator receive",
+        vec![
+            make_kv(
+                "spring.integration.name",
+                "app.OrdersHandler.handle.serviceActivator",
+            ),
+            make_kv("spring.integration.type", "handler"),
+        ],
+    );
+    let sql = make_sql_span(&[1; 16], &[30; 8], &[20; 8], "SELECT 1", 0, 1_000_000);
+    assert_eq!(sql_endpoint(vec![handler.clone(), sql.clone()]), "unknown");
+    handler.parent_span_id = vec![10; 8];
+    assert_eq!(
+        sql_endpoint(vec![spring_pulsar_listener(), handler, sql]),
+        "pulsar persistent://public/default/orders"
     );
 }
 

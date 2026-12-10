@@ -569,7 +569,7 @@ fn lookup_fix(finding: &Finding) -> Option<&'static SuggestedFix> {
 /// The broker behind a messaging finding, from the first token of the
 /// template (`normalize` builds it as `{operation} {target}`).
 ///
-/// Only the OTLP path puts `messaging.system` in `operation`. A
+/// Only the OTLP path puts the broker system in `operation`. A
 /// hand-written JSON input can put anything there, so an unknown token
 /// degrades to the generic suggestion.
 fn messaging_system_of(finding: &Finding) -> Option<MessagingSystem> {

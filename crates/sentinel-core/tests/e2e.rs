@@ -945,6 +945,99 @@ fn spring_boot_micrometer_uri_groups_the_client_loop_on_both_formats() {
 }
 
 #[test]
+fn spring_boot_micrometer_publishes_without_messaging_system_are_read() {
+    use sentinel_core::event::EventType;
+    use std::collections::BTreeMap;
+
+    // A real Spring Boot 4.1 capture: Pulsar, Rabbit, JMS and Spring Integration
+    // sends under one request, none with messaging.system. Artemis ids have their MAC zeroed.
+    let events = load_fixture("otlp_spring_boot_micrometer_publishes.ndjson");
+    let mut publishes = BTreeMap::new();
+    for event in &events {
+        assert_eq!(event.event_type, EventType::Messaging);
+        *publishes
+            .entry((event.operation.as_str(), event.target.as_str()))
+            .or_insert(0) += 1;
+    }
+    // No `ordersChannel` entry: the Spring Integration sends stay out.
+    assert_eq!(
+        publishes,
+        BTreeMap::from([
+            (("pulsar", "orders"), 6),
+            (("pulsar", "persistent://public/default/orders-fq"), 1),
+            (("rabbitmq", "orders-q"), 6),
+            (("rabbitmq", "orders.exchange"), 3),
+            (("unknown", "orders-jms"), 6),
+        ])
+    );
+
+    let report = pipeline::analyze(events, &Config::default());
+    let loops: BTreeMap<&str, (usize, &str)> = report
+        .findings
+        .iter()
+        .filter(|f| f.finding_type == FindingType::NPlusOneMessaging)
+        .map(|f| {
+            let fix = f
+                .suggested_fix
+                .as_ref()
+                .map_or("", |s| s.framework.as_str());
+            (f.pattern.template.as_str(), (f.pattern.occurrences, fix))
+        })
+        .collect();
+    // The 3 named-exchange sends stay under the threshold, and JMS names no broker to advise on.
+    assert_eq!(
+        loops,
+        BTreeMap::from([
+            ("pulsar orders", (6, "pulsar")),
+            ("rabbitmq orders-q", (6, "rabbitmq")),
+            ("unknown orders-jms", (6, "")),
+        ])
+    );
+    assert!(
+        report
+            .findings
+            .iter()
+            .all(|f| f.source_endpoint == "/batch")
+    );
+}
+
+#[test]
+fn spring_boot_micrometer_listeners_name_their_entry_point() {
+    use std::collections::BTreeMap;
+
+    // Spring Boot 4.1 Pulsar, Rabbit and JMS listener spans, one SELECT each,
+    // without the publisher and without messaging.system.
+    let events = load_fixture("otlp_spring_boot_micrometer_listeners.ndjson");
+    let mut endpoints = BTreeMap::new();
+    for event in &events {
+        *endpoints.entry(event.source.endpoint.as_str()).or_insert(0) += 1;
+    }
+    assert_eq!(
+        endpoints,
+        BTreeMap::from([
+            ("pulsar persistent://public/default/orders", 6),
+            ("rabbitmq orders-q", 6),
+            ("unknown orders-jms", 6),
+        ])
+    );
+
+    // One trace and one template: a single finding, named after the smallest
+    // endpoint of the tie in either span order.
+    for events in [events.clone(), events.into_iter().rev().collect()] {
+        let report = pipeline::analyze(events, &Config::default());
+        let [finding] = report.findings.as_slice() else {
+            panic!("one finding expected, got {:?}", report.findings);
+        };
+        assert_eq!(finding.finding_type, FindingType::NPlusOneSql);
+        assert_eq!(finding.pattern.occurrences, 18);
+        assert_eq!(
+            finding.source_endpoint,
+            "pulsar persistent://public/default/orders"
+        );
+    }
+}
+
+#[test]
 fn full_pipeline_runs_on_new_fixtures() {
     let config = Config::default();
     for fixture in [

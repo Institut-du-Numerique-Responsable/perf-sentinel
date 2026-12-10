@@ -216,6 +216,34 @@ pub(crate) fn member_span_ids<'a>(
     }
 }
 
+/// The occurrence a group's finding is named after: in the first span's
+/// service, one with the most frequent source endpoint, the smallest on a tie.
+pub(crate) fn naming_span<'t>(
+    trace: &'t Trace,
+    indices: &[usize],
+) -> &'t crate::normalize::NormalizedEvent {
+    let first = &trace.spans[indices[0]];
+    let owned = || {
+        indices
+            .iter()
+            .map(|&i| &trace.spans[i])
+            .filter(|span| span.event.service == first.event.service)
+    };
+    let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+    for span in owned() {
+        *counts
+            .entry(span.event.source.endpoint.as_str())
+            .or_default() += 1;
+    }
+    let endpoint = counts
+        .into_iter()
+        .max_by(|a, b| a.1.cmp(&b.1).then_with(|| b.0.cmp(a.0)))
+        .map(|(endpoint, _)| endpoint);
+    owned()
+        .find(|span| Some(span.event.source.endpoint.as_str()) == endpoint)
+        .unwrap_or(first)
+}
+
 /// Span count per service for a group, empty when one service emitted
 /// them all so the common case allocates nothing.
 pub(crate) fn occurrences_by_service(trace: &Trace, indices: &[usize]) -> BTreeMap<String, usize> {

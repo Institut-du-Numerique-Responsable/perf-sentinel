@@ -328,7 +328,7 @@ fn build_finding(
             .map(|&i| trace.spans[i].event.timestamp.as_str()),
     );
 
-    let first = &trace.spans[indices[0]];
+    let first = super::naming_span(trace, indices);
     let severity = if indices.len() >= CRITICAL_OCCURRENCE_THRESHOLD {
         Severity::Critical
     } else {
@@ -481,6 +481,30 @@ mod tests {
         );
         let credit: Vec<_> = finding.avoidable_by_service().collect();
         assert_eq!(credit, [("order-svc", 2), ("inventory-svc", 3)]);
+    }
+
+    /// Listeners on several destinations can share a trace: the most
+    /// frequent endpoint of the owning service names the finding, the
+    /// smallest on a tie.
+    #[test]
+    fn n_plus_one_across_endpoints_takes_no_name_from_span_order() {
+        for (endpoints, other_service, expected) in [
+            (["a", "b", "b", "c", "b", "a"], 0, "b"),
+            (["c", "b", "a", "b", "a", "c"], 0, "a"),
+            (["z", "z", "a", "a", "a", "a"], 4, "z"),
+        ] {
+            let mut events = crate::test_helpers::make_n_plus_one_events();
+            for (i, (event, endpoint)) in events.iter_mut().zip(endpoints).enumerate() {
+                event.source.endpoint = endpoint.to_string();
+                if i >= 6 - other_service {
+                    event.service = Arc::from("inventory-svc");
+                }
+            }
+            let trace = make_trace(events);
+            let findings =
+                detect_n_plus_one(&trace, 5, 500, SanitizerAwareMode::Auto, DEFAULT_MIN_CV);
+            assert_eq!(findings[0].source_endpoint, expected, "{endpoints:?}");
+        }
     }
 
     #[test]

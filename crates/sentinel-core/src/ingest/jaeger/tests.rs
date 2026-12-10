@@ -577,7 +577,7 @@ fn code_frame_used_when_no_http_tag() {
 #[test]
 fn endpoint_falls_back_to_consumer_destination() {
     // A boolean tag keeps its JSON type on Jaeger.
-    let trace = |trace_id: &str, destination_tags: &str| {
+    let trace = |trace_id: &str, messaging_tags: &str| {
         format!(
             r#"{{
                     "traceID": "{trace_id}",
@@ -591,8 +591,7 @@ fn endpoint_falls_back_to_consumer_destination() {
                             "processID": "p1",
                             "tags": [
                                 {{ "key": "span.kind", "value": "consumer" }},
-                                {{ "key": "messaging.system", "value": "rabbitmq" }},
-                                {destination_tags}
+                                {messaging_tags}
                             ]
                         }},
                         {{
@@ -613,15 +612,22 @@ fn endpoint_falls_back_to_consumer_destination() {
         )
     };
     let json = format!(
-        r#"{{ "data": [{}, {}] }}"#,
+        r#"{{ "data": [{}, {}, {}] }}"#,
         trace(
             "named",
-            r#"{ "key": "messaging.destination.name", "value": "crm.dossiers" }"#
+            r#"{ "key": "messaging.system", "value": "rabbitmq" },
+                   { "key": "messaging.destination.name", "value": "crm.dossiers" }"#
         ),
         trace(
             "anonymous",
-            r#"{ "key": "messaging.destination.name", "value": "crm.dossiers" },
+            r#"{ "key": "messaging.system", "value": "rabbitmq" },
+                   { "key": "messaging.destination.name", "value": "crm.dossiers" },
                    { "key": "messaging.destination.anonymous", "value": true }"#
+        ),
+        trace(
+            "renamed",
+            r#"{ "key": "messaging.system.name", "value": "rabbitmq" },
+                   { "key": "messaging.destination.name", "value": "crm.dossiers" }"#
         ),
     );
     let events = JaegerIngest::new(1_048_576)
@@ -638,6 +644,89 @@ fn endpoint_falls_back_to_consumer_destination() {
     };
     assert_eq!(endpoint_for("named"), "rabbitmq crm.dossiers");
     assert_eq!(endpoint_for("anonymous"), "unknown");
+    assert_eq!(endpoint_for("renamed"), "rabbitmq crm.dossiers");
+}
+
+#[test]
+fn endpoint_names_spring_listeners_without_messaging_system() {
+    // Same spans as the OTLP capture, so a finding keeps one signature.
+    let trace = |trace_id: &str, operation_name: &str, tags: &str| {
+        format!(
+            r#"{{
+                    "traceID": "{trace_id}",
+                    "spans": [
+                        {{
+                            "spanID": "c1",
+                            "operationName": "{operation_name}",
+                            "references": [],
+                            "startTime": 1720621921123000,
+                            "duration": 5000,
+                            "processID": "p1",
+                            "tags": [{{ "key": "span.kind", "value": "consumer" }}, {tags}]
+                        }},
+                        {{
+                            "spanID": "q1",
+                            "operationName": "SELECT orders",
+                            "references": [{{ "refType": "CHILD_OF", "spanID": "c1" }}],
+                            "startTime": 1720621921123100,
+                            "duration": 500,
+                            "processID": "p1",
+                            "tags": [
+                                {{ "key": "db.query.text", "value": "SELECT 1" }},
+                                {{ "key": "db.system.name", "value": "other_sql" }}
+                            ]
+                        }}
+                    ],
+                    "processes": {{ "p1": {{ "serviceName": "listener-shapes" }} }}
+                }}"#
+        )
+    };
+    let json = format!(
+        r#"{{ "data": [{}, {}, {}, {}] }}"#,
+        trace(
+            "pulsar",
+            "persistent://public/default/orders receive",
+            r#"{ "key": "spring.pulsar.listener.id", "value": "listener-0" }"#
+        ),
+        trace(
+            "rabbit",
+            "orders-q receive",
+            r#"{ "key": "messaging.destination.name", "value": "orders-q" },
+               { "key": "peer.service", "value": "RabbitMQ" },
+               { "key": "spring.rabbit.listener.id", "value": "listener-0" }"#
+        ),
+        trace(
+            "jms",
+            "orders-jms process",
+            r#"{ "key": "messaging.destination.name", "value": "orders-jms" },
+               { "key": "messaging.destination.temporary", "value": false },
+               { "key": "messaging.operation", "value": "process" }"#
+        ),
+        trace(
+            "integration",
+            "app.OrdersHandler.handle.serviceActivator receive",
+            r#"{ "key": "spring.integration.type", "value": "handler" }"#
+        ),
+    );
+    let events = JaegerIngest::new(1_048_576)
+        .ingest(json.as_bytes())
+        .unwrap();
+    let endpoint_for = |trace_id: &str| {
+        events
+            .iter()
+            .find(|e| e.trace_id == trace_id)
+            .expect("sql leaf present")
+            .source
+            .endpoint
+            .clone()
+    };
+    assert_eq!(
+        endpoint_for("pulsar"),
+        "pulsar persistent://public/default/orders"
+    );
+    assert_eq!(endpoint_for("rabbit"), "rabbitmq orders-q");
+    assert_eq!(endpoint_for("jms"), "unknown orders-jms");
+    assert_eq!(endpoint_for("integration"), "unknown");
 }
 
 #[test]

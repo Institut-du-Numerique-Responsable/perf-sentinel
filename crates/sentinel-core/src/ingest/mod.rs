@@ -464,6 +464,96 @@ pub trait IngestSource {
 /// restart rather than name an origin.
 const GENERATED_DESTINATION_PREFIXES: &[&str] = &["amq.gen-", "spring.gen-"];
 
+/// Spring template and listener keys and the broker each names, for a span
+/// without `messaging.system`, which Spring Pulsar and Spring AMQP never set.
+const SPRING_BROKER_KEYS: [(&str, &str); 6] = [
+    ("spring.kafka.template.name", "kafka"),
+    ("spring.kafka.listener.id", "kafka"),
+    ("spring.pulsar.template.name", "pulsar"),
+    ("spring.pulsar.listener.id", "pulsar"),
+    ("spring.rabbit.template.name", "rabbitmq"),
+    ("spring.rabbit.listener.id", "rabbitmq"),
+];
+
+/// Producer operations a publish span name carries next to its destination.
+pub(crate) const PRODUCER_OPERATIONS: [&str; 3] = ["send", "publish", "create"];
+
+/// Consumer operations a delivery span name carries next to its destination.
+const CONSUMER_OPERATIONS: [&str; 3] = ["receive", "process", "deliver"];
+
+/// What attribute keys say about a messaging span without `messaging.system`,
+/// noted key by key during each format's attribute pass.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct MessagingHints {
+    spring_broker: Option<&'static str>,
+    /// A `spring.integration.*` key (in-process channel) or an `smtp.*` key
+    /// (Micrometer mail send): no broker on either side of such a span.
+    pub(crate) not_a_broker: bool,
+}
+
+impl MessagingHints {
+    pub(crate) fn note(&mut self, key: &str) {
+        if key.starts_with("spring.integration.") || key.starts_with("smtp.") {
+            self.not_a_broker = true;
+        } else if key.starts_with("spring.")
+            && let Some(&(_, broker)) = SPRING_BROKER_KEYS.iter().find(|(k, _)| *k == key)
+        {
+            self.spring_broker = Some(broker);
+        }
+    }
+
+    pub(crate) fn from_keys<'k>(keys: impl IntoIterator<Item = &'k str>) -> Self {
+        let mut hints = Self::default();
+        keys.into_iter().for_each(|key| hints.note(key));
+        hints
+    }
+
+    /// The broker a Spring template or listener key names, else
+    /// `peer.service = RabbitMQ` as Spring AMQP sets it.
+    pub(crate) fn broker(self, peer_service: Option<&str>) -> Option<&'static str> {
+        self.spring_broker.or_else(|| {
+            peer_service
+                .filter(|s| s.eq_ignore_ascii_case("RabbitMQ"))
+                .map(|_| "rabbitmq")
+        })
+    }
+}
+
+/// Destination in a span name, one of `operations` removed: trailing as
+/// Micrometer writes it (`orders send`), else leading as semconv 1.27+ does.
+pub(crate) fn destination_from_span_name<'a>(
+    span_name: &'a str,
+    operations: &[&str],
+) -> Option<&'a str> {
+    let name = span_name.trim();
+    let is_operation = |word: &str| operations.iter().any(|op| word.eq_ignore_ascii_case(op));
+    let destination = match (name.rsplit_once(' '), name.split_once(' ')) {
+        (Some((rest, last)), _) if is_operation(last) => rest,
+        (_, Some((first, rest))) if is_operation(first) => rest,
+        _ if is_operation(name) => "",
+        _ => name,
+    }
+    .trim();
+    // Rabbit's default exchange is the empty string, so its span reads `/<queue> send`.
+    let destination = destination.strip_prefix('/').unwrap_or(destination);
+    (!destination.is_empty()).then_some(destination)
+}
+
+/// A CONSUMER span as OTLP, Jaeger and Zipkin each read it, so all three
+/// resolve one entry endpoint and a finding keeps one signature.
+#[derive(Default)]
+pub(crate) struct ConsumerSpan<'a> {
+    pub(crate) name: &'a str,
+    pub(crate) system: Option<&'a str>,
+    pub(crate) destination_template: Option<&'a str>,
+    pub(crate) destination_name: Option<&'a str>,
+    pub(crate) destination: Option<&'a str>,
+    pub(crate) temporary: bool,
+    pub(crate) anonymous: bool,
+    pub(crate) peer_service: Option<&'a str>,
+    pub(crate) hints: MessagingHints,
+}
+
 /// Endpoint of a message-driven entry point, `<system> <destination>`, read
 /// from the nearest CONSUMER span above the I/O. It names traces rooted in a
 /// queue or a topic rather than in an HTTP request, which would otherwise
@@ -476,22 +566,19 @@ const GENERATED_DESTINATION_PREFIXES: &[&str] = &["amq.gen-", "spring.gen-"];
 /// does one holding `?`, `#` or `@`, which `strip_endpoint_secrets` would
 /// truncate into a colliding spelling.
 #[must_use]
-pub(crate) fn consumer_entry_endpoint(
-    system: Option<&str>,
-    template: Option<&str>,
-    name: Option<&str>,
-    legacy_name: Option<&str>,
-    temporary: bool,
-    anonymous: bool,
-) -> Option<String> {
-    if temporary || anonymous {
+pub(crate) fn consumer_entry_endpoint(span: &ConsumerSpan<'_>) -> Option<String> {
+    if span.temporary || span.anonymous {
         return None;
     }
-    let system = system.and_then(usable_code_frame_part)?;
-    let destination = template
+    let attribute_destination = span
+        .destination_template
         .and_then(usable_code_frame_part)
-        .or_else(|| name.and_then(usable_code_frame_part))
-        .or_else(|| legacy_name.and_then(usable_code_frame_part))?;
+        .or_else(|| span.destination_name.and_then(usable_code_frame_part))
+        .or_else(|| span.destination.and_then(usable_code_frame_part));
+    let (system, destination) = match span.system.and_then(usable_code_frame_part) {
+        Some(system) => (system, attribute_destination?),
+        None => unnamed_delivery(span, attribute_destination)?,
+    };
     // `<default>` is what instrumentations emit for a default exchange,
     // which every direct-to-queue delivery would share.
     if GENERATED_DESTINATION_PREFIXES
@@ -508,12 +595,61 @@ pub(crate) fn consumer_entry_endpoint(
     Some(format!("{} {destination}", system.to_ascii_lowercase()))
 }
 
+/// System and destination of a delivery without `messaging.system`, `unknown`
+/// when only a destination attribute shows it is messaging.
+fn unnamed_delivery<'a>(
+    span: &ConsumerSpan<'a>,
+    attribute_destination: Option<&'a str>,
+) -> Option<(&'a str, &'a str)> {
+    if span.hints.not_a_broker {
+        return None;
+    }
+    let broker = span.hints.broker(span.peer_service);
+    let destination = match (attribute_destination, broker) {
+        (Some(destination), _) => destination,
+        // Under a named broker only, so no span name, ids included, mints an endpoint.
+        (None, Some(broker)) => span_name_destination(span.name, broker)?,
+        (None, None) => return None,
+    };
+    Some((broker.unwrap_or("unknown"), destination))
+}
+
+/// Destination in a listener span name. Spring Pulsar names the partition a
+/// message came from, so its `-partition-<n>` suffix is dropped.
+fn span_name_destination<'a>(span_name: &'a str, broker: &str) -> Option<&'a str> {
+    let destination = destination_from_span_name(span_name, &CONSUMER_OPERATIONS)?;
+    let destination = match destination.rsplit_once("-partition-") {
+        Some((topic, n))
+            if broker == "pulsar" && !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) =>
+        {
+            topic
+        }
+        _ => destination,
+    };
+    usable_code_frame_part(destination)
+}
+
+/// `messaging.system`, else `messaging.system.name`, its semantic conventions
+/// 1.45 spelling, when the former is absent or blank.
+#[must_use]
+pub(crate) fn messaging_system<'a>(
+    system: Option<&'a str>,
+    renamed: Option<&'a str>,
+) -> Option<&'a str> {
+    system
+        .filter(|s| !s.trim().is_empty())
+        .or(renamed)
+        .or(system)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{
-        NON_SQL_DB_SYSTEMS, SQL_DB_SYSTEMS, canonical_db_system, canonical_http_route,
-        code_frame_endpoint, consumer_entry_endpoint, http_route_endpoint, is_non_sql_db_system,
-        is_sql_db_system, micrometer_route_endpoint, outbound_url_template,
+        CONSUMER_OPERATIONS, ConsumerSpan, MessagingHints, NON_SQL_DB_SYSTEMS, PRODUCER_OPERATIONS,
+        SQL_DB_SYSTEMS, canonical_db_system, canonical_http_route, code_frame_endpoint,
+        consumer_entry_endpoint, destination_from_span_name, http_route_endpoint,
+        is_non_sql_db_system, is_sql_db_system, messaging_system, micrometer_route_endpoint,
+        outbound_url_template,
     };
     use crate::test_helpers::{row_id, site_data_rows};
 
@@ -574,7 +710,15 @@ mod tests {
     fn consumer_entry_endpoint_names_stable_destinations_only() {
         let rabbitmq = Some("rabbitmq");
         let endpoint = |system, template, name, legacy, temporary, anonymous| {
-            consumer_entry_endpoint(system, template, name, legacy, temporary, anonymous)
+            consumer_entry_endpoint(&ConsumerSpan {
+                system,
+                destination_template: template,
+                destination_name: name,
+                destination: legacy,
+                temporary,
+                anonymous,
+                ..ConsumerSpan::default()
+            })
         };
         assert_eq!(
             endpoint(rabbitmq, None, Some("crm.dossiers"), None, false, false).as_deref(),
@@ -650,7 +794,13 @@ mod tests {
                 false,
                 "userinfo stripped by the sanitizer",
             ),
-            (None, "crm.dossiers", false, false, "no messaging system"),
+            (
+                Some(" "),
+                "amq.gen-JzTY20BRgKO",
+                false,
+                false,
+                "generated, blank system",
+            ),
         ] {
             assert_eq!(
                 endpoint(system, None, Some(name), None, temporary, anonymous),
@@ -658,6 +808,254 @@ mod tests {
                 "{why}"
             );
         }
+    }
+
+    /// Entry endpoint of a CONSUMER span without `messaging.system`.
+    fn unnamed_endpoint(
+        name: &str,
+        keys: &[&str],
+        destination_name: Option<&str>,
+        peer_service: Option<&str>,
+    ) -> Option<String> {
+        consumer_entry_endpoint(&ConsumerSpan {
+            name,
+            destination_name,
+            peer_service,
+            hints: MessagingHints::from_keys(keys.iter().copied()),
+            ..ConsumerSpan::default()
+        })
+    }
+
+    #[test]
+    fn spring_listeners_without_messaging_system_name_their_destination() {
+        // The listener spans of a Spring Boot 4.1 capture, and the handler
+        // span Spring Integration nests under an in-memory channel send.
+        let rabbit_keys = [
+            "messaging.destination.name",
+            "messaging.rabbitmq.message.delivery_tag",
+            "peer.service",
+            "spring.rabbit.listener.id",
+        ];
+        let jms_keys = [
+            "exception",
+            "messaging.destination.name",
+            "messaging.destination.temporary",
+            "messaging.message.conversation_id",
+            "messaging.message.id",
+            "messaging.operation",
+        ];
+        assert_eq!(
+            unnamed_endpoint(
+                "persistent://public/default/orders receive",
+                &["spring.pulsar.listener.id"],
+                None,
+                None
+            )
+            .as_deref(),
+            Some("pulsar persistent://public/default/orders")
+        );
+        assert_eq!(
+            unnamed_endpoint(
+                "orders-q receive",
+                &rabbit_keys,
+                Some("orders-q"),
+                Some("RabbitMQ")
+            )
+            .as_deref(),
+            Some("rabbitmq orders-q")
+        );
+        assert_eq!(
+            unnamed_endpoint("orders-jms process", &jms_keys, Some("orders-jms"), None).as_deref(),
+            Some("unknown orders-jms")
+        );
+        assert_eq!(
+            unnamed_endpoint(
+                "app.OrdersHandler.handle.serviceActivator receive",
+                &["spring.integration.name", "spring.integration.type"],
+                None,
+                None
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn unnamed_delivery_needs_a_broker_or_a_destination_attribute() {
+        type Case<'a> = (
+            &'a str,
+            &'a [&'a str],
+            Option<&'a str>,
+            Option<&'a str>,
+            Option<&'a str>,
+        );
+        let cases: [Case<'_>; 15] = [
+            (
+                "orders receive",
+                &["spring.kafka.listener.id"],
+                None,
+                None,
+                Some("kafka orders"),
+            ),
+            (
+                "orders-q receive",
+                &[],
+                None,
+                Some("RabbitMQ"),
+                Some("rabbitmq orders-q"),
+            ),
+            // A bare operation key would let any span name mint an endpoint.
+            (
+                "deliver orders",
+                &["messaging.operation.type"],
+                None,
+                None,
+                None,
+            ),
+            (
+                "deliver orders",
+                &["messaging.operation.type"],
+                Some("orders"),
+                None,
+                Some("unknown orders"),
+            ),
+            (
+                "persistent://public/default/orders-partition-3 receive",
+                &["spring.pulsar.listener.id"],
+                None,
+                None,
+                Some("pulsar persistent://public/default/orders"),
+            ),
+            (
+                "persistent://public/default/orders-partition-x receive",
+                &["spring.pulsar.listener.id"],
+                None,
+                None,
+                Some("pulsar persistent://public/default/orders-partition-x"),
+            ),
+            (
+                "orders-partition-3 receive",
+                &[],
+                None,
+                Some("RabbitMQ"),
+                Some("rabbitmq orders-partition-3"),
+            ),
+            (
+                "orders\u{1b}[31m\nFAKE receive",
+                &["spring.rabbit.listener.id"],
+                None,
+                None,
+                None,
+            ),
+            (
+                "crm process",
+                &[],
+                Some("crm.dossiers"),
+                None,
+                Some("unknown crm.dossiers"),
+            ),
+            ("orders receive", &[], Some(" "), None, None),
+            ("orders receive", &[], None, Some("LAB"), None),
+            ("receive", &["spring.pulsar.listener.id"], None, None, None),
+            ("spring.gen-4f2 receive", &[], None, Some("RabbitMQ"), None),
+            (
+                "orders receive",
+                &["smtp.host"],
+                None,
+                Some("RabbitMQ"),
+                None,
+            ),
+            (
+                "orders receive",
+                &["spring.integration.type"],
+                Some("orders"),
+                Some("RabbitMQ"),
+                None,
+            ),
+        ];
+        for (name, keys, destination_name, peer_service, expected) in cases {
+            assert_eq!(
+                unnamed_endpoint(name, keys, destination_name, peer_service).as_deref(),
+                expected,
+                "{name:?} {keys:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn messaging_system_keeps_its_path_whatever_the_hints() {
+        // The span name and the Spring Integration key only serve the fallback.
+        let span = ConsumerSpan {
+            name: "orders receive",
+            system: Some("kafka"),
+            hints: MessagingHints::from_keys(["spring.integration.name"]),
+            ..ConsumerSpan::default()
+        };
+        assert_eq!(consumer_entry_endpoint(&span), None);
+        let span = ConsumerSpan {
+            destination_name: Some("orders"),
+            ..span
+        };
+        assert_eq!(
+            consumer_entry_endpoint(&span).as_deref(),
+            Some("kafka orders")
+        );
+    }
+
+    #[test]
+    fn destination_from_span_name_strips_one_operation() {
+        for (name, expected) in [
+            ("orders send", Some("orders")),
+            ("orders publish", Some("orders")),
+            ("orders create", Some("orders")),
+            ("send orders", Some("orders")),
+            ("  orders  SEND ", Some("orders")),
+            (
+                "persistent://public/default/orders send",
+                Some("persistent://public/default/orders"),
+            ),
+            ("/orders send", Some("orders")),
+            (
+                "orders.exchange/order.created send",
+                Some("orders.exchange/order.created"),
+            ),
+            ("orders", Some("orders")),
+            ("orders topic", Some("orders topic")),
+            ("orders receive", Some("orders receive")),
+            ("send", None),
+            ("/ send", None),
+            ("", None),
+        ] {
+            assert_eq!(
+                destination_from_span_name(name, &PRODUCER_OPERATIONS),
+                expected,
+                "{name:?}"
+            );
+        }
+        for (name, expected) in [
+            ("orders-q receive", Some("orders-q")),
+            ("orders-jms process", Some("orders-jms")),
+            ("deliver orders", Some("orders")),
+            ("orders send", Some("orders send")),
+            ("process", None),
+        ] {
+            assert_eq!(
+                destination_from_span_name(name, &CONSUMER_OPERATIONS),
+                expected,
+                "{name:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn messaging_system_falls_back_to_its_renamed_key() {
+        assert_eq!(
+            messaging_system(Some("kafka"), Some("pulsar")),
+            Some("kafka")
+        );
+        assert_eq!(messaging_system(None, Some("pulsar")), Some("pulsar"));
+        assert_eq!(messaging_system(Some(" "), Some("pulsar")), Some("pulsar"));
+        assert_eq!(messaging_system(Some(" "), None), Some(" "));
+        assert_eq!(messaging_system(None, None), None);
     }
 
     #[test]
