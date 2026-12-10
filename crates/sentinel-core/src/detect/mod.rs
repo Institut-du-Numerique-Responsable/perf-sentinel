@@ -216,8 +216,12 @@ pub(crate) fn member_span_ids<'a>(
     }
 }
 
+/// Source endpoint of an occurrence whose entry point did not resolve.
+const UNRESOLVED_ENDPOINT: &str = "unknown";
+
 /// The occurrence a group's finding is named after: in the first span's
-/// service, one with the most frequent source endpoint, the smallest on a tie.
+/// service, one with the most frequent resolved source endpoint, the smallest
+/// on a tie, and the first span when none resolved.
 pub(crate) fn naming_span<'t>(
     trace: &'t Trace,
     indices: &[usize],
@@ -230,10 +234,11 @@ pub(crate) fn naming_span<'t>(
             .filter(|span| span.event.service == first.event.service)
     };
     let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
-    for span in owned() {
-        *counts
-            .entry(span.event.source.endpoint.as_str())
-            .or_default() += 1;
+    for endpoint in owned()
+        .map(|span| span.event.source.endpoint.as_str())
+        .filter(|endpoint| *endpoint != UNRESOLVED_ENDPOINT)
+    {
+        *counts.entry(endpoint).or_default() += 1;
     }
     let endpoint = counts
         .into_iter()

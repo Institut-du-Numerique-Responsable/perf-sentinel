@@ -492,6 +492,13 @@ mod tests {
             (["a", "b", "b", "c", "b", "a"], 0, "b"),
             (["c", "b", "a", "b", "a", "c"], 0, "a"),
             (["z", "z", "a", "a", "a", "a"], 4, "z"),
+            // A resolved route wins over an unresolved majority.
+            (
+                ["unknown", "unknown", "/o", "unknown", "/o", "unknown"],
+                0,
+                "/o",
+            ),
+            (["unknown"; 6], 0, "unknown"),
         ] {
             let mut events = crate::test_helpers::make_n_plus_one_events();
             for (i, (event, endpoint)) in events.iter_mut().zip(endpoints).enumerate() {
