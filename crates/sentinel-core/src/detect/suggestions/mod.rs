@@ -16,6 +16,7 @@
 //! allocations), and missing information degrades to
 //! `suggested_fix = None`.
 
+use std::collections::HashSet;
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -568,7 +569,7 @@ fn lookup_fix(finding: &Finding) -> Option<&'static SuggestedFix> {
 /// The broker behind a messaging finding, from the first token of the
 /// template (`normalize` builds it as `{operation} {target}`).
 ///
-/// Only the OTLP path puts `messaging.system` in `operation`. A
+/// Only the OTLP path puts the broker system in `operation`. A
 /// hand-written JSON input can put anything there, so an unknown token
 /// degrades to the generic suggestion.
 fn messaging_system_of(finding: &Finding) -> Option<MessagingSystem> {
@@ -662,44 +663,53 @@ static HIBERNATE_ALIAS_RE: LazyLock<Regex> =
 /// out a schema or table merely named that way (`tenant1_0.users`), which
 /// never stands alone.
 fn has_hibernate_alias(template: &str) -> bool {
-    HIBERNATE_ALIAS_RE.captures_iter(template).any(|caps| {
-        let alias = &caps[1];
-        template.match_indices(alias).any(|(at, _)| {
-            let declared_after_table = template[..at].ends_with(char::is_whitespace);
-            let end = template[at + alias.len()..].chars().next();
-            declared_after_table && end.is_none_or(|c| c.is_whitespace() || matches!(c, ',' | ')'))
-        })
-    })
+    let mut qualifiers = HIBERNATE_ALIAS_RE.captures_iter(template).peekable();
+    if qualifiers.peek().is_none() {
+        return false;
+    }
+    // Collecting the declarations in one pass keeps the scan linear in the template.
+    let declared: HashSet<&str> = template
+        .split(char::is_whitespace)
+        .skip(1)
+        .map(|token| token.split_once([',', ')']).map_or(token, |(head, _)| head))
+        .collect();
+    qualifiers.any(|caps| declared.contains(&caps[1]))
 }
 
-/// The generic of `language`, unless the statement itself names the ORM.
-/// A span may name neither Hibernate nor the repository that called it
+/// A SELECT that Hibernate generated, signed by its table aliases. A span
+/// may name neither Hibernate nor the repository that called it
 /// (Micrometer Observation spans never do, the Java agent's JDBC span does
-/// not when no Hibernate span wraps it), yet Hibernate still signs the SQL
-/// it generated with its aliases.
+/// not when no Hibernate span wraps it), yet the SQL still points to it.
 ///
-/// Only a SELECT qualifies: the JPA fixes are about fetching, and a bulk
-/// UPDATE or DELETE carries the same aliases. Hibernate Reactive generates
-/// them too, over the Vert.x SQL client, where the blocking JPA advice
-/// does not apply.
-fn language_fallback(finding: &Finding, language: Language) -> Framework {
-    let template = finding.pattern.template.trim_start();
+/// Only a SELECT qualifies: a bulk UPDATE or DELETE carries the same
+/// aliases, but the JPA fixes and the N+1 classification are about fetching.
+pub(crate) fn is_hibernate_select(template: &str) -> bool {
     // `hibernate.use_sql_comments` opens the statement with a block comment.
-    let mut statement = template;
+    let mut statement = template.trim_start();
     while let Some(rest) = statement.strip_prefix("/*") {
         statement = rest
             .split_once("*/")
             .map_or("", |(_, after)| after)
             .trim_start();
     }
-    let is_select = statement
+    statement
         .get(..6)
-        .is_some_and(|head| head.eq_ignore_ascii_case("select"));
+        .is_some_and(|head| head.eq_ignore_ascii_case("select"))
+        && has_hibernate_alias(template)
+}
+
+/// The generic of `language`, unless the statement itself names the ORM
+/// (see [`is_hibernate_select`]). Hibernate Reactive generates the same
+/// aliases over the Vert.x SQL client, where the blocking JPA advice does
+/// not apply.
+fn language_fallback(finding: &Finding, language: Language) -> Framework {
     let reactive = finding
         .instrumentation_scopes
         .iter()
         .any(|scope| scope.contains("vertx-sql-client"));
-    if matches!(language, Language::Java) && is_select && !reactive && has_hibernate_alias(template)
+    if matches!(language, Language::Java)
+        && !reactive
+        && is_hibernate_select(&finding.pattern.template)
     {
         return Framework::JavaJpa;
     }

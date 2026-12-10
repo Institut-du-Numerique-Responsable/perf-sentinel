@@ -627,6 +627,7 @@ fn make_event(service: &str, cloud_region: Option<&str>) -> SpanEvent {
         event_type: EventType::Sql,
         operation: "SELECT".to_string(),
         target: "SELECT 1".to_string(),
+        url_template: None,
         duration_us: 1000,
         source: EventSource {
             endpoint: "GET /test".to_string(),
@@ -858,6 +859,7 @@ fn make_sql_target_event(target: &str) -> SpanEvent {
         event_type: EventType::Sql,
         operation: "postgresql".to_string(),
         target: target.to_string(),
+        url_template: None,
         duration_us: 1000,
         source: EventSource {
             endpoint: "GET /test".to_string(),
@@ -886,6 +888,7 @@ fn make_http_size_event(response_size_bytes: Option<u64>) -> SpanEvent {
         event_type: EventType::HttpOut,
         operation: "GET".to_string(),
         target: "http://user-svc:5000/api/users/123".to_string(),
+        url_template: None,
         duration_us: 1000,
         source: EventSource {
             endpoint: "GET /test".to_string(),

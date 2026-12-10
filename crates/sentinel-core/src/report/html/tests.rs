@@ -28,6 +28,7 @@ fn span(
             event_type: EventType::Sql,
             operation: "SELECT".into(),
             target: template.into(),
+            url_template: None,
             duration_us: 1200,
             source: EventSource {
                 endpoint: endpoint.into(),

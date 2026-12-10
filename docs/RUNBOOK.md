@@ -851,6 +851,15 @@ values such as counts.
   `--fetch-concurrency` if the failures are a querier running out of
   memory. A 404 alone means the traces left retention since the search.
 
+- `n_plus_one_window_dropped` (**per run**, batch only): the run dropped
+  N+1 groups because two consecutive occurrences sat more than
+  `[detection] window_duration_ms` apart. The message gives the count
+  per event type. Either a loop pauses between iterations, on a remote
+  call for instance, or one query is repeated by unrelated steps of a
+  long trace, which the window is there to ignore. Raise the knob when
+  the trace shows a loop. The daemon counts the same drops in
+  `perf_sentinel_n_plus_one_window_dropped_total` and emits no warning.
+
 The legacy `Report.warnings: Vec<String>` field (0.5.16+) still ships
 for backward compatibility. CLI and HTML renderers prefer
 `warning_details` when non-empty and fall back to `warnings`

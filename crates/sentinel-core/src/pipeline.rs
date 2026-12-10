@@ -39,7 +39,8 @@ pub fn analyze_with_traces(
     let trace_count = traces.len();
 
     let detect_config = DetectConfig::from(config);
-    let findings = detect::run_full_detection(&traces, &detect_config);
+    let (findings, detection_stats) =
+        detect::run_full_detection_with_stats(&traces, &detect_config, None);
 
     let (mut findings, green_summary, per_endpoint_io_ops) = if config.green.enabled {
         let carbon_ctx = config.carbon_context();
@@ -84,6 +85,10 @@ pub fn analyze_with_traces(
     let warning_details = skipped_usable_span_rule_warning(&config.thresholds, ingest.as_ref())
         .into_iter()
         .chain(daemon_only_green_backend_warning(&config.green))
+        .chain(n_plus_one_window_warning(
+            detection_stats.window_drops,
+            detect_config.window_ms,
+        ))
         .collect();
 
     let report = Report {
@@ -183,6 +188,33 @@ fn daemon_only_green_backend_warning(
              score. Every carbon figure here is the I/O proxy estimate over \
              embedded intensity data. Run `perf-sentinel watch` for measured figures.",
             configured.join(", ")
+        ),
+    ))
+}
+
+/// N+1 groups the gap rule dropped, which otherwise leave no trace: a
+/// slow loop then reads the same as no loop. Only numbers are
+/// interpolated, so `Warning::new` is enough.
+fn n_plus_one_window_warning(
+    drops: detect::WindowDrops,
+    window_ms: u64,
+) -> Option<crate::report::Warning> {
+    let by_type: Vec<String> = drops
+        .by_type()
+        .into_iter()
+        .filter(|&(_, count)| count > 0)
+        .map(|(event_type, count)| format!("{event_type} {count}"))
+        .collect();
+    if by_type.is_empty() {
+        return None;
+    }
+    Some(crate::report::Warning::new(
+        crate::report::warnings::N_PLUS_ONE_WINDOW_DROPPED,
+        format!(
+            "N+1 groups dropped because two consecutive occurrences were more \
+             than `[detection] window_duration_ms` = {window_ms} ms apart ({}). \
+             Raise it if a loop pauses that long between iterations.",
+            by_type.join(", ")
         ),
     ))
 }
@@ -619,6 +651,49 @@ mod tests {
     #[test]
     fn no_warning_when_the_rule_is_not_configured() {
         let report = analyze(vec![], &Config::default());
+        assert_eq!(report.warning_details, []);
+    }
+
+    /// Five quick queries and a sixth 0.9 s after the fifth: the gap rule
+    /// drops the group, and the report says so rather than reading as no
+    /// loop.
+    #[test]
+    fn a_window_drop_is_reported_with_its_count_per_event_type() {
+        let mut events = crate::test_helpers::make_sql_series_events(5);
+        events.push(crate::test_helpers::make_sql_event(
+            "trace-1",
+            "span-late",
+            "SELECT * FROM order_item WHERE order_id = 6",
+            "2025-07-10T14:32:02.150Z",
+        ));
+
+        let report = analyze(events, &Config::default());
+
+        assert_eq!(report.findings, []);
+        let [warning] = report.warning_details.as_slice() else {
+            panic!("{:?}", report.warning_details);
+        };
+        assert_eq!(
+            warning.kind,
+            crate::report::warnings::N_PLUS_ONE_WINDOW_DROPPED
+        );
+        assert!(warning.message.contains("(sql 1)"), "{warning:?}");
+        assert!(
+            warning
+                .message
+                .contains("`[detection] window_duration_ms` = 500 ms"),
+            "{warning:?}"
+        );
+    }
+
+    #[test]
+    fn no_window_warning_when_no_group_was_dropped() {
+        let report = analyze(
+            crate::test_helpers::make_n_plus_one_events(),
+            &Config::default(),
+        );
+
+        assert_eq!(report.findings.len(), 1);
         assert_eq!(report.warning_details, []);
     }
 

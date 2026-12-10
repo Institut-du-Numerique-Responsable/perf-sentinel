@@ -320,11 +320,17 @@ processors:
         string_attribute:
           key: service.name
           values: [game, account, gateway]
+      - name: many-spans
+        type: span_count
+        span_count:
+          min_spans: 50
       - name: probabilistic
         type: probabilistic
         probabilistic:
           sampling_percentage: 10
 ```
+
+The `many-spans` policy keeps every trace of 50 spans or more, because a loop shows in the span count of its trace, not in its latency. Set `min_spans` above the span count of an ordinary request of your services.
 
 **Filter processor** drops spans matching specific conditions:
 
@@ -373,8 +379,8 @@ Anti-pattern detection relies on counting events. Sampling that drops events dir
 
 - **Within a kept trace, all spans are preserved**. OTel and Jaeger sample per-trace, not per-span, so an N+1 loop, a chatty service hop or a fanout pattern that lives inside one request still detects cleanly as long as the parent trace is kept.
 - **Head-based sampling breaks count-based detections**. A 1% head-based policy drops 99% of traces before they reach the collector, so a 50-call N+1 loop is observed as 3 calls, well below any reasonable threshold. Same for chatty services, fanout, serialized parallelizable calls, pool saturation. Anything threshold-driven gets silently underreported.
-- **Tail-based sampling stays compatible with detection** because the policies you would write for incident review (keep errors, keep slow traces, keep specific services) are exactly the ones that surface anti-patterns. The [`tail_sampling` processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor) example above keeps everything under those policies plus a 10% probabilistic sample of the rest.
-- **Counts are understated by any sampling, silently.** Finding counts, occurrence counts and the Prometheus totals describe the traces that arrived, and nothing scales them back up. Ratios are more subtle: a uniform sampler hits numerator and denominator alike, so the I/O waste ratio stays consistent (a ratio of sums over a uniform trace sample), but the `errors` and `slow` policies of a tail sampler bias retention toward heavy traces and the ratio drifts with them. Perf Sentinel cannot detect upstream sampling, so it cannot warn about either. Do not publish those numbers as whole-traffic figures, which matters most for `disclose`, whose whole purpose is publishing a measured figure. The daemon's own `[daemon] sampling_rate` is the one case it can see, and it does emit a `tuning` warning for it.
+- **Tail-based sampling keeps only the traces its policies select, and a fast N+1 is neither in error nor slow.** A loop of 50 queries of 1 ms each ends in a fast, successful request, so the error and latency policies you would write for incident review drop its trace, and only the probabilistic share can keep it. The [`tail_sampling` processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor) example above adds a `span_count` policy for that reason. A loop too short to reach `min_spans` still depends on chance, which is why the analysis branch should stay unsampled.
+- **Counts are understated by any sampling, silently.** Finding counts, occurrence counts and the Prometheus totals describe the traces that arrived, and nothing scales them back up. Ratios are more subtle: a uniform sampler hits numerator and denominator alike, so the I/O waste ratio stays consistent (a ratio of sums over a uniform trace sample), but the `errors`, `slow` and `many-spans` policies of a tail sampler bias retention toward heavy traces and the ratio drifts with them. Perf Sentinel cannot detect upstream sampling, so it cannot warn about either. Do not publish those numbers as whole-traffic figures, which matters most for `disclose`, whose whole purpose is publishing a measured figure. The daemon's own `[daemon] sampling_rate` is the one case it can see, and it does emit a `tuning` warning for it.
 - **Cross-trace correlation goes quiet.** `[daemon.correlation] min_co_occurrences` needs a finding pair to recur inside the window. At a 10% sample the repeated co-occurrences rarely survive, so the correlator reports nothing even when the coupling is real. That silence is not evidence of a healthy topology.
 - **CI runs should keep 100% of traces**. Volume is low (one integration-test run), the cost of full instrumentation is negligible, and missing a regression because of sampling defeats the purpose of the CI gate. The quick starts in [INTEGRATION.md](./INTEGRATION.md) assume 100% sampling.
 - **`pg-stat` mode is sampling-immune**. `pg_stat_statements` aggregates query counters server-side in PostgreSQL, regardless of what the application tracer captured. A query that runs 10 000 times shows up as 10 000 calls even if 99% of the parent traces were dropped at the head. Run `perf-sentinel pg-stat ...` (or pass `--pg-stat` to `analyze` and `report`) as a fallback when you cannot trust the trace volume, or as a primary signal for code paths the tracer does not even cover.
@@ -394,8 +400,9 @@ Perf Sentinel detects I/O anti-patterns by looking at specific span attributes. 
 | HTTP target URL      | `http.url`                                | `url.full`                           | `http://account-svc:5000/api/account/123` |
 | HTTP method          | `http.method`                             | `http.request.method`                | `GET`, `POST`                             |
 | HTTP status          | `http.status_code`                        | `http.response.status_code`          | `200`, `404`                              |
+| HTTP URL template    | (none)                                    | `url.template`                       | `/api/users/{id}`                         |
 | RPC callee           | `rpc.system` + `rpc.service`/`rpc.method` | (same)                               | `grpc`, `order.v1.OrderService/GetOrder`  |
-| Broker system        | `messaging.system`                        | (same)                               | `kafka`, `rabbitmq`, `pulsar`, `aws_sqs`  |
+| Broker system        | `messaging.system`                        | `messaging.system.name` (1.45+)      | `kafka`, `rabbitmq`, `pulsar`, `aws_sqs`  |
 | Broker destination   | `messaging.destination`                   | `messaging.destination.name`         | `orders`, `signature.jobs`                |
 | Message size         | `messaging.message.body.size`             | (same)                               | `4096`                                    |
 | Source endpoint      | `http.route`, `url.path`                  | `http.route`, `url.path`             | `POST /api/game/{id}/start`               |
@@ -405,11 +412,11 @@ Perf Sentinel detects I/O anti-patterns by looking at specific span attributes. 
 | Code function        | `code.namespace` + `code.function`        | `code.function.name`                 | `com.example.OrderService.place`          |
 | Code file and line   | `code.filepath`, `code.lineno`            | `code.file.path`, `code.line.number` | `OrderService.java`, `42`                 |
 
-Spring Boot services traced through Micrometer Observation (the `spring-boot-starter-opentelemetry` starter, or the Micrometer Zipkin bridge) tag their outbound HTTP spans with `method` and `status` instead of the OTel names. Perf Sentinel reads these two tags as a last resort, and only on a span it already classified as an outbound call through its URL. A non-numeric `status` such as `CLIENT_ERROR` leaves the status empty. Through the starter, over OTLP, every span sits under the `org.springframework.boot` scope, and by default no span carries a `code.*` attribute, so the scope names the language only: a SELECT Hibernate generated still gets the JPA fix, since Hibernate 6 signs it with its table aliases (`d1_0.id`), and the other framework-keyed findings get the Java generic fix. The Zipkin bridge carries no scope, so its findings keep the generic suggestion alone. A service that adds `code.*` attributes to its spans, as the [starter section](#6-code-location) describes, gets the fix its code location points to.
+Spring Boot services traced through Micrometer Observation (the `spring-boot-starter-opentelemetry` starter, or the Micrometer Zipkin bridge) tag their outbound HTTP spans with `method`, `status` and `uri` instead of the OTel names. Perf Sentinel reads these tags as a last resort, and only on a span it already classified as an outbound call through its URL. A non-numeric `status` such as `CLIENT_ERROR` leaves the status empty. `uri` is the URI template given to the client (`/api/users/{name}/access`), and it groups the calls after `url.template`, as [Outbound HTTP clients](#3-outbound-http-clients) describes. On a server span `uri` holds the matched route, read as the source endpoint after `http.route` ([Inbound route](#4-inbound-route)). Through the starter, over OTLP, every span sits under the `org.springframework.boot` scope, and by default only the span of a `@Scheduled` method carries `code.*` attributes, so elsewhere the scope names the language only: a SELECT Hibernate generated still gets the JPA fix, since Hibernate 6 signs it with its table aliases (`d1_0.id`), and the other framework-keyed findings get the Java generic fix. The Zipkin bridge carries no scope, so its findings keep the generic suggestion alone. A service that adds `code.*` attributes to its spans, as the [starter section](#6-code-location) describes, gets the fix its code location points to.
 
 The code attributes are optional. A finding carries a code location when its span, or over OTLP its nearest ancestor within the same service (up to eight levels up), has one of them. The stable names win over the legacy ones, a qualified `code.function.name` also yields the namespace, and over OTLP `code.line.number` is read only as an integer: a line number sent as a string is ignored. Jaeger and Zipkin read the code attributes from the I/O span itself, and accept a line number written as a string.
 
-Spans that carry no SQL, HTTP, RPC, or messaging attribute are skipped: they are not I/O operations. Modern OTel agents (v2.x) emit the stable convention by default. Older agents emit the legacy convention. Perf Sentinel handles both transparently.
+Spans that carry no SQL, HTTP, RPC, or messaging attribute are skipped: they are not I/O operations. The one exception is a `PRODUCER` span, read as a message publish, as described below. Modern OTel agents (v2.x) emit the stable convention by default. Older agents emit the legacy convention. Perf Sentinel handles both transparently.
 
 **Outbound HTTP is client-side only.** A span whose kind is SERVER never becomes an outbound HTTP call, even when it carries `http.url` or `url.full`. The stable convention puts `url.full` on CLIENT spans only, but legacy instrumentations set `http.url` on the inbound handler span too, and admitting those would count every instrumented hop twice and credit a service with calls it never made. This matches the CLIENT-only rule for RPC below. Three consequences. A SERVER span carrying `db.statement` is still analyzed, because SQL is classified before HTTP. A span that never sets its kind stays eligible for HTTP, so an instrumentation that omits the kind is unaffected. And a rejected SERVER span still supplies its `http.route` as the inbound endpoint that findings are attributed to. Jaeger reads the `span.kind` tag (`server`), Zipkin the `kind` field (`SERVER`).
 
@@ -423,7 +430,13 @@ Three consequences to be aware of on RPC findings:
 - **Findings surface under the `_http` types.** An RPC N+1 is reported as `n_plus_one_http` and its remediation text mentions an HTTP batch endpoint. The finding is correct about the anti-pattern (the repeated dependency call), only the protocol label and the batch-endpoint wording are HTTP-flavored.
 - **Per-call arguments are invisible.** A gRPC request payload lives in the protobuf message body, not in a span attribute, so N distinct calls to the same method share one empty-parameter template. Like a query-redacted HTTP URL (see [LIMITATIONS.md](./LIMITATIONS.md#http-query-string-redaction-and-n1-visibility)), those calls read as `redundant_http` rather than `n_plus_one_http`. The repeated-call signal is real either way, only the "cache vs batch" remediation differs.
 
-Messaging spans (Kafka, RabbitMQ, Pulsar, SQS, NATS, JMS) carry neither a statement nor a URL either, so they are keyed on `messaging.system` and modeled as outbound calls whose target is the destination, falling back to the span name when the destination attribute is absent. One convention covers the whole family. Unlike RPC, they get their own finding types: `n_plus_one_messaging` and `slow_messaging`. There is no redundant counterpart because a publish carries no parameters to compare.
+Messaging spans (Kafka, RabbitMQ, Pulsar, SQS, NATS, JMS) carry neither a statement nor a URL either, so they are keyed on `messaging.system` and modeled as outbound calls whose target is the destination, falling back to the span name when the destination attribute is absent. One convention covers the whole family. Unlike RPC, they get their own finding types: `n_plus_one_messaging` and `slow_messaging`. There is no redundant counterpart because a publish carries no parameters to compare. `messaging.system.name`, the spelling of `messaging.system` since semantic conventions 1.45, is read when `messaging.system` is absent or blank.
+
+A `PRODUCER` span that sets no `messaging.system` is still read as a publish. The Spring observations of `PulsarTemplate`, `RabbitTemplate` and `JmsTemplate` emit that shape, as Spring Boot exports them through Micrometer. The target is `messaging.destination.name`, then `messaging.destination`, then the span name with one producer operation (`send`, `publish` or `create`) removed, at its end as Micrometer writes it (`orders send`) or at its start as semantic conventions 1.27+ write it (`send orders`). A leading `/` is dropped too, since Spring AMQP names a publish to the default exchange `/<queue> send`. A span whose name holds nothing but the operation is not admitted. The system comes from the key of the Spring template: `spring.pulsar.template.name` gives `pulsar`, `spring.rabbit.template.name` gives `rabbitmq` and `spring.kafka.template.name` gives `kafka`. `peer.service = RabbitMQ` also gives `rabbitmq`. Anything else gives `unknown`, which is the case of JMS. The instrumentation scope cannot name the broker, because every span Spring Boot bridges sits under `org.springframework.boot`. Two guards keep the span kind from promoting work that is no publish. A `PRODUCER` span that carries a SQL, HTTP or `rpc.*` attribute keeps the reading those give it. And a span with a `spring.integration.*` or `smtp.*` key is never admitted, because Spring Integration marks every channel send `PRODUCER`, in-memory channels included, and Micrometer does the same for a mail send.
+
+Where no key names the broker, as with JMS, an `ObservationConvention` registered for the template can add `messaging.system` (`jms`, `activemq`, ...). The span then takes the regular path, and its findings get the remediation advice of that broker instead of none. Add `messaging.destination.name` too when the destination is only in the span name, as with Pulsar, since the regular path keeps the span name whole. The fallback spares that code in every service, at the price of an `unknown` system where no key names the broker.
+
+The consumer side names an entry point rather than an I/O call. The work a listener does on a delivered message has no HTTP route above it, so when no route and no application `code.*` frame names it, its findings take the destination of the nearest `CONSUMER` span as source endpoint, written `<system> <destination>` (`rabbitmq orders-q`). The Spring listener observations of Pulsar, RabbitMQ and JMS set no `messaging.system` either, so the system comes from the same table as on the publish side: `spring.pulsar.listener.id` gives `pulsar`, `spring.rabbit.listener.id` gives `rabbitmq` and `spring.kafka.listener.id` gives `kafka`, and `peer.service = RabbitMQ` gives `rabbitmq`. Where no key names the broker, the system is `unknown` once a destination attribute shows that the span is messaging, which is the case of a `@JmsListener`. The destination is `messaging.destination.template`, then `messaging.destination.name`, then `messaging.destination`, then, when a key names the broker, the span name with one consumer operation (`receive`, `process` or `deliver`) removed. Spring Pulsar names its listener span after the fully qualified topic, so a listener on `orders` reads `pulsar persistent://public/default/orders` while its publishes read `pulsar orders`. On a partitioned topic the span names the partition, and the `-partition-<n>` suffix is dropped so that the listener keeps one endpoint. A Spring Integration handler is a `CONSUMER` span too, but in-process, so a span with a `spring.integration.*` key never names an entry point and the walk goes on to the listener above it. A consumer span that sets `messaging.system` keeps the endpoint it had. When one service publishes and consumes, the listener span is a child of the publish, as Spring Boot 4.1 propagates the trace through the message for all three brokers, so the work keeps the route of the request that published: the destination names the work of a service that consumes what another one published.
 
 Three consequences to be aware of on messaging findings:
 
@@ -445,7 +458,7 @@ Three consequences to be aware of on messaging findings:
 > Services that emit `http.route` (Spring Boot with the Java agent,
 > ASP.NET Core, Express, any modern auto-instrumentation) get acks that
 > survive restarts and rotating request ids. The Spring Boot starter
-> needs a server convention for it, see
+> gets the same stability from the `uri` tag of its server spans, see
 > [Inbound route](#4-inbound-route). Services that fall back to `http.url` /
 > `url.full` lose that stability. See
 > [`ACK-WORKFLOW.md`](./ACK-WORKFLOW.md#signature-stability-and-service-restarts)
@@ -694,14 +707,15 @@ Spring Boot 4.0 ships its own OpenTelemetry support, the [`spring-boot-starter-o
 
 The trade-off is coverage. The starter traces less than the agent out of the box, and its spans follow the Spring conventions rather than the OpenTelemetry ones.
 
-| What Perf Sentinel reads           | Out of the box                                        | What to add                                                                                               |
-|------------------------------------|-------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
-| SQL text (`db.query.text`)         | No, Spring Boot does not instrument JDBC              | `datasource-micrometer-spring-boot` and `datasource-micrometer-opentelemetry` ([step 1](#1-dependencies)) |
-| Outbound HTTP calls                | Yes, for clients built from the Spring Boot builders  | Build every client from the injected builder ([step 3](#3-outbound-http-clients))                         |
-| Inbound route (`http.route`)       | No, the server span carries the raw path only         | A server observation convention ([step 4](#4-inbound-route))                                              |
-| RabbitMQ and Kafka publishes       | No, observation is off by default                     | The `observation-enabled` properties ([step 2](#2-configuration))                                         |
-| SQL from `@Async` methods and jobs | No, the observation does not follow the thread change | Context propagation, a Quartz listener ([step 5](#5-threads-and-jobs))                                    |
-| Code location (`code.*`)           | Only on `@Scheduled` methods                          | Repository observations and call-site attribution ([step 6](#6-code-location))                            |
+| What Perf Sentinel reads                  | Out of the box                                        | What to add                                                                                                        |
+|-------------------------------------------|-------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| SQL text (`db.query.text`)                | No, Spring Boot does not instrument JDBC              | `datasource-micrometer-spring-boot` and `datasource-micrometer-opentelemetry` ([step 1](#1-dependencies))          |
+| Outbound HTTP calls                       | Yes, for clients built from the Spring Boot builders  | Build every client from the injected builder ([step 3](#3-outbound-http-clients))                                  |
+| Inbound route (`uri`)                     | Yes, read from the `uri` tag of the server span       | Nothing ([step 4](#4-inbound-route))                                                                               |
+| RabbitMQ, Kafka, Pulsar and JMS publishes | No, observation is off by default                     | The observation properties ([step 2](#2-configuration)), `micrometer-jakarta9` for JMS ([step 1](#1-dependencies)) |
+| Message listeners as entry points         | No, observation is off by default                     | The listener properties ([step 2](#2-configuration)), `micrometer-jakarta9` for JMS ([step 1](#1-dependencies))    |
+| SQL from `@Async` methods and jobs        | No, the observation does not follow the thread change | Context propagation, a Quartz listener ([step 5](#5-threads-and-jobs))                                             |
+| Code location (`code.*`)                  | Only on `@Scheduled` methods                          | Repository observations and call-site attribution ([step 6](#6-code-location))                                     |
 
 Run one tracer per JVM. With the Java agent attached to a service that also has the starter, HTTP and messaging spans are emitted twice. Wherever the agent runs, turn the starter's export off with `management.tracing.export.enabled=false`.
 
@@ -724,9 +738,14 @@ Run one tracer per JVM. With the Java agent attached to a service that also has 
     <artifactId>datasource-micrometer-opentelemetry</artifactId>
     <version>2.3.0</version>
 </dependency>
+<!-- JMS only: Spring Boot observes JmsTemplate and @JmsListener once this module is present. -->
+<dependency>
+    <groupId>io.micrometer</groupId>
+    <artifactId>micrometer-jakarta9</artifactId>
+</dependency>
 ```
 
-The 2.x line of [datasource-micrometer](https://github.com/jdbc-observations/datasource-micrometer) targets Spring Boot 4, the 1.x line Spring Boot 3. Keep both modules on the same version. Without the OpenTelemetry module, the statement goes into a `jdbc.query[0]` tag that Perf Sentinel does not read, so the SQL spans are skipped. With it, the statement is sanitized before export (`?` in place of literals), which the sanitizer-aware N+1 detection handles.
+The 2.x line of [datasource-micrometer](https://github.com/jdbc-observations/datasource-micrometer) targets Spring Boot 4, the 1.x line Spring Boot 3. Keep both modules on the same version. Without the OpenTelemetry module, the statement goes into a `jdbc.query[0]` tag that Perf Sentinel does not read, so the SQL spans are skipped. With it, the statement is sanitized before export (`?` in place of literals), which the sanitizer-aware N+1 detection handles. No span names Hibernate on this stack, so the detection reads the ORM from the table aliases Hibernate 6 puts in each SELECT it generates (`from book b1_0`): under the default `auto` mode, a lazy-loading loop is reported as `n_plus_one_sql` even when its latencies are steady (`strict` still asks for timing variance or a high occurrence count).
 
 #### 2. Configuration
 
@@ -743,10 +762,14 @@ spring.rabbitmq.listener.simple.observation-enabled=true
 spring.rabbitmq.template.observation-enabled=true
 spring.kafka.listener.observation-enabled=true
 spring.kafka.template.observation-enabled=true
+spring.pulsar.template.observations-enabled=true
+# Singular here, where the template key above is plural.
+spring.pulsar.listener.observation-enabled=true
 # The starter also pushes metrics over OTLP. Turn that off when Prometheus scrapes them.
 management.otlp.metrics.export.enabled=false
 ```
 
+- **Listeners.** A listener span names the entry point of the work it runs, as described under [Required span attributes](#required-span-attributes). `spring.rabbitmq.listener.simple.observation-enabled` covers the default container, and the `.direct.` and `.stream.` variants cover the others. JMS has no property: Spring Boot hands the `ObservationRegistry` to the listener container factory, and `micrometer-jakarta9` is enough.
 - **No endpoint, no export.** The endpoint has no default. Until it is set, spans are created and propagated but never leave the JVM.
 - **`service.name`** comes from `spring.application.name`, and `service.namespace` from `spring.application.group`. Add other resource attributes, such as `k8s.namespace.name` for [`grouping_attributes`](./CONFIGURATION.md), with `management.opentelemetry.resource-attributes.*`.
 - **Propagation** produces W3C `traceparent` only and accepts W3C and B3. Change it with `management.tracing.propagation.produce` and `consume`. The older `management.tracing.propagation.type` overrides both when set, so a leftover value silently replaces them.
@@ -768,26 +791,13 @@ RestClient inventoryClient(RestClient.Builder builder) { // injected, observed
 
 These spans name the method and the status in the Micrometer `method` and `status` tags rather than the OpenTelemetry attributes, and Perf Sentinel reads both forms.
 
+They also carry the URI template in the `uri` tag, the string given to `.uri(...)`, without the `baseUrl`. Perf Sentinel groups the calls on it: `/api/users/{name}/access` called for `alice` and for `bob` is one N+1 group with two parameters, where the path alone gives one template per name. The host still comes from the URL, so two services exposing the same path stay apart, and the path of a `baseUrl` (`http://inventory/api/v1`) stays in front of the template. A call built from a `URI` object carries `uri=none`, and a template that does not describe the URL is ignored: both keep the template derived from the URL. An OpenTelemetry `url.template` attribute wins over `uri`.
+
 #### 4. Inbound route
 
-The default server convention tags the route only on metrics. The span carries the raw path. Perf Sentinel masks the ids it recognizes there (numbers, UUIDs, hex ids, upper-case codes), but any other id (`/account/alice`) still gives one endpoint per value, and [acknowledgments](./ACK-WORKFLOW.md#signature-stability-and-service-restarts) lose their stability. Two ways to put `http.route` on the span:
+The default server convention puts the matched route pattern in the low-cardinality `uri` tag (`/api/users/{name}/access`), and the raw path in `http.url`. Perf Sentinel reads `uri` as the route of a SERVER span, or of a span that sets no kind, when the span carries no `http.route`. Findings then get one endpoint per route rather than one per value, and [acknowledgments](./ACK-WORKFLOW.md#signature-stability-and-service-restarts) keep their stability. The placeholders `UNKNOWN`, `NOT_FOUND`, `REDIRECTION` and `root` name no route, so on those spans the raw path is used, with the ids Perf Sentinel recognizes masked (numbers, UUIDs, hex ids, upper-case codes). On Spring Boot 4.1 the static resource handler answers an unmapped path, and its `/**` pattern is kept as the route. The `uri` of a CLIENT span is the path of the service called, never the route served.
 
-- Declare an `OpenTelemetryServerRequestObservationConvention` bean. The span then follows the OpenTelemetry HTTP conventions, and so do the HTTP server metrics, which are renamed `http.server.request.duration`.
-- Extend the default convention and add the route as a high-cardinality key. High-cardinality keys go to traces only, so the Prometheus metrics keep their names and tags.
-
-```java
-@Bean
-ServerRequestObservationConvention routeConvention() {
-    return new DefaultServerRequestObservationConvention() {
-        @Override
-        public KeyValues getHighCardinalityKeyValues(ServerRequestObservationContext context) {
-            KeyValues keyValues = super.getHighCardinalityKeyValues(context);
-            String route = context.getPathPattern();
-            return route == null ? keyValues : keyValues.and("http.route", route);
-        }
-    };
-}
-```
+An `http.route` attribute still wins over `uri`. An `OpenTelemetryServerRequestObservationConvention` bean adds one, and makes the span and the HTTP server metrics follow the OpenTelemetry conventions, the metrics being renamed `http.server.request.duration`.
 
 #### 5. Threads and jobs
 
@@ -804,8 +814,19 @@ A query belongs to a trace only if an observation is current on its thread when 
   }
   ```
 
-- **`@Scheduled` methods** get an observation automatically.
+- **`@Scheduled` methods** get an observation automatically. Spring sets the class and the method on it as the low-cardinality `code.namespace` and `code.function`, so the findings of the job are reported under `com.example.PurgeJob.purge` rather than `unknown`. A method of an anonymous or local class gets the namespace `ANONYMOUS`, which names no class, so its findings stay under `unknown`.
 - **Quartz jobs** get none, and `@Observed` on a job class does nothing because Quartz instantiates jobs outside Spring AOP. Register a global `JobListener` through a `SchedulerFactoryBeanCustomizer`: open an observation scope in `jobToBeExecuted` and close it in `jobWasExecuted`, since both run on the job thread.
+
+A job or a batch unit has no route, so its findings take as source endpoint the outermost application `code.*` frame above them, and `unknown` without one. Micrometer exports the key values of an observation as span attributes, so an observation you open for a job names its entry point once it carries `code.namespace` and `code.function`. Set them as low-cardinality key values, to the class and the method of the job, as Spring does for `@Scheduled`. Low-cardinality values also tag the metrics of the observation, so nothing that changes per execution, such as a run id or a date, belongs there:
+
+```java
+Observation.createNotStarted("job.execution", registry)
+        .lowCardinalityKeyValue("code.namespace", PurgeJob.class.getCanonicalName())
+        .lowCardinalityKeyValue("code.function", "purge")
+        .observe(purgeJob::purge); // a per-run value, if any, goes in highCardinalityKeyValue
+```
+
+In the Quartz listener, `context.getJobDetail().getJobClass().getCanonicalName()` and `execute` fill the same two keys. `getCanonicalName()` spells a nested class `Outer.Inner` as `@Scheduled` does, where `getName()` gives `Outer$Inner`. A job declared through `MethodInvokingJobDetailFactoryBean` runs under a Spring class, which Perf Sentinel ignores as framework code, so fill the keys with the class and the method of the target bean instead.
 
 SQL that runs outside any observation (start-up, migrations, a cluster check-in) becomes one root trace per statement. That costs volume and adds statements nothing can act on. An `ObservationPredicate` can drop the `jdbc.*` observations that start with no current observation on the thread. Look at the current observation rather than the parent: with `jdbc.includes=query` the parent of a query is the connection observation, a no-op.
 
@@ -1290,5 +1311,7 @@ Different database drivers emit different placeholder syntax in the `db.statemen
 **ORM scope markers.** The sanitizer-aware detection path also consults the OTel instrumentation scope (the library name) to decide whether a group of sanitized queries is likely N+1 or just redundant. The following scopes are recognized as ORM-level instrumentations, which raises the confidence that a repeated parameterized query is a loop iteration rather than a cache-warm pattern:
 
 `spring-data`, `hibernate`, `jpa`, `micronaut-data`, `jdbi`, `r2dbc`, `entityframeworkcore`, `entity-framework`, `sqlalchemy`, `django`, `active-record`, `activerecord`, `gorm`, `sequelize`, `prisma`, `typeorm`, `mongoose`, `sea-orm`, `diesel`.
+
+A SELECT carrying Hibernate 6's table aliases (`select b1_0.id from book b1_0`) counts as an ORM scope, whatever scope the span carries, so a Spring Boot service traced through Micrometer Observation (`org.springframework.boot`) or exported to Zipkin (no scope) keeps the ORM signal.
 
 Stacks without an ORM scope (bare driver: `otelpgx`, `asyncpg`, `node-pg`, `psycopg` without Django/SQLAlchemy) rely on the timing-variance and high-occurrence signals instead. See `docs/design/04-DETECTION.md` for the full classification algorithm.

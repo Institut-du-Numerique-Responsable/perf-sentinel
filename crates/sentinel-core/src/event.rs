@@ -293,6 +293,7 @@ pub fn sanitize_span_event(event: &mut SpanEvent) {
         strip_endpoint_secrets(&mut event.target);
     }
     truncate_field(&mut event.target, MAX_TARGET_LENGTH);
+    sanitize_optional_arc_str(&mut event.url_template, MAX_TARGET_LENGTH);
     sanitize_source_endpoint(&mut event.source.endpoint);
     truncate_field(&mut event.source.method, MAX_SOURCE_LENGTH);
     sanitize_optional_arc_str(&mut event.code_function, MAX_CODE_FUNCTION_LENGTH);
@@ -426,6 +427,13 @@ pub struct SpanEvent {
     /// HTTP: request method (e.g. "GET").
     pub operation: String,
     pub target: String,
+    /// HTTP only: the URL template the instrumentation recorded for the
+    /// call, from the `OTel` `url.template` attribute or the Micrometer
+    /// Observation `uri` tag (`/api/users/{name}`). Normalization groups on
+    /// it when it describes `target`, which stays the raw URL the params
+    /// come from.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url_template: Option<Arc<str>>,
     pub duration_us: u64,
     pub source: EventSource,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1177,6 +1185,52 @@ mod tests {
         let serialized = serde_json::to_string(&event).unwrap();
         let back: SpanEvent = serde_json::from_str(&serialized).unwrap();
         assert_eq!(event, back);
+    }
+
+    #[test]
+    fn native_json_round_trips_the_url_template() {
+        let json = r#"{
+            "timestamp": "2025-07-10T14:32:01.123Z",
+            "trace_id": "abc123",
+            "span_id": "span-1",
+            "service": "svc",
+            "type": "http_out",
+            "operation": "GET",
+            "target": "http://localhost:50471/api/users/alice/access",
+            "url_template": "/api/users/{name}/access",
+            "duration_us": 100,
+            "source": { "endpoint": "/batch", "method": "test" }
+        }"#;
+        let event: SpanEvent = serde_json::from_str(json).unwrap();
+        assert_eq!(
+            event.url_template.as_deref(),
+            Some("/api/users/{name}/access")
+        );
+        let serialized = serde_json::to_string(&event).unwrap();
+        let back: SpanEvent = serde_json::from_str(&serialized).unwrap();
+        assert_eq!(event, back);
+
+        let without: SpanEvent = serde_json::from_str(sample_sql_json()).unwrap();
+        assert!(
+            !serde_json::to_string(&without)
+                .unwrap()
+                .contains("url_template")
+        );
+    }
+
+    #[test]
+    fn sanitize_bounds_a_hostile_url_template() {
+        let mut event: SpanEvent = serde_json::from_str(sample_sql_json()).unwrap();
+        event.url_template = Some(Arc::from(format!("/{}", "x".repeat(MAX_TARGET_LENGTH))));
+        sanitize_span_event(&mut event);
+        assert_eq!(
+            event.url_template.as_deref().map(str::len),
+            Some(MAX_TARGET_LENGTH)
+        );
+
+        event.url_template = Some(Arc::from("/users/{id}\n\u{1b}[31m"));
+        sanitize_span_event(&mut event);
+        assert_eq!(event.url_template, None);
     }
 
     #[test]

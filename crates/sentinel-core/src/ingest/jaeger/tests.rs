@@ -577,7 +577,7 @@ fn code_frame_used_when_no_http_tag() {
 #[test]
 fn endpoint_falls_back_to_consumer_destination() {
     // A boolean tag keeps its JSON type on Jaeger.
-    let trace = |trace_id: &str, destination_tags: &str| {
+    let trace = |trace_id: &str, messaging_tags: &str| {
         format!(
             r#"{{
                     "traceID": "{trace_id}",
@@ -591,8 +591,7 @@ fn endpoint_falls_back_to_consumer_destination() {
                             "processID": "p1",
                             "tags": [
                                 {{ "key": "span.kind", "value": "consumer" }},
-                                {{ "key": "messaging.system", "value": "rabbitmq" }},
-                                {destination_tags}
+                                {messaging_tags}
                             ]
                         }},
                         {{
@@ -613,15 +612,22 @@ fn endpoint_falls_back_to_consumer_destination() {
         )
     };
     let json = format!(
-        r#"{{ "data": [{}, {}] }}"#,
+        r#"{{ "data": [{}, {}, {}] }}"#,
         trace(
             "named",
-            r#"{ "key": "messaging.destination.name", "value": "crm.dossiers" }"#
+            r#"{ "key": "messaging.system", "value": "rabbitmq" },
+                   { "key": "messaging.destination.name", "value": "crm.dossiers" }"#
         ),
         trace(
             "anonymous",
-            r#"{ "key": "messaging.destination.name", "value": "crm.dossiers" },
+            r#"{ "key": "messaging.system", "value": "rabbitmq" },
+                   { "key": "messaging.destination.name", "value": "crm.dossiers" },
                    { "key": "messaging.destination.anonymous", "value": true }"#
+        ),
+        trace(
+            "renamed",
+            r#"{ "key": "messaging.system.name", "value": "rabbitmq" },
+                   { "key": "messaging.destination.name", "value": "crm.dossiers" }"#
         ),
     );
     let events = JaegerIngest::new(1_048_576)
@@ -638,6 +644,89 @@ fn endpoint_falls_back_to_consumer_destination() {
     };
     assert_eq!(endpoint_for("named"), "rabbitmq crm.dossiers");
     assert_eq!(endpoint_for("anonymous"), "unknown");
+    assert_eq!(endpoint_for("renamed"), "rabbitmq crm.dossiers");
+}
+
+#[test]
+fn endpoint_names_spring_listeners_without_messaging_system() {
+    // Same spans as the OTLP capture, so a finding keeps one signature.
+    let trace = |trace_id: &str, operation_name: &str, tags: &str| {
+        format!(
+            r#"{{
+                    "traceID": "{trace_id}",
+                    "spans": [
+                        {{
+                            "spanID": "c1",
+                            "operationName": "{operation_name}",
+                            "references": [],
+                            "startTime": 1720621921123000,
+                            "duration": 5000,
+                            "processID": "p1",
+                            "tags": [{{ "key": "span.kind", "value": "consumer" }}, {tags}]
+                        }},
+                        {{
+                            "spanID": "q1",
+                            "operationName": "SELECT orders",
+                            "references": [{{ "refType": "CHILD_OF", "spanID": "c1" }}],
+                            "startTime": 1720621921123100,
+                            "duration": 500,
+                            "processID": "p1",
+                            "tags": [
+                                {{ "key": "db.query.text", "value": "SELECT 1" }},
+                                {{ "key": "db.system.name", "value": "other_sql" }}
+                            ]
+                        }}
+                    ],
+                    "processes": {{ "p1": {{ "serviceName": "listener-shapes" }} }}
+                }}"#
+        )
+    };
+    let json = format!(
+        r#"{{ "data": [{}, {}, {}, {}] }}"#,
+        trace(
+            "pulsar",
+            "persistent://public/default/orders receive",
+            r#"{ "key": "spring.pulsar.listener.id", "value": "listener-0" }"#
+        ),
+        trace(
+            "rabbit",
+            "orders-q receive",
+            r#"{ "key": "messaging.destination.name", "value": "orders-q" },
+               { "key": "peer.service", "value": "RabbitMQ" },
+               { "key": "spring.rabbit.listener.id", "value": "listener-0" }"#
+        ),
+        trace(
+            "jms",
+            "orders-jms process",
+            r#"{ "key": "messaging.destination.name", "value": "orders-jms" },
+               { "key": "messaging.destination.temporary", "value": false },
+               { "key": "messaging.operation", "value": "process" }"#
+        ),
+        trace(
+            "integration",
+            "app.OrdersHandler.handle.serviceActivator receive",
+            r#"{ "key": "spring.integration.type", "value": "handler" }"#
+        ),
+    );
+    let events = JaegerIngest::new(1_048_576)
+        .ingest(json.as_bytes())
+        .unwrap();
+    let endpoint_for = |trace_id: &str| {
+        events
+            .iter()
+            .find(|e| e.trace_id == trace_id)
+            .expect("sql leaf present")
+            .source
+            .endpoint
+            .clone()
+    };
+    assert_eq!(
+        endpoint_for("pulsar"),
+        "pulsar persistent://public/default/orders"
+    );
+    assert_eq!(endpoint_for("rabbit"), "rabbitmq orders-q");
+    assert_eq!(endpoint_for("jms"), "unknown orders-jms");
+    assert_eq!(endpoint_for("integration"), "unknown");
 }
 
 #[test]
@@ -1129,4 +1218,71 @@ fn micrometer_method_and_status_tags_are_read() {
 
     assert_eq!(events[0].operation, "POST");
     assert_eq!(events[0].status_code, Some(201));
+}
+
+/// A span of a Spring Boot 4.1 service traced through Micrometer
+/// Observation, its Micrometer tags as captured, kind as Jaeger stores it.
+fn micrometer_span(
+    id: &str,
+    parent: Option<&str>,
+    kind: &str,
+    tags: &[(&str, &str)],
+) -> serde_json::Value {
+    let mut tags: Vec<_> = tags
+        .iter()
+        .map(|(key, value)| serde_json::json!({ "key": key, "type": "string", "value": value }))
+        .collect();
+    tags.push(serde_json::json!({ "key": "span.kind", "type": "string", "value": kind }));
+    let references: Vec<_> = parent
+        .map(|p| serde_json::json!({ "refType": "CHILD_OF", "traceID": "t1", "spanID": p }))
+        .into_iter()
+        .collect();
+    serde_json::json!({
+        "spanID": id,
+        "operationName": "http get",
+        "references": references,
+        "startTime": 1_796_889_921_632_432_u64,
+        "duration": 12_269,
+        "processID": "p1",
+        "tags": tags
+    })
+}
+
+fn jaeger_kind(server: bool) -> &'static str {
+    if server { "server" } else { "client" }
+}
+
+fn ingest_micrometer(spans: &[serde_json::Value]) -> Vec<SpanEvent> {
+    let json = serde_json::json!({
+        "data": [{
+            "traceID": "t1",
+            "spans": spans,
+            "processes": { "p1": { "serviceName": "micrometer-shapes" } }
+        }]
+    });
+    JaegerIngest::new(1_048_576)
+        .ingest(json.to_string().as_bytes())
+        .unwrap()
+}
+
+#[test]
+fn micrometer_uri_template_groups_the_client_calls() {
+    let spans = crate::test_helpers::micrometer_users_loop(|id, parent, server, tags| {
+        micrometer_span(id, parent, jaeger_kind(server), tags)
+    });
+    let normalized = crate::normalize::normalize_all(ingest_micrometer(&spans));
+    crate::test_helpers::assert_micrometer_users_loop(&normalized);
+}
+
+#[test]
+fn micrometer_server_uri_is_the_route_on_server_spans_only() {
+    crate::test_helpers::assert_micrometer_server_route(|server, tags| {
+        let parent = micrometer_span("p", None, jaeger_kind(server), tags);
+        let mut tags = crate::test_helpers::MICROMETER_JDBC_TAGS.to_vec();
+        tags.push(("peer.service", "LAB"));
+        let query = micrometer_span("q1", Some("p"), "client", &tags);
+        let events = ingest_micrometer(&[parent, query]);
+        let sql = events.iter().find(|e| e.event_type == EventType::Sql);
+        sql.expect("sql event").source.endpoint.clone()
+    });
 }

@@ -113,7 +113,7 @@ Paramètres des algorithmes de détection.
 | Champ                                  | Type   | Défaut                                        | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 |----------------------------------------|--------|-----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `n_plus_one_min_occurrences`           | entier | `5`                                           | Nombre minimum d'occurrences (avec des paramètres distincts) pour signaler un pattern N+1                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `window_duration_ms`                   | entier | `500`                                         | Fenêtre temporelle en millisecondes dans laquelle les opérations répétées sont considérées comme un pattern N+1                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `window_duration_ms`                   | entier | `500`                                         | Plus longue pause en millisecondes admise entre deux occurrences consécutives d'un même groupe N+1, si bien qu'une boucle aux itérations lentes est signalée quelle que soit sa durée. Un groupe à la pause plus longue est écarté et compté (avertissement `n_plus_one_window_dropped` en batch, `perf_sentinel_n_plus_one_window_dropped_total` sur le daemon)                                                                                                                                                                    |
 | `slow_query_threshold_ms`              | entier | `500`                                         | Seuil de durée en millisecondes au-dessus duquel une opération est considérée comme lente                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `slow_query_min_occurrences`           | entier | `3`                                           | Nombre minimum d'occurrences lentes du même template pour générer un finding. Dans le daemon, s'applique aussi aux épisodes lents dans la fenêtre `slow_query_window_minutes`                                                                                                                                                                                                                                                                                                                                                       |
 | `slow_query_window_minutes`            | entier | `15`                                          | Daemon uniquement. Fenêtre en minutes sur laquelle les épisodes lents d'un même (type, service, grouping, template) sont comptés d'un batch d'analyse à l'autre. Les spans lents situés à moins de max(60 s, 1,5 x `trace_ttl_ms`) du premier span d'un épisode comptent pour un seul épisode, donc un span lent isolé ou un verrou bref ne produit pas de finding. `0` désactive (plage : 0-60)                                                                                                                                    |
@@ -141,15 +141,18 @@ détecteur de redondance le récupère sous l'étiquette `redundant_sql` au
 lieu de `n_plus_one_sql`. Ce paramètre contrôle l'heuristique qui
 restaure la classification correcte :
 
-- `"auto"` (défaut) : émet `n_plus_one_sql` quand soit le signal de
-  scope ORM se déclenche (Spring Data, Hibernate, EF Core, SQLAlchemy,
-  ActiveRecord, GORM, Prisma, Diesel, Laravel/Eloquent, Doctrine, ...),
-  soit la variance des durées par span est suffisante pour indiquer
-  des accès à des lignes distinctes. Sinon, le groupe reste à la charge
+- `"auto"` (défaut) : émet `n_plus_one_sql` quand soit le signal ORM
+  se déclenche, soit la variance des durées par span est suffisante
+  pour indiquer des accès à des lignes distinctes. Le signal ORM est un
+  scope ORM (Spring Data, Hibernate, EF Core, SQLAlchemy, ActiveRecord,
+  GORM, Prisma, Diesel, Laravel/Eloquent, Doctrine, ...) ou un SELECT
+  qui porte les alias de table de Hibernate 6 (`from book b1_0`), ce
+  que montre un service Spring Boot tracé par Micrometer Observation
+  sous son scope `org.springframework.boot`. Sinon, le groupe reste à la charge
   du détecteur de redondance. Meilleur rappel sur les stacks ORM de
   production Spring Data, EF Core et similaires.
 - `"strict"` : reclassifie uniquement quand un signal primaire
-  (marqueur de scope ORM, nombre d'occurrences >= 3 x
+  (marqueur de scope ORM ou alias Hibernate, nombre d'occurrences >= 3 x
   `n_plus_one_min_occurrences`, ou siblings séquentiels) se déclenche
   conjointement avec un signal corroboratif (variance temporelle
   élevée ou nombre d'occurrences élevé). Préserve la précision de
@@ -203,8 +206,9 @@ répété avec peu de paramètres distincts se lit `n_plus_one_http` ou
 qui continue de signaler un vrai N+1 quelle que soit la variance dépend
 du mode et du chemin :
 
-- SQL sous `"auto"` : le marqueur de scope ORM à lui seul, donc relever
-  le seuil ne change rien sur un groupe instrumenté par un ORM.
+- SQL sous `"auto"` : le signal ORM à lui seul (un marqueur de scope
+  ORM ou les alias de table de Hibernate), donc relever le seuil ne
+  change rien sur un groupe qui en porte un.
 - SQL sous `"strict"` : la barre de haute occurrence
   (`3 x n_plus_one_min_occurrences`).
 - HTTP : la règle directe, puisque des paramètres de chemin ou de

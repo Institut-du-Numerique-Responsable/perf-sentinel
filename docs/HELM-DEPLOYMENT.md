@@ -73,7 +73,7 @@ What survives sampling and what does not:
 | Per-trace detectors (`n_plus_one`, `chatty_service`, `excessive_fanout`, `serialized_calls`, `pool_saturation`) | **Unaffected on the traces that arrive.** Both head and tail policies keep or drop whole traces, so a kept trace still contains its full N+1 loop.                                              |
 | Coverage                                                                                                        | Degraded. A pattern living in a small share of the traffic can be sampled out entirely and never surface.                                                                                       |
 | Absolute counts (findings, occurrences, Prometheus totals)                                                      | Understated, silently. They describe the sample, and nothing scales them back up.                                                                                                               |
-| Ratios (I/O waste ratio, and the GreenOps figures derived from it)                                              | Consistent (a ratio of sums over a uniform trace sample) under a uniform sampler, which hits numerator and denominator alike. A tail sampler's `errors` and `slow` policies bias retention toward heavy traces, and the ratio drifts with them. |
+| Ratios (I/O waste ratio, and the GreenOps figures derived from it)                                              | Consistent (a ratio of sums over a uniform trace sample) under a uniform sampler, which hits numerator and denominator alike. A tail sampler's `errors`, `slow` and `span_count` policies bias retention toward heavy traces, and the ratio drifts with them. |
 | Cross-trace correlation                                                                                         | Effectively off. `[daemon.correlation] min_co_occurrences` needs a pair to recur inside the window, which rarely survives a 10% sample.                                                         |
 
 **Give Perf Sentinel its own unsampled pipeline.** Sampling exists to
@@ -114,12 +114,13 @@ carries less than the storage one to begin with.
 Two constraints if you cannot avoid sampling in front of the daemon:
 
 - Prefer tail-based. It decides per whole trace after the fact, so
-  traces arrive complete, and its usual policies (keep errors, keep
-  slow traces) bias retention toward where structural waste lives.
+  traces arrive complete. Its usual policies (keep errors, keep slow
+  traces) miss a fast N+1, which is neither, so add a `span_count`
+  policy as in [INSTRUMENTATION.md](./INSTRUMENTATION.md#sampling-and-filtering).
   Head-based sampling at 1-10% is the worst case for detection.
 - Read the counts as a sample, and do not publish them as whole-traffic
-  figures. A tail sampler also biases the ratios, since keeping errors
-  and slow traces over-represents heavy ones. This matters for
+  figures. A tail sampler also biases the ratios, since keeping errors,
+  slow traces and traces with many spans over-represents heavy ones. This matters for
   `disclose`: a public disclosure report built on a sampled window
   misstates the waste it claims to measure. The daemon's own
   `[daemon] sampling_rate` knob raises a `tuning` warning in

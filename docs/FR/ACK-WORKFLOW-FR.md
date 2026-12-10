@@ -313,9 +313,13 @@ Quand les services tracés émettent `http.route` :
 - Les acks survivent au trafic normal avec des identifiants de
   requête tournants.
 
-Quand `http.route` est absent sur un span explicitement SERVER, Perf Sentinel
-se rabat sur `http.url`, `url.full`, `url.path`, puis `http.target` selon le
-format d'ingestion. Les spans CLIENT portant uniquement une URL restent des
+Quand `http.route` est absent sur un span SERVER, ou sur un span qui ne
+précise pas son kind, Perf Sentinel lit le tag Micrometer Observation `uri` comme route, en écartant
+ses valeurs de remplacement (`UNKNOWN`, `NOT_FOUND`, `REDIRECTION`, `root`). Il
+y masque aussi les id qu'il reconnaît, puisque certaines instrumentations
+placent le chemin brut de la requête dans `uri`. Sans l'un ni l'autre sur un
+span explicitement SERVER, Perf Sentinel se rabat sur `http.url`, `url.full`,
+`url.path`, puis `http.target` selon le format d'ingestion. Les spans CLIENT portant uniquement une URL restent des
 opérations sortantes et ne sont pas pris pour des points d'entrée. Perf
 Sentinel masque les id qu'il reconnaît dans ce chemin (nombres, UUID, id
 hexadécimaux, codes en majuscules), mais chaque URL qui diffère par un autre
@@ -328,7 +332,7 @@ posture recommandée.
 Les agents OpenTelemetry standard émettent `http.route`
 automatiquement :
 
-- Spring Boot 3+ avec l'agent Java OpenTelemetry. Le starter Spring Boot 4 ne le fait pas par défaut, voir [Route entrante](./INSTRUMENTATION-FR.md#4-route-entrante).
+- Spring Boot 3+ avec l'agent Java OpenTelemetry. Le starter Spring Boot 4 n'émet pas `http.route`, mais ses spans serveur portent la route dans le tag `uri`, que Perf Sentinel lit, donc ses acks restent stables sans convention supplémentaire, voir [Route entrante](./INSTRUMENTATION-FR.md#4-route-entrante).
 - ASP.NET Core avec le SDK .NET OpenTelemetry.
 - Express.js, Fastify, Koa avec `@opentelemetry/instrumentation-*`.
 - La plupart des auto-instrumentations de frameworks HTTP modernes.

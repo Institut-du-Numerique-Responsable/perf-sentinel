@@ -53,9 +53,9 @@
           <text x="68" y="233.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve">au moins </text>
           <rect x="119.16" y="222.39" width="67.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
           <text x="123.16" y="233.43" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">threshold</text>
-          <text x="186.56" y="233.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> fois en </text>
-          <rect x="228.14" y="222.39" width="67.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
-          <text x="232.14" y="233.43" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">window_ms</text>
+          <text x="186.56" y="233.5" fill="#a9b9b0" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400" xml:space="preserve"> fois, pauses d'au plus </text>
+          <rect x="305.35" y="222.39" width="67.4" height="14.63" rx="3" fill="#2d3730" stroke="#3b473f" stroke-width="0.8"/>
+          <text x="309.35" y="233.43" fill="#e8ede9" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">window_ms</text>
           <text x="68" y="249.5" fill="#a9b9b0" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" font-weight="400">SQL · HTTP · messaging</text>
           <rect x="368" y="176" width="284" height="88" rx="6" fill="#141a17"/>
           <rect x="368" y="176" width="284" height="88" rx="6" fill="#212a25" stroke="#7f9187" stroke-width="1"/>

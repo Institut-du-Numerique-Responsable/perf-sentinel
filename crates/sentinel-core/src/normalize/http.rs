@@ -127,41 +127,138 @@ pub fn normalize_http(method: &str, target: &str) -> HttpNormalized {
     // Split scheme + authority from the path, keeping the authority so a
     // DNS host can stay in the grouping template.
     let (authority, path_and_query) = split_origin(target);
-
-    // Strip query params
-    let (path, query_params) = match path_and_query.split_once('?') {
-        Some((p, q)) => (p, Some(q)),
-        None => (path_and_query, None),
-    };
-
-    // Collect query params as extracted values (capped to prevent unbounded allocation).
-    // Each pair is heap-allocated via to_string() because NormalizedEvent.params
-    // is Vec<String> throughout the pipeline (a Cow<str> backed by the source
-    // would avoid that, but needs a larger refactor). Pre-size the Vec from the
-    // ampersand count to avoid the doubling growth on the hot path.
-    let mut params = match query_params {
-        Some(q) => {
-            let cap = (bytecount(q, b'&') + 1).min(100);
-            let mut out = Vec::with_capacity(cap);
-            for pair in q.split('&').take(100) {
-                out.push(pair.to_string());
-            }
-            out
-        }
-        None => Vec::new(),
-    };
+    let (path, query) = split_query(path_and_query);
+    let mut params = query_params(query);
 
     let mask_codes = is_url_like(target);
     let normalized_path = normalize_path_segments(path, &mut params, mask_codes);
+    HttpNormalized {
+        template: host_template(method, authority, &normalized_path),
+        params,
+    }
+}
 
-    // `normalized_path` starts with `/` whenever an authority was present
-    // (it is sliced from the authority's trailing `/`), so a DNS host slots
-    // in as `GET host/path` with no extra separator handling.
-    let template = match authority.and_then(host_group_prefix) {
+/// Normalize an outbound call on the URL template its instrumentation
+/// recorded (`url.template`, Micrometer `uri`) rather than on the guess the
+/// path masking makes, so `/users/alice` and `/users/bob` share
+/// `/users/{name}`.
+///
+/// The template is matched against the trailing segments of the raw path:
+/// a client `baseUrl` that carries a path (`http://svc/api/v1` plus
+/// `/users/{id}`) leaves leading segments the template does not name, kept
+/// masked as a prefix. Host and params follow [`normalize_http`]: the query
+/// params, then every raw segment aligned with a variable or masked.
+///
+/// `None` when the template does not describe `target`: not a path, longer
+/// than the raw path, or a literal segment that differs from the raw one
+/// once both are masked. `None` too when its variable names would make the
+/// path more than [`TEMPLATE_GROWTH_MARGIN`] bytes longer than the raw one.
+/// The caller then falls back to [`normalize_http`].
+#[must_use]
+pub(crate) fn normalize_http_with_template(
+    method: &str,
+    target: &str,
+    url_template: &str,
+) -> Option<HttpNormalized> {
+    let template_path = split_query(url_template).0;
+    // Whitespace would break the `METHOD path` shape template readers split on.
+    if template_path.contains(char::is_whitespace) {
+        return None;
+    }
+    let (authority, path_and_query) = split_origin(target);
+    let (path, query) = split_query(path_and_query);
+    let raw: Vec<&str> = path.strip_prefix('/')?.split('/').collect();
+    let named: Vec<&str> = template_path.strip_prefix('/')?.split('/').collect();
+    let prefix_len = raw.len().checked_sub(named.len())?;
+
+    let mut params = query_params(query);
+    let mut normalized_path = String::with_capacity(path.len() + 8);
+    for seg in &raw[..prefix_len] {
+        normalized_path.push('/');
+        push_masked_segment(seg, true, &mut normalized_path, &mut params);
+    }
+    for (named_seg, raw_seg) in named.iter().zip(&raw[prefix_len..]) {
+        normalized_path.push('/');
+        if !push_templated_segment(named_seg, raw_seg, &mut normalized_path, &mut params) {
+            return None;
+        }
+    }
+    if normalized_path.len() > path.len() + TEMPLATE_GROWTH_MARGIN {
+        return None;
+    }
+    Some(HttpNormalized {
+        template: host_template(method, authority, &normalized_path),
+        params,
+    })
+}
+
+/// Bytes a recorded template may add to the raw path: room for variable names
+/// longer than their values, while the template stays the size of `target`.
+const TEMPLATE_GROWTH_MARGIN: usize = 256;
+
+/// Whether a template segment is an Express-style variable (`:name`): a
+/// colon then a letter or `_`, so a lone `:` or `:1` is a literal.
+pub(crate) fn is_colon_variable(seg: &str) -> bool {
+    seg.strip_prefix(':')
+        .is_some_and(|name| name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_'))
+}
+
+/// One template segment against the raw segment it aligns with. A variable
+/// (`{name}`, or `:name` as in the `url.template` semconv examples) is kept
+/// and its raw value becomes a param. A literal must equal the raw segment
+/// once both are masked, so a template built by string concatenation
+/// (`/users/42`) still matches `/users/43`. `false` otherwise.
+fn push_templated_segment(
+    named_seg: &str,
+    raw_seg: &str,
+    out: &mut String,
+    params: &mut Vec<String>,
+) -> bool {
+    if is_colon_variable(named_seg) || named_seg.contains('{') {
+        out.push_str(named_seg);
+        params.push(raw_seg.to_string());
+        return true;
+    }
+    let masked = |seg| segment_placeholder(seg, true).unwrap_or(seg);
+    if masked(named_seg) != masked(raw_seg) {
+        return false;
+    }
+    push_masked_segment(raw_seg, true, out, params);
+    true
+}
+
+/// `(path, query)` of a path that may carry a `?query`.
+fn split_query(path_and_query: &str) -> (&str, Option<&str>) {
+    match path_and_query.split_once('?') {
+        Some((p, q)) => (p, Some(q)),
+        None => (path_and_query, None),
+    }
+}
+
+/// Query params as extracted values, capped at 100 against adversarial query
+/// strings. The Vec is pre-sized from the ampersand count to avoid the
+/// doubling growth on the hot path.
+fn query_params(query: Option<&str>) -> Vec<String> {
+    let Some(q) = query else {
+        return Vec::new();
+    };
+    let cap = (bytecount(q, b'&') + 1).min(100);
+    let mut out = Vec::with_capacity(cap);
+    for pair in q.split('&').take(100) {
+        out.push(pair.to_string());
+    }
+    out
+}
+
+/// `METHOD host/path`, or `METHOD /path` when the authority is an IP literal
+/// or absent. `normalized_path` starts with `/` whenever an authority was
+/// present (it is sliced from the authority's trailing `/`), so a DNS host
+/// slots in with no extra separator handling.
+fn host_template(method: &str, authority: Option<&str>, normalized_path: &str) -> String {
+    match authority.and_then(host_group_prefix) {
         Some(host) => format!("{method} {host}{normalized_path}"),
         None => format!("{method} {normalized_path}"),
-    };
-    HttpNormalized { template, params }
+    }
 }
 
 /// Whether `target` is a URL or a URL path rather than an RPC
@@ -209,14 +306,19 @@ fn normalize_path_segments(path: &str, params: &mut Vec<String>, mask_codes: boo
         if idx > 0 {
             result.push('/');
         }
-        if let Some(placeholder) = segment_placeholder(seg, mask_codes) {
-            params.push(seg.to_string());
-            result.push_str(placeholder);
-        } else {
-            result.push_str(seg);
-        }
+        push_masked_segment(seg, mask_codes, &mut result, params);
     }
     result
+}
+
+/// Append `seg`, or its placeholder with `seg` pushed as a param.
+fn push_masked_segment(seg: &str, mask_codes: bool, out: &mut String, params: &mut Vec<String>) {
+    if let Some(placeholder) = segment_placeholder(seg, mask_codes) {
+        params.push(seg.to_string());
+        out.push_str(placeholder);
+    } else {
+        out.push_str(seg);
+    }
 }
 
 /// Mask identifier-like path segments of a `source.endpoint` in place.
@@ -381,6 +483,118 @@ mod tests {
         // calls to the same path on different backends stay distinct groups.
         let r = normalize_http("GET", "http://user-svc:5000/api/users/user-123");
         assert_eq!(r.template, "GET user-svc/api/users/user-123");
+    }
+
+    #[test]
+    fn url_template_names_a_non_numeric_variable() {
+        // The Micrometer `uri` of a RestClient call, from a real capture.
+        let names = ["alice", "bob", "carol"].map(|name| {
+            normalize_http_with_template(
+                "GET",
+                &format!("http://localhost:50471/api/users/{name}/access"),
+                "/api/users/{name}/access",
+            )
+            .unwrap()
+        });
+        for (r, name) in names.iter().zip(["alice", "bob", "carol"]) {
+            assert_eq!(r.template, "GET localhost/api/users/{name}/access");
+            assert_eq!(r.params, vec![name]);
+        }
+    }
+
+    #[test]
+    fn url_template_reads_express_style_variables() {
+        let r =
+            normalize_http_with_template("GET", "http://svc/users/alice", "/users/:name").unwrap();
+        assert_eq!(r.template, "GET svc/users/:name");
+        assert_eq!(r.params, vec!["alice"]);
+        // A lone colon or a digit after it is no variable name.
+        for template in ["/users/:", "/users/:1"] {
+            assert!(
+                normalize_http_with_template("GET", "http://svc/users/alice", template).is_none()
+            );
+        }
+    }
+
+    #[test]
+    fn url_template_cannot_grow_the_template_past_the_path() {
+        // Both sides pass the 64 KiB field cap, the template would not.
+        let target = format!("http://h/{}/x", "a".repeat(60_000));
+        let template = format!("/{{{}}}", "v".repeat(60_000));
+        assert_eq!(
+            normalize_http_with_template("GET", &target, &template),
+            None
+        );
+        // A long variable name over a short value is still read.
+        let name = "n".repeat(200);
+        let r =
+            normalize_http_with_template("GET", "http://h/users/7", &format!("/users/{{{name}}}"))
+                .unwrap();
+        assert_eq!(r.template, format!("GET h/users/{{{name}}}"));
+        assert_eq!(r.params, vec!["7"]);
+    }
+
+    #[test]
+    fn url_template_keeps_the_host_rule() {
+        let a = normalize_http_with_template("GET", "http://ms-a/users/x", "/users/{id}").unwrap();
+        let b = normalize_http_with_template("GET", "http://ms-b/users/x", "/users/{id}").unwrap();
+        assert_eq!(a.template, "GET ms-a/users/{id}");
+        assert_ne!(a.template, b.template);
+        let ip = normalize_http_with_template("GET", "http://10.0.0.1:8080/users/x", "/users/{id}")
+            .unwrap();
+        assert_eq!(ip.template, "GET /users/{id}");
+    }
+
+    #[test]
+    fn url_template_aligns_on_the_trailing_segments() {
+        // A RestClient baseUrl with a path: the uri tag leaves it out.
+        let r = normalize_http_with_template(
+            "GET",
+            "http://svc/api/v1/users/bob?expand=true",
+            "/users/{id}?expand={expand}",
+        )
+        .unwrap();
+        assert_eq!(r.template, "GET svc/api/v1/users/{id}");
+        assert_eq!(r.params, vec!["expand=true", "bob"]);
+
+        let r =
+            normalize_http_with_template("GET", "http://svc/tenants/42/users/bob", "/users/{name}")
+                .unwrap();
+        assert_eq!(r.template, "GET svc/tenants/{id}/users/{name}");
+        assert_eq!(r.params, vec!["42", "bob"]);
+    }
+
+    #[test]
+    fn url_template_literals_are_masked_before_matching() {
+        // A template built by concatenation carries the id itself.
+        let r = normalize_http_with_template("GET", "http://svc/users/43/cart", "/users/42/cart")
+            .unwrap();
+        assert_eq!(r.template, "GET svc/users/{id}/cart");
+        assert_eq!(r.params, vec!["43"]);
+        assert_eq!(remask_http_template(&r.template), None);
+    }
+
+    #[test]
+    fn url_template_that_does_not_describe_the_url_is_ignored() {
+        for (target, template) in [
+            ("http://svc/users/bob", "/items/{id}"),
+            ("http://svc/users/bob", "/api/users/{name}"),
+            ("http://svc/users/bob", "users/{name}"),
+            ("http://svc/users/bob", "none"),
+            ("http://svc/users/bob", "/users/{a b}"),
+            ("http://svc/users/bob/", "/users/{name}"),
+            ("http://svc", "/users"),
+            ("svc/method", "/method"),
+            ("", "/"),
+        ] {
+            assert_eq!(
+                normalize_http_with_template("GET", target, template),
+                None,
+                "{target} {template}"
+            );
+        }
+        let root = normalize_http_with_template("GET", "http://svc", "/").unwrap();
+        assert_eq!(root.template, "GET svc/");
     }
 
     #[test]

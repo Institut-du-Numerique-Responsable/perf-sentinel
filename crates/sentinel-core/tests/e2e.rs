@@ -565,6 +565,7 @@ fn sanitizer_aware_heuristic_reclassifies_jpa_n_plus_one_end_to_end() {
             event_type: EventType::Sql,
             operation: "SELECT".to_string(),
             target: "SELECT * FROM order_items WHERE order_id = ?".to_string(),
+            url_template: None,
             duration_us: 800,
             source: EventSource {
                 endpoint: "POST /api/orders/42/submit".to_string(),
@@ -644,6 +645,7 @@ fn sanitizer_aware_strict_reclassifies_vertx_reactive_n_plus_one_end_to_end() {
             event_type: EventType::Sql,
             operation: "postgresql".to_string(),
             target: "SELECT count(*) FROM mutiny.order_items WHERE order_id = ?".to_string(),
+            url_template: None,
             duration_us: durations[i],
             source: EventSource {
                 endpoint: "POST /api/fault/n-plus-one-sql".to_string(),
@@ -865,6 +867,174 @@ fn ruby_active_record_first_request_fixture_adopts_no_neighbour_statement() {
             .iter()
             .all(|f| f.finding_type != FindingType::NPlusOneSql)
     );
+}
+
+#[test]
+fn spring_boot_micrometer_hibernate_loop_fixture_is_an_n_plus_one() {
+    use sentinel_core::detect::ClassificationMethod;
+    use sentinel_core::detect::sanitizer_aware::SanitizerAwareMode;
+
+    // A real Micrometer Observation capture: a warm loop of 6 Hibernate
+    // SELECTs under `org.springframework.boot`, with no ORM scope.
+    let events = load_fixture("otlp_spring_boot_micrometer_hibernate_loop.ndjson");
+    assert_eq!(events.len(), 7, "SELECT author and the 6 SELECT book");
+    let book_loop = |config: &Config| {
+        let report = pipeline::analyze(events.clone(), config);
+        let mut found = report
+            .findings
+            .into_iter()
+            .filter(|f| f.pattern.template.contains("from book b1_0"));
+        let finding = found.next().expect("a finding on the loop");
+        assert!(found.next().is_none());
+        finding
+    };
+
+    let finding = book_loop(&Config::default());
+    assert_eq!(finding.finding_type, FindingType::NPlusOneSql);
+    assert_eq!(
+        finding.classification_method,
+        Some(ClassificationMethod::SanitizerHeuristic)
+    );
+    assert_eq!(finding.pattern.occurrences, 6);
+    assert_eq!(finding.source_endpoint, "/batch");
+    assert_eq!(
+        finding.suggested_fix.as_ref().map(|f| f.framework.as_str()),
+        Some("java_jpa")
+    );
+
+    // Under strict the steady loop has nothing to corroborate the aliases.
+    let mut strict = Config::default();
+    strict.detection.sanitizer_aware_classification = SanitizerAwareMode::Strict;
+    assert_eq!(book_loop(&strict).finding_type, FindingType::RedundantSql);
+}
+
+#[test]
+fn spring_boot_micrometer_uri_groups_the_client_loop_on_both_formats() {
+    // One real Spring Boot 4.1 request over OTLP and the Zipkin bridge: 6
+    // templated RestClient calls, 2 with `uri = none`.
+    let mut signatures = Vec::new();
+    for fixture in [
+        "otlp_spring_boot_micrometer_uri.ndjson",
+        "zipkin_spring_boot_micrometer_uri.json",
+    ] {
+        let report = pipeline::analyze(load_fixture(fixture), &Config::default());
+        let find = |finding_type| {
+            report
+                .findings
+                .iter()
+                .find(|f| f.finding_type == finding_type)
+                .unwrap_or_else(|| panic!("{fixture}: no {finding_type:?}"))
+        };
+        let loop_finding = find(FindingType::NPlusOneHttp);
+        assert_eq!(
+            loop_finding.pattern.template,
+            "GET localhost/api/users/{name}/access"
+        );
+        assert_eq!(loop_finding.pattern.occurrences, 6, "{fixture}");
+        assert_eq!(loop_finding.pattern.distinct_params, 6, "{fixture}");
+        assert_eq!(loop_finding.source_endpoint, "/batch");
+        // Built from a URI object, so the raw URL still names the call.
+        let repeated = find(FindingType::RedundantHttp);
+        assert_eq!(
+            repeated.pattern.template,
+            "GET localhost/api/users/zoe/access"
+        );
+        signatures.push((loop_finding.signature.clone(), repeated.signature.clone()));
+    }
+    assert_eq!(signatures[0], signatures[1]);
+}
+
+#[test]
+fn spring_boot_micrometer_publishes_without_messaging_system_are_read() {
+    use sentinel_core::event::EventType;
+    use std::collections::BTreeMap;
+
+    // A real Spring Boot 4.1 capture: Pulsar, Rabbit, JMS and Spring Integration
+    // sends under one request, none with messaging.system. Artemis ids have their MAC zeroed.
+    let events = load_fixture("otlp_spring_boot_micrometer_publishes.ndjson");
+    let mut publishes = BTreeMap::new();
+    for event in &events {
+        assert_eq!(event.event_type, EventType::Messaging);
+        *publishes
+            .entry((event.operation.as_str(), event.target.as_str()))
+            .or_insert(0) += 1;
+    }
+    // No `ordersChannel` entry: the Spring Integration sends stay out.
+    assert_eq!(
+        publishes,
+        BTreeMap::from([
+            (("pulsar", "orders"), 6),
+            (("pulsar", "persistent://public/default/orders-fq"), 1),
+            (("rabbitmq", "orders-q"), 6),
+            (("rabbitmq", "orders.exchange"), 3),
+            (("unknown", "orders-jms"), 6),
+        ])
+    );
+
+    let report = pipeline::analyze(events, &Config::default());
+    let loops: BTreeMap<&str, (usize, &str)> = report
+        .findings
+        .iter()
+        .filter(|f| f.finding_type == FindingType::NPlusOneMessaging)
+        .map(|f| {
+            let fix = f
+                .suggested_fix
+                .as_ref()
+                .map_or("", |s| s.framework.as_str());
+            (f.pattern.template.as_str(), (f.pattern.occurrences, fix))
+        })
+        .collect();
+    // The 3 named-exchange sends stay under the threshold, and JMS names no broker to advise on.
+    assert_eq!(
+        loops,
+        BTreeMap::from([
+            ("pulsar orders", (6, "pulsar")),
+            ("rabbitmq orders-q", (6, "rabbitmq")),
+            ("unknown orders-jms", (6, "")),
+        ])
+    );
+    assert!(
+        report
+            .findings
+            .iter()
+            .all(|f| f.source_endpoint == "/batch")
+    );
+}
+
+#[test]
+fn spring_boot_micrometer_listeners_name_their_entry_point() {
+    use std::collections::BTreeMap;
+
+    // Spring Boot 4.1 Pulsar, Rabbit and JMS listener spans, one SELECT each,
+    // without the publisher and without messaging.system.
+    let events = load_fixture("otlp_spring_boot_micrometer_listeners.ndjson");
+    let mut endpoints = BTreeMap::new();
+    for event in &events {
+        *endpoints.entry(event.source.endpoint.as_str()).or_insert(0) += 1;
+    }
+    assert_eq!(
+        endpoints,
+        BTreeMap::from([
+            ("pulsar persistent://public/default/orders", 6),
+            ("rabbitmq orders-q", 6),
+            ("unknown orders-jms", 6),
+        ])
+    );
+
+    // One trace and one template: a single finding, named after the smallest
+    // endpoint of the tie in either span order.
+    for events in [events.clone(), events.into_iter().rev().collect()] {
+        let report = pipeline::analyze(events, &Config::default());
+        let [finding] = report.findings.as_slice() else {
+            panic!("one finding expected, got {:?}", report.findings);
+        };
+        assert_eq!(finding.finding_type, FindingType::NPlusOneSql);
+        assert_eq!(finding.pattern.occurrences, 18);
+        assert_eq!(
+            finding.source_endpoint,
+            "pulsar persistent://public/default/orders"
+        );
+    }
 }
 
 #[test]

@@ -334,6 +334,9 @@ struct ClassifiedAttrs<'a> {
     // on a span already classified as outbound HTTP by its URL.
     micrometer_method: Option<&'a str>,
     micrometer_status: Option<&'a str>,
+    // The URL template on a client span, the matched route on a server span.
+    micrometer_uri: Option<&'a str>,
+    url_template: Option<&'a str>,
     // RPC semconv (gRPC, Dubbo, ...): no statement or URL, so these are the
     // only keys that identify the callee. See classify_io_event.
     rpc_system: Option<&'a str>,
@@ -350,6 +353,9 @@ struct ClassifiedAttrs<'a> {
     messaging_destination_temporary: bool,
     messaging_destination_anonymous: bool,
     messaging_body_size: Option<i64>,
+    // Read only to name the broker of a messaging span without messaging.system.
+    peer_service: Option<&'a str>,
+    messaging_hints: crate::ingest::MessagingHints,
     http_status_code: Option<i64>,
     http_response_status_code: Option<i64>,
     http_response_body_size: Option<i64>,
@@ -402,6 +408,7 @@ impl<'a> ClassifiedAttrs<'a> {
 /// ~13x fewer key comparisons per span.
 fn classify_span_attrs(attrs: &[KeyValue]) -> ClassifiedAttrs<'_> {
     let mut out = ClassifiedAttrs::default();
+    let mut messaging_system_name = None;
     for kv in attrs {
         let value = kv.value.as_ref().and_then(|v| v.value.as_ref());
         match kv.key.as_str() {
@@ -421,10 +428,13 @@ fn classify_span_attrs(attrs: &[KeyValue]) -> ClassifiedAttrs<'_> {
             "http.request.method" => out.http_request_method = any_value_as_str(value),
             "method" => out.micrometer_method = any_value_as_str(value),
             "status" => out.micrometer_status = any_value_as_str(value),
+            "uri" => out.micrometer_uri = any_value_as_str(value),
+            "url.template" => out.url_template = any_value_as_str(value),
             "rpc.system" => out.rpc_system = any_value_as_str(value),
             "rpc.service" => out.rpc_service = any_value_as_str(value),
             "rpc.method" => out.rpc_method = any_value_as_str(value),
             "messaging.system" => out.messaging_system = any_value_as_str(value),
+            "messaging.system.name" => messaging_system_name = any_value_as_str(value),
             "messaging.destination.name" => {
                 out.messaging_destination_name = any_value_as_str(value);
             }
@@ -439,6 +449,7 @@ fn classify_span_attrs(attrs: &[KeyValue]) -> ClassifiedAttrs<'_> {
                 out.messaging_destination_anonymous = any_value_is_true(value);
             }
             "messaging.message.body.size" => out.messaging_body_size = any_value_as_int(value),
+            "peer.service" => out.peer_service = any_value_as_str(value),
             "http.status_code" => out.http_status_code = any_value_as_int(value),
             "http.response.status_code" => out.http_response_status_code = any_value_as_int(value),
             "http.response.body.size" => out.http_response_body_size = any_value_as_int(value),
@@ -453,9 +464,11 @@ fn classify_span_attrs(attrs: &[KeyValue]) -> ClassifiedAttrs<'_> {
             "code.line.number" => out.code_line_number = any_value_as_int(value),
             "code.lineno" => out.code_lineno = any_value_as_int(value),
             "code.namespace" => out.code_namespace = any_value_as_str(value),
-            _ => {}
+            key => out.messaging_hints.note(key),
         }
     }
+    out.messaging_system =
+        crate::ingest::messaging_system(out.messaging_system, messaging_system_name);
     out
 }
 
@@ -653,53 +666,69 @@ fn index_linked_consumers<'a>(
 /// reached rather than to the route being served. Kinds left unspecified stay
 /// eligible, which is what manual and legacy instrumentation emits.
 fn inbound_http_endpoint(classified: &ClassifiedAttrs<'_>, span_kind: i32) -> Option<String> {
+    use opentelemetry_proto::tonic::trace::v1::span::SpanKind;
     classified_inbound_http_endpoint(
         classified,
-        span_kind != opentelemetry_proto::tonic::trace::v1::span::SpanKind::Client as i32,
+        span_kind != SpanKind::Client as i32,
+        span_kind == SpanKind::Server as i32 || span_kind == SpanKind::Unspecified as i32,
     )
 }
 
 /// Message-driven entry endpoint a CONSUMER span carries, see
 /// [`crate::ingest::consumer_entry_endpoint`]. Any other kind yields `None`:
 /// a PRODUCER span is an outbound publish, not the start of the work.
-fn consumer_entry_endpoint(classified: &ClassifiedAttrs<'_>, span_kind: i32) -> Option<String> {
+fn consumer_entry_endpoint(
+    classified: &ClassifiedAttrs<'_>,
+    span_kind: i32,
+    span_name: &str,
+) -> Option<String> {
     if span_kind != opentelemetry_proto::tonic::trace::v1::span::SpanKind::Consumer as i32 {
         return None;
     }
-    crate::ingest::consumer_entry_endpoint(
-        classified.messaging_system,
-        classified.messaging_destination_template,
-        classified.messaging_destination_name,
-        classified.messaging_destination,
-        classified.messaging_destination_temporary,
-        classified.messaging_destination_anonymous,
-    )
+    crate::ingest::consumer_entry_endpoint(&crate::ingest::ConsumerSpan {
+        name: span_name,
+        system: classified.messaging_system,
+        destination_template: classified.messaging_destination_template,
+        destination_name: classified.messaging_destination_name,
+        destination: classified.messaging_destination,
+        temporary: classified.messaging_destination_temporary,
+        anonymous: classified.messaging_destination_anonymous,
+        peer_service: classified.peer_service,
+        hints: classified.messaging_hints,
+    })
 }
 
 /// Inbound endpoint carried by the event span itself. A route template is a
 /// safe inbound signal on any kind. Legacy URL fallbacks require SERVER.
 fn own_inbound_http_endpoint(c: &ClassifiedAttrs<'_>, span_kind: i32) -> Option<String> {
-    classified_inbound_http_endpoint(
-        c,
-        span_kind == opentelemetry_proto::tonic::trace::v1::span::SpanKind::Server as i32,
-    )
+    let server = span_kind == opentelemetry_proto::tonic::trace::v1::span::SpanKind::Server as i32;
+    classified_inbound_http_endpoint(c, server, server)
 }
 
+/// `http.route`, then the Micrometer `uri` route where `allow_micrometer_route`
+/// says the span serves the request, then the URL fallbacks.
 fn classified_inbound_http_endpoint(
     c: &ClassifiedAttrs<'_>,
     allow_url_fallback: bool,
+    allow_micrometer_route: bool,
 ) -> Option<String> {
     let usable = |s: &&str| !s.trim().is_empty();
-    crate::ingest::http_route_endpoint(c.http_route, c.url_path, allow_url_fallback).or_else(|| {
-        if !allow_url_fallback {
-            return None;
-        }
-        c.http_url
-            .filter(usable)
-            .or_else(|| c.url_full.filter(usable))
-            .or_else(|| c.url_path.filter(usable))
-            .map(crate::event::raw_url_endpoint)
-    })
+    crate::ingest::http_route_endpoint(c.http_route, c.url_path, allow_url_fallback)
+        .or_else(|| {
+            crate::ingest::micrometer_route_endpoint(
+                c.micrometer_uri.filter(|_| allow_micrometer_route),
+            )
+        })
+        .or_else(|| {
+            if !allow_url_fallback {
+                return None;
+            }
+            c.http_url
+                .filter(usable)
+                .or_else(|| c.url_full.filter(usable))
+                .or_else(|| c.url_path.filter(usable))
+                .map(crate::event::raw_url_endpoint)
+        })
 }
 
 /// Resolve `source.endpoint`: the outermost inbound HTTP route in this
@@ -746,7 +775,7 @@ fn resolve_source_endpoint<'a>(
             outermost_endpoint = Some(route);
         }
         if nearest_consumer.is_none() {
-            nearest_consumer = consumer_entry_endpoint(&classified, parent.kind);
+            nearest_consumer = consumer_entry_endpoint(&classified, parent.kind, &parent.name);
         }
         let attrs = classified.code_attrs();
         if let Some(frame) =
@@ -1121,8 +1150,8 @@ enum SpanRole<'a> {
         has_sql_db_system: bool,
         names_db_operation: bool,
     },
-    /// Not a stitch participant (empty id, non-SQL store, HTTP/RPC, or not an
-    /// execute/query span).
+    /// Not a stitch participant (empty id, non-SQL store, HTTP/RPC/messaging,
+    /// a PRODUCER span, or not an execute/query span).
     Skip,
 }
 
@@ -1148,6 +1177,8 @@ fn classify_stitch_role<'a>(span: &Span, c: &ClassifiedAttrs<'a>) -> SpanRole<'a
         && !has_http_signal(c)
         && c.rpc_system.is_none()
         && c.messaging_system.is_none()
+        // A publish is never half of a split query, whatever its destination is named.
+        && span.kind != opentelemetry_proto::tonic::trace::v1::span::SpanKind::Producer as i32
         && looks_like_query_execution(&span.name)
     {
         SpanRole::Orphan {
@@ -1961,7 +1992,7 @@ fn span_endpoint_update<'a>(
     // A consumer span usually exports after the children it wraps, so its
     // destination is retained too, apart from routes: the window only reads
     // it where no route and no resolved ancestor answers.
-    let mut consumer_endpoint = consumer_entry_endpoint(&classified, span.kind);
+    let mut consumer_endpoint = consumer_entry_endpoint(&classified, span.kind, &span.name);
     if let Some(consumer_endpoint) = &mut consumer_endpoint {
         crate::event::sanitize_source_endpoint(consumer_endpoint);
     }
@@ -2453,11 +2484,23 @@ fn micrometer_http_status(c: &ClassifiedAttrs<'_>) -> Option<i64> {
         .and_then(|s| s.parse().ok())
 }
 
+/// URL template of an outbound HTTP event, gated on a URL like the status:
+/// an RPC callee is an `HttpOut` event too, and carries no URL template.
+fn http_url_template(event_type: &EventType, c: &ClassifiedAttrs<'_>) -> Option<Arc<str>> {
+    if *event_type != EventType::HttpOut {
+        return None;
+    }
+    c.http_url
+        .or(c.url_full)
+        .and_then(|_| crate::ingest::outbound_url_template(c.url_template, c.micrometer_uri))
+}
+
 /// Classify an analyzable span as SQL, outbound HTTP or a message publish,
 /// returning `(event_type, target, operation)`. `None` when it carries no
 /// statement, no URL, no RPC client method and no messaging destination.
 /// `kind` is the OTLP `SpanKind`: SERVER spans are inbound context rather than
-/// outbound HTTP calls, RPC admits only CLIENT, and messaging only PRODUCER.
+/// outbound HTTP calls, RPC admits only CLIENT, and messaging only PRODUCER,
+/// with or without `messaging.system`.
 /// Supports both legacy (pre-1.21) and stable (1.21+) `OTel` conventions.
 fn classify_io_event(
     c: &ClassifiedAttrs<'_>,
@@ -2516,10 +2559,10 @@ fn classify_io_event(
             return None;
         }
         Some((EventType::HttpOut, target, system.to_string()))
-    } else if c.messaging_system.is_some() {
+    } else if c.messaging_system.is_some_and(|s| !s.trim().is_empty()) {
         classify_messaging_event(c, span_name, kind)
     } else {
-        None
+        classify_unnamed_publish(c, db_system, span_name, kind)
     }
 }
 
@@ -2549,22 +2592,58 @@ fn classify_messaging_event(
     if kind != opentelemetry_proto::tonic::trace::v1::span::SpanKind::Producer as i32 {
         return None;
     }
-    // Blank per field, so an empty destination.name does not shadow the
-    // legacy key.
-    let target = c
-        .messaging_destination_name
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .or_else(|| {
-            c.messaging_destination
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-        })
-        .map_or_else(|| span_name.trim().to_string(), ToString::to_string);
+    let target =
+        messaging_destination(c).map_or_else(|| span_name.trim().to_string(), ToString::to_string);
     if target.is_empty() {
         return None;
     }
     Some((EventType::Messaging, target, system.to_string()))
+}
+
+/// `messaging.destination.name`, then the legacy `messaging.destination`, each
+/// skipped when blank so an empty name does not shadow the legacy key.
+fn messaging_destination<'a>(c: &ClassifiedAttrs<'a>) -> Option<&'a str> {
+    [c.messaging_destination_name, c.messaging_destination]
+        .into_iter()
+        .flatten()
+        .map(str::trim)
+        .find(|s| !s.is_empty())
+}
+
+/// Broker of a publish carrying no `messaging.system`: the Spring template key,
+/// else `peer.service = RabbitMQ` as `RabbitTemplate` sets it, else `unknown`.
+fn unnamed_publish_system(c: &ClassifiedAttrs<'_>) -> &'static str {
+    c.messaging_hints
+        .broker(c.peer_service)
+        .unwrap_or("unknown")
+}
+
+/// Publish from an instrumentation that sets no `messaging.system`, such as
+/// the Spring Pulsar, Spring AMQP and JMS observations. The PRODUCER kind is
+/// the only signal, so a span carrying another I/O key keeps its current
+/// reading, and a Spring Integration channel send or a mail send is left out.
+fn classify_unnamed_publish(
+    c: &ClassifiedAttrs<'_>,
+    db_system: Option<&str>,
+    span_name: &str,
+    kind: i32,
+) -> Option<(EventType, String, String)> {
+    if kind != opentelemetry_proto::tonic::trace::v1::span::SpanKind::Producer as i32
+        || db_system.is_some()
+        || has_http_signal(c)
+        || c.rpc_system.or(c.rpc_service).or(c.rpc_method).is_some()
+        || c.messaging_hints.not_a_broker
+    {
+        return None;
+    }
+    let target = messaging_destination(c).or_else(|| {
+        crate::ingest::destination_from_span_name(span_name, &crate::ingest::PRODUCER_OPERATIONS)
+    })?;
+    Some((
+        EventType::Messaging,
+        target.to_string(),
+        unnamed_publish_system(c).to_string(),
+    ))
 }
 
 /// Owned attribute rebuild for the spans that cannot borrow the
@@ -2671,6 +2750,7 @@ fn convert_span<'a>(
     };
 
     let response_size_bytes = payload_size_bytes(&event_type, classified);
+    let url_template = http_url_template(&event_type, classified);
 
     // code.* attributes: leaf attrs first, walk parents only when empty.
     // OTel JDBC and HTTP-client spans rarely carry their own code.* attributes.
@@ -2731,6 +2811,7 @@ fn convert_span<'a>(
         event_type,
         operation,
         target,
+        url_template,
         duration_us,
         source: EventSource {
             endpoint: source_endpoint,

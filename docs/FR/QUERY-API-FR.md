@@ -1551,11 +1551,16 @@ donc, et `slow_messaging` se compare à `slow_query_threshold_ms`. Les
 détecteurs de redondance signalent dès 2 occurrences, une valeur fixe,
 et n'ont donc pas de clé. Le N+1 n'est pas un type surveillé, aucun
 passage n'est donc compté sous `n_plus_one_threshold`.
-`n_plus_one_window_ms` est la fenêtre dans laquelle les occurrences N+1
-sont comptées, pas un seuil. Un changement
+`n_plus_one_window_ms` est la plus longue pause admise entre deux
+occurrences N+1 consécutives, pas un seuil. Un changement
 de l'une ou l'autre clé N+1 entre deux jours d'une tendance signifie
 que les détections de ces jours ont été mesurées sous des réglages
-différents.
+différents. L'inverse ne vaut pas pour la mise à jour où la fenêtre
+s'est mise à borner les pauses : la clé a gardé son nom et sa valeur,
+si bien qu'une tendance à cheval sur cette version peut faire un saut
+sans qu'aucune des deux clés change, car les boucles N+1 plus longues
+que la fenêtre commencent à compter et remplacent certaines détections
+de redondance.
 
 Une détection va dans le débordement de son jour quand sa signature est
 nouvelle au-delà de `[daemon.detections] max_signatures_per_day`, dépasse

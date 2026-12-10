@@ -143,6 +143,7 @@ pub fn make_sql_event_with_duration(
         event_type: EventType::Sql,
         operation: "SELECT".to_string(),
         target: target.to_string(),
+        url_template: None,
         duration_us,
         source: EventSource {
             endpoint: "POST /api/orders/42/submit".to_string(),
@@ -177,6 +178,7 @@ pub fn make_http_event_with_duration(
         event_type: EventType::HttpOut,
         operation: "GET".to_string(),
         target: target.to_string(),
+        url_template: None,
         duration_us,
         source: EventSource {
             endpoint: "POST /api/orders/42/submit".to_string(),
@@ -217,6 +219,16 @@ pub fn make_redundant_events() -> Vec<SpanEvent> {
             )
         })
         .collect()
+}
+
+/// Timestamp `total_ms` after `14:32:01.000`, second-rollover-safe up to
+/// one minute (the fixed-format series helpers cap at 999 ms).
+pub fn ts_at(total_ms: usize) -> String {
+    format!(
+        "2025-07-10T14:32:{:02}.{:03}Z",
+        1 + total_ms / 1000,
+        total_ms % 1000
+    )
 }
 
 /// Build `count` SQL events with the same template and different
@@ -515,4 +527,108 @@ pub fn split_grouping_keys_same_value(events: &mut [SpanEvent]) {
         };
         event.grouping = grouping(key, "prod");
     }
+}
+
+/// Spans of one Spring Boot 4.1 request traced through Micrometer
+/// Observation, tags as captured: the `/batch` handler calls six users
+/// through a templated `RestClient`, then one through a `URI` (`uri=none`).
+/// `span(id, parent, server, tags)` builds one span in the caller's format.
+pub fn micrometer_users_loop<S>(
+    span: impl Fn(&str, Option<&str>, bool, &[(&str, &str)]) -> S,
+) -> Vec<S> {
+    let mut spans = vec![span(
+        "root",
+        None,
+        true,
+        &micrometer_server_tags("/batch", "/batch"),
+    )];
+    for name in ["alice", "bob", "carol", "dave", "erin", "frank", "zoe"] {
+        let url = format!("http://localhost:50476/api/users/{name}/access");
+        let uri = if name == "zoe" {
+            "none"
+        } else {
+            "/api/users/{name}/access"
+        };
+        spans.push(span(
+            name,
+            Some("root"),
+            false,
+            &micrometer_rest_client_tags(&url, uri),
+        ));
+    }
+    spans
+}
+
+/// The [`micrometer_users_loop`] calls once normalized: the six templated
+/// calls share one template under `/batch` with six distinct params, and the
+/// `uri=none` call keeps the template derived from its URL.
+pub fn assert_micrometer_users_loop(normalized: &[normalize::NormalizedEvent]) {
+    assert_eq!(normalized.len(), 7);
+    let (named, raw): (Vec<_>, Vec<_>) = normalized
+        .iter()
+        .partition(|n| n.event.url_template.is_some());
+    assert!(named.iter().all(|n| {
+        &*n.template == "GET localhost/api/users/{name}/access"
+            && n.event.source.endpoint == "/batch"
+    }));
+    let params: std::collections::HashSet<_> = named.iter().map(|n| &n.params).collect();
+    assert_eq!(params.len(), 6);
+    assert_eq!(&*raw[0].template, "GET localhost/api/users/zoe/access");
+}
+
+/// The inbound route a `uri` tag gives. `endpoint_under(server, tags)`
+/// returns the source endpoint of a SQL child of a SERVER (or CLIENT) span
+/// carrying `tags`, in the caller's format.
+pub fn assert_micrometer_server_route(endpoint_under: impl Fn(bool, &[(&str, &str)]) -> String) {
+    let route = micrometer_server_tags("/api/users/alice/access", "/api/users/{name}/access");
+    assert_eq!(endpoint_under(true, &route), "/api/users/{name}/access");
+    for uri in ["UNKNOWN", "NOT_FOUND", "REDIRECTION", "root"] {
+        let placeholder = micrometer_server_tags("/legacy", uri);
+        assert_eq!(endpoint_under(true, &placeholder), "/legacy", "{uri}");
+    }
+    // tower-http's default span: the raw request URI, no `http.url`.
+    let raw = [
+        ("method", "GET"),
+        ("uri", "/users/42?page=2"),
+        ("version", "HTTP/1.1"),
+    ];
+    assert_eq!(endpoint_under(true, &raw), "/users/{id}");
+    let client = micrometer_rest_client_tags(
+        "http://localhost:50476/api/users/alice/access",
+        "/api/users/{name}/access",
+    );
+    assert_eq!(endpoint_under(false, &client), "unknown");
+}
+
+/// The SELECT a Micrometer service's Hibernate issues, tags as captured.
+pub const MICROMETER_JDBC_TAGS: [(&str, &str); 3] = [
+    (
+        "db.query.text",
+        "select b1_0.author_id,b1_0.id,b1_0.title from book b1_0 where b1_0.author_id=?",
+    ),
+    ("db.system.name", "other_sql"),
+    ("jdbc.datasource.pool", "HikariPool-1"),
+];
+
+fn micrometer_rest_client_tags<'a>(url: &'a str, uri: &'a str) -> [(&'a str, &'a str); 7] {
+    [
+        ("client.name", "localhost"),
+        ("exception", "none"),
+        ("http.url", url),
+        ("method", "GET"),
+        ("outcome", "SUCCESS"),
+        ("status", "200"),
+        ("uri", uri),
+    ]
+}
+
+fn micrometer_server_tags<'a>(path: &'a str, uri: &'a str) -> [(&'a str, &'a str); 6] {
+    [
+        ("exception", "none"),
+        ("http.url", path),
+        ("method", "GET"),
+        ("outcome", "SUCCESS"),
+        ("status", "200"),
+        ("uri", uri),
+    ]
 }

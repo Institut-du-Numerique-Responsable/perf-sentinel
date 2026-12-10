@@ -1834,6 +1834,20 @@ fn sticky_waste_figure<T: Clone>(
     }
 }
 
+/// Full detection over one batch, counting the N+1 groups the window
+/// dropped. Returns the findings and the watched below-threshold passes.
+fn detect_batch(
+    traces: &[Trace],
+    ctx: &ProcessTracesCtx<'_>,
+) -> (Vec<detect::Finding>, HashMap<Arc<str>, u64>) {
+    let watch = ctx.detection_ledger.map(DetectionLedger::watch);
+    let (findings, stats) =
+        detect::run_full_detection_with_stats(traces, ctx.detect_config, watch.as_deref());
+    ctx.metrics
+        .record_n_plus_one_window_drops(&stats.window_drops);
+    (findings, stats.below)
+}
+
 /// Stamps `confidence` on every finding after detection. The
 /// value is derived from `config.daemon.environment` in `run()` and passed
 /// here unchanged. `analyze` batch mode does not call this function. It
@@ -1855,9 +1869,7 @@ async fn process_traces(
     // Counted here, not at ingest: the trace-completion stitch drops twins.
     let events_processed: usize = trace_structs.iter().map(|t| t.spans.len()).sum();
 
-    let watch = ctx.detection_ledger.map(DetectionLedger::watch);
-    let (mut findings, passes) =
-        detect::run_full_detection_with_below(&trace_structs, ctx.detect_config, watch.as_deref());
+    let (mut findings, passes) = detect_batch(&trace_structs, &ctx);
     let now_ms = current_time_ms();
     observe_slow_window(&trace_structs, &mut findings, now_ms, &mut ctx);
 

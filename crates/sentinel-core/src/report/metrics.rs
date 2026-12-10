@@ -255,6 +255,9 @@ pub struct MetricsState {
     pub trace_events_dropped_total: IntCounter,
     /// New keys refused by the cross-batch slow window's key cap.
     pub slow_window_keys_refused_total: IntCounter,
+    /// N+1 groups dropped because two consecutive occurrences sat more
+    /// than `[detection] window_duration_ms` apart, labeled by event type.
+    pub n_plus_one_window_dropped_total: IntCounterVec,
     /// Cumulative I/O ops per service. Labeled with the
     /// `service` attribute from span `service.name` and, since 0.19.0,
     /// the span's effective `grouping`. Exposed so Grafana dashboards
@@ -1094,6 +1097,15 @@ impl MetricsState {
         for reason in &ArchiveDropReason::ALL {
             let _ = archive_windows_dropped_total.with_label_values(&[reason.as_str()]);
         }
+        let n_plus_one_window_dropped_total = register_int_counter_vec(
+            &registry,
+            "perf_sentinel_n_plus_one_window_dropped_total",
+            "N+1 groups dropped because two consecutive occurrences were further apart than window_duration_ms, by event type",
+            &["type"],
+        );
+        for (event_type, _) in crate::detect::WindowDrops::default().by_type() {
+            let _ = n_plus_one_window_dropped_total.with_label_values(&[event_type]);
+        }
         let rollup_gauge = |name: &str, help: &str| {
             let gauge = IntGauge::new(name, help).expect("metric creation should not fail");
             registry
@@ -1392,6 +1404,7 @@ impl MetricsState {
             correlator_pairs_evicted_total,
             trace_events_dropped_total,
             slow_window_keys_refused_total,
+            n_plus_one_window_dropped_total,
             service_io_ops_total,
             service_io_ops_overflow_total,
             service_io_ops_grouping_overflow_total,
@@ -1480,6 +1493,17 @@ impl MetricsState {
     #[inline]
     pub fn record_otlp_reject(&self, reason: OtlpRejectReason) {
         <Self as crate::ingest::otlp::MetricsSink>::record_otlp_reject(self, reason);
+    }
+
+    /// Add one detection pass's window drops to their counter.
+    pub fn record_n_plus_one_window_drops(&self, drops: &crate::detect::WindowDrops) {
+        for (event_type, count) in drops.by_type() {
+            if count > 0 {
+                self.n_plus_one_window_dropped_total
+                    .with_label_values(&[event_type])
+                    .inc_by(count);
+            }
+        }
     }
 
     /// Count a shed analysis batch (worker queue full or worker stopped)

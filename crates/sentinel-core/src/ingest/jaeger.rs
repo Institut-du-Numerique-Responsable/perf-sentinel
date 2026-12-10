@@ -195,26 +195,36 @@ fn child_of(span: &JaegerSpan) -> Option<&str> {
 /// kind, remaining HTTP fallbacks on any kind except CLIENT. Unspecified
 /// kinds remain eligible for legacy instrumentation.
 fn inbound_http_endpoint(span: &JaegerSpan) -> Option<String> {
+    let kind = find_tag(&span.tags, "span.kind");
     http_endpoint(
         span,
-        find_tag(&span.tags, "span.kind").as_deref() != Some("client"),
+        kind.as_deref() != Some("client"),
+        matches!(kind.as_deref(), Some("server") | None),
     )
 }
 
 /// Inbound endpoint carried by the event span itself. A route template is a
 /// safe inbound signal on any kind. Legacy URL fallbacks require SERVER.
 fn own_inbound_http_endpoint(span: &JaegerSpan) -> Option<String> {
-    http_endpoint(
-        span,
-        find_tag(&span.tags, "span.kind").as_deref() == Some("server"),
-    )
+    let server = find_tag(&span.tags, "span.kind").as_deref() == Some("server");
+    http_endpoint(span, server, server)
 }
 
-fn http_endpoint(span: &JaegerSpan, allow_url_fallback: bool) -> Option<String> {
+/// `http.route`, then the Micrometer `uri` route where `allow_micrometer_route`
+/// says the span serves the request, then the URL fallbacks.
+fn http_endpoint(
+    span: &JaegerSpan,
+    allow_url_fallback: bool,
+    allow_micrometer_route: bool,
+) -> Option<String> {
     let usable = |s: &String| !s.trim().is_empty();
     let route = find_tag(&span.tags, "http.route");
     let url_path = find_tag(&span.tags, "url.path");
     crate::ingest::http_route_endpoint(route.as_deref(), url_path.as_deref(), allow_url_fallback)
+        .or_else(|| {
+            let uri = find_tag(&span.tags, "uri").filter(|_| allow_micrometer_route);
+            crate::ingest::micrometer_route_endpoint(uri.as_deref())
+        })
         .or_else(|| {
             if !allow_url_fallback {
                 return None;
@@ -256,19 +266,31 @@ fn tag_code_frame(tags: &[JaegerTag]) -> Option<String> {
 
 /// Message-driven entry endpoint of a CONSUMER span, see
 /// [`crate::ingest::consumer_entry_endpoint`].
-fn consumer_entry_endpoint(tags: &[JaegerTag]) -> Option<String> {
+fn consumer_entry_endpoint(span: &JaegerSpan) -> Option<String> {
+    let tags = &span.tags;
     if find_tag(tags, "span.kind").as_deref() != Some("consumer") {
         return None;
     }
-    let flag = |key| find_tag(tags, key).is_some_and(|v| v.eq_ignore_ascii_case("true"));
-    crate::ingest::consumer_entry_endpoint(
-        find_tag(tags, "messaging.system").as_deref(),
-        find_tag(tags, "messaging.destination.template").as_deref(),
-        find_tag(tags, "messaging.destination.name").as_deref(),
-        find_tag(tags, "messaging.destination").as_deref(),
-        flag("messaging.destination.temporary"),
-        flag("messaging.destination.anonymous"),
-    )
+    let tag = |key| find_tag(tags, key);
+    let flag = |key| tag(key).is_some_and(|v| v.eq_ignore_ascii_case("true"));
+    let (system, renamed_system) = (tag("messaging.system"), tag("messaging.system.name"));
+    let template = tag("messaging.destination.template");
+    let (name, legacy_name) = (
+        tag("messaging.destination.name"),
+        tag("messaging.destination"),
+    );
+    let peer_service = tag("peer.service");
+    crate::ingest::consumer_entry_endpoint(&crate::ingest::ConsumerSpan {
+        name: &span.operation_name,
+        system: crate::ingest::messaging_system(system.as_deref(), renamed_system.as_deref()),
+        destination_template: template.as_deref(),
+        destination_name: name.as_deref(),
+        destination: legacy_name.as_deref(),
+        temporary: flag("messaging.destination.temporary"),
+        anonymous: flag("messaging.destination.anonymous"),
+        peer_service: peer_service.as_deref(),
+        hints: crate::ingest::MessagingHints::from_keys(tags.iter().map(|t| t.key.as_str())),
+    })
 }
 
 fn same_jaeger_service(
@@ -326,7 +348,7 @@ fn resolve_source_endpoint(
             outermost_frame = Some(frame);
         }
         if nearest_consumer.is_none() {
-            nearest_consumer = consumer_entry_endpoint(&parent.tags);
+            nearest_consumer = consumer_entry_endpoint(parent);
         }
         current = child_of(parent);
     }
@@ -374,9 +396,16 @@ fn convert_jaeger_span(
             find_tag(tags, "http.url").or_else(|| find_tag(tags, "url.full"))?,
         )
     };
-    let operation = match io_kind {
-        super::TagIoKind::Sql => db_system.unwrap_or("sql").to_string(),
-        super::TagIoKind::HttpOut => http_method(tags),
+    let (operation, status_code, url_template) = match io_kind {
+        super::TagIoKind::Sql => (db_system.unwrap_or("sql").to_string(), None, None),
+        super::TagIoKind::HttpOut => (
+            http_method(tags),
+            http_status_code(tags),
+            crate::ingest::outbound_url_template(
+                find_tag(tags, "url.template").as_deref(),
+                find_tag(tags, "uri").as_deref(),
+            ),
+        ),
     };
 
     // Service name from the per-trace Arc cache, cloned (O(1)) per span.
@@ -395,11 +424,6 @@ fn convert_jaeger_span(
     });
 
     let parent_span_id = child_of(span).map(ToString::to_string);
-
-    let status_code = match io_kind {
-        super::TagIoKind::HttpOut => http_status_code(tags),
-        super::TagIoKind::Sql => None,
-    };
 
     // code.* attributes from span tags, stable semconv names first, same
     // precedence as the OTLP path.
@@ -453,6 +477,7 @@ fn convert_jaeger_span(
         event_type: io_kind.event_type(),
         operation,
         target,
+        url_template,
         duration_us: span.duration,
         source: EventSource { endpoint, method },
         status_code,

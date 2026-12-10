@@ -51,6 +51,11 @@ processors:
   #       string_attribute:
   #         key: service.name
   #         values: [game, account, gateway]
+  #     # Keep traces with many spans: a fast N+1 is neither in error nor slow
+  #     - name: many-spans
+  #       type: span_count
+  #       span_count:
+  #         min_spans: 50
   #     # Probabilistic sampling for remaining traces
   #     - name: probabilistic
   #       type: probabilistic

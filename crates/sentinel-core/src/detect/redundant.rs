@@ -108,7 +108,7 @@ fn redundant_impl<'a>(
             continue;
         };
 
-        let first = &trace.spans[indices[0]];
+        let first = super::naming_span(trace, indices);
         let severity = if indices.len() >= 5 {
             Severity::Warning
         } else {

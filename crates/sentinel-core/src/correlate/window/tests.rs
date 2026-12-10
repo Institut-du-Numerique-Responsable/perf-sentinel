@@ -18,6 +18,7 @@ fn make_event(trace_id: &str, target: &str) -> NormalizedEvent {
         event_type: EventType::Sql,
         operation: "SELECT".to_string(),
         target: target.to_string(),
+        url_template: None,
         duration_us: 100,
         source: EventSource {
             endpoint: "GET /test".to_string(),

@@ -177,7 +177,8 @@ pub struct ThresholdsConfig {
 pub struct DetectionConfig {
     /// N+1 detection threshold: minimum repeated similar queries to flag.
     pub n_plus_one_threshold: u32,
-    /// Sliding window duration in milliseconds for N+1 detection.
+    /// Largest pause in milliseconds allowed between two consecutive
+    /// occurrences of one N+1 group.
     pub window_duration_ms: u64,
     /// Threshold in milliseconds above which an operation is considered slow.
     pub slow_query_threshold_ms: u64,

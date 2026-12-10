@@ -100,6 +100,7 @@ impl EmbeddedSpan {
                 event_type: self.event_type.clone(),
                 operation: self.operation.clone(),
                 target: self.template.clone(),
+                url_template: None,
                 duration_us: self.duration_us,
                 source: crate::event::EventSource {
                     endpoint: self.endpoint.clone(),
@@ -224,6 +225,7 @@ mod tests {
                 event_type: EventType::Sql,
                 operation: "SELECT".to_string(),
                 target: target.to_string(),
+                url_template: None,
                 duration_us: 1_200,
                 source: EventSource {
                     endpoint: "GET /api/x".to_string(),

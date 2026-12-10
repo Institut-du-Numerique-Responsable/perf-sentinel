@@ -84,7 +84,7 @@ pub(crate) fn detect_slow_with_below<'t>(
             .map(|&i| trace.spans[i].params.as_slice())
             .collect();
 
-        let first = &trace.spans[indices[0]];
+        let first = super::naming_span(trace, indices);
 
         let suggestion = match event_type {
             EventType::Sql => "Consider adding an index or optimizing query".to_string(),

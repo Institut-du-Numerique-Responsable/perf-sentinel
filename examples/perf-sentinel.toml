@@ -69,9 +69,10 @@ io_waste_ratio_max = 0.30   # default 0.30, bounds 0.0..1.0
 # their own)
 # ---------------------------------------------------------------------------
 [detection]
-# Sliding window for N+1 and redundant detection (ms).
+# Largest pause (ms) allowed between two consecutive occurrences of one N+1
+# group. A longer pause drops the group and the drop is counted.
 window_duration_ms = 500   # default 500, min 1
-# Minimum occurrences of a normalized template within the window to flag N+1.
+# Minimum occurrences of a normalized template in one trace to flag N+1.
 n_plus_one_min_occurrences = 5   # default 5, min 1
 # Slow-query threshold (ms). Spans above this value for a template that
 # repeats across traces are reported as `slow_sql` / `slow_http`.

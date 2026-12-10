@@ -130,6 +130,7 @@ mod tests {
             event_type: EventType::Sql,
             operation: "SELECT".to_string(),
             target: "SELECT 1".to_string(),
+            url_template: None,
             duration_us: 100,
             source: EventSource {
                 endpoint: "GET /test".to_string(),
