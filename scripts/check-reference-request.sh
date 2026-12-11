@@ -51,7 +51,7 @@ readonly CUT_TAIL_3=$'[\xc0-\xf7]'
 
 NAME='' DOMAIN='' CARD_URL='' REPORT_URL='' IDENTITY='' ISSUER=''
 CARD_FROM='' CARD_TO='' REPORT_FROM='' REPORT_TO=''
-REPORT_ENVIRONMENTS='[]' REPORT_SIGNED=false NAME_PROVEN=false
+REPORT_ENVIRONMENTS='[]' REPORT_SIGNED=false NAME_IN_REPORT=false
 TMP=''
 
 # --- Verdict ----------------------------------------------------------------
@@ -210,12 +210,12 @@ check_name() {
   fi
 }
 
-# Only a report proves the name: its organisation.name is covered by the
-# content hash, whereas the verdict of verify-card prints no organisation name
-# to compare with the form.
+# Nothing proves the name: the content hash covers the report's
+# organisation.name, but the report's author writes it, and the verdict of
+# verify-card prints no organisation name at all. A maintainer checks it.
 show_name_proof() {
-  if [ "$NAME_PROVEN" = true ]; then
-    pass "Organisation name: $(code "$NAME") is the name in the report"
+  if [ "$NAME_IN_REPORT" = true ]; then
+    todo "Organisation name: $(code "$NAME") is the name in the report, which its author writes, check that it belongs to $(code "$DOMAIN")"
   else
     todo "Organisation name: not proven by a card, check that it belongs to $(code "$DOMAIN")"
   fi
@@ -380,7 +380,7 @@ check_report_name() {
     found=$(jq -r '(.organisation.name // "none") | tostring' "$TMP/report.json" 2> /dev/null || true)
     refuse "Organisation name: the report names the organisation $(code "$found"), the form says $(code "$NAME")"
   fi
-  NAME_PROVEN=true
+  NAME_IN_REPORT=true
 }
 
 # Rule 4.
@@ -548,11 +548,7 @@ emit_entry() {
                     environments: $environments, signed: $signed}}
         else {} end))
     }')
-  if [ "$NAME_PROVEN" = true ]; then
-    printf '\n**Accepted.** Add this entry to `site-data/references.json`, then run `cargo test -p perf-sentinel-core --test site_data`.\n\n'
-  else
-    printf '\n**Accepted, but the organisation name needs a manual check.** A card does not prove it. Once a maintainer has checked it, add this entry to `site-data/references.json`, then run `cargo test -p perf-sentinel-core --test site_data`.\n\n'
-  fi
+  printf '\n**Accepted, but the organisation name needs a manual check.** Neither a card nor a report proves it. Once a maintainer has checked it, add this entry to `site-data/references.json`, then run `cargo test -p perf-sentinel-core --test site_data`.\n\n'
   printf '```json\n%s\n```\n' "$entry"
 }
 

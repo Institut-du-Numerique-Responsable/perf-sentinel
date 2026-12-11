@@ -490,6 +490,7 @@ impl TraceWindow {
                     &mut events,
                     &buf.stitch.records,
                     buf.resolved_ancestry.as_ref(),
+                    buf.resolved_ancestry_cap,
                 );
             }
             reconcile_cloned_events(
@@ -1091,6 +1092,7 @@ fn finish_trace_buffer(
             &mut events,
             &buffer.stitch.records,
             buffer.resolved_ancestry.as_ref(),
+            buffer.resolved_ancestry_cap,
         );
         buffer.events = VecDeque::from(events);
     }
@@ -1221,6 +1223,7 @@ fn restitch_trace(
     events: &mut Vec<NormalizedEvent>,
     records: &[StitchRecord],
     ancestry: Option<&LruCache<(Arc<str>, String), AncestryEntry>>,
+    max_events: usize,
 ) -> bool {
     // One pass over each collection, whatever the number of services: a
     // crafted trace can name a service per record.
@@ -1275,6 +1278,9 @@ fn restitch_trace(
     let changed = !adopted.is_empty() || dropped.contains(&true);
     let mut kept = dropped.iter().map(|&dropped| !dropped);
     events.retain(|_| kept.next().unwrap_or(true));
+    // Adopted events come from records outside the ring buffer: they must
+    // not take the trace past `max_events_per_trace`.
+    adopted.truncate(max_events.saturating_sub(events.len()));
     events.extend(adopted);
     changed
 }

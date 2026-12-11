@@ -59,8 +59,9 @@ pub fn cmd_hash_bake(report_path: &Path, output_path: &Path, allow_signed: bool)
         Ok(r) => r,
         Err(err) => {
             eprintln!(
-                "Error: failed to parse report at {}: {err}",
-                sanitize_for_terminal(&report_path.display().to_string())
+                "Error: failed to parse report at {}: {}",
+                sanitize_for_terminal(&report_path.display().to_string()),
+                sanitize_for_terminal(&err.to_string())
             );
             return EXIT_INPUT_ERROR;
         }
@@ -79,7 +80,10 @@ pub fn cmd_hash_bake(report_path: &Path, output_path: &Path, allow_signed: bool)
     let hash = match compute_content_hash(&report) {
         Ok(h) => h,
         Err(err) => {
-            eprintln!("Error: failed to compute content hash: {err}");
+            eprintln!(
+                "Error: failed to compute content hash: {}",
+                sanitize_for_terminal(&err.to_string())
+            );
             return EXIT_INPUT_ERROR;
         }
     };

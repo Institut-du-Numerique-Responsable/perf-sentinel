@@ -919,14 +919,16 @@ async fn get(target: &Target, path: &str) -> Result<bytes::Bytes, String> {
     .await
 }
 
-/// The Hub's JSON byte for byte, once it parses: valid JSON holds no raw
-/// control character, so nothing reaches the terminal unescaped.
+/// The Hub's JSON, once it parses, with DEL, C1 and `BiDi` characters
+/// re-encoded as `\uXXXX`: the same value, nothing a terminal acts on.
 fn print_unchanged(route: &str, body: &[u8]) -> Result<(), String> {
     serde_json::from_slice::<serde::de::IgnoredAny>(body)
         .map_err(|_| format!("{route}: malformed response."))?;
+    let text = String::from_utf8_lossy(body);
+    let text = sentinel_core::text_safety::escape_json_for_terminal(&text);
     let mut out = std::io::stdout().lock();
-    let _ = out.write_all(body);
-    if !body.ends_with(b"\n") {
+    let _ = out.write_all(text.as_bytes());
+    if !text.ends_with('\n') {
         let _ = out.write_all(b"\n");
     }
     Ok(())

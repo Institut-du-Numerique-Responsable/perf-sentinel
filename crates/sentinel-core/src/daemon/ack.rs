@@ -368,20 +368,40 @@ async fn open_append(path: &Path) -> Result<File, AckError> {
         });
     }
     #[cfg(unix)]
-    {
-        // `mode(0o600)` only applies on creation. If a hostile local
-        // user pre-created the file with weaker permissions, refuse
-        // to append rather than leak audit data.
-        use std::os::unix::fs::PermissionsExt;
-        let mode = metadata.permissions().mode() & 0o777;
-        if mode & 0o077 != 0 {
-            return Err(AckError::InsecurePermissions {
-                path: path.display().to_string(),
-                mode,
-            });
-        }
-    }
+    check_owner_only(path, &metadata)?;
     Ok(file)
+}
+
+/// `mode(0o600)` only applies on creation. A file a hostile local user
+/// pre-created, or left open to the group or others, is refused rather
+/// than appended to (audit data would leak) or replayed (its entries would
+/// silence findings). Off Unix the directory's ACL is the only guard.
+#[cfg(unix)]
+fn check_owner_only(path: &Path, metadata: &std::fs::Metadata) -> Result<(), AckError> {
+    use std::os::unix::fs::PermissionsExt as _;
+    let mode = metadata.permissions().mode() & 0o777;
+    if mode & 0o077 != 0 {
+        return Err(AckError::InsecurePermissions {
+            path: path.display().to_string(),
+            mode,
+        });
+    }
+    check_owned(path, metadata)
+}
+
+/// A journal another user owns is neither replayed (its entries would
+/// silence findings) nor appended to. A weak mode on a journal this user
+/// owns is fine to replay: startup compaction rewrites it 0600.
+#[cfg(unix)]
+fn check_owned(path: &Path, metadata: &std::fs::Metadata) -> Result<(), AckError> {
+    if crate::unix_owner::owned(metadata) {
+        Ok(())
+    } else {
+        Err(AckError::Io(std::io::Error::other(format!(
+            "ack file '{}' belongs to another user, refusing it",
+            path.display()
+        ))))
+    }
 }
 
 async fn append_line(file: &mut File, entry: &AckEntry) -> Result<(), AckError> {
@@ -558,11 +578,14 @@ async fn open_for_replay(path: &Path) -> Result<File, AckError> {
     opts.read(true);
     crate::daemon::archive::no_follow(&mut opts);
     let file = OpenOptions::from(opts).open(path).await?;
-    if crate::daemon::archive::is_reparse_point(&file.metadata().await?) {
+    let metadata = file.metadata().await?;
+    if crate::daemon::archive::is_reparse_point(&metadata) {
         return Err(AckError::SymlinkRefused {
             path: path.display().to_string(),
         });
     }
+    #[cfg(unix)]
+    check_owned(path, &metadata)?;
     Ok(file)
 }
 

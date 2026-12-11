@@ -36,6 +36,11 @@ const MAX_SERVICES: usize = 4096;
 /// makes the published `endpoints_observed` a lower bound once reached.
 const MAX_ENDPOINTS_PER_SERVICE: usize = 1024;
 
+/// Cap on endpoints kept across every service: the per-service cap times
+/// `MAX_SERVICES` would let span senders fill the daemon's daily rollup
+/// state with about four million strings.
+const MAX_ENDPOINTS_TOTAL: usize = 65_536;
+
 /// Cardinality cap on distinct `energy_model` strings tracked in
 /// `Builder.energy_source_models`. Overflow entries are silently dropped.
 const MAX_ENERGY_MODELS: usize = 64;
@@ -1472,6 +1477,7 @@ impl PeriodState {
     }
 
     fn merge_services(&mut self, incoming: BTreeMap<String, ServiceAccumulator>) {
+        let mut room = endpoint_room(&self.per_service);
         for (service, acc) in incoming {
             let Some(bucket) = bounded_entry(&mut self.per_service, &service) else {
                 continue;
@@ -1481,11 +1487,7 @@ impl PeriodState {
             bucket.energy_kwh += sanitize_f64(acc.energy_kwh);
             bucket.carbon_kgco2eq += sanitize_f64(acc.carbon_kgco2eq);
             for endpoint in acc.endpoints_seen {
-                insert_capped(
-                    &mut bucket.endpoints_seen,
-                    endpoint,
-                    MAX_ENDPOINTS_PER_SERVICE,
-                );
+                insert_endpoint(&mut bucket.endpoints_seen, endpoint, &mut room);
             }
             for (pattern, ap) in acc.anti_patterns {
                 if !is_known_pattern(&pattern) {
@@ -2260,15 +2262,31 @@ fn collect_endpoints_seen(
     per_service: &mut BTreeMap<String, ServiceAccumulator>,
     entries: &[crate::report::PerEndpointIoOps],
 ) {
+    let mut room = endpoint_room(per_service);
     for entry in entries {
         if let Some(bucket) = per_service.get_mut(&entry.service) {
-            insert_capped(
+            insert_endpoint(
                 &mut bucket.endpoints_seen,
                 entry.endpoint.clone(),
-                MAX_ENDPOINTS_PER_SERVICE,
+                &mut room,
             );
         }
     }
+}
+
+/// Endpoints `MAX_ENDPOINTS_TOTAL` still has room for.
+fn endpoint_room(per_service: &BTreeMap<String, ServiceAccumulator>) -> usize {
+    let held: usize = per_service.values().map(|b| b.endpoints_seen.len()).sum();
+    MAX_ENDPOINTS_TOTAL.saturating_sub(held)
+}
+
+/// Insert under both endpoint caps, `room` the global one's remainder.
+fn insert_endpoint(set: &mut BTreeSet<String>, value: String, room: &mut usize) {
+    if set.contains(&value) || set.len() >= MAX_ENDPOINTS_PER_SERVICE || *room == 0 {
+        return;
+    }
+    set.insert(value);
+    *room -= 1;
 }
 
 /// Bounded `entry()`-equivalent for the per-service map. Returns a
@@ -2451,10 +2469,31 @@ fn collect_dir_ndjson(
         if p.extension().and_then(std::ffi::OsStr::to_str) != Some("ndjson") {
             continue;
         }
-        stat_no_follow(&p)?;
+        let meta = stat_no_follow(&p)?;
+        if !scanned_file_is_trusted(&meta) {
+            tracing::warn!(
+                path = %p.display(),
+                "skipping an archive file another user owns"
+            );
+            continue;
+        }
         push_unique(out, seen, p);
     }
     Ok(())
+}
+
+/// A file found by scanning a directory, as opposed to one the operator
+/// named, is aggregated only when it is a regular file this user owns: a
+/// shared archive directory must not let another local user add windows
+/// to a signed disclosure.
+#[cfg(unix)]
+fn scanned_file_is_trusted(meta: &std::fs::Metadata) -> bool {
+    meta.is_file() && crate::unix_owner::owned(meta)
+}
+
+#[cfg(not(unix))]
+fn scanned_file_is_trusted(meta: &std::fs::Metadata) -> bool {
+    meta.is_file()
 }
 
 fn push_unique(out: &mut Vec<PathBuf>, seen: &mut BTreeSet<PathBuf>, path: PathBuf) {

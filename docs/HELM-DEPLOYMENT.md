@@ -77,9 +77,10 @@ What survives sampling and what does not:
 | Cross-trace correlation                                                                                         | Effectively off. `[daemon.correlation] min_co_occurrences` needs a pair to recur inside the window, which rarely survives a 10% sample.                                                         |
 
 **Give Perf Sentinel its own unsampled pipeline.** Sampling exists to
-bound storage cost, and Perf Sentinel stores nothing: it holds a
-per-trace window in memory for `trace_ttl_ms` and drops it. So fan out
-from the same receiver and apply `tail_sampling` only on the branch
+bound storage cost, and Perf Sentinel keeps no trace store: it holds a
+per-trace window in memory for `trace_ttl_ms` and drops it, keeping
+only the masked spans of the traces behind a finding in a bounded
+in-memory ring. So fan out from the same receiver and apply `tail_sampling` only on the branch
 feeding the trace store:
 
 ```yaml

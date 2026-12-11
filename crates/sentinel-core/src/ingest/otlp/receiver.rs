@@ -666,6 +666,16 @@ pub(crate) fn hardened_grpc_server(
 > {
     tonic::transport::Server::builder()
         .timeout(std::time::Duration::from_mins(1))
+        // A peer that stops answering pings is dropped instead of holding
+        // its connection slot, as on the HTTP listener.
+        .http2_keepalive_interval(Some(std::time::Duration::from_secs(30)))
+        .http2_keepalive_timeout(Some(std::time::Duration::from_secs(10)))
+        // Pings need an HTTP/2 connection, so a peer that connects and
+        // sends nothing would keep its slot of the capped pool forever.
+        // Bounded like the HTTP listener: asked to close after two minutes,
+        // dropped ten seconds later. Exporters reconnect on the GOAWAY.
+        .max_connection_age(std::time::Duration::from_mins(2))
+        .max_connection_age_grace(std::time::Duration::from_secs(10))
         .max_concurrent_streams(Some(max_concurrent_streams))
         .concurrency_limit_per_connection(max_concurrent_streams as usize)
         .layer(tower::limit::GlobalConcurrencyLimitLayer::new(

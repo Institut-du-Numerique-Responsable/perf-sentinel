@@ -472,6 +472,16 @@ fn classify_span_attrs(attrs: &[KeyValue]) -> ClassifiedAttrs<'_> {
     out
 }
 
+/// Attributes read on an ancestor, the `OTel` SDK default span attribute
+/// count limit: each I/O child walks its ancestors again, so a parent with
+/// a huge attribute list would otherwise cost children times that size.
+// ponytail: a bounded rescan, a per-request cache by SpanKey if 128 x depth ever shows in profiles
+const MAX_ANCESTOR_ATTRS: usize = 128;
+
+fn classify_ancestor_attrs(span: &Span) -> ClassifiedAttrs<'_> {
+    classify_span_attrs(&span.attributes[..span.attributes.len().min(MAX_ANCESTOR_ATTRS)])
+}
+
 /// Walk parent span chain to find the nearest span carrying any code.* attribute.
 ///
 /// Caller passes the leaf's already-extracted code attributes and the
@@ -492,7 +502,7 @@ fn walk_parents_for_code_attrs<'a>(
         let Some(parent) = span_index.get(&(trace_id, current_parent_id)) else {
             return CodeAttrs::default();
         };
-        let attrs = classify_span_attrs(&parent.attributes).code_attrs();
+        let attrs = classify_ancestor_attrs(parent).code_attrs();
         if attrs.has_any() {
             return attrs;
         }
@@ -537,19 +547,16 @@ fn resolve_producer_link<'a>(
         if parent_id.is_empty() || parent_id.iter().all(|&b| b == 0) {
             return None;
         }
-        consumers_by_parent
-            .get(&(span.trace_id.as_slice(), parent_id))?
+        // The bucket is sorted by (start, span id): the nearest preceding
+        // one, the last that arrived before the work under a consumer loop,
+        // sits just before the partition point. Ties keep the highest span
+        // id so a re-serialised payload still answers the same.
+        let siblings = consumers_by_parent.get(&(span.trace_id.as_slice(), parent_id))?;
+        let end = siblings.partition_point(|c| c.start_time_unix_nano <= started);
+        siblings[..end]
             .iter()
-            .filter(|c| {
-                c.trace_id == span.trace_id
-                    && c.span_id != span.span_id
-                    && started >= c.start_time_unix_nano
-            })
-            // The nearest preceding one: with several messages under a
-            // consumer loop, the work belongs to the last that arrived
-            // before it. Ties keep the highest span id so a re-serialised
-            // payload still answers the same.
-            .max_by_key(|c| (c.start_time_unix_nano, &c.span_id))
+            .rev()
+            .find(|c| c.span_id != span.span_id)
             .and_then(|c| link_of(c))
     };
     // The OTel Java and .NET Kafka instrumentations emit `receive` as a
@@ -599,6 +606,13 @@ fn build_consumer_link_indexes(request: &ExportTraceServiceRequest) -> ServiceCo
             per_service.entry(service).or_default(),
             kept_per_service.entry(service).or_default(),
         );
+    }
+    // Sorted once here so each lookup is a binary search, not a scan of
+    // every consumer under the parent.
+    for bucket in per_service.values_mut().flat_map(HashMap::values_mut) {
+        bucket.sort_unstable_by(|a, b| {
+            (a.start_time_unix_nano, &a.span_id).cmp(&(b.start_time_unix_nano, &b.span_id))
+        });
     }
     per_service
 }
@@ -767,7 +781,7 @@ fn resolve_source_endpoint<'a>(
         let Some(parent) = span_index.get(&(trace_id, current_parent_id)) else {
             break;
         };
-        let classified = classify_span_attrs(&parent.attributes);
+        let classified = classify_ancestor_attrs(parent);
         if let Some(route) = inbound_http_endpoint(&classified, parent.kind) {
             if !outermost_same_service {
                 return route;
@@ -2840,8 +2854,11 @@ fn resolve_source_method(span: &Span, span_index: &HashMap<SpanKey<'_>, &Span>) 
         .map_or_else(
             || span.name.clone(),
             |parent| {
-                get_str_attribute(&parent.attributes, "code.function")
-                    .map_or_else(|| parent.name.clone(), ToString::to_string)
+                get_str_attribute(
+                    &parent.attributes[..parent.attributes.len().min(MAX_ANCESTOR_ATTRS)],
+                    "code.function",
+                )
+                .map_or_else(|| parent.name.clone(), ToString::to_string)
             },
         )
 }

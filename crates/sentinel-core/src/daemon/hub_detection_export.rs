@@ -153,6 +153,8 @@ pub(crate) struct DetectionExport {
     due: tokio::time::Instant,
     /// Set once a Hub answered that it has no such route.
     unsupported: bool,
+    /// Times the Hub's `ledger_form` made this process change form.
+    form_switches: u32,
     /// Set once the drain pass ran, so it runs once.
     closed: bool,
 }
@@ -174,6 +176,7 @@ impl DetectionExport {
             failures: 0,
             due: tokio::time::Instant::now(),
             unsupported: false,
+            form_switches: 0,
             closed: false,
         }
     }
@@ -276,7 +279,16 @@ impl DetectionExport {
             reply => {
                 let (outcome, form) = self.outcome_of(reply);
                 if self.switched(form) {
-                    self.due = tokio::time::Instant::now();
+                    // The first change resends at once. Any later one waits
+                    // the pace: a Hub that flips its answer on every page
+                    // would otherwise restart a full resend on each reply,
+                    // with no pause and no cap.
+                    let wait = if self.form_switches > 1 {
+                        pace
+                    } else {
+                        Duration::ZERO
+                    };
+                    self.due = tokio::time::Instant::now() + wait;
                     return true;
                 }
                 outcome
@@ -472,6 +484,7 @@ impl DetectionExport {
         } else {
             Route::Unsplit
         };
+        self.form_switches = self.form_switches.saturating_add(1);
         tracing::warn!(
             endpoint = %http_client::redact_endpoint(self.uri()),
             ledger_form = if split { "split" } else { "unsplit" },

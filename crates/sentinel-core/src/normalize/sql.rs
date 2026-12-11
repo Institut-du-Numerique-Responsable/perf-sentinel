@@ -91,6 +91,17 @@ const STANDARD_STRING_SYSTEMS: &[&str] = &[
     "trino",
     "presto",
     "teradata",
+    // Names the semantic conventions give, old and new, for more engines
+    // whose strings follow the standard: read as `Other`, a value ending in
+    // `\` would leave the next literal unmasked.
+    "h2database",
+    "hanadb",
+    "sap.hana",
+    "sybase",
+    "firebird",
+    "firebirdsql",
+    "informix",
+    "edb",
 ];
 
 /// Maximum query length accepted for normalization (64 KB).
@@ -791,7 +802,14 @@ mod tests {
     #[test]
     fn standard_engine_string_ending_on_backslash_does_not_leak_the_next_one() {
         let q = r"SELECT * FROM t WHERE path = 'C:\Temp\' AND owner = 'alice@corp.com'";
-        for db_system in ["mssql", "oracle", "sqlite", "cockroachdb"] {
+        for db_system in [
+            "mssql",
+            "oracle",
+            "sqlite",
+            "cockroachdb",
+            "h2database",
+            "sybase",
+        ] {
             let r = normalize_sql_for(q, db_system);
             assert_eq!(r.template, "SELECT * FROM t WHERE path = ? AND owner = ?");
             assert_eq!(r.params, vec![r"C:\Temp\", "alice@corp.com"]);

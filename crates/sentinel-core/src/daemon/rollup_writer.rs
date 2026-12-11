@@ -6,7 +6,7 @@
 
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read as _, Write};
 use std::path::{Path, PathBuf};
 
 use jiff::Timestamp;
@@ -153,7 +153,11 @@ impl RollupWriter {
             .filter_map(|entry| {
                 let name = entry.file_name().to_str()?.to_string();
                 let (stem, year, month) = rollup::parse_rollup_file_name(&name)?;
-                (stem == self.stem).then(|| (year, month, entry.path()))
+                let path = entry.path();
+                // A month file another user planted is not chained, pruned
+                // or written to, and a FIFO is never opened.
+                (stem == self.stem && super::archive::is_owned_regular_file(&path))
+                    .then_some((year, month, path))
             })
             .collect();
         files.sort();
@@ -183,13 +187,17 @@ impl RollupWriter {
     /// the directory refuses it.
     fn recover_snapshot(&mut self, written: &BTreeSet<Timestamp>, drops: u64) {
         let path = self.partial_path();
-        if super::archive::is_symlink(&path) {
-            tracing::warn!(path = %path.display(), "daily rollup snapshot is a symlink, refusing to follow it");
-            return;
+        let mut text = String::new();
+        match super::archive::open_owned_regular(&path)
+            .and_then(|mut file| file.read_to_string(&mut text))
+        {
+            Ok(_) => {}
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => return,
+            Err(err) => {
+                tracing::warn!(path = %path.display(), error = %err, "daily rollup snapshot refused");
+                return;
+            }
         }
-        let Ok(text) = std::fs::read_to_string(&path) else {
-            return;
-        };
         if let Some(day) = rollup::parse_partial(&text)
             && !written.contains(&day.first_ts)
             && !self.append(&day, drops)
@@ -327,7 +335,7 @@ fn write_sealed(path: &Path, line: &str) -> std::io::Result<()> {
 
 /// The rollup lines of one file. Unreadable files and lines yield nothing.
 fn rollup_values(path: &Path) -> Vec<Value> {
-    let Ok(file) = std::fs::File::open(path) else {
+    let Ok(file) = super::archive::open_owned_regular(path) else {
         return Vec::new();
     };
     BufReader::new(file)

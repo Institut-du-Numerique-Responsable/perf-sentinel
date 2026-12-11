@@ -133,7 +133,66 @@ type ProcessMetadata<'a> = (Arc<str>, &'a [JaegerTag]);
 #[derive(Deserialize)]
 struct JaegerTag {
     key: String,
-    value: serde_json::Value,
+    value: TagValue,
+}
+
+/// A tag value as the text the detectors read: a scalar's JSON text, a
+/// string as is. An array or object is skipped without being built: held as
+/// a `serde_json::Value`, a large response would take many times its size.
+struct TagValue(Option<String>);
+
+impl<'de> Deserialize<'de> for TagValue {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Visitor;
+        impl<'de> serde::de::Visitor<'de> for Visitor {
+            type Value = TagValue;
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("a tag value")
+            }
+            fn visit_str<E>(self, v: &str) -> Result<TagValue, E> {
+                Ok(TagValue(Some(v.to_owned())))
+            }
+            fn visit_string<E>(self, v: String) -> Result<TagValue, E> {
+                Ok(TagValue(Some(v)))
+            }
+            fn visit_bool<E>(self, v: bool) -> Result<TagValue, E> {
+                Ok(TagValue(Some(v.to_string())))
+            }
+            fn visit_i64<E>(self, v: i64) -> Result<TagValue, E> {
+                Ok(TagValue(Some(v.to_string())))
+            }
+            fn visit_u64<E>(self, v: u64) -> Result<TagValue, E> {
+                Ok(TagValue(Some(v.to_string())))
+            }
+            fn visit_f64<E>(self, v: f64) -> Result<TagValue, E> {
+                // The text `serde_json::Value` printed: `2.0`, not `2`.
+                Ok(TagValue(
+                    serde_json::Number::from_f64(v).map(|n| n.to_string()),
+                ))
+            }
+            fn visit_unit<E>(self) -> Result<TagValue, E> {
+                Ok(TagValue(Some("null".to_owned())))
+            }
+            fn visit_seq<A: serde::de::SeqAccess<'de>>(
+                self,
+                mut seq: A,
+            ) -> Result<TagValue, A::Error> {
+                while seq.next_element::<serde::de::IgnoredAny>()?.is_some() {}
+                Ok(TagValue(None))
+            }
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                mut map: A,
+            ) -> Result<TagValue, A::Error> {
+                while map
+                    .next_entry::<serde::de::IgnoredAny, serde::de::IgnoredAny>()?
+                    .is_some()
+                {}
+                Ok(TagValue(None))
+            }
+        }
+        deserializer.deserialize_any(Visitor)
+    }
 }
 
 // ── Conversion ─────────────────────────────────────────────────────
@@ -513,10 +572,9 @@ fn http_status_code(tags: &[JaegerTag]) -> Option<u16> {
 }
 
 fn find_tag(tags: &[JaegerTag], key: &str) -> Option<String> {
-    tags.iter().find(|t| t.key == key).map(|t| match &t.value {
-        serde_json::Value::String(s) => s.clone(),
-        other => other.to_string(),
-    })
+    tags.iter()
+        .find(|t| t.key == key)
+        .and_then(|t| t.value.0.clone())
 }
 
 #[cfg(test)]

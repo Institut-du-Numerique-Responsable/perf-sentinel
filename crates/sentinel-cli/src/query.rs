@@ -9,6 +9,7 @@
 use crate::QueryAction;
 use crate::QueryOutputFormat;
 use crate::render::{AnsiColors, LOCAL_TIME_FORMAT, ansi_colors, fmt_local_iso};
+use sentinel_core::text_safety::sanitize_for_terminal;
 
 /// Entry point for the `query` subcommand. Validates the daemon URL,
 /// dispatches to the per-action handler and exits with a clear error if
@@ -202,9 +203,10 @@ fn build_findings_path(
 
 fn print_pretty_json(body: &[u8], route: &str) {
     let json: serde_json::Value = parse_or_exit(body, route);
+    let pretty = serde_json::to_string_pretty(&json).unwrap_or_default();
     println!(
         "{}",
-        serde_json::to_string_pretty(&json).unwrap_or_default()
+        sentinel_core::text_safety::escape_json_for_terminal(&pretty)
     );
 }
 
@@ -337,7 +339,7 @@ fn print_explain_text(body: &[u8]) {
     // Daemon returned an error response.
     let json: serde_json::Value = parse_or_exit(body, "GET /api/explain");
     if let Some(err) = json.get("error").and_then(|v| v.as_str()) {
-        eprintln!("Error: {err}");
+        eprintln!("Error: {}", sanitize_for_terminal(err));
     } else {
         println!(
             "{}",
@@ -381,7 +383,6 @@ fn print_correlation_entry(
     c: &sentinel_core::detect::correlate_cross::CrossTraceCorrelation,
     colors: AnsiColors,
 ) {
-    use sentinel_core::text_safety::sanitize_for_terminal;
     let AnsiColors {
         bold, dim, reset, ..
     } = colors;
@@ -506,6 +507,7 @@ fn print_status_text(body: &[u8]) {
     println!("{bold}{cyan}=== perf-sentinel daemon status ==={reset}");
     println!();
     if let Some(v) = json.get("version").and_then(serde_json::Value::as_str) {
+        let v = sanitize_for_terminal(v);
         println!("  {dim}Version:{reset}          {green}{v}{reset}");
     }
     if let Some(u) = json
@@ -624,7 +626,10 @@ pub(crate) fn fmt_local_time(ms: u64) -> String {
 /// read as a clean daemon.
 fn parse_or_exit<T: serde::de::DeserializeOwned>(body: &[u8], route: &str) -> T {
     serde_json::from_slice(body).unwrap_or_else(|e| {
-        eprintln!("{route}: malformed response ({e})");
+        eprintln!(
+            "{route}: malformed response ({})",
+            sanitize_for_terminal(&e.to_string())
+        );
         std::process::exit(1);
     })
 }
@@ -781,7 +786,6 @@ pub(crate) fn finding_count_label(n: usize) -> String {
 /// ring still held, and how many findings fired only after the restart.
 /// Every daemon string goes through `sanitize_for_terminal`.
 fn incident_header_block(index: usize, inc: &IncidentSlim, colors: AnsiColors) -> String {
-    use sentinel_core::text_safety::sanitize_for_terminal;
     use std::fmt::Write as _;
     let AnsiColors {
         bold, dim, reset, ..

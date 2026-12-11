@@ -336,7 +336,16 @@ pub async fn search_traces(
     let response: SearchResponse =
         serde_json::from_str(&json).map_err(|e| TempoError::JsonParse(e.to_string()))?;
 
-    let ids: Vec<String> = response.traces.into_iter().map(|t| t.trace_id).collect();
+    // The backend may answer more traces than asked, or one trace twice:
+    // fetch each id once and never past `limit`.
+    let mut seen = std::collections::HashSet::new();
+    let ids: Vec<String> = response
+        .traces
+        .into_iter()
+        .map(|t| t.trace_id)
+        .filter(|id| seen.insert(id.clone()))
+        .take(limit)
+        .collect();
     if ids.is_empty() {
         return Err(TempoError::NoTracesFound);
     }

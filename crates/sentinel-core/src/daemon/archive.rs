@@ -136,6 +136,43 @@ pub(super) fn is_regular_file(path: &Path) -> bool {
     std::fs::symlink_metadata(path).is_ok_and(|meta| meta.file_type().is_file())
 }
 
+/// [`is_regular_file`], and on Unix owned by this process: a file another
+/// user planted in the archive directory is neither read nor deleted.
+pub(super) fn is_owned_regular_file(path: &Path) -> bool {
+    std::fs::symlink_metadata(path).is_ok_and(|meta| meta.file_type().is_file() && owned(&meta))
+}
+
+#[cfg(unix)]
+use crate::unix_owner::{current_euid, owned};
+
+#[cfg(not(unix))]
+fn owned(_meta: &std::fs::Metadata) -> bool {
+    true
+}
+
+/// Open `path` read-only when it is a regular file this process owns: no
+/// symlink, no FIFO (opened non-blocking, so one cannot hang the open), no
+/// file another user planted in a shared directory.
+pub(super) fn open_owned_regular(path: &Path) -> std::io::Result<File> {
+    let mut options = OpenOptions::new();
+    options.read(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt as _;
+        options.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+    }
+    #[cfg(not(unix))]
+    no_follow(&mut options);
+    let file = options.open(path)?;
+    let meta = file.metadata()?;
+    if !meta.is_file() || is_reparse_point(&meta) || !owned(&meta) {
+        return Err(std::io::Error::other(
+            "not a regular file owned by this user, refusing to read it",
+        ));
+    }
+    Ok(file)
+}
+
 /// Whether `path` is a symlink, without following it. Shared with the
 /// incident appender, which refuses the same thing under its own error.
 pub(super) fn is_symlink(path: &Path) -> bool {
@@ -188,9 +225,8 @@ pub(super) fn open_append(path: &Path) -> Result<File, ArchiveError> {
     options.create(true).read(true).append(true);
     // The window Reports hold every finding, endpoint and normalized SQL
     // shape, so they are no more readable than the acks stored beside them.
-    // Creation only: a file already there keeps the mode its operator gave
-    // it, since tightening one the daemon may not own can fail and block
-    // startup.
+    // A file already there is tightened to owner-only below, and refused
+    // when another user owns it.
     #[cfg(unix)]
     {
         use std::os::unix::fs::OpenOptionsExt as _;
@@ -198,11 +234,17 @@ pub(super) fn open_append(path: &Path) -> Result<File, ArchiveError> {
     }
     no_follow(&mut options);
     let file = options.open(path).map_err(open_error)?;
-    if is_reparse_point(&file.metadata().map_err(open_error)?) {
+    let meta = file.metadata().map_err(open_error)?;
+    if is_reparse_point(&meta) {
         return Err(ArchiveError::SymlinkRefused {
             path: path.display().to_string(),
         });
     }
+    if !meta.is_file() {
+        return Err(open_error(std::io::Error::other("not a regular file")));
+    }
+    #[cfg(unix)]
+    tighten_to_owner_only(&file, "window archive").map_err(open_error)?;
     Ok(file)
 }
 
@@ -231,7 +273,10 @@ pub(crate) fn open_truncate(path: &Path) -> std::io::Result<File> {
         options.mode(0o600);
     }
     no_follow(&mut options);
-    options.open(path)
+    let file = options.open(path)?;
+    #[cfg(unix)]
+    tighten_to_owner_only(&file, "rollup temporary file")?;
+    Ok(file)
 }
 
 /// Bring an existing file back to owner-only, or refuse it.
@@ -252,8 +297,16 @@ pub(crate) fn open_truncate(path: &Path) -> std::io::Result<File> {
 /// The mode could not be read, or the file is not ours to tighten.
 #[cfg(unix)]
 pub(crate) fn tighten_to_owner_only(file: &File, what: &str) -> std::io::Result<()> {
-    use std::os::unix::fs::PermissionsExt as _;
-    let mode = file.metadata()?.permissions().mode() & 0o777;
+    use std::os::unix::fs::{MetadataExt as _, PermissionsExt as _};
+    let meta = file.metadata()?;
+    // Root can chmod any file, so the failing fchmod alone does not keep
+    // root from writing into a file another user planted.
+    if meta.uid() != current_euid()? {
+        return Err(std::io::Error::other(format!(
+            "{what} belongs to another user, refusing to write to it"
+        )));
+    }
+    let mode = meta.permissions().mode() & 0o777;
     if mode & 0o077 != 0 {
         file.set_permissions(std::fs::Permissions::from_mode(0o600))
             .map_err(|source| {
@@ -519,7 +572,9 @@ fn prune(active: &Path, max_files: u32) -> std::io::Result<()> {
     }
     let prefix = format!("{active_stem}-");
 
-    let mut candidates: Vec<(std::time::SystemTime, PathBuf)> = Vec::new();
+    // Ordered by the stamp in the name, not the mtime a planted file can
+    // set, and only over files this process owns.
+    let mut candidates: Vec<(String, PathBuf)> = Vec::new();
     for entry in std::fs::read_dir(dir)? {
         let entry = entry?;
         let p = entry.path();
@@ -535,22 +590,25 @@ fn prune(active: &Path, max_files: u32) -> std::io::Result<()> {
         let Some(stamp) = rest.strip_suffix(".ndjson") else {
             continue;
         };
-        if !is_rotation_stamp(stamp) {
+        if !is_rotation_stamp(stamp) || !is_owned_regular_file(&p) {
             continue;
         }
-        let mtime = entry
-            .metadata()
-            .and_then(|m| m.modified())
-            .unwrap_or(std::time::UNIX_EPOCH);
-        candidates.push((mtime, p));
+        candidates.push((rotation_sort_key(stamp), p));
     }
-    candidates.sort_by_key(|entry| std::cmp::Reverse(entry.0));
+    candidates.sort_by(|a, b| b.0.cmp(&a.0));
     for (_, path) in candidates.into_iter().skip(max_files as usize) {
         if let Err(err) = std::fs::remove_file(&path) {
             tracing::warn!(path = %path.display(), error = %err, "failed to prune rotated archive");
         }
     }
     Ok(())
+}
+
+/// A stamp that sorts in time order: the fraction padded to its full
+/// width, so `T120000Z` and `T1200005Z` compare by value.
+fn rotation_sort_key(stamp: &str) -> String {
+    let body = stamp.strip_suffix('Z').unwrap_or(stamp);
+    format!("{body:0<24}")
 }
 
 fn is_rotation_stamp(s: &str) -> bool {
@@ -600,8 +658,56 @@ mod tests {
         let err = tighten_to_owner_only(&theirs, "incident archive").unwrap_err();
         let message = err.to_string();
         assert!(
-            message.contains("666") && message.contains("incident archive"),
-            "the refusal names the mode and the file: {message}"
+            message.contains("another user") && message.contains("incident archive"),
+            "the refusal names the owner and the file: {message}"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn open_owned_regular_refuses_devices_fifos_and_other_users_files() {
+        use std::os::unix::fs::MetadataExt as _;
+        let dir = TempDir::new().unwrap();
+        let ours = dir.path().join("ours.ndjson");
+        std::fs::write(&ours, b"{}\n").unwrap();
+        assert!(open_owned_regular(&ours).is_ok());
+        assert!(is_owned_regular_file(&ours));
+        // A device opens without blocking and is refused as not regular.
+        assert!(open_owned_regular(Path::new("/dev/null")).is_err());
+        // A FIFO with no writer would block a plain open forever.
+        let fifo = dir.path().join("fifo.ndjson");
+        if std::process::Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .is_ok_and(|s| s.success())
+        {
+            assert!(open_owned_regular(&fifo).is_err());
+            assert!(!is_owned_regular_file(&fifo));
+        }
+        // A regular file root owns, unless this process is root.
+        let passwd = Path::new("/etc/passwd");
+        let our_uid = std::fs::metadata(&ours).unwrap().uid();
+        if std::fs::metadata(passwd).is_ok_and(|m| m.uid() != our_uid) {
+            assert!(open_owned_regular(passwd).is_err());
+            assert!(!is_owned_regular_file(passwd));
+        }
+    }
+
+    #[test]
+    fn rotation_stamps_sort_in_time_order_whatever_their_fraction() {
+        let mut stamps = [
+            "20260101T120000Z",
+            "20260101T1200005Z",
+            "20251231T235959999Z",
+        ];
+        stamps.sort_by_key(|s| rotation_sort_key(s));
+        assert_eq!(
+            stamps,
+            [
+                "20251231T235959999Z",
+                "20260101T120000Z",
+                "20260101T1200005Z"
+            ]
         );
     }
 

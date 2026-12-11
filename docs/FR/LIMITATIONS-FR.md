@@ -439,13 +439,13 @@ Ces défenses ne comptent que si `json_socket` se trouve dans un répertoire acc
 
 ### Budget payload par connexion sur le socket JSON
 
-`[daemon] max_payload_size` (défaut 1 Mio) plafonne les batches NDJSON individuels soumis au socket JSON. Une seule connexion peut transmettre plusieurs batches avant de se fermer et le daemon tolère jusqu'à 16× `max_payload_size` par connexion avant de tronquer le flux. Avec les valeurs par défaut, cela veut dire qu'une connexion peut transférer jusqu'à 16 Mio de données de traces.
+`[daemon] max_payload_size` (défaut 16 Mio) plafonne les batches NDJSON individuels soumis au socket JSON. Une seule connexion peut transmettre plusieurs batches avant de se fermer et le daemon tolère jusqu'à 16× `max_payload_size` par connexion avant de tronquer le flux. Avec les valeurs par défaut, cela veut dire qu'une connexion peut transférer jusqu'à 256 Mio de données de traces.
 
 Ce facteur prévoit le cas des clients qui émettent beaucoup de petits batches sur une connexion longue durée (par exemple un sidecar qui vide une file d'attente bufferisée après un flush), sans exposer le daemon à un épuisement mémoire provoqué par un attaquant. Un client qui a besoin de plus de 16× la taille de batch configurée doit ouvrir une nouvelle connexion. Le plafond ne peut pas être désactivé.
 
 ### Cap de concurrence sur les handshakes TLS
 
-Chaque listener TLS (OTLP gRPC et OTLP HTTP) limite à 128 les handshakes en vol et les connexions HTTPS actives simultanées. Les handshakes tournent dans des tâches dédiées pour qu'un seul pair figé ne bloque pas la boucle d'accept. Le plafond borne les fds, les buffers rustls et les emplacements de tâches face à un afflux de handshakes. Un timeout de 10s (`TLS_HANDSHAKE_TIMEOUT`) coupe les pairs qui terminent le TCP sans envoyer de `ClientHello`. Le plafond n'est pas configurable et s'aligne sur le budget du socket JSON Unix.
+Le listener OTLP gRPC limite à 128 les handshakes TLS en vol (`TLS_MAX_INFLIGHT`) et refuse un handshake au-delà. Il garde aussi au plus 512 connexions actives, en clair ou TLS (`GRPC_MAX_CONNECTIONS`), ferme à l'accept celle qui dépasse, et envoie un ping HTTP/2 toutes les 30s à chaque connexion, qu'il ferme sans réponse sous 10s, pour qu'un pair inactif ou mort ne garde pas sa place. Chaque connexion est aussi priée de fermer au bout de 2 minutes, puis coupée 10s plus tard, ce qui libère la place d'un pair qui se connecte sans jamais parler HTTP/2. Le listener OTLP HTTP et API compte un handshake dans ses 512 connexions actives, en clair ou TLS (`HTTP_MAX_CONNECTIONS`). Les handshakes tournent dans des tâches dédiées pour qu'un seul pair figé ne bloque pas la boucle d'accept. Les plafonds bornent les fds, les buffers rustls et les emplacements de tâches face à un afflux de handshakes. Un timeout de 10s (`TLS_HANDSHAKE_TIMEOUT`) coupe les pairs qui terminent le TCP sans envoyer de `ClientHello`. Les plafonds ne sont pas configurables, et celui du gRPC s'aligne sur le budget du socket JSON Unix.
 
 ## Sous-commandes query-API : la valeur d'endpoint doit être de confiance
 

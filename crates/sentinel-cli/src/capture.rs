@@ -140,6 +140,7 @@ async fn terminate_tree(child: &mut tokio::process::Child) {
             return;
         }
         eprintln!("Capture: command did not stop on SIGTERM, killing it");
+        // SAFETY: killpg on the same group we created, with a defined signal.
         unsafe {
             libc::killpg(pgid, libc::SIGKILL);
         }

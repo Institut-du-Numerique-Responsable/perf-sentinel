@@ -4,6 +4,39 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking.** HTTP grouping templates drop a URL's `#fragment`, the `;key=value` matrix parameters of its path segments (`;jsessionid=...`), and the userinfo of any `scheme://` authority, not only `http(s)`. All three could carry a token into the template, the finding signature and every report. A finding on such a URL gets a new signature, so an acknowledgment on its old one must be made again.
+- The OTLP gRPC listener takes at most 512 connections at once, plain or TLS, and sends an HTTP/2 keepalive ping every 30 seconds, closing a connection that does not answer within 10. A connection past the cap is closed at accept, and each one is asked to close after two minutes, then dropped ten seconds later, so a peer that connects and sends nothing cannot hold a slot.
+- The daemon refuses a window archive, rollup file or acknowledgment journal another user owns, and writes only to regular files. `disclose` skips, with a warning, an archive file another user owns in a directory it scans.
+- The JSON that `ack`, `query` and `hub` print escapes DEL, C1 controls and text-direction characters as `\uXXXX`, so a value read from a span cannot drive the terminal.
+- A configuration error no longer quotes the offending TOML line, and a URL in a validation error has its credentials removed.
+- SARIF output omits the location of a file path holding a `%`, rather than checking a few encodings: a consumer that decodes the URI could rebuild `../` or an absolute path from any other one.
+- `scripts/check-reference-request.sh` never marks an organisation name proven: the report's author writes the name the report states. A maintainer checks it on every request.
+- CI: a `workflow_dispatch` skips the build when its `ref` input is a `refs/pull/` ref (build a reviewed fork commit by its SHA), checkouts keep no credentials, and the SonarCloud token reaches the scan step only.
+
+### Fixed
+
+- Terminal output of span-controlled strings goes through the sanitizer in the `diff` text report, the `verify-hash` details and errors, the TUI detail and trace list, `explain`, `query`, `disclose`, `hash-bake` and the CLI's top-level errors. `safe_url` also refuses a link holding a text-direction or invisible character.
+- `perf-sentinel capture` checks the `Host` header of its OTLP HTTP listener on a loopback bind, as the daemon does, so a page whose name was rebound to 127.0.0.1 cannot post spans into a capture.
+- The acknowledgments file opens the symlink target it validated, and on Unix checks it opened that file, so a swap between the check and the open cannot redirect it.
+- The query API's large-read limit also covers `/api/findings/{trace_id}`, `/api/explain/{trace_id}` and the incident list.
+- A date at the end of the civil range (`9999-12-31`) no longer panics the time window conversion: it saturates.
+- Rollup rotation sorts its stamps in time order whatever their fractional seconds, so pruning keeps the newest files.
+- `verify-hash --url` caps a fetched attestation or bundle sidecar at 1 MiB, the cap a local one gets, rather than the report's 10 MiB.
+- The Electricity Maps scraper bounds the response body read by its request timeout, so an endpoint that sends headers then stalls no longer holds it.
+- Tempo search fetches each returned trace once and never more than `--max-traces`, whatever the backend answers.
+- The end-of-trace restitch of split SQL spans no longer takes a trace past `max_events_per_trace`.
+- A Hub export batch the Hub refuses for good goes back in halves until the refused finding is alone, and only that one is dropped and muted for the hourly refresh, so one bad finding no longer drops or holds back the rest of its batch. A Hub that keeps flipping its detection `ledger_form` no longer restarts a full resend on every reply: changes after the first wait the pace.
+- Share card verification fails the DNS lookup on a `v=ps1` record that does not parse, a mistyped revocation among them, rather than ignoring it and reading the key as valid. A compact verify-URL payload meets the full payload's rules: one closed calendar period, a before-fix period on the calendar, waste per mille at most 1000, services at most the fixes.
+- PDF extraction refuses an attachment of ours whose `UF` and `F` names differ, or whose name tree key differs from its name, and a PDF holding more than 256 streams: lopdf decodes any stream an xref entry names as an object stream, typed or not.
+- SQL normalization reads strings the standard way for more `db.system` names (`h2database`, `hanadb`, `sap.hana`, `sybase`, `firebird`, `firebirdsql`, `informix`, `edb`), so a value ending in `\` no longer leaves the next literal unmasked.
+- Jaeger ingestion skips array and object tag values without building them, which cut the memory a large response takes.
+- The daily rollup state keeps at most 65,536 endpoints across all services.
+- OTLP conversion reads at most 128 attributes of each ancestor and finds a span's triggering consumer by binary search, so a parent with a huge attribute list or many consumer siblings no longer costs time in the product of its children.
+
+- The pre-decode span and element budget of OTLP HTTP and gRPC no longer loses count on a protobuf group. A group under an unknown field number inside a `ResourceSpans`, `ScopeSpans`, `Span` or attribute made the walk treat that whole message as an opaque string, while prost skipped the group and decoded every span behind it, so one 16 MiB request could carry about 8 million empty spans past the 100,000 cap and exhaust the daemon's memory. The walk now skips a group the way prost does and counts what follows.
+
 ## [0.53.0] - 2026-12-10
 
 ### Added

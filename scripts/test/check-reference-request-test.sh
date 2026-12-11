@@ -446,16 +446,16 @@ run_scenario "accepts_a_signed_report_with_identity_fields" 0 s_signed_ok \
   --has '"signed": true' \
   --called "--expected-identity=${IDENTITY_OK}" --called "--expected-issuer=${ISSUER_OK}" \
   --never '--no-identity-check' \
-  --has '- [x] Organisation name: `Exemple Énergie` is the name in the report' \
+  --has '- [ ] Organisation name: `Exemple Énergie` is the name in the report, which its author writes' \
   --entry '.proofs.report.signed == true and .proofs.report.environments == ["production"]'
 run_scenario "accepts_an_unsigned_report_on_its_content_hash" 0 s_unsigned_report \
   --has '"signed": false' \
   --never '--expected-identity' --never '--no-identity-check' \
   --called '--max-redirs 0' --called '--max-filesize 10485760' --curl-all '--max-time 10' \
-  --has '- [x] Organisation name: `Exemple Énergie` is the name in the report' --lacks 'manual check' \
+  --has '- [ ] Organisation name: `Exemple Énergie` is the name in the report, which its author writes' --has 'manual check' \
   --entry '.since == "2026-07" and .proofs.report.url == "https://www.exemple-energie.fr/perf-sentinel/rapport.json" and .proofs.report.period_from == "2026-07-01" and .proofs.report.period_to == "2026-12-31" and (.proofs | has("card") | not)'
 run_scenario "dates_the_listing_from_the_earliest_period" 0 s_both_proofs \
-  --has '"since": "2026-07"' --has '- [x] Organisation name' --lacks 'manual check' \
+  --has '"since": "2026-07"' --lacks '- [x] Organisation name' --has 'manual check' \
   --entry '.proofs.card.period_from == "2026-09-01" and .proofs.report.period_from == "2026-07-01"'
 
 run_scenario "refuses_without_domain_consent" 1 s_no_consent

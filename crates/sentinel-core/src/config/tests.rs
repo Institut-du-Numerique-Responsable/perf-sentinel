@@ -2196,6 +2196,49 @@ fn validate_http_authority_rejects_empty_host() {
 fn validate_http_authority_rejects_credentials() {
     let err = validate_http_authority("http://user:pass@host/", "test").unwrap_err();
     assert!(err.contains("credentials"));
+    assert!(
+        !err.contains("pass"),
+        "the message must not echo the secret: {err}"
+    );
+}
+
+#[test]
+fn a_non_http_endpoint_error_does_not_echo_its_credentials() {
+    let err = load_from_str("[green.scaphandre]\nendpoint = \"ftp://user:hunter2@host/metrics\"\n")
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("ftp://host/metrics"), "{err}");
+    assert!(!err.contains("hunter2"), "{err}");
+}
+
+#[test]
+fn a_toml_syntax_error_does_not_quote_the_offending_line() {
+    let err = load_from_fragments(&[("a.toml", "[daemon]\nack_api_key = \"hunter2\" x\n")])
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("line 2"), "{err}");
+    assert!(!err.contains("hunter2"), "{err}");
+}
+
+#[test]
+fn a_toml_type_error_does_not_quote_the_value_it_found() {
+    let err = load_from_fragments(&[("a.toml", "[daemon]\nread_api_key = 31415926535\n")])
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("invalid type: integer"), "{err}");
+    assert!(!err.contains("31415926535"), "{err}");
+}
+
+#[test]
+fn a_toml_error_on_a_value_line_names_no_key() {
+    let err = load_from_fragments(&[(
+        "a.toml",
+        "[daemon]\nallowed_hosts = [\n  \"c2VjcmV0dG9rZW4=\" \"x\"\n]\n",
+    )])
+    .unwrap_err()
+    .to_string();
+    assert!(err.contains("line 3"), "{err}");
+    assert!(!err.contains("c2VjcmV0dG9rZW4"), "{err}");
 }
 
 #[test]

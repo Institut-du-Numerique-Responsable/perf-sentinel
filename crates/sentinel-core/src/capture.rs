@@ -292,10 +292,20 @@ fn spawn_grpc(
 
 fn spawn_http(
     listener: tokio::net::TcpListener,
+    listen_addr: &str,
     tx: mpsc::Sender<ExportTraceServiceRequest>,
     metrics: Arc<CaptureMetrics>,
 ) -> tokio::task::JoinHandle<()> {
     let router = otlp_http_router_with_sink(OtlpSink::Raw(tx), MAX_PAYLOAD_BYTES, Some(metrics));
+    // The daemon's DNS-rebinding guard: on a loopback bind, a page whose
+    // name was rebound to 127.0.0.1 cannot post spans into the capture.
+    let router = crate::daemon::host_check::guard(
+        router,
+        &crate::config::DaemonConfig {
+            listen_addr: listen_addr.to_string(),
+            ..crate::config::DaemonConfig::default()
+        },
+    );
     tokio::spawn(async move {
         if let Err(e) = axum::serve(listener, router).await {
             tracing::error!("capture HTTP server error: {e}");
@@ -423,7 +433,12 @@ pub async fn start(cfg: &CaptureConfig) -> Result<Capture, CaptureError> {
     });
 
     let grpc = spawn_grpc(grpc_listener, tx.clone(), Arc::clone(&metrics));
-    let http = spawn_http(http_listener, tx.clone(), Arc::clone(&metrics));
+    let http = spawn_http(
+        http_listener,
+        &cfg.listen_addr,
+        tx.clone(),
+        Arc::clone(&metrics),
+    );
     tracing::info!(
         "capture listening on {}:{} (gRPC) and {}:{} (HTTP), writing {}",
         cfg.listen_addr,

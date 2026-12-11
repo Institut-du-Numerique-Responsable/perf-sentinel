@@ -82,7 +82,10 @@ pub fn cmd_disclose_pdf(args: &Args<'_>) -> i32 {
 }
 
 fn refuse(error: &RenderError) -> i32 {
-    eprintln!("Error: {error}");
+    eprintln!(
+        "Error: {}",
+        sentinel_core::text_safety::sanitize_for_terminal(&error.to_string())
+    );
     finish(error.result(), Some(error.reason()))
 }
 

@@ -11,7 +11,7 @@ fn a_bare_filename_resolves_against_the_current_directory() {
     // own CWD-relative default, on every platform, so this stays out of the
     // unix-only symlink module. `Cargo.toml` is the crate root's own file,
     // so it is under the CWD by construction and needs no fixture.
-    assert!(symlink_stays_in_its_directory(Path::new("Cargo.toml")));
+    assert!(symlink_target_in_its_directory(Path::new("Cargo.toml")).is_some());
 }
 
 #[test]

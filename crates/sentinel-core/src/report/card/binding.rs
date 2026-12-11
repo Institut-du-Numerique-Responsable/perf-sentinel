@@ -147,12 +147,7 @@ pub enum Lookup {
 /// date or a parameter given twice is `None`.
 #[must_use]
 pub fn parse_txt_record(data: &str) -> Option<PublishedKey> {
-    let data = data.trim();
-    let text: String = match data.strip_prefix('"').and_then(|d| d.strip_suffix('"')) {
-        // `a" "b` splits on its quotes into a, the gap, b: keep the strings.
-        Some(inner) => inner.split('"').step_by(2).collect(),
-        None => data.to_owned(),
-    };
+    let text = txt_text(data);
     let mut fields = text.split(';').map(str::trim).filter(|f| !f.is_empty());
     if fields.next()? != "v=ps1" {
         return None;
@@ -186,6 +181,26 @@ pub fn parse_txt_record(data: &str) -> Option<PublishedKey> {
     })
 }
 
+/// The text of a TXT record as a resolver hands it over: bare, in one
+/// level of quotes, or split in quoted strings.
+fn txt_text(data: &str) -> String {
+    let data = data.trim();
+    match data.strip_prefix('"').and_then(|d| d.strip_suffix('"')) {
+        // `a" "b` splits on its quotes into a, the gap, b: keep the strings.
+        Some(inner) => inner.split('"').step_by(2).collect(),
+        None => data.to_owned(),
+    }
+}
+
+/// Whether a TXT record claims to be a `v=ps1` record, parsable or not.
+fn is_ps1_record(data: &str) -> bool {
+    txt_text(data)
+        .split(';')
+        .map(str::trim)
+        .find(|f| !f.is_empty())
+        == Some("v=ps1")
+}
+
 const TXT: u16 = 16;
 const CNAME: u16 = 5;
 /// The longest CNAME chain followed inside one answer.
@@ -193,7 +208,8 @@ const MAX_CNAME_HOPS: usize = 8;
 
 /// Read a DNS-over-HTTPS JSON answer (`application/dns-json`) for the TXT
 /// records of `name`, the full `_perf-sentinel.<domain>`: NXDOMAIN or no
-/// `v=ps1` record is `Absent`, any other failure `Failed`. An answer that
+/// `v=ps1` record is `Absent`, any other failure, a `v=ps1` record that does
+/// not parse included, `Failed`. An answer that
 /// names another question, or a TXT or CNAME record not linked to `name`
 /// through the answer's own CNAME chain, is `Failed`.
 #[must_use]
@@ -204,12 +220,17 @@ pub fn parse_doh_answer(json: &[u8], name: &str) -> Lookup {
         Ok(answer) if !answers_for(&answer, name) => Lookup::Failed,
         Ok(answer) if answer.status == NXDOMAIN => Lookup::Absent,
         Ok(answer) if answer.status == NOERROR => {
-            let keys: Vec<PublishedKey> = answer
-                .answer
-                .iter()
-                .filter(|record| record.kind == TXT)
-                .filter_map(|record| parse_txt_record(&record.data))
-                .collect();
+            // A `v=ps1` record that does not parse, a mistyped revocation
+            // among them, fails the lookup: skipping it would read a revoked
+            // key as still valid.
+            let mut keys = Vec::new();
+            for record in answer.answer.iter().filter(|record| record.kind == TXT) {
+                match parse_txt_record(&record.data) {
+                    Some(key) => keys.push(key),
+                    None if is_ps1_record(&record.data) => return Lookup::Failed,
+                    None => {}
+                }
+            }
             if keys.is_empty() {
                 Lookup::Absent
             } else {
@@ -586,6 +607,17 @@ mod tests {
             ACME,
         );
         assert_eq!(found, Lookup::Found(vec![key("2026-10-30", None, None)]));
+        // A revocation with a typo must not leave the key standing.
+        assert_eq!(
+            parse_doh_answer(
+                br#"{"Status":0,"Answer":[
+                    {"name":"_perf-sentinel.acme.fr","type":16,"TTL":300,"data":"\"v=ps1; k=ps1:AAAAAAAAAAAAAAAAAAAAAA; from=2026-10-30\""},
+                    {"name":"_perf-sentinel.acme.fr","type":16,"TTL":300,"data":"\"v=ps1; k=ps1:AAAAAAAAAAAAAAAAAAAAAA; from=2026-10-30; revoked=2026-13-01\""}
+                ]}"#,
+                ACME
+            ),
+            Lookup::Failed
+        );
         for failed in [
             &b"garbage"[..],
             br#"{"Status":2}"#,
