@@ -5,7 +5,7 @@
 
 use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
@@ -900,8 +900,8 @@ fn cli_tempo_report_says_when_a_signal_cut_the_reads() {
         .args(["--format", "json", "--endpoint"])
         .arg(format!("http://127.0.0.1:{port}"))
         .env("RUST_LOG", "sentinel_core::ingest::tempo=debug")
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
         .spawn()
         .expect("run the binary");
     // Held open to the end: a closed pipe would make the child's next log line

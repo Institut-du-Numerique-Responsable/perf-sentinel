@@ -1482,7 +1482,7 @@ fn shared_burst_inside_one_stratum_is_not_published() {
     let ab = tested.iter().find(|c| c.key.source.service == "svc-a");
     assert_eq!(ab.map(|c| c.co_occurrences), Some(6));
     // The same counts under the global test would pass.
-    let global = stats::Stratum {
+    let global = Stratum {
         sources: 6,
         targets: 6,
         width_ms: 600_000,

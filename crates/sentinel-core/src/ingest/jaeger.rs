@@ -149,12 +149,6 @@ impl<'de> Deserialize<'de> for TagValue {
             fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
                 f.write_str("a tag value")
             }
-            fn visit_str<E>(self, v: &str) -> Result<TagValue, E> {
-                Ok(TagValue(Some(v.to_owned())))
-            }
-            fn visit_string<E>(self, v: String) -> Result<TagValue, E> {
-                Ok(TagValue(Some(v)))
-            }
             fn visit_bool<E>(self, v: bool) -> Result<TagValue, E> {
                 Ok(TagValue(Some(v.to_string())))
             }
@@ -169,6 +163,12 @@ impl<'de> Deserialize<'de> for TagValue {
                 Ok(TagValue(
                     serde_json::Number::from_f64(v).map(|n| n.to_string()),
                 ))
+            }
+            fn visit_str<E>(self, v: &str) -> Result<TagValue, E> {
+                Ok(TagValue(Some(v.to_owned())))
+            }
+            fn visit_string<E>(self, v: String) -> Result<TagValue, E> {
+                Ok(TagValue(Some(v)))
             }
             fn visit_unit<E>(self) -> Result<TagValue, E> {
                 Ok(TagValue(Some("null".to_owned())))

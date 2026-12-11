@@ -465,11 +465,11 @@ mod tests {
     fn days_at_the_ends_of_the_civil_range_saturate_instead_of_panicking() {
         let last = jiff::civil::date(9999, 12, 31);
         let first = jiff::civil::date(-9999, 1, 1);
-        assert_eq!(super::utc_end_of_day(last), jiff::Timestamp::MAX);
-        assert_eq!(super::utc_midnight(last), jiff::Timestamp::MAX);
-        assert_eq!(super::utc_midnight(first), jiff::Timestamp::MIN);
+        assert_eq!(utc_end_of_day(last), jiff::Timestamp::MAX);
+        assert_eq!(utc_midnight(last), jiff::Timestamp::MAX);
+        assert_eq!(utc_midnight(first), jiff::Timestamp::MIN);
         assert_eq!(
-            super::utc_midnight(jiff::civil::date(2026, 1, 2)).to_string(),
+            utc_midnight(jiff::civil::date(2026, 1, 2)).to_string(),
             "2026-01-02T00:00:00Z"
         );
     }

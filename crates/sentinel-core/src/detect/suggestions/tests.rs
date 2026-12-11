@@ -1529,7 +1529,7 @@ fn every_table_entry_is_reachable_from_a_real_semconv_value() {
         );
     }
     // Every system in the table, future ones included, must be reachable.
-    let reachable: std::collections::HashSet<_> = [
+    let reachable: HashSet<_> = [
         "kafka", "rabbitmq", "aws_sqs", "aws.sqs", "pulsar", "nats", "jms",
     ]
     .iter()

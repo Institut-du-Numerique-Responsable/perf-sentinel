@@ -1271,7 +1271,7 @@ fn toml_error_summary(error: &toml::de::Error) -> String {
 /// A serde type error quotes the value it found (`invalid type: integer
 /// `12345`, expected a string`), a secret typed unquoted among them: keep
 /// its kind only. The last `, expected ` is serde's, whatever the value holds.
-fn without_found_value(message: &str) -> std::borrow::Cow<'_, str> {
+fn without_found_value(message: &str) -> Cow<'_, str> {
     for prefix in ["invalid type: ", "invalid value: "] {
         if let Some((found, expected)) = message
             .strip_prefix(prefix)
