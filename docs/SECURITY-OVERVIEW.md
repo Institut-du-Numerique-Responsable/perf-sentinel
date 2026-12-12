@@ -1,6 +1,6 @@
 # Security overview
 
-This page gathers, for a security review, what Perf Sentinel and its companion service [PerfSentinelHub](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub) expose, send, store and sign. Each statement gives the default and what is left to the operator, and points to the document that details it. Engine facts are checked against 0.53.0, Hub facts against Hub 0.3.4.
+This page gathers, for a security review, what Perf Sentinel and its companion service [PerfSentinelHub](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub) expose, send, store and sign. Each statement gives the default and what is left to the operator, and points to the document that details it. Engine facts are checked against 0.54.0, Hub facts against Hub 0.3.4.
 
 Perf Sentinel is a single self-hosted binary that analyzes OpenTelemetry traces, in CI or as a daemon (`watch`). The Hub is an optional self-hosted service that keeps the history of findings across a fleet of daemons. Neither is a SaaS, and neither sends usage telemetry.
 
