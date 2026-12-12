@@ -29,7 +29,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Git ref (tag/branch/SHA) to check out and build. Defaults to the dispatch ref.'
+        description: 'Git ref (tag/branch/SHA) to check out and build, not a refs/pull/ ref: give a fork commit by its SHA. Defaults to the dispatch ref.'
         required: false
         type: string
 
@@ -92,20 +92,18 @@ jobs:
     # Fork PRs don't have access to secrets (pull_request event), but can still
     # abuse compute. Maintainer can trigger CI manually after reviewing the code
     # via workflow_dispatch (which is itself maintainer-only via repo permissions).
+    # A dispatch never builds a `refs/pull/` ref: the fork can push to it
+    # after the review. Build the reviewed fork commit by its SHA instead.
     if: >-
       !cancelled()
       && needs.changes.outputs.code != 'false'
       && (github.event_name == 'push'
-      || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'workflow_dispatch' && !contains(inputs.ref, 'pull/'))
       || github.event.pull_request.head.repo.full_name == github.repository)
     permissions:
       contents: read
       # Required to upload the Clippy SARIF report to GitHub Code Scanning.
       security-events: write
-    env:
-      # Exposed at the job level so downstream steps can gate on `env.SONAR_TOKEN != ''`.
-      # Dependabot PRs do not receive repo secrets, so the scan step skips itself.
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -114,6 +112,7 @@ jobs:
           # ref instead of the dispatch ref. Falls back to the default
           # checkout behavior (github.ref) for push and pull_request.
           ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
 
       # No `toolchain:` input so the action installs what `rust-toolchain.toml`
       # declares (passing one makes it ignore the file). RUSTFLAGS is already
@@ -190,8 +189,15 @@ jobs:
         run: |
           echo "value=$(awk -F'"' '/^version = / {print $2; exit}' Cargo.toml)" >> "$GITHUB_OUTPUT"
 
+      # The token reaches the scan step only, not the build and test steps
+      # that run the checked-out code. Dependabot PRs do not receive repo
+      # secrets, so the scan step skips itself.
+      - name: Check for a SonarCloud token
+        id: sonar
+        run: echo "present=${{ secrets.SONAR_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
+
       - name: SonarCloud Scan
-        if: env.SONAR_TOKEN != ''
+        if: steps.sonar.outputs.present == 'true'
         # The 40-hex value below is the action's git SHA pin (Dependabot-managed),
         # not a credential. The real secret, SONAR_TOKEN, comes from secrets. The
         # SAST "SonarQube Docs API key" hit is a false positive on the SHA pin.
@@ -201,6 +207,7 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
           args: -Dsonar.projectVersion=${{ steps.workspace_version.outputs.value }}
 
@@ -219,7 +226,7 @@ jobs:
       !cancelled()
       && needs.changes.outputs.code != 'false'
       && (github.event_name == 'push'
-      || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'workflow_dispatch' && !contains(inputs.ref, 'pull/'))
       || github.event.pull_request.head.repo.full_name == github.repository)
     permissions:
       contents: read
@@ -227,6 +234,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
 
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
         with:
@@ -285,7 +293,7 @@ jobs:
       !cancelled()
       && needs.changes.outputs.code != 'false'
       && (github.event_name == 'push'
-      || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'workflow_dispatch' && !contains(inputs.ref, 'pull/'))
       || github.event.pull_request.head.repo.full_name == github.repository)
     permissions:
       contents: read
@@ -293,6 +301,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
 
       # The Playwright image ships node + browsers but not a C toolchain.
       # `cargo build` (ring's build.rs) needs cc and perl.
@@ -343,7 +352,7 @@ jobs:
     # a doc being the obvious way, so this one runs on every pull request.
     if: >-
       github.event_name == 'push'
-      || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'workflow_dispatch' && !contains(inputs.ref, 'pull/'))
       || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
@@ -353,6 +362,7 @@ jobs:
           # Full history so the CLI re-audits every commit on each run.
           fetch-depth: 0
           ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
 
       - name: Run Gitleaks on full history
         run: |

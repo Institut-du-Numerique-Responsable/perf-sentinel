@@ -17,10 +17,14 @@ use super::{DaemonError, TlsConfigError};
 /// slowloris-style resource exhaustion.
 const TLS_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 
-/// Cap on concurrent in-flight TLS handshakes and live HTTPS connections.
+/// Cap on concurrent in-flight TLS handshakes of the OTLP gRPC listener,
+/// under its cap on live connections (`GRPC_MAX_CONNECTIONS`).
+/// A permit lasts until the handshake ends and its stream is handed over,
+/// not for the connection, and a handshake past the cap is refused.
 /// Bounds fds, rustls buffers and task slots against handshake floods
 /// where many peers complete TCP then stall on `ClientHello`. Same
-/// budget as the Unix JSON socket listener.
+/// budget as the Unix JSON socket listener. The HTTP listener counts its
+/// handshakes against `HTTP_MAX_CONNECTIONS` instead.
 const TLS_MAX_INFLIGHT: usize = 128;
 
 /// Cap on live connections of the OTLP HTTP and API listener, plain or
@@ -28,10 +32,23 @@ const TLS_MAX_INFLIGHT: usize = 128;
 /// exporting pod keeps one keep-alive connection open.
 const HTTP_MAX_CONNECTIONS: usize = 512;
 
+/// Cap on live connections of the OTLP gRPC listener, plain or TLS, held
+/// from the accept until tonic drops the connection. The same budget as
+/// the HTTP listener, for the same keep-alive exporters.
+const GRPC_MAX_CONNECTIONS: usize = 512;
+
 /// A stream that is either a plain TCP connection or a TLS-wrapped one.
 /// Implements `AsyncRead + AsyncWrite` so tonic and hyper can use it
 /// transparently without knowing whether TLS is active.
-pub(super) enum MaybeTlsStream {
+///
+/// It carries the listener's connection permit, so a slot frees when tonic
+/// drops the connection, not when the handshake ends.
+pub(super) struct MaybeTlsStream {
+    io: Io,
+    _permit: tokio::sync::OwnedSemaphorePermit,
+}
+
+enum Io {
     Plain(tokio::net::TcpStream),
     Tls(Box<tokio_rustls::server::TlsStream<tokio::net::TcpStream>>),
 }
@@ -42,9 +59,9 @@ impl AsyncRead for MaybeTlsStream {
         cx: &mut Context<'_>,
         buf: &mut ReadBuf<'_>,
     ) -> Poll<std::io::Result<()>> {
-        match self.get_mut() {
-            Self::Plain(s) => Pin::new(s).poll_read(cx, buf),
-            Self::Tls(s) => Pin::new(s).poll_read(cx, buf),
+        match &mut self.get_mut().io {
+            Io::Plain(s) => Pin::new(s).poll_read(cx, buf),
+            Io::Tls(s) => Pin::new(s).poll_read(cx, buf),
         }
     }
 }
@@ -55,23 +72,23 @@ impl AsyncWrite for MaybeTlsStream {
         cx: &mut Context<'_>,
         buf: &[u8],
     ) -> Poll<std::io::Result<usize>> {
-        match self.get_mut() {
-            Self::Plain(s) => Pin::new(s).poll_write(cx, buf),
-            Self::Tls(s) => Pin::new(s).poll_write(cx, buf),
+        match &mut self.get_mut().io {
+            Io::Plain(s) => Pin::new(s).poll_write(cx, buf),
+            Io::Tls(s) => Pin::new(s).poll_write(cx, buf),
         }
     }
 
     fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<std::io::Result<()>> {
-        match self.get_mut() {
-            Self::Plain(s) => Pin::new(s).poll_flush(cx),
-            Self::Tls(s) => Pin::new(s).poll_flush(cx),
+        match &mut self.get_mut().io {
+            Io::Plain(s) => Pin::new(s).poll_flush(cx),
+            Io::Tls(s) => Pin::new(s).poll_flush(cx),
         }
     }
 
     fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<std::io::Result<()>> {
-        match self.get_mut() {
-            Self::Plain(s) => Pin::new(s).poll_shutdown(cx),
-            Self::Tls(s) => Pin::new(s).poll_shutdown(cx),
+        match &mut self.get_mut().io {
+            Io::Plain(s) => Pin::new(s).poll_shutdown(cx),
+            Io::Tls(s) => Pin::new(s).poll_shutdown(cx),
         }
     }
 }
@@ -81,9 +98,9 @@ impl tonic::transport::server::Connected for MaybeTlsStream {
     type ConnectInfo = std::net::SocketAddr;
 
     fn connect_info(&self) -> Self::ConnectInfo {
-        match self {
-            Self::Plain(s) => s.peer_addr().unwrap_or_else(|_| ([0, 0, 0, 0], 0).into()),
-            Self::Tls(s) => s
+        match &self.io {
+            Io::Plain(s) => s.peer_addr().unwrap_or_else(|_| ([0, 0, 0, 0], 0).into()),
+            Io::Tls(s) => s
                 .get_ref()
                 .0
                 .peer_addr()
@@ -108,6 +125,9 @@ pub(super) fn tls_tcp_incoming(
     // TLS_MAX_INFLIGHT tasks plus fds plus rustls buffers for
     // TLS_HANDSHAKE_TIMEOUT each.
     let semaphore = Arc::new(tokio::sync::Semaphore::new(TLS_MAX_INFLIGHT));
+    // Live connections, refused past the cap rather than queued, so held
+    // connections cannot pile up to the fd limit.
+    let connections = Arc::new(tokio::sync::Semaphore::new(GRPC_MAX_CONNECTIONS));
 
     tokio::spawn(async move {
         loop {
@@ -118,9 +138,17 @@ pub(super) fn tls_tcp_incoming(
                     continue;
                 }
             };
-            // Plain-TCP path stays inline: no handshake, no DoS surface.
+            let Ok(conn_permit) = connections.clone().try_acquire_owned() else {
+                tracing::debug!("gRPC connection from {addr} refused, pool full");
+                continue;
+            };
+            // Plain-TCP path stays inline: no handshake to wait on.
             let Some(acceptor) = tls_acceptor.clone() else {
-                if tx.send(Ok(MaybeTlsStream::Plain(tcp))).await.is_err() {
+                let stream = MaybeTlsStream {
+                    io: Io::Plain(tcp),
+                    _permit: conn_permit,
+                };
+                if tx.send(Ok(stream)).await.is_err() {
                     break; // receiver dropped
                 }
                 continue;
@@ -138,7 +166,10 @@ pub(super) fn tls_tcp_incoming(
             tokio::spawn(async move {
                 let stream =
                     match tokio::time::timeout(TLS_HANDSHAKE_TIMEOUT, acceptor.accept(tcp)).await {
-                        Ok(Ok(tls)) => MaybeTlsStream::Tls(Box::new(tls)),
+                        Ok(Ok(tls)) => MaybeTlsStream {
+                            io: Io::Tls(Box::new(tls)),
+                            _permit: conn_permit,
+                        },
                         Ok(Err(e)) => {
                             tracing::debug!("TLS handshake failed from {addr}: {e}");
                             drop(permit);

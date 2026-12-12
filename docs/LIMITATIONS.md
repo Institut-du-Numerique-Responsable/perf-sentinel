@@ -428,13 +428,13 @@ These defenses only matter when `json_socket` lives in a directory writeable by 
 
 ### JSON socket per-connection payload budget
 
-`[daemon] max_payload_size` (default 1 MiB) caps individual NDJSON batches submitted through the JSON socket. A single connection may stream multiple batches before closing and the daemon tolerates up to 16× `max_payload_size` per connection before truncating the stream. At the default setting this means one connection can transfer up to 16 MiB of trace data.
+`[daemon] max_payload_size` (default 16 MiB) caps individual NDJSON batches submitted through the JSON socket. A single connection may stream multiple batches before closing and the daemon tolerates up to 16× `max_payload_size` per connection before truncating the stream. At the default setting this means one connection can transfer up to 256 MiB of trace data.
 
 The factor accommodates clients that emit many small batches over a single long-lived connection (e.g. a sidecar shipping a buffered queue after a flush), without exposing the daemon to memory exhaustion from an attacker. A client that needs more than 16× the configured batch size should open a new connection. The cap cannot be disabled.
 
 ### TLS handshake concurrency cap
 
-Each TLS listener (OTLP gRPC and OTLP HTTP) caps concurrent in-flight handshakes and live HTTPS connections at 128. Handshakes run in dedicated tasks so a single stalled peer cannot block the accept loop. The cap bounds fds, rustls buffers and task slots against a handshake flood. A 10s handshake timeout (`TLS_HANDSHAKE_TIMEOUT`) drops peers that complete TCP but never send a `ClientHello`. The cap is not configurable and mirrors the Unix JSON socket listener budget.
+The OTLP gRPC listener caps concurrent in-flight TLS handshakes at 128 (`TLS_MAX_INFLIGHT`) and refuses a handshake past the cap. It also holds at most 512 live connections, plain or TLS (`GRPC_MAX_CONNECTIONS`), closing one past the cap at accept, and pings each connection every 30s over HTTP/2, closing it when no answer comes within 10s, so idle or dead peers do not keep their slot. Each connection is also asked to close after 2 minutes and dropped 10s later, which frees the slot of a peer that connects and never speaks HTTP/2. The OTLP HTTP and API listener counts a handshake against its 512 live connections, plain or TLS (`HTTP_MAX_CONNECTIONS`). Handshakes run in dedicated tasks so a single stalled peer cannot block the accept loop. The caps bound fds, rustls buffers and task slots against a handshake flood. A 10s handshake timeout (`TLS_HANDSHAKE_TIMEOUT`) drops peers that complete TCP but never send a `ClientHello`. The caps are not configurable, and the gRPC one mirrors the Unix JSON socket listener budget.
 
 ## Query-API subcommands: endpoint value must be trusted
 

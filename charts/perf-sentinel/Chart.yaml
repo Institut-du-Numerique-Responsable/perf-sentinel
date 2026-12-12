@@ -6,8 +6,8 @@ description: |
   pool saturation, serialized parallelizable calls, fanout. Scores I/O
   intensity per endpoint (GreenOps).
 type: application
-version: 0.53.0
-appVersion: "0.53.0"
+version: 0.54.0
+appVersion: "0.54.0"
 kubeVersion: ">=1.24.0-0"
 home: https://github.com/Institut-du-Numerique-Responsable/perf-sentinel
 icon: https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/logo/logo-horizontal.svg
@@ -37,10 +37,10 @@ annotations:
       url: https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/docs/HELM-DEPLOYMENT.md
   artifacthub.io/changes: |
     - kind: changed
-      description: "appVersion 0.53.0. An N+1 loop longer than window_duration_ms is now reported: the window bounds the pause between two occurrences, and the groups still dropped are counted in perf_sentinel_n_plus_one_window_dropped_total. Spring Boot services traced through Micrometer get exact URL templates, their route as source endpoint, Pulsar, RabbitMQ and JMS publishes and listeners, and Hibernate loops read as n_plus_one_sql. Some finding signatures change, so acknowledgments of those findings need a new look. No chart value or template changes."
+      description: "appVersion 0.54.0. Security hardening from an audit. The OTLP gRPC listener takes at most 512 connections, sends HTTP/2 keepalive pings and closes a connection after two minutes; exporters reconnect. The daemon refuses an archive, rollup or acknowledgment file another user owns. URL fragments, matrix parameters and userinfo leave the HTTP templates, so the findings of such URLs get new signatures and their acknowledgments need a new look. No chart value or template changes."
   artifacthub.io/images: |
     - name: perf-sentinel
-      image: ghcr.io/institut-du-numerique-responsable/perf-sentinel:0.53.0
+      image: ghcr.io/institut-du-numerique-responsable/perf-sentinel:0.54.0
       platforms:
         - linux/amd64
         - linux/arm64

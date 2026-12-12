@@ -1,6 +1,6 @@
 # Security overview
 
-This page gathers, for a security review, what Perf Sentinel and its companion service [PerfSentinelHub](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub) expose, send, store and sign. Each statement gives the default and what is left to the operator, and points to the document that details it. Facts are checked against the engine at 0.25.4 and the Hub at 0.3.4.
+This page gathers, for a security review, what Perf Sentinel and its companion service [PerfSentinelHub](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub) expose, send, store and sign. Each statement gives the default and what is left to the operator, and points to the document that details it. Engine facts are checked against 0.53.0, Hub facts against Hub 0.3.4.
 
 Perf Sentinel is a single self-hosted binary that analyzes OpenTelemetry traces, in CI or as a daemon (`watch`). The Hub is an optional self-hosted service that keeps the history of findings across a fleet of daemons. Neither is a SaaS, and neither sends usage telemetry.
 
@@ -25,7 +25,7 @@ Perf Sentinel is a single self-hosted binary that analyzes OpenTelemetry traces,
 
 ### Inbound
 
-The engine daemon listens on OTLP gRPC `4317` and OTLP HTTP `4318`. The query API (`/api/*`), `/metrics` and `/health` are served on the same `4318` listener, so a firewall rule or a NetworkPolicy cannot let traces in while keeping the query API closed. A local JSON socket (`/tmp/perf-sentinel.sock` by default) is created with mode `0600`, and the daemon refuses to start when another user's entry already sits at that path. The `capture` command receives OTLP the same way, on `127.0.0.1` by default. The other commands listen on nothing.
+The engine daemon listens on OTLP gRPC `4317` and OTLP HTTP `4318`. The query API (`/api/*`), `/metrics` and `/health` are served on the same `4318` listener, so a firewall rule or a NetworkPolicy cannot let OTLP HTTP traces in while keeping the query API closed. A local JSON socket (`/tmp/perf-sentinel.sock` by default) is created with mode `0600`, and the daemon refuses to start when another user's entry already sits at that path. The `capture` command receives OTLP the same way, on `127.0.0.1` by default. The other commands listen on nothing.
 
 The binary binds to `127.0.0.1` by default and logs a warning on any other address. The Helm chart sets `0.0.0.0`, which a pod needs behind its Service, and moves access control to the Service and to the chart's NetworkPolicy, which is off by default.
 
@@ -33,7 +33,7 @@ The Hub listens on plain HTTP `8080`. TLS is expected at the ingress.
 
 ### Outbound
 
-The engine makes no outbound call unless the configuration or the command line names a destination:
+The engine makes no outbound call unless the configuration or the command line asks for one:
 
 | Destination                                                                              | What triggers it                                                             |
 |------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
@@ -49,9 +49,10 @@ The engine makes no outbound call unless the configuration or the command line n
 | em6 (`api.em6.co.nz`)                                                                     | A `[green.em6]` section                                                      |
 | Tempo, Jaeger, Victoria Traces                                                           | The `tempo` and `jaeger-query` commands                                      |
 | Prometheus                                                                               | `pg-stat` and `mysql-stat` with `--prometheus`                               |
-| PerfSentinelHub                                                                          | `[daemon.hub_export] enabled = true`                                         |
+| PerfSentinelHub                                                                          | `[daemon.hub_export] enabled = true`, the `login`, `logout` and `hub` commands |
 | A running daemon                                                                         | The `query`, `ack` and TUI commands                                          |
 | An HTTPS URL                                                                             | `verify-hash --url`                                                          |
+| A DNS-over-HTTPS resolver (`cloudflare-dns.com` by default) and the card's domain        | `verify-card --online`, `--doh` naming another resolver                      |
 | Local processes                                                                          | `verify-hash` runs `cosign` and `gh`, `capture` runs the command you give it |
 
 Reference data (carbon intensities, power tables) is compiled into the binary and never fetched at runtime.
@@ -86,7 +87,7 @@ These are never authenticated, whatever the configuration:
 - OTLP ingest, gRPC and HTTP.
 - `/metrics` and `/health`.
 
-The read endpoints `/api/findings`, `/api/findings/{trace_id}`, `/api/explain/{id}`, `/api/correlations`, `/api/status`, `/api/config`, `/api/energy` and `/api/export/report` are open by default. `[daemon] require_read_key = true` puts them, and every other `GET` of the query API, behind `[daemon] read_api_key` or the write key the route's handler accepts ([Read gate](QUERY-API.md#read-gate)). Every reader then needs the key, the Hub, Grafana, `perf-sentinel query`, the live HTML report and the JetBrains plugin among them, so do not turn it on for a daemon developers' IDEs read before the plugin installed there sends a per-endpoint credential.
+The read endpoints `/api/findings`, `/api/findings/{trace_id}`, `/api/explain/{trace_id}`, `/api/correlations`, `/api/detections`, `/api/status`, `/api/config`, `/api/energy` and `/api/export/report` are open by default. `[daemon] require_read_key = true` puts them, and every other `GET` of the query API, behind `[daemon] read_api_key` or the write key the route's handler accepts ([Read gate](QUERY-API.md#read-gate)). Every reader then needs the key, the Hub, Grafana, `perf-sentinel query`, the live HTML report and the JetBrains plugin among them, so do not turn it on for a daemon developers' IDEs read before the plugin installed there sends a per-endpoint credential.
 
 The daemon trusts its trace senders. This is the stated threat model: [No authentication](LIMITATIONS.md#no-authentication-tls-available-auth-not-built-in).
 
@@ -114,7 +115,7 @@ Details: [Hub authentication](https://github.com/Institut-du-Numerique-Responsab
 ## Hardening
 
 **Engine code.**
-- The core library carries `#![forbid(unsafe_code)]`. The CLI holds four `unsafe` blocks, all `libc` calls (`killpg` to stop a captured process group, `getrusage` for `bench`).
+- The core library carries `#![forbid(unsafe_code)]`. The CLI holds six `unsafe` blocks, all for `libc`: two `killpg` calls to stop a captured process group, `getrlimit` and `setrlimit` for `--memory-limit-mib`, and the zeroed buffer and `getrusage` call of `bench` on macOS.
 - On musl, the allocator is `mimalloc`, and the TLS stack (`ring`) includes C and assembly.
 - Clippy runs in pedantic mode with warnings as errors, and CodeQL analyzes the Rust code.
 - The SQL normalizer, the JSON ingest and the disclosure PDF reader have fuzzing targets in `fuzz/`. CI runs them for 20 minutes each every week, and for 2 minutes on pull requests that touch them.
@@ -124,8 +125,8 @@ Details: [Hub authentication](https://github.com/Institut-du-Numerique-Responsab
 - Payloads are capped at 16 MiB, compressed and decompressed (`max_payload_size`).
 - Concurrency is capped: 32 OTLP HTTP requests, 32 gRPC requests, 256 gRPC streams and 128 socket connections.
 - A request times out after one minute.
-- A response holds at most 1,000 rows.
-- TLS handshakes time out after 10 s, with at most 128 in flight.
+- `/api/findings`, `/api/correlations` and `/api/acks` answer at most 1,000 rows, `/api/detections` 5,000, `/api/incidents` 100 incidents, and `/api/export/report` `max_export_findings` findings (1,000 by default, 100,000 at most).
+- TLS handshakes time out after 10 s. At most 128 are in flight on `4317`; on `4318` they count against the 512 live connections of that listener. `4317` holds 512 live connections too, plain or TLS, drops a connection that misses an HTTP/2 keepalive ping, and closes each one after 2 minutes.
 - Memory admission control (cgroup v2) is opt-in.
 - There is no per-client rate limiting.
 
@@ -142,7 +143,7 @@ Details: [Hub authentication](https://github.com/Institut-du-Numerique-Responsab
 - drop all capabilities and disallow privilege escalation
 - apply the `RuntimeDefault` seccomp profile
 
-The engine chart also disables the service account token. Its NetworkPolicy template is off by default and, once enabled, opens `4317` and `4318` together, so any pod allowed to send traces can also read the query API. The Hub chart ships no NetworkPolicy and no Ingress.
+The engine chart also disables the service account token. Its NetworkPolicy template is off by default. Once enabled, it admits each list of peers on both ports (`networkPolicy.ingress`), on `4317` only (`ingress.otlpGrpc`) or on `4318` only (`ingress.http`), so a gRPC sender can be kept off the query API. An OTLP HTTP sender still reaches it, since the API shares `4318`. The Hub chart ships no NetworkPolicy and no Ingress.
 
 ## Supply chain
 
@@ -190,7 +191,7 @@ Both projects take reports through GitHub private vulnerability reporting.
 ## Deployment recommendations
 
 1. Keep OTLP ingestion on a trusted network. The daemon trusts its senders.
-2. Enable the engine chart's NetworkPolicy with namespace or pod selectors. To keep the query API from everything that sends traces, put a reverse proxy in front of `4318` that filters `/api/*`.
+2. Enable the engine chart's NetworkPolicy with namespace or pod selectors. To keep the query API from the trace senders, admit gRPC senders under `networkPolicy.ingress.otlpGrpc`, and put a reverse proxy that filters `/api/*` in front of `4318` for OTLP HTTP senders.
 3. If you use acks, set `PERF_SENTINEL_ACK_API_KEY` from a Secret. Without it, anyone who reaches the port can acknowledge a finding.
 4. Encrypt the traffic with `tls_cert_path` and `tls_key_path` in `[daemon]`, a service mesh or the ingress.
 5. For the Hub, turn on `hub.auth`, terminate TLS and add the security headers at the ingress, and write a NetworkPolicy, since the chart ships none.

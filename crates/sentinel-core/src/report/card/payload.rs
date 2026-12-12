@@ -1099,11 +1099,18 @@ fn check_compact(compact: &CompactPayload) -> Result<(), CardError> {
         .map(|(angle, _)| *angle)
         .ok_or_else(|| malformed(format!("unknown angle {:?}", compact.a)))?;
     let (kind, from, to) = &compact.p;
-    if !KIND_LETTERS.iter().any(|(_, letter)| letter == kind) || from > to {
-        return Err(malformed("p is not [kind letter, from day, to day]"));
+    let kind = KIND_LETTERS
+        .iter()
+        .find(|(_, letter)| letter == kind)
+        .map(|(kind, _)| *kind)
+        .ok_or_else(|| malformed("p is not [kind letter, from day, to day]"))?;
+    // The rules the full payload meets: one closed calendar period.
+    let calendar = |from: u32, to: u32| period_holding(kind, from) == Some((from, to));
+    if !calendar(*from, *to) || *to >= compact.g {
+        return Err(malformed("p is not one closed calendar period"));
     }
     if let Some((r_from, r_to)) = compact.r
-        && (angle == Angle::Curve || r_from > r_to || r_to > *to)
+        && (angle == Angle::Curve || !calendar(r_from, r_to) || r_to > *to)
     {
         return Err(malformed("r is not a before-fix period of this card"));
     }
@@ -1115,6 +1122,15 @@ fn check_compact(compact: &CompactPayload) -> Result<(), CardError> {
     };
     if !allowed {
         return Err(malformed(format!("f keys {keys:?} do not fit the angle")));
+    }
+    let f = |key: &str| compact.f.get(key).copied().unwrap_or(0);
+    let values_ok = match angle {
+        Angle::Story => true,
+        Angle::Curve => f("w") <= 1000 && f("x") <= 1000,
+        Angle::Collective => (1..=f("n")).contains(&f("e")),
+    };
+    if !values_ok {
+        return Err(malformed("f values are out of range for the angle"));
     }
     compact.d.as_deref().map_or(Ok(()), check_domain)?;
     check_public_key(&compact.k)
@@ -1596,6 +1612,27 @@ mod tests {
         }
         let v1 = parse_full_payload(&as_signed_v1(&story(), false)).expect("a v1 payload");
         assert_eq!(compact_of(&v1).expect("compact").v, 1);
+    }
+
+    #[test]
+    fn a_compact_payload_meets_the_full_payload_rules() {
+        let good = compact_of(&payloads(&story()).0).expect("compact");
+        assert!(check_compact(&good).is_ok());
+        let mut open = good.clone();
+        open.g = open.p.2;
+        let mut shifted = good.clone();
+        shifted.p.1 += 1;
+        let collective = compact_of(&payloads(&collective_input()).0).expect("compact");
+        let mut more_services = collective.clone();
+        more_services
+            .f
+            .insert("e".to_owned(), more_services.f["n"] + 1);
+        let curve = compact_of(&payloads(&curve_input()).0).expect("compact");
+        let mut over = curve.clone();
+        over.f.insert("w".to_owned(), 1001);
+        for bad in [open, shifted, more_services, over] {
+            assert!(check_compact(&bad).is_err(), "{bad:?}");
+        }
     }
 
     #[test]

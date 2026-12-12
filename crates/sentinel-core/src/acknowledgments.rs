@@ -199,7 +199,7 @@ pub fn enrich_with_signatures(findings: &mut [Finding]) {
     }
 }
 
-/// True when a symlink resolves to a target under its own directory.
+/// The target of a symlink when it resolves under the link's own directory.
 ///
 /// Refusing every symlink would make the file unusable from a Kubernetes
 /// `ConfigMap`, which is the obvious way to ship it: the `kubelet` writes the
@@ -211,7 +211,7 @@ pub fn enrich_with_signatures(findings: &mut [Finding]) {
 /// guards against: a hostile link dropped in a CI working tree, aimed at a
 /// sensitive file elsewhere on the host. Both sides are canonicalized first,
 /// so a `..` segment in the target cannot walk back out.
-fn symlink_stays_in_its_directory(path: &Path) -> bool {
+fn symlink_target_in_its_directory(path: &Path) -> Option<std::path::PathBuf> {
     // A bare filename has an empty parent, which canonicalizes to nothing. Its
     // directory is the CWD, and reading it as "no directory" would refuse the
     // daemon's own default `.perf-sentinel-acknowledgments.toml` and every
@@ -219,12 +219,26 @@ fn symlink_stays_in_its_directory(path: &Path) -> bool {
     let parent = match path.parent() {
         Some(p) if p.as_os_str().is_empty() => Path::new("."),
         Some(p) => p,
-        None => return false,
+        None => return None,
     };
     let (Ok(dir), Ok(target)) = (parent.canonicalize(), path.canonicalize()) else {
-        return false;
+        return None;
     };
-    target.starts_with(&dir)
+    target.starts_with(&dir).then_some(target)
+}
+
+/// Whether `file`, just opened at `path`, is still the regular file that
+/// `path` names without following a link. A link swapped in between the
+/// check and the open, then swapped back, leaves another inode behind the
+/// handle than at the path.
+#[cfg(unix)]
+fn opened_the_file_at(file: &std::fs::File, path: &Path) -> std::io::Result<bool> {
+    use std::os::unix::fs::MetadataExt as _;
+    let opened = file.metadata()?;
+    let at_path = std::fs::symlink_metadata(path)?;
+    Ok(at_path.file_type().is_file()
+        && opened.dev() == at_path.dev()
+        && opened.ino() == at_path.ino())
 }
 
 /// Load acknowledgments from a TOML file.
@@ -266,32 +280,41 @@ pub fn load_from_file(path: &Path) -> Result<AcknowledgmentsFile, Acknowledgment
 pub fn load_from_file_if_present(
     path: &Path,
 ) -> Result<Option<AcknowledgmentsFile>, AcknowledgmentLoadError> {
-    // See `symlink_stays_in_its_directory` for why a link is not refused
-    // outright.
+    // See `symlink_target_in_its_directory` for why a link is not refused
+    // outright. The open reads the target that check validated, not the
+    // link, so a link swapped after the check is never followed.
     // Use symlink_metadata so a symlink at the configured path does not
     // redirect the read to a sensitive file (e.g. a hostile collaborator
     // landing a symlink to /etc/passwd in a CI runner working tree). The
     // daemon JSONL store applies the same discipline at write time. This
     // mirrors it for the read-side baseline.
-    match std::fs::symlink_metadata(path) {
-        Ok(meta) => {
-            if meta.file_type().is_symlink() && !symlink_stays_in_its_directory(path) {
-                return Err(AcknowledgmentLoadError::SymlinkRefused);
-            }
+    let open_path = match std::fs::symlink_metadata(path) {
+        Ok(meta) if meta.file_type().is_symlink() => {
+            symlink_target_in_its_directory(path).ok_or(AcknowledgmentLoadError::SymlinkRefused)?
         }
+        Ok(_) => path.to_path_buf(),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
             return Ok(None);
         }
         Err(err) => return Err(AcknowledgmentLoadError::Io(err)),
-    }
+    };
     // The file can still vanish between the stat and the open, which is a
     // `ConfigMap` swap, not an edit. Report it as absent so the caller keeps
     // what it already had.
-    let file = match std::fs::File::open(path) {
+    let file = match std::fs::File::open(&open_path) {
         Ok(f) => f,
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(err) => return Err(AcknowledgmentLoadError::Io(err)),
     };
+    // A `ConfigMap` swap can unlink the file between the open and this
+    // check: absent, as for a vanish before the open.
+    #[cfg(unix)]
+    match opened_the_file_at(&file, &open_path) {
+        Ok(true) => {}
+        Ok(false) => return Err(AcknowledgmentLoadError::SymlinkRefused),
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) => return Err(AcknowledgmentLoadError::Io(err)),
+    }
     // `take(cap + 1)` closes the TOCTOU window between metadata().len()
     // and read(): we read at most cap+1 bytes, and reject if we hit the
     // cap+1th byte. Same pattern as `read_file_capped` in the CLI.

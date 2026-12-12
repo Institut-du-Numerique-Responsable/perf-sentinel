@@ -1483,8 +1483,8 @@ fn write_new_findings_section(
             "  {red}+{reset} [{}] {} on {} ({})",
             severity_label(&f.severity),
             f.finding_type.display_label(),
-            f.source_endpoint,
-            f.service,
+            sanitize_for_terminal(&f.source_endpoint),
+            sanitize_for_terminal(&f.service),
         )?;
         write_finding_block(writer, f, colors)?;
     }
@@ -1513,8 +1513,8 @@ fn write_resolved_findings_section(
             "  {green}-{reset} [{}] {} on {} ({})",
             severity_label(&f.severity),
             f.finding_type.display_label(),
-            f.source_endpoint,
-            f.service,
+            sanitize_for_terminal(&f.source_endpoint),
+            sanitize_for_terminal(&f.service),
         )?;
         write_finding_block(writer, f, colors)?;
     }
@@ -1566,8 +1566,8 @@ fn write_mutated_findings_section(
             writer,
             "  {marker_color}~{reset} [{severity}] {} on {} ({})",
             pair.after.finding_type.display_label(),
-            pair.after.source_endpoint,
-            pair.after.service,
+            sanitize_for_terminal(&pair.after.source_endpoint),
+            sanitize_for_terminal(&pair.after.service),
         )?;
         writeln!(
             writer,
@@ -1758,8 +1758,8 @@ fn write_severity_changes_section(
             severity_label(&change.before_severity),
             severity_label(&change.after_severity),
             change.finding.finding_type.display_label(),
-            change.finding.source_endpoint,
-            change.finding.service,
+            sanitize_for_terminal(&change.finding.source_endpoint),
+            sanitize_for_terminal(&change.finding.service),
         )?;
     }
     writeln!(writer)
@@ -1791,7 +1791,11 @@ fn write_endpoint_deltas_section(
         writeln!(
             writer,
             "  {color}{sign}{}{reset}  {} on {} ({} -> {})",
-            d.delta, d.endpoint, d.service, d.before_io_ops, d.after_io_ops,
+            d.delta,
+            sanitize_for_terminal(&d.endpoint),
+            sanitize_for_terminal(&d.service),
+            d.before_io_ops,
+            d.after_io_ops,
         )?;
     }
     writeln!(writer)

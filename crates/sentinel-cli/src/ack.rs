@@ -748,7 +748,10 @@ fn print_revoke_summary(signature: &str) {
 fn print_pretty_json(body: &[u8]) -> Result<(), serde_json::Error> {
     let json: serde_json::Value = serde_json::from_slice(body)?;
     let pretty = serde_json::to_string_pretty(&json)?;
-    println!("{pretty}");
+    println!(
+        "{}",
+        sentinel_core::text_safety::escape_json_for_terminal(&pretty)
+    );
     Ok(())
 }
 

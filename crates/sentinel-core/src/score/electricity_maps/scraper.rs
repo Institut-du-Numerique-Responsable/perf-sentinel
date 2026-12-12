@@ -319,9 +319,12 @@ async fn fetch_intensity(
         return Err(EmapsScraperError::HttpStatus(status));
     }
 
+    // The head timeout above does not cover the body: an endpoint that
+    // sends headers then stalls would hold the scraper forever.
     let limited = http_body_util::Limited::new(resp.into_body(), MAX_API_BODY_BYTES);
-    let body = http_body_util::BodyExt::collect(limited)
+    let body = tokio::time::timeout(REQUEST_TIMEOUT, http_body_util::BodyExt::collect(limited))
         .await
+        .map_err(|_| EmapsScraperError::Timeout)?
         .map_err(|e| EmapsScraperError::BodyRead(e.to_string()))?
         .to_bytes();
 

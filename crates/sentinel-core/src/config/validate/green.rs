@@ -13,8 +13,8 @@ use crate::score::redfish::{RedfishConfig, RedfishEndpoint};
 use crate::score::scaphandre::ScaphandreConfig;
 
 use super::{
-    Config, check_range, has_control_char, validate_http_authority, validate_workload_fields,
-    warn_unknown_region,
+    Config, check_range, has_control_char, redacted_url, validate_http_authority,
+    validate_workload_fields, warn_unknown_region,
 };
 
 /// The tail of a load-time warning for an instance type the embedded
@@ -1028,7 +1028,7 @@ impl Config {
             if !feed.endpoint.starts_with("http://") && !feed.endpoint.starts_with("https://") {
                 return Err(format!(
                     "{section} endpoint '{}' must start with 'http://' or 'https://'",
-                    feed.endpoint
+                    redacted_url(&feed.endpoint)
                 ));
             }
             validate_http_authority(&feed.endpoint, &format!("{section} endpoint"))?;
@@ -1093,7 +1093,7 @@ impl Config {
         if !cfg.endpoint.starts_with("http://") && !cfg.endpoint.starts_with("https://") {
             return Err(format!(
                 "[green.scaphandre] endpoint '{}' must start with 'http://' or 'https://'",
-                cfg.endpoint
+                redacted_url(&cfg.endpoint)
             ));
         }
         validate_http_authority(&cfg.endpoint, "[green.scaphandre] endpoint")?;
@@ -1132,7 +1132,7 @@ impl Config {
         if !cfg.endpoint.starts_with("http://") && !cfg.endpoint.starts_with("https://") {
             return Err(format!(
                 "[green.kepler] endpoint '{}' must start with 'http://' or 'https://'",
-                cfg.endpoint
+                redacted_url(&cfg.endpoint)
             ));
         }
         validate_http_authority(&cfg.endpoint, "[green.kepler] endpoint")?;
@@ -1245,7 +1245,7 @@ impl Config {
         if !cfg.endpoint.starts_with("http://") && !cfg.endpoint.starts_with("https://") {
             return Err(format!(
                 "[green.alumet] endpoint '{}' must start with 'http://' or 'https://'",
-                cfg.endpoint
+                redacted_url(&cfg.endpoint)
             ));
         }
         validate_http_authority(&cfg.endpoint, "[green.alumet] endpoint")?;
@@ -1470,7 +1470,8 @@ impl Config {
         }
         if !url.starts_with("http://") && !url.starts_with("https://") {
             return Err(format!(
-                "[green.redfish] endpoint URL for chassis '{chassis_id}' must start with 'http://' or 'https://', got '{url}'"
+                "[green.redfish] endpoint URL for chassis '{chassis_id}' must start with 'http://' or 'https://', got '{}'",
+                redacted_url(url)
             ));
         }
         validate_http_authority(
@@ -1572,7 +1573,7 @@ impl Config {
         {
             return Err(format!(
                 "[green.cloud] prometheus_endpoint '{}' must start with 'http://' or 'https://'",
-                cfg.prometheus_endpoint
+                redacted_url(&cfg.prometheus_endpoint)
             ));
         }
         validate_http_authority(

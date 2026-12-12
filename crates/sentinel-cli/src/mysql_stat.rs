@@ -112,7 +112,10 @@ pub(crate) async fn load_mysql_stat_from_prometheus(
         Ok(mut entries) => rank_with_trace_match(&mut entries, top_n, trace_counts),
         Err(e) => {
             eprintln!(
-                "Error scraping --mysql-stat-prometheus {url}: {}",
+                "Error scraping --mysql-stat-prometheus {}: {}",
+                sentinel_core::text_safety::sanitize_for_terminal(
+                    &sentinel_core::http_client::redact_endpoint_str(url)
+                ),
                 sentinel_core::text_safety::sanitize_for_terminal(&e.to_string())
             );
             std::process::exit(crate::EXIT_TOOLING_ERROR);

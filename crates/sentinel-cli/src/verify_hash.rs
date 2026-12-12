@@ -325,7 +325,10 @@ fn parse_gated(bytes: &[u8], source: &str) -> Result<PeriodicReport, i32> {
         _ => {}
     }
     parse_report(bytes).map_err(|e| {
-        eprintln!("Error: parse {source}: {e}");
+        eprintln!(
+            "Error: parse {source}: {}",
+            sanitise_for_terminal(&e.to_string())
+        );
         EXIT_INPUT_ERROR
     })
 }
@@ -352,14 +355,14 @@ where
     let bundle_url = derive_sidecar_url(url, "bundle.sig");
     let mut attestation = None;
     if let Some(a_url) = attestation_url {
-        match get(a_url).await {
+        match get(a_url).await.and_then(sidecar_within_cap) {
             Ok(data) => attestation = Some(data),
             Err(e) => eprintln!("Note: could not fetch attestation sidecar: {e}"),
         }
     }
     let mut bundle = None;
     if let Some(b_url) = bundle_url {
-        match get(b_url).await {
+        match get(b_url).await.and_then(sidecar_within_cap) {
             Ok(data) => bundle = Some(data),
             Err(e) => eprintln!("Note: could not fetch signature bundle: {e}"),
         }
@@ -372,6 +375,17 @@ where
         fetched,
         from_pdf: false,
     })
+}
+
+/// A fetched sidecar under the cap a local `--attestation` or `--bundle`
+/// gets: the download cap is the report's, ten times larger.
+fn sidecar_within_cap(data: Vec<u8>) -> Result<Vec<u8>, String> {
+    if data.len() as u64 > MAX_ATTESTATION_BYTES {
+        return Err(format!(
+            "sidecar exceeds {MAX_ATTESTATION_BYTES} byte cap, refusing to load"
+        ));
+    }
+    Ok(data)
 }
 
 /// Fetch an `https://` URL through the shared core client, so the report
@@ -929,9 +943,9 @@ fn print_text(outcome: &Outcome) {
 
 fn format_status(label: &str, s: &Status) -> String {
     match s {
-        Status::Ok(detail) => format!("[OK] {label}: {detail}"),
-        Status::Fail(detail) => format!("[FAIL] {label}: {detail}"),
-        Status::Skip(detail) => format!("[SKIP] {label}: {detail}"),
+        Status::Ok(detail) => format!("[OK] {label}: {}", sanitise_for_terminal(detail)),
+        Status::Fail(detail) => format!("[FAIL] {label}: {}", sanitise_for_terminal(detail)),
+        Status::Skip(detail) => format!("[SKIP] {label}: {}", sanitise_for_terminal(detail)),
         Status::NotProvided => format!("[--] {label}: not provided"),
     }
 }

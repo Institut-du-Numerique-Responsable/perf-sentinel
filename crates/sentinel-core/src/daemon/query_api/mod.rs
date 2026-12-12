@@ -191,19 +191,28 @@ impl EnergyBackendsConfigured {
 
 /// Build the query API router.
 pub fn query_api_router(state: Arc<QueryApiState>) -> Router {
+    // One pool of permits for every read whose body can weigh MiB, the
+    // per-trace ones and the incidents list included.
+    let large = axum::middleware::from_fn_with_state(
+        Arc::new(tokio::sync::Semaphore::new(MAX_LARGE_READS_IN_FLIGHT)),
+        limit_large_read,
+    );
     let large_reads = Router::new()
         .route("/api/findings", get(handle_findings))
         .route("/api/detections", get(handle_detections))
         .route("/api/correlations", get(handle_correlations))
         .route("/api/export/report", get(handle_export_report))
-        .route_layer(axum::middleware::from_fn_with_state(
-            Arc::new(tokio::sync::Semaphore::new(MAX_LARGE_READS_IN_FLIGHT)),
-            limit_large_read,
-        ));
+        .route_layer(large.clone());
     let mut router = Router::new()
         .merge(large_reads)
-        .route("/api/findings/{trace_id}", get(handle_findings_by_trace))
-        .route("/api/explain/{trace_id}", get(handle_explain))
+        .route(
+            "/api/findings/{trace_id}",
+            get(handle_findings_by_trace).route_layer(large.clone()),
+        )
+        .route(
+            "/api/explain/{trace_id}",
+            get(handle_explain).route_layer(large.clone()),
+        )
         .route("/api/status", get(handle_status))
         .route("/api/config", get(handle_config))
         .route("/api/energy", get(handle_energy))
@@ -214,7 +223,9 @@ pub fn query_api_router(state: Arc<QueryApiState>) -> Router {
         .route("/api/acks", get(handle_list_acks))
         .route(
             "/api/incidents",
-            post(handle_post_incidents).get(handle_list_incidents),
+            get(handle_list_incidents)
+                .route_layer(large)
+                .post(handle_post_incidents),
         );
     // `route_layer`, not `layer`: an unknown path keeps its 404, and the
     // CORS layer `listeners.rs` wraps around the router answers preflight first.
@@ -271,7 +282,8 @@ async fn require_read_key(
 }
 
 /// Snapshot responses (findings, detections, correlations, the exported
-/// report) alive at once. Each can weigh several MiB, so the count runs
+/// report, the findings and explanation of one trace, the incidents list)
+/// alive at once. Each can weigh several MiB, so the count runs
 /// until the peer has read the body, not until the handler returns.
 pub const MAX_LARGE_READS_IN_FLIGHT: usize = 8;
 

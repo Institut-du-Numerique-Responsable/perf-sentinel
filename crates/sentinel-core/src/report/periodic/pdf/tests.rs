@@ -1557,6 +1557,50 @@ mod extraction {
     }
 
     #[test]
+    fn untyped_streams_count_against_the_stream_budget() {
+        // lopdf decodes any stream an xref entry names as a container,
+        // `/Type /ObjStm` or not.
+        let mut pdf = b"%PDF-1.7\n".to_vec();
+        for index in 0..300 {
+            pdf.extend_from_slice(
+                format!("{index} 0 obj << /Length 0 >>\nstream\n\nendstream endobj\n").as_bytes(),
+            );
+        }
+        assert!(
+            matches!(extract_attachments(&pdf, 1 << 20, 1 << 20), Err(ExtractError::Malformed(m)) if m.contains("streams"))
+        );
+    }
+
+    #[test]
+    fn an_attachment_with_two_names_is_refused() {
+        let (pdf, ..) = rendered();
+        let mut doc = lopdf::Document::load_mem(&pdf).expect("load");
+        let stream = doc.add_object(lopdf::Stream::new(lopdf::Dictionary::new(), b"{}".to_vec()));
+        let mut ef = lopdf::Dictionary::new();
+        ef.set("F", stream);
+        let mut spec = lopdf::Dictionary::new();
+        spec.set("Type", lopdf::Object::Name(b"Filespec".to_vec()));
+        spec.set("UF", lopdf::Object::string_literal("report.json"));
+        spec.set("F", lopdf::Object::string_literal("notes.txt"));
+        spec.set("EF", ef);
+        let spec = doc.add_object(spec);
+        let mut tree = lopdf::Dictionary::new();
+        tree.set(
+            "Names",
+            vec![lopdf::Object::string_literal("notes.txt"), spec.into()],
+        );
+        let mut names = lopdf::Dictionary::new();
+        names.set("EmbeddedFiles", tree);
+        doc.catalog_mut().expect("catalog").set("Names", names);
+        let mut bytes = Vec::new();
+        doc.save_to(&mut bytes).expect("save");
+        assert!(matches!(
+            extract_attachments(&bytes, 1 << 20, 1 << 20),
+            Err(ExtractError::Malformed(m)) if m.contains("name")
+        ));
+    }
+
+    #[test]
     fn object_streams_ended_by_a_nul_are_counted() {
         let mut pdf = b"%PDF-1.7\n".to_vec();
         for index in 0..100 {

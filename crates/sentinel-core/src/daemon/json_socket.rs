@@ -10,6 +10,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use tokio::sync::mpsc;
 
+use crate::unix_owner::current_euid;
+
 /// Bind the JSON socket at `path`, owner-only.
 ///
 /// `Ok(None)` when the parent directory does not exist, the expected case
@@ -66,15 +68,6 @@ fn clear_stale_socket(path: &std::path::Path) -> std::io::Result<()> {
         ));
     }
     std::fs::remove_file(path)
-}
-
-/// The effective uid, read without unsafe code: a socket the process just
-/// created is owned by it, and `fstat` on it reports that owner.
-fn current_euid() -> std::io::Result<u32> {
-    use std::os::unix::fs::MetadataExt as _;
-    let (socket, _peer) = std::os::unix::net::UnixStream::pair()?;
-    let file = std::fs::File::from(std::os::fd::OwnedFd::from(socket));
-    Ok(file.metadata()?.uid())
 }
 
 /// Serve the JSON socket bound by [`bind_json_socket`].

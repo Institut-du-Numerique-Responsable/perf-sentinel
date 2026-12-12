@@ -244,7 +244,7 @@ pub fn format_tree_text(tree: &ExplainTree, use_color: bool) -> String {
         out,
         "{}{cyan}Trace {}{}",
         colors.bold,
-        tree.trace_id,
+        crate::text_safety::sanitize_for_terminal(&tree.trace_id),
         colors.reset,
         cyan = colors.cyan
     );

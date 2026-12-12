@@ -507,6 +507,7 @@ async fn run_exporter(
             buffer,
             uri,
             batch_size,
+            limit: batch_size,
             acks,
             failures: 0,
             due: start,
@@ -629,6 +630,10 @@ struct FindingsExport {
     buffer: Arc<HubExportBuffer>,
     uri: http_client::Uri,
     batch_size: usize,
+    /// The batch size of the next round: halved after a refused batch of
+    /// several findings, back to `batch_size` once a batch goes through or a
+    /// lone refused finding is dropped.
+    limit: usize,
     acks: AckSources,
     failures: u32,
     due: tokio::time::Instant,
@@ -644,7 +649,7 @@ impl FindingsExport {
         metrics: &MetricsState,
         flush_interval: Duration,
     ) -> bool {
-        let mut batch = self.buffer.snapshot(self.batch_size);
+        let mut batch = self.buffer.snapshot(self.limit);
         if batch.is_empty() {
             self.due = tokio::time::Instant::now() + flush_interval;
             return false;
@@ -673,6 +678,11 @@ impl FindingsExport {
             flush_interval,
             &mut self.failures,
         );
+        self.limit = match outcome {
+            ExportOutcome::Rejected(_) if batch.len() > 1 => batch.len() / 2,
+            ExportOutcome::Accepted | ExportOutcome::Rejected(_) => self.batch_size,
+            ExportOutcome::Busy | ExportOutcome::Retry(_) => self.limit,
+        };
         self.due = tokio::time::Instant::now() + delay;
         true
     }
@@ -764,6 +774,21 @@ fn apply_outcome(
 ) -> Duration {
     match outcome {
         ExportOutcome::Accepted => buffer.acknowledge(batch, unix_time_ms()),
+        // One bad finding must not take its batch-mates down: a refused
+        // batch of several goes back in halves until the refused one is
+        // alone, then only that one is dropped and muted for the refresh
+        // interval.
+        ExportOutcome::Rejected(status) if batch.len() > 1 => {
+            tracing::warn!(
+                endpoint = %http_client::redact_endpoint(uri),
+                status = *status,
+                findings = batch.len(),
+                "PerfSentinelHub rejected the batch permanently; retrying it in halves"
+            );
+            *failures = 0;
+            metrics.hub_export_pending.set(buffer.len() as f64);
+            return Duration::ZERO;
+        }
         ExportOutcome::Rejected(status) => {
             buffer.acknowledge(batch, unix_time_ms());
             metrics.hub_export_dropped_total.inc_by(batch.len() as u64);
@@ -771,7 +796,7 @@ fn apply_outcome(
                 endpoint = %http_client::redact_endpoint(uri),
                 status = *status,
                 dropped = batch.len(),
-                "PerfSentinelHub rejected the batch permanently; dropping it"
+                "PerfSentinelHub rejected a finding permanently; dropping it"
             );
         }
         ExportOutcome::Busy | ExportOutcome::Retry(_) => {}
@@ -1068,6 +1093,42 @@ pub(crate) mod tests {
 
         buffer.push_batch(&[finding("a", "refresh")], 3_600_003);
         assert_eq!(buffer.snapshot(100).len(), 1);
+    }
+
+    #[test]
+    fn a_refused_batch_is_split_until_the_bad_finding_is_alone() {
+        let buffer = HubExportBuffer::new(10);
+        let metrics = MetricsState::new();
+        let uri: http_client::Uri = "https://hub.example/api".parse().unwrap();
+        let mut failures = 0;
+        let mut refuse = |batch: &[PendingExport]| {
+            apply_outcome(
+                &ExportOutcome::Rejected(400),
+                batch,
+                &buffer,
+                &metrics,
+                &uri,
+                Duration::from_secs(10),
+                &mut failures,
+            )
+        };
+        buffer.push_batch(&[finding("bad", "x"), finding("good", "y")], 1);
+        // Two findings: nothing dropped, the batch comes back in halves at once.
+        assert_eq!(refuse(&buffer.snapshot(100)), Duration::ZERO);
+        assert_eq!(buffer.snapshot(100).len(), 2);
+        assert_eq!(metrics.hub_export_dropped_total.get(), 0);
+        // Alone, the bad one is dropped and muted; its batch-mate stays.
+        let bad: Vec<_> = buffer
+            .snapshot(100)
+            .into_iter()
+            .filter(|p| p.finding.finding.signature == "bad")
+            .collect();
+        refuse(&bad);
+        assert_eq!(metrics.hub_export_dropped_total.get(), 1);
+        buffer.push_batch(&[finding("bad", "again")], 2);
+        let left = buffer.snapshot(100);
+        assert_eq!(left.len(), 1);
+        assert_eq!(left[0].finding.finding.signature, "good");
     }
 
     #[test]

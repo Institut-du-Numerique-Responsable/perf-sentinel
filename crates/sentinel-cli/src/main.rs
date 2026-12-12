@@ -997,7 +997,11 @@ fn apply_acknowledgments_or_exit(
     }
     let path = resolve_acknowledgments_path(override_path);
     let acks = sentinel_core::acknowledgments::load_from_file(&path).unwrap_or_else(|e| {
-        eprintln!("Error loading acknowledgments {}: {e}", path.display());
+        eprintln!(
+            "Error loading acknowledgments {}: {}",
+            path.display(),
+            sanitize_for_terminal(&e.to_string())
+        );
         std::process::exit(EXIT_TOOLING_ERROR);
     });
     sentinel_core::acknowledgments::apply_to_report(
@@ -1236,7 +1240,8 @@ fn load_report_from_input(
                 }
                 Err(e) => {
                     eprintln!(
-                        "Error: --input top-level object is neither a pre-computed Report JSON, an OTLP/JSON export, nor a Jaeger export. Underlying error: {e}"
+                        "Error: --input top-level object is neither a pre-computed Report JSON, an OTLP/JSON export, nor a Jaeger export. Underlying error: {}",
+                        sanitize_for_terminal(&e.to_string())
                     );
                     std::process::exit(EXIT_TOOLING_ERROR);
                 }
@@ -1845,14 +1850,14 @@ async fn cmd_watch(
         config.daemon.listen_port,
     );
     if let Err(e) = sentinel_core::daemon::run(config).await {
-        eprintln!("Daemon error: {e}");
+        eprintln!("Daemon error: {}", sanitize_for_terminal(&e.to_string()));
         // Walk the source chain. The top-level variants name the failing
         // resource, and the cause underneath tells a missing file from a
         // refused symlink. A FROM scratch image has no shell to
         // investigate with.
         let mut cause = std::error::Error::source(&e);
         while let Some(err) = cause {
-            eprintln!("  caused by: {err}");
+            eprintln!("  caused by: {}", sanitize_for_terminal(&err.to_string()));
             cause = err.source();
         }
         std::process::exit(1);

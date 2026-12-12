@@ -3,6 +3,7 @@
 //! filtering and HTTPS URL gating.
 
 use std::borrow::Cow;
+use std::fmt::Write as _;
 
 /// True for the control ranges that a terminal can act on: C0 (`0x00..0x20`),
 /// DEL (`0x7f`), and C1 (`0x80..=0x9F`). The C1 set includes the single-byte
@@ -65,6 +66,41 @@ pub fn sanitize_for_terminal(input: &str) -> Cow<'_, str> {
     Cow::Owned(cleaned)
 }
 
+/// Re-encode as `\uXXXX` the characters of serialized JSON that a terminal
+/// acts on and `serde_json` leaves raw: DEL, C1 and the `BiDi`/invisible
+/// set. The JSON value is unchanged, since none of them is structural, so
+/// the output stays exact for a pipe and harmless on a terminal. Valid
+/// JSON holds C0 only as whitespace between tokens, never raw inside a
+/// string: a lone carriage return there, which would move the cursor back
+/// over the line, becomes a space, the same value. A CRLF line ending stays.
+#[must_use]
+pub fn escape_json_for_terminal(json: &str) -> Cow<'_, str> {
+    let unsafe_char =
+        |c: char| (c >= '\u{7f}' && is_dangerous_control(c)) || is_bidi_or_invisible(c);
+    // A CR not followed by LF sends the cursor back over the line; a CRLF
+    // line ending only ends the line.
+    let lone_cr = |rest: &str| rest.starts_with('\r') && !rest.starts_with("\r\n");
+    if !json.chars().any(unsafe_char)
+        && !json.match_indices('\r').any(|(at, _)| lone_cr(&json[at..]))
+    {
+        return Cow::Borrowed(json);
+    }
+    let mut out = String::with_capacity(json.len() + 16);
+    for (at, c) in json.char_indices() {
+        if lone_cr(&json[at..]) {
+            out.push(' ');
+        } else if unsafe_char(c) {
+            let mut units = [0u16; 2];
+            for unit in c.encode_utf16(&mut units) {
+                let _ = write!(out, "\\u{unit:04x}");
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    Cow::Owned(out)
+}
+
 /// Strip markdown inline-code backticks from a recommendation string for
 /// plain-text sinks (terminal, SARIF). The HTML report keeps the backticks
 /// and renders the delimited tokens as code chips. Everywhere else they
@@ -83,7 +119,11 @@ pub fn strip_code_ticks(input: &str) -> Cow<'_, str> {
 /// `suggested_fix.reference_url` values planted in a deserialized report.
 #[must_use]
 pub fn safe_url(url: &str) -> Option<&str> {
-    if url.starts_with("https://") && !url.chars().any(is_dangerous_control) {
+    if url.starts_with("https://")
+        && !url
+            .chars()
+            .any(|c| is_dangerous_control(c) || is_bidi_or_invisible(c))
+    {
         Some(url)
     } else {
         None
@@ -93,6 +133,46 @@ pub fn safe_url(url: &str) -> Option<&str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn safe_url_refuses_bidi_and_invisible_characters() {
+        assert_eq!(
+            safe_url("https://example.com/fix"),
+            Some("https://example.com/fix")
+        );
+        assert_eq!(safe_url("https://example.com/\u{202E}gpj.exe"), None);
+        assert_eq!(safe_url("https://exa\u{200B}mple.com/"), None);
+    }
+
+    #[test]
+    fn escape_json_for_terminal_keeps_the_value_and_drops_raw_controls() {
+        let value = serde_json::json!({"service": "a\u{9b}31mb\u{202E}c\u{7f}", "n": 1});
+        let pretty = serde_json::to_string_pretty(&value).unwrap();
+        let escaped = escape_json_for_terminal(&pretty);
+        assert!(
+            !escaped
+                .chars()
+                .any(|c| c == '\u{9b}' || c == '\u{202E}' || c == '\u{7f}')
+        );
+        assert!(escaped.contains('\n'), "structural newlines stay");
+        let back: serde_json::Value = serde_json::from_str(&escaped).unwrap();
+        assert_eq!(back, value);
+        assert!(matches!(
+            escape_json_for_terminal("{\"a\": 1}"),
+            Cow::Borrowed(_)
+        ));
+        // A raw carriage return can only be whitespace between tokens.
+        let hub = "{\"a\": 1,\r\"b\": 2}";
+        let escaped = escape_json_for_terminal(hub);
+        assert!(!escaped.contains('\r'));
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&escaped).unwrap(),
+            serde_json::from_str::<serde_json::Value>(hub).unwrap()
+        );
+        // A CRLF line ending only ends the line: kept byte for byte.
+        let crlf = "{\r\n  \"a\": 1\r\n}";
+        assert!(matches!(escape_json_for_terminal(crlf), Cow::Borrowed(_)));
+    }
 
     #[test]
     fn sanitize_borrows_clean_input() {

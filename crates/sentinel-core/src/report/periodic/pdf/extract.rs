@@ -43,6 +43,11 @@ const MAX_NAME_TREE_NODES: usize = 1024;
 /// Object and cross-reference streams decoded while loading, each under
 /// `LOAD_STREAM_CAP`: lopdf bounds one stream, these bound them all.
 const MAX_LOAD_STREAMS: usize = 32;
+/// Streams of any kind: lopdf decodes as a container any stream an xref
+/// entry names, typed `/ObjStm` or not, so the typed count alone leaves
+/// those out. A rendered disclosure holds a few dozen.
+// ponytail: a raw keyword count, a parse of each xref entry if it ever over-refuses
+const MAX_STREAMS: usize = 256;
 const LOAD_STREAM_CAP: usize = 4 * 1024 * 1024;
 /// The largest PDF read: lopdf holds every object in memory, about sixty
 /// times the input. A render is a few tens of KB, attachments compressed.
@@ -67,7 +72,7 @@ pub fn extract_attachments(
     let doc = load(pdf)?;
     let mut found: [Option<Vec<u8>>; 3] = [None, None, None];
     for spec in file_specs(&doc)? {
-        let Some(name) = spec_name(&doc, spec) else {
+        let Some(name) = spec_name(&doc, spec)? else {
             continue;
         };
         let Some(slot) = [REPORT, ATTESTATION, BUNDLE]
@@ -106,7 +111,7 @@ pub fn extract_named(
     let doc = load(pdf)?;
     let mut found = None;
     for spec in file_specs(&doc)? {
-        if spec_name(&doc, spec).as_deref() != Some(name) {
+        if spec_name(&doc, spec)?.as_deref() != Some(name) {
             continue;
         }
         if found.is_some() {
@@ -124,6 +129,9 @@ fn load(pdf: &[u8]) -> Result<Document, ExtractError> {
     }
     if pdf.len() > MAX_PDF_BYTES {
         return Err(ExtractError::TooLarge("the PDF"));
+    }
+    if stream_keywords(pdf) > MAX_STREAMS {
+        return Err(ExtractError::Malformed("too many streams".to_string()));
     }
     if load_streams(pdf) > MAX_LOAD_STREAMS {
         return Err(ExtractError::Malformed(
@@ -188,13 +196,25 @@ impl Walk<'_> {
             ));
         }
         if let Ok(names) = node.get(b"Names").and_then(|o| resolve(doc, o)?.as_array()) {
-            self.specs.extend(
-                names
-                    .iter()
-                    .skip(1)
-                    .step_by(2)
-                    .filter_map(|o| o.as_reference().ok()),
-            );
+            for pair in names.as_chunks::<2>().0 {
+                let Ok(spec) = pair[1].as_reference() else {
+                    continue;
+                };
+                // A viewer may list the file under its tree key: one of ours
+                // must carry the same name there as in its specification.
+                let key = pair[0].as_str().ok().map(text_string);
+                let name = spec_name(doc, spec)?;
+                if key != name
+                    && [key.as_deref(), name.as_deref()]
+                        .iter()
+                        .any(|n| is_ours(*n))
+                {
+                    return Err(ExtractError::Malformed(
+                        "an attachment is listed under another name".to_string(),
+                    ));
+                }
+                self.specs.insert(spec);
+            }
         }
         let Ok(kids) = node.get(b"Kids").and_then(|o| resolve(doc, o)?.as_array()) else {
             return Ok(());
@@ -238,6 +258,14 @@ fn load_streams(pdf: &[u8]) -> usize {
     count
 }
 
+/// `stream` keywords in the raw bytes, `endstream` left out.
+fn stream_keywords(pdf: &[u8]) -> usize {
+    pdf.windows(6)
+        .enumerate()
+        .filter(|(at, w)| *w == b"stream" && !pdf[..*at].ends_with(b"end"))
+        .count()
+}
+
 fn decode_name(raw: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(raw.len());
     let mut index = 0;
@@ -267,12 +295,25 @@ fn resolve<'a>(doc: &'a Document, object: &'a Object) -> lopdf::Result<&'a Objec
     }
 }
 
-/// The file name of a specification, `UF` before `F`.
-fn spec_name(doc: &Document, spec: ObjectId) -> Option<String> {
-    let dict = doc.get_object(spec).ok()?.as_dict().ok()?;
-    [b"UF".as_slice(), b"F".as_slice()]
-        .iter()
-        .find_map(|key| dict.get(key).ok()?.as_str().ok().map(text_string))
+fn is_ours(name: Option<&str>) -> bool {
+    name.is_some_and(|n| [REPORT, ATTESTATION, BUNDLE].contains(&n))
+}
+
+/// The file name of a specification, `UF` before `F`. A specification of
+/// one of ours whose `UF` and `F` differ is refused: viewers do not agree
+/// on which of the two they show.
+fn spec_name(doc: &Document, spec: ObjectId) -> Result<Option<String>, ExtractError> {
+    let Some(dict) = doc.get_object(spec).ok().and_then(|o| o.as_dict().ok()) else {
+        return Ok(None);
+    };
+    let name = |key: &[u8]| dict.get(key).ok()?.as_str().ok().map(text_string);
+    let (uf, f) = (name(b"UF"), name(b"F"));
+    if uf.is_some() && f.is_some() && uf != f && (is_ours(uf.as_deref()) || is_ours(f.as_deref())) {
+        return Err(ExtractError::Malformed(
+            "an attachment carries two different names".to_string(),
+        ));
+    }
+    Ok(uf.or(f))
 }
 
 /// A PDF text string: UTF-16BE behind its byte order mark, otherwise bytes

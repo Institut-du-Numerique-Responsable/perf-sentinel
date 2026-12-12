@@ -959,3 +959,18 @@ v0.52.1	5105c8d	2026-12-09	PASS
 # listeners over OTLP, Zipkin and the daemon, and the 0.52.1 binary fails six
 # of its legs. long-running-drift ran as a 15 minute smoke.
 v0.53.0	699c003	2026-12-10	PASS
+
+# v0.54.0 (2026-12-12), lab d250972. Targeted pass, not verify-all-scenarios:
+# security audit fixes in ingestion, normalization, daemon files, terminal
+# output and verify paths, no detector and no scoring change. Against
+# 5e5ad785, as the musl release binary and as a daemon image built from it
+# (tools/daemon-image), /api/status 0.54.0. No cluster, on a Windows host
+# through a Linux runner container sharing the Docker socket.
+# path-id-masking 18/18 (fragment, matrix and scheme changes leave its
+# templates as they were), sql-backtick-redaction, endpoint-resolution 53/53,
+# appsec-hardening, archive-integrity-chain (owned files only now), card-cli,
+# ack-kind, verify-hash-fail-closed 1/1, verify-hash-roundtrip 7/7.
+# Daemon image: daemon-security-hardening 8/8 (span budget 413, Host 421,
+# ack key), ack-store-fsgroup-root 9/9 (acks.jsonl 600 owned by 65534 on an
+# fsGroup volume root, the new owner check accepts it).
+v0.54.0	d250972	2026-12-12	PASS

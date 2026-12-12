@@ -463,10 +463,11 @@ fn draw_traces_panel(f: &mut Frame, app: &App, area: Rect) {
         .enumerate()
         .map(|(i, tid)| {
             let finding_count = app.findings_by_trace.get(i).map_or(0, Vec::len);
+            let tid = sanitize_for_terminal(tid);
             let label = if finding_count > 0 {
                 format!("{tid} ({finding_count})")
             } else {
-                tid.clone()
+                tid.into_owned()
             };
             ListItem::new(Line::from(label))
         })
@@ -699,7 +700,7 @@ pub(super) fn draw_detail_panel(f: &mut Frame, app: &App, area: Rect) {
         Line::from(""),
         Line::from(vec![
             Span::styled("Template: ", dim_style()),
-            Span::raw(&finding.pattern.template),
+            Span::raw(sanitize_for_terminal(&finding.pattern.template).into_owned()),
         ]),
         Line::from(vec![
             Span::styled("Occurrences: ", dim_style()),
@@ -712,7 +713,7 @@ pub(super) fn draw_detail_panel(f: &mut Frame, app: &App, area: Rect) {
         ]),
         Line::from(vec![
             Span::styled("Service: ", dim_style()),
-            Span::raw(&finding.service),
+            Span::raw(sanitize_for_terminal(&finding.service).into_owned()),
         ]),
         Line::from(vec![
             // Labelled by the attribute that decided the identity, since
@@ -733,11 +734,11 @@ pub(super) fn draw_detail_panel(f: &mut Frame, app: &App, area: Rect) {
         ]),
         Line::from(vec![
             Span::styled("Endpoint: ", dim_style()),
-            Span::raw(&finding.source_endpoint),
+            Span::raw(sanitize_for_terminal(&finding.source_endpoint).into_owned()),
         ]),
         Line::from(vec![
             Span::styled("Suggestion: ", Style::default().fg(Color::Cyan)),
-            Span::raw(strip_code_ticks(&finding.suggestion).into_owned()),
+            Span::raw(sanitize_for_terminal(&strip_code_ticks(&finding.suggestion)).into_owned()),
         ]),
     ];
 
@@ -798,7 +799,7 @@ fn push_finding_context_lines<'a>(lines: &mut Vec<Line<'a>>, finding: &'a Findin
                 7,
                 Line::from(vec![
                     Span::styled("Source:   ", dim_style()),
-                    Span::raw(src),
+                    Span::raw(sanitize_for_terminal(&src).into_owned()),
                 ]),
             );
         }

@@ -65,7 +65,7 @@ fn is_ip_literal(host: &str) -> bool {
 }
 
 /// Wrap `router` in the `Host` check when the config calls for one.
-pub(super) fn guard(router: axum::Router, daemon: &DaemonConfig) -> axum::Router {
+pub(crate) fn guard(router: axum::Router, daemon: &DaemonConfig) -> axum::Router {
     match AllowedHosts::from_config(daemon) {
         Some(allowed) => router.layer(axum::middleware::from_fn_with_state(
             Arc::new(allowed),

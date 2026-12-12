@@ -354,35 +354,16 @@ fn sanitize_sarif_filepath(fp: &str) -> Option<String> {
         return None;
     }
 
-    // Reject path traversal segments. Both literal `..` and percent-encoded
-    // variants (`%2e%2e`, `%2E%2E`, mixed case) are rejected because SARIF
-    // consumers may percent-decode the URI before resolving it.
+    // Reject path traversal segments.
     if fp.split(&['/', '\\'][..]).any(|seg| seg == "..") {
         return None;
     }
-    if contains_percent_encoded_dot(fp) {
-        return None;
-    }
 
-    // Reject double-encoded percent sequences. `%252e` decodes to `%2e`
-    // under single-decode, then to `.` under a second decode. Any `%25`
-    // in a source path is suspicious enough to reject.
-    if fp.contains("%25") {
-        return None;
-    }
-
-    // Reject overlong UTF-8 encoding of `.`. `%c0%ae` and `%e0%80%ae`
-    // are non-canonical encodings of U+002E that some lax decoders
-    // accept (classic IIS unicode bug). Blanket-reject any `%c0`/`%c1`
-    // (2-byte overlong prefixes) and `%e0%80` (3-byte overlong prefix)
-    // as cheap defense-in-depth.
-    if fp.contains("%c0")
-        || fp.contains("%C0")
-        || fp.contains("%c1")
-        || fp.contains("%C1")
-        || fp.contains("%e0%80")
-        || fp.contains("%E0%80")
-    {
+    // Reject any percent sign. SARIF consumers may percent-decode the URI
+    // before resolving it, so an encoded dot, separator or colon would
+    // rebuild `../`, an absolute path or a scheme after every check above.
+    // Source paths do not hold `%`; one that does can drop it upstream.
+    if fp.contains('%') {
         return None;
     }
 
@@ -402,34 +383,6 @@ fn sanitize_sarif_filepath(fp: &str) -> Option<String> {
     }
 
     Some(fp.to_string())
-}
-
-/// Detect percent-encoded `.` (`%2e` / `%2E`) pairs that form a
-/// `..` traversal after decoding. Handles mixed case.
-fn contains_percent_encoded_dot(fp: &str) -> bool {
-    let bytes = fp.as_bytes();
-    let mut i = 0;
-    while i + 5 < bytes.len() {
-        // Match `%2e%2e` case-insensitively.
-        if bytes[i] == b'%'
-            && (bytes[i + 1] == b'2')
-            && (bytes[i + 2] == b'e' || bytes[i + 2] == b'E')
-            && bytes[i + 3] == b'%'
-            && bytes[i + 4] == b'2'
-            && (bytes[i + 5] == b'e' || bytes[i + 5] == b'E')
-        {
-            return true;
-        }
-        i += 1;
-    }
-    // Also catch mixed literal/encoded forms like `.%2e` or `%2e.`.
-    if fp.contains(".%2e") || fp.contains(".%2E") {
-        return true;
-    }
-    if fp.contains("%2e.") || fp.contains("%2E.") {
-        return true;
-    }
-    false
 }
 
 const SARIF_SCHEMA: &str = "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json";
@@ -745,6 +698,21 @@ mod tests {
     }
 
     // ── sanitize_sarif_filepath ──────────────────────────────────
+
+    #[test]
+    fn sanitize_rejects_every_percent_encoding() {
+        // An encoded separator, leading slash or colon decodes past the
+        // literal checks into `../`, an absolute path or a scheme.
+        for fp in [
+            "a%2f..%2fetc",
+            "%2fetc/passwd",
+            "C%3a/Windows",
+            "src/%5c..%5cx",
+            "100%.java",
+        ] {
+            assert_eq!(sanitize_sarif_filepath(fp), None, "{fp}");
+        }
+    }
 
     #[test]
     fn sanitize_accepts_relative_path() {

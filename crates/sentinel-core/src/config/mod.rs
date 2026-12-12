@@ -1234,6 +1234,56 @@ fn validate_raw_config(raw: RawConfig) -> Result<Config, ConfigError> {
     Ok(config)
 }
 
+/// A TOML error without the value of the line `toml::de::Error` quotes:
+/// that line can hold a secret (`api_key = "..."`), and these messages
+/// reach stderr and the logs. Keeps the position, the key of the line and
+/// what went wrong.
+fn toml_error_summary(error: &toml::de::Error) -> String {
+    let full = error.to_string();
+    let mut lines = full.lines();
+    let message = without_found_value(error.message().trim_end());
+    let Some(position) = lines
+        .next()
+        .filter(|line| line.starts_with("TOML parse error at "))
+    else {
+        return message.to_string();
+    };
+    // The quoted line comes as `<n> | <content>` after a gutter line.
+    let key = lines
+        .nth(1)
+        .and_then(|quoted| quoted.split_once(" | "))
+        .and_then(|(_, content)| content.split_once('='))
+        .map(|(key, _)| key.trim())
+        // A bare or dotted key only: on a value line (`"dG9rZW4=",` inside
+        // an array) the text before `=` is the secret itself.
+        .filter(|key| {
+            !key.is_empty()
+                && key
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.'))
+        });
+    match key {
+        Some(key) => format!("{position} (`{key} = ...`): {message}"),
+        None => format!("{position}: {message}"),
+    }
+}
+
+/// A serde type error quotes the value it found (`invalid type: integer
+/// `12345`, expected a string`), a secret typed unquoted among them: keep
+/// its kind only. The last `, expected ` is serde's, whatever the value holds.
+fn without_found_value(message: &str) -> Cow<'_, str> {
+    for prefix in ["invalid type: ", "invalid value: "] {
+        if let Some((found, expected)) = message
+            .strip_prefix(prefix)
+            .and_then(|rest| rest.rsplit_once(", expected "))
+        {
+            let kind = found.split([' ', '`', '"']).next().unwrap_or_default();
+            return format!("{prefix}{kind}, expected {expected}").into();
+        }
+    }
+    message.into()
+}
+
 /// Errors that can occur during configuration loading.
 ///
 /// `#[non_exhaustive]` so that adding future variants (e.g. a new
@@ -1243,12 +1293,12 @@ fn validate_raw_config(raw: RawConfig) -> Result<Config, ConfigError> {
 #[non_exhaustive]
 pub enum ConfigError {
     /// TOML parsing error.
-    #[error("config parse error: {0}")]
+    #[error("config parse error: {}", toml_error_summary(.0))]
     Parse(#[from] toml::de::Error),
     /// TOML parsing error attributed to one named file. The name is the
     /// file itself, fragment or main config: the main `.perf-sentinel.toml`
     /// goes through the same loader and must not be called a fragment.
-    #[error("in {name}: {source}")]
+    #[error("in {name}: {}", toml_error_summary(source))]
     FragmentParse {
         name: String,
         #[source]

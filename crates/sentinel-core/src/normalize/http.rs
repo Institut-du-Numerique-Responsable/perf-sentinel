@@ -128,10 +128,11 @@ pub fn normalize_http(method: &str, target: &str) -> HttpNormalized {
     // DNS host can stay in the grouping template.
     let (authority, path_and_query) = split_origin(target);
     let (path, query) = split_query(path_and_query);
+    let path = strip_matrix_params(path);
     let mut params = query_params(query);
 
     let mask_codes = is_url_like(target);
-    let normalized_path = normalize_path_segments(path, &mut params, mask_codes);
+    let normalized_path = normalize_path_segments(&path, &mut params, mask_codes);
     HttpNormalized {
         template: host_template(method, authority, &normalized_path),
         params,
@@ -167,6 +168,7 @@ pub(crate) fn normalize_http_with_template(
     }
     let (authority, path_and_query) = split_origin(target);
     let (path, query) = split_query(path_and_query);
+    let path = strip_matrix_params(path);
     let raw: Vec<&str> = path.strip_prefix('/')?.split('/').collect();
     let named: Vec<&str> = template_path.strip_prefix('/')?.split('/').collect();
     let prefix_len = raw.len().checked_sub(named.len())?;
@@ -227,8 +229,12 @@ fn push_templated_segment(
     true
 }
 
-/// `(path, query)` of a path that may carry a `?query`.
+/// `(path, query)` of a path that may carry a `?query`. A `#fragment` is
+/// dropped: it never reaches the server and may hold a token.
 fn split_query(path_and_query: &str) -> (&str, Option<&str>) {
+    let path_and_query = path_and_query
+        .split_once('#')
+        .map_or(path_and_query, |(before, _)| before);
     match path_and_query.split_once('?') {
         Some((p, q)) => (p, Some(q)),
         None => (path_and_query, None),
@@ -378,15 +384,28 @@ fn mask_path(path: &str) -> Option<String> {
     out
 }
 
-/// Split scheme + authority from an `http(s)` URL. Returns
+/// The path without the `;key=value` matrix parameters of its segments
+/// (`/a;jsessionid=XYZ/b` is `/a/b`): they carry session ids and tokens.
+fn strip_matrix_params(path: &str) -> Cow<'_, str> {
+    if !path.contains(';') {
+        return Cow::Borrowed(path);
+    }
+    let segments: Vec<&str> = path
+        .split('/')
+        .map(|seg| seg.split_once(';').map_or(seg, |(name, _)| name))
+        .collect();
+    Cow::Owned(segments.join("/"))
+}
+
+/// Split scheme + authority from a URL. Returns
 /// `(authority, path_and_query)`: `authority` is `None` for a relative URL
 /// (no scheme), and `path_and_query` defaults to `/` when the URL has an
 /// authority but no path (`http://host`). The scheme matches in any case
 /// (RFC 3986), so `HTTP://Svc/x` groups with `http://svc/x`.
 fn split_origin(target: &str) -> (Option<&str>, &str) {
-    match strip_prefix_ignore_case(target, "http://")
-        .or_else(|| strip_prefix_ignore_case(target, "https://"))
-    {
+    // Any `scheme://` (`ws`, `grpc`, ...): its authority goes through
+    // `host_group_prefix` too, so userinfo never reaches the template.
+    match scheme_authority_start(target).and_then(|start| target.get(start..)) {
         // RFC 3986: the authority ends at the first '/', '?' or '#'.
         // Terminating only on '/' would fold a query or fragment into the
         // authority, leaking it (verbatim, secrets included) into the
@@ -404,13 +423,16 @@ fn split_origin(target: &str) -> (Option<&str>, &str) {
     }
 }
 
-/// `str::strip_prefix` with an ASCII case-insensitive match.
-fn strip_prefix_ignore_case<'a>(text: &'a str, prefix: &str) -> Option<&'a str> {
-    let pre = text.get(..prefix.len())?;
-    if pre.eq_ignore_ascii_case(prefix) {
-        return text.get(prefix.len()..);
-    }
-    None
+/// Byte offset of the authority after a leading RFC 3986 `scheme://`.
+/// A target that starts with `//` is an origin-form path (`//api/users`,
+/// as `http.target` carries it), not a network-path reference, and a `://`
+/// behind a `/` or `?` sits in the path or the query.
+fn scheme_authority_start(target: &str) -> Option<usize> {
+    let (scheme, _) = target.split_once("://")?;
+    let mut chars = scheme.chars();
+    let valid = chars.next()?.is_ascii_alphabetic()
+        && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'));
+    valid.then_some(scheme.len() + 3)
 }
 
 /// The DNS host to keep in the grouping template, or `None` when the
@@ -847,16 +869,6 @@ mod tests {
     }
 
     #[test]
-    fn strip_prefix_ignore_case_returns_the_rest() {
-        assert_eq!(
-            strip_prefix_ignore_case("HTTP://Svc/api/x", "http://"),
-            Some("Svc/api/x")
-        );
-        assert_eq!(strip_prefix_ignore_case("ht", "http://"), None);
-        assert_eq!(strip_prefix_ignore_case("ftp://svc", "http://"), None);
-    }
-
-    #[test]
     fn userinfo_is_stripped_from_host() {
         let r = normalize_http("GET", "http://user:pass@svc.internal/api/x");
         assert_eq!(r.template, "GET svc.internal/api/x");
@@ -981,11 +993,21 @@ mod tests {
     // -- Fragment handling --
 
     #[test]
-    fn fragment_not_stripped_from_path() {
-        // Fragments are rare in server-side URLs. The segment "42#section" is not
-        // purely numeric so it passes through as-is (fragment is not separated)
-        let r = normalize_http("GET", "/api/users/42#section");
-        assert_eq!(r.template, "GET /api/users/42#section");
+    fn fragments_matrix_params_and_userinfo_stay_out_of_the_template() {
+        let cases = [
+            ("/api/users/42#section", "GET /api/users/{id}"),
+            ("http://h/a#tok=secret", "GET h/a"),
+            ("/a;jsessionid=XYZ/b", "GET /a/b"),
+            ("http://h/a/b;k=v?x=1", "GET h/a/b"),
+            ("ws://user:pass@h/x", "GET h/x"),
+            ("grpc://u:p@h", "GET h/"),
+            // An origin-form path, not a network-path reference.
+            ("//api/users/42", "GET //api/users/{id}"),
+            ("api?next=http://h/x", "GET api"),
+        ];
+        for (target, template) in cases {
+            assert_eq!(normalize_http("GET", target).template, template, "{target}");
+        }
     }
 
     // -- Malformed/edge-case query params --

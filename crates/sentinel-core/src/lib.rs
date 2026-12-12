@@ -42,6 +42,8 @@ pub(crate) mod shutdown;
 pub mod synth;
 pub mod text_safety;
 pub(crate) mod time;
+#[cfg(unix)]
+pub(crate) mod unix_owner;
 
 #[cfg(test)]
 pub(crate) mod test_helpers;

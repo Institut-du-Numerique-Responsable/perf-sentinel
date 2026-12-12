@@ -380,21 +380,36 @@ pub fn utc_date(ts: jiff::Timestamp) -> jiff::civil::Date {
     jiff::tz::Offset::UTC.to_datetime(ts).date()
 }
 
-/// Midnight UTC at the start of `day`.
+/// Midnight UTC at the start of `day`, saturated to the `Timestamp`
+/// range: a civil date at either end of jiff's range (`9999-12-31`, read
+/// from an ack file or a rollup line) lies past the last timestamp.
 #[must_use]
 pub fn utc_midnight(day: jiff::civil::Date) -> jiff::Timestamp {
-    jiff::tz::Offset::UTC
-        .to_timestamp(day.to_datetime(jiff::civil::Time::midnight()))
-        .expect("every civil date jiff holds has a UTC midnight")
+    saturate(
+        jiff::tz::Offset::UTC.to_timestamp(day.to_datetime(jiff::civil::Time::midnight())),
+        day,
+    )
+}
+
+fn saturate(
+    timestamp: Result<jiff::Timestamp, jiff::Error>,
+    day: jiff::civil::Date,
+) -> jiff::Timestamp {
+    timestamp.unwrap_or(if day.year() < 0 {
+        jiff::Timestamp::MIN
+    } else {
+        jiff::Timestamp::MAX
+    })
 }
 
 /// The last second of `day` in UTC, 23:59:59: a date-only expiry holds
-/// through its whole day.
+/// through its whole day. Saturated like [`utc_midnight`].
 #[must_use]
 pub(crate) fn utc_end_of_day(day: jiff::civil::Date) -> jiff::Timestamp {
-    jiff::tz::Offset::UTC
-        .to_timestamp(day.at(23, 59, 59, 0))
-        .expect("every civil date jiff holds has a UTC end of day")
+    saturate(
+        jiff::tz::Offset::UTC.to_timestamp(day.at(23, 59, 59, 0)),
+        day,
+    )
 }
 
 /// `y-mo-d h:mi:s` UTC, for tests.
@@ -446,6 +461,19 @@ pub(crate) mod rfc3339_serde {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn days_at_the_ends_of_the_civil_range_saturate_instead_of_panicking() {
+        let last = jiff::civil::date(9999, 12, 31);
+        let first = jiff::civil::date(-9999, 1, 1);
+        assert_eq!(utc_end_of_day(last), jiff::Timestamp::MAX);
+        assert_eq!(utc_midnight(last), jiff::Timestamp::MAX);
+        assert_eq!(utc_midnight(first), jiff::Timestamp::MIN);
+        assert_eq!(
+            utc_midnight(jiff::civil::date(2026, 1, 2)).to_string(),
+            "2026-01-02T00:00:00Z"
+        );
+    }
+
     use super::*;
 
     #[test]

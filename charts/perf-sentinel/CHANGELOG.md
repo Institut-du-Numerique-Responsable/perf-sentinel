@@ -10,6 +10,20 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.54.0]
+
+### Changed
+
+- **`appVersion` moves to `0.54.0`.** Security hardening from an
+  audit. The OTLP gRPC listener takes at most 512 connections, sends
+  HTTP/2 keepalive pings and closes a connection after two minutes,
+  and exporters reconnect. The daemon refuses an archive, rollup or
+  acknowledgment file another user owns: the files it creates on the
+  chart's volume are its own, so nothing changes there. URL fragments,
+  matrix parameters and userinfo leave the HTTP templates, so the
+  findings of such URLs get new signatures and their acknowledgments
+  need a new look. No chart value or template changes.
+
 ## [0.53.0]
 
 ### Changed

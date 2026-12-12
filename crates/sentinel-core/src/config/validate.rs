@@ -182,22 +182,37 @@ pub(super) fn warn_unknown_region(section: &str, region: Option<&str>) {
 /// Validate the authority portion of an HTTP(S) URI.
 /// Rejects credentials, empty host, control characters, and invalid port.
 /// Handles IPv6 bracket notation (`[::1]`, `[::1]:8080`).
+/// `url` with any userinfo cut from its authority, for an error message:
+/// the message reaches stderr and the logs, and the rule it reports may be
+/// the very one that refuses credentials.
+pub(super) fn redacted_url(url: &str) -> String {
+    let (scheme, rest) = url.split_once("://").map_or(("", url), |(s, r)| (s, r));
+    let (authority, tail) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
+    let host = authority.rsplit_once('@').map_or(authority, |(_, h)| h);
+    if scheme.is_empty() {
+        format!("{host}{tail}")
+    } else {
+        format!("{scheme}://{host}{tail}")
+    }
+}
+
 pub(super) fn validate_http_authority(url: &str, label: &str) -> Result<(), String> {
+    let shown = redacted_url(url);
     let after_scheme = url
         .strip_prefix("https://")
         .or_else(|| url.strip_prefix("http://"))
         .unwrap_or(url);
     let authority = after_scheme.split('/').next().unwrap_or(after_scheme);
     if authority.is_empty() {
-        return Err(format!("{label} '{url}' has no host"));
+        return Err(format!("{label} '{shown}' has no host"));
     }
     if authority.contains('@') {
         return Err(format!(
-            "{label} must not contain credentials (userinfo): '{url}'"
+            "{label} must not contain credentials (userinfo): '{shown}'"
         ));
     }
     if has_control_char(authority) {
-        return Err(format!("{label} '{url}' contains control characters"));
+        return Err(format!("{label} '{shown}' contains control characters"));
     }
     // Port validation: skip for bare IPv6 without port (`[::1]`), handle
     // bracketed IPv6 with port (`[::1]:8080`) via the `]:` delimiter.
@@ -209,14 +224,14 @@ pub(super) fn validate_http_authority(url: &str, label: &str) -> Result<(), Stri
                 && !port_str.is_empty()
                 && port_str.parse::<u16>().is_err()
             {
-                return Err(format!("{label} '{url}' has an invalid port"));
+                return Err(format!("{label} '{shown}' has an invalid port"));
             }
         }
     } else if let Some(port_str) = authority.rsplit(':').next()
         && authority.contains(':')
         && port_str.parse::<u16>().is_err()
     {
-        return Err(format!("{label} '{url}' has an invalid port"));
+        return Err(format!("{label} '{shown}' has an invalid port"));
     }
     Ok(())
 }

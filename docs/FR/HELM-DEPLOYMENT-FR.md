@@ -62,9 +62,11 @@ Ce qui survit au sampling et ce qui n'y survit pas :
 | Corrélation cross-trace                                                                                          | De fait inactive. `[daemon.correlation] min_co_occurrences` exige qu'une paire se répète dans la fenêtre, ce qui survit rarement à un échantillon de 10%.                                                                       |
 
 **Donnez à Perf Sentinel son propre pipeline non samplé.** Le sampling
-existe pour borner un coût de stockage, et Perf Sentinel ne stocke
-rien : il tient une fenêtre par trace en mémoire pendant `trace_ttl_ms`
-puis la jette. Répartissez donc depuis le même receiver et n'appliquez
+existe pour borner un coût de stockage, et Perf Sentinel ne tient
+aucun magasin de traces : il garde une fenêtre par trace en mémoire
+pendant `trace_ttl_ms` puis la jette, et ne conserve que les spans
+masqués des traces à l'origine d'un finding, dans un anneau borné en
+mémoire. Répartissez donc depuis le même receiver et n'appliquez
 `tail_sampling` que sur la branche qui alimente le magasin de traces :
 
 ```yaml
