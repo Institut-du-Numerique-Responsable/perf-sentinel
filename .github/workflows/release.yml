@@ -114,14 +114,14 @@ jobs:
         if: runner.os != 'Windows'
         uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
         with:
-          tool: cargo-auditable@0.7.5
+          tool: cargo-auditable@0.7.8
 
       # The Windows runner image of 2026-12-07 starts no bash and ships no
       # unzip, and install-action needs both, so Windows builds the same
       # pinned version from crates.io against its own lockfile instead.
       - name: Install cargo-auditable (Windows)
         if: runner.os == 'Windows'
-        run: cargo install --locked cargo-auditable@0.7.5
+        run: cargo install --locked cargo-auditable@0.7.8
 
       # Extra safeguard for the native arm64 musl build: point ring's
       # build.rs (via the cc crate) at the musl wrapper rather than letting it
