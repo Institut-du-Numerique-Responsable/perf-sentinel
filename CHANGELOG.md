@@ -4,6 +4,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-12
+
 ### Changed
 
 - **Breaking.** HTTP grouping templates drop a URL's `#fragment`, the `;key=value` matrix parameters of its path segments (`;jsessionid=...`), and the userinfo of any `scheme://` authority, not only `http(s)`. All three could carry a token into the template, the finding signature and every report. A finding on such a URL gets a new signature, so an acknowledgment on its old one must be made again.
