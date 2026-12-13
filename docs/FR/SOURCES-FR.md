@@ -4,6 +4,8 @@ Ce registre recense chaque source derrière un chiffre, un facteur ou une affirm
 Le statut dit quelle relecture la source a reçue, pas si elle a raison. La ligne « Lecture » dit quelle part du texte a été vue : une entrée lue par son résumé n'affirme que ce que dit le résumé.
 Chaque entrée a été vérifiée en décembre 2026, sauf mention contraire dans sa ligne « Lecture ».
 
+Un facteur pèse plus que tous les autres. Quand l'énergie d'un service n'est pas mesurée, Perf Sentinel compte chaque opération d'E/S à `ENERGY_PER_IO_OP_KWH`, 1e-7 kWh (0,36 J, un serveur de 100 W à pleine charge pendant 3,6 ms), un jugement connu à un ordre de grandeur près : son facteur est ×/÷10, contre ×/÷1,05 à ×/÷1,5 pour le PUE et l'intensité du réseau électrique, si bien que le terme opérationnel d'une fenêtre non calibrée vaut à environ ×/÷10,5 près ([METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone)). Les sources ci-dessous resserrent les autres facteurs, et aucune ne resserre celui-ci ([Ce que Perf Sentinel ne prétend pas savoir](#ce-que-perf-sentinel-ne-prétend-pas-savoir)).
+
 ## Lire une entrée
 
 Chaque entrée porte un statut pris dans cette liste fermée. La liste ne s'étend que par un amendement de la spécification de conception.
@@ -93,6 +95,10 @@ Aucun chiffre de précision n'existe pour le cloud SPECpower, si bien que sa bor
 ### Ce que fait gagner une correction
 
 [UNEP/SETAC 2011](#unepsetac-2011) définit l'approche attributionnelle et ne soutient pas un chiffre de ce que fait gagner une correction.
+
+### L'énergie du réseau dans un datacenter
+
+Les appels entre services d'une même région, un service et sa base de données compris, ne portent aucun terme de transport : Perf Sentinel n'estime pas l'énergie des commutateurs qu'ils traversent et ne leur applique aucune valeur en kWh/Go. [Mytton et al. 2024](#mytton-et-al-2024) ne soutient aucune valeur en kWh/Go, et [Sustainable Web Design v4](#sustainable-web-design-v4) couvre des réseaux entiers, réseaux d'accès compris.
 
 ### La conformité au RGESN
 
