@@ -221,10 +221,10 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** C. Perdigão Batista, D. Conan, S. Chabridon, "Spanergy: Energy-Aware Distributed Tracing for Microservices", IEEE CCGrid 2026, p. 276-286. doi:10.1109/CCGrid68966.2026.00036 (prépublication arXiv:2607.24902).
 - **Statut :** conférence à comité de lecture
-- **Lecture :** quelques sections, résumé, méthode, validation et résultats de la v1 arXiv, vérifié en 2026-12. La version CCGrid n'a pas été lue.
-- **Établit :** Spanergy attribue aux spans d'une trace la puissance mesurée de chaque microservice. Sa validation vérifie la conservation de l'énergie, pas un compteur indépendant par requête, et les signaux de sa matrice de corrélation corrèlent avec le wattmètre à r = 0,32 à 0,61 (section V-F). L'activation du tracing OpenTelemetry a augmenté l'énergie de l'expérience de 59,1 %.
-- **Utilisée dans Perf Sentinel pour :** `K_E_IO_PROXY` dans `score/uncertainty.rs`, [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone).
-- **Ne soutient pas :** un coefficient d'énergie par opération ni son erreur.
+- **Lecture :** texte intégral de la v1 arXiv, vérifié en 2026-12. La version CCGrid n'a pas été lue.
+- **Établit :** Spanergy attribue aux spans d'une trace la puissance mesurée de chaque microservice. Sa validation vérifie la conservation de l'énergie, pas un compteur indépendant par requête, et les signaux de sa matrice de corrélation corrèlent avec le wattmètre à r = 0,32 à 0,61 (section V-F). L'activation du tracing OpenTelemetry a « increased total experiment energy by 59.1% » (surcoût relatif de 0,591, IC à 95 % de 0,567 à 0,616, section V-F), sur l'OpenTelemetry Demo sous une charge Locust fixe de 6 410 requêtes, chaque trace étant gardée (« this study does not apply any sampling », section V-G), et l'énergie prise comme la puissance CPU par processus issue de RAPL via Scaphandre.
+- **Utilisée dans Perf Sentinel pour :** `K_E_IO_PROXY` dans `score/uncertainty.rs`, [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone), [LIMITATIONS-FR.md, surcoût du traçage](LIMITATIONS-FR.md#surcoût-du-traçage).
+- **Ne soutient pas :** un coefficient d'énergie par opération ni son erreur, un surcoût du traçage avec échantillonnage ou pour un hôte entier.
 
 ### Fan et al. 2007
 
@@ -266,10 +266,19 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** D. Mytton, D. Lundén, J. Malmodin, "Network energy use not directly proportional to data volume: The power model approach for more reliable network energy consumption calculations", Journal of Industrial Ecology 28(4), p. 966-980, 2024. doi:10.1111/jiec.13512
 - **Statut :** revue à comité de lecture
-- **Lecture :** résumé seulement, vérifié en 2026-12. Le texte intégral n'a pas pu être récupéré (HTTP 403 chez l'éditeur).
-- **Établit :** L'énergie du réseau n'est pas directement proportionnelle au volume de données, si bien que de simples calculs d'intensité énergétique en kWh par gigaoctet « are insufficient », et les auteurs proposent à la place une approche par modèle de puissance.
+- **Lecture :** texte intégral de la version publiée (CC BY), depuis la copie du dépôt de l'université d'Oxford, vérifié en 2026-12. Le site de l'éditeur répond HTTP 403 aux récupérations automatisées.
+- **Établit :** L'énergie du réseau n'est pas directement proportionnelle au volume de données, si bien que de simples calculs d'intensité énergétique en kWh par gigaoctet « are insufficient », et les auteurs proposent à la place une approche par modèle de puissance. « Network data volumes can easily increase by 10 or 100 times without the power going up more than 10% », et une moyenne en kWh/Go « implies a simple linear power model which starts at zero power for zero data » (section 4) : de tels chiffres ne sont « useful only for retrospective analysis where total data transfer and total energy consumption are known » (section 7). Le cœur de réseau est modélisé comme « a fixed, baseline power of 1.5 W plus a variable 0.03 W per megabit per second of installed capacity » (section 5.1), d'après des équipements de 2010-2015. L'article n'est « not proposing anything related to data centers » (section 5.5.2).
 - **Utilisée dans Perf Sentinel pour :** le statut directionnel du terme de transport, [LIMITATIONS-FR.md, énergie de transport réseau](LIMITATIONS-FR.md#énergie-de-transport-réseau), [design 05, énergie de transport réseau](design/05-GREENOPS-AND-CARBON-FR.md#énergie-de-transport-réseau).
 - **Ne soutient pas :** une valeur en kWh/Go pour le terme de transport.
+
+### Aslan et al. 2018
+
+- **Référence :** J. Aslan, K. Mayers, J. G. Koomey, C. France, "Electricity Intensity of Internet Data Transmission: Untangling the Estimates", Journal of Industrial Ecology 22(4), p. 785-798, 2018. doi:10.1111/jiec.12630
+- **Statut :** revue à comité de lecture
+- **Lecture :** quelques sections, le texte intégral du corps de l'article (CC BY 4.0) depuis la notice plein texte Europe PMC PMC13070060, vérifié en 2026-12. Les tableaux et les informations complémentaires n'ont pas été lus.
+- **Établit :** Les estimations publiées pour 2000 à 2015 « vary up to 5 orders of magnitude ». « Differences in system boundary, assumptions used, and year to which the data apply significantly affect such estimates », tandis que la « methodology used is not a major source of error » (résumé). Sur un périmètre commun, cœur IP et réseaux d'accès fixes, « excluding data centers and edge devices », l'article estime 0,06 kWh/Go pour 2015, une intensité qui a « decreased by half approximately every 2 years since 2000 » dans les pays développés. Ce sont des moyennes, « rather than specific or marginal estimates ».
+- **Utilisée dans Perf Sentinel pour :** la largeur de la fourchette du transport, [LIMITATIONS-FR.md, énergie de transport réseau](LIMITATIONS-FR.md#énergie-de-transport-réseau).
+- **Ne soutient pas :** une valeur par Go pour le trafic entre datacenters ou dans un datacenter, une valeur marginale, une valeur postérieure à 2015.
 
 ### Sustainable Web Design v4
 

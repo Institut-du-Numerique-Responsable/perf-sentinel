@@ -219,10 +219,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** C. Perdigão Batista, D. Conan, S. Chabridon, "Spanergy: Energy-Aware Distributed Tracing for Microservices", IEEE CCGrid 2026, pp. 276-286. doi:10.1109/CCGrid68966.2026.00036 (preprint arXiv:2607.24902).
 - **Status:** peer-reviewed conference
-- **Read:** some sections, abstract, method, validation and results of arXiv v1, checked 2026-12. The CCGrid version was not read.
-- **Establishes:** Spanergy attributes per-microservice measured power to trace spans. Its validation checks energy conservation, not an independent per-request meter, and the signals of its correlation matrix correlate with the wall meter at r = 0.32 to 0.61 (section V-F). Enabling OpenTelemetry tracing raised experiment energy by 59.1 %.
-- **Used in Perf Sentinel for:** `K_E_IO_PROXY` in `score/uncertainty.rs`, [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds).
-- **Does not support:** a per-operation energy coefficient or its error.
+- **Read:** full text of arXiv v1, checked 2026-12. The CCGrid version was not read.
+- **Establishes:** Spanergy attributes per-microservice measured power to trace spans. Its validation checks energy conservation, not an independent per-request meter, and the signals of its correlation matrix correlate with the wall meter at r = 0.32 to 0.61 (section V-F). Enabling OpenTelemetry tracing "increased total experiment energy by 59.1%" (relative overhead 0.591, 95% CI 0.567 to 0.616, section V-F), on the OpenTelemetry Demo under a fixed Locust workload of 6,410 requests, with every trace kept ("this study does not apply any sampling", section V-G) and energy taken as per-process CPU power from RAPL through Scaphandre.
+- **Used in Perf Sentinel for:** `K_E_IO_PROXY` in `score/uncertainty.rs`, [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds), [LIMITATIONS.md, tracing overhead](LIMITATIONS.md#tracing-overhead).
+- **Does not support:** a per-operation energy coefficient or its error, a tracing overhead under sampling or for a whole host.
 
 ### Fan et al. 2007
 
@@ -264,10 +264,19 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** D. Mytton, D. Lundén, J. Malmodin, "Network energy use not directly proportional to data volume: The power model approach for more reliable network energy consumption calculations", Journal of Industrial Ecology 28(4), pp. 966-980, 2024. doi:10.1111/jiec.13512
 - **Status:** peer-reviewed journal
-- **Read:** abstract only, checked 2026-12. The full text could not be fetched (publisher HTTP 403).
-- **Establishes:** Network energy is not directly proportional to data volume, so simple energy intensity calculations in kWh per gigabyte "are insufficient", and the authors propose a power model approach instead.
+- **Read:** full text of the published version (CC BY), from the University of Oxford repository copy, checked 2026-12. The publisher site answers HTTP 403 to automated fetches.
+- **Establishes:** Network energy is not directly proportional to data volume, so simple energy intensity calculations in kWh per gigabyte "are insufficient", and the authors propose a power model approach instead. "Network data volumes can easily increase by 10 or 100 times without the power going up more than 10%", and a kWh/GB average "implies a simple linear power model which starts at zero power for zero data" (section 4): such numbers are "useful only for retrospective analysis where total data transfer and total energy consumption are known" (section 7). The core network is modeled as "a fixed, baseline power of 1.5 W plus a variable 0.03 W per megabit per second of installed capacity" (section 5.1), from 2010-2015 equipment. The paper is "not proposing anything related to data centers" (section 5.5.2).
 - **Used in Perf Sentinel for:** the directional status of the transport term, [LIMITATIONS.md, network transport energy](LIMITATIONS.md#network-transport-energy), [design 05, network transport energy](design/05-GREENOPS-AND-CARBON.md#network-transport-energy).
 - **Does not support:** any kWh/GB value for the transport term.
+
+### Aslan et al. 2018
+
+- **Citation:** J. Aslan, K. Mayers, J. G. Koomey, C. France, "Electricity Intensity of Internet Data Transmission: Untangling the Estimates", Journal of Industrial Ecology 22(4), pp. 785-798, 2018. doi:10.1111/jiec.12630
+- **Status:** peer-reviewed journal
+- **Read:** some sections, the full body text (CC BY 4.0) from the Europe PMC full-text record PMC13070060, checked 2026-12. The tables and the Supporting Information were not read.
+- **Establishes:** Published estimates for 2000 to 2015 "vary up to 5 orders of magnitude". "Differences in system boundary, assumptions used, and year to which the data apply significantly affect such estimates", while the "methodology used is not a major source of error" (abstract). On a common boundary of IP core and fixed-line access networks, "excluding data centers and edge devices", the paper estimates 0.06 kWh/GB for 2015, an intensity that has "decreased by half approximately every 2 years since 2000" in developed countries. These are averages, "rather than specific or marginal estimates".
+- **Used in Perf Sentinel for:** the width of the transport range, [LIMITATIONS.md, network transport energy](LIMITATIONS.md#network-transport-energy).
+- **Does not support:** a per-GB value for traffic between or inside data centers, a marginal value, a value after 2015.
 
 ### Sustainable Web Design v4
 
