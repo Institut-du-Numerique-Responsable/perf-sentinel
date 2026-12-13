@@ -84,7 +84,8 @@ export const legacySlug = (heading) => headingIds(heading)[2] ?? slug(heading);
 function inline(text, lang, problems, where) {
   if (!text.trim()) return '';
   const m = /^<p class="ps-p">([\s\S]*)<\/p>$/.exec(PSMD.render(text, { id: 'SOURCES', lang }).html);
-  if (m && !m[1].includes('<p class="ps-p">')) return m[1]; // one paragraph, not two glued
+  // A word joiner after the slash keeps a ×/÷ factor on one line: browsers may break after a slash.
+  if (m && !m[1].includes('<p class="ps-p">')) return m[1].replaceAll('×/÷', '×/\u2060÷'); // one paragraph, not two glued
   problems.push(`field: ${where} is not an inline text`);
   return '';
 }

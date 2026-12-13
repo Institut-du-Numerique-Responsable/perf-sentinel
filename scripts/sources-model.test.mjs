@@ -241,6 +241,13 @@ test('reads a GitHub note in the prose as a note block, its marker dropped', () 
   }
 });
 
+test('keeps a ×/÷ factor on one line', () => {
+  const { en } = load(edit(EN, 'residuals below 3 W)', 'residuals below 3 W, a factor of ×/÷10)'));
+  const { establishes } = en.entries.find((e) => e.key === 'hackenberg-et-al-2015').html;
+  assert.match(establishes, /×\/\u2060÷10/);
+  assert.doesNotMatch(establishes, /×\/÷/, 'no breakable slash is left');
+});
+
 test('reads the prose the page quotes, in both languages', () => {
   const { en, fr } = load();
   assert.match(en.prose.intro[0].html, /^Fixture, cut from the real registry/);
