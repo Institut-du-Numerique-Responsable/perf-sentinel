@@ -74,7 +74,8 @@ An entry follows this template. The heading is the author-year key, identical in
 
 No entry of this registry grounds the items below, as the linked entry or the row of the [Figures](#figures) table says.
 
-One factor outweighs all the others. When a service's energy is not measured, Perf Sentinel prices each I/O operation at `ENERGY_PER_IO_OP_KWH`, 1e-7 kWh (0.36 J, a 100 W server at full load for 3.6 ms), a judgement known to an order of magnitude: its factor is ×/÷10, against ×/÷1.05 to ×/÷1.5 for the PUE and the grid intensity, so the operational term of an uncalibrated window is good to about ×/÷10.5 ([METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds)). The entries of this registry narrow the other factors, and none narrows this one.
+> [!NOTE]
+> One factor outweighs all the others. When a service's energy is not measured, Perf Sentinel prices each I/O operation at `ENERGY_PER_IO_OP_KWH`, 10⁻⁷ kWh (0.36 J, a 100 W server at full load for 3.6 ms), a judgement known to an order of magnitude: its factor is ×/÷10, against ×/÷1.05 to ×/÷1.5 for the PUE and the grid intensity, so the operational term of an uncalibrated window is good to about ×/÷10.5 ([METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds)). The entries of this registry narrow the other factors, and none narrows this one.
 
 ### A measured energy cost per I/O operation
 

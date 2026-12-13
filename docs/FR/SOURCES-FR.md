@@ -74,7 +74,8 @@ Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans 
 
 Aucune entrée de ce registre ne fonde les points ci-dessous, comme le dit l'entrée liée ou la ligne du tableau [Chiffres](#chiffres).
 
-Un facteur pèse plus que tous les autres. Quand l'énergie d'un service n'est pas mesurée, Perf Sentinel compte chaque opération d'E/S à `ENERGY_PER_IO_OP_KWH`, 1e-7 kWh (0,36 J, un serveur de 100 W à pleine charge pendant 3,6 ms), un jugement connu à un ordre de grandeur près : son facteur est ×/÷10, contre ×/÷1,05 à ×/÷1,5 pour le PUE et l'intensité du réseau électrique, si bien que le terme opérationnel d'une fenêtre non calibrée vaut à environ ×/÷10,5 près ([METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone)). Les entrées de ce registre resserrent les autres facteurs, et aucune ne resserre celui-ci.
+> [!NOTE]
+> Un facteur pèse plus que tous les autres. Quand l'énergie d'un service n'est pas mesurée, Perf Sentinel compte chaque opération d'E/S à `ENERGY_PER_IO_OP_KWH`, 10⁻⁷ kWh (0,36 J, un serveur de 100 W à pleine charge pendant 3,6 ms), un jugement connu à un ordre de grandeur près : son facteur est ×/÷10, contre ×/÷1,05 à ×/÷1,5 pour le PUE et l'intensité du réseau électrique, si bien que le terme opérationnel d'une fenêtre non calibrée vaut à environ ×/÷10,5 près ([METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone)). Les entrées de ce registre resserrent les autres facteurs, et aucune ne resserre celui-ci.
 
 ### Un coût énergétique mesuré par opération d'E/S
 
