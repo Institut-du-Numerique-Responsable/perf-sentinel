@@ -80,6 +80,10 @@ No entry of this registry grounds the items below, as the linked entry or the ro
 
 No study validates a per-operation energy coefficient: `ENERGY_PER_IO_OP_KWH` is an order-of-magnitude approximation bounded at ×/÷10 by `K_E_IO_PROXY`, or at ×/÷2 by `K_E_IO_PROXY_CALIBRATED` once calibrated, and [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) supports neither such a coefficient nor its error.
 
+### The accuracy of splitting a host reading
+
+Scaphandre, Kepler and Alumet split a host's RAPL reading among processes, containers or cgroups, and Perf Sentinel splits one reading among the services that share it by the operations each emitted. No meter checks such a split: [Fieni et al. 2020](#fieni-et-al-2020) measures its per-container model against the host's RAPL total only, and [Kansal et al. 2010](#kansal-et-al-2010) notes that no physical meter can measure a virtual machine, its per-VM error being the server's error divided among the VMs.
+
 ### A cost per SQL verb
 
 The SQL verb weights are "a heuristic, not benchmark measurements", and no source measures a cost per SQL verb: [Tsirogiannis et al. 2010](#tsirogiannis-et-al-2010) measures none.
@@ -224,6 +228,24 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Used in Perf Sentinel for:** `K_E_IO_PROXY` in `score/uncertainty.rs`, [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds), [LIMITATIONS.md, tracing overhead](LIMITATIONS.md#tracing-overhead).
 - **Does not support:** a per-operation energy coefficient or its error, a tracing overhead under sampling or for a whole host.
 
+### Fieni et al. 2020
+
+- **Citation:** G. Fieni, R. Rouvoy, L. Seinturier, "SmartWatts: Self-Calibrating Software-Defined Power Meter for Containers", IEEE/ACM CCGrid 2020, pp. 479-488. doi:10.1109/CCGrid49817.2020.00-45 (preprint arXiv:2001.02505).
+- **Status:** peer-reviewed conference
+- **Read:** full text of arXiv v1, checked 2026-12. The CCGrid version was not read.
+- **Establishes:** SmartWatts estimates power "at the granularity of processes, containers and virtual machines" with "less than 3.5 % of error on average, at a frequency of 2 Hz". The reference is RAPL: "The first line (rapl) refers to the ground truth power measurements we sample for the PKG and the DRAM". The confidence of each container is obtained "by scaling down the observed global error".
+- **Used in Perf Sentinel for:** [What Perf Sentinel does not claim to know, the accuracy of splitting a host reading](#the-accuracy-of-splitting-a-host-reading).
+- **Does not support:** a per-container error measured against an independent meter, an error against wall power.
+
+### Kansal et al. 2010
+
+- **Citation:** A. Kansal, F. Zhao, J. Liu, N. Kothari, A. A. Bhattacharya, "Virtual Machine Power Metering and Provisioning", ACM SoCC 2010, pp. 39-50. doi:10.1145/1807128.1807136
+- **Status:** peer-reviewed conference
+- **Read:** full text of the author copy hosted by Microsoft Research, checked 2026-12.
+- **Establishes:** For Joulemeter, "no physical power meter can be connected to a VM": "Only the total physical server power can be measured." The per-VM error of 0.4 W to 2.4 W is inferred, not measured, by "equally dividing the total error by the number of VMs" from a server-total error of 1.6 W to 4.8 W (section 6.3).
+- **Used in Perf Sentinel for:** [What Perf Sentinel does not claim to know, the accuracy of splitting a host reading](#the-accuracy-of-splitting-a-host-reading).
+- **Does not support:** a measured per-VM or per-service error.
+
 ### Fan et al. 2007
 
 - **Citation:** X. Fan, W.-D. Weber, L. A. Barroso, "Power provisioning for a warehouse-sized computer", ISCA 2007, pp. 13-23. doi:10.1145/1250662.1250665
@@ -265,7 +287,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** D. Mytton, D. Lundén, J. Malmodin, "Network energy use not directly proportional to data volume: The power model approach for more reliable network energy consumption calculations", Journal of Industrial Ecology 28(4), pp. 966-980, 2024. doi:10.1111/jiec.13512
 - **Status:** peer-reviewed journal
 - **Read:** full text of the published version (CC BY), from the University of Oxford repository copy, checked 2026-12. The publisher site answers HTTP 403 to automated fetches.
-- **Establishes:** Network energy is not directly proportional to data volume, so simple energy intensity calculations in kWh per gigabyte "are insufficient", and the authors propose a power model approach instead. "Network data volumes can easily increase by 10 or 100 times without the power going up more than 10%", and a kWh/GB average "implies a simple linear power model which starts at zero power for zero data" (section 4): such numbers are "useful only for retrospective analysis where total data transfer and total energy consumption are known" (section 7). The core network is modeled as "a fixed, baseline power of 1.5 W plus a variable 0.03 W per megabit per second of installed capacity" (section 5.1), from 2010-2015 equipment. The paper is "not proposing anything related to data centers" (section 5.5.2).
+- **Establishes:** Network energy is not directly proportional to data volume, so simple energy intensity calculations in kWh per gigabyte "are insufficient", and the authors propose a power model approach instead. "Network data volumes can easily increase by 10 or 100 times without the power going up more than 10%", and a kWh/GB average "implies a simple linear power model which starts at zero power for zero data" (section 4): such numbers are "useful only for retrospective analysis where total data transfer and total energy consumption are known" (section 7). The core network is modeled as "a fixed, baseline power of 1.5 W plus a variable 0.03 W per megabit per second of installed capacity" (section 5.1), from 2010-2015 equipment. In its worked example, an hour of video at 4 Mbps on a fixed line draws 18.2 W, of which 18 W are drawn "regardless of usage" and the session "caused an additional 0.2 W (the marginal impact)" (section 5.5.1). The paper is "not proposing anything related to data centers" (section 5.5.2).
 - **Used in Perf Sentinel for:** the directional status of the transport term, [LIMITATIONS.md, network transport energy](LIMITATIONS.md#network-transport-energy), [design 05, network transport energy](design/05-GREENOPS-AND-CARBON.md#network-transport-energy).
 - **Does not support:** any kWh/GB value for the transport term.
 

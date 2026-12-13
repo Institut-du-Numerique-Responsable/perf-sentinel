@@ -80,6 +80,10 @@ Aucune entrée de ce registre ne fonde les points ci-dessous, comme le dit l'ent
 
 Aucune étude ne valide un coefficient d'énergie par opération : `ENERGY_PER_IO_OP_KWH` est un ordre de grandeur borné à ×/÷10 par `K_E_IO_PROXY`, ou à ×/÷2 par `K_E_IO_PROXY_CALIBRATED` une fois calibré, et [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026) ne soutient ni un tel coefficient ni son erreur.
 
+### La précision du partage d'une mesure d'hôte
+
+Scaphandre, Kepler et Alumet partagent la mesure RAPL d'un hôte entre processus, conteneurs ou cgroups, et Perf Sentinel partage une mesure entre les services qui la lisent selon les opérations que chacun a émises. Aucun compteur ne vérifie un tel partage : [Fieni et al. 2020](#fieni-et-al-2020) mesure son modèle par conteneur contre le seul total RAPL de l'hôte, et [Kansal et al. 2010](#kansal-et-al-2010) note qu'aucun wattmètre physique ne peut mesurer une machine virtuelle, son erreur par VM étant l'erreur du serveur divisée entre les VM.
+
 ### Un coût par verbe SQL
 
 Les poids par verbe SQL sont une heuristique, pas des mesures de banc d'essai, et aucune source ne mesure un coût par verbe SQL : [Tsirogiannis et al. 2010](#tsirogiannis-et-al-2010) n'en mesure aucun.
@@ -226,6 +230,24 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Utilisée dans Perf Sentinel pour :** `K_E_IO_PROXY` dans `score/uncertainty.rs`, [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone), [LIMITATIONS-FR.md, surcoût du traçage](LIMITATIONS-FR.md#surcoût-du-traçage).
 - **Ne soutient pas :** un coefficient d'énergie par opération ni son erreur, un surcoût du traçage avec échantillonnage ou pour un hôte entier.
 
+### Fieni et al. 2020
+
+- **Référence :** G. Fieni, R. Rouvoy, L. Seinturier, "SmartWatts: Self-Calibrating Software-Defined Power Meter for Containers", IEEE/ACM CCGrid 2020, p. 479-488. doi:10.1109/CCGrid49817.2020.00-45 (prépublication arXiv:2001.02505).
+- **Statut :** conférence à comité de lecture
+- **Lecture :** texte intégral de la v1 arXiv, vérifié en 2026-12. La version CCGrid n'a pas été lue.
+- **Établit :** SmartWatts estime la puissance « at the granularity of processes, containers and virtual machines » avec « less than 3.5 % of error on average, at a frequency of 2 Hz ». La référence est RAPL : « The first line (rapl) refers to the ground truth power measurements we sample for the PKG and the DRAM ». La confiance de chaque conteneur s'obtient « by scaling down the observed global error ».
+- **Utilisée dans Perf Sentinel pour :** [Ce que Perf Sentinel ne prétend pas savoir, la précision du partage d'une mesure d'hôte](#la-précision-du-partage-dune-mesure-dhôte).
+- **Ne soutient pas :** une erreur par conteneur mesurée contre un compteur indépendant, une erreur par rapport à la puissance à la prise.
+
+### Kansal et al. 2010
+
+- **Référence :** A. Kansal, F. Zhao, J. Liu, N. Kothari, A. A. Bhattacharya, "Virtual Machine Power Metering and Provisioning", ACM SoCC 2010, p. 39-50. doi:10.1145/1807128.1807136
+- **Statut :** conférence à comité de lecture
+- **Lecture :** texte intégral de la copie d'auteur hébergée par Microsoft Research, vérifié en 2026-12.
+- **Établit :** Pour Joulemeter, « no physical power meter can be connected to a VM » : « Only the total physical server power can be measured. » L'erreur par VM de 0,4 W à 2,4 W est déduite, pas mesurée, en « equally dividing the total error by the number of VMs » à partir d'une erreur du serveur entier de 1,6 W à 4,8 W (section 6.3).
+- **Utilisée dans Perf Sentinel pour :** [Ce que Perf Sentinel ne prétend pas savoir, la précision du partage d'une mesure d'hôte](#la-précision-du-partage-dune-mesure-dhôte).
+- **Ne soutient pas :** une erreur mesurée par VM ou par service.
+
 ### Fan et al. 2007
 
 - **Référence :** X. Fan, W.-D. Weber, L. A. Barroso, "Power provisioning for a warehouse-sized computer", ISCA 2007, p. 13-23. doi:10.1145/1250662.1250665
@@ -267,7 +289,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** D. Mytton, D. Lundén, J. Malmodin, "Network energy use not directly proportional to data volume: The power model approach for more reliable network energy consumption calculations", Journal of Industrial Ecology 28(4), p. 966-980, 2024. doi:10.1111/jiec.13512
 - **Statut :** revue à comité de lecture
 - **Lecture :** texte intégral de la version publiée (CC BY), depuis la copie du dépôt de l'université d'Oxford, vérifié en 2026-12. Le site de l'éditeur répond HTTP 403 aux récupérations automatisées.
-- **Établit :** L'énergie du réseau n'est pas directement proportionnelle au volume de données, si bien que de simples calculs d'intensité énergétique en kWh par gigaoctet « are insufficient », et les auteurs proposent à la place une approche par modèle de puissance. « Network data volumes can easily increase by 10 or 100 times without the power going up more than 10% », et une moyenne en kWh/Go « implies a simple linear power model which starts at zero power for zero data » (section 4) : de tels chiffres ne sont « useful only for retrospective analysis where total data transfer and total energy consumption are known » (section 7). Le cœur de réseau est modélisé comme « a fixed, baseline power of 1.5 W plus a variable 0.03 W per megabit per second of installed capacity » (section 5.1), d'après des équipements de 2010-2015. L'article n'est « not proposing anything related to data centers » (section 5.5.2).
+- **Établit :** L'énergie du réseau n'est pas directement proportionnelle au volume de données, si bien que de simples calculs d'intensité énergétique en kWh par gigaoctet « are insufficient », et les auteurs proposent à la place une approche par modèle de puissance. « Network data volumes can easily increase by 10 or 100 times without the power going up more than 10% », et une moyenne en kWh/Go « implies a simple linear power model which starts at zero power for zero data » (section 4) : de tels chiffres ne sont « useful only for retrospective analysis where total data transfer and total energy consumption are known » (section 7). Le cœur de réseau est modélisé comme « a fixed, baseline power of 1.5 W plus a variable 0.03 W per megabit per second of installed capacity » (section 5.1), d'après des équipements de 2010-2015. Dans son exemple chiffré, une heure de vidéo à 4 Mbps sur une ligne fixe tire 18,2 W, dont 18 W tirés « regardless of usage », et la session « caused an additional 0.2 W (the marginal impact) » (section 5.5.1). L'article n'est « not proposing anything related to data centers » (section 5.5.2).
 - **Utilisée dans Perf Sentinel pour :** le statut directionnel du terme de transport, [LIMITATIONS-FR.md, énergie de transport réseau](LIMITATIONS-FR.md#énergie-de-transport-réseau), [design 05, énergie de transport réseau](design/05-GREENOPS-AND-CARBON-FR.md#énergie-de-transport-réseau).
 - **Ne soutient pas :** une valeur en kWh/Go pour le terme de transport.
 
