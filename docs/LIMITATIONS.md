@@ -857,17 +857,22 @@ Limitations:
 
 Set `per_operation_coefficients = false` to disable this feature and use the flat energy constant for all operations.
 
+### Tracing overhead
+
+Perf Sentinel reads traces, and producing them costs energy its figures do not count: the SDK, the exporter and the collector are outside every term. The one measurement in the registry is large and narrow. Spanergy found that enabling OpenTelemetry tracing raised the energy of the OpenTelemetry Demo by 59.1% under a fixed workload, with every trace kept and energy taken as per-process CPU power from RAPL ([registry entry](SOURCES.md#perdigão-batista-et-al-2026)). No source here measures the overhead under sampling, the usual production setting, or for a whole host.
+
 ### Network transport energy
 
 The optional network transport energy term estimates the energy cost of moving bytes between regions. The coefficient (0.04 kWh/GB, fixed since 0.9.25 so every disclosure scales transport identically) is a conservative value below recent whole-network averages (Sustainable Web Design Model v4: 0.059 kWh/GB operational for networks) and an upper bound for cross-region server traffic, where inter-datacenter coefficients run as low as 0.001 kWh/GB (Cloud Carbon Footprint). The disclosure publishes the term with low and high bounds from that sourced 0.001-0.059 range beside the mid value.
 
 Limitations:
 
-- **Wide estimate range.** The sources cited above range from 0.001 to 0.059 kWh/GB depending on the study, year and scope (backbone only vs. full path). The actual cost depends on the number of hops, distance and infrastructure.
+- **Wide estimate range.** The sources cited above range from 0.001 to 0.059 kWh/GB depending on the study, year and scope (backbone only vs. full path). Published estimates for 2000 to 2015 vary by up to five orders of magnitude, mostly through system boundary, assumptions and data year rather than method ([Aslan et al. 2018](SOURCES.md#aslan-et-al-2018)). The actual cost depends on the number of hops, distance and infrastructure.
 - **No CDN or compression effects.** Content delivery networks, HTTP compression and connection reuse all reduce the effective transport energy but are not modeled.
 - **Cross-region detection is config-based.** The callee region is determined by looking up the target hostname in `[green.service_regions]`. If the hostname is not mapped, Perf Sentinel conservatively assumes same-region (no transport term). This means transport energy is only computed when the user explicitly configures cross-region service mappings.
+- **No term for traffic inside a region.** Calls between services of one region, the east-west traffic of a data center and a service's calls to its database included, add no transport energy. The switches and links they cross are not modeled, and no source cited here gives a per-byte figure for them: the 0.001-0.059 kWh/GB range covers backbone and whole-network paths ([registry](SOURCES.md#network-energy-inside-a-data-center)).
 - **No last-mile modeling.** The estimate covers backbone transport. The energy cost of the last mile (edge network, client device) is excluded.
-- **Linear proportionality assumption.** The kWh/GB model assumes energy scales linearly with data volume. Mytton et al. (2024) find that network energy use is not directly proportional to data volume and that simple kWh/GB calculations "are insufficient" (abstract, [registry entry](SOURCES.md#mytton-et-al-2024)). The estimate is directional, not precise.
+- **Linear proportionality assumption.** The kWh/GB model assumes energy scales linearly with data volume. Mytton et al. (2024) find that network energy use is not directly proportional to data volume and that simple kWh/GB calculations "are insufficient": such averages are "useful only for retrospective analysis where total data transfer and total energy consumption are known" ([registry entry](SOURCES.md#mytton-et-al-2024)). In their worked example, a video session adds 0.2 W to the 18 W a fixed line draws regardless of usage. Avoidable transport energy is therefore an attributional share, like the rest of the avoidable figures: on a network that behaves like this one, removing the bytes saves far less than the share attributed to them. The estimate is directional, not precise.
 - **Response body only.** Only the response body size (`http.response.body.size`) is counted. The request body (e.g., large POST payloads) is not available in standard OTel HTTP semantic conventions and is excluded. For write-heavy APIs this underestimates transport energy.
 - **Caller's grid intensity used for network.** Network infrastructure is distributed across many grids, but Perf Sentinel uses the caller region's carbon intensity as a proxy. This is a known simplification consistent with the directional estimation approach.
 
