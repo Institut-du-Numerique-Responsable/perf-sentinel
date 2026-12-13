@@ -226,6 +226,21 @@ test('reads how to read an entry: its paragraphs, its two tables and its templat
   assert.equal(en.prose.howToRead[3].table.rows[3][0], '<code class="ps-ic">via &lt;source&gt;</code>');
 });
 
+test('reads a GitHub note in the prose as a note block, its marker dropped', () => {
+  const lead = { en: 'table says.\n', fr: '[Chiffres](#chiffres).\n' };
+  const note = (text) => `\n> [!NOTE]\n> ${text}\n> on two lines, [with a link](#figures).\n`;
+  const { en, fr } = load(edit(EN, lead.en, lead.en + note('One factor outweighs the others')),
+    edit(FR, lead.fr, lead.fr + note('Un facteur pèse plus que les autres')));
+  for (const reg of [en, fr]) {
+    const [first, second] = reg.prose.notClaimed;
+    assert.equal(first.note, undefined, `${reg.lang}: the lead stays a paragraph`);
+    assert.match(second.note, /^(One factor|Un facteur)/, reg.lang);
+    assert.doesNotMatch(second.note, /\[!NOTE\]|^>/, `${reg.lang}: no marker, no quote sign`);
+    assert.match(second.note, /<a [^>]*>with a link<\/a>/, `${reg.lang}: inline markup is rendered`);
+    assert.match(second.note, /two lines/, `${reg.lang}: every quoted line is kept`);
+  }
+});
+
 test('reads the prose the page quotes, in both languages', () => {
   const { en, fr } = load();
   assert.match(en.prose.intro[0].html, /^Fixture, cut from the real registry/);

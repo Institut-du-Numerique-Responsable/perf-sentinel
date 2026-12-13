@@ -260,6 +260,8 @@ const CI_MARK = {
   true: '<svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-7"/></svg>',
   false: '<svg class="ci" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 8h7"/></svg>',
 };
+const INFO = '<svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M8 7.3v4.1"/><circle cx="8" cy="4.9" r=".95" fill="currentColor" stroke="none"/></svg>';
+const NOTE_LABEL = { en: 'Note', fr: 'À noter' };
 const CHEVRON = '<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg>';
 const COPY_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.2" y="5.2" width="8" height="8.6" rx="1.6"/><path d="M10.8 5.2V3.8a1.6 1.6 0 0 0-1.6-1.6H4.4a1.6 1.6 0 0 0-1.6 1.6v5.6a1.6 1.6 0 0 0 1.6 1.6h.8"/></svg>';
 const SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>';
@@ -371,7 +373,9 @@ function notClaimed(reg, t, lang) {
   const alias = slug(NOT_CLAIMED[lang]);
   const items = reg.notClaimed.map((c) => `<li><h3 id="${esc(slug(c.title))}">${txt(c.title, lang)}</h3><p>${field(c.html.body, lang, c.title)}</p></li>`).join('');
   return `<section id="not-claimed" class="nc" aria-labelledby="h-not-claimed"><div class="nc-h"><span id="${esc(alias)}" class="alias"></span>` +
-    `<h2 id="h-not-claimed">${NOT_CLAIMED[lang]}</h2>${reg.prose.notClaimed.map((b) => `<p class="lead">${field(b.html, lang, 'not claimed')}</p>`).join('')}</div><ul>${items}</ul></section>`;
+    `<h2 id="h-not-claimed">${NOT_CLAIMED[lang]}</h2>${reg.prose.notClaimed.map((b) => (b.note !== undefined
+      ? `<aside class="note" role="note"><p class="nt">${INFO}${NOTE_LABEL[lang]}</p><p>${field(b.note, lang, 'not claimed')}</p></aside>`
+      : `<p class="lead">${field(b.html, lang, 'not claimed')}</p>`)).join('')}</div><ul>${items}</ul></section>`;
 }
 
 // A source under a figure: who, with its status and read level, then one of its fields.
