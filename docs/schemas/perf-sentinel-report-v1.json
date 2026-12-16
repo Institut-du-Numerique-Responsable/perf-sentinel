@@ -280,7 +280,7 @@
         "uncertainty_model": {
           "type": "string",
           "minLength": 1,
-          "description": "Since v1.9. Identifier of the model that derived the carbon bounds published under aggregate (ghg_lognormal_bounds_v1: GHG Protocol lognormal convention inside each term, bounds summed across terms). Present exactly when aggregate carries its four bound fields, absent on pre-v1.9 reports and on a period holding a window archived before the model."
+          "description": "Since v1.9. Identifier of the model that derived the carbon bounds published under aggregate (ghg_lognormal_bounds_v2, or ghg_lognormal_bounds_v1 up to 0.54.0: GHG Protocol lognormal convention inside each term, bounds summed across terms). v2 widens the high side of a RAPL reading to cover the wall energy. Present exactly when aggregate carries its four bound fields, absent on pre-v1.9 reports and on a period holding a window archived before the model or under another one."
         },
         "uncertainty_factors": {
           "type": "array",
