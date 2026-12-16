@@ -196,7 +196,7 @@ A window whose operational carbon is half uncalibrated proxy and half RAPL, both
 
 **Refining I barely narrows a figure whose energy comes from the proxy.** The energy factor of 10 dominates the sum of squares. A live grid feed (×/÷1.2) in place of the annual table moves the proxy group from about ×/÷10.4 to about ×/÷10.1 (provider PUE), and the same change moves a RAPL group from about ×/÷1.8 to about ×/÷1.6. Measuring or calibrating E is what narrows the bounds.
 
-**What the bounds are not.** Most factors are judgement, so the bounds are not a confidence interval estimated from data. They frame the model's own coefficients and leave out what the model does not see, such as spans lost before ingestion. A bound per request and a bound over many requests also differ: random errors average out over many requests, the bias of a coefficient does not, and no source quantifies that split for software carbon. The bounds frame the attributional figure, see the next section.
+**What the bounds are not.** Most factors are judgement, so the bounds are not a confidence interval estimated from data. They frame the model's own coefficients and leave out what the model does not see, such as spans lost before ingestion. On a RAPL reading they also leave out what the counters do not see: the wall energy sits above the reading, 1.5 to 1.9 times on the server of the [HM Green IT Lab data](SOURCES.md#hm-green-it-lab-jss2025) and 2.5 to 3.3 times on WattScope's, see [LIMITATIONS.md](LIMITATIONS.md#what-software-only-attribution-covers). A bound per request and a bound over many requests also differ: random errors average out over many requests, the bias of a coefficient does not, and no source quantifies that split for software carbon. The bounds frame the attributional figure, see the next section.
 
 ## Avoidable energy is an attributional share
 
@@ -213,7 +213,7 @@ The avoidable figure answers the attributional question: which share of the meas
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/attributed-vs-saved_dark.svg">
-  <img alt="Illustrative server power model, for a window whose energy includes idle power (cloud SPECpower, Redfish, a calibration factor): the avoidable share Perf Sentinel reports includes idle power, and a fix saves only the dynamic drop unless freed capacity is handed back. With package-only RAPL readings (Kepler active power, Alumet's usual attribution, Scaphandre), the share is, by inference, close to the marginal one" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/attributed-vs-saved.svg">
+  <img alt="Illustrative server power model, for a window whose energy includes idle power (cloud SPECpower, Redfish, a calibration factor): the avoidable share Perf Sentinel reports includes idle power, and a fix saves only the dynamic drop unless freed capacity is handed back. With package-only RAPL readings (Kepler active power, Alumet's documented formula, Scaphandre), each busy second carries a slice of the package's idle power, and the share sits, by inference, below the marginal one at low load and above it at high load" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/attributed-vs-saved.svg">
 </picture>
 
 ## Verifying a disclosure

@@ -204,6 +204,15 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, ce que couvre une attribution purement logicielle](LIMITATIONS-FR.md#ce-que-couvre-une-attribution-purement-logicielle), [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité).
 - **Ne soutient pas :** une part générale de la puissance à la prise captée par RAPL.
 
+### HM Green IT Lab jss2025
+
+- **Référence :** Hochschule München Green IT Lab, paquet de réplication de "Evaluating attribution models and tools for software energy consumption at container, process, and transaction levels" (A. Brunnert), résultats bruts d'exécutions de septembre et octobre 2025. https://github.com/hm-green-it-lab/jss2025
+- **Statut :** jeu de données
+- **Lecture :** via `scripts/analyze-rapl-vs-wall.py` sur les 15 archives de résultats (78 exécutions), vérifié en 2026-12. Le serveur est nommé dans les diapositives des auteurs à SC4RC 2026, pas dans le paquet.
+- **Établit :** La puissance à la prise d'un PDU Rittal sur les deux alimentations et l'énergie RAPL du package, relevées ensemble sur un HPE ProLiant DL380 Gen10 à deux Xeon Gold 6138, au repos et à quatre niveaux de charge JMeter. En moyenne par niveau, RAPL lit 53 % de la puissance à la prise au repos et 63 à 66 % en charge. Un écart à la prise vaut 1,28 fois l'écart lu par RAPL (prise = 60,2 W + 1,279 × RAPL, intervalle à 95 % de la pente de 1,270 à 1,287), RAPL en lit donc environ 78 %.
+- **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, ce que couvre une attribution purement logicielle](LIMITATIONS-FR.md#ce-que-couvre-une-attribution-purement-logicielle), [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité), [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone).
+- **Ne soutient pas :** un facteur RAPL vers la prise pour un autre serveur, pour AMD ou ARM, un domaine DRAM (aucun n'a été relevé), un écart à travail égal (les niveaux de charge font varier le débit de requêtes).
+
 ### McCullough et al. 2011
 
 - **Référence :** J. C. McCullough, Y. Agarwal, J. Chandrashekar, S. Kuppuswamy, A. C. Snoeren, R. K. Gupta, "Evaluating the Effectiveness of Model-Based Power Characterization", USENIX ATC 2011. https://www.usenix.org/legacy/event/atc11/tech/final_files/McCullough.pdf
@@ -918,3 +927,4 @@ Erreurs dans les citations ou les chiffres de Perf Sentinel, trouvées puis corr
 | 2026-05-05 | Des notes de version attribuaient à Tsirogiannis et al. des coefficients par verbe et citaient une variance entre opérations pour DBJoules | Retiré des docs et du code. La formulation subsiste dans une ancienne entrée de CHANGELOG.md | `498929b2` |
 | v0.50.2 (2026-12-03), puis 0.51.0 | Khan et al. 2018 cité pour une « reliable energy source », ses 1,7 à 4,3 % lus comme la précision de RAPL | Périmètre précisé : le chiffre est l'erreur d'une régression face à la puissance IPMI, et r = 0,99 vient d'une seule station | `48442eda`, puis `6ca35c92` |
 | 0.51.0 (2026-12-06) | Une fourchette fixe de x2 autour de chaque chiffre carbone | Des bornes dérivées terme à terme | `5054561b` |
+| 2026-12-16 | Les lecteurs RAPL du seul package (puissance active de Kepler, Alumet, Scaphandre) présentés comme laissant de côté la puissance au repos du nœud, leur part évitable proche de la part marginale | Ils laissent de côté l'énergie du package pendant le temps CPU inactif, chaque seconde active porte une part de la puissance au repos du package, et la part se situe sous l'économie marginale à faible charge et au-dessus à forte charge | `09d17365` |

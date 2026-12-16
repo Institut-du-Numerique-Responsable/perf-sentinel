@@ -202,6 +202,15 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Used in Perf Sentinel for:** [LIMITATIONS.md, what software-only attribution covers](LIMITATIONS.md#what-software-only-attribution-covers), [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder).
 - **Does not support:** a general share of wall power captured by RAPL.
 
+### HM Green IT Lab jss2025
+
+- **Citation:** Hochschule München Green IT Lab, replication package of "Evaluating attribution models and tools for software energy consumption at container, process, and transaction levels" (A. Brunnert), raw results of runs from September and October 2025. https://github.com/hm-green-it-lab/jss2025
+- **Status:** dataset
+- **Read:** via `scripts/analyze-rapl-vs-wall.py` on the 15 result archives (78 runs), checked 2026-12. The server is named in the authors' SC4RC 2026 slides, not in the package.
+- **Establishes:** Wall power from a Rittal PDU on both power supplies and RAPL package energy, logged together on one HPE ProLiant DL380 Gen10 with two Xeon Gold 6138, at rest and at four JMeter load levels. Averaged per level, RAPL reads 53 % of the wall power at rest and 63 to 66 % under load. A change at the wall is 1.28 times the change RAPL reads (wall = 60.2 W + 1.279 × RAPL, 95 % interval of the slope 1.270 to 1.287), so RAPL reads about 78 % of it.
+- **Used in Perf Sentinel for:** [LIMITATIONS.md, what software-only attribution covers](LIMITATIONS.md#what-software-only-attribution-covers), [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds).
+- **Does not support:** a RAPL-to-wall factor for another server, AMD or ARM, a DRAM domain (none was logged), a change at equal work (the load levels vary the request rate).
+
 ### McCullough et al. 2011
 
 - **Citation:** J. C. McCullough, Y. Agarwal, J. Chandrashekar, S. Kuppuswamy, A. C. Snoeren, R. K. Gupta, "Evaluating the Effectiveness of Model-Based Power Characterization", USENIX ATC 2011. https://www.usenix.org/legacy/event/atc11/tech/final_files/McCullough.pdf
@@ -904,3 +913,4 @@ Errors in Perf Sentinel's citations or figures, found and corrected.
 | 2026-05-05 | Release notes credited Tsirogiannis et al. with verb-level coefficients and quoted an inter-operation variance for DBJoules | Removed from docs and code. The wording survives in an old CHANGELOG.md entry | `498929b2` |
 | v0.50.2 (2026-12-03), then 0.51.0 | Khan et al. 2018 cited for a "reliable energy source", its 1.7 to 4.3 % read as the accuracy of RAPL | Scope stated: the figure is the error of a regression against IPMI power, and r = 0.99 comes from one workstation | `48442eda`, then `6ca35c92` |
 | 0.51.0 (2026-12-06) | A fixed x2 bracket around every carbon figure | Bounds derived term by term | `5054561b` |
+| 2026-12-16 | Package-only RAPL readers (Kepler active power, Alumet, Scaphandre) said to leave the node's idle power out, their avoidable share close to the marginal one | They leave out the package energy of idle CPU time, each busy second carries a slice of the package's idle power, and the share sits below the marginal saving at low load and above it at high load | `09d17365` |
