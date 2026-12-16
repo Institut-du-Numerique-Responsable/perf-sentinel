@@ -570,13 +570,17 @@
      * `@` opens a splat or a hash literal. Both are quoted here rather than
      * trusted.
      *
+     * PowerShell also ends a single-quoted string on the typographic quotes
+     * U+2018 to U+201B, so each is doubled like the ASCII one: a value such as
+     * x’;calc;’ would otherwise leave the string and run.
+     *
      * @param {unknown} value
      * @returns {string}
      */
     function psq(value) {
         const text = String(value);
         if (text !== '' && /^[A-Za-z0-9_.:/=+-]+$/.test(text)) return text;
-        return '\'' + text.replace(/'/g, '\'\'') + '\'';
+        return '\'' + text.replace(/['‘’‚‛]/g, quote => quote + quote) + '\'';
     }
 
     /* One entry per shell the launcher can spell a command for. `wrap` is what
