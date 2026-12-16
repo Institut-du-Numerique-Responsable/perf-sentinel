@@ -4,6 +4,10 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+### Changed
+
+- The official public example disclosure, `docs/schemas/examples/example-official-public-G2.json`, moves to perf-sentinel 0.55.0 under `ghg_lognormal_bounds_v2`, with its factor table, crosswalk caveat and disclaimer, the `binary_hash` of the published 0.55.0 `perf-sentinel-linux-amd64` binary and a rebaked `content_hash`. Its figures and bounds do not move: no window of the example reads RAPL.
+
 ## [0.55.0] - 2026-12-16
 
 ### Changed
