@@ -213,6 +213,15 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, ce que couvre une attribution purement logicielle](LIMITATIONS-FR.md#ce-que-couvre-une-attribution-purement-logicielle), [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité), [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone).
 - **Ne soutient pas :** un facteur RAPL vers la prise pour un autre serveur, pour AMD ou ARM, un domaine DRAM (aucun n'a été relevé), un écart à travail égal (les niveaux de charge font varier le débit de requêtes).
 
+### Pasianotto et al. 2026
+
+- **Référence :** I. Pasianotto, S. Cozzini, N. Tosato, "HPC infrastructure measures dataset", Zenodo, 2026, CC BY 4.0. doi:10.5281/zenodo.19468082. Décrit dans "Collecting Infrastructure-Level Measures for Energy Analysis in Modern Computing Infrastructures", SC26-W, pp. 1588-1599, doi:10.1109/SCW72768.2026.00200 (prépublication arXiv:2611.22160).
+- **Statut :** jeu de données
+- **Lecture :** via `scripts/analyze-rapl-vs-bmc.py` sur une journée, le 2026-03-03, des tables `turbostat` et `ipmi_power`, vérifié en 2026-12. Le matériel des nœuds vient de la table VII de la v1 arXiv.
+- **Établit :** Des lectures RAPL à la seconde par `turbostat` et la puissance des nœuds lue par le BMC en IPMI (la somme des alimentations) dans le data center de production ORFEO, sur des serveurs Dell à Intel Xeon Gold 6126 et 6154 et AMD EPYC 7H12 et 9374F. En moyenne par minute, sur les 19 nœuds dont la puissance RAPL a varié de 50 W ou plus dans la journée, un écart de puissance au BMC vaut 1,09 à 1,25 fois l'écart de puissance RAPL sur 17 nœuds, 1,33 et 0,54 sur les deux autres. RAPL lit 44 à 73 % de la puissance du BMC sur les nœuds EPYC 9374F et 51 à 64 % sur les nœuds Xeon Gold (5e au 95e centile des minutes). Sur le nœud à 0,54, un EPYC 7H12, RAPL lit plus que le BMC.
+- **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, ce que couvre une attribution purement logicielle](LIMITATIONS-FR.md#ce-que-couvre-une-attribution-purement-logicielle), [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone).
+- **Ne soutient pas :** une référence au wattmètre (la référence est le BMC), un RAPL mesuré sur AMD (il est modélisé), ARM, les nœuds GPU, plus d'une journée.
+
 ### McCullough et al. 2011
 
 - **Référence :** J. C. McCullough, Y. Agarwal, J. Chandrashekar, S. Kuppuswamy, A. C. Snoeren, R. K. Gupta, "Evaluating the Effectiveness of Model-Based Power Characterization", USENIX ATC 2011. https://www.usenix.org/legacy/event/atc11/tech/final_files/McCullough.pdf
