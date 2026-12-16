@@ -10,6 +10,17 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.55.0]
+
+### Changed
+
+- **`appVersion` moves to `0.55.0`.** The carbon bounds move to
+  `ghg_lognormal_bounds_v2`: the high bound of a RAPL reading
+  (Alumet, Scaphandre, Kepler) now covers the wall energy the counters
+  miss, and a measured Alumet database or broker host takes the same
+  factor. A disclosure period holding a window archived by an earlier
+  daemon publishes no bounds. No chart value or template changes.
+
 ## [0.54.0]
 
 ### Changed

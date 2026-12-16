@@ -4,6 +4,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-16
+
 ### Changed
 
 - The carbon bounds move to `ghg_lognormal_bounds_v2`. The high bound of a RAPL reading (Alumet, Scaphandre, Kepler) now covers the wall energy the counters miss, which the PUE that follows assumes: the `energy_rapl` row goes from ×/÷1.5 to ÷1.5 and ×3.5, the in-scope error combined with the largest RAPL-to-wall gap observed (×3.3, Guan 2023, against 1.5 to 1.9 in the HM Green IT Lab data and 1.3 to 2.4 on the ORFEO nodes of Pasianotto 2026). The central value stays the reading. On the annual grid table and the generic PUE, a RAPL group goes from about ×/÷1.9 to about ÷1.9 and ×3.8. An Alumet database or broker host figure, `host_measured_alumet`, takes the same factor in place of ÷1 and ×2, since one ORFEO EPYC 7H12 reads RAPL above its BMC. Redfish keeps ×/÷1.5.
