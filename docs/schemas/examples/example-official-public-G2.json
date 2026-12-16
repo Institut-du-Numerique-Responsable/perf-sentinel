@@ -6,9 +6,9 @@
     "integrity_level": "hash-only",
     "generated_at": "2026-04-05T12:00:00Z",
     "generated_by": "daemon",
-    "perf_sentinel_version": "0.51.1",
+    "perf_sentinel_version": "0.55.0",
     "report_uuid": "00000000-0000-4000-8000-000000000002",
-    "binary_version": "0.51.1"
+    "binary_version": "0.55.0"
   },
   "organisation": {
     "name": "Example SAS",
@@ -58,7 +58,7 @@
   },
   "methodology": {
     "sci_specification": "ISO/IEC 21031:2024",
-    "perf_sentinel_version": "0.51.1",
+    "perf_sentinel_version": "0.55.0",
     "enabled_patterns": [
       "n_plus_one_sql",
       "n_plus_one_http",
@@ -123,18 +123,18 @@
       ],
       "caveats": [
         "Interpretive crosswalk, not a certification or an audited inventory.",
-        "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v1) when the period publishes aggregate.total_carbon_kgco2eq_low and _high.",
+        "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v2) when the period publishes aggregate.total_carbon_kgco2eq_low and _high.",
         "Scope is IT compute only. It covers neither non-IT scopes nor the market-based Scope 2 figure."
       ]
     },
-    "uncertainty_model": "ghg_lognormal_bounds_v1",
+    "uncertainty_model": "ghg_lognormal_bounds_v2",
     "uncertainty_factors": [
       {
         "term": "energy_io_proxy",
         "low_factor": 10.0,
         "high_factor": 10.0,
         "basis": "judgement",
-        "source": "Moawad 2026 (preprint); Spanergy 2026 (preprint)"
+        "source": "Moawad 2026 (preprint); Spanergy 2026"
       },
       {
         "term": "energy_io_proxy_calibrated",
@@ -146,9 +146,9 @@
       {
         "term": "energy_rapl",
         "low_factor": 1.5,
-        "high_factor": 1.5,
+        "high_factor": 3.5,
         "basis": "judgement",
-        "source": "Hackenberg 2015; Jay 2023; McCullough 2011"
+        "source": "Hackenberg 2015; Jay 2023; McCullough 2011; Guan 2023; HM Green IT Lab jss2025; Pasianotto 2026"
       },
       {
         "term": "energy_redfish_bmc",
@@ -215,10 +215,10 @@
       },
       {
         "term": "host_measured_alumet",
-        "low_factor": 1.0,
-        "high_factor": 2.0,
+        "low_factor": 1.5,
+        "high_factor": 3.5,
         "basis": "judgement",
-        "source": ""
+        "source": "Guan 2023; HM Green IT Lab jss2025; Pasianotto 2026"
       },
       {
         "term": "host_declared_ceiling",
@@ -268,7 +268,7 @@
     },
     "period_coverage": 0.91,
     "binary_versions": [
-      "0.51.1"
+      "0.55.0"
     ],
     "runtime_windows_count": 164,
     "fallback_windows_count": 16,
@@ -328,9 +328,9 @@
     }
   ],
   "integrity": {
-    "content_hash": "sha256:6f1f1b409b2fd6dd9163339d4a03e7f828e1c3c47675cc8758d01c9804f7a861",
-    "binary_hash": "sha256:2fdd1179776e29a76f1b1bb6a3a24a23fb80d0f9668bd51fc673e54680ad02f7",
-    "binary_verification_url": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.51.1",
+    "content_hash": "sha256:f5e3ddae66b3d3d2bd055313df0d0bbe8053928f32b5bc8b556a36297be80bfb",
+    "binary_hash": "sha256:4760d0a0bc70adcbeab16862f95c33fa84c0fae3c57d6af530c5fb473386542b",
+    "binary_verification_url": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.55.0",
     "trace_integrity_chain": {
       "breaks": 0,
       "breaks_outside_period": 0,
@@ -344,7 +344,7 @@
   "notes": {
     "disclaimers": [
       "Directional estimate, not regulatory-grade.",
-      "Carbon bounds follow the GHG Protocol lognormal convention inside each term and are summed across terms (ghg_lognormal_bounds_v1). When the period publishes bounds, each factor is listed under methodology.uncertainty_factors, sourced or marked judgement. The I/O proxy factor dominates whenever energy is not measured.",
+      "Carbon bounds follow the GHG Protocol lognormal convention inside each term and are summed across terms (ghg_lognormal_bounds_v2). When the period publishes bounds, each factor is listed under methodology.uncertainty_factors, sourced or marked judgement. The I/O proxy factor dominates whenever energy is not measured.",
       "Optimization potential excludes embodied hardware emissions (SCI M term). It is an attributional share of the period's energy, in proportion to the avoidable operations, not a forecast of what a fix saves.",
       "Per-service carbon includes operational emissions only; embodied carbon (SCI M term) is reported in the aggregate total but not attributed per service.",
       "Energy and carbon attribution per service is runtime-attributed when the window's energy_model is non-empty, and archives written before this feature shipped fall back to the proportional I/O share.",
