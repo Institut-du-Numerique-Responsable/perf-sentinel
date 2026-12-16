@@ -211,6 +211,15 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Used in Perf Sentinel for:** [LIMITATIONS.md, what software-only attribution covers](LIMITATIONS.md#what-software-only-attribution-covers), [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds).
 - **Does not support:** a RAPL-to-wall factor for another server, AMD or ARM, a DRAM domain (none was logged), a change at equal work (the load levels vary the request rate).
 
+### Pasianotto et al. 2026
+
+- **Citation:** I. Pasianotto, S. Cozzini, N. Tosato, "HPC infrastructure measures dataset", Zenodo, 2026, CC BY 4.0. doi:10.5281/zenodo.19468082. Described in "Collecting Infrastructure-Level Measures for Energy Analysis in Modern Computing Infrastructures", SC26-W, pp. 1588-1599, doi:10.1109/SCW72768.2026.00200 (preprint arXiv:2611.22160).
+- **Status:** dataset
+- **Read:** via `scripts/analyze-rapl-vs-bmc.py` on one day, 2026-03-03, of the `turbostat` and `ipmi_power` tables, checked 2026-12. The node hardware comes from Table VII of arXiv v1.
+- **Establishes:** One second RAPL readings from `turbostat` and BMC node power over IPMI (the sum of the power supplies) in the ORFEO production data center, on Dell servers with Intel Xeon Gold 6126 and 6154 and AMD EPYC 7H12 and 9374F. Averaged per minute, on the 19 nodes whose RAPL power moved by 50 W or more over the day, a change in BMC power is 1.09 to 1.25 times the change in RAPL power on 16 nodes (R² 0.98 or more), 1.33 on one EPYC 9374F (R² 0.77) and 0.54 on one EPYC 7H12, and another EPYC 9374F shows no fit (R² 0.05). RAPL reads 41 to 75 % of the BMC power on the EPYC 9374F nodes, 60 to 79 % on six EPYC 7H12 nodes and 51 to 64 % on the Xeon Gold nodes (5th to 95th percentile of the minutes of each node). On the seventh EPYC 7H12, RAPL reads 112 to 144 % of the BMC power.
+- **Used in Perf Sentinel for:** [LIMITATIONS.md, what software-only attribution covers](LIMITATIONS.md#what-software-only-attribution-covers), [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds).
+- **Does not support:** a wall-meter reference (the BMC is the reference), a measured RAPL on AMD (it is modeled), ARM, the GPU nodes, more than one day.
+
 ### McCullough et al. 2011
 
 - **Citation:** J. C. McCullough, Y. Agarwal, J. Chandrashekar, S. Kuppuswamy, A. C. Snoeren, R. K. Gupta, "Evaluating the Effectiveness of Model-Based Power Characterization", USENIX ATC 2011. https://www.usenix.org/legacy/event/atc11/tech/final_files/McCullough.pdf
