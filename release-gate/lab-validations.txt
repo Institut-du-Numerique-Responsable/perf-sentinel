@@ -974,3 +974,14 @@ v0.53.0	699c003	2026-12-10	PASS
 # ack key), ack-store-fsgroup-root 9/9 (acks.jsonl 600 owned by 65534 on an
 # fsGroup volume root, the new owner check accepts it).
 v0.54.0	d250972	2026-12-12	PASS
+
+# v0.55.0 (2026-12-16), lab c506cd0. Targeted pass, not verify-all-scenarios:
+# carbon bounds move to ghg_lognormal_bounds_v2 (RAPL factor /1.5 and x3.5,
+# Alumet host row equal to it), no detector change. Against c7ca5152, as the
+# macOS release binary and as a daemon image built from it
+# (tools/daemon-image), --version 0.55.0. No cluster.
+# alumet-db-waste 22/22, updated to v2 (the 0.54.0 release binary fails
+# B-disclose-bounds: model and host row, 21/22), alumet-conformance 17/17,
+# detection-carbon C1-C7, disclose 11/11, esrs-e1-crosswalk 5/5,
+# intent-validator 4/4.
+v0.55.0	c506cd0	2026-12-16	PASS
