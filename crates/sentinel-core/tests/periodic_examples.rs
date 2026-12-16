@@ -71,7 +71,13 @@ fn example_official_public_g2_parses_and_validates() {
 
 /// The rows `ghg_lognormal_bounds_v2` changed, as `ghg_lognormal_bounds_v1`
 /// published them: `(term, low, high, source)`.
-const V1_ROWS: [(&str, f64, f64, &str); 2] = [
+const V1_ROWS: [(&str, f64, f64, &str); 3] = [
+    (
+        "energy_io_proxy",
+        10.0,
+        10.0,
+        "Moawad 2026 (preprint); Spanergy 2026 (preprint)",
+    ),
     (
         "energy_rapl",
         1.5,

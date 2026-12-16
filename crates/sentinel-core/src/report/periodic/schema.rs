@@ -777,7 +777,7 @@ pub struct Aggregate {
     pub fallback_windows_count: u64,
     /// Database waste over the period: the energy the database figure
     /// covered and its avoidable share at both thresholds. Measured
-    /// windows carry database host energy (CPU-only, a lower bound),
+    /// windows carry database host energy (CPU only, so it understates the host),
     /// inside `total_energy_kwh` and `total_carbon_kgco2eq` when the
     /// window counted it and beside them otherwise. Estimated windows
     /// carry the application-side share of the SQL spans, already inside

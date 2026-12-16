@@ -1720,7 +1720,7 @@
     ]},
     db_waste: { t: "Database waste", u: ENERGY_URL, s: [
       ["What it measures", "The avoidable share of the energy of SQL work. Measured or declared mode covers the database host's own energy, the side of an N+1 the application trace cannot see. Estimated mode is the application-side share: the energy the services spent issuing the SQL spans."],
-      ["How it is computed", "Measured on the database cgroup (Alumet), a CPU-only lower bound, or declared from a provisioned cluster via the embedded SPECpower table, each times the SQL waste ratio. Estimated mode, when no database is declared: the energy the span scoring gave the window's SQL spans times the same ratio, a share the totals already count, never additional. The model tag says which mode produced the figure."],
+      ["How it is computed", "Measured on the database cgroup (Alumet), CPU only so it understates the host, or declared from a provisioned cluster via the embedded SPECpower table, each times the SQL waste ratio. Estimated mode, when no database is declared: the energy the span scoring gave the window's SQL spans times the same ratio, a share the totals already count, never additional. The model tag says which mode produced the figure."],
       ["Limits", "A declaration bounds compute at full load without storage or network. A measured or declared host figure is inside the totals as a host term next to the instrumented services, once its carbon converts in a known region, and stays outside them otherwise. An estimated one is already inside them and holds no database host energy. A measurement and an estimate err in different directions."]
     ]},
     broker_waste: { t: "Broker waste", u: ENERGY_URL, s: [

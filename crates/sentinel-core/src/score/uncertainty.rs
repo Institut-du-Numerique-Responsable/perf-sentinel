@@ -80,8 +80,8 @@ pub fn bounds_note(uncertainty_model: &str) -> &'static str {
 /// Judgement: the docs already call the coefficient an order of magnitude and
 /// no study validates a per-operation coefficient. Moawad 2026 (preprint) and
 /// Perdigão Batista 2026 (Spanergy, IEEE `CCGrid` 2026) show wide gaps. The
-/// `FACTOR_TABLE` row keeps its published label "Spanergy 2026 (preprint)",
-/// which changes only with a new `UNCERTAINTY_MODEL`.
+/// `FACTOR_TABLE` row labelled Spanergy a preprint up to
+/// `ghg_lognormal_bounds_v1`.
 pub const K_E_IO_PROXY: f64 = 10.0;
 
 /// Energy factor of the I/O proxy once calibrated against a measurement.
@@ -397,7 +397,7 @@ pub const FACTOR_TABLE: [FactorRow; 15] = [
         "energy_io_proxy",
         Factor::symmetric(K_E_IO_PROXY),
         Basis::Judgement,
-        "Moawad 2026 (preprint); Spanergy 2026 (preprint)",
+        "Moawad 2026 (preprint); Spanergy 2026",
     ),
     table_row(
         "energy_io_proxy_calibrated",
@@ -528,7 +528,7 @@ mod tests {
                 10.0,
                 10.0,
                 Basis::Judgement,
-                "Moawad 2026 (preprint); Spanergy 2026 (preprint)",
+                "Moawad 2026 (preprint); Spanergy 2026",
             ),
             ("energy_io_proxy_calibrated", 2.0, 2.0, Basis::Judgement, ""),
             (
