@@ -317,6 +317,15 @@ class FigureTest(unittest.TestCase):
         self.assertIsNone(value("D"))
         self.assertEqual(self.check(ident="K`, `A", machine="2; (2, 2)"), [])
 
+    def test_factor_alias_reads_the_factor_it_names_one_level_deep(self):
+        self.rust("const K: f64 = 2.0;\nconst F: Factor = Factor { low: 1.5, high: 3.5 };\n"
+                  "const A: Factor = F;\nconst B: Factor = A;\nconst C: Factor = C;\nconst D: Factor = K;\n")
+        value = lambda name: csr.rust_value(self.root, "score/k.rs", name)  # noqa: E731
+        self.assertEqual(value("A"), (1.5, 3.5))
+        self.assertIsNone(value("B"))
+        self.assertIsNone(value("C"))
+        self.assertIsNone(value("D"))
+
     def test_readable_row_must_be_marked_checked(self):
         self.assertIn("ci: K: readable, mark it 'checked'", self.check(ci="not checked by CI"))
 
