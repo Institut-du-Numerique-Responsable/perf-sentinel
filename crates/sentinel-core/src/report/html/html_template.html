@@ -1683,7 +1683,7 @@
     ]},
     total_co2: { t: "Total CO2", u: METHO_URL + "#carbon-bounds", s: [
       ["What it measures", "Everything the analyzed traffic emitted, by the SCI v1.0 numerator: operational `(E x I)` plus embodied `M` plus network transport `T`, summed over traces and scored per region when spans carry `cloud.region`."],
-      ["How the bounds work", "low and high add up the bounds of each term (`ghg_lognormal_bounds_v1`): operational energy x PUE x intensity per energy source, embodied, transport and host terms. The operational term spans about x10 where energy comes from the uncalibrated I/O model and under x2 where RAPL or a BMC measures it. Embodied adds x3 and transport is asymmetric, so the total band depends on their share. The estimate is trusted to a factor, not to a percent."],
+      ["How the bounds work", "low and high add up the bounds of each term (`ghg_lognormal_bounds_v2`): operational energy x PUE x intensity per energy source, embodied, transport and host terms. The operational term spans about x10 where energy comes from the uncalibrated I/O model and under x2 where a BMC measures it. Where RAPL measures it, low is about /1.9 and high about x3.8: the high side covers the wall energy the RAPL counters miss. Embodied adds x3 and transport is asymmetric, so the total band depends on their share. The estimate is trusted to a factor, not to a percent."],
       ["The model tag", "The tag after the bounds is the window's carbon model: an energy backend (`kepler_ebpf` is Kepler, RAPL, active power only, the name is historical), the I/O proxy with its grid intensity (`io_proxy_v3` monthly x hourly, `v2` hourly, `v1` annual) or `electricity_maps_api` (Electricity Maps) and `grid_operator_api` (a grid operator feed) for live grid intensity, `+cal` when calibration rescaled the I/O model. The Energy card says how the energy figure was obtained, by an energy backend or from I/O counts."],
       ["Limits", "A directional estimate for comparing runs and finding waste, not a wattmeter reading, and the project says so in its methodology."]
     ]},
@@ -1720,7 +1720,7 @@
     ]},
     db_waste: { t: "Database waste", u: ENERGY_URL, s: [
       ["What it measures", "The avoidable share of the energy of SQL work. Measured or declared mode covers the database host's own energy, the side of an N+1 the application trace cannot see. Estimated mode is the application-side share: the energy the services spent issuing the SQL spans."],
-      ["How it is computed", "Measured on the database cgroup (Alumet), a CPU-only lower bound, or declared from a provisioned cluster via the embedded SPECpower table, each times the SQL waste ratio. Estimated mode, when no database is declared: the energy the span scoring gave the window's SQL spans times the same ratio, a share the totals already count, never additional. The model tag says which mode produced the figure."],
+      ["How it is computed", "Measured on the database cgroup (Alumet), CPU only so it understates the host, or declared from a provisioned cluster via the embedded SPECpower table, each times the SQL waste ratio. Estimated mode, when no database is declared: the energy the span scoring gave the window's SQL spans times the same ratio, a share the totals already count, never additional. The model tag says which mode produced the figure."],
       ["Limits", "A declaration bounds compute at full load without storage or network. A measured or declared host figure is inside the totals as a host term next to the instrumented services, once its carbon converts in a known region, and stays outside them otherwise. An estimated one is already inside them and holds no database host energy. A measurement and an estimate err in different directions."]
     ]},
     broker_waste: { t: "Broker waste", u: ENERGY_URL, s: [
@@ -3745,11 +3745,14 @@
   }
   // The reading of the CO2 bounds when the report was not written under this
   // version's model, as score::uncertainty::bounds_note words it: a report
-  // from before the bounds carries the old nominal x2 band. Null under the
+  // from before the bounds carries the old nominal x2 band, and a v1 report
+  // bounds a RAPL reading within the counters' scope only. Null under the
   // current model, whose texts stand. An unknown model id is not echoed.
-  var BOUNDS_MODEL = "ghg_lognormal_bounds_v1";
+  var BOUNDS_MODEL = "ghg_lognormal_bounds_v2";
   function otherBoundsReading(model) {
     if (model === BOUNDS_MODEL) return null;
+    if (model === "ghg_lognormal_bounds_v1")
+      return "low and high add up the bounds of each term (`ghg_lognormal_bounds_v1`). On a RAPL reading they leave out the wall energy the counters miss, which later versions cover. A directional estimate, not a wattmeter reading.";
     return model
       ? "These bounds come from an uncertainty model this version does not describe: a directional estimate, not a wattmeter reading."
       : "This report predates per-term bounds: low is half the mid value and high is double, a nominal x2 band, not a derived bound. A directional estimate, not a wattmeter reading.";
@@ -3875,7 +3878,7 @@
       co2TotalSub(co2.total, greenSummary),
       null,
       "The SCI v1.0 numerator summed over analyzed traces: operational `(E x I)` + embodied `M` + network transport `T`, plus the database and broker host terms when their host energy is in the totals. " +
-        (otherBounds || "The low and high bounds add up the bounds of each term (`ghg_lognormal_bounds_v1`): a directional estimate, not a wattmeter reading."),
+        (otherBounds || "The low and high bounds add up the bounds of each term (`ghg_lognormal_bounds_v2`): a directional estimate, not a wattmeter reading."),
       "total_co2"
     ));
     metrics.appendChild(buildEnergyCard(greenSummary));

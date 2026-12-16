@@ -155,15 +155,20 @@ RUST_CONST = re.compile(
     r"\bconst\s+([A-Z][A-Z0-9_]*)\s*:\s*(?:f64|u64|usize|u32|i64)\s*=\s*([0-9][0-9_.eE+-]*)\s*;")
 RUST_FACTOR = re.compile(
     r"\bconst\s+([A-Z][A-Z0-9_]*)\s*:\s*Factor\s*=\s*Factor\s*\{\s*low:\s*([0-9_.]+),\s*high:\s*([0-9_.]+),?\s*\}")
+RUST_FACTOR_ALIAS = re.compile(r"\bconst\s+([A-Z][A-Z0-9_]*)\s*:\s*Factor\s*=\s*([A-Z][A-Z0-9_]*)\s*;")
 
 
 def rust_constants(rel: str) -> dict[str, float]:
     """Numeric constants of a Rust file: `const NAME: f64 = 1.5;` (integers too)
-    and `const NAME: Factor = Factor { low: .., high: .. }` as NAME.low, NAME.high."""
+    and `const NAME: Factor = Factor { low: .., high: .. }` as NAME.low, NAME.high,
+    or `const NAME: Factor = OTHER;` with the sides of OTHER."""
     src = (ROOT / rel).read_text()
     out = {name: float(v.replace("_", "")) for name, v in RUST_CONST.findall(src)}
     for name, low, high in RUST_FACTOR.findall(src):
         out[f"{name}.low"], out[f"{name}.high"] = float(low.replace("_", "")), float(high.replace("_", ""))
+    for name, other in RUST_FACTOR_ALIAS.findall(src):
+        if f"{other}.low" in out:
+            out[f"{name}.low"], out[f"{name}.high"] = out[f"{other}.low"], out[f"{other}.high"]
     return out
 
 

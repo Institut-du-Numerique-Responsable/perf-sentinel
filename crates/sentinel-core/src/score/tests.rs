@@ -4284,8 +4284,13 @@ fn declared_db_ctx() -> CarbonContext {
 /// The factor of an operational group under the provider PUE and the
 /// annual intensity table, the eu-west-3 path of the base context.
 fn group_factor(energy: f64) -> Factor {
+    group_factor_of(Factor::symmetric(energy))
+}
+
+/// [`group_factor`] for an energy factor whose two sides differ.
+fn group_factor_of(energy: Factor) -> Factor {
     combine(&[
-        Factor::symmetric(energy),
+        energy,
         Factor::symmetric(K_PUE_PROVIDER),
         Factor::symmetric(K_I_ANNUAL_TABLE),
     ])
@@ -4314,7 +4319,7 @@ fn proxy_window_bounds_combine_energy_pue_and_intensity_then_add_embodied() {
         co2.operational_gco2_low.unwrap(),
         co2.operational_gco2 / k.low
     ));
-    assert_eq!(co2.uncertainty_model, "ghg_lognormal_bounds_v1");
+    assert_eq!(co2.uncertainty_model, "ghg_lognormal_bounds_v2");
     assert_eq!(co2.energy_models, vec!["io_proxy_v1".to_string()]);
 }
 
@@ -4329,7 +4334,7 @@ fn measured_and_proxy_services_form_two_groups() {
     let g = |service: &str| summary.per_service_carbon_kgco2eq[service] * 1000.0;
     let (measured, proxy) = (g("order-svc"), g("billing-svc"));
     assert!(measured > 0.0 && proxy > 0.0);
-    let (k_m, k_p) = (group_factor(K_E_RAPL), group_factor(K_E_IO_PROXY));
+    let (k_m, k_p) = (group_factor_of(K_E_RAPL), group_factor(K_E_IO_PROXY));
     assert!(close(
         co2.operational_gco2_high.unwrap(),
         measured * k_m.high + proxy * k_p.high

@@ -1,4 +1,4 @@
-"""uncertainty-bounds: bounds derived term by term (ghg_lognormal_bounds_v1)."""
+"""uncertainty-bounds: bounds derived term by term (ghg_lognormal_bounds_v2)."""
 import math
 
 from lib import Fig
@@ -7,20 +7,22 @@ SLUG = "uncertainty-bounds"
 TITLE = "Carbon bounds, derived term by term"
 DESC = ("Inside a term the energy, PUE and intensity factors combine as independent log-normals, their "
         "logarithms adding in quadrature, k = exp(sqrt(sum (ln k_i)^2)); the terms of a window (I/O proxy about "
-        "x/10.5, calibrated proxy, measured about x/1.9, embodied x/3, transport /40 and x1.475, asymmetric host "
-        "terms) then add their low and high bounds side by side, so a window half proxy and half RAPL gets a high "
-        "bound of about x6.2.")
+        "x/10.5, calibrated proxy, RAPL about /1.9 and x3.8 since its high side covers the wall energy the counters "
+        "miss, Redfish about x/1.9, embodied x/3, transport /40 and x1.475, asymmetric host terms) then add their "
+        "low and high bounds side by side, so a window half proxy and half RAPL gets a high bound of about x7.2.")
 W = 1040
 
 # Code constants the figure draws, checked against the Rust sources by build.py.
-K_E_IO_PROXY, K_E_IO_PROXY_CALIBRATED, K_E_RAPL, K_E_REDFISH_BMC = 10.0, 2.0, 1.5, 1.5
+K_E_IO_PROXY, K_E_IO_PROXY_CALIBRATED, K_E_REDFISH_BMC = 10.0, 2.0, 1.5
+K_E_RAPL = (1.5, 3.5)  # (low, high)
 K_E_CLOUD_SPECPOWER, K_PUE_GENERIC, K_I_ANNUAL_TABLE, K_EMBODIED = 2.0, 1.3, 1.5, 3.0
-HOST_MEASURED, HOST_DECLARED = (1.0, 2.0), (2.0, 1.0)  # (low, high)
+HOST_MEASURED, HOST_DECLARED = K_E_RAPL, (2.0, 1.0)  # (low, high)
 NET_DEFAULT, NET_LOW, NET_HIGH = 4e-11, 1e-12, 5.9e-11  # kWh per byte
 RUST_INPUTS = {
     "crates/sentinel-core/src/score/uncertainty.rs": {
         "K_E_IO_PROXY": K_E_IO_PROXY, "K_E_IO_PROXY_CALIBRATED": K_E_IO_PROXY_CALIBRATED,
-        "K_E_RAPL": K_E_RAPL, "K_E_REDFISH_BMC": K_E_REDFISH_BMC, "K_E_CLOUD_SPECPOWER": K_E_CLOUD_SPECPOWER,
+        "K_E_RAPL.low": K_E_RAPL[0], "K_E_RAPL.high": K_E_RAPL[1],
+        "K_E_REDFISH_BMC": K_E_REDFISH_BMC, "K_E_CLOUD_SPECPOWER": K_E_CLOUD_SPECPOWER,
         "K_PUE_GENERIC": K_PUE_GENERIC, "K_I_ANNUAL_TABLE": K_I_ANNUAL_TABLE, "K_EMBODIED": K_EMBODIED,
         "HOST_MEASURED.low": HOST_MEASURED[0], "HOST_MEASURED.high": HOST_MEASURED[1],
         "HOST_DECLARED.low": HOST_DECLARED[0], "HOST_DECLARED.high": HOST_DECLARED[1],
@@ -30,7 +32,6 @@ RUST_INPUTS = {
         "NETWORK_ENERGY_PER_BYTE_KWH_LOW": NET_LOW, "NETWORK_ENERGY_PER_BYTE_KWH_HIGH": NET_HIGH,
     },
 }
-assert K_E_RAPL == K_E_REDFISH_BMC  # drawn as one line
 
 
 def combine(*ks):
@@ -49,36 +50,40 @@ def gf(v):
 # Widest PUE (generic) and intensity (annual table).
 PROXY = combine(K_E_IO_PROXY, K_PUE_GENERIC, K_I_ANNUAL_TABLE)
 CAL = combine(K_E_IO_PROXY_CALIBRATED, K_PUE_GENERIC, K_I_ANNUAL_TABLE)
-RAPL = combine(K_E_RAPL, K_PUE_GENERIC, K_I_ANNUAL_TABLE)
+RAPL = tuple(combine(k, K_PUE_GENERIC, K_I_ANNUAL_TABLE) for k in K_E_RAPL)
+BMC = combine(K_E_REDFISH_BMC, K_PUE_GENERIC, K_I_ANNUAL_TABLE)
 SPEC = combine(K_E_CLOUD_SPECPOWER, K_PUE_GENERIC, K_I_ANNUAL_TABLE)
 HOST_DECL = tuple(combine(k, K_PUE_GENERIC, K_I_ANNUAL_TABLE) for k in HOST_DECLARED)
 HOST_ALUMET = tuple(combine(k, K_PUE_GENERIC, K_I_ANNUAL_TABLE) for k in HOST_MEASURED)
-EX_HIGH = 0.5 * PROXY + 0.5 * RAPL
-EX_LOW = 1 / (0.5 / PROXY + 0.5 / RAPL)
+EX_HIGH = 0.5 * PROXY + 0.5 * RAPL[1]
+EX_LOW = 1 / (0.5 / PROXY + 0.5 / RAPL[0])
 T_LOW, T_HIGH = NET_DEFAULT / NET_LOW, NET_HIGH / NET_DEFAULT
 GB = 1e9
-assert f"{PROXY:.1f}" == "10.5" and f"{RAPL:.1f}" == "1.9" and f"{CAL:.1f}" == "2.3"
-assert f"{EX_HIGH:.1f}" == "6.2" and f"{EX_LOW:.1f}" == "3.2"
+assert f"{PROXY:.1f}" == "10.5" and f"{RAPL[0]:.1f}/{RAPL[1]:.1f}" == "1.9/3.8" and f"{CAL:.1f}" == "2.3"
+assert f"{BMC:.1f}" == "1.9" and HOST_ALUMET == RAPL
+assert f"{EX_HIGH:.1f}" == "7.2" and f"{EX_LOW:.1f}" == "3.2"
 assert f"{HOST_DECL[0]:.1f}/{HOST_DECL[1]:.1f}" == "2.3/1.6"
 assert (g(T_LOW), g(T_HIGH)) == ("40", "1.475")
 
 L_PROXY_SUB = f"E ×/÷{g(K_E_IO_PROXY)}, PUE ×/÷{g(K_PUE_GENERIC)}, I ×/÷{g(K_I_ANNUAL_TABLE)}"
 L_CAL_SUB = f"E ×/÷{g(K_E_IO_PROXY_CALIBRATED)}, same PUE and I"
-L_RAPL_SUB = f"RAPL or Redfish, E ×/÷{g(K_E_RAPL)}"
-L_SPEC_SUB = f"one per model; SPECpower ×/÷{SPEC:.1f}"
+L_RAPL = f"RAPL ÷{RAPL[0]:.1f} / ×{RAPL[1]:.1f}, E ÷{g(K_E_RAPL[0])} / ×{g(K_E_RAPL[1])}"
+L_RAPL_WHY = f"×{g(K_E_RAPL[1])} adds the wall energy RAPL misses"
+L_BMC_SPEC = f"Redfish ×/÷{BMC:.1f}, SPECpower ×/÷{SPEC:.1f}"
 L_TRANS = f"÷{g(T_LOW)} / ×{g(T_HIGH)}"
 L_TRANS_SUB = f"sourced, {g(NET_LOW * GB)} to {g(NET_HIGH * GB)} kWh/GB"
 L_DECL = f"declared ceiling ÷{HOST_DECL[0]:.1f} / ×{HOST_DECL[1]:.1f}"
-L_ALUMET = f"Alumet, CPU only ÷{HOST_ALUMET[0]:.1f} / ×{HOST_ALUMET[1]:.1f}"
+L_ALUMET = f"Alumet, as RAPL ÷{HOST_ALUMET[0]:.1f} / ×{HOST_ALUMET[1]:.1f}"
 L_MODEL = f"SPECpower model ×/÷{SPEC:.1f}"
 
 TITLE_FR = "Bornes de carbone, dérivées terme par terme"
 DESC_FR = ("Dans un terme, les facteurs d'énergie, de PUE et d'intensité se combinent comme des lognormales "
            "indépendantes, leurs logarithmes s'ajoutant en quadrature, k = exp(sqrt(somme des (ln k_i)^2)) ; les "
-           "termes d'une fenêtre (proxy I/O environ x/10,5, proxy calibré, mesuré environ x/1,9, embarqué x/3, "
+           "termes d'une fenêtre (proxy I/O environ x/10,5, proxy calibré, RAPL environ /1,9 et x3,8 car son côté "
+           "haut couvre l'énergie à la prise que les compteurs ne voient pas, Redfish environ x/1,9, embarqué x/3, "
            "transport /40 et x1,475, termes d'hôte asymétriques) additionnent ensuite leurs bornes basses entre "
            "elles et leurs bornes hautes entre elles, si bien qu'une fenêtre pour moitié proxy et pour moitié RAPL "
-           "obtient une borne haute d'environ x6,2.")
+           "obtient une borne haute d'environ x7,2.")
 # English label -> French label; formulas map to themselves, `code` spans are
 # never translated. Numbers take decimal commas on the way out.
 FR = {
@@ -101,15 +106,16 @@ FR = {
     "Calibrated proxy group": "Groupe du proxy calibré",
     L_CAL_SUB: f"E ×/÷{g(K_E_IO_PROXY_CALIBRATED)}, mêmes PUE et I",
     "Measured groups": "Groupes mesurés",
-    L_RAPL_SUB: f"RAPL ou Redfish, E ×/÷{g(K_E_RAPL)}",
-    L_SPEC_SUB: f"un par modèle ; SPECpower ×/÷{SPEC:.1f}",
+    L_RAPL: L_RAPL,
+    L_RAPL_WHY: f"×{gf(K_E_RAPL[1])} ajoute l'énergie à la prise\nque RAPL ne voit pas",
+    L_BMC_SPEC: L_BMC_SPEC,
     "Embodied, M": "Embarqué, M",
     "judgement, Boavizta envelope": "jugement, enveloppe de Boavizta",
     "Transport, T": "Transport, T",
     L_TRANS_SUB: f"sourcé, de {g(NET_LOW * GB)} à {g(NET_HIGH * GB)} kWh/Go",
     "Database and broker hosts": "Hôtes de base de données\net de broker",
     L_DECL: f"plafond déclaré ÷{HOST_DECL[0]:.1f} / ×{HOST_DECL[1]:.1f}",
-    L_ALUMET: f"Alumet, CPU seul ÷{HOST_ALUMET[0]:.1f} / ×{HOST_ALUMET[1]:.1f}",
+    L_ALUMET: f"Alumet, comme RAPL ÷{HOST_ALUMET[0]:.1f} / ×{HOST_ALUMET[1]:.1f}",
     L_MODEL: f"modèle SPECpower ×/÷{SPEC:.1f}",
     "Rule 2 · between terms": "Règle 2 · entre les termes",
     "bounds add, side by side": "chaque côté s'additionne à part",
@@ -125,7 +131,7 @@ FR = {
     "Operational carbon half I/O proxy,": "Carbone opérationnel pour moitié",
     "half RAPL:": "proxy I/O, pour moitié RAPL :",
     "low =": "low =",
-    f"high = ({PROXY:.1f} + {RAPL:.1f}) / 2 =": f"high = ({PROXY:.1f} + {RAPL:.1f}) / 2 =",
+    f"high = ({PROXY:.1f} + {RAPL[1]:.1f}) / 2 =": f"high = ({PROXY:.1f} + {RAPL[1]:.1f}) / 2 =",
 }
 NOTE = {
     "en": ("A group is the spans that share",
@@ -176,7 +182,7 @@ def draw(theme, prefix, lang="en"):
     terms = [
         ("focal", "I/O proxy group", f"×/÷{PROXY:.1f}", [L_PROXY_SUB]),
         ("step", "Calibrated proxy group", f"×/÷{CAL:.1f}", [L_CAL_SUB]),
-        ("step", "Measured groups", f"×/÷{RAPL:.1f}", [L_RAPL_SUB, L_SPEC_SUB]),
+        ("step", "Measured groups", None, [L_RAPL, L_RAPL_WHY, L_BMC_SPEC]),
         ("step", "Embodied, M", f"×/÷{g(K_EMBODIED)}", ["judgement, Boavizta envelope"]),
         ("step", "Transport, T", L_TRANS, [L_TRANS_SUB]),
         ("step", "Database and broker hosts", None, [L_DECL, L_ALUMET, L_MODEL]),
@@ -218,7 +224,7 @@ def draw(theme, prefix, lang="en"):
     o = f.node(724, d[1] + d[3] + 32, 264, [
         ("name", "Published bounds"),
         ("mono", "`co2.total`, `co2.avoidable`"),
-        ("mono", "`ghg_lognormal_bounds_v1`"),
+        ("mono", "`ghg_lognormal_bounds_v2`"),
         ("body", "avoidable: operational bounds"),
         ("body", "× ratio, plus the host shares"),
     ])
@@ -227,7 +233,7 @@ def draw(theme, prefix, lang="en"):
         ("tag", "Example, arithmetic only"),
         ("bodyink", "Operational carbon half I/O proxy,"),
         ("bodyink", "half RAPL:"),
-        ("row", "mono", f"high = ({PROXY:.1f} + {RAPL:.1f}) / 2 =", "value", f"×{EX_HIGH:.1f}"),
+        ("row", "mono", f"high = ({PROXY:.1f} + {RAPL[1]:.1f}) / 2 =", "value", f"×{EX_HIGH:.1f}"),
         ("row", "mono", "low =", "value", f"÷{EX_LOW:.1f}"),
     ], kind="soft")
     f.layers["nodes"] = [

@@ -314,11 +314,12 @@ def _literal(expr: str) -> float | None:
         return None
 
 
-def rust_value(root: str | Path, file: str, ident: str) -> float | tuple[float, float] | None:
+def rust_value(root: str | Path, file: str, ident: str, alias: bool = True) -> float | tuple[float, float] | None:
     """The value of `const IDENT: <num> = <literal>;` or of
     `const IDENT: Factor = Factor { low: <literal>, high: <literal> }` in
-    ROOT/crates/sentinel-core/src/FILE, and `Factor::symmetric(<literal or numeric
-    const of FILE>)` as (k, k). None for any other form."""
+    ROOT/crates/sentinel-core/src/FILE, `Factor::symmetric(<literal or numeric
+    const of FILE>)` as (k, k), and `const IDENT: Factor = OTHER;` as the value of
+    the Factor OTHER of FILE, one level deep. None for any other form."""
     try:
         src = (Path(root) / RUST_SRC / file).read_text(encoding="utf-8")
     except (OSError, ValueError):
@@ -336,6 +337,9 @@ def rust_value(root: str | Path, file: str, ident: str) -> float | tuple[float, 
                       rf"\s*high:\s*([^,}}]+),?\s*\}}", src):
         low, high = _literal(m[1]), _literal(m[2])
         return None if low is None or high is None else (low, high)
+    if alias and (m := re.search(rf"\bconst\s+{name}\s*:\s*Factor\s*=\s*([A-Z][A-Z0-9_]*)\s*;", src)):
+        value = rust_value(root, file, m[1], alias=False)
+        return value if isinstance(value, tuple) else None
     return None
 
 

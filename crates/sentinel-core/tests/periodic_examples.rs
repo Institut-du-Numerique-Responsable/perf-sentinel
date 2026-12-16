@@ -13,6 +13,7 @@ use sentinel_core::report::periodic::schema::{
     UncertaintyFactor,
 };
 use sentinel_core::report::periodic::{compute_content_hash, validate_official};
+use sentinel_core::score::uncertainty::UNCERTAINTY_MODEL;
 
 fn workspace_doc(rel: &str) -> PathBuf {
     let manifest_dir = env!("CARGO_MANIFEST_DIR");
@@ -68,11 +69,45 @@ fn example_official_public_g2_parses_and_validates() {
     assert_eq!(hash, r.integrity.content_hash);
 }
 
-/// The website signs this example as-is, so it must carry what the current
-/// binary writes: the bounds around each central figure, the factor table
-/// and crosswalk of this version, and no flat x2 band.
+/// The rows `ghg_lognormal_bounds_v2` changed, as `ghg_lognormal_bounds_v1`
+/// published them: `(term, low, high, source)`.
+const V1_ROWS: [(&str, f64, f64, &str); 3] = [
+    (
+        "energy_io_proxy",
+        10.0,
+        10.0,
+        "Moawad 2026 (preprint); Spanergy 2026 (preprint)",
+    ),
+    (
+        "energy_rapl",
+        1.5,
+        1.5,
+        "Hackenberg 2015; Jay 2023; McCullough 2011",
+    ),
+    ("host_measured_alumet", 1.0, 2.0, ""),
+];
+
+/// The factor table `model` published: the current one, or the v1 table,
+/// which is the current one with the [`V1_ROWS`].
+fn factor_table_of(model: &str) -> Vec<UncertaintyFactor> {
+    let mut table = UncertaintyFactor::published();
+    if model == "ghg_lognormal_bounds_v1" {
+        for (term, low, high, source) in V1_ROWS {
+            let row = table.iter_mut().find(|r| r.term == term).expect(term);
+            (row.low_factor, row.high_factor, row.source) = (low, high, source.to_string());
+        }
+    } else {
+        assert_eq!(model, UNCERTAINTY_MODEL, "unknown model {model}");
+    }
+    table
+}
+
+/// The website signs this example as-is, so it must carry what the binary it
+/// names wrote: the bounds around each central figure, the factor table and
+/// crosswalk of its model, and no flat x2 band. It is frozen at 0.51.1, which
+/// wrote `ghg_lognormal_bounds_v1`, until a release re-baselines it.
 #[test]
-fn example_official_public_g2_publishes_the_current_carbon_bounds() {
+fn example_official_public_g2_publishes_the_carbon_bounds_of_its_model() {
     let r = load_example("docs/schemas/examples/example-official-public-G2.json");
     let a = &r.aggregate;
     let bracket = |low: Option<f64>, mid: f64, high: Option<f64>| {
@@ -90,13 +125,15 @@ fn example_official_public_g2_publishes_the_current_carbon_bounds() {
         a.estimated_optimization_potential_kgco2eq_high,
     );
     let m = &r.methodology;
-    assert_eq!(
-        m.uncertainty_model.as_deref(),
-        Some("ghg_lognormal_bounds_v1")
-    );
-    assert_eq!(m.uncertainty_factors, UncertaintyFactor::published());
+    let model = m.uncertainty_model.as_deref().expect("uncertainty model");
+    assert_eq!(m.uncertainty_factors, factor_table_of(model));
     let crosswalk = m.standard_crosswalk.as_ref().expect("crosswalk");
-    assert_eq!(crosswalk.caveats, StandardCrosswalk::esrs_e1().caveats);
+    let current_caveats: Vec<String> = StandardCrosswalk::esrs_e1()
+        .caveats
+        .iter()
+        .map(|c| c.replace(UNCERTAINTY_MODEL, model))
+        .collect();
+    assert_eq!(crosswalk.caveats, current_caveats);
     for text in r.notes.disclaimers.iter().chain(&crosswalk.caveats) {
         assert!(!text.contains("2x"), "{text}");
     }

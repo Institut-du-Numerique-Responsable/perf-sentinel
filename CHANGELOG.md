@@ -4,6 +4,15 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+### Changed
+
+- The carbon bounds move to `ghg_lognormal_bounds_v2`. The high bound of a RAPL reading (Alumet, Scaphandre, Kepler) now covers the wall energy the counters miss, which the PUE that follows assumes: the `energy_rapl` row goes from ×/÷1.5 to ÷1.5 and ×3.5, the in-scope error combined with the largest RAPL-to-wall gap observed (×3.3, Guan 2023, against 1.5 to 1.9 in the HM Green IT Lab data and 1.3 to 2.4 on the ORFEO nodes of Pasianotto 2026). The central value stays the reading. On the annual grid table and the generic PUE, a RAPL group goes from about ×/÷1.9 to about ÷1.9 and ×3.8. An Alumet database or broker host figure, `host_measured_alumet`, takes the same factor in place of ÷1 and ×2, since one ORFEO EPYC 7H12 reads RAPL above its BMC. Redfish keeps ×/÷1.5.
+- A disclosure period that holds a window archived under `ghg_lognormal_bounds_v1` publishes no bounds, by the existing omission rule, whether its other windows were archived under `ghg_lognormal_bounds_v2` or it holds v1 windows only. The validator still accepts a v1 disclosure, which carries its own factor table. The CLI, TUI and HTML notes describe a v1 report as bounding a RAPL reading within its scope only.
+- The `energy_io_proxy` row of the factor table cites `Spanergy 2026` without `(preprint)`: the paper is in the IEEE CCGrid 2026 proceedings, and v1 kept the old label only because its table was pinned.
+- The docs, the JSON schema and the HTML help no longer call a measured Alumet database figure a lower bound. It covers the CPU only and so understates its host, but a RAPL reading can sit above its reference.
+- The official public example disclosure stays the 0.51.1 snapshot under `ghg_lognormal_bounds_v1` until a release re-baselines it, and its test checks it against the v1 table.
+- `scripts/check_sources_registry.py` and the diagram build read a `Factor` constant defined as another one (`HOST_MEASURED = K_E_RAPL`).
+
 ## [0.54.0] - 2026-12-12
 
 ### Changed

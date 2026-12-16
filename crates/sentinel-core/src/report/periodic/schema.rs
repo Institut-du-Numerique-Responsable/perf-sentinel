@@ -350,7 +350,7 @@ impl StandardCrosswalk {
             ],
             caveats: vec![
                 "Interpretive crosswalk, not a certification or an audited inventory.".to_string(),
-                "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v1) when the period publishes aggregate.total_carbon_kgco2eq_low and _high.".to_string(),
+                "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v2) when the period publishes aggregate.total_carbon_kgco2eq_low and _high.".to_string(),
                 "Scope is IT compute only. It covers neither non-IT scopes nor the market-based Scope 2 figure.".to_string(),
             ],
         }
@@ -385,7 +385,7 @@ pub struct Methodology {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub standard_crosswalk: Option<StandardCrosswalk>,
     /// Identifier of the model that derived the carbon bounds
-    /// (`ghg_lognormal_bounds_v1`). Present exactly when the aggregate
+    /// (`ghg_lognormal_bounds_v2`). Present exactly when the aggregate
     /// publishes its bounds, absent before v1.9 and on a period holding a
     /// window archived before the model or under another one. v1.9.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -777,7 +777,7 @@ pub struct Aggregate {
     pub fallback_windows_count: u64,
     /// Database waste over the period: the energy the database figure
     /// covered and its avoidable share at both thresholds. Measured
-    /// windows carry database host energy (CPU-only, a lower bound),
+    /// windows carry database host energy (CPU only, so it understates the host),
     /// inside `total_energy_kwh` and `total_carbon_kgco2eq` when the
     /// window counted it and beside them otherwise. Estimated windows
     /// carry the application-side share of the SQL spans, already inside
@@ -1546,7 +1546,7 @@ mod tests {
         assert_eq!(back.estimated_optimization_potential_kgco2eq_low, None);
 
         let mut meth = sample_methodology();
-        meth.uncertainty_model = Some("ghg_lognormal_bounds_v1".to_string());
+        meth.uncertainty_model = Some("ghg_lognormal_bounds_v2".to_string());
         meth.uncertainty_factors = UncertaintyFactor::published();
         let back: Methodology =
             serde_json::from_value(serde_json::to_value(&meth).unwrap()).unwrap();
@@ -1588,7 +1588,7 @@ mod tests {
     fn the_crosswalk_points_at_the_bounds_not_at_a_flat_bracket() {
         let caveats = StandardCrosswalk::esrs_e1().caveats;
         assert!(caveats.iter().any(|c| c
-            == "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v1) when the period publishes aggregate.total_carbon_kgco2eq_low and _high."));
+            == "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v2) when the period publishes aggregate.total_carbon_kgco2eq_low and _high."));
         assert!(caveats.iter().all(|c| !c.contains("2x")), "{caveats:?}");
     }
 

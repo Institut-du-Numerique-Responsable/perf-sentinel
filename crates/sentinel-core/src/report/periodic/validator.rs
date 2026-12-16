@@ -1996,7 +1996,7 @@ mod tests {
         r.aggregate.total_carbon_kgco2eq_high = Some(0.4);
         r.aggregate.estimated_optimization_potential_kgco2eq_low = Some(0.002);
         r.aggregate.estimated_optimization_potential_kgco2eq_high = Some(0.08);
-        r.methodology.uncertainty_model = Some("ghg_lognormal_bounds_v1".to_string());
+        r.methodology.uncertainty_model = Some("ghg_lognormal_bounds_v2".to_string());
         r.methodology.uncertainty_factors =
             crate::report::periodic::schema::UncertaintyFactor::published();
         r

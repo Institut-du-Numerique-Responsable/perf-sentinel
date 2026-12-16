@@ -280,7 +280,7 @@
         "uncertainty_model": {
           "type": "string",
           "minLength": 1,
-          "description": "Since v1.9. Identifier of the model that derived the carbon bounds published under aggregate (ghg_lognormal_bounds_v1: GHG Protocol lognormal convention inside each term, bounds summed across terms). Present exactly when aggregate carries its four bound fields, absent on pre-v1.9 reports and on a period holding a window archived before the model."
+          "description": "Since v1.9. Identifier of the model that derived the carbon bounds published under aggregate (ghg_lognormal_bounds_v2, or ghg_lognormal_bounds_v1 up to 0.54.0: GHG Protocol lognormal convention inside each term, bounds summed across terms). v2 widens the high side of a RAPL reading to cover the wall energy. Present exactly when aggregate carries its four bound fields, absent on pre-v1.9 reports and on a period holding a window archived before the model or under another one."
         },
         "uncertainty_factors": {
           "type": "array",
@@ -588,7 +588,7 @@
         },
         "database_waste": {
           "$ref": "#/$defs/DatabaseWasteAggregate",
-          "description": "Since v1.4. Avoidable energy and carbon of SQL work over the period at both thresholds, with provenance models. A measured, modeled or declared figure is database host energy (a measured one is a CPU-only lower bound), inside the totals and both waste tiers when the window counted it, beside them under carbon_breakdown.database_kgco2eq_out_of_total otherwise. An estimated figure is the application-side share of the SQL spans, already inside them. An informational breakdown, never added on top of total_energy_kwh, total_carbon_kgco2eq, canonical_waste or operational_waste. Absent on pre-v1.4 reports and when no window carried the figure."
+          "description": "Since v1.4. Avoidable energy and carbon of SQL work over the period at both thresholds, with provenance models. A measured, modeled or declared figure is database host energy (a measured one is CPU only and understates the host), inside the totals and both waste tiers when the window counted it, beside them under carbon_breakdown.database_kgco2eq_out_of_total otherwise. An estimated figure is the application-side share of the SQL spans, already inside them. An informational breakdown, never added on top of total_energy_kwh, total_carbon_kgco2eq, canonical_waste or operational_waste. Absent on pre-v1.4 reports and when no window carried the figure."
         },
         "messaging_waste": {
           "$ref": "#/$defs/DatabaseWasteAggregate",
