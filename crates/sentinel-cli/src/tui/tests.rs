@@ -486,7 +486,7 @@ fn analyze_view_renders_carbon_block_and_uncertainty_note() {
     for (model_field, note) in [
         ("", "nominal"),
         (
-            r#","uncertainty_model":"ghg_lognormal_bounds_v1""#,
+            r#","uncertainty_model":"ghg_lognormal_bounds_v2""#,
             "multiplicative uncertainty",
         ),
     ] {

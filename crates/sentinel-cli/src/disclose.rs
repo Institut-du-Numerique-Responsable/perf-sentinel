@@ -913,7 +913,7 @@ fn build_anti_pattern_details(
 fn default_disclaimers() -> Vec<String> {
     vec![
         "Directional estimate, not regulatory-grade.".to_string(),
-        "Carbon bounds follow the GHG Protocol lognormal convention inside each term and are summed across terms (ghg_lognormal_bounds_v1). When the period publishes bounds, each factor is listed under methodology.uncertainty_factors, sourced or marked judgement. The I/O proxy factor dominates whenever energy is not measured.".to_string(),
+        "Carbon bounds follow the GHG Protocol lognormal convention inside each term and are summed across terms (ghg_lognormal_bounds_v2). When the period publishes bounds, each factor is listed under methodology.uncertainty_factors, sourced or marked judgement. The I/O proxy factor dominates whenever energy is not measured.".to_string(),
         "Optimization potential excludes embodied hardware emissions (SCI M term). It is an attributional share of the period's energy, in proportion to the avoidable operations, not a forecast of what a fix saves.".to_string(),
         "Per-service carbon includes operational emissions only; embodied carbon (SCI M term) is reported in the aggregate total but not attributed per service.".to_string(),
         "Energy and carbon attribution per service is runtime-attributed when the window's energy_model is non-empty, and archives written before this feature shipped fall back to the proportional I/O share.".to_string(),
@@ -1519,7 +1519,7 @@ mod tests {
         let methodology = &report.methodology;
         assert_eq!(
             methodology.uncertainty_model.as_deref(),
-            Some("ghg_lognormal_bounds_v1")
+            Some("ghg_lognormal_bounds_v2")
         );
         assert_eq!(
             methodology.uncertainty_factors.len(),
@@ -1613,7 +1613,7 @@ mod tests {
     fn the_default_disclaimers_name_the_bounds_model_and_no_longer_a_flat_bracket() {
         let notes = default_disclaimers();
         assert!(notes.iter().any(|n| n
-            == "Carbon bounds follow the GHG Protocol lognormal convention inside each term and are summed across terms (ghg_lognormal_bounds_v1). When the period publishes bounds, each factor is listed under methodology.uncertainty_factors, sourced or marked judgement. The I/O proxy factor dominates whenever energy is not measured."));
+            == "Carbon bounds follow the GHG Protocol lognormal convention inside each term and are summed across terms (ghg_lognormal_bounds_v2). When the period publishes bounds, each factor is listed under methodology.uncertainty_factors, sourced or marked judgement. The I/O proxy factor dominates whenever energy is not measured."));
         assert!(notes.iter().all(|n| !n.contains("2x")), "{notes:?}");
         assert!(notes.iter().all(|n| !n.contains("calibrated")), "{notes:?}");
         assert!(notes.iter().any(|n| n.contains("runtime-attributed")));

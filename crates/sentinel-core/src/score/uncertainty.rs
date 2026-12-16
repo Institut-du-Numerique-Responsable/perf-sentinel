@@ -43,19 +43,26 @@ use crate::report::is_declared_model;
 /// intensity factors per energy group, and the host and proxy path factors
 /// ([`host_factor`], [`proxy_path_factor`]). Changing a row of the table, a
 /// factor, a term or one of these rules requires a new identifier.
-pub const UNCERTAINTY_MODEL: &str = "ghg_lognormal_bounds_v1";
+pub const UNCERTAINTY_MODEL: &str = "ghg_lognormal_bounds_v2";
 
 /// The note the CLI and the TUI print under the CO₂ figures, keyed on the
 /// `uncertainty_model` of the report they read. A report from before the
-/// bounds carries the old nominal x2 band. The model id comes from the input,
-/// so an unknown one is never echoed.
+/// bounds carries the old nominal x2 band, and a v1 report bounds a RAPL
+/// reading within the counters' scope only. The model id comes from the
+/// input, so an unknown one is never echoed.
 #[must_use]
 pub fn bounds_note(uncertainty_model: &str) -> &'static str {
     match uncertainty_model {
         UNCERTAINTY_MODEL => {
             "Note: CO\u{2082} low and high bounds add up the multiplicative uncertainty of each \
-             term (ghg_lognormal_bounds_v1). The operational term spans about \u{00d7}10 on the \
-             uncalibrated I/O proxy. See docs/LIMITATIONS.md."
+             term (ghg_lognormal_bounds_v2). The operational term spans about \u{00d7}10 on the \
+             uncalibrated I/O proxy, and its high bound on a RAPL reading covers the wall energy \
+             the counters miss. See docs/LIMITATIONS.md."
+        }
+        "ghg_lognormal_bounds_v1" => {
+            "Note: CO\u{2082} low and high bounds add up the multiplicative uncertainty of each \
+             term (ghg_lognormal_bounds_v1). On a RAPL reading they leave out the wall energy \
+             the counters miss, which later versions cover. See docs/LIMITATIONS.md."
         }
         "" => {
             "Note: this report predates per-term bounds. CO\u{2082} low and high are a nominal \
@@ -82,12 +89,26 @@ pub const K_E_IO_PROXY: f64 = 10.0;
 /// calibration window to the current traffic (load, verb mix).
 pub const K_E_IO_PROXY_CALIBRATED: f64 = 2.0;
 
-/// Energy factor of RAPL readings (Alumet, Scaphandre, Kepler).
-/// Judgement informed by Hackenberg 2015 (near perfect correlation, absolute
-/// calibration not confirmed), Jay 2023 (offset not constant, slope 1.17) and
-/// `McCullough` 2011 (subsystems at 10 to 14 percent). AMD caveat: Schöne 2021,
-/// the values are modeled.
-pub const K_E_RAPL: f64 = 1.5;
+/// Energy factor of RAPL readings (Alumet, Scaphandre, Kepler). The central
+/// value stays the reading, and the two sides differ.
+///
+/// Low side `/1.5`, the error of RAPL within its own scope. Judgement informed
+/// by Hackenberg 2015 (near perfect correlation, absolute calibration not
+/// confirmed), Jay 2023 (offset not constant, slope 1.17) and `McCullough`
+/// 2011 (subsystems at 10 to 14 percent). AMD caveat: Schöne 2021, the values
+/// are modeled, and one EPYC 7H12 in Pasianotto 2026 reads RAPL at 112 to 144
+/// percent of its BMC.
+///
+/// High side `x3.5`, that error combined as a log-normal with the scope gap:
+/// the PUE applies to IT energy at the wall, and RAPL sees the CPU packages
+/// and DRAM only. The wall or node power sits 2.5 to 3.3 times above RAPL in
+/// Guan 2023, 1.5 to 1.9 times in the HM Green IT Lab data (jss2025) and 1.27
+/// to 2.44 times on 18 of 19 nodes in Pasianotto 2026. `x3.5` is
+/// `exp(sqrt(ln(1.5)^2 + ln(3.3)^2))`, rounded. Judgement.
+pub const K_E_RAPL: Factor = Factor {
+    low: 1.5,
+    high: 3.5,
+};
 
 /// Energy factor of Redfish BMC readings.
 /// Judgement. The reading is taken at the chassis, and Khan 2018 finds IPMI
@@ -164,13 +185,12 @@ impl Factor {
     }
 }
 
-/// Factor of a host figure measured by Alumet. The measurement covers the CPU
-/// only, so it is a lower bound and the truth sits above it. The `x2` is
-/// judgement.
-pub const HOST_MEASURED: Factor = Factor {
-    low: 1.0,
-    high: 2.0,
-};
+/// Factor of a host figure measured by Alumet, a RAPL reading like the
+/// operational groups, so it takes [`K_E_RAPL`]. The high side covers the wall
+/// energy RAPL misses. The low side covers the error of the reading, which can
+/// sit above its reference (one EPYC 7H12 in Pasianotto 2026), so the reading
+/// is no strict lower bound.
+pub const HOST_MEASURED: Factor = K_E_RAPL;
 
 /// Factor of a host figure built from a declared `SPECpower` ceiling. The
 /// ceiling is an upper bound, so this energy factor adds nothing above it, and
@@ -254,7 +274,7 @@ impl Bounds {
 #[must_use]
 pub fn energy_factor(measured_model: Option<&str>, calibrated: bool) -> Factor {
     let k = match measured_model {
-        Some(CO2_MODEL_ALUMET | CO2_MODEL_SCAPHANDRE | CO2_MODEL_KEPLER) => K_E_RAPL,
+        Some(CO2_MODEL_ALUMET | CO2_MODEL_SCAPHANDRE | CO2_MODEL_KEPLER) => return K_E_RAPL,
         Some(CO2_MODEL_REDFISH) => K_E_REDFISH_BMC,
         Some(CO2_MODEL_CLOUD_SPECPOWER) => K_E_CLOUD_SPECPOWER,
         None if calibrated => K_E_IO_PROXY_CALIBRATED,
@@ -386,9 +406,9 @@ pub const FACTOR_TABLE: [FactorRow; 15] = [
     ),
     table_row(
         "energy_rapl",
-        Factor::symmetric(K_E_RAPL),
+        K_E_RAPL,
         Basis::Judgement,
-        "Hackenberg 2015; Jay 2023; McCullough 2011",
+        "Hackenberg 2015; Jay 2023; McCullough 2011; Guan 2023; HM Green IT Lab jss2025; Pasianotto 2026",
     ),
     table_row(
         "energy_redfish_bmc",
@@ -449,7 +469,12 @@ pub const FACTOR_TABLE: [FactorRow; 15] = [
         Basis::Sourced,
         "Cloud Carbon Footprint; Sustainable Web Design v4",
     ),
-    table_row("host_measured_alumet", HOST_MEASURED, Basis::Judgement, ""),
+    table_row(
+        "host_measured_alumet",
+        HOST_MEASURED,
+        Basis::Judgement,
+        "Guan 2023; HM Green IT Lab jss2025; Pasianotto 2026",
+    ),
     table_row("host_declared_ceiling", HOST_DECLARED, Basis::Judgement, ""),
     table_row(
         "host_modeled_specpower",
@@ -468,6 +493,11 @@ mod tests {
     #[test]
     fn the_bounds_note_follows_the_model_of_the_report() {
         assert!(bounds_note(UNCERTAINTY_MODEL).contains(UNCERTAINTY_MODEL));
+        let v1 = bounds_note("ghg_lognormal_bounds_v1");
+        assert!(
+            v1.contains("ghg_lognormal_bounds_v1") && v1.contains("leave out"),
+            "{v1}"
+        );
         assert!(bounds_note("").contains("nominal"));
         let other = bounds_note("\u{1b}[2Jinjected_v9");
         assert!(other.contains("does not describe"), "{other}");
@@ -503,9 +533,9 @@ mod tests {
             (
                 "energy_rapl",
                 1.5,
-                1.5,
+                3.5,
                 Basis::Judgement,
-                "Hackenberg 2015; Jay 2023; McCullough 2011",
+                "Hackenberg 2015; Jay 2023; McCullough 2011; Guan 2023; HM Green IT Lab jss2025; Pasianotto 2026",
             ),
             (
                 "energy_redfish_bmc",
@@ -558,7 +588,13 @@ mod tests {
                 Basis::Sourced,
                 "Cloud Carbon Footprint; Sustainable Web Design v4",
             ),
-            ("host_measured_alumet", 1.0, 2.0, Basis::Judgement, ""),
+            (
+                "host_measured_alumet",
+                1.5,
+                3.5,
+                Basis::Judgement,
+                "Guan 2023; HM Green IT Lab jss2025; Pasianotto 2026",
+            ),
             ("host_declared_ceiling", 2.0, 1.0, Basis::Judgement, ""),
             (
                 "host_modeled_specpower",
@@ -568,7 +604,7 @@ mod tests {
                 "Moawad 2026 (preprint); McCullough 2011",
             ),
         ];
-        assert_eq!(UNCERTAINTY_MODEL, "ghg_lognormal_bounds_v1", "{ADVICE}");
+        assert_eq!(UNCERTAINTY_MODEL, "ghg_lognormal_bounds_v2", "{ADVICE}");
         assert_eq!(FACTOR_TABLE.len(), pinned.len(), "{ADVICE}");
         for (row, (term, low, high, basis, source)) in FACTOR_TABLE.iter().zip(pinned) {
             assert_eq!(row.term, term, "row {term}: {ADVICE}");
@@ -591,16 +627,34 @@ mod tests {
         assert!((k(&[10.0, 1.3, 1.5]).low - 10.5138).abs() < 1e-3);
     }
 
-    #[test]
-    fn measured_group_spans_1_8_with_provider_pue_and_1_9_with_generic() {
-        assert!((k(&[1.5, 1.05, 1.5]).high - 1.7780).abs() < 1e-3);
-        assert!((k(&[1.5, 1.3, 1.5]).high - 1.8787).abs() < 1e-3);
+    /// A RAPL group under the PUE factor `pue` and the annual intensity table.
+    fn rapl_group(pue: f64) -> Factor {
+        combine(&[
+            K_E_RAPL,
+            Factor::symmetric(pue),
+            Factor::symmetric(K_I_ANNUAL_TABLE),
+        ])
     }
 
     #[test]
-    fn half_proxy_half_measured_window_high_is_about_6_2() {
-        let b = Bounds::of(50.0, k(&[10.0, 1.3, 1.5])).plus(Bounds::of(50.0, k(&[1.5, 1.3, 1.5])));
-        assert!((b.high / b.mid - 6.1962).abs() < 1e-3);
+    fn a_rapl_group_spans_1_9_below_and_3_7_to_3_8_above() {
+        let (provider, generic) = (rapl_group(1.05), rapl_group(1.3));
+        assert!((provider.low - 1.7780).abs() < 1e-3 && (provider.high - 3.7346).abs() < 1e-3);
+        assert!((generic.low - 1.8787).abs() < 1e-3 && (generic.high - 3.8291).abs() < 1e-3);
+    }
+
+    /// The high side of the RAPL factor is the in-scope error combined with the
+    /// largest wall-to-RAPL gap observed (Guan 2023, x3.3), rounded.
+    #[test]
+    fn the_rapl_high_side_combines_its_own_error_with_the_scope_gap() {
+        assert!((k(&[1.5, 3.3]).high - K_E_RAPL.high).abs() < 0.05);
+        assert_eq!(K_E_RAPL.low, 1.5);
+    }
+
+    #[test]
+    fn half_proxy_half_measured_window_high_is_about_7_2() {
+        let b = Bounds::of(50.0, k(&[10.0, 1.3, 1.5])).plus(Bounds::of(50.0, rapl_group(1.3)));
+        assert!((b.high / b.mid - 7.1714).abs() < 1e-3);
         assert!((b.low / b.mid - 0.31370).abs() < 1e-4);
     }
 
@@ -625,9 +679,9 @@ mod tests {
     }
 
     #[test]
-    fn a_measured_alumet_host_is_a_lower_bound() {
-        let f = host_factor("alumet_rapl");
-        assert!((f.low - 1.6208).abs() < 1e-3 && (f.high - 2.3275).abs() < 1e-3);
+    fn a_measured_alumet_host_takes_the_rapl_factor() {
+        assert_eq!(HOST_MEASURED, K_E_RAPL);
+        assert_eq!(host_factor("alumet_rapl"), rapl_group(K_PUE_GENERIC));
     }
 
     #[test]
@@ -712,10 +766,7 @@ mod tests {
     #[test]
     fn each_energy_path_takes_its_factor() {
         for model in [CO2_MODEL_ALUMET, CO2_MODEL_SCAPHANDRE, CO2_MODEL_KEPLER] {
-            assert_eq!(
-                energy_factor(Some(model), false),
-                Factor::symmetric(K_E_RAPL)
-            );
+            assert_eq!(energy_factor(Some(model), false), K_E_RAPL);
         }
         assert_eq!(
             energy_factor(Some(CO2_MODEL_REDFISH), false),

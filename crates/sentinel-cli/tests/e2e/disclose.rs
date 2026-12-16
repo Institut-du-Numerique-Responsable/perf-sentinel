@@ -235,7 +235,7 @@ fn cli_disclose_writes_schema_v1_9_with_the_carbon_bounds() {
     );
     assert_eq!(
         report["methodology"]["uncertainty_model"],
-        "ghg_lognormal_bounds_v1"
+        "ghg_lognormal_bounds_v2"
     );
     let factors = report["methodology"]["uncertainty_factors"]
         .as_array()
