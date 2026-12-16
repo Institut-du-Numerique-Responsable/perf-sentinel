@@ -100,8 +100,9 @@ pub const K_E_IO_PROXY_CALIBRATED: f64 = 2.0;
 /// percent of its BMC.
 ///
 /// High side `x3.5`, that error combined as a log-normal with the scope gap:
-/// the PUE applies to IT energy at the wall, and RAPL sees the CPU packages
-/// and DRAM only. The wall or node power sits 2.5 to 3.3 times above RAPL in
+/// the PUE applies to IT energy at the wall, and RAPL sees the CPU packages,
+/// plus DRAM where the reader includes it (Kepler reads the package by
+/// default). The wall or node power sits 2.5 to 3.3 times above RAPL in
 /// Guan 2023, 1.5 to 1.9 times in the HM Green IT Lab data (jss2025) and 1.27
 /// to 2.44 times on 18 of 19 nodes in Pasianotto 2026. `x3.5` is
 /// `exp(sqrt(ln(1.5)^2 + ln(3.3)^2))`, rounded. Judgement.
@@ -637,7 +638,7 @@ mod tests {
     }
 
     #[test]
-    fn a_rapl_group_spans_1_9_below_and_3_7_to_3_8_above() {
+    fn a_rapl_group_spans_1_8_to_1_9_below_and_3_7_to_3_8_above() {
         let (provider, generic) = (rapl_group(1.05), rapl_group(1.3));
         assert!((provider.low - 1.7780).abs() < 1e-3 && (provider.high - 3.7346).abs() < 1e-3);
         assert!((generic.low - 1.8787).abs() < 1e-3 && (generic.high - 3.8291).abs() < 1e-3);

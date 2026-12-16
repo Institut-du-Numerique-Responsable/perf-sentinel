@@ -68,7 +68,7 @@ assert (g(T_LOW), g(T_HIGH)) == ("40", "1.475")
 L_PROXY_SUB = f"E ×/÷{g(K_E_IO_PROXY)}, PUE ×/÷{g(K_PUE_GENERIC)}, I ×/÷{g(K_I_ANNUAL_TABLE)}"
 L_CAL_SUB = f"E ×/÷{g(K_E_IO_PROXY_CALIBRATED)}, same PUE and I"
 L_RAPL = f"RAPL ÷{RAPL[0]:.1f} / ×{RAPL[1]:.1f}, E ÷{g(K_E_RAPL[0])} / ×{g(K_E_RAPL[1])}"
-L_RAPL_WHY = "×3.5 adds the wall energy RAPL misses"
+L_RAPL_WHY = f"×{g(K_E_RAPL[1])} adds the wall energy RAPL misses"
 L_BMC_SPEC = f"Redfish ×/÷{BMC:.1f}, SPECpower ×/÷{SPEC:.1f}"
 L_TRANS = f"÷{g(T_LOW)} / ×{g(T_HIGH)}"
 L_TRANS_SUB = f"sourced, {g(NET_LOW * GB)} to {g(NET_HIGH * GB)} kWh/GB"
@@ -107,7 +107,7 @@ FR = {
     L_CAL_SUB: f"E ×/÷{g(K_E_IO_PROXY_CALIBRATED)}, mêmes PUE et I",
     "Measured groups": "Groupes mesurés",
     L_RAPL: L_RAPL,
-    L_RAPL_WHY: "×3,5 ajoute l'énergie à la prise\nque RAPL ne voit pas",
+    L_RAPL_WHY: f"×{gf(K_E_RAPL[1])} ajoute l'énergie à la prise\nque RAPL ne voit pas",
     L_BMC_SPEC: L_BMC_SPEC,
     "Embodied, M": "Embarqué, M",
     "judgement, Boavizta envelope": "jugement, enveloppe de Boavizta",

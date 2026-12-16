@@ -101,7 +101,7 @@ fn factor_table_of(model: &str) -> Vec<UncertaintyFactor> {
 /// crosswalk of its model, and no flat x2 band. It is frozen at 0.51.1, which
 /// wrote `ghg_lognormal_bounds_v1`, until a release re-baselines it.
 #[test]
-fn example_official_public_g2_publishes_the_current_carbon_bounds() {
+fn example_official_public_g2_publishes_the_carbon_bounds_of_its_model() {
     let r = load_example("docs/schemas/examples/example-official-public-G2.json");
     let a = &r.aggregate;
     let bracket = |low: Option<f64>, mid: f64, high: Option<f64>| {
