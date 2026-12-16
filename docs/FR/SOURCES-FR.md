@@ -204,6 +204,15 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, ce que couvre une attribution purement logicielle](LIMITATIONS-FR.md#ce-que-couvre-une-attribution-purement-logicielle), [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité).
 - **Ne soutient pas :** une part générale de la puissance à la prise captée par RAPL.
 
+### HM Green IT Lab jss2025
+
+- **Référence :** Hochschule München Green IT Lab, paquet de réplication de "Evaluating attribution models and tools for software energy consumption at container, process, and transaction levels" (A. Brunnert), résultats bruts d'exécutions de septembre et octobre 2025. https://github.com/hm-green-it-lab/jss2025
+- **Statut :** jeu de données
+- **Lecture :** via `scripts/analyze-rapl-vs-wall.py` sur les 15 archives de résultats (78 exécutions), vérifié en 2026-12. Le serveur est nommé dans les diapositives des auteurs à SC4RC 2026, pas dans le paquet.
+- **Établit :** La puissance à la prise d'un PDU Rittal sur les deux alimentations et l'énergie RAPL du package, relevées ensemble sur un HPE ProLiant DL380 Gen10 à deux Xeon Gold 6138, au repos et à quatre niveaux de charge JMeter. En moyenne par niveau, RAPL lit 53 % de la puissance à la prise au repos et 63 à 66 % en charge. Un écart à la prise vaut 1,28 fois l'écart lu par RAPL (prise = 60,2 W + 1,279 × RAPL, intervalle à 95 % de la pente de 1,270 à 1,287), RAPL en lit donc environ 78 %.
+- **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, ce que couvre une attribution purement logicielle](LIMITATIONS-FR.md#ce-que-couvre-une-attribution-purement-logicielle), [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité), [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone).
+- **Ne soutient pas :** un facteur RAPL vers la prise pour un autre serveur, pour AMD ou ARM, un domaine DRAM (aucun n'a été relevé), un écart à travail égal (les niveaux de charge font varier le débit de requêtes).
+
 ### McCullough et al. 2011
 
 - **Référence :** J. C. McCullough, Y. Agarwal, J. Chandrashekar, S. Kuppuswamy, A. C. Snoeren, R. K. Gupta, "Evaluating the Effectiveness of Model-Based Power Characterization", USENIX ATC 2011. https://www.usenix.org/legacy/event/atc11/tech/final_files/McCullough.pdf
