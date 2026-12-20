@@ -1733,6 +1733,7 @@ fn out_of_order_occurrences_compare_with_the_last_counted_source() {
 #[allow(clippy::cast_precision_loss)]
 mod simulation {
     use super::*;
+    use crate::detect::correlate_cross::stats::rejection_rate as rate;
 
     const SEED: u64 = 20_261_208;
     /// The default window. `T0` aligns it on the half-window grid, so K's
@@ -1791,10 +1792,6 @@ mod simulation {
                 p_value(&sources, &targets)
             })
             .collect()
-    }
-
-    fn rate(p_values: &[f64], alpha: f64) -> f64 {
-        p_values.iter().filter(|&&p| p <= alpha).count() as f64 / p_values.len() as f64
     }
 
     #[test]
