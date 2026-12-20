@@ -822,16 +822,22 @@
   - name: perf-sentinel
 <span style="color:var(--code-sub)">    rules</span>:
       - alert: PerfSentinelCriticalFinding
-<span style="color:var(--code-sub)">        expr</span>: sum(perf_sentinel_findings_total{severity="critical"}) &gt; 0
+<span style="color:var(--term-comment)">        # The second half catches a new series: it starts at 1, not 0,</span>
+<span style="color:var(--term-comment)">        # so increase() alone misses its first finding.</span>
+<span style="color:var(--code-sub)">        expr</span>: |
+          sum(increase(perf_sentinel_findings_total{severity="critical"}[10m])) &gt; 0
+          or
+          sum(perf_sentinel_findings_total{severity="critical"}
+            unless perf_sentinel_findings_total{severity="critical"} offset 10m) &gt; 0
 <span style="color:var(--code-sub)">        for</span>: 2m
 <span style="color:var(--code-sub)">        labels</span>:
 <span style="color:var(--code-sub)">          severity</span>: page
 <span style="color:var(--code-sub)">        annotations</span>:
 <span style="color:var(--code-sub)">          summary</span>: "perf-sentinel detected a critical performance anti-pattern"
 <span style="color:var(--code-sub)">          description</span>: |
-            Critical finding count is {{ $value }}.
+            At least one new critical finding in the last 10 minutes.
             Query `/api/findings?severity=critical` on the daemon for details.</code></pre></div>
-<p class="ps-p">The built-in Prometheus scrape endpoint at <code class="ps-ic">/metrics</code> already exposes <code class="ps-ic">perf_sentinel_findings_total{type,severity,service,grouping}</code> as a counter, so you do not need the query API for counting alerts. Wrap it in <code class="ps-ic">sum()</code> as above: since 0.18.0 the counter carries a <code class="ps-ic">service</code> label and since 0.19.0 a <code class="ps-ic">grouping</code> label, and an unaggregated alert fires once per pair. Use the query API to fetch the payload (template, trace ID, suggestion) that the alert handler includes in the notification.</p>
+<p class="ps-p">The built-in Prometheus scrape endpoint at <code class="ps-ic">/metrics</code> already exposes <code class="ps-ic">perf_sentinel_findings_total{type,severity,service,grouping}</code> as a counter, so you do not need the query API for counting alerts. Never compare the raw counter with 0: it only goes up, so the alert would fire until the daemon restarts. Wrap it in <code class="ps-ic">sum()</code> as above: since 0.18.0 the counter carries a <code class="ps-ic">service</code> label and since 0.19.0 a <code class="ps-ic">grouping</code> label, and an unaggregated alert fires once per pair. Use the query API to fetch the payload (template, trace ID, suggestion) that the alert handler includes in the notification.</p>
 <h3 id="custom-grafana-dashboard-via-the-json-datasource" class="ps-h3">Custom Grafana dashboard via the JSON datasource</h3>
 <p class="ps-p">Install the Grafana JSON API datasource plugin, point it at the daemon, and build per-service tables. Example panel query returning the 20 most recent findings for <code class="ps-ic">order-svc</code>:</p>
 <div class="ps-code"><pre><code>URL:     http://perf-sentinel.internal:4318/api/findings
