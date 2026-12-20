@@ -7,7 +7,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 ### Changed
 
 - Batch analysis (`analyze`, `diff`, `report`, `bench`, `tempo`, `jaeger-query`) normalizes events and runs the per-trace detectors on a rayon pool, one thread per available core. `RAYON_NUM_THREADS` sets the count. Reports, SARIF, signatures and findings order stay identical to a single-threaded run. The daemon's analysis worker stays single-threaded.
-
+- `analyze`, `diff`, `tempo` and `jaeger-query` buffer their JSON and SARIF output, which stdout used to write one line at a time. A large report now takes a fraction of the time and CPU to write, byte for byte the same. `diff --output` buffers its file the same way.
 - The official public example disclosure, `docs/schemas/examples/example-official-public-G2.json`, moves to perf-sentinel 0.55.0 under `ghg_lognormal_bounds_v2`, with its factor table, crosswalk caveat and disclaimer, the `binary_hash` of the published 0.55.0 `perf-sentinel-linux-amd64` binary and a rebaked `content_hash`. Its figures and bounds do not move: no window of the example reads RAPL.
 
 ## [0.55.0] - 2026-12-16

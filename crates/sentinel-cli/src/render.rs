@@ -1346,7 +1346,7 @@ pub(crate) fn emit_diff(
 ) -> std::io::Result<()> {
     use std::io::Write;
 
-    let mut writer: Box<dyn Write> = match output {
+    let inner: Box<dyn Write> = match output {
         Some(path) => {
             // O_NOFOLLOW so a pre-planted symlink at the diff output
             // path cannot redirect writes outside the operator's tree.
@@ -1362,6 +1362,7 @@ pub(crate) fn emit_diff(
         }
         None => Box::new(std::io::stdout().lock()),
     };
+    let mut writer = std::io::BufWriter::new(inner);
     // Force colors off when writing to a file. `ansi_colors` gates on
     // `stdout().is_terminal()`, which stays true even when the actual
     // writer is a File, and would otherwise leak escape codes into the
@@ -1384,7 +1385,7 @@ pub(crate) fn emit_diff(
             writeln!(writer)?;
         }
     }
-    Ok(())
+    writer.flush()
 }
 
 fn write_diff_text(

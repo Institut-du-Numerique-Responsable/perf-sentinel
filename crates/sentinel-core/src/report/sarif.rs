@@ -473,10 +473,11 @@ pub fn findings_to_sarif(findings: &[Finding]) -> SarifLog {
 pub fn emit_sarif(report: &Report) -> Result<(), SarifError> {
     use std::io::Write;
     let sarif = report_to_sarif(report);
-    let stdout = std::io::stdout();
-    let mut lock = stdout.lock();
-    serde_json::to_writer_pretty(&mut lock, &sarif)?;
-    let _ = writeln!(lock);
+    // Stdout is line-buffered: unwrapped, every line of pretty JSON is a write call.
+    let mut out = std::io::BufWriter::new(std::io::stdout().lock());
+    serde_json::to_writer_pretty(&mut out, &sarif)?;
+    let _ = writeln!(out);
+    out.flush().map_err(serde_json::Error::io)?;
     Ok(())
 }
 
