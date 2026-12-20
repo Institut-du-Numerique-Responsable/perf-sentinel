@@ -135,7 +135,10 @@ pub const K_PUE_PROVIDER: f64 = 1.05;
 pub const K_PUE_GENERIC: f64 = 1.3;
 
 /// Intensity factor of a live feed (Electricity Maps and grid operator feeds).
-/// Judgement.
+/// Judgement informed by Tranberg 2019, where annual production and consumption
+/// averages differ by 10 percent or less in the four European grids whose feed
+/// can count production only (ES, FI, FR, HU). It does not cover hourly gaps,
+/// nor the life cycle that the operator feeds leave out.
 pub const K_I_REAL_TIME: f64 = 1.2;
 
 /// Intensity factor of an hourly profile.

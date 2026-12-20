@@ -383,7 +383,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Status:** peer-reviewed journal
 - **Read:** abstract only, checked 2026-12.
 - **Establishes:** Against hourly accounting, annual-average accounting "can over- or under-estimate carbon inventories as much as 35%" in certain settings, with effectively no bias in others, and monthly averages do not substantially reduce the bias.
-- **Used in Perf Sentinel for:** `K_I_HOURLY_PROFILE` and `K_I_ANNUAL_TABLE` in `score/uncertainty.rs`, [LIMITATIONS.md, hourly carbon profiles](LIMITATIONS.md#hourly-carbon-profiles), [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19).
+- **Used in Perf Sentinel for:** `K_I_REAL_TIME`, `K_I_HOURLY_PROFILE` and `K_I_ANNUAL_TABLE` in `score/uncertainty.rs`, [LIMITATIONS.md, hourly carbon profiles](LIMITATIONS.md#hourly-carbon-profiles), [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19).
 - **Does not support:** the gain of the embedded average daily profiles (an analogy, as the docs say), the region behind the 35 %.
 
 ### Tranberg et al. 2019
@@ -391,8 +391,8 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** B. Tranberg, O. Corradi, B. Lajoie, T. Gibon, I. Staffell, G. B. Andresen, "Real-time carbon accounting method for the European electricity markets", Energy Strategy Reviews 26, art. 100367, 2019. doi:10.1016/j.esr.2019.100367 (preprint arXiv:1812.06679).
 - **Status:** peer-reviewed journal
 - **Read:** full text of the preprint and its supplementary material, checked 2026-12.
-- **Establishes:** Hourly flow tracing over European areas in 2017 finds substantial differences between production and consumption intensities, up to about x1.8 for one country (Austria, 136 against 248 kgCO2eq/MWh, supplementary table 4).
-- **Used in Perf Sentinel for:** `K_I_ANNUAL_TABLE` in `score/uncertainty.rs` and the gap it states it does not cover, [METHODOLOGY.md, operational CO2](METHODOLOGY.md#operational-co2), [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19).
+- **Establishes:** Hourly flow tracing over European areas in 2017 finds substantial differences between production and consumption intensities, up to about x1.8 for one country (Austria, 136 against 248 kgCO2eq/MWh, supplementary table 4). In the same table the two annual averages stay within 10 % of each other in Spain (340 against 327), Finland (191 against 174), France (76 against 82) and Hungary (439 against 447).
+- **Used in Perf Sentinel for:** `K_I_REAL_TIME` and `K_I_ANNUAL_TABLE` in `score/uncertainty.rs`, and the gap the latter states it does not cover, [METHODOLOGY.md, operational CO2](METHODOLOGY.md#operational-co2), [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19).
 - **Does not support:** a bound on the difference between Ember and Electricity Maps values.
 
 ### Ember 2025
@@ -864,7 +864,7 @@ Every figure of the engine, with its value and the entries it rests on. A `judge
 | AWS 1.15, GCP 1.09, Azure 1.17, OVHcloud 1.24, Scaleway 1.375, `Outscale` and `Generic` take `GENERIC_PUE` | 1.15; 1.09; 1.17; 1.24; 1.375 | `Provider::pue` | `score/carbon.rs` | PUE | sourced | The average PUE each provider publishes for its own fleet: AWS for 2024, Google over twelve months, Microsoft and OVHcloud for FY25, Scaleway for 2024. | [AWS 2024](#aws-2024), [Google 2026](#google-2026), [Microsoft 2025](#microsoft-2025), [OVHcloud 2025](#ovhcloud-2025), [Scaleway 2025](#scaleway-2025) | — | not checked by CI |
 | ×/÷1.05 | 1.05 | `K_PUE_PROVIDER` | `score/uncertainty.rs` | PUE | judgement | The campus spread of [Google 2026](#google-2026), extended to every provider by analogy. | [Google 2026](#google-2026) | [Google 2026](#google-2026) | checked |
 | ×/÷1.3 | 1.3 | `K_PUE_GENERIC` | `score/uncertainty.rs` | PUE | judgement | [Uptime Institute 2024](#uptime-institute-2024) publishes means only, no dispersion. | [Uptime Institute 2024](#uptime-institute-2024) | [Uptime Institute 2024](#uptime-institute-2024) | checked |
-| ×/÷1.2 | 1.2 | `K_I_REAL_TIME` | `score/uncertainty.rs` | I | judgement | No source. | — | — | checked |
+| ×/÷1.2 | 1.2 | `K_I_REAL_TIME` | `score/uncertainty.rs` | I | judgement | Informed by [Tranberg et al. 2019](#tranberg-et-al-2019): in the four European grids whose feed can count production only (ES, FI, FR, HU), annual production and consumption averages differ by 10 % or less. A live value also drops the annual-to-hourly gap of [Miller et al. 2022](#miller-et-al-2022). Neither covers hourly gaps between production and consumption, grids outside Europe, or the life cycle that the operator feeds leave out. | [Miller et al. 2022](#miller-et-al-2022), [Tranberg et al. 2019](#tranberg-et-al-2019) | — | checked |
 | ×/÷1.35 | 1.35 | `K_I_HOURLY_PROFILE` | `score/uncertainty.rs` | I | judgement | [Miller et al. 2022](#miller-et-al-2022) applied to average daily profiles by analogy. | [Miller et al. 2022](#miller-et-al-2022) | [Miller et al. 2022](#miller-et-al-2022) | checked |
 | ×/÷1.5 | 1.5 | `K_I_ANNUAL_TABLE` | `score/uncertainty.rs` | I | judgement | Informed by [Miller et al. 2022](#miller-et-al-2022) and [Tranberg et al. 2019](#tranberg-et-al-2019), without covering Tranberg's x1.8. | [Miller et al. 2022](#miller-et-al-2022), [Tranberg et al. 2019](#tranberg-et-al-2019) | [Tranberg et al. 2019](#tranberg-et-al-2019) | checked |
 | `ember-2025` | ember-2025 | `CARBON_TABLE_VINTAGE` | `score/carbon_data.rs` | I | sourced | The nationally gridded rows of the annual table carry Ember's generation-based intensity, latest year per country. | [Ember 2025](#ember-2025) | [Ember 2025](#ember-2025) | not checked by CI |
