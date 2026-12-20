@@ -74,10 +74,11 @@ pub fn normalize(mut event: SpanEvent) -> NormalizedEvent {
     }
 }
 
-/// Normalize a batch of events.
+/// Normalize a batch of events over the rayon pool, keeping input order.
 #[must_use]
 pub fn normalize_all(events: Vec<SpanEvent>) -> Vec<NormalizedEvent> {
-    events.into_iter().map(normalize).collect()
+    use rayon::prelude::*;
+    events.into_par_iter().map(normalize).collect()
 }
 
 #[cfg(test)]

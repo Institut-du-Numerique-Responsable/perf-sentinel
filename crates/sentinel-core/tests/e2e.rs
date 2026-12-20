@@ -1222,3 +1222,58 @@ fn analysis_output_is_identical_across_runs() {
         assert_eq!(render(), first);
     }
 }
+
+/// JSON and SARIF of a full analysis, with the wall-clock field zeroed.
+fn analysis_bytes(events: Vec<SpanEvent>, config: &Config, threads: usize) -> (String, String) {
+    let pool = rayon::ThreadPoolBuilder::new()
+        .num_threads(threads)
+        .build()
+        .unwrap();
+    let mut report = pool.install(|| pipeline::analyze(events, config));
+    report.analysis.duration_ms = 0;
+    let sarif = sentinel_core::report::sarif::report_to_sarif(&report);
+    (
+        serde_json::to_string_pretty(&report).unwrap(),
+        serde_json::to_string_pretty(&sarif).unwrap(),
+    )
+}
+
+#[test]
+fn analysis_is_identical_across_thread_counts() {
+    let config = Config::default();
+    let mut inputs: Vec<(String, Vec<SpanEvent>)> = [
+        "tied_findings.json",
+        "mixed.json",
+        "demo.json",
+        "running_example.json",
+        "fanout.json",
+        "slow_queries.json",
+        "messaging_chain.json",
+        "otlp_export.json",
+        "jaeger_export.json",
+        "zipkin_export.json",
+        "otlp_spring_boot_micrometer_hibernate_loop.ndjson",
+    ]
+    .into_iter()
+    .map(|name| (name.to_string(), load_fixture(name)))
+    .collect();
+    inputs.push((
+        "synthetic".to_string(),
+        sentinel_core::synth::generate_target_events(
+            30_000,
+            8,
+            &sentinel_core::synth::PatternMix::default(),
+            11,
+        ),
+    ));
+    for (name, events) in inputs {
+        let expected = analysis_bytes(events.clone(), &config, 1);
+        for _ in 0..3 {
+            assert_eq!(
+                analysis_bytes(events.clone(), &config, 8),
+                expected,
+                "input: {name}"
+            );
+        }
+    }
+}

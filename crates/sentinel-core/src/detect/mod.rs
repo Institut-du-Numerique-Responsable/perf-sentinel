@@ -810,6 +810,25 @@ pub struct DetectionStats {
     pub window_drops: WindowDrops,
 }
 
+/// [`run_full_detection_with_stats`] with no watch, the per-trace
+/// detectors spread over the rayon pool. Same findings in the same order.
+#[must_use]
+pub fn run_full_detection_parallel(
+    traces: &[Trace],
+    config: &DetectConfig,
+) -> (Vec<Finding>, DetectionStats) {
+    let mut window_drops = WindowDrops::default();
+    let mut findings = detect_parallel(traces, config, &mut window_drops);
+    append_cross_trace(traces, config, &mut findings);
+    (
+        findings,
+        DetectionStats {
+            below: HashMap::new(),
+            window_drops,
+        },
+    )
+}
+
 /// [`run_full_detection_with_below`], also counting the N+1 groups the
 /// window rejected. The findings equal `run_full_detection`'s.
 #[must_use]
@@ -871,6 +890,35 @@ fn detect_impl<'t>(
             window_drops,
         );
     }
+    finish_detection(findings)
+}
+
+/// [`detect_impl`] without a below pass, one rayon task per trace. The
+/// per-trace results are concatenated in trace order before the sort.
+fn detect_parallel(
+    traces: &[Trace],
+    config: &DetectConfig,
+    window_drops: &mut WindowDrops,
+) -> Vec<Finding> {
+    use rayon::prelude::*;
+    let per_trace: Vec<(Vec<Finding>, WindowDrops)> = traces
+        .par_iter()
+        .map(|trace| {
+            let mut findings = Vec::new();
+            let mut drops = WindowDrops::default();
+            detect_trace(trace, config, None, &mut findings, &mut drops);
+            (findings, drops)
+        })
+        .collect();
+    let mut findings = Vec::with_capacity(per_trace.iter().map(|(f, _)| f.len()).sum());
+    for (mut trace_findings, drops) in per_trace {
+        findings.append(&mut trace_findings);
+        window_drops.add(drops);
+    }
+    finish_detection(findings)
+}
+
+fn finish_detection(mut findings: Vec<Finding>) -> Vec<Finding> {
     suggestions::enrich(&mut findings);
     sort_findings(&mut findings);
     findings
@@ -1638,5 +1686,38 @@ mod tests {
             .map(|f| f.code_location.as_ref().and_then(|c| c.function.as_deref()))
             .collect();
         assert_eq!(order, [Some("a"), Some("b")]);
+    }
+
+    #[test]
+    fn parallel_detection_matches_sequential() {
+        let events = crate::synth::generate_target_events(
+            20_000,
+            8,
+            &crate::synth::PatternMix::default(),
+            7,
+        );
+        let traces = crate::correlate::correlate(crate::normalize::normalize_all(events));
+        let narrow = DetectConfig {
+            window_ms: 1,
+            ..default_config()
+        };
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(8)
+            .build()
+            .unwrap();
+        let (_, narrow_stats) = run_full_detection_with_stats(&traces, &narrow, None);
+        assert_ne!(narrow_stats.window_drops, WindowDrops::default());
+        for config in [default_config(), narrow] {
+            let (seq, seq_stats) = run_full_detection_with_stats(&traces, &config, None);
+            assert!(seq.len() > 1_000);
+            let expected = serde_json::to_string(&seq).unwrap();
+            for _ in 0..4 {
+                let (par, par_stats) =
+                    pool.install(|| run_full_detection_parallel(&traces, &config));
+                assert_eq!(serde_json::to_string(&par).unwrap(), expected);
+                assert_eq!(par_stats.window_drops, seq_stats.window_drops);
+                assert!(par_stats.below.is_empty());
+            }
+        }
     }
 }

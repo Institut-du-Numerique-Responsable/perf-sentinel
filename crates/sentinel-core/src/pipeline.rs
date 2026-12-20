@@ -39,8 +39,7 @@ pub fn analyze_with_traces(
     let trace_count = traces.len();
 
     let detect_config = DetectConfig::from(config);
-    let (findings, detection_stats) =
-        detect::run_full_detection_with_stats(&traces, &detect_config, None);
+    let (findings, detection_stats) = detect::run_full_detection_parallel(&traces, &detect_config);
 
     let (mut findings, green_summary, per_endpoint_io_ops) = if config.green.enabled {
         let carbon_ctx = config.carbon_context();
