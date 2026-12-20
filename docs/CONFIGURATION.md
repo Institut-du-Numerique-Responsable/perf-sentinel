@@ -1400,6 +1400,10 @@ Configuration files must never contain secrets. For sensitive values (API keys, 
 
 The overrides apply on every run, batch commands and a run without any config file included, so a job that inherits the daemon's Secret must carry valid values too (the incidents key only counts once `[daemon.incidents] enabled` is set). A variable set to an empty string counts as set: an empty key is rejected at config load rather than silently ignored, so a Secret mounted empty fails every command that loads it, the daemon included, instead of opening the route. The data-source keys are the exception: an empty or blank `PERF_SENTINEL_EMAPS_TOKEN`, `PERF_SENTINEL_FINGRID_API_KEY`, `PERF_SENTINEL_REE_ESIOS_API_KEY` or `PERF_SENTINEL_OPEN_ELECTRICITY_API_KEY` counts as unset, since a missing key only disables its source (with a warning for Fingrid and e·sios, Open Electricity then calling anonymously) and opens nothing.
 
+### Analysis threads
+
+The batch commands that analyze a trace set (`analyze`, `diff`, `report`, `bench`, `tempo`, `jaeger-query`) normalize events and run the per-trace detectors on a rayon pool, one thread per available core by default (`std::thread::available_parallelism`, which follows the cgroup CPU quota on Linux). `RAYON_NUM_THREADS` sets the count, and `1` runs on a single thread. The output does not depend on the count. More threads shorten the run but add total CPU time (scheduling, cross-thread memory traffic), so set `1` where CPU time matters more than waiting. The daemon does not use the pool.
+
 ### Outbound proxy and private CA
 
 Four more variables shape every outbound HTTPS call, from the daemon (energy scrapers, Electricity Maps, the Hub export) and from the CLI (`tempo`, `jaeger-query`, `pg-stat` and `mysql-stat` with `--prometheus`, `report` with a Prometheus source, `query`, `ack`, `login`, `logout`, `hub`, `verify-hash --url`):
