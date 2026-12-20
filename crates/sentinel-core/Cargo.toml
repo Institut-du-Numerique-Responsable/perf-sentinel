@@ -36,7 +36,7 @@ card = ["pdf", "dep:ring", "dep:base64", "dep:tiny-skia", "dep:png", "dep:jixel"
 
 [dependencies]
 krilla = { version = "0.8.2", optional = true, default-features = false, features = ["simple-text"] }
-fast_qr = { version = "0.14.0", optional = true, default-features = false }
+fast_qr = { version = "0.15.0", optional = true, default-features = false }
 # Glyph coverage and advances for line breaking. krilla draws with its own
 # skrifa 0.42, so the tree carries two versions.
 skrifa = { version = "0.50.0", optional = true }
