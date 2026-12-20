@@ -496,13 +496,13 @@ Aucun prérequis d'infrastructure : le modèle proxy I/O et les tables de résea
 
 > Le volet carbone de Perf Sentinel chiffre les I/O détectées avec une méthodologie fondée sur l'activité : intensité horaire du réseau par région (Electricity Maps, ENTSO-E, RTE, National Grid ESO, EIA, ...), carbone embarqué par requête (valeur par défaut fixée par jugement, dont Boavizta éclaire la borne ×/÷3) et divulgations signées Sigstore vérifiables par hash.
 >
-> Il convient comme source primaire de données pour une plateforme de comptabilité carbone horizontale, ou comme outil de contrôle interne pour les KPI d'émissions logicielles et la conformité RGESN.
+> Il convient comme source primaire de données pour une plateforme de comptabilité carbone horizontale, ou comme outil de contrôle interne pour les KPI d'émissions logicielles et la démarche RGESN.
 >
 > Il n'est **pas encore vérifié par un tiers** pour un reporting CSRD / GHG Protocol Scope 2/3 autonome, qui exige un audit par un organisme qualifié et l'intégration des scopes non-IT. Les totaux de CO₂ portent une borne basse et une borne haute dérivées terme à terme, environ ×/÷10 sur le terme opérationnel en mode proxy par défaut (plus serrées avec une calibration ou une source d'énergie mesurée : Alumet RAPL, Scaphandre RAPL, Kepler RAPL, Redfish BMC ou SPECpower cloud). Méthodologie, sources et bornes : [docs/FR/LIMITATIONS-FR.md#précision-des-estimations-carbone](docs/FR/LIMITATIONS-FR.md#précision-des-estimations-carbone) et [docs/FR/METHODOLOGY-FR.md](docs/FR/METHODOLOGY-FR.md).
 >
 > Pour un parcours vulgarisé de la transformation des comptages en kWh et gCO₂ selon les options choisies, voir [docs/FR/ENERGY-FR.md](docs/FR/ENERGY-FR.md).
 
-Couplages concrets : passer les comptes I/O et estimations énergie par région à Watershed, Sweep, Greenly ou Persefoni comme données d'activité, ou utiliser Perf Sentinel directement pour démontrer la conformité RGESN (Référentiel Général d'Écoconception de Services Numériques, ARCEP/Ademe/DINUM 2024) sur les critères d'optimisation logicielle. La détection de N+1, les appels redondants, la mise en cache et la réduction du fanout correspondent aux critères concernés.
+Couplages concrets : passer les comptes I/O et estimations énergie par région à Watershed, Sweep, Greenly ou Persefoni comme données d'activité, ou utiliser Perf Sentinel directement pour étayer une démarche RGESN (Référentiel Général d'Écoconception de Services Numériques, ARCEP/Ademe/DINUM 2024) sur les critères d'optimisation logicielle. La détection de N+1, les appels redondants, la mise en cache et la réduction du fanout correspondent aux critères concernés.
 
 Pour les organisations qui souhaitent malgré tout publier une *divulgation périodique non-réglementaire* d'efficacité logicielle (JSON trimestriel/annuel, signature Sigstore optionnelle), le workflow optionnel `perf-sentinel disclose` est documenté dans [docs/FR/REPORTING-FR.md](docs/FR/REPORTING-FR.md). Il reste hors du chemin de démarrage principal.
 
