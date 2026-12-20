@@ -1767,20 +1767,28 @@ groups:
   - name: perf-sentinel
     rules:
       - alert: PerfSentinelCriticalFinding
-        expr: sum(perf_sentinel_findings_total{severity="critical"}) > 0
+        # La seconde moitié attrape une série neuve : elle commence à 1, pas à 0,
+        # donc increase() seul rate son premier finding.
+        expr: |
+          sum(increase(perf_sentinel_findings_total{severity="critical"}[10m])) > 0
+          or
+          sum(perf_sentinel_findings_total{severity="critical"}
+            unless perf_sentinel_findings_total{severity="critical"} offset 10m) > 0
         for: 2m
         labels:
           severity: page
         annotations:
           summary: "perf-sentinel detected a critical performance anti-pattern"
           description: |
-            Critical finding count is {{ $value }}.
+            At least one new critical finding in the last 10 minutes.
             Query `/api/findings?severity=critical` on the daemon for details.
 ```
 
 L'endpoint Prometheus intégré à `/metrics` expose déjà
 `perf_sentinel_findings_total{type,severity,service,grouping}` comme compteur,
 donc vous n'avez pas besoin de l'API de requêtage pour compter les alertes.
+Ne comparez jamais le compteur brut à 0 : il ne fait que monter, donc l'alerte
+resterait déclenchée jusqu'au redémarrage du daemon.
 Enveloppez-le dans `sum()` comme ci-dessus : depuis 0.18.0 le compteur
 porte un label `service` et depuis 0.19.0 un label `grouping`, et une
 alerte non agrégée se déclenche une fois par paire.

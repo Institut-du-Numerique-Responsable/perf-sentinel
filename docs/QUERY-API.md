@@ -1702,22 +1702,29 @@ groups:
   - name: perf-sentinel
     rules:
       - alert: PerfSentinelCriticalFinding
-        expr: sum(perf_sentinel_findings_total{severity="critical"}) > 0
+        # The second half catches a new series: it starts at 1, not 0,
+        # so increase() alone misses its first finding.
+        expr: |
+          sum(increase(perf_sentinel_findings_total{severity="critical"}[10m])) > 0
+          or
+          sum(perf_sentinel_findings_total{severity="critical"}
+            unless perf_sentinel_findings_total{severity="critical"} offset 10m) > 0
         for: 2m
         labels:
           severity: page
         annotations:
           summary: "perf-sentinel detected a critical performance anti-pattern"
           description: |
-            Critical finding count is {{ $value }}.
+            At least one new critical finding in the last 10 minutes.
             Query `/api/findings?severity=critical` on the daemon for details.
 ```
 
 The built-in Prometheus scrape endpoint at `/metrics` already exposes
 `perf_sentinel_findings_total{type,severity,service,grouping}` as a counter, so you
-do not need the query API for counting alerts. Wrap it in `sum()` as above: since
-0.18.0 the counter carries a `service` label and since 0.19.0 a `grouping`
-label, and an unaggregated alert fires once per pair. Use the query API to fetch the
+do not need the query API for counting alerts. Never compare the raw counter with 0:
+it only goes up, so the alert would fire until the daemon restarts. Wrap it in
+`sum()` as above: since 0.18.0 the counter carries a `service` label and since
+0.19.0 a `grouping` label, and an unaggregated alert fires once per pair. Use the query API to fetch the
 payload (template, trace ID, suggestion) that the alert handler
 includes in the notification.
 
