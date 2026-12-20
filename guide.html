@@ -601,7 +601,7 @@ A production daemon is a different shape. On a Kubernetes StatefulSet running 0.
             
               <div data-dc-tpl="244" style="background: var(--surface-2); padding: 10px 7px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">Sentry</span></div>
             
-              <div data-dc-tpl="244" style="background: var(--surface-2); padding: 10px 7px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">Digma</span></div>
+              <div data-dc-tpl="244" style="background: var(--surface-2); padding: 10px 7px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">Digma (JetBrains)</span></div>
             
               <div data-dc-tpl="244" style="background: var(--surface-2); padding: 10px 7px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">Pyroscope</span></div>
             
@@ -677,7 +677,7 @@ A production daemon is a different shape. On a Kubernetes StatefulSet running 0.
               
                 <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes</span></div>
               
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Limited</span></div>
+                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Partial (API chatter)</span></div>
               
                 <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Trace-to-profile</span></div>
               
@@ -734,7 +734,7 @@ A production daemon is a different shape. On a Kubernetes StatefulSet running 0.
               
                 <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">SDK + backend</span></div>
               
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Local backend</span></div>
+                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Docker or Kubernetes backend</span></div>
               
                 <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Alloy or SDK, scales with load</span></div>
               
@@ -1743,15 +1743,15 @@ class Component extends DCLogic {
         ],
         pfProvenance: ['x86: GCP c3-standard-8 (Xeon 8481C @ 2.70 GHz, 8 vCPU), measured June 2026.', 'M4: Mac mini M4 Pro (12 cores, 24 GB), measured 2026-06-08.'], pfNote: 'Both measurements use release 0.8.5 (musl+mimalloc on x86, system allocator native on M4). The pipeline has changed since. With the native artifacts the M4 Pro sustains about 2.1× one 8481C vCPU (2.14× repeated, 2.08× varied). p50 / p99 are per-event latency over 10 iterations. Daemon memory: ~17 MB RSS at rest, peaking ~190 MB under a sustained ~1.0M evt/s ingestion load (down from 237 MB on 0.6.1, under the 250 MB ceiling). Those are lab figures with an empty findings ring, and they are not what you size a pod with: the memory note below has the production numbers. Rust edition 2024, rustc 1.96.0. Reproduce with `perf-sentinel bench --help`.',
         cpTitle: 'How it compares', cpIntro: 'Perf Sentinel\u2019s niche: lightweight, protocol-agnostic, CI-native and carbon-aware, not a replacement for a full observability suite.',
-        cpTools: ['Capability', 'Hypersistence', 'Datadog', 'New Relic', 'Sentry', 'Digma', 'Pyroscope', 'OTJAE', 'Perf Sentinel'],
+        cpTools: ['Capability', 'Hypersistence', 'Datadog', 'New Relic', 'Sentry', 'Digma (JetBrains)', 'Pyroscope', 'OTJAE', 'Perf Sentinel'],
         cpRows: [
           { cap: 'N+1 SQL detection', cells: ['JPA only, test-time', 'Yes (DBM)', 'Yes', 'Yes (OOTB)', 'Yes, IDE (JVM/.NET)', 'No', 'No', 'Yes, protocol-level'] },
           { cap: 'N+1 HTTP detection', cells: ['No', 'Yes', 'Yes', 'Yes', 'Partial', 'No', 'No', 'Yes'] },
           { cap: 'Polyglot support', cells: ['Java only', 'Per-language agents', 'Per-language agents', 'Most languages (SDK)', 'JVM + .NET', 'eBPF + SDKs', 'JVM only', 'Any OTel runtime'] },
-          { cap: 'Cross-service correlation', cells: ['No', 'Yes', 'Yes', 'Yes', 'Limited', 'Trace-to-profile', 'Intra-JVM only', 'Via trace ID'] },
+          { cap: 'Cross-service correlation', cells: ['No', 'Yes', 'Yes', 'Yes', 'Partial (API chatter)', 'Trace-to-profile', 'Intra-JVM only', 'Via trace ID'] },
           { cap: 'Per-span carbon/energy', cells: ['No', 'No', 'No', 'No', 'No', 'No', 'Yes (CCF)', 'Yes (SCI, directional)'] },
           { cap: 'GreenOps score (IIS, waste)', cells: ['No', 'No', 'No', 'No', 'No', 'No', 'No', 'Built-in'] },
-          { cap: 'Runtime footprint', cells: ['Library', 'Host agent ~130 MB + tracers', 'In-process agent, RSS unpublished', 'SDK + backend', 'Local backend', 'Alloy or SDK, scales with load', 'JVM agent', 'One daemon, 17 MB idle'] },
+          { cap: 'Runtime footprint', cells: ['Library', 'Host agent ~130 MB + tracers', 'In-process agent, RSS unpublished', 'SDK + backend', 'Docker or Kubernetes backend', 'Alloy or SDK, scales with load', 'JVM agent', 'One daemon, 17 MB idle'] },
           { cap: 'Native CI/CD quality gate', cells: ['Manual test asserts', 'Alerts, no gate', 'Alerts, no gate', 'Alerts, no gate', 'No', 'No', 'No', 'Yes (exit 1)'] },
           { cap: 'License', cells: ['Commercial', 'Proprietary SaaS', 'Proprietary SaaS', 'FSL → Apache-2', 'Freemium', 'AGPL-3.0', 'Apache-2.0', 'AGPL-3.0'] },
         ],
@@ -1949,15 +1949,15 @@ class Component extends DCLogic {
         ],
         pfProvenance: ['x86 : GCP c3-standard-8 (Xeon 8481C à 2,70 GHz, 8 vCPU), mesuré en juin 2026.', 'M4 : Mac mini M4 Pro (12 cœurs, 24 Go), mesuré le 2026-06-08.'], pfNote: 'Les deux mesures portent sur la version 0.8.5 (musl+mimalloc sur x86, allocateur système en natif sur M4). Le pipeline a évolué depuis. Avec les artefacts natifs, le M4 Pro tient environ 2,1× un vCPU 8481C (2,14× répété, 2,08× varié). p50 / p99 = latence par évènement sur 10 itérations. Mémoire du daemon : ~17 Mo RSS au repos, pic ~190 Mo sous une charge d\u2019ingestion soutenue de ~1,0M évt/s (contre 237 Mo sur 0.6.1, sous le plafond de 250 Mo). Ce sont des chiffres de labo avec un anneau de findings vide, ce n\u2019est pas ce qui dimensionne un pod : la note mémoire ci-dessous donne les chiffres de production. Rust édition 2024, rustc 1.96.0. Reproduire avec `perf-sentinel bench --help`.',
         cpTitle: 'Comment ça se compare', cpIntro: 'La niche de Perf Sentinel : léger, agnostique du protocole, natif CI/CD et carbon-aware, pas un remplacement d\u2019une suite d\u2019observabilité complète.',
-        cpTools: ['Capacité', 'Hypersistence', 'Datadog', 'New Relic', 'Sentry', 'Digma', 'Pyroscope', 'OTJAE', 'Perf Sentinel'],
+        cpTools: ['Capacité', 'Hypersistence', 'Datadog', 'New Relic', 'Sentry', 'Digma (JetBrains)', 'Pyroscope', 'OTJAE', 'Perf Sentinel'],
         cpRows: [
           { cap: 'Détection N+1 SQL', cells: ['JPA uniquement, test-time', 'Oui (DBM)', 'Oui', 'Oui (OOTB)', 'Oui, IDE (JVM/.NET)', 'Non', 'Non', 'Oui, niveau protocole'] },
           { cap: 'Détection N+1 HTTP', cells: ['Non', 'Oui', 'Oui', 'Oui', 'Partiel', 'Non', 'Non', 'Oui'] },
           { cap: 'Support polyglotte', cells: ['Java uniquement', 'Agents par langage', 'Agents par langage', 'Plupart des langages (SDK)', 'JVM + .NET', 'eBPF + SDKs', 'JVM uniquement', 'Tout runtime OTel'] },
-          { cap: 'Corrélation cross-service', cells: ['Non', 'Oui', 'Oui', 'Oui', 'Limité', 'Trace-to-profile', 'Intra-JVM uniquement', 'Via trace ID'] },
+          { cap: 'Corrélation cross-service', cells: ['Non', 'Oui', 'Oui', 'Oui', 'Partiel (appels excessifs)', 'Trace-to-profile', 'Intra-JVM uniquement', 'Via trace ID'] },
           { cap: 'Carbone/énergie par span', cells: ['Non', 'Non', 'Non', 'Non', 'Non', 'Non', 'Oui (CCF)', 'Oui (SCI, directionnel)'] },
           { cap: 'Score GreenOps (IIS, gaspillage)', cells: ['Non', 'Non', 'Non', 'Non', 'Non', 'Non', 'Non', 'Intégré'] },
-          { cap: 'Empreinte runtime', cells: ['Bibliothèque', 'Agent hôte ~130 Mo + traceurs', 'Agent intégré, RSS non publié', 'SDK + backend', 'Backend local', 'Alloy ou SDK, selon la charge', 'Agent JVM', 'Un daemon, 17 Mo au repos'] },
+          { cap: 'Empreinte runtime', cells: ['Bibliothèque', 'Agent hôte ~130 Mo + traceurs', 'Agent intégré, RSS non publié', 'SDK + backend', 'Backend Docker ou Kubernetes', 'Alloy ou SDK, selon la charge', 'Agent JVM', 'Un daemon, 17 Mo au repos'] },
           { cap: 'Quality gate CI/CD natif', cells: ['Asserts manuels', 'Alertes, pas de gate', 'Alertes, pas de gate', 'Alertes, pas de gate', 'Non', 'Non', 'Non', 'Oui (exit 1)'] },
           { cap: 'Licence', cells: ['Commerciale', 'SaaS propriétaire', 'SaaS propriétaire', 'FSL → Apache-2', 'Freemium', 'AGPL-3.0', 'Apache-2.0', 'AGPL-3.0'] },
         ],
