@@ -10,13 +10,13 @@ impl ReportSink for JsonReportSink {
 
     fn emit(&self, report: &Report) -> Result<(), Self::Error> {
         use std::io::Write as _;
-        let stdout = std::io::stdout();
-        let mut lock = stdout.lock();
-        serde_json::to_writer_pretty(&mut lock, report)
+        // Stdout is line-buffered: unwrapped, every line of pretty JSON is a write call.
+        let mut out = std::io::BufWriter::new(std::io::stdout().lock());
+        serde_json::to_writer_pretty(&mut out, report)
             .map_err(|e| JsonReportError(e.to_string()))?;
-        lock.write_all(b"\n")
+        out.write_all(b"\n")
             .map_err(|e| JsonReportError(e.to_string()))?;
-        Ok(())
+        out.flush().map_err(|e| JsonReportError(e.to_string()))
     }
 }
 

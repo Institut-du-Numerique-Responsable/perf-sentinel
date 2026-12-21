@@ -1447,6 +1447,10 @@ Les fichiers de configuration ne doivent jamais contenir de secrets. Pour les va
 
 Les surcharges s'appliquent à chaque exécution, commandes batch et exécution sans aucun fichier de config comprises, donc un job qui hérite du Secret du daemon doit lui aussi porter des valeurs valides (la clé d'incidents ne compte qu'une fois `[daemon.incidents] enabled` posé). Une variable définie à la chaîne vide compte comme définie : une clé vide est rejetée au chargement de la config plutôt qu'ignorée en silence, donc un Secret monté vide fait échouer toute commande qui la charge, daemon compris, au lieu d'ouvrir la route. Les clés de sources de données font exception : un `PERF_SENTINEL_EMAPS_TOKEN`, `PERF_SENTINEL_FINGRID_API_KEY`, `PERF_SENTINEL_REE_ESIOS_API_KEY` ou `PERF_SENTINEL_OPEN_ELECTRICITY_API_KEY` vide ou blanc compte comme absent, puisqu'une clé manquante ne fait que désactiver sa source (avec un avertissement pour Fingrid et e·sios, Open Electricity appelant alors en anonyme) et n'ouvre rien.
 
+### Fils d'analyse
+
+Les commandes batch qui analysent un jeu de traces (`analyze`, `diff`, `report`, `bench`, `tempo`, `jaeger-query`) normalisent les évènements et lancent les détecteurs par trace sur un pool rayon, un fil par cœur disponible par défaut (`std::thread::available_parallelism`, qui suit le quota CPU du cgroup sous Linux). `RAYON_NUM_THREADS` fixe le nombre, et `1` fait tout tourner sur un seul fil. Sous `--memory-limit-mib`, le défaut est d'un seul fil, puisque chaque fil compte dans le plafond. La sortie ne dépend pas de ce nombre. Plus de fils raccourcissent l'exécution mais ajoutent du temps CPU total (ordonnancement, échanges mémoire entre fils), donc mieux vaut `1` là où le temps CPU compte plus que l'attente. Le daemon n'utilise pas ce pool.
+
 ### Proxy sortant et CA privée
 
 Quatre autres variables régissent chaque appel HTTPS sortant, depuis le daemon (sources d'énergie, Electricity Maps, export vers le Hub) comme depuis la CLI (`tempo`, `jaeger-query`, `pg-stat` et `mysql-stat` avec `--prometheus`, `report` avec une source Prometheus, `query`, `ack`, `login`, `logout`, `hub`, `verify-hash --url`) :

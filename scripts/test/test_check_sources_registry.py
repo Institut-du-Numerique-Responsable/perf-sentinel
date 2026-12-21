@@ -402,7 +402,8 @@ class ReadLevelTest(unittest.TestCase):
 
 
 class MainTest(unittest.TestCase):
-    def run_main(self, en: str, fr: str) -> tuple[int, str]:
+    @staticmethod
+    def run_main(en: str, fr: str) -> tuple[int, str]:
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "docs" / "FR").mkdir(parents=True)
             (Path(tmp) / "docs" / "SOURCES.md").write_text((FIXTURES / en).read_text(encoding="utf-8"), encoding="utf-8")
@@ -410,7 +411,7 @@ class MainTest(unittest.TestCase):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 code = csr.main(tmp)
-            return code, out.getvalue()
+        return code, out.getvalue()
 
     def test_zero_when_valid(self):
         code, out = self.run_main("valid.en.md", "valid.fr.md")

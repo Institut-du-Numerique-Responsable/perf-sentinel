@@ -427,7 +427,7 @@ Le daemon écoute sur `127.0.0.1` par défaut, et le chart Helm écoute sur `0.0
 
 ## Performance
 
-`perf-sentinel bench` ne chronomètre que le pipeline d'analyse (`normalize -> correlate -> detect -> score`), mono-thread, sur des jeux de données synthétiques : c'est le coût pur du pipeline, pas un débit de bout en bout ni un benchmark du daemon sous charge. Le périmètre exact du chrono et la construction des jeux de données sont repliés sous le tableau.
+`perf-sentinel bench` ne chronomètre que le pipeline d'analyse (`normalize -> correlate -> detect -> score`) sur des jeux de données synthétiques : c'est le coût pur du pipeline, pas un débit de bout en bout ni un benchmark du daemon sous charge. Le périmètre exact du chrono et la construction des jeux de données sont repliés sous le tableau.
 
 | Jeu de données (44 043 évènements synthétiques) | Plateforme     | Débit pipeline       | p50 / p99 par évènement |
 |-------------------------------------------------|----------------|----------------------|-------------------------|
@@ -444,7 +444,7 @@ Avec les artefacts natifs de chaque plateforme, le M4 Pro soutient environ 2,1x 
 <details>
 <summary><b>Méthodologie du bench (périmètre du chrono, jeux de données)</b></summary>
 
-La lecture du fichier, le parsing JSON et l'ingestion ont tous lieu avant le démarrage du chrono, et chaque itération clone son lot d'entrée avant le démarrage de son propre chrono. Le pipeline est mono-thread (pas de rayon), le nombre de cœurs ne change donc pas le débit. Les deux jeux de données comptent chacun 44 043 évènements synthétiques, construits en dupliquant la fixture de démo (`crates/sentinel-cli/src/demo_data.json`), l'un répétant le même motif et l'autre avec du SQL aléatoire par requête. Cela isole bien le débit du pipeline mais ne reflète pas la diversité d'une vraie production.
+La lecture du fichier, le parsing JSON et l'ingestion ont tous lieu avant le démarrage du chrono, et chaque itération clone son lot d'entrée avant le démarrage de son propre chrono. Ces chiffres viennent de la 0.8.5, dont le pipeline tournait sur un seul fil. La normalisation et la détection par trace tournent désormais sur un pool rayon dimensionné aux cœurs disponibles, donc le débit croît avec le nombre de cœurs, et `RAYON_NUM_THREADS=1` revient à l'exécution sur un seul fil. Les deux jeux de données comptent chacun 44 043 évènements synthétiques, construits en dupliquant la fixture de démo (`crates/sentinel-cli/src/demo_data.json`), l'un répétant le même motif et l'autre avec du SQL aléatoire par requête. Cela isole bien le débit du pipeline mais ne reflète pas la diversité d'une vraie production.
 
 </details>
 

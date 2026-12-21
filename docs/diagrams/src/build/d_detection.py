@@ -1,7 +1,7 @@
 """detection: detector orchestration, from traces to findings and correlations.
 
 Redraw of the former docs/diagrams/mmd/detection.mmd, checked against
-crates/sentinel-core/src/detect/ (mod.rs run_full_detection and detect_trace,
+crates/sentinel-core/src/detect/ (mod.rs run_full_detection, run_full_detection_parallel and detect_trace,
 each detector, correlate_cross.rs) and the daemon event loop: thresholds as
 the code compares them, the grouping split, and the opt-in correlator.
 """
@@ -9,13 +9,15 @@ from lib import Fig
 
 SLUG = "detection"
 TITLE = "Detection orchestration"
-DESC = ("Each trace runs seven detectors, N+1 first so redundant skips its templates; with two traces or more a "
-        "cross-trace pass flags slow templates by p99; fix hints are added and the findings sorted; batch analyze "
+DESC = ("Each trace runs seven detectors, N+1 first so redundant skips its templates, batch analysis running the "
+        "traces in parallel and keeping their order; with two traces or more a cross-trace pass flags slow templates "
+        "by p99; fix hints are added and the findings sorted; batch analyze "
         "stops there, while the daemon can feed them to an opt-in cross-trace correlator.")
 W = 1040
 
 TITLE_FR = "Orchestration de la détection"
-DESC_FR = ("Chaque trace passe par sept détecteurs, N+1 en premier pour que la redondance ignore ses templates ; à "
+DESC_FR = ("Chaque trace passe par sept détecteurs, N+1 en premier pour que la redondance ignore ses templates, "
+           "l'analyse batch traitant les traces en parallèle sans changer leur ordre ; à "
            "partir de deux traces, une passe entre traces signale les templates lents selon leur p99 ; les findings "
            "reçoivent une piste de correction, puis un tri les ordonne ; l'analyse batch s'arrête là, tandis que le daemon "
            "peut les confier à un corrélateur entre traces, à activer.")
@@ -89,10 +91,13 @@ INDEX_NOTE = ("Fanout and serialized calls group by", "parent instead, through t
               "child indices built once for each trace.")
 INDEX_NOTE_FR = ("Fanout et appels sérialisés regroupent", "plutôt par parent, grâce aux index",
                  "parent-enfant construits une fois", "pour chaque trace.")
-MODE_NOTE = ("Batch and daemon share these", "detectors. Only the daemon keeps",
-             "findings long enough to pair them", "across traces.")
-MODE_NOTE_FR = ("Le batch et le daemon partagent ces", "détecteurs. Seul le daemon garde les",
-                "findings assez longtemps pour les", "apparier d'une trace à l'autre.")
+MODE_NOTE = ("Batch and daemon share these", "detectors. Batch spreads the traces",
+             "over a rayon pool and keeps their", "order, the daemon runs on one thread.",
+             "Only the daemon keeps findings long", "enough to pair them across traces.")
+MODE_NOTE_FR = ("Le batch et le daemon partagent ces", "détecteurs. Le batch répartit les traces",
+                "sur un pool rayon en gardant leur ordre,", "le daemon tourne sur un seul fil.",
+                "Seul le daemon garde les findings assez", "longtemps pour les apparier d'une trace",
+                "à l'autre.")
 
 
 def draw(theme, prefix, lang="en"):

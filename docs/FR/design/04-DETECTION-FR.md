@@ -238,6 +238,8 @@ pub fn detect(traces: &[Trace], config: &DetectConfig) -> Vec<Finding> {
 
 Les détecteurs s'exécutent séquentiellement sur chaque trace. Bien qu'ils puissent en théorie partager une seule passe de groupement, les types de clés diffèrent (`(&EventType, &str)` vs `(&EventType, &str, &[String])`) et les implémentations séparées sont plus claires et testables indépendamment. Avec des tailles de trace typiques de 10-50 spans, plusieurs passes O(n) sont négligeables.
 
+L'analyse batch appelle `run_full_detection_parallel` : une tâche rayon par trace lance les détecteurs ci-dessus dans l'ordre, et les résultats par trace sont concaténés dans l'ordre des traces avant `sort_findings`. `trace_id` fait partie de la clé de tri, donc les findings de deux traces ne sont jamais à égalité et le nombre de fils ne peut pas changer la sortie. Le test e2e `analysis_is_identical_across_thread_counts` compare le JSON et le SARIF à 1 et à 8 fils. Le daemon garde `run_full_detection_with_stats`, séquentiel : sa passe sous le seuil est un état mutable partagé, et son [worker d'analyse](06-INGESTION-AND-DAEMON-FR.md#worker-danalyse) reste sur un seul fil.
+
 ## Détection de fanout
 
 ### Algorithme

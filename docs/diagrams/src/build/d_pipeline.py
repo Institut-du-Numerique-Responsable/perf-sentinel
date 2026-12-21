@@ -1,7 +1,8 @@
 """pipeline: the batch pipeline, from span events to the report.
 
 Redraw of the former docs/diagrams/mmd/pipeline.mmd, checked against
-crates/sentinel-core/src/pipeline.rs: messaging events keep their destination
+crates/sentinel-core/src/pipeline.rs (normalize_all and run_full_detection_parallel run on
+the rayon pool): messaging events keep their destination
 as the template, the cross-trace pass needs two traces, scoring follows the
 [green] switch, and each finding is stamped before the report.
 """
@@ -9,14 +10,14 @@ from lib import Fig
 
 SLUG = "pipeline"
 TITLE = "Batch pipeline architecture"
-DESC = ("Span events are normalized into templates, grouped into traces by trace_id, run through seven per-trace "
-        "detectors and a cross-trace slow pass, scored for I/O intensity, waste ratio and carbon unless green "
+DESC = ("Span events are normalized into templates in parallel, grouped into traces by trace_id, run through seven "
+        "per-trace detectors with the traces spread over the cores and a cross-trace slow pass, scored for I/O intensity, waste ratio and carbon unless green "
         "scoring is off, then stamped with confidence and signature and gated into the report.")
 W = 1040
 
 TITLE_FR = "Architecture du pipeline en mode batch"
-DESC_FR = ("Les événements de span deviennent des templates, puis se regroupent en traces selon leur trace_id. "
-           "Sept détecteurs examinent chaque trace, et une détection de lenteur compare les traces entre elles. "
+DESC_FR = ("Les événements de span deviennent des templates en parallèle, puis se regroupent en traces selon leur "
+           "trace_id. Sept détecteurs examinent chaque trace, les traces réparties sur les cœurs, et une détection de lenteur compare les traces entre elles. "
            "Sauf si le volet green est désactivé, le pipeline calcule ensuite le score d'intensité I/O, le ratio "
            "de gaspillage et le bilan carbone. Chaque finding reçoit enfin sa confiance et sa signature, "
            "avant le rapport et la quality gate.")
@@ -25,7 +26,8 @@ FR = {
     "`Vec<SpanEvent>`": "`Vec<SpanEvent>`",
     "SQL · HTTP · messaging": "SQL · HTTP · messaging",
     "1 · Normalize": "1 · Normaliser",
-    "one template and its parameters per event": "un template et ses paramètres pour chaque événement",
+    "one template and its parameters per event, in parallel":
+        "un template et ses paramètres pour chaque événement, en parallèle",
     "SQL tokenizer": "Tokenizer SQL",
     "SELECT * FROM t WHERE id = 42": "SELECT * FROM t WHERE id = 42",
     "SELECT * FROM t WHERE id = ?": "SELECT * FROM t WHERE id = ?",
@@ -39,7 +41,8 @@ FR = {
     "Group by `trace_id`": "Regrouper par `trace_id`",
     "`Vec<Trace>`": "`Vec<Trace>`",
     "3 · Detect": "3 · Détecter",
-    "per trace, then across traces": "trace par trace, puis entre les traces",
+    "per trace, then across traces": "par trace, puis entre les traces",
+    "In parallel, one task per trace": "En parallèle, une tâche par trace",
     "Detection inside each trace": "Détection dans chaque trace",
     "N+1": "N+1",
     "Redundant": "Redondance",
@@ -95,7 +98,7 @@ def draw(theme, prefix, lang="en"):
     for i, lines in enumerate(trio):
         f.node(52 + 320 * i, ny, 296, lines, h=nh)
     z1b = ny + nh + 24
-    f.zone(32, z1, 976, z1b - z1, "1 · Normalize", "one template and its parameters per event")
+    f.zone(32, z1, 976, z1b - z1, "1 · Normalize", "one template and its parameters per event, in parallel")
 
     # 2. Correlate.
     cor = f.node(380, z1b + 32, 280, [("tag", "2 · Correlate"), ("name", "Group by `trace_id`"), ("monom", "`Vec<Trace>`")])
@@ -105,6 +108,7 @@ def draw(theme, prefix, lang="en"):
     z3 = cor_b + 32
     dy = z3 + 64
     per = f.node(52, dy, 456, [
+        ("tag", "In parallel, one task per trace"),
         ("name", "Detection inside each trace"),
         ("gap", 4),
         ("row", "bodyink", "N+1", "body", "SQL · HTTP · messaging"),

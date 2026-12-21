@@ -6,8 +6,8 @@ description: |
   pool saturation, serialized parallelizable calls, fanout. Scores I/O
   intensity per endpoint (GreenOps).
 type: application
-version: 0.55.0
-appVersion: "0.55.0"
+version: 0.56.0
+appVersion: "0.56.0"
 kubeVersion: ">=1.24.0-0"
 home: https://github.com/Institut-du-Numerique-Responsable/perf-sentinel
 icon: https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/logo/logo-horizontal.svg
@@ -37,10 +37,10 @@ annotations:
       url: https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/docs/HELM-DEPLOYMENT.md
   artifacthub.io/changes: |
     - kind: changed
-      description: "appVersion 0.55.0. The carbon bounds move to ghg_lognormal_bounds_v2: the high bound of a RAPL reading (Alumet, Scaphandre, Kepler) now covers the wall energy the counters miss, and a measured Alumet database or broker host takes the same factor. A disclosure period holding a window archived by an earlier daemon publishes no bounds. No chart value or template changes."
+      description: "appVersion 0.56.0. The daemon does not change: its analysis worker stays on one thread. Batch commands run from the image analyze on one thread per core of the CPU limit, or on one thread under --memory-limit-mib, and RAYON_NUM_THREADS sets another count. JSON and SARIF reports are written through a buffer. No chart value or template changes."
   artifacthub.io/images: |
     - name: perf-sentinel
-      image: ghcr.io/institut-du-numerique-responsable/perf-sentinel:0.55.0
+      image: ghcr.io/institut-du-numerique-responsable/perf-sentinel:0.56.0
       platforms:
         - linux/amd64
         - linux/arm64

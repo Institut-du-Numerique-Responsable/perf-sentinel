@@ -427,7 +427,7 @@ The daemon binds to `127.0.0.1` by default, and the Helm chart binds `0.0.0.0` i
 
 ## Performance
 
-`perf-sentinel bench` times the analysis pipeline only (`normalize -> correlate -> detect -> score`), single-threaded, on synthetic datasets: these figures are the pure pipeline cost, not an end-to-end or daemon-under-load benchmark. The exact clock scope and dataset construction are folded below the table.
+`perf-sentinel bench` times the analysis pipeline only (`normalize -> correlate -> detect -> score`) on synthetic datasets: these figures are the pure pipeline cost, not an end-to-end or daemon-under-load benchmark. The exact clock scope and dataset construction are folded below the table.
 
 | Dataset (44,043 synthetic events) | Platform       | Pipeline throughput  | p50 / p99 per event |
 |-----------------------------------|----------------|----------------------|---------------------|
@@ -444,7 +444,7 @@ With the per-platform native artifacts the M4 Pro sustains about 2.1x the throug
 <details>
 <summary><b>Bench methodology (clock scope, datasets)</b></summary>
 
-File reads, JSON parsing and ingestion all happen before the clock starts, and each iteration clones its input batch before its own timer starts. The pipeline is single-threaded (no rayon), so core count does not change the throughput. Both datasets hold 44,043 synthetic events built by duplicating the demo fixture (`crates/sentinel-cli/src/demo_data.json`), one repeating the same pattern and one with randomized SQL per statement. That isolates pipeline throughput well but does not reflect real production diversity.
+File reads, JSON parsing and ingestion all happen before the clock starts, and each iteration clones its input batch before its own timer starts. These figures come from 0.8.5, whose pipeline ran on one thread. Normalization and per-trace detection now run on a rayon pool sized to the available cores, so the throughput grows with the core count, and `RAYON_NUM_THREADS=1` brings back the single-threaded run. Both datasets hold 44,043 synthetic events built by duplicating the demo fixture (`crates/sentinel-cli/src/demo_data.json`), one repeating the same pattern and one with randomized SQL per statement. That isolates pipeline throughput well but does not reflect real production diversity.
 
 </details>
 

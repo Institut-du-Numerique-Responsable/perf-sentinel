@@ -48,10 +48,27 @@ fn set_address_space_limit(limit_mib: u64) -> std::io::Result<()> {
     // written yet, and the pid stays the same for the caller.
     let mut args = std::env::args_os();
     let argv0 = args.next().unwrap_or_default();
-    Err(std::process::Command::new("/proc/self/exe")
-        .arg0(argv0)
-        .args(args)
-        .exec())
+    let mut restarted = std::process::Command::new("/proc/self/exe");
+    restarted.arg0(argv0).args(args);
+    // Each analysis thread takes its stack and heap out of the cap, so one per
+    // core fails on a many-core host.
+    if !names_a_thread_count(std::env::var_os(THREADS_ENV).as_deref()) {
+        restarted.env(THREADS_ENV, "1");
+    }
+    Err(restarted.exec())
+}
+
+#[cfg(target_os = "linux")]
+const THREADS_ENV: &str = "RAYON_NUM_THREADS";
+
+/// Whether rayon would follow this value: it takes 0 or anything it cannot
+/// parse as one thread per core.
+#[cfg(any(target_os = "linux", test))]
+fn names_a_thread_count(value: Option<&std::ffi::OsStr>) -> bool {
+    value
+        .and_then(std::ffi::OsStr::to_str)
+        .and_then(|value| value.parse::<usize>().ok())
+        .is_some_and(|threads| threads > 0)
 }
 
 // Keeps the Linux twin's signature, so `apply` has one shape.
@@ -60,4 +77,27 @@ fn set_address_space_limit(limit_mib: u64) -> std::io::Result<()> {
 fn set_address_space_limit(_limit_mib: u64) -> std::io::Result<()> {
     eprintln!("Warning: --memory-limit-mib only takes effect on Linux, running without it");
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::names_a_thread_count;
+
+    #[test]
+    fn only_a_positive_integer_names_a_thread_count() {
+        for (value, expected) in [
+            (None, false),
+            (Some(""), false),
+            (Some("0"), false),
+            (Some("all"), false),
+            (Some("1"), true),
+            (Some("8"), true),
+        ] {
+            assert_eq!(
+                names_a_thread_count(value.map(std::ffi::OsStr::new)),
+                expected,
+                "{value:?}"
+            );
+        }
+    }
 }

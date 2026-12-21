@@ -142,7 +142,7 @@ def draw(theme, prefix, lang="en"):
     zh = bottom - zy
     f.zone(zx, zy, zw, zh, "Event-time strata", "event time capped at ingest time, cut into 30 s strata")
     x0, sw = 148, 120
-    px = lambda s: x0 + sw * s / STRATUM_S
+    px = lambda sec: x0 + sw * sec / STRATUM_S
     lag_px = sw * LAG_S / STRATUM_S
     head, ys, yt, axis = 100, 168, 256, 300
 

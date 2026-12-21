@@ -238,6 +238,8 @@ pub fn detect(traces: &[Trace], config: &DetectConfig) -> Vec<Finding> {
 
 The detectors run sequentially on each trace. While they could theoretically share a single grouping pass, the key types differ (`(&EventType, &str)` vs `(&EventType, &str, &[String])`) and the separate implementations are clearer and independently testable. With typical trace sizes of 10-50 spans, multiple O(n) passes are negligible.
 
+Batch analysis calls `run_full_detection_parallel`: one rayon task per trace runs the detectors above in order, and the per-trace results are concatenated in trace order before `sort_findings`. `trace_id` is part of the sort key, so findings of two traces never tie and the thread count cannot change the output. The e2e test `analysis_is_identical_across_thread_counts` compares the JSON and SARIF of 1 and 8 threads. The daemon keeps the sequential `run_full_detection_with_stats`: its below-threshold pass is shared mutable state, and its [analysis worker](06-INGESTION-AND-DAEMON.md#analysis-worker) stays on one thread.
+
 ## Fanout detection
 
 ### Algorithm

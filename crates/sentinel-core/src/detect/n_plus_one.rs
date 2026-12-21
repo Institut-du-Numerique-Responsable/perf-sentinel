@@ -53,6 +53,12 @@ impl WindowDrops {
         ]
     }
 
+    pub(super) const fn add(&mut self, other: Self) {
+        self.sql += other.sql;
+        self.http_out += other.http_out;
+        self.messaging += other.messaging;
+    }
+
     fn record(&mut self, event_type: &EventType) {
         let count = match event_type {
             EventType::Sql => &mut self.sql,

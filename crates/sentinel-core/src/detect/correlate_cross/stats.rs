@@ -233,6 +233,13 @@ fn harmonic(m: u64) -> f64 {
     }
 }
 
+/// Share of `p_values` at or under `alpha`, for the calibration tests.
+#[cfg(test)]
+#[allow(clippy::cast_precision_loss)]
+pub(super) fn rejection_rate(p_values: &[f64], alpha: f64) -> f64 {
+    p_values.iter().filter(|&&p| p <= alpha).count() as f64 / p_values.len() as f64
+}
+
 /// `P(Z >= z)` for a standard normal variable, as `erfc(z / sqrt 2) / 2`.
 pub(crate) fn normal_upper_tail(z: f64) -> f64 {
     if z < 0.0 {
@@ -445,7 +452,7 @@ mod tests {
     // Every simulated time is non-negative, so the f64 to unsigned casts keep their value.
     #[allow(clippy::cast_sign_loss)]
     mod simulation {
-        use super::super::{STRATUM_MS, Stratum, eca_test};
+        use super::super::{STRATUM_MS, Stratum, eca_test, rejection_rate as rate};
         use crate::detect::correlate_cross::splitmix64;
 
         const SEED: u64 = 20_261_206;
@@ -563,10 +570,6 @@ mod tests {
                 global.push(p(global_strata(&src, &tgt)));
             }
             (stratified, global)
-        }
-
-        fn rate(p_values: &[f64], alpha: f64) -> f64 {
-            p_values.iter().filter(|&&p| p <= alpha).count() as f64 / p_values.len() as f64
         }
 
         #[test]

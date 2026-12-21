@@ -333,3 +333,40 @@ fn cli_capture_fails_clearly_when_the_port_is_taken() {
         "the operator needs to know which port; stderr={stderr}"
     );
 }
+
+/// The wrapped command inherits the environment the capped process runs in,
+/// which is where the analysis thread count is set.
+#[cfg(target_os = "linux")]
+#[test]
+fn cli_memory_limit_analyzes_on_one_thread_unless_told_otherwise() {
+    for (index, (set, expected)) in [(None, "1"), (Some("0"), "1"), (Some("3"), "3")]
+        .into_iter()
+        .enumerate()
+    {
+        let dir = tempfile::tempdir().unwrap();
+        let out = dir.path().join("traces.json");
+        let port = 34390 + 2 * u16::try_from(index).unwrap();
+        let mut argv = vec!["--memory-limit-mib".to_string(), "512".to_string()];
+        argv.extend(args(out.to_str().unwrap(), port, port + 1));
+        argv.extend([
+            "--".into(),
+            "sh".into(),
+            "-c".into(),
+            "echo $RAYON_NUM_THREADS".into(),
+        ]);
+
+        let mut command = Command::new(env!("CARGO_BIN_EXE_perf-sentinel"));
+        command.args(&argv).env_remove("RAYON_NUM_THREADS");
+        if let Some(value) = set {
+            command.env("RAYON_NUM_THREADS", value);
+        }
+        let output = command.output().expect("spawn capture");
+
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout).trim(),
+            expected,
+            "RAYON_NUM_THREADS={set:?}; stderr={}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}

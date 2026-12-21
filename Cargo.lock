@@ -1072,9 +1072,9 @@ dependencies = [
 
 [[package]]
 name = "fast_qr"
-version = "0.14.0"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aafa8088286fa3903718197ceb03dac70f8b4763748fbdca1e431a5a7217a09e"
+checksum = "d86895768c8d590f712273beb892faf27e847c2ffbd478170f113805c4a7be52"
 
 [[package]]
 name = "fastrand"
@@ -2440,7 +2440,7 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "perf-sentinel"
-version = "0.55.0"
+version = "0.56.0"
 dependencies = [
  "bytes",
  "clap",
@@ -2465,7 +2465,7 @@ dependencies = [
 
 [[package]]
 name = "perf-sentinel-core"
-version = "0.55.0"
+version = "0.56.0"
 dependencies = [
  "arc-swap",
  "axum",
@@ -2492,6 +2492,7 @@ dependencies = [
  "prometheus",
  "proptest",
  "prost",
+ "rayon",
  "rcgen",
  "regex",
  "ring",
