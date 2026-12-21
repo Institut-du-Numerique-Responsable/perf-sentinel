@@ -4,6 +4,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-12-21
+
 ### Changed
 
 - Batch analysis (`analyze`, `diff`, `report`, `bench`, `tempo`, `jaeger-query`) normalizes events and runs the per-trace detectors on a rayon pool, one thread per available core. `RAYON_NUM_THREADS` sets the count. A run under `--memory-limit-mib` defaults to one thread, since every thread counts against the cap. Reports, SARIF, signatures and findings order stay identical to a single-threaded run. The daemon's analysis worker stays single-threaded.

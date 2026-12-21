@@ -10,6 +10,18 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.56.0]
+
+### Changed
+
+- **`appVersion` moves to `0.56.0`.** The daemon does not change: its
+  analysis worker stays on one thread. Batch commands run from the image
+  (`analyze`, `diff`, `report`, `tempo`, `jaeger-query`) analyze on one
+  thread per core of the CPU limit, or on one thread under
+  `--memory-limit-mib`, and `RAYON_NUM_THREADS` sets another count. JSON
+  and SARIF reports are written through a buffer. No chart value or
+  template changes.
+
 ## [0.55.0]
 
 ### Changed
