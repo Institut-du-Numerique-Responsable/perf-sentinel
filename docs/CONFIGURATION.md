@@ -1402,7 +1402,7 @@ The overrides apply on every run, batch commands and a run without any config fi
 
 ### Analysis threads
 
-The batch commands that analyze a trace set (`analyze`, `diff`, `report`, `bench`, `tempo`, `jaeger-query`) normalize events and run the per-trace detectors on a rayon pool, one thread per available core by default (`std::thread::available_parallelism`, which follows the cgroup CPU quota on Linux). `RAYON_NUM_THREADS` sets the count, and `1` runs on a single thread. The output does not depend on the count. More threads shorten the run but add total CPU time (scheduling, cross-thread memory traffic), so set `1` where CPU time matters more than waiting. The daemon does not use the pool.
+The batch commands that analyze a trace set (`analyze`, `diff`, `report`, `bench`, `tempo`, `jaeger-query`) normalize events and run the per-trace detectors on a rayon pool, one thread per available core by default (`std::thread::available_parallelism`, which follows the cgroup CPU quota on Linux). `RAYON_NUM_THREADS` sets the count, and `1` runs on a single thread. Under `--memory-limit-mib` the default is one thread, since every thread counts against the cap. The output does not depend on the count. More threads shorten the run but add total CPU time (scheduling, cross-thread memory traffic), so set `1` where CPU time matters more than waiting. The daemon does not use the pool.
 
 ### Outbound proxy and private CA
 
