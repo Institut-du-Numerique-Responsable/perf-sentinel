@@ -146,7 +146,7 @@
         <div data-dc-tpl="305" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 16px;">
           <div data-dc-tpl="306" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 13px; color: var(--accent); letter-spacing: 0.04em;"><span class="sc-interp">À lire en premier</span></div>
           <div data-dc-tpl="307" style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <a data-dc-tpl="308" data-plain="" href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.55.0" target="_blank" rel="noopener" class="scp5" style="display: inline-flex; align-items: center; font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12.5px; color: var(--rust); background: color-mix(in srgb,var(--rust) 12%,transparent); border: 1px solid color-mix(in srgb,var(--rust) 38%,transparent); border-radius: 999px; padding: 6px 12px;"><span class="sc-interp">Perf Sentinel v0.55.0</span></a>
+            <a data-dc-tpl="308" data-plain="" href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.56.0" target="_blank" rel="noopener" class="scp5" style="display: inline-flex; align-items: center; font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12.5px; color: var(--rust); background: color-mix(in srgb,var(--rust) 12%,transparent); border: 1px solid color-mix(in srgb,var(--rust) 38%,transparent); border-radius: 999px; padding: 6px 12px;"><span class="sc-interp">Perf Sentinel v0.56.0</span></a>
             <a data-dc-tpl="309" data-plain="" href="https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/releases/tag/v0.28.2" target="_blank" rel="noopener" class="scp6" style="display: inline-flex; align-items: center; font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12.5px; color: var(--dotnet); background: color-mix(in srgb,var(--dotnet) 12%,transparent); border: 1px solid color-mix(in srgb,var(--dotnet) 38%,transparent); border-radius: 999px; padding: 6px 12px;"><span class="sc-interp">Perf Sentinel Hub v0.28.2</span></a>
           </div>
         </div>
@@ -486,7 +486,7 @@
           <span data-dc-tpl="912" data-ico="rust" role="img" aria-label="Rust" style="width: 15px; height: 15px;"></span><span class="sc-interp">Rust ≥ 1.100.1 (MSRV)</span>
         </div>
       </div>
-      <p data-dc-tpl="913" data-intro=""><span class="sc-interp">Les chiffres ci-dessous chronomètrent le pipeline d’analyse seul (mono-thread, sur jeux de données synthétiques) : ils isolent le coût du pipeline, pas un débit de bout en bout.</span></p>
+      <p data-dc-tpl="913" data-intro=""><span class="sc-interp">Les chiffres ci-dessous chronomètrent le pipeline d’analyse seul (sur un seul fil, sur jeux de données synthétiques) : ils isolent le coût du pipeline, pas un débit de bout en bout. Depuis la 0.56.0, l’analyse batch se répartit sur les cœurs disponibles.</span></p>
       <div data-dc-tpl="914" data-grid="stats" style="display: grid; grid-template-columns: repeat(4, minmax(0px, 1fr)); gap: 1px; margin-top: 30px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;">
         
           <div data-dc-tpl="916" style="background: var(--surface); padding: 20px 22px;">
@@ -2545,7 +2545,7 @@ class Component extends DCLogic {
     const fmt = n => (n > 0 ? new Intl.NumberFormat(lang, { notation: 'compact' }).format(n) : '');
     const aria = (name, n) => t.starAria.replace('{name}', name) + (n > 0 ? ', ' + t.starCount.replace('{n}', n) : '');
     // Fallback when GitHub does not answer, to bump by hand like the version fallbacks.
-    const ps = this.state.psStars ?? 46, hub = this.state.hubStars ?? 1;
+    const ps = this.state.psStars ?? 47, hub = this.state.hubStars ?? 1;
     return {
       starsLead: t.starsLead, psStarsName: 'Perf Sentinel', hubStarsName: 'Perf Sentinel Hub',
       psStarsN: fmt(ps), hubStarsN: fmt(hub),
@@ -3151,7 +3151,7 @@ class Component extends DCLogic {
         navPerf: 'Performance',
         perfEyebrow: '// built in rust',
         perfT1: 'A single ', perfWRust: 'Rust', perfT2: ' binary, measured',
-        perfIntro: 'The figures below time the analysis pipeline alone (single-threaded, on synthetic datasets), so they isolate pipeline cost, not end-to-end throughput.',
+        perfIntro: 'The figures below time the analysis pipeline alone (on one thread, on synthetic datasets), so they isolate pipeline cost, not end-to-end throughput. Since 0.56.0, batch analysis spreads over the available cores.',
         perfBadgeTpl: 'Rust ≥ {v} (MSRV)', hubBadgeTpl: '.NET SDK {v}',
         perfMore: 'Full benchmarks in the docs', modesMore: 'Deployment in depth in the guide', modesCi: 'GitHub Actions, GitLab CI and Jenkins templates',
         perfStats: [
@@ -3386,7 +3386,7 @@ class Component extends DCLogic {
         navPerf: 'Performance',
         perfEyebrow: '// écrit en rust',
         perfT1: 'Un mono-binaire ', perfWRust: 'Rust', perfT2: ', mesuré',
-        perfIntro: 'Les chiffres ci-dessous chronomètrent le pipeline d\u2019analyse seul (mono-thread, sur jeux de données synthétiques) : ils isolent le coût du pipeline, pas un débit de bout en bout.',
+        perfIntro: 'Les chiffres ci-dessous chronomètrent le pipeline d\u2019analyse seul (sur un seul fil, sur jeux de données synthétiques) : ils isolent le coût du pipeline, pas un débit de bout en bout. Depuis la 0.56.0, l\u2019analyse batch se répartit sur les cœurs disponibles.',
         perfBadgeTpl: 'Rust ≥ {v} (MSRV)', hubBadgeTpl: 'SDK .NET {v}',
         perfMore: 'Benchmarks détaillés dans la doc', modesMore: 'Déploiement en détail dans le guide', modesCi: 'Modèles GitHub Actions, GitLab CI et Jenkins',
         perfStats: [
@@ -3690,10 +3690,10 @@ class Component extends DCLogic {
         'perf-sentinel analyze --input traces.json --format sarif > findings.sarif',
       ].map((c, k) => [`ciCmd${k + 1}View`, c.split(' ').flatMap((w, i) => [i ? ' ' : '', React.createElement('span', { key: i, style: { whiteSpace: 'nowrap' } }, w)])])),
       ctaGuide: t.ctaGuide, ctaGuideHref: lang === 'fr' ? '/fr/guide#install' : '/guide#install',
-      psRelLabel: 'Perf Sentinel v' + (this.state.psVersion || '0.55.0'),
-      psRelHref: 'https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v' + (this.state.psVersion || '0.55.0'),
-      hubRelLabel: 'Perf Sentinel Hub v' + (this.state.hubVersion || '0.28.2'),
-      hubRelHref: 'https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/releases/tag/v' + (this.state.hubVersion || '0.28.2'),
+      psRelLabel: 'Perf Sentinel v' + (this.state.psVersion || '0.56.0'),
+      psRelHref: 'https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v' + (this.state.psVersion || '0.56.0'),
+      hubRelLabel: 'Perf Sentinel Hub v' + (this.state.hubVersion || '0.29.0'),
+      hubRelHref: 'https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/releases/tag/v' + (this.state.hubVersion || '0.29.0'),
       ftTagline: t.ftTagline, ftColProduct: t.ftColProduct, ftColDocs: t.ftColDocs, ftColProject: t.ftColProject,
       ftDocQuickstart: t.ftDocQuickstart, ftDocCli: t.ftDocCli, ftDocConfig: t.ftDocConfig, ftDocMethod: t.ftDocMethod,
       ftProjLicense: t.ftProjLicense, ftTech: t.ftTech, ftBadgeNote: t.ftBadgeNote, ftBottomLeft: t.ftBottomLeft, ftBottomRight: t.ftBottomRight, inrBy: t.inrBy, inrArt: t.inrArt, inrName: t.inrName, govEyebrow: t.govEyebrow, govTitleA: t.govTitleA, govTitleB: t.govTitleB, govBodyA: t.govBodyA, govBodyB: t.govBodyB, govGh: t.govGh, govWho: t.govWho,
