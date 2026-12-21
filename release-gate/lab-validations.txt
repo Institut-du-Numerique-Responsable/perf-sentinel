@@ -985,3 +985,21 @@ v0.54.0	d250972	2026-12-12	PASS
 # detection-carbon C1-C7, disclose 11/11, esrs-e1-crosswalk 5/5,
 # intent-validator 4/4.
 v0.55.0	c506cd0	2026-12-16	PASS
+
+# v0.56.0 (2026-12-21), lab f39e38b. Targeted pass, not verify-all-scenarios:
+# batch analysis moves to a thread pool and JSON/SARIF output to a buffer, the
+# daemon analysis path does not change. Against 0da34f08, as the macOS release
+# binary and as a daemon image built from it (tools/daemon-image), --version
+# 0.56.0. No cluster.
+# batch-analysis-threads 5/5, new: same JSON and SARIF on 1, 8 and default
+# threads and as the published 0.55.0, one thread under the memory cap (a
+# build without that default fails T3 and T4). ci-shift-left,
+# output-formats-coverage, diff-mutated-findings, calibrate-mode,
+# verify-hash-roundtrip 7/7, sarif-warnings-ng, disclose 11/11,
+# intent-validator 4/4, esrs-e1-crosswalk 5/5, card-cli (fast_qr 0.15.0),
+# detection-carbon, sql-backtick-redaction, path-id-masking,
+# non-sql-datastore-drop, hibernate-alias-suggestion,
+# ruby-activerecord-suggestion, spring-observation-signals,
+# batch-otlp-file (cluster leg skipped), mysql-stat, limit-batch-volume.
+# hybrid-daemon-batch not run: it needs the cluster daemon.
+v0.56.0	f39e38b	2026-12-21	PASS
