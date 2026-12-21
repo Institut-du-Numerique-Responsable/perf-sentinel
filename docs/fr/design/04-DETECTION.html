@@ -287,6 +287,7 @@
     findings
 }</code></pre></div>
 <p class="ps-p">Les détecteurs s'exécutent séquentiellement sur chaque trace. Bien qu'ils puissent en théorie partager une seule passe de groupement, les types de clés diffèrent (<code class="ps-ic">(&amp;EventType, &amp;str)</code> vs <code class="ps-ic">(&amp;EventType, &amp;str, &amp;[String])</code>) et les implémentations séparées sont plus claires et testables indépendamment. Avec des tailles de trace typiques de 10-50 spans, plusieurs passes O(n) sont négligeables.</p>
+<p class="ps-p">L'analyse batch appelle <code class="ps-ic">run_full_detection_parallel</code> : une tâche rayon par trace lance les détecteurs ci-dessus dans l'ordre, et les résultats par trace sont concaténés dans l'ordre des traces avant <code class="ps-ic">sort_findings</code>. <code class="ps-ic">trace_id</code> fait partie de la clé de tri, donc les findings de deux traces ne sont jamais à égalité et le nombre de fils ne peut pas changer la sortie. Le test e2e <code class="ps-ic">analysis_is_identical_across_thread_counts</code> compare le JSON et le SARIF à 1 et à 8 fils. Le daemon garde <code class="ps-ic">run_full_detection_with_stats</code>, séquentiel : sa passe sous le seuil est un état mutable partagé, et son <a href="/docs/fr/design/06-INGESTION-AND-DAEMON#worker-danalyse">worker d'analyse</a> reste sur un seul fil.</p>
 <h2 id="détection-de-fanout" class="ps-h2">Détection de fanout</h2>
 <h3 id="algorithme-2" class="ps-h3">Algorithme</h3>
 <ol>
