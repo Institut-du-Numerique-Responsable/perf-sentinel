@@ -1003,3 +1003,11 @@ v0.55.0	c506cd0	2026-12-16	PASS
 # batch-otlp-file (cluster leg skipped), mysql-stat, limit-batch-volume.
 # hybrid-daemon-batch not run: it needs the cluster daemon.
 v0.56.0	f39e38b	2026-12-21	PASS
+
+# v0.56.0 (2026-12-21), lab f39e38b, second entry: the scenarios that need the
+# cluster, on a fresh k3d cluster running the daemon image built from 0da34f08
+# (/api/status answers 0.56.0). validate-findings 12/12, hybrid-daemon-batch,
+# batch-tempo-scrape, batch-victoria-scrape, multiformat-input, pg-stat
+# (postgres-exporter path skipped), batch-otlp-file with its cluster leg.
+# With the first entry, every batch scenario ran. Not verify-all-scenarios.
+v0.56.0	f39e38b	2026-12-21	PASS
