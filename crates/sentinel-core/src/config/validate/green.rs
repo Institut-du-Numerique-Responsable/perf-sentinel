@@ -622,6 +622,42 @@ pub(crate) fn unlisted_shared_host_warnings(green: &GreenConfig) -> Vec<String> 
         .collect()
 }
 
+/// A `[green.cloud]` section that lists no service while no declared host
+/// sets a `cpu_query`: the scraper starts and has nothing to read.
+pub(crate) fn idle_cloud_section_warnings(green: &GreenConfig) -> Vec<String> {
+    let Some(cloud) = &green.cloud_energy else {
+        return Vec::new();
+    };
+    let host_reads_cpu = [Subsystem::Database, Subsystem::Broker]
+        .into_iter()
+        .filter_map(|subsystem| green.static_hosts(subsystem))
+        .flat_map(StaticHostsConfig::groups)
+        .any(|group| group.cpu_query.is_some());
+    if !cloud.services.is_empty() || host_reads_cpu {
+        return Vec::new();
+    }
+    let mut message = "[green.cloud] reads nothing: [green.cloud.services] is empty and no \
+                       declared host sets a cpu_query. Services keep their default energy \
+                       estimate unless another energy source covers them. List each service \
+                       to estimate from its CPU in [green.cloud.services]"
+        .to_string();
+    let unused: Vec<&str> = [
+        ("cpu_metric", cloud.cpu_metric.is_some()),
+        (
+            "default_instance_type",
+            cloud.default_instance_type.is_some(),
+        ),
+    ]
+    .into_iter()
+    .filter_map(|(key, set)| set.then_some(key))
+    .collect();
+    if !unused.is_empty() {
+        message.push_str(". Only the services listed there use ");
+        message.push_str(&unused.join(" and "));
+    }
+    vec![message]
+}
+
 /// Rules A1/BA1 and A2/BA2: an Alumet database or broker workload reads
 /// hosts that no node-level application reading already covers.
 fn validate_alumet_workload_scope(subsystem: Subsystem, green: &GreenConfig) -> Result<(), String> {
@@ -783,6 +819,12 @@ impl Config {
         }
     }
 
+    fn warn_idle_cloud_section(&self) {
+        for message in idle_cloud_section_warnings(&self.green) {
+            tracing::warn!("{message}");
+        }
+    }
+
     /// Rules B8 and B9: a valid declared region, one region per
     /// subsystem, and an effective one whenever a source is configured.
     fn validate_host_region(&self, subsystem: Subsystem) -> Result<(), String> {
@@ -850,6 +892,7 @@ impl Config {
         self.validate_static_hosts(Subsystem::Broker)?;
         self.validate_distinct_host_queries()?;
         self.warn_unlisted_shared_hosts();
+        self.warn_idle_cloud_section();
         self.warn_host_sources();
         self.validate_hourly_profiles_file()?;
         if let Some(cfg) = &self.green.electricity_maps {

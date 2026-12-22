@@ -644,8 +644,10 @@ Cloud-native energy estimation via CPU utilization + SPECpower interpolation. Wh
 | `prometheus_endpoint`   | string  | *(none)* | Prometheus HTTP API base URL (e.g. `http://prometheus:9090` or `https://prometheus:9090`). TLS supported via hyper-rustls. Required.                                         |
 | `scrape_interval_secs`  | integer | `15`     | Polling interval in seconds (range: 1-3600).                                                                                                                                 |
 | `default_provider`      | string  | *(none)* | Default cloud provider: `"aws"`, `"gcp"`, `"azure"`, `"scaleway"`. Scaleway instance types are derived from its Product Catalog, see [INSTANCE-TYPES.md](INSTANCE-TYPES.md). |
-| `default_instance_type` | string  | *(none)* | Fallback instance type for unmapped services.                                                                                                                                |
-| `cpu_metric`            | string  | *(none)* | Default PromQL query for CPU utilization, shared by every service without its own `cpu_query`. Those services read one node when it returns one series.                      |
+| `default_instance_type` | string  | *(none)* | Instance type of the services listed in `[green.cloud.services]` with neither `instance_type` nor watts. A service not listed there never uses it.                           |
+| `cpu_metric`            | string  | *(none)* | Default PromQL query for CPU utilization, shared by every listed service without its own `cpu_query`. They read one node when it returns one series.                         |
+
+Only the services listed in `[green.cloud.services]` get a figure from this section. With none listed, and no `cpu_query` in `[green.database_static]` or `[green.broker_static]`, the section reads nothing and the load warns: every service keeps its default estimate, unless another energy source covers it.
 
 Per-service entries in `[green.cloud.services]` support two forms:
 

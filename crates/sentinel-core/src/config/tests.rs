@@ -5069,6 +5069,60 @@ fn shared_host_with_an_empty_shared_with_warns_and_loads() {
     }
 }
 
+#[test]
+fn cloud_section_that_reads_nothing_warns_and_loads() {
+    let warnings = |toml: &str| {
+        let cfg = load_from_str(toml).unwrap_or_else(|err| panic!("{toml}\n=> {err}"));
+        validate::green::idle_cloud_section_warnings(&cfg.green)
+    };
+
+    let bare = warnings(CLOUD_PROM);
+    assert_eq!(bare.len(), 1, "{bare:?}");
+    assert!(bare[0].contains("[green.cloud.services]"), "{}", bare[0]);
+    assert!(!bare[0].contains("cpu_metric"), "{}", bare[0]);
+
+    let defaults = warnings(&format!(
+        "{CLOUD_PROM}cpu_metric = \"up\"\ndefault_instance_type = \"m5.large\"\n"
+    ));
+    assert_eq!(defaults.len(), 1, "{defaults:?}");
+    assert!(
+        defaults[0].contains("cpu_metric and default_instance_type"),
+        "{}",
+        defaults[0]
+    );
+
+    // A declared host that reads no CPU leaves the section unused.
+    let ceiling = "placement = \"dedicated\"\nregion = \"eu-west-3\"\nnodes = 1\n\
+                   instance_type = \"m5.large\"\n";
+    for subsystem in SUBSYSTEMS {
+        let section = subsystem.section();
+        let host = format!("{CLOUD_PROM}\n{section}\n{ceiling}");
+        assert_eq!(warnings(&host).len(), 1, "{host}");
+        let read = format!("{host}{HOST_QUERY}\n");
+        assert_eq!(warnings(&read), Vec::<String>::new(), "{read}");
+    }
+}
+
+#[test]
+fn cloud_section_that_reads_something_does_not_warn() {
+    let group = "[green.database_static]\nplacement = \"dedicated\"\nregion = \"eu-west-3\"\n\n\
+                 [[green.database_static.hosts]]\nnodes = 1\ninstance_type = \"m5.large\"\n\n\
+                 [[green.database_static.hosts]]\nnodes = 1\ninstance_type = \"m5.large\"\n";
+    for toml in [
+        String::new(),
+        // instance_type can be left out of an entry.
+        format!("{CLOUD_PROM}\n[green.cloud.services]\napi = {{}}\n"),
+        format!("{CLOUD_PROM}\n{group}{HOST_QUERY}\n"),
+    ] {
+        let cfg = load_from_str(&toml).unwrap_or_else(|err| panic!("{toml}\n=> {err}"));
+        assert_eq!(
+            validate::green::idle_cloud_section_warnings(&cfg.green),
+            Vec::<String>::new(),
+            "{toml}"
+        );
+    }
+}
+
 const REDFISH_ORDERS: &str = "\n[green.redfish.endpoints.rack1]\n\
                               url = \"https://bmc.local/redfish/v1/Chassis/1/Power\"\n\
                               schema = \"legacy_power\"\n\n[green.redfish.service_mappings]\n\

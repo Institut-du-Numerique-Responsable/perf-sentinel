@@ -660,8 +660,10 @@ Estimation d'énergie cloud-native via utilisation CPU% + interpolation SPECpowe
 | `prometheus_endpoint`   | chaîne | *(aucun)* | URL de base de l'API HTTP Prometheus (ex. `http://prometheus:9090` ou `https://prometheus:9090`). TLS pris en charge via hyper-rustls. Obligatoire.                                             |
 | `scrape_interval_secs`  | entier | `15`      | Intervalle de sondage en secondes (plage : 1-3600).                                                                                                                                             |
 | `default_provider`      | chaîne | *(aucun)* | Fournisseur cloud par défaut : `"aws"`, `"gcp"`, `"azure"`, `"scaleway"`. Les types d'instance Scaleway sont dérivés de son Product Catalog, voir [INSTANCE-TYPES-FR.md](INSTANCE-TYPES-FR.md). |
-| `default_instance_type` | chaîne | *(aucun)* | Type d'instance de repli pour les services non mappés.                                                                                                                                          |
-| `cpu_metric`            | chaîne | *(aucun)* | Requête PromQL par défaut pour l'utilisation CPU, partagée par chaque service sans `cpu_query` propre. Ces services lisent un seul nœud quand elle renvoie une série.                           |
+| `default_instance_type` | chaîne | *(aucun)* | Type d'instance des services listés dans `[green.cloud.services]` sans `instance_type` ni watts. Un service non listé ne l'utilise jamais.                                                      |
+| `cpu_metric`            | chaîne | *(aucun)* | Requête PromQL par défaut pour l'utilisation CPU, partagée par chaque service listé sans `cpu_query` propre. Ils lisent un seul nœud quand elle renvoie une série.                              |
+
+Seuls les services listés dans `[green.cloud.services]` reçoivent un chiffre de cette section. Si aucun n'est listé, et sans `cpu_query` dans `[green.database_static]` ni `[green.broker_static]`, la section ne lit rien et le chargement avertit : chaque service garde son estimation par défaut, sauf si une autre source d'énergie le couvre.
 
 Les entrées par service dans `[green.cloud.services]` acceptent deux formes :
 
