@@ -599,7 +599,7 @@ max_tracked_pairs = 10000  # default 10000, memory ceiling for the table
 # [green.cloud]
 # prometheus_endpoint = "http://prometheus:9090"   # no default, required
 # scrape_interval_secs = 30             # default 15
-# default_provider = "aws"              # default unset, used when a service omits it
+# default_provider = "aws"              # default unset, used when a service listed below omits it
 # default_instance_type = "c5.4xlarge"  # default unset, same
 # `cpu_metric` replaces the provider default query for every service without
 # its own `cpu_query`, so those services would read one node. It stays

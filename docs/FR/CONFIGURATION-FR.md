@@ -660,8 +660,10 @@ Estimation d'énergie cloud-native via utilisation CPU% + interpolation SPECpowe
 | `prometheus_endpoint`   | chaîne | *(aucun)* | URL de base de l'API HTTP Prometheus (ex. `http://prometheus:9090` ou `https://prometheus:9090`). TLS pris en charge via hyper-rustls. Obligatoire.                                             |
 | `scrape_interval_secs`  | entier | `15`      | Intervalle de sondage en secondes (plage : 1-3600).                                                                                                                                             |
 | `default_provider`      | chaîne | *(aucun)* | Fournisseur cloud par défaut : `"aws"`, `"gcp"`, `"azure"`, `"scaleway"`. Les types d'instance Scaleway sont dérivés de son Product Catalog, voir [INSTANCE-TYPES-FR.md](INSTANCE-TYPES-FR.md). |
-| `default_instance_type` | chaîne | *(aucun)* | Type d'instance de repli pour les services non mappés.                                                                                                                                          |
-| `cpu_metric`            | chaîne | *(aucun)* | Requête PromQL par défaut pour l'utilisation CPU, partagée par chaque service sans `cpu_query` propre. Ces services lisent un seul nœud quand elle renvoie une série.                           |
+| `default_instance_type` | chaîne | *(aucun)* | Type d'instance des services listés dans `[green.cloud.services]` sans `instance_type` ni watts. Un service non listé ne l'utilise jamais.                                                      |
+| `cpu_metric`            | chaîne | *(aucun)* | Requête PromQL par défaut pour l'utilisation CPU, partagée par chaque service listé sans `cpu_query` propre. Ils lisent un seul nœud quand elle renvoie une série.                              |
+
+Seuls les services listés dans `[green.cloud.services]` reçoivent un chiffre de cette section. Si aucun n'est listé, et sans `cpu_query` dans `[green.database_static]` ni `[green.broker_static]`, la section ne lit rien et le chargement avertit : chaque service garde son estimation par défaut, sauf si une autre source d'énergie le couvre.
 
 Les entrées par service dans `[green.cloud.services]` acceptent deux formes :
 
@@ -680,7 +682,7 @@ default_provider = "aws"
 "ml-bench" = { provider = "aws", instance_type = "m8g.4xlarge", cpu_query = "aws_ec2_cpuutilization_average{instance_id=\"i-0fedcba9876543210\"}" }      # Graviton 4
 ```
 
-La liste complète des types couverts, avec leurs watts au repos et maximum, est dans [`INSTANCE-TYPES-FR.md`](./INSTANCE-TYPES-FR.md). Familles d'instances modernes couvertes : AWS m7i/c7i/r7i, m7a/c7a/r7a, m6a/c6a, Graviton 2 m6g/c6g/r6g/t4g, Graviton 3 m7g/c7g/r7g et Graviton 4 m8g/c8g/r8g, GCP n1, c3, c3d, c4, c4d, n2d et t2a, et Azure Standard_Easv5, Standard_B (burstable, à vCPU complets), Standard_Dv6, Standard_Dadsv6, Standard_Dpsv6 (Cobalt 100) et Standard_Ev6. Une entrée bare-metal nommée d'après son CPU couvre Sierra Forest (`xeon-6780e`, watts au niveau système, suppose pleine possession de la puce).
+La liste complète des types couverts, avec leurs watts au repos et maximum, est dans [`INSTANCE-TYPES-FR.md`](./INSTANCE-TYPES-FR.md). Familles d'instances modernes couvertes : AWS m8i/c8i/r8i, m8a/c8a/r8a (Turin, valorisées sur Genoa), m7i/c7i/r7i, m7a/c7a/r7a, m6a/c6a, Graviton 2 m6g/c6g/r6g/t4g, Graviton 3 m7g/c7g/r7g et Graviton 4 m8g/c8g/r8g, GCP n1, c3, c3d, c4, c4d, n2d et t2a, et Azure Standard_Easv5, Standard_B (burstable, à vCPU complets), Standard_Dv6, Standard_Dadsv6, Standard_Dpsv6 (Cobalt 100) et Standard_Ev6. Une entrée bare-metal nommée d'après son CPU couvre Sierra Forest (`xeon-6780e`, watts au niveau système, suppose pleine possession de la puce).
 
 **Classes managées.** `instance_type` accepte aussi les noms de classes managées de base de données, de cache, de broker et de recherche (`db.r6i.large`, `cache.r5.large`, `kafka.m5.large`, `mq.t3.micro`, `r5.large.search`) et les noms AWS ou Azure portant un modificateur de stockage ou de réseau (`db.m5d.large`, `c7gn.large`, `Standard_D4ds_v5`). Chacun se résout sur la ligne de la famille de VM qui l'héberge, ici comme dans `[green.database_static]` et `[green.broker_static]`. Les règles, et les classes laissées de côté avec leur raison, sont dans [Classes de services managés](./INSTANCE-TYPES-FR.md#classes-de-services-managés).
 

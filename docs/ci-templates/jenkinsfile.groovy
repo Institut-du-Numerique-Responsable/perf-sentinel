@@ -118,7 +118,7 @@ pipeline {
     }
 
     environment {
-        PERF_SENTINEL_VERSION = '0.56.0'
+        PERF_SENTINEL_VERSION = '0.57.0'
         PERF_SENTINEL_TRACES  = 'target/traces.json'
         PERF_SENTINEL_CONFIG  = '.perf-sentinel.toml'
         // Analysis threads: 0 takes one per core, a number sets the count. Read from 0.56.0.
