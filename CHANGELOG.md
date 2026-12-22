@@ -4,6 +4,16 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+### Added
+
+- `r8i` (Granite Rapids) and `r8a` (EPYC 5th Gen Turin) get an embedded power profile, with the DRAM premium of memory-optimized families, so `db.r8i.*` and `db.r8a.*` load in `[green.database_static]`. `r8a` is priced on EPYC 4th Gen Genoa, like `m8a` and `c8a`, because the CCF Turin row is anomalous (`docs/LIMITATIONS.md`).
+- `m8i` and `c8i` gain their `32xlarge` and `96xlarge` sizes, `m8a` and `c8a` their `medium`.
+
+### Fixed
+
+- `m8i` and `c8i` were priced on Emerald Rapids. AWS documents them as Granite Rapids, and their rows now take that CCF coefficient: from 0.81 to 0.58 W per vCPU idle and from 4.48 to 2.53 W at full load. The modeled energy and carbon of a service or host on these types drops by 29% at idle and 44% at full load, with no change in its workload. `SPECPOWER_VINTAGE` does not move, since the CCF snapshot is the same, so two disclosures with one table version can differ on these two families.
+- `docs/INSTANCE-TYPES.md` gave the wrong reason for leaving out Scaleway `B300`: it is a GPU offer. Granite Rapids is in the AWS CCF CSV.
+
 ## [0.56.0] - 2026-12-21
 
 ### Changed

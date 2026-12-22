@@ -41,21 +41,23 @@ AWS_VCPU = {
     "nano": 2, "micro": 2, "small": 2, "medium": 2, "large": 2,
     "xlarge": 4, "2xlarge": 8, "4xlarge": 16, "8xlarge": 32,
     "9xlarge": 36, "12xlarge": 48, "16xlarge": 64, "18xlarge": 72,
-    "24xlarge": 96, "32xlarge": 128, "48xlarge": 192,
+    "24xlarge": 96, "32xlarge": 128, "48xlarge": 192, "96xlarge": 384,
 }
 
-# A Graviton `.medium` is 1 vCPU (AWS instance type specifications), the
-# t families keep the 2 vCPU of the default map.
-GRAVITON_VCPU = {**AWS_VCPU, "medium": 1}
+# A Graviton or 8th generation AMD `.medium` is 1 vCPU (AWS instance type
+# specifications), the t families keep the 2 vCPU of the default map.
+MEDIUM_1_VCPU = {**AWS_VCPU, "medium": 1}
 
 T_SIZES = ["nano", "micro", "small", "medium", "large", "xlarge", "2xlarge"]
 M5_SIZES = ["large", "xlarge", "2xlarge", "4xlarge", "8xlarge", "12xlarge", "16xlarge", "24xlarge"]
 M6I_SIZES = M5_SIZES + ["32xlarge"]
 M7_SIZES = ["large", "xlarge", "2xlarge", "4xlarge", "8xlarge", "16xlarge"]
-# 7th and 8th generation x86 families, sizes checked against the AWS
-# instance type specifications.
+# 7th and 8th generation x86 sizes, checked against the AWS instance type
+# specifications.
 X86_7_SIZES = ["large", "xlarge", "2xlarge", "4xlarge", "8xlarge", "12xlarge", "16xlarge",
                "24xlarge", "48xlarge"]
+INTEL_8_SIZES = X86_7_SIZES[:-1] + ["32xlarge", "48xlarge", "96xlarge"]
+AMD_8_SIZES = ["medium"] + X86_7_SIZES
 G_SIZES = ["medium", "large", "xlarge", "2xlarge", "4xlarge", "8xlarge", "12xlarge", "16xlarge"]
 G_XL_SIZES = G_SIZES + ["24xlarge", "48xlarge"]
 
@@ -106,24 +108,30 @@ FAMILIES = [
     ("r7a (Genoa, memory-optimized)", "aws", "EPYC 4th Gen", True, aws("r7a", X86_7_SIZES), []),
     ("m6a (AMD Milan, EPYC 7R13)", "aws", "EPYC 3rd Gen", False, aws("m6a", M7_SIZES), []),
     ("c6a (Milan, compute-optimized)", "aws", "EPYC 3rd Gen", False, aws("c6a", M7_SIZES), []),
-    ("m6g (Graviton 2, Neoverse N1)", "aws", "Graviton2", False, aws("m6g", G_SIZES, GRAVITON_VCPU),
+    ("m6g (Graviton 2, Neoverse N1)", "aws", "Graviton2", False, aws("m6g", G_SIZES, MEDIUM_1_VCPU),
      ["CCF has no measured SPECpower for Graviton silicon (EPYC 2nd Gen proxy)."]),
-    ("c6g (Graviton 2, compute-optimized)", "aws", "Graviton2", False, aws("c6g", G_SIZES, GRAVITON_VCPU), []),
-    ("r6g (Graviton 2, memory-optimized)", "aws", "Graviton2", True, aws("r6g", G_SIZES, GRAVITON_VCPU), []),
+    ("c6g (Graviton 2, compute-optimized)", "aws", "Graviton2", False, aws("c6g", G_SIZES, MEDIUM_1_VCPU), []),
+    ("r6g (Graviton 2, memory-optimized)", "aws", "Graviton2", True, aws("r6g", G_SIZES, MEDIUM_1_VCPU), []),
     ("t4g (Graviton 2, burstable)", "aws", "Graviton2", False, aws("t4g", T_SIZES),
      ["Burst credit is not modeled by CCF, sizes below xlarge count as 2 vCPU."]),
-    ("m7g (Graviton 3, Neoverse V1)", "aws", "Graviton3", False, aws("m7g", G_SIZES, GRAVITON_VCPU), []),
-    ("c7g (Graviton 3, compute-optimized)", "aws", "Graviton3", False, aws("c7g", G_SIZES, GRAVITON_VCPU), []),
-    ("r7g (Graviton 3, memory-optimized)", "aws", "Graviton3", True, aws("r7g", G_SIZES, GRAVITON_VCPU), []),
-    ("m8g (Graviton 4, Neoverse V2)", "aws", "Graviton4", False, aws("m8g", G_XL_SIZES, GRAVITON_VCPU), []),
-    ("c8g (Graviton 4, compute-optimized)", "aws", "Graviton4", False, aws("c8g", G_XL_SIZES, GRAVITON_VCPU), []),
-    ("r8g (Graviton 4, memory-optimized)", "aws", "Graviton4", True, aws("r8g", G_XL_SIZES, GRAVITON_VCPU), []),
-    ("m8a (AMD Turin, EPYC 5th Gen, Genoa proxy)", "aws", "EPYC 4th Gen", False, aws("m8a", X86_7_SIZES),
+    ("m7g (Graviton 3, Neoverse V1)", "aws", "Graviton3", False, aws("m7g", G_SIZES, MEDIUM_1_VCPU), []),
+    ("c7g (Graviton 3, compute-optimized)", "aws", "Graviton3", False, aws("c7g", G_SIZES, MEDIUM_1_VCPU), []),
+    ("r7g (Graviton 3, memory-optimized)", "aws", "Graviton3", True, aws("r7g", G_SIZES, MEDIUM_1_VCPU), []),
+    ("m8g (Graviton 4, Neoverse V2)", "aws", "Graviton4", False, aws("m8g", G_XL_SIZES, MEDIUM_1_VCPU), []),
+    ("c8g (Graviton 4, compute-optimized)", "aws", "Graviton4", False, aws("c8g", G_XL_SIZES, MEDIUM_1_VCPU), []),
+    ("r8g (Graviton 4, memory-optimized)", "aws", "Graviton4", True, aws("r8g", G_XL_SIZES, MEDIUM_1_VCPU), []),
+    ("m8a (AMD Turin, EPYC 5th Gen, Genoa proxy)", "aws", "EPYC 4th Gen", False,
+     aws("m8a", AMD_8_SIZES, MEDIUM_1_VCPU),
      ["Turin is proxied to Genoa pending an upstream CCF correction,",
       "see table.rs module docs and docs/LIMITATIONS.md."]),
-    ("c8a (Turin, compute-optimized, Genoa proxy)", "aws", "EPYC 4th Gen", False, aws("c8a", X86_7_SIZES), []),
-    ("m8i (Intel Emerald Rapids, general purpose)", "aws", "Emerald Rapids", False, aws("m8i", X86_7_SIZES), []),
-    ("c8i (Emerald Rapids, compute-optimized)", "aws", "Emerald Rapids", False, aws("c8i", X86_7_SIZES), []),
+    ("c8a (Turin, compute-optimized, Genoa proxy)", "aws", "EPYC 4th Gen", False,
+     aws("c8a", AMD_8_SIZES, MEDIUM_1_VCPU), []),
+    ("r8a (Turin, memory-optimized, Genoa proxy)", "aws", "EPYC 4th Gen", True,
+     aws("r8a", AMD_8_SIZES, MEDIUM_1_VCPU), []),
+    ("m8i (Intel Xeon 6 Granite Rapids, general purpose)", "aws", "Granite Rapids", False,
+     aws("m8i", INTEL_8_SIZES), []),
+    ("c8i (Granite Rapids, compute-optimized)", "aws", "Granite Rapids", False, aws("c8i", INTEL_8_SIZES), []),
+    ("r8i (Granite Rapids, memory-optimized)", "aws", "Granite Rapids", True, aws("r8i", INTEL_8_SIZES), []),
     ("n2-standard (Cascade Lake, general purpose)", "gcp", "Cascade Lake", False,
      gcp("n2-standard", [2, 4, 8, 16, 32, 48, 64, 80, 96, 128]), []),
     ("n2-highcpu (Cascade Lake, compute-optimized)", "gcp", "Cascade Lake", False,

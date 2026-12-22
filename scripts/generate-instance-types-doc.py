@@ -264,11 +264,10 @@ are excluded rather than approximated:
 
 - **Shared-vCPU ranges** (`DEV1`, `PLAY2`, `BASIC2`, `BASIC3`), where
   attributing a whole vCPU to one tenant overstates what it draws.
-- **GPU offers** (`H100`, `L4`, `L40S`, `RENDER`), because the table
-  models no accelerator for any provider, and an H100 alone outweighs
-  the entire CPU budget.
-- **AmpereOne and Granite Rapids ranges** (`STANDARD2`, `B300`), absent
-  from the CCF CSVs.
+- **GPU offers** (`H100`, `B300`, `L4`, `L40S`, `RENDER`), because the
+  table models no accelerator for any provider, and an H100 alone
+  outweighs the entire CPU budget.
+- **The AmpereOne range** (`STANDARD2`), absent from the CCF CSVs.
 
 **OVHcloud and OUTSCALE are still absent.** Sources checked as of
 August 2026:
@@ -341,11 +340,10 @@ plutôt qu'approchés :
 
 - Les **gammes à vCPU partagés** (`DEV1`, `PLAY2`, `BASIC2`, `BASIC3`),
   où attribuer un vCPU entier à un locataire surestime ce qu'il tire.
-- Les **offres GPU** (`H100`, `L4`, `L40S`, `RENDER`), parce que la
-  table ne modélise aucun accélérateur chez aucun fournisseur, et
+- Les **offres GPU** (`H100`, `B300`, `L4`, `L40S`, `RENDER`), parce que
+  la table ne modélise aucun accélérateur chez aucun fournisseur, et
   qu'une H100 pèse à elle seule plus que tout le budget CPU.
-- Les **gammes AmpereOne et Granite Rapids** (`STANDARD2`, `B300`),
-  absentes des CSV de CCF.
+- La **gamme AmpereOne** (`STANDARD2`), absente des CSV de CCF.
 
 **OVHcloud et OUTSCALE restent absents.** Sources consultées en août
 2026 :

@@ -2,7 +2,7 @@
 
 Every `instance_type` accepted by `[green.cloud.services]`,
 `[green.database_static]` and `[green.broker_static]`, with the idle and maximum wattage the SPECpower
-model interpolates between. 548 entries, table vintage
+model interpolates between. 575 entries, table vintage
 `2026-04-24 (CCF aligned)`. Managed database, cache, broker and search class names are
 accepted too: each resolves to the row of the VM family it runs on, see
 [Managed service classes](#managed-service-classes).
@@ -36,11 +36,10 @@ are excluded rather than approximated:
 
 - **Shared-vCPU ranges** (`DEV1`, `PLAY2`, `BASIC2`, `BASIC3`), where
   attributing a whole vCPU to one tenant overstates what it draws.
-- **GPU offers** (`H100`, `L4`, `L40S`, `RENDER`), because the table
-  models no accelerator for any provider, and an H100 alone outweighs
-  the entire CPU budget.
-- **AmpereOne and Granite Rapids ranges** (`STANDARD2`, `B300`), absent
-  from the CCF CSVs.
+- **GPU offers** (`H100`, `B300`, `L4`, `L40S`, `RENDER`), because the
+  table models no accelerator for any provider, and an H100 alone
+  outweighs the entire CPU budget.
+- **The AmpereOne range** (`STANDARD2`), absent from the CCF CSVs.
 
 **OVHcloud and OUTSCALE are still absent.** Sources checked as of
 August 2026:
@@ -142,7 +141,7 @@ the Azure SQL [vCore hardware
 configurations](https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tiers-sql-database-vcore),
 and the shared-vCPU exclusion of `scripts/refresh-instance-power.py`.
 
-## AWS (276 entries)
+## AWS (303 entries)
 
 | Instance type | Idle (W) | Max (W) |
 |---|---:|---:|
@@ -219,6 +218,7 @@ and the shared-vCPU exclusion of `scripts/refresh-instance-power.py`.
 | `c8a.4xlarge` | 11.8 | 36.5 |
 | `c8a.8xlarge` | 23.7 | 73 |
 | `c8a.large` | 1.5 | 4.6 |
+| `c8a.medium` | 0.7 | 2.3 |
 | `c8a.xlarge` | 3 | 9.1 |
 | `c8g.12xlarge` | 22.8 | 81.3 |
 | `c8g.16xlarge` | 30.4 | 108.3 |
@@ -230,15 +230,17 @@ and the shared-vCPU exclusion of `scripts/refresh-instance-power.py`.
 | `c8g.large` | 0.9 | 3.4 |
 | `c8g.medium` | 0.5 | 1.7 |
 | `c8g.xlarge` | 1.9 | 6.8 |
-| `c8i.12xlarge` | 39.1 | 215.1 |
-| `c8i.16xlarge` | 52.1 | 286.9 |
-| `c8i.24xlarge` | 78.1 | 430.3 |
-| `c8i.2xlarge` | 6.5 | 35.9 |
-| `c8i.48xlarge` | 156.3 | 860.6 |
-| `c8i.4xlarge` | 13 | 71.7 |
-| `c8i.8xlarge` | 26 | 143.4 |
-| `c8i.large` | 1.6 | 9 |
-| `c8i.xlarge` | 3.3 | 17.9 |
+| `c8i.12xlarge` | 27.9 | 121.3 |
+| `c8i.16xlarge` | 37.2 | 161.8 |
+| `c8i.24xlarge` | 55.8 | 242.6 |
+| `c8i.2xlarge` | 4.7 | 20.2 |
+| `c8i.32xlarge` | 74.4 | 323.5 |
+| `c8i.48xlarge` | 111.7 | 485.3 |
+| `c8i.4xlarge` | 9.3 | 40.4 |
+| `c8i.8xlarge` | 18.6 | 80.9 |
+| `c8i.96xlarge` | 223.3 | 970.5 |
+| `c8i.large` | 1.2 | 5.1 |
+| `c8i.xlarge` | 2.3 | 10.1 |
 | `m5.12xlarge` | 33.1 | 195 |
 | `m5.16xlarge` | 44.2 | 260 |
 | `m5.24xlarge` | 66.3 | 390.1 |
@@ -312,6 +314,7 @@ and the shared-vCPU exclusion of `scripts/refresh-instance-power.py`.
 | `m8a.4xlarge` | 11.8 | 36.5 |
 | `m8a.8xlarge` | 23.7 | 73 |
 | `m8a.large` | 1.5 | 4.6 |
+| `m8a.medium` | 0.7 | 2.3 |
 | `m8a.xlarge` | 3 | 9.1 |
 | `m8g.12xlarge` | 22.8 | 81.3 |
 | `m8g.16xlarge` | 30.4 | 108.3 |
@@ -323,15 +326,17 @@ and the shared-vCPU exclusion of `scripts/refresh-instance-power.py`.
 | `m8g.large` | 0.9 | 3.4 |
 | `m8g.medium` | 0.5 | 1.7 |
 | `m8g.xlarge` | 1.9 | 6.8 |
-| `m8i.12xlarge` | 39.1 | 215.1 |
-| `m8i.16xlarge` | 52.1 | 286.9 |
-| `m8i.24xlarge` | 78.1 | 430.3 |
-| `m8i.2xlarge` | 6.5 | 35.9 |
-| `m8i.48xlarge` | 156.3 | 860.6 |
-| `m8i.4xlarge` | 13 | 71.7 |
-| `m8i.8xlarge` | 26 | 143.4 |
-| `m8i.large` | 1.6 | 9 |
-| `m8i.xlarge` | 3.3 | 17.9 |
+| `m8i.12xlarge` | 27.9 | 121.3 |
+| `m8i.16xlarge` | 37.2 | 161.8 |
+| `m8i.24xlarge` | 55.8 | 242.6 |
+| `m8i.2xlarge` | 4.7 | 20.2 |
+| `m8i.32xlarge` | 74.4 | 323.5 |
+| `m8i.48xlarge` | 111.7 | 485.3 |
+| `m8i.4xlarge` | 9.3 | 40.4 |
+| `m8i.8xlarge` | 18.6 | 80.9 |
+| `m8i.96xlarge` | 223.3 | 970.5 |
+| `m8i.large` | 1.2 | 5.1 |
+| `m8i.xlarge` | 2.3 | 10.1 |
 | `r5.12xlarge` | 40.8 | 214.2 |
 | `r5.16xlarge` | 54.4 | 285.6 |
 | `r5.24xlarge` | 81.6 | 428.5 |
@@ -391,6 +396,16 @@ and the shared-vCPU exclusion of `scripts/refresh-instance-power.py`.
 | `r7i.8xlarge` | 38.3 | 145.9 |
 | `r7i.large` | 2.4 | 9.1 |
 | `r7i.xlarge` | 4.8 | 18.2 |
+| `r8a.12xlarge` | 43.2 | 128.7 |
+| `r8a.16xlarge` | 57.5 | 171.7 |
+| `r8a.24xlarge` | 86.3 | 257.5 |
+| `r8a.2xlarge` | 7.2 | 21.5 |
+| `r8a.48xlarge` | 172.6 | 515 |
+| `r8a.4xlarge` | 14.4 | 42.9 |
+| `r8a.8xlarge` | 28.8 | 85.8 |
+| `r8a.large` | 1.8 | 5.4 |
+| `r8a.medium` | 0.9 | 2.7 |
+| `r8a.xlarge` | 3.6 | 10.7 |
 | `r8g.12xlarge` | 30.4 | 100.5 |
 | `r8g.16xlarge` | 40.6 | 133.9 |
 | `r8g.24xlarge` | 60.9 | 200.9 |
@@ -401,6 +416,17 @@ and the shared-vCPU exclusion of `scripts/refresh-instance-power.py`.
 | `r8g.large` | 1.3 | 4.2 |
 | `r8g.medium` | 0.6 | 2.1 |
 | `r8g.xlarge` | 2.5 | 8.4 |
+| `r8i.12xlarge` | 35.6 | 140.5 |
+| `r8i.16xlarge` | 47.5 | 187.4 |
+| `r8i.24xlarge` | 71.2 | 281 |
+| `r8i.2xlarge` | 5.9 | 23.4 |
+| `r8i.32xlarge` | 94.9 | 374.7 |
+| `r8i.48xlarge` | 142.4 | 562.1 |
+| `r8i.4xlarge` | 11.9 | 46.8 |
+| `r8i.8xlarge` | 23.7 | 93.7 |
+| `r8i.96xlarge` | 284.8 | 1124.1 |
+| `r8i.large` | 1.5 | 5.9 |
+| `r8i.xlarge` | 3 | 11.7 |
 | `t3.2xlarge` | 5.5 | 32.5 |
 | `t3.large` | 1.4 | 8.1 |
 | `t3.medium` | 1.4 | 8.1 |

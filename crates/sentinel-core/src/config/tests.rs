@@ -4511,7 +4511,13 @@ region = "eu-west-3"
 
 #[test]
 fn database_static_accepts_managed_sql_tiers() {
-    for tier in ["GP_Gen5_4", "db-n1-standard-4", "db-perf-optimized-N-8"] {
+    for tier in [
+        "GP_Gen5_4",
+        "db-n1-standard-4",
+        "db-perf-optimized-N-8",
+        "db.r8i.large",
+        "db.r8a.large",
+    ] {
         let toml = format!(
             "[green.database_static]\nplacement = \"dedicated\"\nnodes = 2\n\
              instance_type = \"{tier}\"\nregion = \"eu-west-3\"\n"

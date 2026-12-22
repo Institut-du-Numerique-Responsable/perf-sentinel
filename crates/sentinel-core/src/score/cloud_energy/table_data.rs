@@ -327,6 +327,7 @@ pub(super) static GENERATED_INSTANCE_ROWS: &[(&str, f64, f64)] = &[
     // CCF aws EPYC 4th Gen: 0.739 idle / 2.282 max W/vCPU.
     // Turin is proxied to Genoa pending an upstream CCF correction,
     // see table.rs module docs and docs/LIMITATIONS.md.
+    ("m8a.medium", 0.7, 2.3),
     ("m8a.large", 1.5, 4.6),
     ("m8a.xlarge", 3.0, 9.1),
     ("m8a.2xlarge", 5.9, 18.3),
@@ -338,6 +339,7 @@ pub(super) static GENERATED_INSTANCE_ROWS: &[(&str, f64, f64)] = &[
     ("m8a.48xlarge", 141.9, 438.2),
     // --- c8a (Turin, compute-optimized, Genoa proxy) ---
     // CCF aws EPYC 4th Gen: 0.739 idle / 2.282 max W/vCPU.
+    ("c8a.medium", 0.7, 2.3),
     ("c8a.large", 1.5, 4.6),
     ("c8a.xlarge", 3.0, 9.1),
     ("c8a.2xlarge", 5.9, 18.3),
@@ -347,28 +349,57 @@ pub(super) static GENERATED_INSTANCE_ROWS: &[(&str, f64, f64)] = &[
     ("c8a.16xlarge", 47.3, 146.1),
     ("c8a.24xlarge", 71.0, 219.1),
     ("c8a.48xlarge", 141.9, 438.2),
-    // --- m8i (Intel Emerald Rapids, general purpose) ---
-    // CCF aws Emerald Rapids: 0.814 idle / 4.482 max W/vCPU.
-    ("m8i.large", 1.6, 9.0),
-    ("m8i.xlarge", 3.3, 17.9),
-    ("m8i.2xlarge", 6.5, 35.9),
-    ("m8i.4xlarge", 13.0, 71.7),
-    ("m8i.8xlarge", 26.0, 143.4),
-    ("m8i.12xlarge", 39.1, 215.1),
-    ("m8i.16xlarge", 52.1, 286.9),
-    ("m8i.24xlarge", 78.1, 430.3),
-    ("m8i.48xlarge", 156.3, 860.6),
-    // --- c8i (Emerald Rapids, compute-optimized) ---
-    // CCF aws Emerald Rapids: 0.814 idle / 4.482 max W/vCPU.
-    ("c8i.large", 1.6, 9.0),
-    ("c8i.xlarge", 3.3, 17.9),
-    ("c8i.2xlarge", 6.5, 35.9),
-    ("c8i.4xlarge", 13.0, 71.7),
-    ("c8i.8xlarge", 26.0, 143.4),
-    ("c8i.12xlarge", 39.1, 215.1),
-    ("c8i.16xlarge", 52.1, 286.9),
-    ("c8i.24xlarge", 78.1, 430.3),
-    ("c8i.48xlarge", 156.3, 860.6),
+    // --- r8a (Turin, memory-optimized, Genoa proxy) ---
+    // CCF aws EPYC 4th Gen: 0.739 idle / 2.282 max W/vCPU + DRAM premium (+0.16/+0.40).
+    ("r8a.medium", 0.9, 2.7),
+    ("r8a.large", 1.8, 5.4),
+    ("r8a.xlarge", 3.6, 10.7),
+    ("r8a.2xlarge", 7.2, 21.5),
+    ("r8a.4xlarge", 14.4, 42.9),
+    ("r8a.8xlarge", 28.8, 85.8),
+    ("r8a.12xlarge", 43.2, 128.7),
+    ("r8a.16xlarge", 57.5, 171.7),
+    ("r8a.24xlarge", 86.3, 257.5),
+    ("r8a.48xlarge", 172.6, 515.0),
+    // --- m8i (Intel Xeon 6 Granite Rapids, general purpose) ---
+    // CCF aws Granite Rapids: 0.582 idle / 2.527 max W/vCPU.
+    ("m8i.large", 1.2, 5.1),
+    ("m8i.xlarge", 2.3, 10.1),
+    ("m8i.2xlarge", 4.7, 20.2),
+    ("m8i.4xlarge", 9.3, 40.4),
+    ("m8i.8xlarge", 18.6, 80.9),
+    ("m8i.12xlarge", 27.9, 121.3),
+    ("m8i.16xlarge", 37.2, 161.8),
+    ("m8i.24xlarge", 55.8, 242.6),
+    ("m8i.32xlarge", 74.4, 323.5),
+    ("m8i.48xlarge", 111.7, 485.3),
+    ("m8i.96xlarge", 223.3, 970.5),
+    // --- c8i (Granite Rapids, compute-optimized) ---
+    // CCF aws Granite Rapids: 0.582 idle / 2.527 max W/vCPU.
+    ("c8i.large", 1.2, 5.1),
+    ("c8i.xlarge", 2.3, 10.1),
+    ("c8i.2xlarge", 4.7, 20.2),
+    ("c8i.4xlarge", 9.3, 40.4),
+    ("c8i.8xlarge", 18.6, 80.9),
+    ("c8i.12xlarge", 27.9, 121.3),
+    ("c8i.16xlarge", 37.2, 161.8),
+    ("c8i.24xlarge", 55.8, 242.6),
+    ("c8i.32xlarge", 74.4, 323.5),
+    ("c8i.48xlarge", 111.7, 485.3),
+    ("c8i.96xlarge", 223.3, 970.5),
+    // --- r8i (Granite Rapids, memory-optimized) ---
+    // CCF aws Granite Rapids: 0.582 idle / 2.527 max W/vCPU + DRAM premium (+0.16/+0.40).
+    ("r8i.large", 1.5, 5.9),
+    ("r8i.xlarge", 3.0, 11.7),
+    ("r8i.2xlarge", 5.9, 23.4),
+    ("r8i.4xlarge", 11.9, 46.8),
+    ("r8i.8xlarge", 23.7, 93.7),
+    ("r8i.12xlarge", 35.6, 140.5),
+    ("r8i.16xlarge", 47.5, 187.4),
+    ("r8i.24xlarge", 71.2, 281.0),
+    ("r8i.32xlarge", 94.9, 374.7),
+    ("r8i.48xlarge", 142.4, 562.1),
+    ("r8i.96xlarge", 284.8, 1124.1),
     // ================================================================
     // GCP instances (vCPU * per_vCPU_coefficient from CCF 2026-04-24
     // coefficients-gcp-use.csv)

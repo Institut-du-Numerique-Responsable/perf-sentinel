@@ -159,6 +159,10 @@ fn modern_architecture_keys_present() {
         "c8a.large",
         "m8i.large",
         "c8i.large",
+        "r8a.large",
+        "r8i.large",
+        "r8i.96xlarge",
+        "r8a.medium",
         "c4-standard-4",
         "c4d-standard-8",
         "c4a-standard-2",
@@ -182,8 +186,8 @@ fn modern_architecture_keys_present() {
 
 #[test]
 fn turin_overrides_to_genoa_proxy() {
-    // EPYC 5th Gen Turin (m8a/c8a) is proxied to EPYC 4th Gen Genoa
-    // (m7a/c7a) because the CCF 2026-04-24 Turin row is anomalously
+    // EPYC 5th Gen Turin (m8a/c8a/r8a) is proxied to EPYC 4th Gen Genoa
+    // (m7a/c7a/r7a) because the CCF 2026-04-24 Turin row is anomalously
     // high. If this test fails, re-evaluate the override against the
     // current CCF snapshot before silently aligning to a new value.
     // See docs/LIMITATIONS.md section "EPYC 5th Gen Turin" for the
@@ -192,7 +196,7 @@ fn turin_overrides_to_genoa_proxy() {
         "large", "xlarge", "2xlarge", "4xlarge", "8xlarge", "16xlarge",
     ];
     for size in sizes {
-        for (turin, genoa) in [("m8a", "m7a"), ("c8a", "c7a")] {
+        for (turin, genoa) in [("m8a", "m7a"), ("c8a", "c7a"), ("r8a", "r7a")] {
             let turin_key = format!("{turin}.{size}");
             let genoa_key = format!("{genoa}.{size}");
             assert_eq!(
@@ -202,6 +206,19 @@ fn turin_overrides_to_genoa_proxy() {
             );
         }
     }
+}
+
+/// AWS documents m8i, c8i and r8i as Granite Rapids. The Emerald Rapids
+/// coefficient (GCP c4) has a higher max W/vCPU.
+#[test]
+fn xeon_6_families_are_not_priced_on_emerald_rapids() {
+    let (m_idle, m_max) = row("m8i.large");
+    let (_, emerald_max) = row("c4-standard-2");
+    assert!(m_max < emerald_max, "{m_max} vs Emerald {emerald_max}");
+    assert_eq!(row("m8i.large"), row("c8i.large"));
+    let (r_idle, r_max) = row("r8i.large");
+    assert_within_step(r_idle - m_idle, 2.0 * 0.16, "idle premium");
+    assert_within_step(r_max - m_max, 2.0 * 0.40, "max premium");
 }
 
 #[test]
@@ -432,7 +449,15 @@ fn left_out_classes_carry_their_reason() {
 #[test]
 fn ungrounded_names_stay_unknown() {
     // z, e and i are never stripped.
-    for name in ["m5zn.large", "db.x2iedn.large", "Standard_E80ids_v4", ""] {
+    // Graviton5 has no CCF row, the x families exceed the DRAM premium rule.
+    for name in [
+        "m5zn.large",
+        "db.x2iedn.large",
+        "db.r9g.large",
+        "db.x2g.large",
+        "Standard_E80ids_v4",
+        "",
+    ] {
         assert_eq!(
             resolve_instance_class(name),
             InstanceClass::Unknown,
