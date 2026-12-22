@@ -10,6 +10,19 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.57.0]
+
+### Changed
+
+- **`appVersion` moves to `0.57.0`.** `m8i` and `c8i` hosts are priced on
+  Granite Rapids instead of Emerald Rapids: their modeled energy and
+  carbon drop by 29% at idle and 44% at full load, with no change in
+  workload. `r8i` and `r8a` get a power profile. An instance type on AWS
+  Graviton5 or in an AWS `x` family is still not priced, and the daemon
+  now says why. A `[green.cloud]` section that lists no service, while no
+  declared host sets a `cpu_query`, warns at startup. No chart value or
+  template changes.
+
 ## [0.56.0]
 
 ### Changed

@@ -4,6 +4,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-12-22
+
 ### Added
 
 - `r8i` (Granite Rapids) and `r8a` (EPYC 5th Gen Turin) get an embedded power profile, with the DRAM premium of memory-optimized families, so `db.r8i.*` and `db.r8a.*` load in `[green.database_static]`. `r8a` is priced on EPYC 4th Gen Genoa, like `m8a` and `c8a`, because the CCF Turin row is anomalous (`docs/LIMITATIONS.md`).
