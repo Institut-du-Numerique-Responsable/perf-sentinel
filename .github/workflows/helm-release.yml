@@ -179,10 +179,27 @@ jobs:
           push_status=0
           push_output=$(helm push "out/${{ steps.package.outputs.tarball_name }}" oci://ghcr.io/institut-du-numerique-responsable/charts 2>&1) || push_status=$?
           printf '%s\n' "${push_output}"
-          if [ "${push_status}" -ne 0 ]; then
-            exit "${push_status}"
-          fi
           digest=$(printf '%s\n' "${push_output}" | grep -oE 'sha256:[a-f0-9]{64}' | head -n 1 || true)
+          if [ "${push_status}" -ne 0 ]; then
+            # GHCR can answer "not found" for the manifest it has just accepted
+            # when Helm goes on to tag it. A new push makes a new digest and
+            # loses the same race, so tag this one once it shows.
+            if [ -z "${digest}" ] || ! grep -qE 'perform "Tag" on destination: .*: not found' <<<"${push_output}"; then
+              exit "${push_status}"
+            fi
+            tagged=false
+            for _ in {1..12}; do
+              sleep 10
+              if crane tag "ghcr.io/institut-du-numerique-responsable/charts/perf-sentinel@${digest}" "${{ needs.check-chart-version.outputs.chart_version }}"; then
+                tagged=true
+                break
+              fi
+            done
+            if [ "${tagged}" != true ]; then
+              echo "::error::GHCR did not show ${digest} within two minutes"
+              exit "${push_status}"
+            fi
+          fi
           if [ -z "${digest}" ]; then
             echo "::warning::helm push output did not surface a digest, falling back to crane digest"
             digest=$(crane digest "ghcr.io/institut-du-numerique-responsable/charts/perf-sentinel:${{ needs.check-chart-version.outputs.chart_version }}" || true)
