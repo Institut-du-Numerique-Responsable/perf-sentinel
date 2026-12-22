@@ -175,8 +175,13 @@ jobs:
         # the helm output format ever drifts.
         run: |
           set -o pipefail
-          push_output=$(helm push "out/${{ steps.package.outputs.tarball_name }}" oci://ghcr.io/institut-du-numerique-responsable/charts 2>&1)
+          # `bash -e` would exit on a failed substitution before printing it.
+          push_status=0
+          push_output=$(helm push "out/${{ steps.package.outputs.tarball_name }}" oci://ghcr.io/institut-du-numerique-responsable/charts 2>&1) || push_status=$?
           printf '%s\n' "${push_output}"
+          if [ "${push_status}" -ne 0 ]; then
+            exit "${push_status}"
+          fi
           digest=$(printf '%s\n' "${push_output}" | grep -oE 'sha256:[a-f0-9]{64}' | head -n 1 || true)
           if [ -z "${digest}" ]; then
             echo "::warning::helm push output did not surface a digest, falling back to crane digest"
