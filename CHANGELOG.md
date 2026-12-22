@@ -7,7 +7,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 ### Added
 
 - `r8i` (Granite Rapids) and `r8a` (EPYC 5th Gen Turin) get an embedded power profile, with the DRAM premium of memory-optimized families, so `db.r8i.*` and `db.r8a.*` load in `[green.database_static]`. `r8a` is priced on EPYC 4th Gen Genoa, like `m8a` and `c8a`, because the CCF Turin row is anomalous (`docs/LIMITATIONS.md`).
-- `m8i` and `c8i` gain their `32xlarge` and `96xlarge` sizes, `m8a` and `c8a` their `medium`.
+- `m8i` and `c8i` gain their `32xlarge` and `96xlarge` sizes, `m8a` and `c8a` their `medium`, and `m7a`, `c7a` and `r7a` their `medium` and `32xlarge`.
+- An `instance_type` on AWS Graviton5 (`m9g`, `c9g`, `r9g`) or in an AWS `x` family (`x2g`, `x2iedn`, `x8g`), bare or as a managed class such as `db.r9g.large`, is still not priced, and the load error or startup warning now says why: CCF publishes no Graviton5 coefficient, and the `x` families carry about 16 to 32 GiB of memory per vCPU while the DRAM premium is set for 8.
 
 ### Fixed
 

@@ -2,14 +2,14 @@
 
 Every `instance_type` accepted by `[green.cloud.services]`,
 `[green.database_static]` and `[green.broker_static]`, with the idle and maximum wattage the SPECpower
-model interpolates between. 575 entries, table vintage
+model interpolates between. 581 entries, table vintage
 `2026-04-24 (CCF aligned)`. Managed database, cache, broker and search class names are
 accepted too: each resolves to the row of the VM family it runs on, see
 [Managed service classes](#managed-service-classes).
 
 **An unlisted type is not an error in `[green.cloud.services]`.** Perf
 Sentinel warns once at startup, naming the type, and the reason when it
-is a managed class the model leaves out, then falls back to a
+is a class the model leaves out, then falls back to a
 provider-level average, so the figure gets coarser. That warning is also
 how you check your own type without reading this page. In
 `[green.database_static]` and `[green.broker_static]` the same type is an
@@ -91,7 +91,7 @@ scaling a row per vCore.
 The AWS letters `d` (local instance store), `n` (network) and `b` (block
 storage), and the Azure `d` (local temp disk), leave the processor
 unchanged. The processor letters `a`, `g`, `i` and the AWS `z` and `e`
-modifiers are never dropped, so `m5zn` and `x2iedn` stay unknown. The
+modifiers are never dropped, so `m5zn` stays unknown. The
 strip is approximate where a modifier changes the CPU generation: `c5n`
 is a Skylake part while the `c5` rows are Cascade Lake, a gap inside the
 ×/÷2 energy factor the carbon bounds give cloud SPECpower. A class whose
@@ -116,7 +116,7 @@ readers and the Business Critical replicas count in `nodes`.
 
 Not modeled. The startup warning, or the load error in
 `[green.database_static]` and `[green.broker_static]`, names the reason
-for the first five rows, the others are reported as unknown types:
+for the first seven rows, the others are reported as unknown types:
 
 | Class | Reason |
 |---|---|
@@ -125,8 +125,10 @@ for the first five rows, the others are reported as unknown types:
 | `redis-*` (Memorystore node types) | the vCPU count is published, the machine series is not |
 | `db-custom-V-MiB` (Cloud SQL dedicated core) | Cloud SQL names no machine series or processor behind it |
 | `GP_Fsv2_N` and the other Azure SQL Fsv2 objectives | the hardware was retired on October 1, 2026 |
+| AWS Graviton5 families `m9g`, `c9g`, `r9g` (`db.r9g.large`) | Cloud Carbon Footprint publishes no Graviton5 coefficient, and none is borrowed from another processor |
+| AWS `x` families (`db.x2g.large`, `db.x2iedn.large`) | about 16 to 32 GiB of memory per vCPU, while the DRAM premium is set for 8 GiB |
 | Azure SQL DTU objectives (`S0`, `P1`), premium-series (`HS_PRMS_N`), DC-series (`GP_DC_N`) | no published processor mapping for the objective |
-| AWS `x`, `z`, `i` and `im` families, OpenSearch `or1` | no row for the family: 16 to 32 GiB per vCPU beyond the binary DRAM premium rule, an undisclosed platform, or a storage-optimized or high-frequency family the table does not carry |
+| AWS `z`, `i` and `im` families, OpenSearch `or1` | no row for the family: an undisclosed platform, or a storage-optimized or high-frequency family the table does not carry |
 | ElastiCache, MSK and OpenSearch Serverless, Azure Cache for Redis, Event Hubs, Service Bus | billed in capacity units, no instance to declare |
 
 Rule sources: the AWS [instance type naming
@@ -141,7 +143,7 @@ the Azure SQL [vCore hardware
 configurations](https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tiers-sql-database-vcore),
 and the shared-vCPU exclusion of `scripts/refresh-instance-power.py`.
 
-## AWS (303 entries)
+## AWS (309 entries)
 
 | Instance type | Idle (W) | Max (W) |
 |---|---:|---:|
@@ -188,10 +190,12 @@ and the shared-vCPU exclusion of `scripts/refresh-instance-power.py`.
 | `c7a.16xlarge` | 47.3 | 146.1 |
 | `c7a.24xlarge` | 71 | 219.1 |
 | `c7a.2xlarge` | 5.9 | 18.3 |
+| `c7a.32xlarge` | 94.6 | 292.1 |
 | `c7a.48xlarge` | 141.9 | 438.2 |
 | `c7a.4xlarge` | 11.8 | 36.5 |
 | `c7a.8xlarge` | 23.7 | 73 |
 | `c7a.large` | 1.5 | 4.6 |
+| `c7a.medium` | 0.7 | 2.3 |
 | `c7a.xlarge` | 3 | 9.1 |
 | `c7g.12xlarge` | 22.8 | 81.3 |
 | `c7g.16xlarge` | 30.4 | 108.3 |
@@ -284,10 +288,12 @@ and the shared-vCPU exclusion of `scripts/refresh-instance-power.py`.
 | `m7a.16xlarge` | 47.3 | 146.1 |
 | `m7a.24xlarge` | 71 | 219.1 |
 | `m7a.2xlarge` | 5.9 | 18.3 |
+| `m7a.32xlarge` | 94.6 | 292.1 |
 | `m7a.48xlarge` | 141.9 | 438.2 |
 | `m7a.4xlarge` | 11.8 | 36.5 |
 | `m7a.8xlarge` | 23.7 | 73 |
 | `m7a.large` | 1.5 | 4.6 |
+| `m7a.medium` | 0.7 | 2.3 |
 | `m7a.xlarge` | 3 | 9.1 |
 | `m7g.12xlarge` | 22.8 | 81.3 |
 | `m7g.16xlarge` | 30.4 | 108.3 |
@@ -374,10 +380,12 @@ and the shared-vCPU exclusion of `scripts/refresh-instance-power.py`.
 | `r7a.16xlarge` | 57.5 | 171.7 |
 | `r7a.24xlarge` | 86.3 | 257.5 |
 | `r7a.2xlarge` | 7.2 | 21.5 |
+| `r7a.32xlarge` | 115.1 | 343.3 |
 | `r7a.48xlarge` | 172.6 | 515 |
 | `r7a.4xlarge` | 14.4 | 42.9 |
 | `r7a.8xlarge` | 28.8 | 85.8 |
 | `r7a.large` | 1.8 | 5.4 |
+| `r7a.medium` | 0.9 | 2.7 |
 | `r7a.xlarge` | 3.6 | 10.7 |
 | `r7g.12xlarge` | 30.4 | 100.5 |
 | `r7g.16xlarge` | 40.6 | 133.9 |

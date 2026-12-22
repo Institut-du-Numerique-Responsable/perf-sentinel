@@ -169,6 +169,7 @@ pub(super) static GENERATED_INSTANCE_ROWS: &[(&str, f64, f64)] = &[
     ("r7i.48xlarge", 229.7, 875.6),
     // --- m7a (AMD Genoa, EPYC 9R14) ---
     // CCF aws EPYC 4th Gen: 0.739 idle / 2.282 max W/vCPU.
+    ("m7a.medium", 0.7, 2.3),
     ("m7a.large", 1.5, 4.6),
     ("m7a.xlarge", 3.0, 9.1),
     ("m7a.2xlarge", 5.9, 18.3),
@@ -177,9 +178,11 @@ pub(super) static GENERATED_INSTANCE_ROWS: &[(&str, f64, f64)] = &[
     ("m7a.12xlarge", 35.5, 109.5),
     ("m7a.16xlarge", 47.3, 146.1),
     ("m7a.24xlarge", 71.0, 219.1),
+    ("m7a.32xlarge", 94.6, 292.1),
     ("m7a.48xlarge", 141.9, 438.2),
     // --- c7a (Genoa, compute-optimized) ---
     // CCF aws EPYC 4th Gen: 0.739 idle / 2.282 max W/vCPU.
+    ("c7a.medium", 0.7, 2.3),
     ("c7a.large", 1.5, 4.6),
     ("c7a.xlarge", 3.0, 9.1),
     ("c7a.2xlarge", 5.9, 18.3),
@@ -188,9 +191,11 @@ pub(super) static GENERATED_INSTANCE_ROWS: &[(&str, f64, f64)] = &[
     ("c7a.12xlarge", 35.5, 109.5),
     ("c7a.16xlarge", 47.3, 146.1),
     ("c7a.24xlarge", 71.0, 219.1),
+    ("c7a.32xlarge", 94.6, 292.1),
     ("c7a.48xlarge", 141.9, 438.2),
     // --- r7a (Genoa, memory-optimized) ---
     // CCF aws EPYC 4th Gen: 0.739 idle / 2.282 max W/vCPU + DRAM premium (+0.16/+0.40).
+    ("r7a.medium", 0.9, 2.7),
     ("r7a.large", 1.8, 5.4),
     ("r7a.xlarge", 3.6, 10.7),
     ("r7a.2xlarge", 7.2, 21.5),
@@ -199,6 +204,7 @@ pub(super) static GENERATED_INSTANCE_ROWS: &[(&str, f64, f64)] = &[
     ("r7a.12xlarge", 43.2, 128.7),
     ("r7a.16xlarge", 57.5, 171.7),
     ("r7a.24xlarge", 86.3, 257.5),
+    ("r7a.32xlarge", 115.1, 343.3),
     ("r7a.48xlarge", 172.6, 515.0),
     // --- m6a (AMD Milan, EPYC 7R13) ---
     // CCF aws EPYC 3rd Gen: 0.456 idle / 1.957 max W/vCPU.

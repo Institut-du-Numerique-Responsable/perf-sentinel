@@ -56,6 +56,7 @@ M7_SIZES = ["large", "xlarge", "2xlarge", "4xlarge", "8xlarge", "16xlarge"]
 # specifications.
 X86_7_SIZES = ["large", "xlarge", "2xlarge", "4xlarge", "8xlarge", "12xlarge", "16xlarge",
                "24xlarge", "48xlarge"]
+AMD_7_SIZES = ["medium"] + X86_7_SIZES[:-1] + ["32xlarge", "48xlarge"]
 INTEL_8_SIZES = X86_7_SIZES[:-1] + ["32xlarge", "48xlarge", "96xlarge"]
 AMD_8_SIZES = ["medium"] + X86_7_SIZES
 G_SIZES = ["medium", "large", "xlarge", "2xlarge", "4xlarge", "8xlarge", "12xlarge", "16xlarge"]
@@ -103,9 +104,9 @@ FAMILIES = [
     ("m7i (Sapphire Rapids, Xeon Platinum 8488C)", "aws", "Sapphire Rapids", False, aws("m7i", X86_7_SIZES), []),
     ("c7i (Sapphire Rapids, compute-optimized)", "aws", "Sapphire Rapids", False, aws("c7i", X86_7_SIZES), []),
     ("r7i (Sapphire Rapids, memory-optimized)", "aws", "Sapphire Rapids", True, aws("r7i", X86_7_SIZES), []),
-    ("m7a (AMD Genoa, EPYC 9R14)", "aws", "EPYC 4th Gen", False, aws("m7a", X86_7_SIZES), []),
-    ("c7a (Genoa, compute-optimized)", "aws", "EPYC 4th Gen", False, aws("c7a", X86_7_SIZES), []),
-    ("r7a (Genoa, memory-optimized)", "aws", "EPYC 4th Gen", True, aws("r7a", X86_7_SIZES), []),
+    ("m7a (AMD Genoa, EPYC 9R14)", "aws", "EPYC 4th Gen", False, aws("m7a", AMD_7_SIZES, MEDIUM_1_VCPU), []),
+    ("c7a (Genoa, compute-optimized)", "aws", "EPYC 4th Gen", False, aws("c7a", AMD_7_SIZES, MEDIUM_1_VCPU), []),
+    ("r7a (Genoa, memory-optimized)", "aws", "EPYC 4th Gen", True, aws("r7a", AMD_7_SIZES, MEDIUM_1_VCPU), []),
     ("m6a (AMD Milan, EPYC 7R13)", "aws", "EPYC 3rd Gen", False, aws("m6a", M7_SIZES), []),
     ("c6a (Milan, compute-optimized)", "aws", "EPYC 3rd Gen", False, aws("c6a", M7_SIZES), []),
     ("m6g (Graviton 2, Neoverse N1)", "aws", "Graviton2", False, aws("m6g", G_SIZES, MEDIUM_1_VCPU),

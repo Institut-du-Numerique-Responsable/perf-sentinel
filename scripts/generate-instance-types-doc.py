@@ -89,7 +89,7 @@ scaling a row per vCore.
 The AWS letters `d` (local instance store), `n` (network) and `b` (block
 storage), and the Azure `d` (local temp disk), leave the processor
 unchanged. The processor letters `a`, `g`, `i` and the AWS `z` and `e`
-modifiers are never dropped, so `m5zn` and `x2iedn` stay unknown. The
+modifiers are never dropped, so `m5zn` stays unknown. The
 strip is approximate where a modifier changes the CPU generation: `c5n`
 is a Skylake part while the `c5` rows are Cascade Lake, a gap inside the
 ×/÷2 energy factor the carbon bounds give cloud SPECpower. A class whose
@@ -114,7 +114,7 @@ readers and the Business Critical replicas count in `nodes`.
 
 Not modeled. The startup warning, or the load error in
 `[green.database_static]` and `[green.broker_static]`, names the reason
-for the first five rows, the others are reported as unknown types:
+for the first seven rows, the others are reported as unknown types:
 
 | Class | Reason |
 |---|---|
@@ -123,8 +123,10 @@ for the first five rows, the others are reported as unknown types:
 | `redis-*` (Memorystore node types) | the vCPU count is published, the machine series is not |
 | `db-custom-V-MiB` (Cloud SQL dedicated core) | Cloud SQL names no machine series or processor behind it |
 | `GP_Fsv2_N` and the other Azure SQL Fsv2 objectives | the hardware was retired on October 1, 2026 |
+| AWS Graviton5 families `m9g`, `c9g`, `r9g` (`db.r9g.large`) | Cloud Carbon Footprint publishes no Graviton5 coefficient, and none is borrowed from another processor |
+| AWS `x` families (`db.x2g.large`, `db.x2iedn.large`) | about 16 to 32 GiB of memory per vCPU, while the DRAM premium is set for 8 GiB |
 | Azure SQL DTU objectives (`S0`, `P1`), premium-series (`HS_PRMS_N`), DC-series (`GP_DC_N`) | no published processor mapping for the objective |
-| AWS `x`, `z`, `i` and `im` families, OpenSearch `or1` | no row for the family: 16 to 32 GiB per vCPU beyond the binary DRAM premium rule, an undisclosed platform, or a storage-optimized or high-frequency family the table does not carry |
+| AWS `z`, `i` and `im` families, OpenSearch `or1` | no row for the family: an undisclosed platform, or a storage-optimized or high-frequency family the table does not carry |
 | ElastiCache, MSK and OpenSearch Serverless, Azure Cache for Redis, Event Hubs, Service Bus | billed in capacity units, no instance to declare |
 
 Rule sources: the AWS [instance type naming
@@ -165,8 +167,8 @@ puissance, en mettant une ligne à l'échelle par vCore.
 Les lettres AWS `d` (stockage d'instance local), `n` (réseau) et `b`
 (stockage bloc), et le `d` Azure (disque temporaire local), ne changent
 pas le processeur. Les lettres de processeur `a`, `g`, `i` et les
-modificateurs AWS `z` et `e` ne sont jamais retirés, donc `m5zn` et
-`x2iedn` restent inconnus. Le retrait est approximatif quand un
+modificateurs AWS `z` et `e` ne sont jamais retirés, donc `m5zn` reste
+inconnu. Le retrait est approximatif quand un
 modificateur change la génération de CPU : `c5n` est une puce Skylake
 alors que les lignes `c5` sont Cascade Lake, un écart qui reste dans le
 facteur d'énergie de ×/÷2 que les bornes de carbone donnent au cloud
@@ -194,7 +196,7 @@ comptent dans `nodes`.
 
 Non modélisées. L'avertissement de démarrage, ou l'erreur de chargement
 dans `[green.database_static]` et `[green.broker_static]`, donne la raison
-pour les cinq premières lignes, les autres sont signalées comme types
+pour les sept premières lignes, les autres sont signalées comme types
 inconnus :
 
 | Classe | Raison |
@@ -204,8 +206,10 @@ inconnus :
 | `redis-*` (types de nœud Memorystore) | le nombre de vCPU est publié, la série de machine ne l'est pas |
 | `db-custom-V-MiB` (Cloud SQL à cœur dédié) | Cloud SQL ne nomme ni la série de machine ni le processeur |
 | `GP_Fsv2_N` et les autres objectifs Azure SQL Fsv2 | le matériel a été retiré le 1er octobre 2026 |
+| Familles AWS Graviton5 `m9g`, `c9g`, `r9g` (`db.r9g.large`) | Cloud Carbon Footprint ne publie aucun coefficient Graviton5, et aucun n'est emprunté à un autre processeur |
+| Familles AWS `x` (`db.x2g.large`, `db.x2iedn.large`) | environ 16 à 32 Gio de mémoire par vCPU, alors que la prime DRAM est calée sur 8 Gio |
 | Objectifs Azure SQL DTU (`S0`, `P1`), série premium (`HS_PRMS_N`), série DC (`GP_DC_N`) | aucune correspondance de processeur publiée pour l'objectif |
-| Familles AWS `x`, `z`, `i` et `im`, OpenSearch `or1` | aucune ligne pour la famille : 16 à 32 Gio par vCPU au-delà de la règle binaire de prime DRAM, une plateforme non publiée, ou une famille optimisée stockage ou haute fréquence que la table ne porte pas |
+| Familles AWS `z`, `i` et `im`, OpenSearch `or1` | aucune ligne pour la famille : une plateforme non publiée, ou une famille optimisée stockage ou haute fréquence que la table ne porte pas |
 | ElastiCache, MSK et OpenSearch Serverless, Azure Cache for Redis, Event Hubs, Service Bus | facturés en unités de capacité, aucune instance à déclarer |
 
 Sources des règles : les [conventions de nommage des types
@@ -237,7 +241,7 @@ accepted too: each resolves to the row of the VM family it runs on, see
 
 **An unlisted type is not an error in `[green.cloud.services]`.** Perf
 Sentinel warns once at startup, naming the type, and the reason when it
-is a managed class the model leaves out, then falls back to a
+is a class the model leaves out, then falls back to a
 provider-level average, so the figure gets coarser. That warning is also
 how you check your own type without reading this page. In
 `[green.database_static]` and `[green.broker_static]` the same type is an
@@ -311,7 +315,7 @@ sur la ligne de la famille de VM qui l'héberge, voir
 
 **Un type absent n'est pas une erreur dans `[green.cloud.services]`.** Perf
 Sentinel avertit une seule fois au démarrage en nommant le type, et la
-raison quand il s'agit d'une classe managée que le modèle laisse de côté,
+raison quand il s'agit d'une classe que le modèle laisse de côté,
 puis se rabat sur une moyenne du fournisseur, ce qui rend la valeur plus
 grossière. Cet avertissement est aussi la façon de vérifier votre propre
 type sans lire cette page. Dans `[green.database_static]` et

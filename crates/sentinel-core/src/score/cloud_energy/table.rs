@@ -326,9 +326,12 @@ fn known((idle_watts, max_watts): (f64, f64)) -> InstanceClass {
     }
 }
 
-/// Managed classes an operator would type but the model cannot ground
-/// on a VM row.
+/// Classes an operator would type but the model cannot ground on a VM
+/// row.
 fn unsupported_reason(name: &str) -> Option<&'static str> {
+    if let Some(reason) = unsupported_aws_family(name) {
+        return Some(reason);
+    }
     match name {
         // https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.how-it-works.html
         "db.serverless" => Some(
@@ -363,6 +366,31 @@ fn unsupported_reason(name: &str) -> Option<&'static str> {
     }
 }
 
+/// AWS families documented by AWS but without a grounded coefficient,
+/// bare or inside a managed class name.
+fn unsupported_aws_family(name: &str) -> Option<&'static str> {
+    let (family, _) = strip_managed_wrapper(name)
+        .unwrap_or(name)
+        .split_once('.')?;
+    match family.trim_end_matches(['d', 'n', 'b']) {
+        // Graviton 2 to 4 take the coefficient CCF itself gives them.
+        "m9g" | "c9g" | "r9g" => Some(
+            "it runs on AWS Graviton5, for which Cloud Carbon Footprint publishes no \
+             coefficient",
+        ),
+        _ if family
+            .strip_prefix('x')
+            .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit())) =>
+        {
+            Some(
+                "AWS x families carry about 16 to 32 GiB of memory per vCPU, and the DRAM \
+                 premium of the table is set for 8 GiB",
+            )
+        }
+        _ => None,
+    }
+}
+
 fn strip_managed_wrapper(name: &str) -> Option<&str> {
     ["db.", "cache.", "kafka.", "express.", "mq."]
         .iter()
@@ -377,8 +405,7 @@ fn strip_managed_wrapper(name: &str) -> Option<&str> {
 /// `<family>.<size>` with up to two trailing `d` (instance store), `n`
 /// (network) or `b` (block storage) letters on the family, which leave
 /// the processor unchanged. Processor letters (`a`, `g`, `i`) and the
-/// `z`, `e` modifiers are never dropped, so `m5zn` and `x2iedn` stay
-/// unknown.
+/// `z`, `e` modifiers are never dropped, so `m5zn` stays unknown.
 fn aws_base_family(name: &str) -> Option<(f64, f64)> {
     let (mut family, size) = name.split_once('.')?;
     if size.contains('.') {

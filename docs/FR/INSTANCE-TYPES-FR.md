@@ -2,7 +2,7 @@
 
 Tous les `instance_type` acceptés par `[green.cloud.services]`,
 `[green.database_static]` et `[green.broker_static]`, avec les puissances au repos et maximale entre
-lesquelles le modèle SPECpower interpole. 575 entrées, millésime
+lesquelles le modèle SPECpower interpole. 581 entrées, millésime
 de la table `2026-04-24 (CCF aligned)`. Les noms de classes managées de base de données,
 de cache, de broker et de recherche sont acceptés aussi : chacun se résout
 sur la ligne de la famille de VM qui l'héberge, voir
@@ -10,7 +10,7 @@ sur la ligne de la famille de VM qui l'héberge, voir
 
 **Un type absent n'est pas une erreur dans `[green.cloud.services]`.** Perf
 Sentinel avertit une seule fois au démarrage en nommant le type, et la
-raison quand il s'agit d'une classe managée que le modèle laisse de côté,
+raison quand il s'agit d'une classe que le modèle laisse de côté,
 puis se rabat sur une moyenne du fournisseur, ce qui rend la valeur plus
 grossière. Cet avertissement est aussi la façon de vérifier votre propre
 type sans lire cette page. Dans `[green.database_static]` et
@@ -97,8 +97,8 @@ puissance, en mettant une ligne à l'échelle par vCore.
 Les lettres AWS `d` (stockage d'instance local), `n` (réseau) et `b`
 (stockage bloc), et le `d` Azure (disque temporaire local), ne changent
 pas le processeur. Les lettres de processeur `a`, `g`, `i` et les
-modificateurs AWS `z` et `e` ne sont jamais retirés, donc `m5zn` et
-`x2iedn` restent inconnus. Le retrait est approximatif quand un
+modificateurs AWS `z` et `e` ne sont jamais retirés, donc `m5zn` reste
+inconnu. Le retrait est approximatif quand un
 modificateur change la génération de CPU : `c5n` est une puce Skylake
 alors que les lignes `c5` sont Cascade Lake, un écart qui reste dans le
 facteur d'énergie de ×/÷2 que les bornes de carbone donnent au cloud
@@ -126,7 +126,7 @@ comptent dans `nodes`.
 
 Non modélisées. L'avertissement de démarrage, ou l'erreur de chargement
 dans `[green.database_static]` et `[green.broker_static]`, donne la raison
-pour les cinq premières lignes, les autres sont signalées comme types
+pour les sept premières lignes, les autres sont signalées comme types
 inconnus :
 
 | Classe | Raison |
@@ -136,8 +136,10 @@ inconnus :
 | `redis-*` (types de nœud Memorystore) | le nombre de vCPU est publié, la série de machine ne l'est pas |
 | `db-custom-V-MiB` (Cloud SQL à cœur dédié) | Cloud SQL ne nomme ni la série de machine ni le processeur |
 | `GP_Fsv2_N` et les autres objectifs Azure SQL Fsv2 | le matériel a été retiré le 1er octobre 2026 |
+| Familles AWS Graviton5 `m9g`, `c9g`, `r9g` (`db.r9g.large`) | Cloud Carbon Footprint ne publie aucun coefficient Graviton5, et aucun n'est emprunté à un autre processeur |
+| Familles AWS `x` (`db.x2g.large`, `db.x2iedn.large`) | environ 16 à 32 Gio de mémoire par vCPU, alors que la prime DRAM est calée sur 8 Gio |
 | Objectifs Azure SQL DTU (`S0`, `P1`), série premium (`HS_PRMS_N`), série DC (`GP_DC_N`) | aucune correspondance de processeur publiée pour l'objectif |
-| Familles AWS `x`, `z`, `i` et `im`, OpenSearch `or1` | aucune ligne pour la famille : 16 à 32 Gio par vCPU au-delà de la règle binaire de prime DRAM, une plateforme non publiée, ou une famille optimisée stockage ou haute fréquence que la table ne porte pas |
+| Familles AWS `z`, `i` et `im`, OpenSearch `or1` | aucune ligne pour la famille : une plateforme non publiée, ou une famille optimisée stockage ou haute fréquence que la table ne porte pas |
 | ElastiCache, MSK et OpenSearch Serverless, Azure Cache for Redis, Event Hubs, Service Bus | facturés en unités de capacité, aucune instance à déclarer |
 
 Sources des règles : les [conventions de nommage des types
@@ -152,7 +154,7 @@ vCore](https://learn.microsoft.com/fr-fr/azure/azure-sql/database/service-tiers-
 Azure SQL, et l'exclusion des vCPU partagés de
 `scripts/refresh-instance-power.py`.
 
-## AWS (303 entrées)
+## AWS (309 entrées)
 
 | Type d'instance | Repos (W) | Max (W) |
 |---|---:|---:|
@@ -199,10 +201,12 @@ Azure SQL, et l'exclusion des vCPU partagés de
 | `c7a.16xlarge` | 47.3 | 146.1 |
 | `c7a.24xlarge` | 71 | 219.1 |
 | `c7a.2xlarge` | 5.9 | 18.3 |
+| `c7a.32xlarge` | 94.6 | 292.1 |
 | `c7a.48xlarge` | 141.9 | 438.2 |
 | `c7a.4xlarge` | 11.8 | 36.5 |
 | `c7a.8xlarge` | 23.7 | 73 |
 | `c7a.large` | 1.5 | 4.6 |
+| `c7a.medium` | 0.7 | 2.3 |
 | `c7a.xlarge` | 3 | 9.1 |
 | `c7g.12xlarge` | 22.8 | 81.3 |
 | `c7g.16xlarge` | 30.4 | 108.3 |
@@ -295,10 +299,12 @@ Azure SQL, et l'exclusion des vCPU partagés de
 | `m7a.16xlarge` | 47.3 | 146.1 |
 | `m7a.24xlarge` | 71 | 219.1 |
 | `m7a.2xlarge` | 5.9 | 18.3 |
+| `m7a.32xlarge` | 94.6 | 292.1 |
 | `m7a.48xlarge` | 141.9 | 438.2 |
 | `m7a.4xlarge` | 11.8 | 36.5 |
 | `m7a.8xlarge` | 23.7 | 73 |
 | `m7a.large` | 1.5 | 4.6 |
+| `m7a.medium` | 0.7 | 2.3 |
 | `m7a.xlarge` | 3 | 9.1 |
 | `m7g.12xlarge` | 22.8 | 81.3 |
 | `m7g.16xlarge` | 30.4 | 108.3 |
@@ -385,10 +391,12 @@ Azure SQL, et l'exclusion des vCPU partagés de
 | `r7a.16xlarge` | 57.5 | 171.7 |
 | `r7a.24xlarge` | 86.3 | 257.5 |
 | `r7a.2xlarge` | 7.2 | 21.5 |
+| `r7a.32xlarge` | 115.1 | 343.3 |
 | `r7a.48xlarge` | 172.6 | 515 |
 | `r7a.4xlarge` | 14.4 | 42.9 |
 | `r7a.8xlarge` | 28.8 | 85.8 |
 | `r7a.large` | 1.8 | 5.4 |
+| `r7a.medium` | 0.9 | 2.7 |
 | `r7a.xlarge` | 3.6 | 10.7 |
 | `r7g.12xlarge` | 30.4 | 100.5 |
 | `r7g.16xlarge` | 40.6 | 133.9 |
