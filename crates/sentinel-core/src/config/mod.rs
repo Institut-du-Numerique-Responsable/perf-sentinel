@@ -149,11 +149,11 @@ impl Default for DaemonArchiveConfig {
 #[non_exhaustive]
 #[derive(Debug, Clone)]
 pub struct ThresholdsConfig {
-    /// Maximum allowed critical N+1 SQL findings before quality gate fails.
+    /// Maximum allowed critical 1+N SQL findings before quality gate fails.
     pub n_plus_one_sql_critical_max: u32,
-    /// Maximum allowed warning+ N+1 HTTP findings before quality gate fails.
+    /// Maximum allowed warning+ 1+N HTTP findings before quality gate fails.
     pub n_plus_one_http_warning_max: u32,
-    /// Maximum allowed warning+ N+1 messaging findings before the gate fails.
+    /// Maximum allowed warning+ 1+N messaging findings before the gate fails.
     /// Warning+ rather than critical-only, like HTTP: a Kafka client may
     /// already batch the publishes it buffers, so the occurrence count is an
     /// upper bound there, see `docs/LIMITATIONS.md`.
@@ -175,10 +175,10 @@ pub struct ThresholdsConfig {
 #[non_exhaustive]
 #[derive(Debug, Clone)]
 pub struct DetectionConfig {
-    /// N+1 detection threshold: minimum repeated similar queries to flag.
+    /// 1+N detection threshold: minimum repeated similar queries to flag.
     pub n_plus_one_threshold: u32,
     /// Largest pause in milliseconds allowed between two consecutive
-    /// occurrences of one N+1 group.
+    /// occurrences of one 1+N group.
     pub window_duration_ms: u64,
     /// Threshold in milliseconds above which an operation is considered slow.
     pub slow_query_threshold_ms: u64,
@@ -195,11 +195,11 @@ pub struct DetectionConfig {
     pub pool_saturation_concurrent_threshold: u32,
     /// Minimum sequential independent sibling calls to flag as serialized.
     pub serialized_min_sequential: u32,
-    /// Sanitizer-aware classification mode for SQL N+1 vs redundant.
+    /// Sanitizer-aware classification mode for SQL 1+N vs redundant.
     /// See [`crate::detect::sanitizer_aware::SanitizerAwareMode`].
     pub sanitizer_aware_classification: crate::detect::sanitizer_aware::SanitizerAwareMode,
     /// Coefficient of variation of per-span durations above which a sanitized
-    /// group reads as N+1 rather than a cached repeat. Raise it on runtimes
+    /// group reads as 1+N rather than a cached repeat. Raise it on runtimes
     /// whose scheduling jitter spreads identical queries past the default.
     pub sanitizer_aware_min_cv: f64,
     /// Resource or span attributes captured to separate deployments, most

@@ -170,7 +170,7 @@ This is what "won't fix / accepted" means. If you do not want this behavior, do 
 
 ## What about the `io_waste_ratio_max` rule?
 
-The `io_waste_ratio_max` rule reads from `green_summary.io_waste_ratio`, which is computed from raw spans, not from the findings list. Acknowledging an N+1 finding does **not** lower the waste ratio, because the underlying I/O operations are still real and still happen.
+The `io_waste_ratio_max` rule reads from `green_summary.io_waste_ratio`, which is computed from raw spans, not from the findings list. Acknowledging a 1+N finding does **not** lower the waste ratio, because the underlying I/O operations are still real and still happen.
 
 This is the expected behavior. An ack means "the team accepted this finding, do not flag it". It does not mean "pretend the I/O work is not happening". The carbon and waste numbers still count the I/O of acked findings. The ack controls the alert routing.
 
@@ -183,7 +183,7 @@ Remove the `expires_at` line and re-commit. PR review captures the decision.
 Run `perf-sentinel analyze --no-acknowledgments --format json | jq '.findings[].signature'`, compare the value to what is in the TOML file. Common causes: the template normalized differently after a code change, the service name changed, the endpoint route was renamed.
 
 **Q: Can I ack a finding by service or by type, with wildcards?**
-No, matching is signature-only in 0.5.17, because wildcards make it too easy to silence categories of finding by accident. If you want to ack 10 N+1 findings on a service, open 10 PRs (or one PR with 10 entries), one signature each.
+No, matching is signature-only in 0.5.17, because wildcards make it too easy to silence categories of finding by accident. If you want to ack 10 1+N findings on a service, open 10 PRs (or one PR with 10 entries), one signature each.
 
 **Q: What if I commit an ack that turns out to be wrong?**
 Revert the commit. The next CI run will re-surface the finding.

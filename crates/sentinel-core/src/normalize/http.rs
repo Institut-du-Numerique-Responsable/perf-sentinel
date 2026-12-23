@@ -119,7 +119,7 @@ fn bytecount(s: &str, target: u8) -> usize {
 /// UUID segments with `{uuid}`, strips query params, and prepends the
 /// method. The callee host is kept in the template for DNS-addressed calls
 /// (`GET user-svc/api/x`) so two calls to the same path on different
-/// backends do not merge into one group and raise a false redundant/N+1
+/// backends do not merge into one group and raise a false redundant/1+N
 /// finding. IP-literal authorities are dropped, so load-balanced replicas
 /// (pods behind one service) still group together.
 #[must_use]

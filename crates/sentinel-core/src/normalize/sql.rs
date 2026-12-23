@@ -186,7 +186,7 @@ fn tokenize(query: &str, dialect: Dialect) -> SqlNormalized {
 ///
 /// A pooled driver emits one per connection checkout, so N checkouts look like
 /// N identical statements. Real work, still counted in the I/O and carbon
-/// figures, but not an N+1: no batching remediation applies.
+/// figures, but not a 1+N: no batching remediation applies.
 #[must_use]
 pub fn is_session_command(template: &str) -> bool {
     // The statement terminator belongs to the text, not to the keyword:
@@ -213,13 +213,13 @@ pub fn is_session_command(template: &str) -> bool {
         "commit" | "rollback" | "savepoint" | "release" | "start" | "set" | "reset" | "discard"
         | "use" | "values(?)" => true,
         // The one stored procedure that is pure connection reset. Any other
-        // `EXEC` is a procedure call, and an N+1 of those is real.
+        // `EXEC` is a procedure call, and a 1+N of those is real.
         "exec" | "execute" => words
             .next()
             .is_some_and(|w| w.eq_ignore_ascii_case("sp_reset_connection")),
         // Bare `BEGIN` and its transaction forms only: `BEGIN pkg.proc(?);
         // END;` is an Oracle anonymous block, the standard shape of a JDBC
-        // `CallableStatement`, and an N+1 of stored-procedure calls is real.
+        // `CallableStatement`, and a 1+N of stored-procedure calls is real.
         // `tran` is the T-SQL abbreviation of `BEGIN TRANSACTION`.
         "begin" => words.next().is_none_or(|w| {
             [
@@ -1271,7 +1271,7 @@ mod tests {
             "UPDATE settings SET value = 'x' WHERE id = 1",
             "DELETE FROM sessions WHERE id = 1",
             // Oracle anonymous block: the JDBC CallableStatement shape, and
-            // the one an N+1 of stored-procedure calls hides behind.
+            // the one a 1+N of stored-procedure calls hides behind.
             "BEGIN order_pkg.load_line(:1, :2); END;",
             // A VALUES table constructor is data, not a ping, whether or not
             // it is spaced off the keyword.

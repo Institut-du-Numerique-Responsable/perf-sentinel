@@ -972,7 +972,7 @@ fn apply_to_report_no_expires_at_permanent() {
 
 #[test]
 fn apply_to_report_reevaluates_quality_gate() {
-    // 1 critical N+1 SQL finding, default config has
+    // 1 critical 1+N SQL finding, default config has
     // n_plus_one_sql_critical_max = 0, so the gate fails before the
     // ack and must pass after.
     let mut findings = vec![make_finding(FindingType::NPlusOneSql, Severity::Critical)];

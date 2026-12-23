@@ -55,7 +55,7 @@ pub const UNMATCHED_ACKNOWLEDGMENT: &str = "unmatched_acknowledgment";
 /// where every number comes from the same pass over the input.
 pub const SNAPSHOT_SCOPE: &str = "snapshot_scope";
 
-/// Stable kind for a batch run that dropped N+1 groups because two
+/// Stable kind for a batch run that dropped 1+N groups because two
 /// consecutive occurrences sat more than `[detection] window_duration_ms`
 /// apart. The message gives the count per event type. The daemon counts
 /// the same drops in `perf_sentinel_n_plus_one_window_dropped_total`.

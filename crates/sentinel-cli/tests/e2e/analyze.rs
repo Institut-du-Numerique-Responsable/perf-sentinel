@@ -70,8 +70,8 @@ fn cli_analyze_reads_fixture_with_findings() {
     );
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
-        stdout.contains("N+1 SQL"),
-        "expected N+1 SQL finding in colored output"
+        stdout.contains("1+N SQL"),
+        "expected 1+N SQL finding in colored output"
     );
 }
 
@@ -232,7 +232,7 @@ fn cli_analyze_detects_redundant_and_critical() {
     let file_path = dir.path().join("mixed_severity.json");
 
     // Build a fixture with:
-    // - 10 N+1 SQL events (different params) -> Critical severity
+    // - 10 1+N SQL events (different params) -> Critical severity
     // - 3 redundant SQL events (same query) -> Info severity
     let mut events = Vec::new();
     for i in 1..=10 {
@@ -293,7 +293,7 @@ fn cli_analyze_detects_redundant_and_critical() {
         .any(|f| f["severity"] == "critical" && f["type"] == "n_plus_one_sql");
     let has_redundant = findings.iter().any(|f| f["type"] == "redundant_sql");
 
-    assert!(has_critical, "should have critical N+1 SQL finding");
+    assert!(has_critical, "should have critical 1+N SQL finding");
     assert!(has_redundant, "should have redundant SQL finding");
 
     for finding in findings {
@@ -718,8 +718,8 @@ fn cli_analyze_otlp_fixture() {
     );
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
-        stdout.contains("N+1 SQL"),
-        "should detect N+1 SQL from OTLP"
+        stdout.contains("1+N SQL"),
+        "should detect 1+N SQL from OTLP"
     );
 }
 
@@ -806,8 +806,8 @@ fn cli_analyze_jaeger_fixture() {
     );
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
-        stdout.contains("N+1 SQL"),
-        "should detect N+1 SQL from Jaeger"
+        stdout.contains("1+N SQL"),
+        "should detect 1+N SQL from Jaeger"
     );
 }
 
@@ -833,8 +833,8 @@ fn cli_analyze_zipkin_fixture() {
     );
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
-        stdout.contains("N+1 SQL"),
-        "should detect N+1 SQL from Zipkin"
+        stdout.contains("1+N SQL"),
+        "should detect 1+N SQL from Zipkin"
     );
 }
 
@@ -1333,7 +1333,7 @@ fn cli_analyze_ingest_tally_reported_without_threshold() {
 
 #[test]
 fn cli_analyze_sort_impact_reorders_and_recurrence_folds() {
-    // The fixture is built so the two orders disagree: one warning n+1 on
+    // The fixture is built so the two orders disagree: one warning 1+N on
     // a single trace (5 avoidable ops) against an info redundant repeated
     // on ten traces (10 in aggregate).
     let fixture = format!(
@@ -1359,7 +1359,7 @@ fn cli_analyze_sort_impact_reorders_and_recurrence_folds() {
         .find(|l| l.trim_start().starts_with('['))
         .expect("a finding block");
     assert!(
-        first_severity.contains("[WARNING]") && first_severity.contains("N+1 SQL"),
+        first_severity.contains("[WARNING]") && first_severity.contains("1+N SQL"),
         "severity order must lead with the worst unitary finding, got: {first_severity}"
     );
 

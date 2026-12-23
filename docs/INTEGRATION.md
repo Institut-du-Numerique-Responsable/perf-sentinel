@@ -37,7 +37,7 @@ Perf Sentinel accepts OpenTelemetry traces via OTLP (gRPC on 4317, HTTP on 4318)
 
 ## Quick start: CI batch analysis
 
-Run Perf Sentinel in your CI pipeline to catch N+1 queries before they reach production. It needs neither a daemon nor Docker: the binary reads a trace file and exits with code 1 when the quality gate fails.
+Run Perf Sentinel in your CI pipeline to catch 1+N queries before they reach production. It needs neither a daemon nor Docker: the binary reads a trace file and exits with code 1 when the quality gate fails.
 
 ### Install
 
@@ -53,7 +53,7 @@ Create `.perf-sentinel.toml` at the project root:
 
 ```toml
 [thresholds]
-n_plus_one_sql_critical_max = 0    # zero tolerance for N+1 SQL
+n_plus_one_sql_critical_max = 0    # zero tolerance for 1+N SQL
 io_waste_ratio_max = 0.30          # max 30% avoidable I/O
 
 [detection]
@@ -191,9 +191,9 @@ Perf Sentinel ingests OTLP, not Datadog's native APM format, and it ships no Dat
 
 Perf Sentinel reads the Datadog resource (`dd.span.Resource`, where dd-trace leaves the obfuscated SQL) natively, so SQL detection works as long as each span keeps a database signal: the stable `db.system.name` (what current receiver versions emit), the older `db.system`, or the dd-trace `db.type` tag. No attribute remapping in the Collector is required. If a Collector version strips all of them, add a `transform` processor that restores one so the gate can fire.
 
-**Caveat on N+1 vs redundant queries.** dd-trace pre-obfuscates SQL (literals are already `?`), so the per-query parameters that distinguish an N+1 from a legitimately repeated query are gone before Perf Sentinel sees them. Under the default `auto` detection mode a real N+1 with uniform query timing may surface as `redundant_sql` rather than `n_plus_one_sql`. Set `[detection] sanitizer_aware_classification = "strict"` to recover high-occurrence cases (3 times the configured `n_plus_one_threshold`, so 15 or more identical queries at the default of 5). Waste and carbon scoring are the same for both finding types.
+**Caveat on 1+N vs redundant queries.** dd-trace pre-obfuscates SQL (literals are already `?`), so the per-query parameters that distinguish a 1+N from a legitimately repeated query are gone before Perf Sentinel sees them. Under the default `auto` detection mode a real 1+N with uniform query timing may surface as `redundant_sql` rather than `n_plus_one_sql`. Set `[detection] sanitizer_aware_classification = "strict"` to recover high-occurrence cases (3 times the configured `n_plus_one_threshold`, so 15 or more identical queries at the default of 5). Waste and carbon scoring are the same for both finding types.
 
-**PHP (Laravel, Symfony) via dd-trace-php.** The same obfuscation caveat applies: a real Laravel or Symfony N+1 can surface as `redundant_sql` under `auto`, so use `sanitizer_aware_classification = "strict"`. The bridge also drops framework signal: the `datadogreceiver` sets a fixed `Datadog` instrumentation scope and maps no `code.*` attributes, so dd-trace-php findings get no framework-aware `suggested_fix` (they fall to `php_generic` or stay unenriched). Laravel/Eloquent and Symfony/Doctrine specific fixes require the native OpenTelemetry PHP instrumentation (`io.opentelemetry.contrib.php.*` scopes), see [INSTRUMENTATION.md](INSTRUMENTATION.md).
+**PHP (Laravel, Symfony) via dd-trace-php.** The same obfuscation caveat applies: a real Laravel or Symfony 1+N can surface as `redundant_sql` under `auto`, so use `sanitizer_aware_classification = "strict"`. The bridge also drops framework signal: the `datadogreceiver` sets a fixed `Datadog` instrumentation scope and maps no `code.*` attributes, so dd-trace-php findings get no framework-aware `suggested_fix` (they fall to `php_generic` or stay unenriched). Laravel/Eloquent and Symfony/Doctrine specific fixes require the native OpenTelemetry PHP instrumentation (`io.opentelemetry.contrib.php.*` scopes), see [INSTRUMENTATION.md](INSTRUMENTATION.md).
 
 Datadog's "OpenTelemetry compliant" wording is often misread. It usually refers to the Datadog Agent ingesting OTLP (inbound, from OTel SDKs), which is the opposite direction. Getting dd-trace data out to an OTLP backend is the Collector path below.
 
@@ -659,7 +659,7 @@ perf-sentinel jaeger-query --endpoint http://jaeger:16686 --service order-svc --
 
 1. **Check span attributes.** Perf Sentinel only processes spans with `db.statement`/`db.query.text` (SQL) or `http.url`/`url.full` (HTTP). Other spans are skipped.
 2. **Check the span kind.** Since 0.11.2 a `SERVER` span carrying an HTTP URL is inbound work, not an outbound call, so it produces no HTTP finding even though the attribute is present. Fleets on legacy semantic conventions, which set `http.url` on the handler span too, lose the calls they used to see this way. An outbound call shows up as a `CLIENT` span on the caller's side.
-3. **Check detection thresholds.** The default N+1 threshold is 5 occurrences of the same normalized template within the same trace. If your trace has fewer than 5 repeated calls, no finding is generated.
+3. **Check detection thresholds.** The default 1+N threshold is 5 occurrences of the same normalized template within the same trace. If your trace has fewer than 5 repeated calls, no finding is generated.
 4. **Check URL normalization.** Perf Sentinel replaces numeric path segments, hex ids and upper-case alphanumeric codes (`K7QX2P`) with `{id}` and UUIDs with `{uuid}`. If your repeated URLs differ only by another string identifier (e.g., `/account/alice`, `/account/bob`), they will not be grouped into the same template.
 
 ### AOT cache error with Java Agent

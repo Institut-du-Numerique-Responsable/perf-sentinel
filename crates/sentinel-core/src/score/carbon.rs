@@ -343,7 +343,7 @@ pub struct CarbonReport {
     pub total: CarbonEstimate,
     /// Estimated CO₂ that could be saved by eliminating I/O waste.
     /// Excludes the embodied term (you can't optimize away manufactured
-    /// silicon by fixing N+1 queries).
+    /// silicon by fixing 1+N queries).
     pub avoidable: CarbonEstimate,
     /// SCI `O = E × I` term: operational emissions from running the workload.
     pub operational_gco2: f64,

@@ -112,7 +112,7 @@ pub struct FamilyCounts {
 }
 
 /// `previous_fixes_count` is absent when the Hub cannot count the previous
-/// period honestly; `before_fix_ops` sums the volume before the N+1 and
+/// period honestly; `before_fix_ops` sums the volume before the 1+N and
 /// redundant fixes only.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -697,7 +697,7 @@ fn check_figures(card: &Card<'_>) -> Result<(), CardError> {
 
 #[derive(PartialEq)]
 enum StoryKind {
-    /// N+1 and redundant: the volume before the fix was avoidable.
+    /// 1+N and redundant: the volume before the fix was avoidable.
     Avoidable,
     Slow,
     /// Fanout, chatty, pool saturation, serialized calls.
@@ -726,7 +726,7 @@ fn check_story_figures(f: &StoryFigures, finding_type: &FindingType) -> Result<(
     if f.before_fix_ops.is_some() && kind != StoryKind::Avoidable {
         return Err(refused(
             "volume_not_avoidable",
-            "only N+1 and redundant findings have an avoidable volume",
+            "only 1+N and redundant findings have an avoidable volume",
         ));
     }
     if f.co2_low_ug.is_some() && f.before_fix_ops.is_none() {

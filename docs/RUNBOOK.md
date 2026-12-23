@@ -124,7 +124,7 @@ sum by (signature, type, severity, service) (
 )
 ```
 
-The query follows the Grafana time picker and asks nothing of the daemon. It has three costs. It stores one line per detection, so a hot N+1 weighs on the log volume the way it weighs on the ring. It carries no acknowledgment state, since a log line never changes once written. And the backend's own query limits (`max_query_length` and `max_query_series` for Loki) bound how far back and how many signatures one query reaches, so check them before counting on a long range. The Hub is the supported path to findings history. This recipe suits a fleet that already pays for log retention.
+The query follows the Grafana time picker and asks nothing of the daemon. It has three costs. It stores one line per detection, so a hot 1+N weighs on the log volume the way it weighs on the ring. It carries no acknowledgment state, since a log line never changes once written. And the backend's own query limits (`max_query_length` and `max_query_series` for Loki) bound how far back and how many signatures one query reaches, so check them before counting on a long range. The Hub is the supported path to findings history. This recipe suits a fleet that already pays for log retention.
 
 **Cross-trace correlations cannot be recovered after the fact.** The archived `Report` carries an empty `correlations` array by construction, and batch `analyze` never produces correlations at all, so a Tempo replay will not rebuild them either. If a correlation matters for an incident, it has to be captured while the daemon still holds it. Once the correlator's rolling window has moved on, that output is gone for good. The exception, from 0.30.0, is a daemon with `[daemon.hub_export]` on and a Hub on PerfSentinelHub 0.6.0 or later: the daemon pushes each pair's active periods as episodes, and the Hub keeps them past the window.
 
@@ -419,7 +419,7 @@ Work top-to-bottom by elimination. Cases 1 and 2 account for the vast majority.
 
 **Common root causes.**
 
-- **N+1 SQL:** ORM lazy loading, or a recent feature iterating a collection without `JOIN FETCH` / `selectinload` / `Include`.
+- **1+N SQL:** ORM lazy loading, or a recent feature iterating a collection without `JOIN FETCH` / `selectinload` / `Include`.
 - **Pool saturation:** connection pool undersized, or a downstream dependency slowed down.
 - **Slow query:** missing index, or a data-volume threshold crossed (what ran in 50 ms at 10 k rows now runs in 2 s at 10 M).
 
@@ -499,9 +499,9 @@ Example output:
 
 **Likely causes.**
 
-1. **Legitimate regression.** A recent change introduced new N+1s or widened the waste ratio. Inspect `findings[]` in the same JSON: `source_endpoint` locates the code path, `pattern.template` shows the normalized SQL/HTTP call, and `pattern.occurrences` tells you how bad.
+1. **Legitimate regression.** A recent change introduced new 1+Ns or widened the waste ratio. Inspect `findings[]` in the same JSON: `source_endpoint` locates the code path, `pattern.template` shows the normalized SQL/HTTP call, and `pattern.occurrences` tells you how bad.
 2. **Threshold too tight.** `.perf-sentinel.toml` may have zero-tolerance limits that fail on any pre-existing finding. For brownfield projects, consider a ratcheting baseline (tighten over time rather than all at once).
-3. **Test data grew.** A larger dataset in integration tests can cross a detection threshold (a 5-occurrence N+1 only fires above a certain iteration count).
+3. **Test data grew.** A larger dataset in integration tests can cross a detection threshold (a 5-occurrence 1+N only fires above a certain iteration count).
 
 **Fix.** Adjust either the code or the threshold, not both under pressure. If the finding is real, fix the code. If the threshold is miscalibrated, update `.perf-sentinel.toml` and commit the change so it's reviewable.
 
@@ -591,7 +591,7 @@ If the annotations are present in the raw output but Grafana doesn't render them
 
 **Likely causes.**
 
-1. **No findings yet.** Exemplars are only set on detection. A zero-findings daemon has none. Drive traffic through a path that triggers an N+1 or slow query.
+1. **No findings yet.** Exemplars are only set on detection. A zero-findings daemon has none. Drive traffic through a path that triggers a 1+N or slow query.
 2. **Prometheus exemplar storage not enabled.** Prometheus must be started with `--enable-feature=exemplar-storage`. Verify on the Prometheus flags page.
 3. **Grafana datasource not linked to Tempo.** In Grafana → Connections → Prometheus datasource → Exemplars, set an exemplar with `datasourceUid` pointing to your Tempo datasource and `labelName: trace_id`.
 4. **`trace_id` sanitized away.** Perf Sentinel strips exemplar values to `[a-zA-Z0-9_-]` and truncates to 64 chars. Unusual trace ID formats (UUIDs with braces, custom encodings) may be mangled. See `sanitize_exemplar_value` in `report/metrics.rs`.
@@ -708,7 +708,7 @@ curl -s http://perf-sentinel:4318/api/export/report | jq -r '.warning_details[].
 
 - Kubernetes `restartPolicy: Always` + memory limit headroom above observed peak RSS.
 - Alert on `perf_sentinel_active_traces` approaching `max_active_traces`. Rising pressure often precedes OOM.
-- For HA, run multiple replicas only behind trace-aware routing (consistent hashing by `trace_id` in the OTel Collector `loadbalancingexporter`). A round-robin Service splits one trace's spans across pods, which silently degrades N+1 detection. Each replica keeps independent state and there is no cross-replica correlation, so the gain is redundancy against a single-instance failure, not shared analysis.
+- For HA, run multiple replicas only behind trace-aware routing (consistent hashing by `trace_id` in the OTel Collector `loadbalancingexporter`). A round-robin Service splits one trace's spans across pods, which silently degrades 1+N detection. Each replica keeps independent state and there is no cross-replica correlation, so the gain is redundancy against a single-instance failure, not shared analysis.
 - Collection continuity matters for `disclose`: every restart leaves a gap in the archived windows that feed the carbon disclosure. Persist the archive (StatefulSet mode with `persistence.enabled`) so downtime does not leave gaps in the disclosure history. With more than one replica each pod writes its own archive to its own PVC, so `disclose` must be run per pod and the outputs reconciled.
 
 ---
@@ -852,7 +852,7 @@ values such as counts.
   memory. A 404 alone means the traces left retention since the search.
 
 - `n_plus_one_window_dropped` (**per run**, batch only): the run dropped
-  N+1 groups because two consecutive occurrences sat more than
+  1+N groups because two consecutive occurrences sat more than
   `[detection] window_duration_ms` apart. The message gives the count
   per event type. Either a loop pauses between iterations, on a remote
   call for instance, or one query is repeated by unrelated steps of a

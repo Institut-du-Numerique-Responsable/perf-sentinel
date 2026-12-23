@@ -640,7 +640,7 @@ impl CulpritIndex {
         out
     }
 
-    /// N+1 and chatty: matched on template and grouping, no detector rerun.
+    /// 1+N and chatty: matched on template and grouping, no detector rerun.
     fn add_template_matched<'a>(&self, trace: &'a Trace, out: &mut BTreeMap<String, Vec<&'a str>>) {
         for (trace_id, browser_key, finding_type, template, grouping) in &self.direct {
             if trace_id != &trace.trace_id {

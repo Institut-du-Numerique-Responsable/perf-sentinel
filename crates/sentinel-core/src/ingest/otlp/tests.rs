@@ -577,7 +577,7 @@ fn datadog_cloud_sql_engine_classifies_as_sql() {
 #[test]
 fn datadog_resource_whitespace_is_trimmed_in_target() {
     // Stray collector whitespace around the resource must be trimmed so
-    // repeated queries do not fragment into separate N+1 groups.
+    // repeated queries do not fragment into separate 1+N groups.
     let span = make_bare_span(
         &[9; 8],
         vec![
@@ -2166,7 +2166,7 @@ fn repeated_unnamed_publishes_are_an_n_plus_one() {
     let finding = findings
         .iter()
         .find(|f| f.finding_type == crate::detect::FindingType::NPlusOneMessaging)
-        .expect("an N+1 on the publish loop");
+        .expect("a 1+N on the publish loop");
     assert_eq!(finding.pattern.template, "pulsar orders");
     assert_eq!(finding.pattern.occurrences, 6);
     assert_eq!(finding.source_endpoint, "/orders");

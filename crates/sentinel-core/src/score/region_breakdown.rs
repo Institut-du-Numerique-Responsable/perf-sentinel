@@ -383,7 +383,7 @@ pub(super) fn finalize_carbon_report(
     // Avoidable CO₂ via region-blind ratio. Numerator and denominator both
     // exclude the unknown bucket (operational_gco2 already excludes it).
     // Embodied is NOT included in avoidable: hardware emissions are fixed
-    // regardless of whether the application does N+1 queries.
+    // regardless of whether the application does 1+N queries.
     let accounted_io_ops = total_io_ops.saturating_sub(unknown_ops);
     let ratio = avoidable_share(1.0, avoidable_io_ops, accounted_io_ops);
     let avoidable = operational.scaled(ratio);

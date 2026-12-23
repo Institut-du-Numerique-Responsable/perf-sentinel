@@ -291,7 +291,7 @@ impl WindowMetrics {
     }
 }
 
-/// Period-summed avoidable energy/carbon for one N+1 threshold tier.
+/// Period-summed avoidable energy/carbon for one 1+N threshold tier.
 /// `threshold` reconciled by `max` across windows. `avoidable_kg` in kg.
 #[derive(Default, Serialize, Deserialize)]
 struct WasteTierAccumulator {

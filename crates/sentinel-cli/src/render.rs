@@ -236,7 +236,7 @@ const fn intensity_source_label(source: IntensitySource) -> &'static str {
 }
 
 /// Per-span timing statistics of a finding's pattern, as one line, or
-/// `None` when the detector populated none of the three (only n+1 and
+/// `None` when the detector populated none of the three (only 1+N and
 /// slow do). Shared with the TUI so the two terminal surfaces cannot
 /// drift from each other. Same three figures as the dashboard, and the
 /// coefficient of variation reads identically there (`cv_x1000` is
@@ -274,7 +274,7 @@ fn format_duration_us(us: u64) -> String {
 }
 
 /// How a finding's type was decided, for the surfaces that show it.
-/// `None` outside the n+1 family, where the question does not arise.
+/// `None` outside the 1+N family, where the question does not arise.
 pub(crate) fn classification_label(
     finding: &sentinel_core::detect::Finding,
 ) -> Option<&'static str> {

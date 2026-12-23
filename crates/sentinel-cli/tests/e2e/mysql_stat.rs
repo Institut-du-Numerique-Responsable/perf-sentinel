@@ -68,7 +68,7 @@ fn cli_mysql_stat_json_output_has_stable_ranking_order() {
 
 #[test]
 fn cli_mysql_stat_traces_cross_reference_sets_marker() {
-    // Build a trace file whose N+1 finding template matches the fixture's
+    // Build a trace file whose 1+N finding template matches the fixture's
     // first digest (`SELECT * FROM `order_item` WHERE `order_id` = ?`).
     let dir = tempfile::tempdir().expect("tempdir");
     let traces_path = dir.path().join("traces.json");

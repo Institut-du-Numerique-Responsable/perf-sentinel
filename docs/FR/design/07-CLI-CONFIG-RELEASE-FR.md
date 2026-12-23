@@ -14,7 +14,7 @@ Le flag `--format` offre un contrôle explicite sur le format de sortie : `text`
 
 ### Explain : vue arborescente par trace
 
-`perf-sentinel explain --input FILE --trace-id ID` construit un arbre à partir des relations `parent_span_id` et annote les findings en ligne. Il exécute uniquement les détecteurs par trace (N+1, redondant, lent, fanout). Les findings cross-trace par percentile ne sont pas inclus.
+`perf-sentinel explain --input FILE --trace-id ID` construit un arbre à partir des relations `parent_span_id` et annote les findings en ligne. Il exécute uniquement les détecteurs par trace (1+N, redondant, lent, fanout). Les findings cross-trace par percentile ne sont pas inclus.
 
 Formats de sortie : `--format text` (arbre coloré avec caractères Unicode de tracé de cadres, défaut) ou `--format json` (structure JSON imbriquée). Les deux incluent une garde `MAX_TREE_DEPTH` de 256 niveaux pour éviter un débordement de pile sur les traces profondément imbriquées.
 
@@ -497,7 +497,7 @@ Compare deux jeux de traces et émet un rapport delta. Cas d'usage principal : i
 
 ### Tuple d'identité
 
-Les findings sont appariés entre les runs via le tuple `(finding_type, service, source_endpoint, pattern.template)`. Les templates sont normalisés au moment de la détection donc l'égalité directe suffit, pas de re-normalisation au moment du diff. Quand le même tuple d'identité apparaît plusieurs fois dans un run (par exemple un template N+1 qui déclenche sur plusieurs traces), le moteur de diff fusionne les doublons en gardant celui de pire sévérité. Cela évite de traiter une différence de comptage pour le même template comme un changement de sévérité.
+Les findings sont appariés entre les runs via le tuple `(finding_type, service, source_endpoint, pattern.template)`. Les templates sont normalisés au moment de la détection donc l'égalité directe suffit, pas de re-normalisation au moment du diff. Quand le même tuple d'identité apparaît plusieurs fois dans un run (par exemple un template 1+N qui déclenche sur plusieurs traces), le moteur de diff fusionne les doublons en gardant celui de pire sévérité. Cela évite de traiter une différence de comptage pour le même template comme un changement de sévérité.
 
 ### Sections de sortie
 
@@ -522,7 +522,7 @@ Le quality gate `analyze --ci` n'est pas dupliqué sur `diff` : le diff lui-mêm
 
 `report/interpret.rs` transforme deux métriques brutes en une étiquette `healthy | moderate | high | critical`. Les étiquettes sont une aide au rendu, mais trois des seuils derrière elles ne sont pas arbitraires, et la différence compte pour qui serait tenté de les régler.
 
-- `IIS_HIGH` (5.0) est égal par choix au `n_plus_one_threshold` par défaut du détecteur N+1, et un test garde-fou garde les deux valeurs ensemble. Elles ne comptent pas la même chose : l'IIS fait la moyenne de toutes les opérations d'I/O par requête, le détecteur compte les répétitions d'un même gabarit normalisé, donc un IIS de 5 n'implique pas un finding N+1.
+- `IIS_HIGH` (5.0) est égal par choix au `n_plus_one_threshold` par défaut du détecteur 1+N, et un test garde-fou garde les deux valeurs ensemble. Elles ne comptent pas la même chose : l'IIS fait la moyenne de toutes les opérations d'I/O par requête, le détecteur compte les répétitions d'un même gabarit normalisé, donc un IIS de 5 n'implique pas un finding 1+N.
 - `IIS_CRITICAL` (10.0) est mécaniquement ancré sur `detect::n_plus_one::CRITICAL_OCCURRENCE_THRESHOLD`, avec un test garde-fou qui casse le build si l'une des deux valeurs bouge sans l'autre.
 - `IIS_MODERATE` (2.0) est une règle empirique, pas une mesure : l'intuition qu'un endpoint CRUD typique fait une ou deux opérations d'I/O par requête. Attendez-vous à y voir beaucoup d'endpoints légitimes.
 - `WASTE_RATIO_HIGH` (0.30) est ancré sur l'`io_waste_ratio_max` par défaut, pas sur la valeur configurée par l'opérateur. La gate est une politique utilisateur, l'interprétation est une heuristique fixe, et un lecteur qui compare deux rapports a besoin que le second veuille dire la même chose dans les deux.

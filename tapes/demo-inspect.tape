@@ -28,7 +28,7 @@
 # detail-panel view with scrolling. Positions below are in the impact
 # ranking the list opens on, not the trace-id order above:
 #   - main.png           : position 0, the costliest trace
-#                          (N+1 SQL, CRITICAL red)
+#                          (1+N SQL, CRITICAL red)
 #   - detail.png         : position 6 (fanout, WARNING yellow) with the
 #                          detail panel active via Tab Tab,
 #                          scroll_offset = 0 (top of tree)

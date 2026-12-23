@@ -95,7 +95,7 @@ fn otlp_span(
 }
 
 /// The `ExportTraceServiceRequest` the stub serves for `/api/traces/{id}`:
-/// one routed root over six sibling SELECTs, the n+1 shape the jaeger
+/// one routed root over six sibling SELECTs, the 1+N shape the jaeger
 /// fixture carries. Hand-encoded because the CLI test crate has no prost
 /// dependency to build it from the generated types.
 fn otlp_trace_body() -> Vec<u8> {

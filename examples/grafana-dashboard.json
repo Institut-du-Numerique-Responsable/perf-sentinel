@@ -276,7 +276,7 @@
     },
     {
       "title": "Top 10 finding types by severity",
-      "description": "A finding is one detected inefficiency, for example an N+1 loop (the same query repeated once per row instead of a single batched one). This ranks the most frequent types by severity over the selected time range.\n\nRising counts mean new traffic reaching an unoptimised path, or a recent deploy that regressed.",
+      "description": "A finding is one detected inefficiency, for example a 1+N loop (the same query repeated once per row instead of a single batched one). This ranks the most frequent types by severity over the selected time range.\n\nRising counts mean new traffic reaching an unoptimised path, or a recent deploy that regressed.",
       "type": "bargauge",
       "gridPos": {
         "h": 8,
@@ -304,21 +304,21 @@
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_sql(.*)$",
-            "renamePattern": "N+1 SQL$1"
+            "renamePattern": "1+N SQL$1"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_http(.*)$",
-            "renamePattern": "N+1 HTTP$1"
+            "renamePattern": "1+N HTTP$1"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_messaging(.*)$",
-            "renamePattern": "N+1 messaging$1"
+            "renamePattern": "1+N messaging$1"
           }
         },
         {
@@ -417,7 +417,7 @@
     },
     {
       "title": "I/O waste ratio",
-      "description": "Share of I/O operations attributed to avoidable anti-patterns over the selected time range: `perf_sentinel_service_avoidable_io_ops_total` divided by `perf_sentinel_service_analyzed_io_ops_total`.\n\nServices past the 128-service cap fold into service=\"_other\", (service, grouping) pairs past the 512-pair cap into grouping=\"_other\", and both counters are silent when green scoring is off.\n\nThe numerator counts repeats beyond the first call for N+1 SQL, N+1 HTTP, N+1 messaging, Redundant SQL and Redundant HTTP. Slow spans, Chatty service, Excessive fanout, Serialized calls and Pool saturation are necessary operations and add nothing.",
+      "description": "Share of I/O operations attributed to avoidable anti-patterns over the selected time range: `perf_sentinel_service_avoidable_io_ops_total` divided by `perf_sentinel_service_analyzed_io_ops_total`.\n\nServices past the 128-service cap fold into service=\"_other\", (service, grouping) pairs past the 512-pair cap into grouping=\"_other\", and both counters are silent when green scoring is off.\n\nThe numerator counts repeats beyond the first call for 1+N SQL, 1+N HTTP, 1+N messaging, Redundant SQL and Redundant HTTP. Slow spans, Chatty service, Excessive fanout, Serialized calls and Pool saturation are necessary operations and add nothing.",
       "type": "gauge",
       "gridPos": {
         "h": 8,
@@ -532,21 +532,21 @@
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_sql(.*)$",
-            "renamePattern": "N+1 SQL$1"
+            "renamePattern": "1+N SQL$1"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_http(.*)$",
-            "renamePattern": "N+1 HTTP$1"
+            "renamePattern": "1+N HTTP$1"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_messaging(.*)$",
-            "renamePattern": "N+1 messaging$1"
+            "renamePattern": "1+N messaging$1"
           }
         },
         {
@@ -693,7 +693,7 @@
     },
     {
       "title": "Avoidable I/O ops rate",
-      "description": "Operations per second the analyzer marked as avoidable, meaning the same result could have been obtained with fewer calls, read from `perf_sentinel_service_avoidable_io_ops_total`. Unlike the cumulative waste ratio it reacts immediately, so an optimisation PR landing shows here.\n\nFed by N+1 SQL, N+1 HTTP, N+1 messaging, Redundant SQL and Redundant HTTP, one avoidable operation per repeat beyond the first call.\n\nA rise under a flat findings rate means an existing pattern grew, with more repeats per trace.",
+      "description": "Operations per second the analyzer marked as avoidable, meaning the same result could have been obtained with fewer calls, read from `perf_sentinel_service_avoidable_io_ops_total`. Unlike the cumulative waste ratio it reacts immediately, so an optimisation PR landing shows here.\n\nFed by 1+N SQL, 1+N HTTP, 1+N messaging, Redundant SQL and Redundant HTTP, one avoidable operation per repeat beyond the first call.\n\nA rise under a flat findings rate means an existing pattern grew, with more repeats per trace.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -752,21 +752,21 @@
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_sql(.*)$",
-            "renamePattern": "N+1 SQL$1"
+            "renamePattern": "1+N SQL$1"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_http(.*)$",
-            "renamePattern": "N+1 HTTP$1"
+            "renamePattern": "1+N HTTP$1"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_messaging(.*)$",
-            "renamePattern": "N+1 messaging$1"
+            "renamePattern": "1+N messaging$1"
           }
         },
         {
@@ -878,15 +878,15 @@
                     "type": "value",
                     "options": {
                       "n_plus_one_sql": {
-                        "text": "N+1 SQL",
+                        "text": "1+N SQL",
                         "index": 0
                       },
                       "n_plus_one_http": {
-                        "text": "N+1 HTTP",
+                        "text": "1+N HTTP",
                         "index": 1
                       },
                       "n_plus_one_messaging": {
-                        "text": "N+1 messaging",
+                        "text": "1+N messaging",
                         "index": 2
                       },
                       "redundant_sql": {
@@ -1778,7 +1778,7 @@
     },
     {
       "title": "Average power (W)",
-      "description": "Average electrical power attributed to the analysed workload, the rate of the energy counter `perf_sentinel_scored_energy_kwh_total`. Depending on configuration it is measured (an agent reading real power) or modelled from operation counts, the energy source line of `query monitor` and the HTML report says which. It covers each service's own host for the operations it issues (CPU, memory, network stack), never the database, broker or downstream service it calls: their hosts are in it only when a database or broker host source is configured. Idle servers and storage are never in it.\n\nScoring windows do not all last the same time, so the per-window gauge `perf_sentinel_energy_kwh` reads as energy per batch, not as power: this panel derives it from the counter instead. Per-service and per-region detail is kept off /metrics and lives in the query monitor.\n\nThe avoidable series is the share of it attributed to avoidable I/O ops (N+1 and redundant calls, the waste ratio's numerator) in proportion to their operation count, from the same scoring windows: `perf_sentinel_scored_avoidable_energy_kwh_total` (since 0.48.0). It is an attributional share, not the energy a fix would save: idle power drops only when the freed capacity is handed back. It has the same scope, so without a database or broker host source it leaves out the work those calls cause on the database and the broker.\n\nA central estimate: the energy is trusted to about a factor of ten either way on the uncalibrated I/O proxy, a factor of two or better once calibrated or measured (docs/METHODOLOGY.md, Carbon bounds).",
+      "description": "Average electrical power attributed to the analysed workload, the rate of the energy counter `perf_sentinel_scored_energy_kwh_total`. Depending on configuration it is measured (an agent reading real power) or modelled from operation counts, the energy source line of `query monitor` and the HTML report says which. It covers each service's own host for the operations it issues (CPU, memory, network stack), never the database, broker or downstream service it calls: their hosts are in it only when a database or broker host source is configured. Idle servers and storage are never in it.\n\nScoring windows do not all last the same time, so the per-window gauge `perf_sentinel_energy_kwh` reads as energy per batch, not as power: this panel derives it from the counter instead. Per-service and per-region detail is kept off /metrics and lives in the query monitor.\n\nThe avoidable series is the share of it attributed to avoidable I/O ops (1+N and redundant calls, the waste ratio's numerator) in proportion to their operation count, from the same scoring windows: `perf_sentinel_scored_avoidable_energy_kwh_total` (since 0.48.0). It is an attributional share, not the energy a fix would save: idle power drops only when the freed capacity is handed back. It has the same scope, so without a database or broker host source it leaves out the work those calls cause on the database and the broker.\n\nA central estimate: the energy is trusted to about a factor of ten either way on the uncalibrated I/O proxy, a factor of two or better once calibrated or measured (docs/METHODOLOGY.md, Carbon bounds).",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1817,7 +1817,7 @@
     },
     {
       "title": "Carbon per hour (gCO2e/h)",
-      "description": "Operational emissions per hour, the rate of the counter `perf_sentinel_scored_carbon_gco2_total`, summed across regions: energy multiplied by the local grid intensity. When a database or broker host source is configured, it includes their host carbon counted in the totals.\n\nIt moves with the grid as well as the workload, so a drop can be a cleaner hour rather than an optimisation. Manufacturing emissions are excluded.\n\nThe avoidable series is the share of it attributed to avoidable I/O ops (N+1 and redundant calls, the waste ratio's numerator) in proportion to their operation count, from the same scoring windows: `perf_sentinel_scored_avoidable_carbon_gco2_total` (since 0.48.0). It is an attributional share, not the carbon a fix would save: idle power drops only when the freed capacity is handed back. It has the same scope, so without a database or broker host source it leaves out the work those calls cause on the database and the broker.\n\nA central estimate: the `co2` block of the JSON report bounds it term by term (energy, PUE, grid intensity), up to about a factor of ten either way on the uncalibrated I/O proxy (docs/METHODOLOGY.md, Carbon bounds).",
+      "description": "Operational emissions per hour, the rate of the counter `perf_sentinel_scored_carbon_gco2_total`, summed across regions: energy multiplied by the local grid intensity. When a database or broker host source is configured, it includes their host carbon counted in the totals.\n\nIt moves with the grid as well as the workload, so a drop can be a cleaner hour rather than an optimisation. Manufacturing emissions are excluded.\n\nThe avoidable series is the share of it attributed to avoidable I/O ops (1+N and redundant calls, the waste ratio's numerator) in proportion to their operation count, from the same scoring windows: `perf_sentinel_scored_avoidable_carbon_gco2_total` (since 0.48.0). It is an attributional share, not the carbon a fix would save: idle power drops only when the freed capacity is handed back. It has the same scope, so without a database or broker host source it leaves out the work those calls cause on the database and the broker.\n\nA central estimate: the `co2` block of the JSON report bounds it term by term (energy, PUE, grid intensity), up to about a factor of ten either way on the uncalibrated I/O proxy (docs/METHODOLOGY.md, Carbon bounds).",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1856,7 +1856,7 @@
     },
     {
       "title": "Energy over the selected range (kWh)",
-      "description": "Electricity attributed to the analysed workload. Same scope as Average power: each service's own host, the database and broker hosts only when a host source is configured, never idle servers or storage. Summed over the time range picked at the top of the dashboard, every scoring window counted once. `increase()` over the running counter survives daemon restarts, where summing the per-window gauge `perf_sentinel_energy_kwh` would count a window once per scrape. No data on a range that predates the counter.\n\nThe avoidable series is the share of it attributed to avoidable I/O ops (N+1 and redundant calls, the waste ratio's numerator) in proportion to their operation count, from the same scoring windows: `perf_sentinel_scored_avoidable_energy_kwh_total` (since 0.48.0). It is an attributional share, not the energy a fix would save: idle power drops only when the freed capacity is handed back. It has the same scope, so without a database or broker host source it leaves out the work those calls cause on the database and the broker.\n\nA central estimate: the energy is trusted to about a factor of ten either way on the uncalibrated I/O proxy, a factor of two or better once calibrated or measured (docs/METHODOLOGY.md, Carbon bounds).",
+      "description": "Electricity attributed to the analysed workload. Same scope as Average power: each service's own host, the database and broker hosts only when a host source is configured, never idle servers or storage. Summed over the time range picked at the top of the dashboard, every scoring window counted once. `increase()` over the running counter survives daemon restarts, where summing the per-window gauge `perf_sentinel_energy_kwh` would count a window once per scrape. No data on a range that predates the counter.\n\nThe avoidable series is the share of it attributed to avoidable I/O ops (1+N and redundant calls, the waste ratio's numerator) in proportion to their operation count, from the same scoring windows: `perf_sentinel_scored_avoidable_energy_kwh_total` (since 0.48.0). It is an attributional share, not the energy a fix would save: idle power drops only when the freed capacity is handed back. It has the same scope, so without a database or broker host source it leaves out the work those calls cause on the database and the broker.\n\nA central estimate: the energy is trusted to about a factor of ten either way on the uncalibrated I/O proxy, a factor of two or better once calibrated or measured (docs/METHODOLOGY.md, Carbon bounds).",
       "type": "stat",
       "gridPos": {
         "h": 6,
@@ -1890,7 +1890,7 @@
     },
     {
       "title": "Carbon over the selected range (gCO2e)",
-      "description": "Operational carbon of the analysed workload, embodied and network transport excluded. When a database or broker host source is configured, it includes their host carbon counted in the totals. Summed over the time range picked at the top of the dashboard, every scoring window counted once. `increase()` over the running counter survives daemon restarts, where summing the per-window gauge `perf_sentinel_carbon_gco2` would count a window once per scrape. No data on a range that predates the counter.\n\nThe avoidable series is the share of it attributed to avoidable I/O ops (N+1 and redundant calls, the waste ratio's numerator) in proportion to their operation count, from the same scoring windows: `perf_sentinel_scored_avoidable_carbon_gco2_total` (since 0.48.0). It is an attributional share, not the carbon a fix would save: idle power drops only when the freed capacity is handed back. It has the same scope, so without a database or broker host source it leaves out the work those calls cause on the database and the broker.\n\nA central estimate: the `co2` block of the JSON report bounds it term by term (energy, PUE, grid intensity), up to about a factor of ten either way on the uncalibrated I/O proxy (docs/METHODOLOGY.md, Carbon bounds).",
+      "description": "Operational carbon of the analysed workload, embodied and network transport excluded. When a database or broker host source is configured, it includes their host carbon counted in the totals. Summed over the time range picked at the top of the dashboard, every scoring window counted once. `increase()` over the running counter survives daemon restarts, where summing the per-window gauge `perf_sentinel_carbon_gco2` would count a window once per scrape. No data on a range that predates the counter.\n\nThe avoidable series is the share of it attributed to avoidable I/O ops (1+N and redundant calls, the waste ratio's numerator) in proportion to their operation count, from the same scoring windows: `perf_sentinel_scored_avoidable_carbon_gco2_total` (since 0.48.0). It is an attributional share, not the carbon a fix would save: idle power drops only when the freed capacity is handed back. It has the same scope, so without a database or broker host source it leaves out the work those calls cause on the database and the broker.\n\nA central estimate: the `co2` block of the JSON report bounds it term by term (energy, PUE, grid intensity), up to about a factor of ten either way on the uncalibrated I/O proxy (docs/METHODOLOGY.md, Carbon bounds).",
       "type": "stat",
       "gridPos": {
         "h": 6,

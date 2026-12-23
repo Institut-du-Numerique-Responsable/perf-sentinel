@@ -314,7 +314,7 @@ pub(crate) enum Commands {
     },
 
     /// Explain a specific trace: tree view with findings annotated inline.
-    /// Span-anchored detections (N+1, redundant, slow, fanout) land on
+    /// Span-anchored detections (1+N, redundant, slow, fanout) land on
     /// their offending spans. Trace-level detections (chatty service,
     /// pool saturation, serialized calls) are rendered in a dedicated
     /// header section above the span tree. Cross-trace percentile

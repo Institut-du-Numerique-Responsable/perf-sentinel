@@ -154,8 +154,8 @@ fn mixed_fixture_detects_all_patterns() {
         .filter(|f| f.finding_type == FindingType::RedundantSql)
         .count();
 
-    assert_eq!(n1_sql, 1, "expected 1 N+1 SQL finding");
-    assert_eq!(n1_http, 1, "expected 1 N+1 HTTP finding");
+    assert_eq!(n1_sql, 1, "expected 1 1+N SQL finding");
+    assert_eq!(n1_http, 1, "expected 1 1+N HTTP finding");
     assert_eq!(redundant_sql, 1, "expected 1 redundant SQL finding");
 
     // Green summary should reflect avoidable ops
@@ -356,7 +356,7 @@ fn pipeline_unknown_region_emits_zero_operational() {
 fn slow_and_n_plus_one_coexist_in_mixed_fixture() {
     let config = Config::default();
     let events = load_fixture("mixed.json");
-    // mixed.json has N+1 SQL, N+1 HTTP, redundant SQL, no slow queries (durations are low)
+    // mixed.json has 1+N SQL, 1+N HTTP, redundant SQL, no slow queries (durations are low)
     let report = pipeline::analyze(events, &config);
 
     let slow_count = report
@@ -369,10 +369,10 @@ fn slow_and_n_plus_one_coexist_in_mixed_fixture() {
     // mixed.json events have duration_us 800-14000, below 500ms threshold
     assert_eq!(slow_count, 0, "mixed.json should have no slow findings");
 
-    // But N+1 and redundant should still be detected
+    // But 1+N and redundant should still be detected
     assert!(
         report.findings.len() >= 3,
-        "mixed.json should have N+1 SQL, N+1 HTTP, and redundant SQL"
+        "mixed.json should have 1+N SQL, 1+N HTTP, and redundant SQL"
     );
 }
 
@@ -445,7 +445,7 @@ fn otlp_fixture_auto_detected_and_analyzed() {
         .iter()
         .filter(|f| f.finding_type == FindingType::NPlusOneSql)
         .count();
-    assert_eq!(n1, 1, "OTLP fixture should detect N+1 SQL");
+    assert_eq!(n1, 1, "OTLP fixture should detect 1+N SQL");
 }
 
 #[test]
@@ -462,7 +462,7 @@ fn otlp_ndjson_fixture_ingests_all_lines() {
         .iter()
         .filter(|f| f.finding_type == FindingType::NPlusOneSql)
         .count();
-    assert_eq!(n1, 1, "first NDJSON line should detect N+1 SQL");
+    assert_eq!(n1, 1, "first NDJSON line should detect 1+N SQL");
 }
 
 #[test]
@@ -476,7 +476,7 @@ fn jaeger_fixture_auto_detected_and_analyzed() {
         .iter()
         .filter(|f| f.finding_type == FindingType::NPlusOneSql)
         .count();
-    assert_eq!(n1, 1, "Jaeger fixture should detect N+1 SQL");
+    assert_eq!(n1, 1, "Jaeger fixture should detect 1+N SQL");
 }
 
 #[test]
@@ -490,7 +490,7 @@ fn zipkin_fixture_auto_detected_and_analyzed() {
         .iter()
         .filter(|f| f.finding_type == FindingType::NPlusOneSql)
         .count();
-    assert_eq!(n1, 1, "Zipkin fixture should detect N+1 SQL");
+    assert_eq!(n1, 1, "Zipkin fixture should detect 1+N SQL");
 }
 
 #[test]
@@ -1193,7 +1193,7 @@ fn messaging_chain_detects_publish_loop_and_keeps_traces_separate() {
         .collect();
     assert!(
         kinds.contains(&"n_plus_one_messaging"),
-        "five publishes to one topic are an N+1: {kinds:?}"
+        "five publishes to one topic are a 1+N: {kinds:?}"
     );
 }
 

@@ -255,7 +255,7 @@ pub struct MetricsState {
     pub trace_events_dropped_total: IntCounter,
     /// New keys refused by the cross-batch slow window's key cap.
     pub slow_window_keys_refused_total: IntCounter,
-    /// N+1 groups dropped because two consecutive occurrences sat more
+    /// 1+N groups dropped because two consecutive occurrences sat more
     /// than `[detection] window_duration_ms` apart, labeled by event type.
     pub n_plus_one_window_dropped_total: IntCounterVec,
     /// Cumulative I/O ops per service. Labeled with the
@@ -1100,7 +1100,7 @@ impl MetricsState {
         let n_plus_one_window_dropped_total = register_int_counter_vec(
             &registry,
             "perf_sentinel_n_plus_one_window_dropped_total",
-            "N+1 groups dropped because two consecutive occurrences were further apart than window_duration_ms, by event type",
+            "1+N groups dropped because two consecutive occurrences were further apart than window_duration_ms, by event type",
             &["type"],
         );
         for (event_type, _) in crate::detect::WindowDrops::default().by_type() {

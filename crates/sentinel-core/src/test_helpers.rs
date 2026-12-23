@@ -233,7 +233,7 @@ pub fn ts_at(total_ms: usize) -> String {
 
 /// Build `count` SQL events with the same template and different
 /// `order_id` params, spaced `stride_ms` milliseconds apart starting
-/// from `14:32:01`. Used to construct N+1-style test fixtures with
+/// from `14:32:01`. Used to construct 1+N-style test fixtures with
 /// arbitrary cardinality and timing.
 pub fn make_sql_series_events_with_stride(count: i32, stride_ms: i32) -> Vec<SpanEvent> {
     (1..=count)
@@ -254,14 +254,14 @@ pub fn make_sql_series_events(count: i32) -> Vec<SpanEvent> {
     make_sql_series_events_with_stride(count, 50)
 }
 
-/// Build 6 SQL events that trigger an N+1 finding (same template,
+/// Build 6 SQL events that trigger a 1+N finding (same template,
 /// different `order_id` params, within the default 500ms window).
 /// Reused across pipeline, score, and `quality_gate` tests.
 pub fn make_n_plus_one_events() -> Vec<SpanEvent> {
     make_sql_series_events(6)
 }
 
-/// Build `count` SQL events that simulate an OpenTelemetry-sanitized N+1:
+/// Build `count` SQL events that simulate an OpenTelemetry-sanitized 1+N:
 /// every span shares the template `SELECT * FROM order_items WHERE
 /// order_id = ?` with the literal already collapsed to `?`. The optional
 /// `scope` is attached as the `instrumentation_scopes` chain on every

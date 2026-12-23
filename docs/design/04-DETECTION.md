@@ -1,6 +1,6 @@
 # Detection algorithms
 
-Detection is the fourth pipeline stage. It analyzes correlated traces to identify seven types of anti-patterns: N+1 queries, redundant calls, slow operations, excessive fanout, chatty services, connection pool saturation and serialized-but-parallelizable calls.
+Detection is the fourth pipeline stage. It analyzes correlated traces to identify seven types of anti-patterns: 1+N queries, redundant calls, slow operations, excessive fanout, chatty services, connection pool saturation and serialized-but-parallelizable calls.
 
 ## Thresholds are judgements
 
@@ -11,7 +11,7 @@ The numeric defaults of `[detection]` (`n_plus_one_threshold`, `slow_query_thres
 All three detectors group spans by a composite key. The spans live in the `Trace` struct, which outlives the detector function, so we can borrow from the spans instead of cloning:
 
 ```rust
-// N+1: group by (event_type, template)
+// 1+N: group by (event_type, template)
 HashMap<(&EventType, &str), Vec<usize>>
 
 // Redundant: group by (event_type, template, params)
@@ -25,7 +25,7 @@ The values are `Vec<usize>`: indices into `trace.spans` rather than cloned spans
 
 For a trace with 50 spans, each having a 40-character template string, borrowed keys save 50 × 40 = 2,000 bytes of String allocations per grouping pass.
 
-## N+1 detection
+## 1+N detection
 
 ### Algorithm
 
@@ -33,7 +33,7 @@ For a trace with 50 spans, each having a 40-character template string, borrowed 
 1. Group spans by `(&EventType, &str template)`
 2. Skip groups with fewer than `threshold` occurrences (default 5)
 3. Count distinct parameter sets via `HashSet<&[String]>`
-4. Skip groups with fewer than `threshold` distinct params (same params = redundant, not N+1)
+4. Skip groups with fewer than `threshold` distinct params (same params = redundant, not 1+N)
 5. Sort the occurrences by start and measure each pause, from the latest end seen so far to the next start, in microseconds (an overlap is a pause of 0)
 6. Skip groups where one pause exceeds `window_limit_ms` (`[detection] window_duration_ms`, default 500 ms), counting them per event type
 7. Assign severity: Critical if >= 10 occurrences, Warning otherwise
@@ -130,14 +130,14 @@ OpenTelemetry agents and database drivers collapse SQL literals to placeholder t
 The heuristic in `crates/sentinel-core/src/detect/sanitizer_aware.rs` recovers the correct classification via five signals, evaluated in order:
 
 1. `looks_sanitized`: every span has a recognized placeholder in its template (`?`, `$?`, `%s`, `@alpha`, `:alpha`) and an empty `params` vector. See `template_has_placeholder` in `sanitizer_aware.rs` for the full list. Required to activate the heuristic at all.
-2. `has_orm_scope`: at least one OpenTelemetry instrumentation scope on the spans matches a known ORM marker (Hibernate, Spring Data, EF Core, SQLAlchemy, ActiveRecord, GORM, Prisma, Diesel, Laravel/Eloquent, Doctrine, etc.). Markers are matched with a word-boundary check (preceded and followed by a non-alphanumeric byte), so `jpa` only fires on `spring-data-jpa` and friends, never on `myappjpastats`. A SELECT that carries Hibernate 6's table aliases (`select b1_0.id from book b1_0`) counts as the same ORM signal (`has_orm_signal`), since Spring Boot's Micrometer Observation spans sit under the `org.springframework.boot` scope and Zipkin spans carry no scope at all. The alias rule is the one the JPA suggestion uses (see [Framework detector](#framework-detector)): the alias must be declared after its table, and a bulk UPDATE or DELETE does not count. A positive match is treated as strong evidence of N+1.
-3. `timing_variance_suggests_n_plus_one`: when the ORM signal is absent, fall back to the coefficient of variation of `duration_us`. True N+1 hits different rows with different cache states, so the spread is wider. Cached redundant calls cluster tightly. Threshold `0.5` is a heuristic default.
+2. `has_orm_scope`: at least one OpenTelemetry instrumentation scope on the spans matches a known ORM marker (Hibernate, Spring Data, EF Core, SQLAlchemy, ActiveRecord, GORM, Prisma, Diesel, Laravel/Eloquent, Doctrine, etc.). Markers are matched with a word-boundary check (preceded and followed by a non-alphanumeric byte), so `jpa` only fires on `spring-data-jpa` and friends, never on `myappjpastats`. A SELECT that carries Hibernate 6's table aliases (`select b1_0.id from book b1_0`) counts as the same ORM signal (`has_orm_signal`), since Spring Boot's Micrometer Observation spans sit under the `org.springframework.boot` scope and Zipkin spans carry no scope at all. The alias rule is the one the JPA suggestion uses (see [Framework detector](#framework-detector)): the alias must be declared after its table, and a bulk UPDATE or DELETE does not count. A positive match is treated as strong evidence of 1+N.
+3. `timing_variance_suggests_n_plus_one`: when the ORM signal is absent, fall back to the coefficient of variation of `duration_us`. True 1+N hits different rows with different cache states, so the spread is wider. Cached redundant calls cluster tightly. Threshold `0.5` is a heuristic default.
 4. `sequential_siblings_indexed` (Strict mode only): every span shares one non-empty `parent_span_id` and the group chains `prev.end_us <= next.start_us` after sort by start time. Bounds are computed in microseconds to avoid the silent truncation of sub-millisecond durations. Substitutes for the ORM signal on bare-driver stacks (Vert.x reactive PG, pgx, asyncpg, sqlx, Prisma `queryRaw`) that never emit an ORM scope.
-5. `high_occurrence` (Strict mode, all branches): a high occurrence count (>= 3 x `n_plus_one_threshold`, default 15) is both a primary signal and a corroborator. Under the `looks_sanitized` guard (params empty, template has `?`), 15+ identical sanitized templates in one trace is structurally n+1 regardless of ORM scope, sequential siblings, or timing variance. Legacy polling loops below the threshold (typical 5-10 calls per request) stay classified as `redundant_sql`.
+5. `high_occurrence` (Strict mode, all branches): a high occurrence count (>= 3 x `n_plus_one_threshold`, default 15) is both a primary signal and a corroborator. Under the `looks_sanitized` guard (params empty, template has `?`), 15+ identical sanitized templates in one trace is structurally 1+N regardless of ORM scope, sequential siblings, or timing variance. Legacy polling loops below the threshold (typical 5-10 calls per request) stay classified as `redundant_sql`.
 
 The four emission modes (`Auto`, `Strict`, `Always`, `Never`) are documented in `docs/CONFIGURATION.md` § "`sanitizer_aware_classification`" with their precision/recall trade-offs.
 
-The HTML detail makes that decision auditable without changing it. Direct N+1 findings are labeled `direct` and recovered groups are labeled `heuristic`. The view shows the observation window, distinct-parameter count, available p50/p99/CV timing statistics, and one timestamped duration/status row per exact offending span in the representative trace. For a cross-trace finding, the summary still reports the full occurrence count and the view states how many of those occurrences the representative trace proves. Raw parameters and targets remain omitted, and unrelated spans stay grouped. Older reports without detection settings cannot rebuild exact span ids, so matching spans remain grouped instead of being presented as individual proof.
+The HTML detail makes that decision auditable without changing it. Direct 1+N findings are labeled `direct` and recovered groups are labeled `heuristic`. The view shows the observation window, distinct-parameter count, available p50/p99/CV timing statistics, and one timestamped duration/status row per exact offending span in the representative trace. For a cross-trace finding, the summary still reports the full occurrence count and the view states how many of those occurrences the representative trace proves. Raw parameters and targets remain omitted, and unrelated spans stay grouped. Older reports without detection settings cannot rebuild exact span ids, so matching spans remain grouped instead of being presented as individual proof.
 
 ### Known limit
 
@@ -152,7 +152,7 @@ The same dispatch also covers HTTP outbound groups via `classify_http_group_inde
 
 #### Known limit: query-string redaction
 
-N+1 HTTP detection requires the varying parameter to be visible in the span. An N+1 loop that varies a path segment is detected (distinct extracted params, or the `{id}` placeholder anchors the Strict primary). An N+1 loop that varies a query parameter is invisible when the instrumentation redacts the query string before export. On .NET, `url.full` carries a redacted query by default (the runtime's own `System.Net.Http` activity on .NET 9 and later, the `OpenTelemetry.Instrumentation.Http` package before), so every call carries a byte-identical `url.full`, `distinct_params` collapses to 1, and the group is correctly classified as `redundant_http`. The distinguishing parameter was destroyed upstream, so no trace consumer can recover it. See `docs/LIMITATIONS.md` § "HTTP query-string redaction and N+1 visibility" for the operator-facing workarounds.
+1+N HTTP detection requires the varying parameter to be visible in the span. A 1+N loop that varies a path segment is detected (distinct extracted params, or the `{id}` placeholder anchors the Strict primary). A 1+N loop that varies a query parameter is invisible when the instrumentation redacts the query string before export. On .NET, `url.full` carries a redacted query by default (the runtime's own `System.Net.Http` activity on .NET 9 and later, the `OpenTelemetry.Instrumentation.Http` package before), so every call carries a byte-identical `url.full`, `distinct_params` collapses to 1, and the group is correctly classified as `redundant_http`. The distinguishing parameter was destroyed upstream, so no trace consumer can recover it. See `docs/LIMITATIONS.md` § "HTTP query-string redaction and 1+N visibility" for the operator-facing workarounds.
 
 ## Redundant detection
 
@@ -168,36 +168,36 @@ The use of `&[String]` instead of joining params into a single string prevents a
 
 ### Session commands
 
-Like N+1 detection, grouping skips SQL spans whose template is a session command. A pooled driver emits one per connection checkout, so a request borrowing N connections would report N exact duplicates that no cache can deduplicate. These statements stay in `total_io_ops` but leave `avoidable_io_ops`, which is derived from findings: `io_waste_ratio` therefore falls, and an `io_waste_ratio_max` calibrated on an earlier version becomes looser.
+Like 1+N detection, grouping skips SQL spans whose template is a session command. A pooled driver emits one per connection checkout, so a request borrowing N connections would report N exact duplicates that no cache can deduplicate. These statements stay in `total_io_ops` but leave `avoidable_io_ops`, which is derived from findings: `io_waste_ratio` therefore falls, and an `io_waste_ratio_max` calibrated on an earlier version becomes looser.
 
 ### Severity
 
 - **Info** (< 5 occurrences): common for config lookups, health checks
 - **Warning** (>= 5 occurrences): a pattern typical of a loop or a missing cache
 
-The threshold of 2 (minimum to flag) catches any exact duplicate. Unlike N+1 which requires 5+ occurrences, even 2 identical queries in one request is suspicious and worth flagging at Info level.
+The threshold of 2 (minimum to flag) catches any exact duplicate. Unlike 1+N which requires 5+ occurrences, even 2 identical queries in one request is suspicious and worth flagging at Info level.
 
 ### ORM bind parameters
 
-ORMs that use named bind parameters (Entity Framework Core with `@__param_0`, Hibernate with `?1`) produce SQL spans where actual parameter values are not visible in `db.statement`/`db.query.text`. In this case, N+1 patterns (same query with different values) appear as redundant queries (same template, same visible params), because Perf Sentinel cannot distinguish the bound values. Both findings correctly identify the repeated query pattern. ORMs that inline literal values (SeaORM raw statements, JDBC without prepared statements) allow accurate N+1 vs redundant classification.
+ORMs that use named bind parameters (Entity Framework Core with `@__param_0`, Hibernate with `?1`) produce SQL spans where actual parameter values are not visible in `db.statement`/`db.query.text`. In this case, 1+N patterns (same query with different values) appear as redundant queries (same template, same visible params), because Perf Sentinel cannot distinguish the bound values. Both findings correctly identify the repeated query pattern. ORMs that inline literal values (SeaORM raw statements, JDBC without prepared statements) allow accurate 1+N vs redundant classification.
 
 ### Sanitizer-aware classification (0.5.7+)
 
-The same shape appears whenever the OpenTelemetry agent runs its SQL statement sanitizer (default ON), since literals are collapsed to `?` before the span reaches Perf Sentinel. The standard distinct-params rule sees one bucket of empty params and rejects the group, so the redundant detector misclassifies the N+1 as `redundant_sql` and the operator gets the wrong remediation.
+The same shape appears whenever the OpenTelemetry agent runs its SQL statement sanitizer (default ON), since literals are collapsed to `?` before the span reaches Perf Sentinel. The standard distinct-params rule sees one bucket of empty params and rejects the group, so the redundant detector misclassifies the 1+N as `redundant_sql` and the operator gets the wrong remediation.
 
-The 0.5.7 sanitizer-aware heuristic recovers the correct classification by running a second pass over the same `(event_type, template)` groups that the first pass rejected. It activates only when every span in the group has an empty `params` vector and a recognized placeholder in its template (the on-wire signature of a sanitized N+1). Since v0.7.7 the `template_has_placeholder` check recognizes five styles: bare `?` (JDBC), `$?` (PostgreSQL native, normalized from `$1`/`$2`), `%s` (Python DB-API), `@alpha` (.NET, excluding `@@` system variables), `:alpha` (Oracle/SQLAlchemy, excluding `::` casts). Queries with no literal at all, like `SELECT NOW()`, have no placeholder in the template and do not activate the heuristic. It then evaluates two independent signals:
+The 0.5.7 sanitizer-aware heuristic recovers the correct classification by running a second pass over the same `(event_type, template)` groups that the first pass rejected. It activates only when every span in the group has an empty `params` vector and a recognized placeholder in its template (the on-wire signature of a sanitized 1+N). Since v0.7.7 the `template_has_placeholder` check recognizes five styles: bare `?` (JDBC), `$?` (PostgreSQL native, normalized from `$1`/`$2`), `%s` (Python DB-API), `@alpha` (.NET, excluding `@@` system variables), `:alpha` (Oracle/SQLAlchemy, excluding `::` casts). Queries with no literal at all, like `SELECT NOW()`, have no placeholder in the template and do not activate the heuristic. It then evaluates two independent signals:
 
-1. **Instrumentation scope marker** (high confidence). Per-span `instrumentation_scopes` chains are searched, case-insensitively, for any of the known ORM substrings: `spring-data`, `hibernate`, `jpa`, `micronaut-data`, `jdbi`, `r2dbc`, `entityframeworkcore`, `entity-framework`, `sqlalchemy`, `django`, `active-record`/`activerecord`, `gorm`, `sequelize`, `prisma`, `typeorm`, `mongoose`, `sea-orm`, `diesel`. Bare SQL drivers like `sqlx` (Go/Rust), `pgx`, `asyncpg` and the Vert.x reactive PG client are excluded: their n+1 patterns are handled by the sequential-siblings signal instead. A SELECT carrying Hibernate 6's table aliases counts as a match too, whatever the scope: a Spring Boot service traced through Micrometer Observation puts every span under `org.springframework.boot`, and its Zipkin export carries no scope. A match flips the verdict to `LikelyNPlusOne`.
-2. **Timing-variance fallback** (medium confidence). When no ORM signal is present, the heuristic computes the coefficient of variation (`std-dev / mean`) of `duration_us`. True N+1 lookups hit different rows with different cache states, so durations spread out (CV typically 0.4 to 1.0). Cached redundant calls cluster tightly (CV near 0). The threshold of `0.5` is a heuristic default, not fitted on labeled data, and is the only knob in the heuristic. At least 3 spans are required for a stable variance estimate.
+1. **Instrumentation scope marker** (high confidence). Per-span `instrumentation_scopes` chains are searched, case-insensitively, for any of the known ORM substrings: `spring-data`, `hibernate`, `jpa`, `micronaut-data`, `jdbi`, `r2dbc`, `entityframeworkcore`, `entity-framework`, `sqlalchemy`, `django`, `active-record`/`activerecord`, `gorm`, `sequelize`, `prisma`, `typeorm`, `mongoose`, `sea-orm`, `diesel`. Bare SQL drivers like `sqlx` (Go/Rust), `pgx`, `asyncpg` and the Vert.x reactive PG client are excluded: their 1+N patterns are handled by the sequential-siblings signal instead. A SELECT carrying Hibernate 6's table aliases counts as a match too, whatever the scope: a Spring Boot service traced through Micrometer Observation puts every span under `org.springframework.boot`, and its Zipkin export carries no scope. A match flips the verdict to `LikelyNPlusOne`.
+2. **Timing-variance fallback** (medium confidence). When no ORM signal is present, the heuristic computes the coefficient of variation (`std-dev / mean`) of `duration_us`. True 1+N lookups hit different rows with different cache states, so durations spread out (CV typically 0.4 to 1.0). Cached redundant calls cluster tightly (CV near 0). The threshold of `0.5` is a heuristic default, not fitted on labeled data, and is the only knob in the heuristic. At least 3 spans are required for a stable variance estimate.
 
 The configurable `[detection] sanitizer_aware_classification` mode gates emission across four points on a recall-vs-precision dial: `auto` (default) emits when either signal fires, `strict` (0.5.8+) requires a primary signal (ORM scope OR Hibernate aliases OR sequential siblings OR high occurrence count) plus a corroborating signal (variance OR high occurrence count), `always` reclassifies every sanitized group regardless of signal, and `never` disables the second pass entirely. Findings emitted by the heuristic carry `classification_method = SanitizerHeuristic` so consumers can distinguish them from direct classifications. The mode picks where to sit on the trade-off:
 
-- `auto` favors recall: it catches all ORM-induced N+1 because the ORM signal alone fires the verdict, so a Hibernate loop with steady latencies (a warm database, a test, a bench) reads as `n_plus_one_sql` even under the Micrometer scope. The cost is absorbing legitimate `redundant_sql` findings on Spring Data / EF Core stacks (a `findById(sameId)` called in a loop served from row cache flips to `n_plus_one_sql`).
+- `auto` favors recall: it catches all ORM-induced 1+N because the ORM signal alone fires the verdict, so a Hibernate loop with steady latencies (a warm database, a test, a bench) reads as `n_plus_one_sql` even under the Micrometer scope. The cost is absorbing legitimate `redundant_sql` findings on Spring Data / EF Core stacks (a `findById(sameId)` called in a loop served from row cache flips to `n_plus_one_sql`).
 - `strict` favors precision: it preserves `redundant_sql` findings on moderate-count cached identical queries (below the `3 x threshold` bar) because the timing-variance signal stays low. Above the bar (default 15 occurrences), any sanitized group fires regardless of ORM scope, sequential siblings, or variance. Recommended when actionable `redundant_sql` findings are useful signal in your environment.
 
-Known limits: a real single-param redundancy whose literal happens to be collapsed by the sanitizer (e.g. `SELECT * FROM config WHERE key = ?` queried 10 times for the same key) cannot be distinguished from an N+1 without scope or variance signal. In `auto` mode it flips to `n_plus_one_sql` whenever an ORM scope or Hibernate aliases are present (harm-reducing direction: batch fetch is a strict superset of "cache one value"). In `strict` mode it stays `redundant_sql` because the timing variance is low. In `always` mode it always flips. In `never` mode the heuristic is bypassed entirely.
+Known limits: a real single-param redundancy whose literal happens to be collapsed by the sanitizer (e.g. `SELECT * FROM config WHERE key = ?` queried 10 times for the same key) cannot be distinguished from a 1+N without scope or variance signal. In `auto` mode it flips to `n_plus_one_sql` whenever an ORM scope or Hibernate aliases are present (harm-reducing direction: batch fetch is a strict superset of "cache one value"). In `strict` mode it stays `redundant_sql` because the timing variance is low. In `always` mode it always flips. In `never` mode the heuristic is bypassed entirely.
 
-The timing-variance signal (`timing_variance_suggests_n_plus_one`, coefficient of variation > 0.5) is tuned for asymmetric harm. A false positive merely swaps `redundant_sql` for `n_plus_one_sql` (same `avoidable_io_ops` weight, only the suggestion text differs), while a false negative leaves a real N+1 silent, so the threshold favors false positives. Under `strict` the signal is the sole corroborator on the ORM branch below the high-occurrence bar. It also has a warm-cache blind spot: a real ORM-induced N+1 against a fully warm row cache (e.g. 100 primary-key lookups with every row in `shared_buffers`) can cluster within roughly 10% (CV around 0.1) and stay silent. The threshold is `[detection] sanitizer_aware_min_cv`, default 0.5 across modes. The simulation lab supplied a measured case: under `strict`, ten identical Doctrine lookups served from cache on a PHP-FPM worker measured a CV near 0.75 once the runner was loaded. That CV crossed the bar and turned a `redundant_sql` finding into `n_plus_one_sql`. Raising the knob to 1.0 restores the redundant verdict there while the high-occurrence bar keeps real N+1 reported.
+The timing-variance signal (`timing_variance_suggests_n_plus_one`, coefficient of variation > 0.5) is tuned for asymmetric harm. A false positive merely swaps `redundant_sql` for `n_plus_one_sql` (same `avoidable_io_ops` weight, only the suggestion text differs), while a false negative leaves a real 1+N silent, so the threshold favors false positives. Under `strict` the signal is the sole corroborator on the ORM branch below the high-occurrence bar. It also has a warm-cache blind spot: a real ORM-induced 1+N against a fully warm row cache (e.g. 100 primary-key lookups with every row in `shared_buffers`) can cluster within roughly 10% (CV around 0.1) and stay silent. The threshold is `[detection] sanitizer_aware_min_cv`, default 0.5 across modes. The simulation lab supplied a measured case: under `strict`, ten identical Doctrine lookups served from cache on a PHP-FPM worker measured a CV near 0.75 once the runner was loaded. That CV crossed the bar and turned a `redundant_sql` finding into `n_plus_one_sql`. Raising the knob to 1.0 restores the redundant verdict there while the high-occurrence bar keeps real 1+N reported.
 
 ## Slow detection
 
@@ -215,7 +215,7 @@ if max_duration_us > threshold_us.saturating_mul(5) {
 
 ### Not part of waste ratio
 
-Slow findings have `green_impact.estimated_extra_io_ops = 0`. They are necessary operations that happen to be slow: they need optimization (indexing, caching), not elimination. Including them in the waste ratio would conflate "avoidable I/O" (N+1, redundant) with "slow I/O" (needs a different fix).
+Slow findings have `green_impact.estimated_extra_io_ops = 0`. They are necessary operations that happen to be slow: they need optimization (indexing, caching), not elimination. Including them in the waste ratio would conflate "avoidable I/O" (1+N, redundant) with "slow I/O" (needs a different fix).
 
 ## Detection orchestration
 
@@ -407,7 +407,7 @@ The detector cannot observe data dependencies between calls. Two sequential call
 
 ### Template filtering
 
-The detector skips sequences where all spans share the same normalized template. That pattern is N+1 (same operation repeated with different params), not serialization. By requiring different templates, the detector targets the "fetch user, then fetch orders, then fetch preferences" pattern where the calls are independent and could run concurrently.
+The detector skips sequences where all spans share the same normalized template. That pattern is 1+N (same operation repeated with different params), not serialization. By requiring different templates, the detector targets the "fetch user, then fetch orders, then fetch preferences" pattern where the calls are independent and could run concurrently.
 
 ### Time savings estimate
 
@@ -439,7 +439,7 @@ The seven detectors run sequentially on each trace. `append(&mut ...)` is used i
 
 ## Cross-trace temporal correlation (daemon mode)
 
-In daemon mode (`perf-sentinel watch`), Perf Sentinel sees findings from all traces over time. The `CrossTraceCorrelator` detects recurring temporal co-occurrences between findings from different services: "every time the N+1 in order-svc fires, pool saturation appears in payment-svc within 2 seconds."
+In daemon mode (`perf-sentinel watch`), Perf Sentinel sees findings from all traces over time. The `CrossTraceCorrelator` detects recurring temporal co-occurrences between findings from different services: "every time the 1+N in order-svc fires, pool saturation appears in payment-svc within 2 seconds."
 
 ### Two clocks
 
@@ -601,7 +601,7 @@ The detector is a pure function over fields already present on `Finding` (`instr
 4. **`code_location` namespace alone** when filepath is absent: tries every language's rules in order and returns the first hit. No generic fallback in this path because the language cannot be known.
 5. **Service name** as a last resort, only for framework names distinctive enough to avoid false positives in arbitrary service names (e.g. `helidon` in `helidon-se-svc`). Lowest confidence, only reached when all OTel signals are absent.
 
-The structural findings (`serialized_calls`, `excessive_fanout`, `chatty_service`, `pool_saturation`) have no single originating span. Each carries the `instrumentation_scopes` and `code_location` of one representative call it already references: the first call of the serialized sequence, the first child of the fan-out, the first outbound HTTP call of the chatty trace, the first SQL span of the saturated service. The detector reads them like any other finding. Every surface that shows `code_location` (CLI `Source:`, HTML report `source`, SARIF `locations[]`) then points at that representative call, as it points at the first span of the group for an N+1 finding.
+The structural findings (`serialized_calls`, `excessive_fanout`, `chatty_service`, `pool_saturation`) have no single originating span. Each carries the `instrumentation_scopes` and `code_location` of one representative call it already references: the first call of the serialized sequence, the first child of the fan-out, the first outbound HTTP call of the chatty trace, the first SQL span of the saturated service. The detector reads them like any other finding. Every surface that shows `code_location` (CLI `Source:`, HTML report `source`, SARIF `locations[]`) then points at that representative call, as it points at the first span of the group for a 1+N finding.
 
 The namespace match is segment-boundary-aware on both sides: the hint must start at the namespace root or immediately after a separator and must end at the namespace end or immediately before another separator. Boundary characters are `.` (Java, C#) and `::` (Rust). Examples:
 
@@ -691,7 +691,7 @@ Go and Node frameworks are reached through the namespace hints above and the lan
 
 ### Mapping table
 
-Two `LazyLock<HashMap<_, SuggestedFix>>` statics, and `lookup_fix` routes on the finding type before reading any framework signal. The protocol anti-patterns use `FIXES`, keyed `(FindingType, Framework)`: a generic per-language fallback plus framework-specific entries. The two messaging anti-patterns use `MESSAGING_FIXES`, keyed `(FindingType, MessagingSystem)`, so a messaging finding never reaches the framework table and vice versa. A `FIXES` lookup that misses the detected framework retries with that framework's language generic (`JavaJpa` to `JavaGeneric`, `CsharpEfCore` to `CsharpGeneric`), so a detected framework never yields less than the language advice. A miss on the generic too, or on `MESSAGING_FIXES`, leaves `suggested_fix` as `None`. Coverage does not aim at a full language x pattern matrix. In particular, `n_plus_one_sql` and `redundant_sql` route mostly through framework-specific entries (a generic SQL N+1 fallback ships only for Java, Go, Node, Ruby and PHP), so a generic lookup for those patterns returns `None` for several languages. Representative anchors:
+Two `LazyLock<HashMap<_, SuggestedFix>>` statics, and `lookup_fix` routes on the finding type before reading any framework signal. The protocol anti-patterns use `FIXES`, keyed `(FindingType, Framework)`: a generic per-language fallback plus framework-specific entries. The two messaging anti-patterns use `MESSAGING_FIXES`, keyed `(FindingType, MessagingSystem)`, so a messaging finding never reaches the framework table and vice versa. A `FIXES` lookup that misses the detected framework retries with that framework's language generic (`JavaJpa` to `JavaGeneric`, `CsharpEfCore` to `CsharpGeneric`), so a detected framework never yields less than the language advice. A miss on the generic too, or on `MESSAGING_FIXES`, leaves `suggested_fix` as `None`. Coverage does not aim at a full language x pattern matrix. In particular, `n_plus_one_sql` and `redundant_sql` route mostly through framework-specific entries (a generic SQL 1+N fallback ships only for Java, Go, Node, Ruby and PHP), so a generic lookup for those patterns returns `None` for several languages. Representative anchors:
 
 | Finding type   | Framework             | Recommendation anchor                                                                                           |
 |----------------|-----------------------|-----------------------------------------------------------------------------------------------------------------|

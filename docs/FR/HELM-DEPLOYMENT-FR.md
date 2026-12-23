@@ -55,7 +55,7 @@ Ce qui survit au sampling et ce qui n'y survit pas :
 
 |                                                                                                                  | Effet d'un sampling amont                                                                                                                                                                                                       |
 |------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Détecteurs par trace (`n_plus_one`, `chatty_service`, `excessive_fanout`, `serialized_calls`, `pool_saturation`) | **Intacts sur les traces qui arrivent.** Les politiques head comme tail gardent ou jettent des traces entières, donc une trace conservée contient toujours sa boucle N+1 complète.                                              |
+| Détecteurs par trace (`n_plus_one`, `chatty_service`, `excessive_fanout`, `serialized_calls`, `pool_saturation`) | **Intacts sur les traces qui arrivent.** Les politiques head comme tail gardent ou jettent des traces entières, donc une trace conservée contient toujours sa boucle 1+N complète.                                              |
 | Couverture                                                                                                       | Dégradée. Un pattern présent sur une petite part du trafic peut être entièrement écarté et ne jamais remonter.                                                                                                                  |
 | Comptes absolus (findings, occurrences, totaux Prometheus)                                                       | Sous-estimés, silencieusement. Ils décrivent l'échantillon, et rien ne les remet à l'échelle.                                                                                                                                   |
 | Ratios (ratio de gaspillage I/O, et les chiffres GreenOps qui en dérivent)                                       | Convergents (un ratio de sommes sur un échantillon uniforme de traces) sous un sampler uniforme, qui touche numérateur et dénominateur de la même façon. Les politiques `errors`, `slow` et `span_count` d'un tail sampler biaisent la rétention vers les traces lourdes, et le ratio dérive avec elles. |
@@ -105,7 +105,7 @@ daemon :
 
 - Préférez le tail-based. Il décide par trace entière après coup,
   donc les traces arrivent complètes. Ses politiques habituelles
-  (garder les erreurs, garder les traces lentes) manquent un N+1
+  (garder les erreurs, garder les traces lentes) manquent un 1+N
   rapide, qui n'est ni l'un ni l'autre, donc ajoutez une politique
   `span_count` comme dans [INSTRUMENTATION-FR.md](./INSTRUMENTATION-FR.md#sampling-et-filtrage).
   Un head-sampling à 1-10% est le pire cas pour la détection.
@@ -328,7 +328,7 @@ workload:
 
 ### `DaemonSet`
 
-Rare. Utile uniquement si vous avez une exigence dure d'avoir un daemon sur chaque nœud (par exemple pour remplacer un forwarder de traces node-local existant). Un DaemonSet répartit les traces sur plusieurs nœuds, ce qui casse la détection N+1 sauf si un collector en amont garantit que toutes les spans d'une trace rejoignent le même daemon. La plupart des utilisateurs n'ont pas besoin de ce mode.
+Rare. Utile uniquement si vous avez une exigence dure d'avoir un daemon sur chaque nœud (par exemple pour remplacer un forwarder de traces node-local existant). Un DaemonSet répartit les traces sur plusieurs nœuds, ce qui casse la détection 1+N sauf si un collector en amont garantit que toutes les spans d'une trace rejoignent le même daemon. La plupart des utilisateurs n'ont pas besoin de ce mode.
 
 Comme cette casse est silencieuse (les groupes passent sous leur seuil et les findings n'apparaissent pas, sans erreur ni métrique), le mode exige une affirmation explicite que ce routage est en place. Le rendu échoue sans elle :
 
@@ -958,7 +958,7 @@ l'instrumentation n'envoie ni fichier ni ligne, `fichier:ligne` seul
 quand elle n'envoie pas de fonction, vide quand elle n'en envoie aucun.
 Un chemin long se lit en entier par le bouton d'inspection de la
 cellule. Les types s'affichent
-par leur libellé, `N+1 SQL` plutôt que `n_plus_one_sql`, sur les deux
+par leur libellé, `1+N SQL` plutôt que `n_plus_one_sql`, sur les deux
 tableaux de bord. Une colonne `Grouping` nomme le
 déploiement auquel appartient chaque ligne, le premier `[detection]
 grouping_attributes` que portaient ses spans. Le tableau de bord déclare

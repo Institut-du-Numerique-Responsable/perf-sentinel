@@ -286,7 +286,7 @@ test("23. Diff and Correlations explain themselves when a search empties them", 
 
 test("19. searching a finding by the type label shown on its row finds it", async ({ page }) => {
   // The findings search matches the data, not the row text, so the blob has to
-  // carry the display label ("N+1 SQL") and not just the raw slug
+  // carry the display label ("1+N SQL") and not just the raw slug
   // ("n_plus_one_sql"), or searching the label a user reads returns nothing.
   await loadDashboard(page, "#findings");
   const label = (await page.locator("#findings-list .ps-fin-type").first().textContent())!.trim();
@@ -650,7 +650,7 @@ test("26. type and effective grouping filters combine and expose ARIA state", as
   await expect(filterBox(page, "type:n_plus_one_sql")).toBeChecked();
   expect(await page.locator("#findings-list .ps-row").count()).toBeGreaterThan(0);
   const labels = await page.locator("#findings-list .ps-fin-type").allTextContents();
-  expect(labels.every((label) => label.trim() === "N+1 SQL")).toBe(true);
+  expect(labels.every((label) => label.trim() === "1+N SQL")).toBe(true);
 });
 
 test("27. the second grouping attribute is the fallback when the first is absent", async ({ page }) => {
@@ -760,7 +760,7 @@ test("30b. the finding footer dates a window that crosses local midnight", async
     .toContainText("seen first 2026-04-20 23:59:00 · last 2026-04-21 00:01:00");
 });
 
-test("31. HTTP N+1 help describes heuristic and forced classification", async ({ page }) => {
+test("31. HTTP 1+N help describes heuristic and forced classification", async ({ page }) => {
   await loadDashboard(page, `#findings&type=n_plus_one_http&grouping=${encodeURIComponent(K8S_PROD_EU)}`);
   await page.locator("#findings-list .ps-row").first().click();
 

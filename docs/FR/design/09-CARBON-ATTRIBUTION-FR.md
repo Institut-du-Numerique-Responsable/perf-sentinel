@@ -61,7 +61,7 @@ avec le suffixe `+cal` optionnel quand les données de calibration sont actives.
 Le terme SCI `M` ne vit que dans `co2.total` et `aggregate.total_carbon_kgco2eq`. Les maps par service ne portent que le terme opérationnel. Raisons :
 
 - L'amortissement embarqué par requête est déjà une répartition arbitraire. Le découper par service exposerait une précision qui n'existe pas dans les données sources.
-- L'embarqué n'est pas actionnable par l'optimisation logicielle. Supprimer des N+1 ne change pas `M`.
+- L'embarqué n'est pas actionnable par l'optimisation logicielle. Supprimer des 1+N ne change pas `M`.
 - Les consommateurs (auditeurs, dashboards publics) qui veulent le chiffre opérationnel par service bénéficient d'une valeur plus nette qui correspond directement à des actions d'optimisation.
 
 L'invariant `sum(per_service_carbon_kgco2eq) × 1000 ≈ co2.operational_gco2` (tolérance 1e-6) est testé.

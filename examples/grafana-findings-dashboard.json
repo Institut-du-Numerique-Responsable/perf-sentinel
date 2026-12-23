@@ -149,7 +149,7 @@
         "name": "type",
         "label": "Finding type",
         "type": "custom",
-        "query": "N+1 SQL : n_plus_one_sql,N+1 HTTP : n_plus_one_http,N+1 messaging : n_plus_one_messaging,Redundant SQL : redundant_sql,Redundant HTTP : redundant_http,Slow SQL : slow_sql,Slow HTTP : slow_http,Slow messaging : slow_messaging,Excessive fanout : excessive_fanout,Chatty service : chatty_service,Pool saturation : pool_saturation,Serialized calls : serialized_calls",
+        "query": "1+N SQL : n_plus_one_sql,1+N HTTP : n_plus_one_http,1+N messaging : n_plus_one_messaging,Redundant SQL : redundant_sql,Redundant HTTP : redundant_http,Slow SQL : slow_sql,Slow HTTP : slow_http,Slow messaging : slow_messaging,Excessive fanout : excessive_fanout,Chatty service : chatty_service,Pool saturation : pool_saturation,Serialized calls : serialized_calls",
         "current": {
           "selected": true,
           "text": "All",
@@ -163,17 +163,17 @@
           },
           {
             "selected": false,
-            "text": "N+1 SQL",
+            "text": "1+N SQL",
             "value": "n_plus_one_sql"
           },
           {
             "selected": false,
-            "text": "N+1 HTTP",
+            "text": "1+N HTTP",
             "value": "n_plus_one_http"
           },
           {
             "selected": false,
-            "text": "N+1 messaging",
+            "text": "1+N messaging",
             "value": "n_plus_one_messaging"
           },
           {
@@ -1046,15 +1046,15 @@
                     "type": "value",
                     "options": {
                       "n_plus_one_sql": {
-                        "text": "N+1 SQL",
+                        "text": "1+N SQL",
                         "index": 0
                       },
                       "n_plus_one_http": {
-                        "text": "N+1 HTTP",
+                        "text": "1+N HTTP",
                         "index": 1
                       },
                       "n_plus_one_messaging": {
-                        "text": "N+1 messaging",
+                        "text": "1+N messaging",
                         "index": 2
                       },
                       "redundant_sql": {
@@ -1521,15 +1521,15 @@
                     "type": "value",
                     "options": {
                       "n_plus_one_sql": {
-                        "text": "N+1 SQL",
+                        "text": "1+N SQL",
                         "index": 0
                       },
                       "n_plus_one_http": {
-                        "text": "N+1 HTTP",
+                        "text": "1+N HTTP",
                         "index": 1
                       },
                       "n_plus_one_messaging": {
-                        "text": "N+1 messaging",
+                        "text": "1+N messaging",
                         "index": 2
                       },
                       "redundant_sql": {
@@ -1587,15 +1587,15 @@
                     "type": "value",
                     "options": {
                       "n_plus_one_sql": {
-                        "text": "N+1 SQL",
+                        "text": "1+N SQL",
                         "index": 0
                       },
                       "n_plus_one_http": {
-                        "text": "N+1 HTTP",
+                        "text": "1+N HTTP",
                         "index": 1
                       },
                       "n_plus_one_messaging": {
-                        "text": "N+1 messaging",
+                        "text": "1+N messaging",
                         "index": 2
                       },
                       "redundant_sql": {
@@ -2377,15 +2377,15 @@
                     "type": "value",
                     "options": {
                       "n_plus_one_sql": {
-                        "text": "N+1 SQL",
+                        "text": "1+N SQL",
                         "index": 0
                       },
                       "n_plus_one_http": {
-                        "text": "N+1 HTTP",
+                        "text": "1+N HTTP",
                         "index": 1
                       },
                       "n_plus_one_messaging": {
-                        "text": "N+1 messaging",
+                        "text": "1+N messaging",
                         "index": 2
                       },
                       "redundant_sql": {
@@ -2840,15 +2840,15 @@
                         "type": "value",
                         "options": {
                           "n_plus_one_sql": {
-                            "text": "N+1 SQL",
+                            "text": "1+N SQL",
                             "index": 0
                           },
                           "n_plus_one_http": {
-                            "text": "N+1 HTTP",
+                            "text": "1+N HTTP",
                             "index": 1
                           },
                           "n_plus_one_messaging": {
-                            "text": "N+1 messaging",
+                            "text": "1+N messaging",
                             "index": 2
                           },
                           "redundant_sql": {

@@ -273,7 +273,7 @@ fn green_impact_populated_on_findings() {
 
 #[test]
 fn dedup_avoidable_across_finding_types() {
-    // Same trace, same template: N+1 (6 occurrences, avoidable=5) + redundant (3 occurrences, avoidable=2)
+    // Same trace, same template: 1+N (6 occurrences, avoidable=5) + redundant (3 occurrences, avoidable=2)
     // After dedup: max(5, 2) = 5
     let events: Vec<SpanEvent> = (1..=6)
         .map(|i| {
@@ -348,7 +348,7 @@ fn dedup_avoidable_across_finding_types() {
 
 #[test]
 fn sql_split_separates_sql_and_http_waste() {
-    // 6 SQL events + 2 HTTP events in one trace. One SQL N+1 (6
+    // 6 SQL events + 2 HTTP events in one trace. One SQL 1+N (6
     // occurrences, avoidable 5) and one HTTP redundant (2 occurrences,
     // avoidable 1). The SQL split must exclude the HTTP share.
     let mut events: Vec<SpanEvent> = (1..=6)
@@ -472,7 +472,7 @@ fn messaging_split_excludes_the_sql_share() {
 
 #[test]
 fn database_waste_multiplies_window_energy_by_sql_ratio() {
-    // 6 SQL events, one N+1 finding (avoidable 5), DB consumed 2 kWh.
+    // 6 SQL events, one 1+N finding (avoidable 5), DB consumed 2 kWh.
     let events: Vec<SpanEvent> = (1..=6)
         .map(|i| {
             make_sql_event(
@@ -743,8 +743,8 @@ fn database_waste_estimated_carries_regional_gco2() {
     assert_eq!(db.model, "estimated");
 }
 
-/// Six SQL spans with one N+1 (5 avoidable) and four publish spans with
-/// one N+1 (3 avoidable), all in one trace.
+/// Six SQL spans with one 1+N (5 avoidable) and four publish spans with
+/// one 1+N (3 avoidable), all in one trace.
 fn host_totals_fixture() -> (Vec<Trace>, Vec<Finding>) {
     let mut events: Vec<SpanEvent> = (1..=6)
         .map(|i| {
@@ -1350,8 +1350,8 @@ fn slow_findings_do_not_inflate_waste_ratio() {
 
 #[test]
 fn slow_and_n_plus_one_waste_separate() {
-    // Mix: 6 N+1 events + 3 slow events on same trace, different templates
-    // Only N+1 should contribute to waste, not slow.
+    // Mix: 6 1+N events + 3 slow events on same trace, different templates
+    // Only 1+N should contribute to waste, not slow.
     use crate::test_helpers::make_sql_event_with_duration;
     let mut events: Vec<SpanEvent> = (1..=6)
         .map(|i| {
@@ -1427,9 +1427,9 @@ fn slow_and_n_plus_one_waste_separate() {
 
     let (findings, summary, _) = score_green(&[trace], vec![n1_finding, slow_finding], None);
 
-    // Only the N+1 finding's occurrences - 1 = 5 should be avoidable
+    // Only the 1+N finding's occurrences - 1 = 5 should be avoidable
     assert_eq!(summary.avoidable_io_ops, 5);
-    // N+1 finding should have extra_io_ops = 5
+    // 1+N finding should have extra_io_ops = 5
     let n1 = findings
         .iter()
         .find(|f| f.finding_type == FindingType::NPlusOneSql)
@@ -1496,7 +1496,7 @@ fn co2_includes_embodied_term() {
 
 #[test]
 fn avoidable_excludes_embodied() {
-    // 6 spans, 5 marked avoidable via N+1 finding. Avoidable should equal
+    // 6 spans, 5 marked avoidable via 1+N finding. Avoidable should equal
     // operational × (5/6), with NO embodied term, because embodied is
     // fixed and can't be eliminated by fixing query patterns.
     let trace = make_trace_with_region("t1", "eu-west-3", 6);
@@ -1886,7 +1886,7 @@ fn avoidable_ratio_excludes_unknown_bucket_from_denominator() {
     // numerator and denominator are consistent (both exclude unknown).
     //
     // Setup: 10 ops in eu-west-3 + 5 ops with no resolvable region,
-    // plus an N+1 finding flagging 3 avoidable ops on the eu-west-3 trace.
+    // plus a 1+N finding flagging 3 avoidable ops on the eu-west-3 trace.
     use crate::test_helpers::make_sql_event as helper;
     let mut events_eu = Vec::new();
     for i in 1..=10 {
@@ -2044,7 +2044,7 @@ fn region_breakdown_status_known_for_in_table_region() {
 // --- hourly profiles and Scaphandre snapshot integration ---
 
 /// Build 6 spans at the same UTC hour in the given region.
-/// The template, trace id and endpoint are the same so one N+1 finding
+/// The template, trace id and endpoint are the same so one 1+N finding
 /// can be attached. Differing `order_id` values give 6 distinct params.
 fn make_trace_at_hour(trace_id: &str, region: &str, hour: u8, count: usize) -> Trace {
     let mut events = Vec::with_capacity(count);
@@ -3947,7 +3947,7 @@ fn db_waste_gco2_covers_every_intensity_fallback() {
 #[test]
 fn dedup_raises_the_entry_when_a_later_finding_has_higher_avoidable() {
     // Same (trace, template, endpoint): a redundant finding (avoidable 2)
-    // is seen first, then an N+1 (avoidable 5). The max-update branch must
+    // is seen first, then a 1+N (avoidable 5). The max-update branch must
     // raise the deduped value to 5.
     let template = "SELECT * FROM order_item WHERE order_id = ?".to_string();
     let base = Finding {
@@ -4034,8 +4034,8 @@ fn dedup_sums_redundant_findings_that_share_a_key() {
     assert_eq!(per_service.len(), 1, "{per_service:?}");
 }
 
-/// The key keeps the larger reading: summed redundant findings above an
-/// N+1 figure win, and the N+1 split is not credited.
+/// The key keeps the larger reading: summed redundant findings above a
+/// 1+N figure win, and the 1+N split is not credited.
 #[test]
 fn dedup_credits_summed_redundant_findings_over_a_smaller_n_plus_one() {
     let mut n_plus_one =
@@ -4099,7 +4099,7 @@ fn dedup_charges_a_shared_finding_under_its_own_grouping() {
 }
 
 /// Service A has a region and 10 clean calls, service B none and a 10-call
-/// N+1. B's 9 avoidable calls sit outside `accounted_io_ops`, so they must
+/// 1+N. B's 9 avoidable calls sit outside `accounted_io_ops`, so they must
 /// not price A's energy as avoidable: the region-blind share read 9 / 10.
 #[test]
 fn avoidable_share_leaves_out_ops_with_no_region() {
@@ -4175,7 +4175,7 @@ fn avoidable_share_leaves_out_ops_with_no_region() {
     assert!((summary.avoidable_energy_kwh() - expected).abs() < 1e-15);
 }
 
-/// One service, one trace: a 10-call N+1 with a region and one more span
+/// One service, one trace: a 10-call 1+N with a region and one more span
 /// without. The pair loses at most one avoidable op, as many as it left in
 /// the unknown bucket, not the whole share.
 #[test]
@@ -4232,7 +4232,7 @@ fn score_proxy_window() -> carbon::CarbonReport {
         .expect("co2")
 }
 
-/// Six spans in eu-west-3 with one N+1 finding over them (5 avoidable).
+/// Six spans in eu-west-3 with one 1+N finding over them (5 avoidable).
 fn score_n_plus_one_window(ctx: &CarbonContext) -> GreenSummary {
     let trace = make_trace_with_region("trace-1", "eu-west-3", 6);
     let finding = crate::test_helpers::make_finding(FindingType::NPlusOneSql, Severity::Warning);

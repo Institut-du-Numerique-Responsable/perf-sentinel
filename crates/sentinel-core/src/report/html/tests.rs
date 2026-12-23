@@ -132,7 +132,7 @@ fn renders_minimal_report_to_valid_html() {
     // Load the shared raw-trace fixture, run the pipeline, render.
     // Exercises end-to-end at the crate boundary without needing
     // the CLI binary. The fixture is deterministic: two findings
-    // (one N+1 SQL, one redundant SQL) on a single trace.
+    // (one 1+N SQL, one redundant SQL) on a single trace.
     let path = format!(
         "{}/../../tests/fixtures/report_minimal.json",
         env!("CARGO_MANIFEST_DIR")
@@ -2634,7 +2634,7 @@ fn culprit_spans_name_every_n_plus_one_occurrence() {
     let map = culprit_map(&html);
     let ids: Vec<&str> = map[&culprit_key_of(&report.findings[0])]
         .as_array()
-        .expect("all N+1 occurrences are published")
+        .expect("all 1+N occurrences are published")
         .iter()
         .map(|value| value.as_str().unwrap())
         .collect();

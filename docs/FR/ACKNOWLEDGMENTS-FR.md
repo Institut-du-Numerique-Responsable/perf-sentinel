@@ -170,7 +170,7 @@ C'est ce que signifie "won't fix / accepté". Si vous ne voulez pas ce comportem
 
 ## Et la règle `io_waste_ratio_max` ?
 
-La règle `io_waste_ratio_max` lit `green_summary.io_waste_ratio`, calculé depuis les spans bruts, pas depuis la liste de findings. Acquitter un finding N+1 ne baisse **pas** le waste ratio, parce que les opérations I/O sous-jacentes sont toujours réelles et toujours exécutées.
+La règle `io_waste_ratio_max` lit `green_summary.io_waste_ratio`, calculé depuis les spans bruts, pas depuis la liste de findings. Acquitter un finding 1+N ne baisse **pas** le waste ratio, parce que les opérations I/O sous-jacentes sont toujours réelles et toujours exécutées.
 
 C'est le comportement attendu. Un ack signifie "l'équipe a accepté ce finding, ne le signale pas". Il ne signifie pas "fais comme si l'I/O n'avait pas lieu". Les chiffres de carbone et de gaspillage comptent toujours les I/O des findings acquittés. L'ack contrôle le routage des alertes.
 
@@ -183,7 +183,7 @@ Retirez la ligne `expires_at` et recommittez. La revue de PR capture la décisio
 Lancez `perf-sentinel analyze --no-acknowledgments --format json | jq '.findings[].signature'`, comparez la valeur à celle du fichier TOML. Causes courantes : le template s'est normalisé différemment après un changement de code, le nom de service a changé, la route endpoint a été renommée.
 
 **Q : Puis-je acquitter un finding par service ou par type, avec des wildcards ?**
-Non, la correspondance se fait uniquement par signature exacte en 0.5.17, parce que les wildcards rendent trop facile le silence accidentel de catégories entières de findings. Si vous voulez acquitter 10 findings N+1 sur un service, ouvrez 10 PRs (ou une PR avec 10 entrées), une signature chacune.
+Non, la correspondance se fait uniquement par signature exacte en 0.5.17, parce que les wildcards rendent trop facile le silence accidentel de catégories entières de findings. Si vous voulez acquitter 10 findings 1+N sur un service, ouvrez 10 PRs (ou une PR avec 10 entrées), une signature chacune.
 
 **Q : Et si je commit un ack qui s'avère incorrect ?**
 Revertez le commit. Le run CI suivant fera réapparaître le finding.

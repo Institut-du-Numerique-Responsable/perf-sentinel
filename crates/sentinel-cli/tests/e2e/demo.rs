@@ -19,7 +19,7 @@ fn cli_demo_runs_successfully() {
         "demo output should contain header"
     );
     assert!(
-        stdout.contains("N+1 SQL") || stdout.contains("N+1 HTTP"),
+        stdout.contains("1+N SQL") || stdout.contains("1+N HTTP"),
         "demo output should contain findings"
     );
 }

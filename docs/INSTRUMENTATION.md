@@ -26,7 +26,7 @@ To see whether a language, framework, database or broker is supported and how fa
   - [Rust (Diesel, SeaORM)](#rust-tracing-opentelemetry-031-diesel-seaorm)
   - [Ruby (Rails + ActiveRecord)](#ruby-rails--activerecord-opentelemetry-ruby)
   - [PHP (Laravel / Eloquent, Symfony / Doctrine)](#php-laravel--eloquent-symfony--doctrine-opentelemetry-php)
-- [SQL placeholder styles and detection](#sql-placeholder-styles-and-detection): how Perf Sentinel maps each instrumentation's SQL placeholder to the sanitizer-aware N+1 detection path.
+- [SQL placeholder styles and detection](#sql-placeholder-styles-and-detection): how Perf Sentinel maps each instrumentation's SQL placeholder to the sanitizer-aware 1+N detection path.
 
 ## Background: OpenTelemetry primer
 
@@ -377,9 +377,9 @@ partial.
 
 Anti-pattern detection relies on counting events. Sampling that drops events directly affects which patterns Perf Sentinel can flag.
 
-- **Within a kept trace, all spans are preserved**. OTel and Jaeger sample per-trace, not per-span, so an N+1 loop, a chatty service hop or a fanout pattern that lives inside one request still detects cleanly as long as the parent trace is kept.
-- **Head-based sampling breaks count-based detections**. A 1% head-based policy drops 99% of traces before they reach the collector, so a 50-call N+1 loop is observed as 3 calls, well below any reasonable threshold. Same for chatty services, fanout, serialized parallelizable calls, pool saturation. Anything threshold-driven gets silently underreported.
-- **Tail-based sampling keeps only the traces its policies select, and a fast N+1 is neither in error nor slow.** A loop of 50 queries of 1 ms each ends in a fast, successful request, so the error and latency policies you would write for incident review drop its trace, and only the probabilistic share can keep it. The [`tail_sampling` processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor) example above adds a `span_count` policy for that reason. A loop too short to reach `min_spans` still depends on chance, which is why the analysis branch should stay unsampled.
+- **Within a kept trace, all spans are preserved**. OTel and Jaeger sample per-trace, not per-span, so a 1+N loop, a chatty service hop or a fanout pattern that lives inside one request still detects cleanly as long as the parent trace is kept.
+- **Head-based sampling breaks count-based detections**. A 1% head-based policy drops 99% of traces before they reach the collector, so a 50-call 1+N loop is observed as 3 calls, well below any reasonable threshold. Same for chatty services, fanout, serialized parallelizable calls, pool saturation. Anything threshold-driven gets silently underreported.
+- **Tail-based sampling keeps only the traces its policies select, and a fast 1+N is neither in error nor slow.** A loop of 50 queries of 1 ms each ends in a fast, successful request, so the error and latency policies you would write for incident review drop its trace, and only the probabilistic share can keep it. The [`tail_sampling` processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor) example above adds a `span_count` policy for that reason. A loop too short to reach `min_spans` still depends on chance, which is why the analysis branch should stay unsampled.
 - **Counts are understated by any sampling, silently.** Finding counts, occurrence counts and the Prometheus totals describe the traces that arrived, and nothing scales them back up. Ratios are more subtle: a uniform sampler hits numerator and denominator alike, so the I/O waste ratio stays consistent (a ratio of sums over a uniform trace sample), but the `errors`, `slow` and `many-spans` policies of a tail sampler bias retention toward heavy traces and the ratio drifts with them. Perf Sentinel cannot detect upstream sampling, so it cannot warn about either. Do not publish those numbers as whole-traffic figures, which matters most for `disclose`, whose whole purpose is publishing a measured figure. The daemon's own `[daemon] sampling_rate` is the one case it can see, and it does emit a `tuning` warning for it.
 - **Cross-trace correlation goes quiet.** `[daemon.correlation] min_co_occurrences` needs a finding pair to recur inside the window. At a 10% sample the repeated co-occurrences rarely survive, so the correlator reports nothing even when the coupling is real. That silence is not evidence of a healthy topology.
 - **CI runs should keep 100% of traces**. Volume is low (one integration-test run), the cost of full instrumentation is negligible, and missing a regression because of sampling defeats the purpose of the CI gate. The quick starts in [INTEGRATION.md](./INTEGRATION.md) assume 100% sampling.
@@ -422,13 +422,13 @@ Spans that carry no SQL, HTTP, RPC, or messaging attribute are skipped: they are
 
 Which attributes separate one deployment from another is configuration, not a fixed pair. `[detection] grouping_attributes` takes an ordered list of resource or span attributes, defaulting to `["k8s.namespace.name", "service.namespace"]`. The first one present on a span decides identity: two identical findings in two groupings stay two findings, and the key remains part of that identity so `tenant.id=prod` cannot collide with `k8s.namespace.name=prod`. Every listed attribute that is present is captured and displayed, and each surface labels it as `key=value`. A shared cluster where the namespace does not tell tenants apart can group by `tenant.id` instead, provided the application sets it on its spans. The HTML filter uses the first captured configured attribute. When none is present, the finding has no grouping chip. Acknowledgment signatures ignore the list entirely, so one ack still covers every deployment and reordering the list never invalidates an ack. The same configured order applies to batch files, daemon OTLP gRPC and HTTP, Tempo, and Jaeger Query. Jaeger reads values from process tags with span-tag fallback, and Zipkin reads them from span tags.
 
-RPC spans (gRPC, Dubbo, and similar frameworks) carry neither a statement nor a URL, so they are keyed on `rpc.system` and modeled as outbound calls. The target is `rpc.service/rpc.method` (falling back to the span name when either is absent), and findings appear under the `_http` types. This keeps the topological detectors (fanout, chatty, serialized) and the occurrence detectors (n+1, redundant) working on RPC-heavy fleets. RPC spans carry no query text, so `n_plus_one_sql` and the SQL normalizer never apply to them.
+RPC spans (gRPC, Dubbo, and similar frameworks) carry neither a statement nor a URL, so they are keyed on `rpc.system` and modeled as outbound calls. The target is `rpc.service/rpc.method` (falling back to the span name when either is absent), and findings appear under the `_http` types. This keeps the topological detectors (fanout, chatty, serialized) and the occurrence detectors (1+N, redundant) working on RPC-heavy fleets. RPC spans carry no query text, so `n_plus_one_sql` and the SQL normalizer never apply to them.
 
 Three consequences to be aware of on RPC findings:
 
 - **Only CLIENT spans are modeled.** The `rpc.*` attributes are set on the inbound SERVER handler span as well as the outbound CLIENT span, so Perf Sentinel admits only `SpanKind::Client`. An RPC span with an unset or non-CLIENT kind is treated as inbound work (not an outbound call), so an instrumentation that never sets the span kind produces no RPC findings.
-- **Findings surface under the `_http` types.** An RPC N+1 is reported as `n_plus_one_http` and its remediation text mentions an HTTP batch endpoint. The finding is correct about the anti-pattern (the repeated dependency call), only the protocol label and the batch-endpoint wording are HTTP-flavored.
-- **Per-call arguments are invisible.** A gRPC request payload lives in the protobuf message body, not in a span attribute, so N distinct calls to the same method share one empty-parameter template. Like a query-redacted HTTP URL (see [LIMITATIONS.md](./LIMITATIONS.md#http-query-string-redaction-and-n1-visibility)), those calls read as `redundant_http` rather than `n_plus_one_http`. The repeated-call signal is real either way, only the "cache vs batch" remediation differs.
+- **Findings surface under the `_http` types.** An RPC 1+N is reported as `n_plus_one_http` and its remediation text mentions an HTTP batch endpoint. The finding is correct about the anti-pattern (the repeated dependency call), only the protocol label and the batch-endpoint wording are HTTP-flavored.
+- **Per-call arguments are invisible.** A gRPC request payload lives in the protobuf message body, not in a span attribute, so N distinct calls to the same method share one empty-parameter template. Like a query-redacted HTTP URL (see [LIMITATIONS.md](./LIMITATIONS.md#http-query-string-redaction-and-1n-visibility)), those calls read as `redundant_http` rather than `n_plus_one_http`. The repeated-call signal is real either way, only the "cache vs batch" remediation differs.
 
 Messaging spans (Kafka, RabbitMQ, Pulsar, SQS, NATS, JMS) carry neither a statement nor a URL either, so they are keyed on `messaging.system` and modeled as outbound calls whose target is the destination, falling back to the span name when the destination attribute is absent. One convention covers the whole family. Unlike RPC, they get their own finding types: `n_plus_one_messaging` and `slow_messaging`. There is no redundant counterpart because a publish carries no parameters to compare. `messaging.system.name`, the spelling of `messaging.system` since semantic conventions 1.45, is read when `messaging.system` is absent or blank.
 
@@ -504,7 +504,7 @@ The agent automatically captures:
 
 This has been validated on Spring Boot 4 with WebFlux/R2DBC, Virtual Threads/JPA and standard MVC/JDBC.
 
-**R2DBC and SQL placeholder handling.** R2DBC drivers use database-native bind markers (`$1`, `$2` for PostgreSQL, `?` for MySQL/MariaDB). The Java Agent's built-in statement sanitizer replaces all literals with bare `?` before setting `db.statement`, regardless of the underlying driver. This means Perf Sentinel receives `?`-style sanitized templates with empty params for both JDBC and R2DBC stacks. Without the agent (R2DBC SDK only, no auto-instrumentation), `db.statement` would contain the native `$1`/`$2` markers, which Perf Sentinel also handles (the SQL normalizer recognizes `$N` as a placeholder since v0.7.7). Either way, the sanitizer-aware N+1 detection path fires correctly.
+**R2DBC and SQL placeholder handling.** R2DBC drivers use database-native bind markers (`$1`, `$2` for PostgreSQL, `?` for MySQL/MariaDB). The Java Agent's built-in statement sanitizer replaces all literals with bare `?` before setting `db.statement`, regardless of the underlying driver. This means Perf Sentinel receives `?`-style sanitized templates with empty params for both JDBC and R2DBC stacks. Without the agent (R2DBC SDK only, no auto-instrumentation), `db.statement` would contain the native `$1`/`$2` markers, which Perf Sentinel also handles (the SQL normalizer recognizes `$N` as a placeholder since v0.7.7). Either way, the sanitizer-aware 1+N detection path fires correctly.
 
 #### 3. Docker Compose example
 
@@ -613,7 +613,7 @@ So, short of agent 2.32.0, the traces have to leave the JVM the way they do in p
 </plugin>
 ```
 
-Keep any existing `<argLine>` content (heap flags, a JaCoCo `@{argLine}` placeholder) and append `-javaagent:...` to it. Overwriting it is a common mistake that silently drops JaCoCo coverage instrumentation. `OTEL_TRACES_SAMPLER=always_on` matters more here than in production: sampling would drop exactly the repeated calls N+1 detection relies on.
+Keep any existing `<argLine>` content (heap flags, a JaCoCo `@{argLine}` placeholder) and append `-javaagent:...` to it. Overwriting it is a common mistake that silently drops JaCoCo coverage instrumentation. `OTEL_TRACES_SAMPLER=always_on` matters more here than in production: sampling would drop exactly the repeated calls 1+N detection relies on.
 
 **Set the protocol, do not rely on the default.** Agent 2.0 changed it from `grpc` to `http/protobuf`, so the same endpoint means different ports depending on the agent version. An endpoint pointed at the wrong one exports nothing and only warns in the agent's own log, which leaves a capture empty for a reason nothing else names. `:4317` with `grpc`, as above, and `:4318` with `http/protobuf` both work.
 
@@ -745,7 +745,7 @@ Run one tracer per JVM. With the Java agent attached to a service that also has 
 </dependency>
 ```
 
-The 2.x line of [datasource-micrometer](https://github.com/jdbc-observations/datasource-micrometer) targets Spring Boot 4, the 1.x line Spring Boot 3. Keep both modules on the same version. Without the OpenTelemetry module, the statement goes into a `jdbc.query[0]` tag that Perf Sentinel does not read, so the SQL spans are skipped. With it, the statement is sanitized before export (`?` in place of literals), which the sanitizer-aware N+1 detection handles. No span names Hibernate on this stack, so the detection reads the ORM from the table aliases Hibernate 6 puts in each SELECT it generates (`from book b1_0`): under the default `auto` mode, a lazy-loading loop is reported as `n_plus_one_sql` even when its latencies are steady (`strict` still asks for timing variance or a high occurrence count).
+The 2.x line of [datasource-micrometer](https://github.com/jdbc-observations/datasource-micrometer) targets Spring Boot 4, the 1.x line Spring Boot 3. Keep both modules on the same version. Without the OpenTelemetry module, the statement goes into a `jdbc.query[0]` tag that Perf Sentinel does not read, so the SQL spans are skipped. With it, the statement is sanitized before export (`?` in place of literals), which the sanitizer-aware 1+N detection handles. No span names Hibernate on this stack, so the detection reads the ORM from the table aliases Hibernate 6 puts in each SELECT it generates (`from book b1_0`): under the default `auto` mode, a lazy-loading loop is reported as `n_plus_one_sql` even when its latencies are steady (`strict` still asks for timing variance or a high occurrence count).
 
 #### 2. Configuration
 
@@ -753,7 +753,7 @@ The 2.x line of [datasource-micrometer](https://github.com/jdbc-observations/dat
 spring.application.name=my-service
 # OTLP over HTTP/protobuf, the default transport: port 4318 and the /v1/traces path.
 management.opentelemetry.tracing.export.otlp.endpoint=http://otel-collector:4318/v1/traces
-# The default is 0.1, which drops most of the repeated calls N+1 detection relies on.
+# The default is 0.1, which drops most of the repeated calls 1+N detection relies on.
 management.tracing.sampling.probability=1.0
 # One span per SQL statement, no connection or result-set spans.
 jdbc.includes=query
@@ -778,7 +778,7 @@ management.otlp.metrics.export.enabled=false
 
 #### 3. Outbound HTTP clients
 
-A `RestClient`, `RestTemplate` or `WebClient` is traced, and sends `traceparent`, only when it carries the `ObservationRegistry`. Spring Boot sets it on the builders it auto-configures. A client built from a static factory has neither a span nor trace headers, so its calls are invisible to the N+1 and fan-out detectors, and the downstream service starts a new trace.
+A `RestClient`, `RestTemplate` or `WebClient` is traced, and sends `traceparent`, only when it carries the `ObservationRegistry`. Spring Boot sets it on the builders it auto-configures. A client built from a static factory has neither a span nor trace headers, so its calls are invisible to the 1+N and fan-out detectors, and the downstream service starts a new trace.
 
 ```java
 @Bean
@@ -791,7 +791,7 @@ RestClient inventoryClient(RestClient.Builder builder) { // injected, observed
 
 These spans name the method and the status in the Micrometer `method` and `status` tags rather than the OpenTelemetry attributes, and Perf Sentinel reads both forms.
 
-They also carry the URI template in the `uri` tag, the string given to `.uri(...)`, without the `baseUrl`. Perf Sentinel groups the calls on it: `/api/users/{name}/access` called for `alice` and for `bob` is one N+1 group with two parameters, where the path alone gives one template per name. The host still comes from the URL, so two services exposing the same path stay apart, and the path of a `baseUrl` (`http://inventory/api/v1`) stays in front of the template. A call built from a `URI` object carries `uri=none`, and a template that does not describe the URL is ignored: both keep the template derived from the URL. An OpenTelemetry `url.template` attribute wins over `uri`.
+They also carry the URI template in the `uri` tag, the string given to `.uri(...)`, without the `baseUrl`. Perf Sentinel groups the calls on it: `/api/users/{name}/access` called for `alice` and for `bob` is one 1+N group with two parameters, where the path alone gives one template per name. The host still comes from the URL, so two services exposing the same path stay apart, and the path of a `baseUrl` (`http://inventory/api/v1`) stays in front of the template. A call built from a `URI` object carries `uri=none`, and a template that does not describe the URL is ignored: both keep the template derived from the URL. An OpenTelemetry `url.template` attribute wins over `uri`.
 
 #### 4. Inbound route
 
@@ -981,7 +981,7 @@ Both instrumentations always capture the query text, with literal values replace
 
 Entity Framework Core uses named bind parameters (`@__param_0`). Since the actual parameter values are not visible in the query template, Perf Sentinel may detect repeated queries as `redundant_sql` (same template, same visible params) rather than `n_plus_one_sql` (same template, different params).
 
-Outbound `url.full` has its query string redacted by default, so outbound HTTP N+1 loops that vary a query parameter (`?seq=1`, `?seq=2`, ...) reach Perf Sentinel as identical URLs and are detected as `redundant_http` rather than `n_plus_one_http`. Who redacts depends on the target framework. On .NET 9 and later, the runtime's own `System.Net.Http` activity sets `url.full` and replaces the query with `*`. Keep it with `DOTNET_SYSTEM_NET_HTTP_DISABLEURIREDACTION=true` or the AppContext switch `System.Net.Http.DisableUriRedaction` ([.NET 9 breaking change](https://learn.microsoft.com/en-us/dotnet/core/compatibility/networking/9.0/query-redaction-logs)). Before .NET 9, the `OpenTelemetry.Instrumentation.Http` package redacts, and `OTEL_DOTNET_EXPERIMENTAL_HTTPCLIENT_DISABLE_URL_QUERY_REDACTION=true` keeps the query ([package README](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/blob/main/src/OpenTelemetry.Instrumentation.Http/README.md)). Either switch also exposes whatever secrets the query carries. The alternative is to model the varying identifier as a path segment (`/api/resource/{id}`). See [LIMITATIONS.md](./LIMITATIONS.md#http-query-string-redaction-and-n1-visibility) for the full rationale.
+Outbound `url.full` has its query string redacted by default, so outbound HTTP 1+N loops that vary a query parameter (`?seq=1`, `?seq=2`, ...) reach Perf Sentinel as identical URLs and are detected as `redundant_http` rather than `n_plus_one_http`. Who redacts depends on the target framework. On .NET 9 and later, the runtime's own `System.Net.Http` activity sets `url.full` and replaces the query with `*`. Keep it with `DOTNET_SYSTEM_NET_HTTP_DISABLEURIREDACTION=true` or the AppContext switch `System.Net.Http.DisableUriRedaction` ([.NET 9 breaking change](https://learn.microsoft.com/en-us/dotnet/core/compatibility/networking/9.0/query-redaction-logs)). Before .NET 9, the `OpenTelemetry.Instrumentation.Http` package redacts, and `OTEL_DOTNET_EXPERIMENTAL_HTTPCLIENT_DISABLE_URL_QUERY_REDACTION=true` keeps the query ([package README](https://github.com/open-telemetry/opentelemetry-dotnet-contrib/blob/main/src/OpenTelemetry.Instrumentation.Http/README.md)). Either switch also exposes whatever secrets the query carries. The alternative is to model the varying identifier as a path segment (`/api/resource/{id}`). See [LIMITATIONS.md](./LIMITATIONS.md#http-query-string-redaction-and-1n-visibility) for the full rationale.
 
 ---
 
@@ -1021,7 +1021,7 @@ cfg.ConnConfig.Tracer = otelpgx.NewTracer()
 pool, _ := pgxpool.NewWithConfig(ctx, cfg)
 ```
 
-`otelpgx` emits `db.statement` with PostgreSQL native positional parameters (`$1`, `$2`). Perf Sentinel normalizes these to `$?` with empty `params`, which enables the sanitizer-aware N+1 detection path. No additional configuration is needed.
+`otelpgx` emits `db.statement` with PostgreSQL native positional parameters (`$1`, `$2`). Perf Sentinel normalizes these to `$?` with empty `params`, which enables the sanitizer-aware 1+N detection path. No additional configuration is needed.
 
 **Environment variables (Docker Compose example):**
 
@@ -1065,7 +1065,7 @@ DjangoInstrumentor().instrument()
 PsycopgInstrumentor().instrument()
 ```
 
-`psycopg` emits `db.statement` with Python DB-API `%s` placeholders. Perf Sentinel recognizes `%s` as a driver placeholder, so the sanitizer-aware N+1 detection path fires without additional configuration.
+`psycopg` emits `db.statement` with Python DB-API `%s` placeholders. Perf Sentinel recognizes `%s` as a driver placeholder, so the sanitizer-aware 1+N detection path fires without additional configuration.
 
 **Environment variables:**
 
@@ -1109,7 +1109,7 @@ FastAPIInstrumentor.instrument_app(app)
 SQLAlchemyInstrumentor().instrument(engine=engine.sync_engine)  # an AsyncEngine is instrumented through its sync engine
 ```
 
-`asyncpg` emits `db.statement` with PostgreSQL native positional parameters (`$1`, `$2`). Perf Sentinel normalizes these to `$?` with empty `params`. The `sqlalchemy` instrumentation scope is in the ORM scope allow-list, so the sanitizer-aware N+1 detection fires via the ORM path for this stack.
+`asyncpg` emits `db.statement` with PostgreSQL native positional parameters (`$1`, `$2`). Perf Sentinel normalizes these to `$?` with empty `params`. The `sqlalchemy` instrumentation scope is in the ORM scope allow-list, so the sanitizer-aware 1+N detection fires via the ORM path for this stack.
 
 **Environment variables:**
 
@@ -1246,7 +1246,7 @@ OpenTelemetry::SDK.configure do |c|
 end
 ```
 
-The `pg` instrumentation needs `db_statement: :include` (or the default `:obfuscate`, which emits the sanitized template) so the SQL reaches Perf Sentinel. The `OpenTelemetry::Instrumentation::ActiveRecord` scope appears on the span chain and is recognized as an ORM, so the sanitizer-aware N+1 path fires and findings carry ActiveRecord-specific suggested fixes (`includes` / `preload` / `eager_load`).
+The `pg` instrumentation needs `db_statement: :include` (or the default `:obfuscate`, which emits the sanitized template) so the SQL reaches Perf Sentinel. The `OpenTelemetry::Instrumentation::ActiveRecord` scope appears on the span chain and is recognized as an ORM, so the sanitizer-aware 1+N path fires and findings carry ActiveRecord-specific suggested fixes (`includes` / `preload` / `eager_load`).
 
 The `active_record` instrumentation emits this scope only for record-loading queries (`find_by_sql`, `where(...).to_a`). Aggregate queries (`count`, `sum`) carry only the `pg` / `mysql2` driver span, so their findings fall back to the `ruby_generic` fix.
 
@@ -1296,7 +1296,7 @@ environment:
 
 ## SQL placeholder styles and detection
 
-Different database drivers emit different placeholder syntax in the `db.statement` span attribute. Perf Sentinel's SQL normalizer recognizes all common styles and maps them to `$?` or `?` in the normalized template, with `params` kept empty for parameterized queries. This enables the sanitizer-aware N+1 detection path (which requires `params == []` and a recognized placeholder in the template).
+Different database drivers emit different placeholder syntax in the `db.statement` span attribute. Perf Sentinel's SQL normalizer recognizes all common styles and maps them to `$?` or `?` in the normalized template, with `params` kept empty for parameterized queries. This enables the sanitizer-aware 1+N detection path (which requires `params == []` and a recognized placeholder in the template).
 
 | Placeholder    | Produced by                                                                                                             | Normalized to  | Example           |
 |----------------|-------------------------------------------------------------------------------------------------------------------------|----------------|-------------------|
@@ -1308,7 +1308,7 @@ Different database drivers emit different placeholder syntax in the `db.statemen
 
 **What this means for operators.** No configuration is needed to enable detection for any of these stacks. The normalizer and the `template_has_placeholder` check in the detection pipeline handle the mapping automatically. Detection does require the OTel instrumentation to emit `db.statement` on SQL spans. If `db.statement` is missing (some instrumentations omit it by default for security reasons), Perf Sentinel cannot detect SQL anti-patterns. Check your instrumentation library's documentation for how to enable statement capture.
 
-**ORM scope markers.** The sanitizer-aware detection path also consults the OTel instrumentation scope (the library name) to decide whether a group of sanitized queries is likely N+1 or just redundant. The following scopes are recognized as ORM-level instrumentations, which raises the confidence that a repeated parameterized query is a loop iteration rather than a cache-warm pattern:
+**ORM scope markers.** The sanitizer-aware detection path also consults the OTel instrumentation scope (the library name) to decide whether a group of sanitized queries is likely 1+N or just redundant. The following scopes are recognized as ORM-level instrumentations, which raises the confidence that a repeated parameterized query is a loop iteration rather than a cache-warm pattern:
 
 `spring-data`, `hibernate`, `jpa`, `micronaut-data`, `jdbi`, `r2dbc`, `entityframeworkcore`, `entity-framework`, `sqlalchemy`, `django`, `active-record`, `activerecord`, `gorm`, `sequelize`, `prisma`, `typeorm`, `mongoose`, `sea-orm`, `diesel`.
 

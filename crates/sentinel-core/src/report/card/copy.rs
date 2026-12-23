@@ -78,7 +78,7 @@ pub(crate) struct Words {
     legend: [&'static str; 5],
 
     lead_none: &'static str,
-    /// Sentences without a threshold: N+1, redundant, slow, fanout, chatty,
+    /// Sentences without a threshold: 1+N, redundant, slow, fanout, chatty,
     /// pool saturation, serialized calls.
     plain: [&'static str; 7],
     /// Sentences with a threshold: slow, fanout, chatty, pool saturation,

@@ -150,7 +150,7 @@ pub struct AcknowledgedFinding {
     pub acknowledgment: crate::acknowledgments::Acknowledgment,
 }
 
-/// Avoidable energy/carbon at one N+1 threshold, archived per window.
+/// Avoidable energy/carbon at one 1+N threshold, archived per window.
 /// `avoidable_kwh`/`avoidable_gco2` are the energy/carbon shares of the
 /// avoidable I/O ops. The aggregator sums these and derives ratio/efficiency
 /// into the period-aggregate `periodic::schema::WasteTier` (gCO₂ converted
@@ -171,7 +171,7 @@ pub struct AvoidableTier {
 }
 
 /// The two avoidable tiers archived with a daemon window: `canonical` at the
-/// binary-pinned threshold (the operator's N+1 threshold cannot lower it),
+/// binary-pinned threshold (the operator's 1+N threshold cannot lower it),
 /// `operational` at the operator's.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct DisclosureWaste {
@@ -190,7 +190,7 @@ pub struct DisclosureWaste {
 
 /// Window database waste at both thresholds. The canonical figure uses
 /// the same measured or estimated energy with the SQL ratio recomputed
-/// at the binary-pinned N+1 threshold, so the published number cannot
+/// at the binary-pinned 1+N threshold, so the published number cannot
 /// be shrunk by raising the operator threshold.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct DisclosureDbWaste {

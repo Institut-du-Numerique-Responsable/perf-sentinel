@@ -276,7 +276,7 @@
     },
     {
       "title": "Top 10 des types de findings par sévérité",
-      "description": "Un finding est une inefficacité détectée, par exemple une boucle N+1 (la même requête répétée une fois par ligne au lieu d'une seule requête groupée). Ce panneau classe les types les plus fréquents par sévérité sur la plage de temps sélectionnée.\n\nDes comptes qui montent signalent du trafic nouveau sur un chemin non optimisé, ou une livraison récente qui a régressé.",
+      "description": "Un finding est une inefficacité détectée, par exemple une boucle 1+N (la même requête répétée une fois par ligne au lieu d'une seule requête groupée). Ce panneau classe les types les plus fréquents par sévérité sur la plage de temps sélectionnée.\n\nDes comptes qui montent signalent du trafic nouveau sur un chemin non optimisé, ou une livraison récente qui a régressé.",
       "type": "bargauge",
       "gridPos": {
         "h": 8,
@@ -304,21 +304,21 @@
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_sql(.*)$",
-            "renamePattern": "N+1 SQL$1"
+            "renamePattern": "1+N SQL$1"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_http(.*)$",
-            "renamePattern": "N+1 HTTP$1"
+            "renamePattern": "1+N HTTP$1"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_messaging(.*)$",
-            "renamePattern": "N+1 messaging$1"
+            "renamePattern": "1+N messaging$1"
           }
         },
         {
@@ -417,7 +417,7 @@
     },
     {
       "title": "Ratio d'I/O gaspillées",
-      "description": "Part des opérations I/O attribuées à des anti-motifs évitables sur la plage de temps sélectionnée : `perf_sentinel_service_avoidable_io_ops_total` divisé par `perf_sentinel_service_analyzed_io_ops_total`.\n\nLes services au-delà du plafond de 128 services se replient sur service=\"_other\", les paires (service, grouping) au-delà du plafond de 512 paires se replient sur grouping=\"_other\", et les deux compteurs sont muets si le scoring green est coupé.\n\nLe numérateur compte les répétitions au-delà du premier appel pour N+1 SQL, N+1 HTTP, N+1 messaging, SQL redondant et HTTP redondant. Les spans lents, Service bavard, Fanout excessif, Appels sérialisés et Saturation de pool sont des opérations nécessaires et n'y ajoutent rien.",
+      "description": "Part des opérations I/O attribuées à des anti-motifs évitables sur la plage de temps sélectionnée : `perf_sentinel_service_avoidable_io_ops_total` divisé par `perf_sentinel_service_analyzed_io_ops_total`.\n\nLes services au-delà du plafond de 128 services se replient sur service=\"_other\", les paires (service, grouping) au-delà du plafond de 512 paires se replient sur grouping=\"_other\", et les deux compteurs sont muets si le scoring green est coupé.\n\nLe numérateur compte les répétitions au-delà du premier appel pour 1+N SQL, 1+N HTTP, 1+N messaging, SQL redondant et HTTP redondant. Les spans lents, Service bavard, Fanout excessif, Appels sérialisés et Saturation de pool sont des opérations nécessaires et n'y ajoutent rien.",
       "type": "gauge",
       "gridPos": {
         "h": 8,
@@ -532,21 +532,21 @@
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_sql(.*)$",
-            "renamePattern": "N+1 SQL$1"
+            "renamePattern": "1+N SQL$1"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_http(.*)$",
-            "renamePattern": "N+1 HTTP$1"
+            "renamePattern": "1+N HTTP$1"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_messaging(.*)$",
-            "renamePattern": "N+1 messaging$1"
+            "renamePattern": "1+N messaging$1"
           }
         },
         {
@@ -693,7 +693,7 @@
     },
     {
       "title": "Débit d'opérations I/O évitables",
-      "description": "Opérations par seconde que l'analyseur a marquées comme évitables, c'est-à-dire que le même résultat aurait pu être obtenu avec moins d'appels, lues sur `perf_sentinel_service_avoidable_io_ops_total`. Contrairement au ratio de gaspillage cumulé, ce panneau réagit tout de suite, donc l'arrivée d'une PR d'optimisation se voit ici.\n\nAlimenté par N+1 SQL, N+1 HTTP, N+1 messaging, SQL redondant et HTTP redondant, une opération évitable par répétition au-delà du premier appel.\n\nUne hausse avec un débit de findings plat veut dire qu'un motif existant a grossi, avec plus de répétitions par trace.",
+      "description": "Opérations par seconde que l'analyseur a marquées comme évitables, c'est-à-dire que le même résultat aurait pu être obtenu avec moins d'appels, lues sur `perf_sentinel_service_avoidable_io_ops_total`. Contrairement au ratio de gaspillage cumulé, ce panneau réagit tout de suite, donc l'arrivée d'une PR d'optimisation se voit ici.\n\nAlimenté par 1+N SQL, 1+N HTTP, 1+N messaging, SQL redondant et HTTP redondant, une opération évitable par répétition au-delà du premier appel.\n\nUne hausse avec un débit de findings plat veut dire qu'un motif existant a grossi, avec plus de répétitions par trace.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -752,21 +752,21 @@
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_sql(.*)$",
-            "renamePattern": "N+1 SQL$1"
+            "renamePattern": "1+N SQL$1"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_http(.*)$",
-            "renamePattern": "N+1 HTTP$1"
+            "renamePattern": "1+N HTTP$1"
           }
         },
         {
           "id": "renameByRegex",
           "options": {
             "regex": "^n_plus_one_messaging(.*)$",
-            "renamePattern": "N+1 messaging$1"
+            "renamePattern": "1+N messaging$1"
           }
         },
         {
@@ -878,15 +878,15 @@
                     "type": "value",
                     "options": {
                       "n_plus_one_sql": {
-                        "text": "N+1 SQL",
+                        "text": "1+N SQL",
                         "index": 0
                       },
                       "n_plus_one_http": {
-                        "text": "N+1 HTTP",
+                        "text": "1+N HTTP",
                         "index": 1
                       },
                       "n_plus_one_messaging": {
-                        "text": "N+1 messaging",
+                        "text": "1+N messaging",
                         "index": 2
                       },
                       "redundant_sql": {
@@ -1778,7 +1778,7 @@
     },
     {
       "title": "Puissance moyenne (W)",
-      "description": "Puissance électrique moyenne attribuée à la charge analysée, le débit du compteur d'énergie `perf_sentinel_scored_energy_kwh_total`. Selon la configuration, elle est mesurée (un agent qui lit la puissance réelle) ou modélisée à partir du nombre d'opérations, et la ligne de source d'énergie de `query monitor` et du rapport HTML indique lequel des deux. Elle couvre l'hôte de chaque service pour les opérations qu'il émet (CPU, mémoire, pile réseau), jamais la base de données, le broker ou le service qu'il appelle : leurs hôtes n'y entrent que si une source d'hôte de base de données ou de broker est configurée. Les serveurs au repos et le stockage n'y sont jamais.\n\nLes fenêtres de scoring n'ont pas toutes la même durée, donc la jauge par fenêtre `perf_sentinel_energy_kwh` se lit comme une énergie par lot, pas comme une puissance : ce panneau la dérive plutôt du compteur. Le détail par service et par région est tenu hors de /metrics et se trouve dans le monitor de requêtes.\n\nLa série évitable est la part de cette énergie attribuée aux opérations I/O évitables (N+1 et appels redondants, le numérateur du ratio de gaspillage) au prorata de leur nombre, sur les mêmes fenêtres de scoring : `perf_sentinel_scored_avoidable_energy_kwh_total` (depuis 0.48.0). C'est une part attributionnelle, pas l'énergie qu'un correctif ferait économiser : la puissance au repos ne baisse que si la capacité libérée est rendue. Elle a le même périmètre : sans source d'hôte de base de données ou de broker, elle ne compte pas le travail que ces appels imposent à la base et au broker.\n\nUne estimation centrale : l'énergie est fiable à un facteur dix près environ, dans un sens comme dans l'autre, avec le proxy I/O non calibré, et à un facteur deux près ou mieux une fois calibrée ou mesurée (docs/FR/METHODOLOGY-FR.md, Bornes de carbone).",
+      "description": "Puissance électrique moyenne attribuée à la charge analysée, le débit du compteur d'énergie `perf_sentinel_scored_energy_kwh_total`. Selon la configuration, elle est mesurée (un agent qui lit la puissance réelle) ou modélisée à partir du nombre d'opérations, et la ligne de source d'énergie de `query monitor` et du rapport HTML indique lequel des deux. Elle couvre l'hôte de chaque service pour les opérations qu'il émet (CPU, mémoire, pile réseau), jamais la base de données, le broker ou le service qu'il appelle : leurs hôtes n'y entrent que si une source d'hôte de base de données ou de broker est configurée. Les serveurs au repos et le stockage n'y sont jamais.\n\nLes fenêtres de scoring n'ont pas toutes la même durée, donc la jauge par fenêtre `perf_sentinel_energy_kwh` se lit comme une énergie par lot, pas comme une puissance : ce panneau la dérive plutôt du compteur. Le détail par service et par région est tenu hors de /metrics et se trouve dans le monitor de requêtes.\n\nLa série évitable est la part de cette énergie attribuée aux opérations I/O évitables (1+N et appels redondants, le numérateur du ratio de gaspillage) au prorata de leur nombre, sur les mêmes fenêtres de scoring : `perf_sentinel_scored_avoidable_energy_kwh_total` (depuis 0.48.0). C'est une part attributionnelle, pas l'énergie qu'un correctif ferait économiser : la puissance au repos ne baisse que si la capacité libérée est rendue. Elle a le même périmètre : sans source d'hôte de base de données ou de broker, elle ne compte pas le travail que ces appels imposent à la base et au broker.\n\nUne estimation centrale : l'énergie est fiable à un facteur dix près environ, dans un sens comme dans l'autre, avec le proxy I/O non calibré, et à un facteur deux près ou mieux une fois calibrée ou mesurée (docs/FR/METHODOLOGY-FR.md, Bornes de carbone).",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1817,7 +1817,7 @@
     },
     {
       "title": "Carbone par heure (gCO2e/h)",
-      "description": "Émissions opérationnelles par heure, le débit du compteur `perf_sentinel_scored_carbon_gco2_total`, sommées sur les régions : l'énergie multipliée par l'intensité carbone du réseau local. Quand une source d'hôte de base de données ou de broker est configurée, elles comprennent aussi le carbone de ces hôtes compté dans les totaux.\n\nElles bougent avec la charge mais aussi avec le réseau électrique, donc une baisse peut être une heure plus propre plutôt qu'une optimisation. Les émissions de fabrication sont exclues.\n\nLa série évitable est la part de ce carbone attribuée aux opérations I/O évitables (N+1 et appels redondants, le numérateur du ratio de gaspillage) au prorata de leur nombre, sur les mêmes fenêtres de scoring : `perf_sentinel_scored_avoidable_carbon_gco2_total` (depuis 0.48.0). C'est une part attributionnelle, pas le carbone qu'un correctif ferait économiser : la puissance au repos ne baisse que si la capacité libérée est rendue. Elle a le même périmètre : sans source d'hôte de base de données ou de broker, elle ne compte pas le travail que ces appels imposent à la base et au broker.\n\nUne estimation centrale : le bloc `co2` du rapport JSON l'encadre terme par terme (énergie, PUE, intensité du réseau), jusqu'à un facteur dix environ dans un sens comme dans l'autre avec le proxy I/O non calibré (docs/FR/METHODOLOGY-FR.md, Bornes de carbone).",
+      "description": "Émissions opérationnelles par heure, le débit du compteur `perf_sentinel_scored_carbon_gco2_total`, sommées sur les régions : l'énergie multipliée par l'intensité carbone du réseau local. Quand une source d'hôte de base de données ou de broker est configurée, elles comprennent aussi le carbone de ces hôtes compté dans les totaux.\n\nElles bougent avec la charge mais aussi avec le réseau électrique, donc une baisse peut être une heure plus propre plutôt qu'une optimisation. Les émissions de fabrication sont exclues.\n\nLa série évitable est la part de ce carbone attribuée aux opérations I/O évitables (1+N et appels redondants, le numérateur du ratio de gaspillage) au prorata de leur nombre, sur les mêmes fenêtres de scoring : `perf_sentinel_scored_avoidable_carbon_gco2_total` (depuis 0.48.0). C'est une part attributionnelle, pas le carbone qu'un correctif ferait économiser : la puissance au repos ne baisse que si la capacité libérée est rendue. Elle a le même périmètre : sans source d'hôte de base de données ou de broker, elle ne compte pas le travail que ces appels imposent à la base et au broker.\n\nUne estimation centrale : le bloc `co2` du rapport JSON l'encadre terme par terme (énergie, PUE, intensité du réseau), jusqu'à un facteur dix environ dans un sens comme dans l'autre avec le proxy I/O non calibré (docs/FR/METHODOLOGY-FR.md, Bornes de carbone).",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1856,7 +1856,7 @@
     },
     {
       "title": "Énergie sur la plage choisie (kWh)",
-      "description": "Électricité attribuée à la charge analysée. Même périmètre que la puissance moyenne : l'hôte de chaque service, les hôtes de base de données et de broker seulement si une source d'hôte est configurée, jamais les serveurs au repos ni le stockage. Additionné sur la plage de temps choisie en haut du tableau de bord, chaque fenêtre de scoring comptée une seule fois. `increase()` sur le compteur cumulé tient aux redémarrages du daemon, là où additionner la jauge par fenêtre `perf_sentinel_energy_kwh` compterait une fenêtre autant de fois qu'elle a été scrapée. Pas de données sur une plage antérieure au compteur.\n\nLa série évitable est la part de cette énergie attribuée aux opérations I/O évitables (N+1 et appels redondants, le numérateur du ratio de gaspillage) au prorata de leur nombre, sur les mêmes fenêtres de scoring : `perf_sentinel_scored_avoidable_energy_kwh_total` (depuis 0.48.0). C'est une part attributionnelle, pas l'énergie qu'un correctif ferait économiser : la puissance au repos ne baisse que si la capacité libérée est rendue. Elle a le même périmètre : sans source d'hôte de base de données ou de broker, elle ne compte pas le travail que ces appels imposent à la base et au broker.\n\nUne estimation centrale : l'énergie est fiable à un facteur dix près environ, dans un sens comme dans l'autre, avec le proxy I/O non calibré, et à un facteur deux près ou mieux une fois calibrée ou mesurée (docs/FR/METHODOLOGY-FR.md, Bornes de carbone).",
+      "description": "Électricité attribuée à la charge analysée. Même périmètre que la puissance moyenne : l'hôte de chaque service, les hôtes de base de données et de broker seulement si une source d'hôte est configurée, jamais les serveurs au repos ni le stockage. Additionné sur la plage de temps choisie en haut du tableau de bord, chaque fenêtre de scoring comptée une seule fois. `increase()` sur le compteur cumulé tient aux redémarrages du daemon, là où additionner la jauge par fenêtre `perf_sentinel_energy_kwh` compterait une fenêtre autant de fois qu'elle a été scrapée. Pas de données sur une plage antérieure au compteur.\n\nLa série évitable est la part de cette énergie attribuée aux opérations I/O évitables (1+N et appels redondants, le numérateur du ratio de gaspillage) au prorata de leur nombre, sur les mêmes fenêtres de scoring : `perf_sentinel_scored_avoidable_energy_kwh_total` (depuis 0.48.0). C'est une part attributionnelle, pas l'énergie qu'un correctif ferait économiser : la puissance au repos ne baisse que si la capacité libérée est rendue. Elle a le même périmètre : sans source d'hôte de base de données ou de broker, elle ne compte pas le travail que ces appels imposent à la base et au broker.\n\nUne estimation centrale : l'énergie est fiable à un facteur dix près environ, dans un sens comme dans l'autre, avec le proxy I/O non calibré, et à un facteur deux près ou mieux une fois calibrée ou mesurée (docs/FR/METHODOLOGY-FR.md, Bornes de carbone).",
       "type": "stat",
       "gridPos": {
         "h": 6,
@@ -1890,7 +1890,7 @@
     },
     {
       "title": "Carbone sur la plage choisie (gCO2e)",
-      "description": "Carbone opérationnel de la charge analysée, hors carbone embarqué et transport réseau. Quand une source d'hôte de base de données ou de broker est configurée, il comprend aussi le carbone de ces hôtes compté dans les totaux. Additionné sur la plage de temps choisie en haut du tableau de bord, chaque fenêtre de scoring comptée une seule fois. `increase()` sur le compteur cumulé tient aux redémarrages du daemon, là où additionner la jauge par fenêtre `perf_sentinel_carbon_gco2` compterait une fenêtre autant de fois qu'elle a été scrapée. Pas de données sur une plage antérieure au compteur.\n\nLa série évitable est la part de ce carbone attribuée aux opérations I/O évitables (N+1 et appels redondants, le numérateur du ratio de gaspillage) au prorata de leur nombre, sur les mêmes fenêtres de scoring : `perf_sentinel_scored_avoidable_carbon_gco2_total` (depuis 0.48.0). C'est une part attributionnelle, pas le carbone qu'un correctif ferait économiser : la puissance au repos ne baisse que si la capacité libérée est rendue. Elle a le même périmètre : sans source d'hôte de base de données ou de broker, elle ne compte pas le travail que ces appels imposent à la base et au broker.\n\nUne estimation centrale : le bloc `co2` du rapport JSON l'encadre terme par terme (énergie, PUE, intensité du réseau), jusqu'à un facteur dix environ dans un sens comme dans l'autre avec le proxy I/O non calibré (docs/FR/METHODOLOGY-FR.md, Bornes de carbone).",
+      "description": "Carbone opérationnel de la charge analysée, hors carbone embarqué et transport réseau. Quand une source d'hôte de base de données ou de broker est configurée, il comprend aussi le carbone de ces hôtes compté dans les totaux. Additionné sur la plage de temps choisie en haut du tableau de bord, chaque fenêtre de scoring comptée une seule fois. `increase()` sur le compteur cumulé tient aux redémarrages du daemon, là où additionner la jauge par fenêtre `perf_sentinel_carbon_gco2` compterait une fenêtre autant de fois qu'elle a été scrapée. Pas de données sur une plage antérieure au compteur.\n\nLa série évitable est la part de ce carbone attribuée aux opérations I/O évitables (1+N et appels redondants, le numérateur du ratio de gaspillage) au prorata de leur nombre, sur les mêmes fenêtres de scoring : `perf_sentinel_scored_avoidable_carbon_gco2_total` (depuis 0.48.0). C'est une part attributionnelle, pas le carbone qu'un correctif ferait économiser : la puissance au repos ne baisse que si la capacité libérée est rendue. Elle a le même périmètre : sans source d'hôte de base de données ou de broker, elle ne compte pas le travail que ces appels imposent à la base et au broker.\n\nUne estimation centrale : le bloc `co2` du rapport JSON l'encadre terme par terme (énergie, PUE, intensité du réseau), jusqu'à un facteur dix environ dans un sens comme dans l'autre avec le proxy I/O non calibré (docs/FR/METHODOLOGY-FR.md, Bornes de carbone).",
       "type": "stat",
       "gridPos": {
         "h": 6,

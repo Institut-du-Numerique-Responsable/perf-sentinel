@@ -569,7 +569,7 @@ mod tests {
     }
 
     /// One request holding `n` identical SQL spans under one trace, the shape
-    /// an N+1 loop produces in a test suite.
+    /// a 1+N loop produces in a test suite.
     fn n_plus_one_request(n: usize) -> ExportTraceServiceRequest {
         const BASE_NS: u64 = 1_720_621_921_000_000_000;
         let spans: Vec<String> = (0..n)
@@ -618,7 +618,7 @@ mod tests {
             .iter()
             .filter(|f| f.finding_type == crate::detect::FindingType::NPlusOneSql)
             .collect();
-        assert_eq!(n_plus_one.len(), 1, "one N+1 finding expected");
+        assert_eq!(n_plus_one.len(), 1, "one 1+N finding expected");
         assert_eq!(n_plus_one[0].pattern.occurrences, 15);
     }
 

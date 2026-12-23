@@ -180,6 +180,6 @@ fail to boot, and an overlay can boot without matching its fragment.
   the branch that feeds the trace store and keep the Perf Sentinel
   branch unsampled (see `docs/HELM-DEPLOYMENT.md`). If that branch must
   be sampled too, keep a `span_count` policy next to the error and
-  latency ones, since a fast N+1 is neither in error nor slow.
-  Sampling below 100% means Perf Sentinel cannot see every N+1 pattern.
+  latency ones, since a fast 1+N is neither in error nor slow.
+  Sampling below 100% means Perf Sentinel cannot see every 1+N pattern.
   Trade volume against detection recall.

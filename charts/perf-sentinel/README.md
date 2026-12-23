@@ -8,7 +8,7 @@ a `ClusterIP` Service exposing OTLP gRPC (4317) and OTLP HTTP +
 `/metrics` + `/api/*` (4318).
 
 perf-sentinel is a lightweight, polyglot performance anti-pattern detector
-for distributed traces. It detects N+1 SQL, N+1 HTTP, redundant queries,
+for distributed traces. It detects 1+N SQL, 1+N HTTP, redundant queries,
 chatty services, connection pool saturation, serialized but parallelizable
 calls and excessive fanout. It also scores I/O intensity per endpoint
 (`GreenOps`) and emits SCI v1.0-aligned CO2 estimates.

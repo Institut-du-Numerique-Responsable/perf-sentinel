@@ -647,7 +647,7 @@ mod tests {
 
     #[test]
     fn span_anchored_and_trace_level_coexist() {
-        // Five matching SQL spans trigger a span-anchored N+1 SQL finding,
+        // Five matching SQL spans trigger a span-anchored 1+N SQL finding,
         // alongside a trace-level chatty finding. Both should be captured.
         let events = crate::test_helpers::make_sql_series_events(5);
         let trace = make_trace(events);
@@ -657,7 +657,7 @@ mod tests {
         let tree = build_tree(&trace, &[nplus, chatty]);
 
         let has_inline = tree.roots.iter().any(|r| !r.findings.is_empty());
-        assert!(has_inline, "N+1 finding should annotate the SQL spans");
+        assert!(has_inline, "1+N finding should annotate the SQL spans");
         assert_eq!(
             tree.trace_level_findings.len(),
             1,

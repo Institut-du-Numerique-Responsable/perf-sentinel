@@ -713,7 +713,7 @@ The `finding` object exposed by `/api/findings` and
 
 Returns all findings whose `trace_id` matches the path segment, as a
 JSON array. Same element shape as `/api/findings`. Hard cap of 1000
-entries applies (pathological traces with hundreds of N+1 clusters).
+entries applies (pathological traces with hundreds of 1+N clusters).
 Unlike `/api/findings` this endpoint does NOT fold by signature: it is
 the triage path for a trace whose spans have already aged out of the
 window, so it answers with every retained detection of that trace and
@@ -1490,14 +1490,14 @@ as below:
 The engine has one slow knob, so both slow keys carry it, and
 `slow_messaging` compares against `slow_query_threshold_ms`. The
 redundant detectors flag from 2 occurrences, a fixed value, so they have no
-key. N+1 is not a watched type, so no pass is counted below
+key. 1+N is not a watched type, so no pass is counted below
 `n_plus_one_threshold`. `n_plus_one_window_ms` is the largest pause
-allowed between two consecutive N+1 occurrences, not a threshold. A
-change of either N+1 key between two days of a trend means the
+allowed between two consecutive 1+N occurrences, not a threshold. A
+change of either 1+N key between two days of a trend means the
 detections of those days were measured under different settings. The
 reverse does not hold across the upgrade that made the window bound
 pauses: the key kept its name and its value, so a trend that straddles
-that release can step up with neither key changed, as N+1 loops longer
+that release can step up with neither key changed, as 1+N loops longer
 than the window start to count and replace some redundant detections.
 
 A detection goes to its day's overflow when its signature is new past

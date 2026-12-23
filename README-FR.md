@@ -17,7 +17,7 @@
   <img alt="perf-sentinel" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/logo/logo-horizontal.svg">
 </picture>
 
-**Mono-binaire auto-hébergé (17 Mo au repos, RSS ensuite fixé par `max_retained_findings`) qui détecte les anti-patterns d'I/O (N+1, appels redondants, SQL/HTTP lents, fanout) dans les traces OpenTelemetry de vos services et chiffre ces mêmes I/O en énergie et en carbone. S'utilise soit comme quality gate CI sur traces capturées (ou pour l'exploration locale et le post-mortem), soit comme daemon OTLP de longue durée (dashboard live, métriques Prometheus, API de query).**
+**Mono-binaire auto-hébergé (17 Mo au repos, RSS ensuite fixé par `max_retained_findings`) qui détecte les anti-patterns d'I/O (1+N, appels redondants, SQL/HTTP lents, fanout) dans les traces OpenTelemetry de vos services et chiffre ces mêmes I/O en énergie et en carbone. S'utilise soit comme quality gate CI sur traces capturées (ou pour l'exploration locale et le post-mortem), soit comme daemon OTLP de longue durée (dashboard live, métriques Prometheus, API de query).**
 
 > **À lire en premier**
 > - **Prérequis :** vos services doivent émettre des traces OpenTelemetry (spans SQL + HTTP), ou dd-trace via un pont Collector, et ces spans doivent porter le texte de la requête (`db.statement` / `db.query.text`) et l'URL cible (`http.url` / `url.full`). Mise en place par langage (Java / C# / Rust / Go / Node.js / Python / Ruby / PHP) : [docs/FR/INSTRUMENTATION-FR.md](docs/FR/INSTRUMENTATION-FR.md). Sans SDK OpenTelemetry, les équipes sur Datadog peuvent à la place faire le pont du trafic dd-trace via le `datadogreceiver` du Collector OTel, voir [Vous venez de Datadog](docs/FR/INTEGRATION-FR.md#vous-venez-de-datadog-dd-trace-sans-opentelemetry).
@@ -100,7 +100,7 @@ Prévisualisation de divulgation périodique (`perf-sentinel disclose --tui`) :
 
 ## Pourquoi Perf Sentinel ?
 
-Les anti-patterns de performance comme les N+1 existent dans toute application qui fait des I/O, monolithes comme microservices. Dans les architectures distribuées, un appel utilisateur cascade sur plusieurs services, chacun avec ses propres I/O, et le gaspillage n'apparaît qu'en regardant la trace entière.
+Les anti-patterns de performance comme les 1+N existent dans toute application qui fait des I/O, monolithes comme microservices. Dans les architectures distribuées, un appel utilisateur cascade sur plusieurs services, chacun avec ses propres I/O, et le gaspillage n'apparaît qu'en regardant la trace entière.
 
 Les outils existants résolvent chacun une partie du problème. Hypersistence Utils ne couvre que JPA. Datadog et New Relic sont des agents propriétaires lourds qu'on ne veut pas forcément déployer dans tous les pipelines. Les détecteurs de Sentry sont solides mais liés à son SDK et son backend. Aucun ne propose un détecteur d'anti-patterns au niveau protocole, auto-hébergeable. Perf Sentinel s'exécute soit comme quality gate CI sur des traces capturées (exit 1 si seuil dépassé, SARIF pour le code scanning) soit comme daemon OTLP de longue durée (ingestion gRPC + HTTP, Prometheus `/metrics`, dashboard HTML live, query API, workflow d'ack runtime) à poser à côté ou devant votre backend de tracing existant.
 
@@ -114,9 +114,9 @@ Douze types de findings, plus la corrélation cross-trace en mode daemon :
 
 | Pattern            | Déclencheur                                                                                         |
 |--------------------|-----------------------------------------------------------------------------------------------------|
-| N+1 SQL            | Même template de requête, paramètres différents, 5 fois ou plus dans une trace                      |
-| N+1 HTTP           | Même template d'URL, paramètres différents, 5 fois ou plus dans une trace                           |
-| N+1 messaging      | Même destination publiée 5 fois ou plus dans une trace                                              |
+| 1+N SQL            | Même template de requête, paramètres différents, 5 fois ou plus dans une trace                      |
+| 1+N HTTP           | Même template d'URL, paramètres différents, 5 fois ou plus dans une trace                           |
+| 1+N messaging      | Même destination publiée 5 fois ou plus dans une trace                                              |
 | SQL redondant      | Requête identique avec paramètres identiques, même trace                                            |
 | HTTP redondant     | Appel identique avec paramètres identiques, même trace                                              |
 | SQL lent           | Même requête au-delà de 500 ms, 3 fois ou plus dans une trace                                       |
@@ -175,7 +175,7 @@ Sur dd-trace, faites le pont via le `datadogreceiver` du Collector : `watch` pou
 
 ```toml
 [thresholds]
-n_plus_one_sql_critical_max = 0    # tolérance zéro N+1 SQL
+n_plus_one_sql_critical_max = 0    # tolérance zéro 1+N SQL
 io_waste_ratio_max = 0.30          # max 30% d'I/O évitables
 
 [detection]
@@ -479,7 +479,7 @@ Dimensionnez le pod depuis `max_retained_findings` : quelques centaines de Mo au
 
 ## GreenOps : score d'intensité I/O (directionnel)
 
-Chaque finding embarque un **score d'intensité I/O (IIS)**, total des ops I/O d'un endpoint divisé par le nombre d'invocations, et un **ratio de gaspillage I/O** (ops évitables / ops totales). Réduire les N+1 et appels redondants améliore les temps de réponse *et* la consommation d'énergie.
+Chaque finding embarque un **score d'intensité I/O (IIS)**, total des ops I/O d'un endpoint divisé par le nombre d'invocations, et un **ratio de gaspillage I/O** (ops évitables / ops totales). Réduire les 1+N et appels redondants améliore les temps de réponse *et* la consommation d'énergie.
 
 `co2.total` est reporté comme le numérateur [Software Carbon Intensity v1.0 / ISO/IEC 21031:2024](https://github.com/Green-Software-Foundation/sci) `(E × I) + M`, sommé sur les traces analysées. Le scoring multi-régions est automatique quand les spans OTel portent l'attribut `cloud.region`. En mode daemon, l'estimation énergie peut être affinée via plusieurs sources mesurées (Alumet ou Scaphandre RAPL sur x86, Kepler RAPL par conteneur ou processus, Redfish BMC pour la puissance du châssis des serveurs physiques, ou CPU% + SPECpower cloud-natif), et l'intensité du réseau électrique récupérée en temps réel via Electricity Maps ou huit flux d'opérateurs de réseau (RTE éCO2mix, NESO, Fingrid, Energinet, REE e·sios, Open Electricity, MAVIR, em6).
 
@@ -502,7 +502,7 @@ Aucun prérequis d'infrastructure : le modèle proxy I/O et les tables de résea
 >
 > Pour un parcours vulgarisé de la transformation des comptages en kWh et gCO₂ selon les options choisies, voir [docs/FR/ENERGY-FR.md](docs/FR/ENERGY-FR.md).
 
-Couplages concrets : passer les comptes I/O et estimations énergie par région à Watershed, Sweep, Greenly ou Persefoni comme données d'activité, ou utiliser Perf Sentinel directement pour étayer une démarche RGESN (Référentiel Général d'Écoconception de Services Numériques, ARCEP/Ademe/DINUM 2024) sur les critères d'optimisation logicielle. La détection de N+1, les appels redondants, la mise en cache et la réduction du fanout correspondent aux critères concernés.
+Couplages concrets : passer les comptes I/O et estimations énergie par région à Watershed, Sweep, Greenly ou Persefoni comme données d'activité, ou utiliser Perf Sentinel directement pour étayer une démarche RGESN (Référentiel Général d'Écoconception de Services Numériques, ARCEP/Ademe/DINUM 2024) sur les critères d'optimisation logicielle. La détection de 1+N, les appels redondants, la mise en cache et la réduction du fanout correspondent aux critères concernés.
 
 Pour les organisations qui souhaitent malgré tout publier une *divulgation périodique non-réglementaire* d'efficacité logicielle (JSON trimestriel/annuel, signature Sigstore optionnelle), le workflow optionnel `perf-sentinel disclose` est documenté dans [docs/FR/REPORTING-FR.md](docs/FR/REPORTING-FR.md). Il reste hors du chemin de démarrage principal.
 
@@ -512,8 +512,8 @@ Perf Sentinel se veut léger, agnostique du protocole, natif CI/CD et carbon-awa
 
 | Capacité                             | [Hypersistence Optimizer](https://vladmihalcea.com/hypersistence-optimizer/) | [Datadog APM + DBM](https://www.datadoghq.com/product/apm/) | [New Relic APM](https://newrelic.com/platform/application-monitoring) | [Sentry](https://sentry.io/for/performance/)   | [Digma](https://digma.ai/) (désormais JetBrains)                | [Grafana Pyroscope](https://grafana.com/oss/pyroscope/) | [OTJAE](https://github.com/RETIT/opentelemetry-javaagent-extension) | **Perf Sentinel**                                                                                 |
 |--------------------------------------|------------------------------------------------------------------------------|-------------------------------------------------------------|-----------------------------------------------------------------------|------------------------------------------------|-----------------------------------------------------------------|---------------------------------------------------------|---------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
-| Détection N+1 SQL                    | JPA uniquement, test-time                                                    | Oui, automatique (DBM)                                      | Oui, automatique                                                      | Oui, automatique OOTB                          | Oui, IDE-centric (JVM/.NET)                                     | Non (profiler CPU/mémoire, pas analyseur de requêtes)   | Non                                                                 | Oui, niveau protocole, tout runtime OTel                                                          |
-| Détection N+1 HTTP                   | Non                                                                          | Oui, service maps                                           | Oui, corrélation de traces                                            | Oui, détecteur N+1 API Call                    | Partiel                                                         | Non                                                     | Non                                                                 | Oui                                                                                               |
+| Détection 1+N SQL                    | JPA uniquement, test-time                                                    | Oui, automatique (DBM)                                      | Oui, automatique                                                      | Oui, automatique OOTB                          | Oui, IDE-centric (JVM/.NET)                                     | Non (profiler CPU/mémoire, pas analyseur de requêtes)   | Non                                                                 | Oui, niveau protocole, tout runtime OTel                                                          |
+| Détection 1+N HTTP                   | Non                                                                          | Oui, service maps                                           | Oui, corrélation de traces                                            | Oui, détecteur 1+N API Call                    | Partiel                                                         | Non                                                     | Non                                                                 | Oui                                                                                               |
 | Support polyglotte                   | Java uniquement                                                              | Agents par langage                                          | Agents par langage                                                    | Par SDK, plupart des langages                  | JVM + .NET (Rider beta)                                         | eBPF host-wide + SDKs par langage                       | JVM (extension de l'agent OTel Java)                                | Tout runtime instrumenté OTel                                                                     |
 | Corrélation cross-service            | Non                                                                          | Oui                                                         | Oui                                                                   | Oui                                            | Partiel (appels excessifs entre services)                       | Trace-to-profile via exemplars OTel                     | Intra-JVM uniquement, pas d'attribution cross-service documentée    | Via trace ID                                                                                      |
 | Attribution carbone/énergie par span | Non                                                                          | Non                                                         | Non                                                                   | Non                                            | Non                                                             | Non                                                     | Oui, par span et par transaction (méthodologie CCF)                 | Oui, par span (aligné SCI, directionnel)                                                          |
@@ -560,7 +560,7 @@ Les GIFs de l'[Aperçu rapide](#aperçu-rapide) en images fixes, pour zoomer sur
 
 **Rapport d'analyse** (`perf-sentinel analyze`) page par page, avec un léger recouvrement pour que chaque finding apparaisse en entier sur au moins une page :
 
-![page 1 : N+1 SQL, N+1 HTTP, SQL redondant](https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/analyze/report-1.png)
+![page 1 : 1+N SQL, 1+N HTTP, SQL redondant](https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/analyze/report-1.png)
 
 ![page 2 : HTTP redondant, SQL lent, HTTP lent](https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/analyze/report-2.png)
 
@@ -568,7 +568,7 @@ Les GIFs de l'[Aperçu rapide](#aperçu-rapide) en images fixes, pour zoomer sur
 
 ![page 4 : appels sérialisés, résumé GreenOps, quality gate](https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/analyze/report-4.png)
 
-**Mode explain** (`perf-sentinel explain --trace-id <id>`). Les findings rattachés à un span (N+1, redondant, lent, fanout) sont affichés inline à côté du span concerné. Les findings de niveau trace (service bavard, saturation du pool, appels sérialisés) sont remontés dans un en-tête dédié au-dessus de l'arbre :
+**Mode explain** (`perf-sentinel explain --trace-id <id>`). Les findings rattachés à un span (1+N, redondant, lent, fanout) sont affichés inline à côté du span concerné. Les findings de niveau trace (service bavard, saturation du pool, appels sérialisés) sont remontés dans un en-tête dédié au-dessus de l'arbre :
 
 ![vue en arbre explain avec annotation de fanout excessif sur le span parent](https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/explain/tree.png)
 
@@ -576,7 +576,7 @@ Les GIFs de l'[Aperçu rapide](#aperçu-rapide) en images fixes, pour zoomer sur
 
 **Mode inspect** (`perf-sentinel inspect`). L'en-tête du panneau findings colore chaque finding selon sa sévérité. Les quatre images ci-dessous parcourent la fixture démo à travers les trois niveaux de sévérité, dont une vue du panneau détail avec son défilement :
 
-![TUI inspect, vue initiale : la trace au plus fort impact d'abord, N+1 SQL critical (rouge), 10 occurrences et suggestion de batch](https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/inspect/main.png)
+![TUI inspect, vue initiale : la trace au plus fort impact d'abord, 1+N SQL critical (rouge), 10 occurrences et suggestion de batch](https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/inspect/main.png)
 
 ![TUI inspect, panneau détail actif : haut de l'arbre de spans fanout excessif](https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/inspect/detail.png)
 
@@ -627,7 +627,7 @@ Les GIFs de l'[Aperçu rapide](#aperçu-rapide) en images fixes, pour zoomer sur
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/report/explain-dark.png">
-  <img alt="dashboard report : arbre de trace Explain avec cinq SELECT N+1 surlignés et une suggestion Java JPA" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/report/explain.png">
+  <img alt="dashboard report : arbre de trace Explain avec cinq SELECT 1+N surlignés et une suggestion Java JPA" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/report/explain.png">
 </picture>
 
 <picture>

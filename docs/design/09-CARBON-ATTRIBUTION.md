@@ -61,7 +61,7 @@ with the optional `+cal` suffix when calibration data is active. The tag reflect
 The SCI `M` term lives only in `co2.total` and `aggregate.total_carbon_kgco2eq`. Per-service maps carry the operational term only. Reasons:
 
 - Per-request embodied amortisation is already an arbitrary spread. Splitting it per service would surface a precision that does not exist in the underlying data.
-- Embodied is not actionable through software optimisation. Removing N+1 patterns has no effect on `M`.
+- Embodied is not actionable through software optimisation. Removing 1+N patterns has no effect on `M`.
 - Consumers (auditors, public dashboards) who need the per-service operational figure benefit from a cleaner number that maps directly to actionable optimisations.
 
 The invariant `sum(per_service_carbon_kgco2eq) × 1000 ≈ co2.operational_gco2` (tolerance 1e-6) is tested.

@@ -107,9 +107,9 @@ Comme `process_traces` reçoit déjà la valeur `per_endpoint_io_ops` de `score_
 
 ### Palier évitable canonique à l'archivage (1.1+)
 
-Le `n_plus_one_threshold` de l'opérateur décide quels patterns N+1 deviennent des findings, donc un seuil relâché réduit l'énergie/carbone évitable que la divulgation déclarerait. `disclose` ne fait que sommer des chiffres déjà archivés et ne peut pas re-détecter (les findings supprimés par un seuil élevé sont absents de l'archive). Le chiffre que le seuil N+1 ne peut pas réduire doit donc être produit là où les traces brutes existent encore : le chemin d'archivage du daemon.
+Le `n_plus_one_threshold` de l'opérateur décide quels patterns 1+N deviennent des findings, donc un seuil relâché réduit l'énergie/carbone évitable que la divulgation déclarerait. `disclose` ne fait que sommer des chiffres déjà archivés et ne peut pas re-détecter (les findings supprimés par un seuil élevé sont absents de l'archive). Le chiffre que le seuil 1+N ne peut pas réduire doit donc être produit là où les traces brutes existent encore : le chemin d'archivage du daemon.
 
-`score::canonical::compute_disclosure_waste` exécute une passe N+1 + redondant supplémentaire au seuil épinglé dans le binaire `DISCLOSURE_N_PLUS_ONE_THRESHOLD` (`2`) et remet à l'échelle l'énergie/carbone évitable depuis `operational_gco2` et `accounted_io_ops` du résumé opérationnel (pas de second calcul carbone complet). Il renvoie les deux paliers, archivés sur `Report.disclosure_waste` : `canonical` au seuil épinglé et `operational` à celui de l'opérateur. Le tableau de bord live et `findings_store` gardent la sémantique opérationnelle, donc seule l'archive de divulgation porte le palier canonique. L'agrégateur regroupe les deux paliers dans `aggregate.canonical_waste` / `operational_waste`, les champs plats évitables étant des alias du palier canonique. La passe supplémentaire n'est payée que quand l'archivage est activé.
+`score::canonical::compute_disclosure_waste` exécute une passe 1+N + redondant supplémentaire au seuil épinglé dans le binaire `DISCLOSURE_N_PLUS_ONE_THRESHOLD` (`2`) et remet à l'échelle l'énergie/carbone évitable depuis `operational_gco2` et `accounted_io_ops` du résumé opérationnel (pas de second calcul carbone complet). Il renvoie les deux paliers, archivés sur `Report.disclosure_waste` : `canonical` au seuil épinglé et `operational` à celui de l'opérateur. Le tableau de bord live et `findings_store` gardent la sémantique opérationnelle, donc seule l'archive de divulgation porte le palier canonique. L'agrégateur regroupe les deux paliers dans `aggregate.canonical_waste` / `operational_waste`, les champs plats évitables étant des alias du palier canonique. La passe supplémentaire n'est payée que quand l'archivage est activé.
 
 Une amélioration différée estamperait le seuil canonique par fenêtre et réconcilierait à travers un parc de binaires hétérogène à l'agrégation. Aujourd'hui l'agrégateur réconcilie les seuils par `max` et expose les binaires producteurs via `aggregate.binary_versions`.
 
@@ -130,7 +130,7 @@ Chaque champ est additif : il fusionne par l'opération qu'utilise son agrégati
 - Sommes : requêtes, I/O ops, énergie, termes carbone, nombres de fenêtres, chiffres évitables par palier, gaspillage base de données et messagerie, bornes de fenêtre du total et du palier canonique avec le nombre de fenêtres qui les portaient.
 - Accumulateurs par service : eux-mêmes des sommes et des unions d'ensembles.
 - Unions d'ensembles : modèles d'énergie, versions de binaire, méthodologies carbone, coefficients de scoring, modèles d'énergie par service, jours observés.
-- Minimum et maximum : `first_seen` et `last_seen` par `(service, pattern)`, le seuil N+1 des paliers.
+- Minimum et maximum : `first_seen` et `last_seen` par `(service, pattern)`, le seuil 1+N des paliers.
 - Ou logique : `calibration_applied`, `transport_coefficient_uncertain`.
 - Paires somme et compte : le ratio mesuré par service, transformé en moyenne seulement dans `finalize`, pour que les jours qui ont plus de fenêtres gardent leur poids.
 
@@ -246,7 +246,7 @@ Les deux sections sont optionnelles. Leur absence laisse Perf Sentinel dans son 
 
 - **Énergie + carbone par service attribués à l'exécution quand l'archive les porte.** `Builder::process_window` lit `green_summary.energy_kwh` et les maps `per_service_carbon_kgco2eq` / `per_service_energy_kwh` / `per_service_region` de la fenêtre source quand elles sont peuplées, et se rabat sur le proxy I/O + part proportionnelle quand elles ne le sont pas (archives proxy-only). L'agrégateur expose les tags `energy_model` observés sous `methodology.calibration_inputs.energy_source_models`. Voir `docs/FR/design/09-CARBON-ATTRIBUTION-FR.md`.
 - **Le potentiel d'optimisation exclut l'embarqué.** `estimated_optimization_potential_kgco2eq` ne somme que `co2.avoidable.mid`. `total_carbon_kgco2eq` est le `co2.total.mid` complet (opérationnel + embarqué). Les disclaimers par défaut le précisent.
-- **`_unattributed` co-route les findings.** Une fenêtre sans `per_endpoint_io_ops` et sans maps runtime per-service range à la fois son énergie/carbone et ses findings sous `_unattributed`. Sans ce routage, un service avec des findings N+1 pourrait être publié à `efficiency_score = 100` si son `total_io_ops` se trouve à zéro dans la même fenêtre.
+- **`_unattributed` co-route les findings.** Une fenêtre sans `per_endpoint_io_ops` et sans maps runtime per-service range à la fois son énergie/carbone et ses findings sous `_unattributed`. Sans ce routage, un service avec des findings 1+N pourrait être publié à `efficiency_score = 100` si son `total_io_ops` se trouve à zéro dans la même fenêtre.
 
 ## Le seuil de 75% de calibration runtime
 
@@ -315,11 +315,11 @@ La v1.9 publie l'incertitude des chiffres de carbone : `aggregate.total_carbon_k
 
 Les bornes sont dans le corps haché : le `content_hash` d'un rapport v1.9 les couvre. Un rapport écrit sans elles se re-hache à l'identique parce que chaque nouveau champ est omis quand il est absent.
 
-## Paliers canoniques : un chiffre public que le seuil N+1 ne peut pas réduire
+## Paliers canoniques : un chiffre public que le seuil 1+N ne peut pas réduire
 
 `score/canonical.rs` existe à cause d'un conflit d'intérêts intégré à l'outil. L'opérateur règle `n_plus_one_threshold`, qui décide combien de répétitions deviennent un finding. L'augmenter est un réglage légitime en CI, où le but est un rapport signal sur bruit sur lequel une équipe agira. Mais l'énergie et le carbone évitables qu'une divulgation publie dérivent de ces mêmes findings : le bouton qui calme la CI réduit aussi le chiffre que l'organisation divulgue.
 
-Chaque fenêtre archivée porte donc deux paliers d'évitable. Le palier opérationnel utilise le seuil configuré par l'opérateur et alimente la CLI, la porte et les tableaux de bord. Le palier canonique utilise `DISCLOSURE_N_PLUS_ONE_THRESHOLD`, figé dans le binaire, et alimente la divulgation. Tourner le bouton déplace le premier et ne peut pas déplacer le second. Seul le seuil N+1 est figé. La fenêtre de détection, le mode sanitizer et `sanitizer_aware_min_cv` restent configurables et alimentent le chiffre canonique tels qu'ils sont configurés, et la divulgation ne les enregistre pas. Deux opérateurs qui règlent ces trois valeurs différemment peuvent publier des chiffres canoniques différents à partir du même trafic.
+Chaque fenêtre archivée porte donc deux paliers d'évitable. Le palier opérationnel utilise le seuil configuré par l'opérateur et alimente la CLI, la porte et les tableaux de bord. Le palier canonique utilise `DISCLOSURE_N_PLUS_ONE_THRESHOLD`, figé dans le binaire, et alimente la divulgation. Tourner le bouton déplace le premier et ne peut pas déplacer le second. Seul le seuil 1+N est figé. La fenêtre de détection, le mode sanitizer et `sanitizer_aware_min_cv` restent configurables et alimentent le chiffre canonique tels qu'ils sont configurés, et la divulgation ne les enregistre pas. Deux opérateurs qui règlent ces trois valeurs différemment peuvent publier des chiffres canoniques différents à partir du même trafic.
 
 Il en découle trois conséquences.
 
@@ -327,7 +327,7 @@ Il en découle trois conséquences.
 - **Le chiffre canonique n'est pas "le bon" et l'opérationnel "le faux".** Ils répondent à deux questions différentes : ce que cette équipe a décidé de poursuivre, contre ce que compte un étalon public fixe. La divulgation porte le seuil qui a produit chaque palier, la différence est donc auditable plutôt qu'implicite.
 - **Les chiffres de gaspillage se remettent à l'échelle depuis une base indépendante du ratio.** `messaging_waste` et `database_waste` calculent leur jambe canonique depuis l'`energy_gco2` de la fenêtre et non depuis le gaspillage opérationnel, pour qu'un seuil opérateur qui annule le chiffre opérationnel ne puisse pas annuler le carbone canonique.
 
-Les invariants selon lesquels le seuil N+1 ne peut pas déplacer le chiffre canonique sont testés sous la feature `daemon`, seul mode qui produit les deux paliers.
+Les invariants selon lesquels le seuil 1+N ne peut pas déplacer le chiffre canonique sont testés sous la feature `daemon`, seul mode qui produit les deux paliers.
 
 ## Révisions futures
 

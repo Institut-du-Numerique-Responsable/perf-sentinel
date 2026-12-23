@@ -207,7 +207,7 @@ expect_fail "fails on persistence outside StatefulSet" "workload.kind" \
 # render, so --show-only templates/configmap.yaml still observes it.
 
 # 15. DaemonSet without an upstream trace-ID router: a Service round-robins,
-#     each pod sees a slice of every trace, and N+1 groups drop under their
+#     each pod sees a slice of every trace, and 1+N groups drop under their
 #     threshold with nothing to notice it by.
 expect_fail "fails on DaemonSet without trace-ID routing" "spanRoutingByTraceId" \
   --set workload.kind=DaemonSet

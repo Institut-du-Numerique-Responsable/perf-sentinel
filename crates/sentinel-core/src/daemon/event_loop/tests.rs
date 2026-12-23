@@ -200,7 +200,7 @@ async fn process_traces_empty_does_nothing() {
 
 #[tokio::test]
 async fn process_traces_with_n_plus_one() {
-    // 6 events with different params produce an N+1 finding
+    // 6 events with different params produce a 1+N finding
     let events: Vec<_> = (1..=6)
         .map(|i| {
             make_normalized(
@@ -277,7 +277,7 @@ async fn ledger_counts_even_with_zero_retention() {
     let ctx = empty_carbon_ctx();
     let detect_config = default_detect_config();
     let cell = fresh_green_cell();
-    // A retaining run only to learn the N+1 signature.
+    // A retaining run only to learn the 1+N signature.
     let probe = findings_store::FindingsStore::new(100);
     process_traces(
         vec![("t1".to_string(), events())],
@@ -1724,7 +1724,7 @@ async fn energy_and_carbon_counters_sum_every_window() {
     assert!(kwh > 0.0 && gco2 > 0.0, "the windows scored nothing");
     assert!((metrics.energy_kwh_total.get() - kwh).abs() < 1e-12);
     assert!((metrics.carbon_gco2_total.get() - gco2).abs() < 1e-9);
-    // Each trace is an N+1: 5 of its 6 queries are avoidable, so the
+    // Each trace is a 1+N: 5 of its 6 queries are avoidable, so the
     // avoidable parts are 5/6 of the totals.
     let avoidable_kwh = metrics.scored_avoidable_energy_kwh_total.get();
     let avoidable_gco2 = metrics.scored_avoidable_carbon_gco2_total.get();
@@ -2977,7 +2977,7 @@ async fn correlator_pair_evictions_recorded_in_metrics() {
     let store = findings_store::FindingsStore::new(100);
     let detect_config = default_detect_config();
     let cell = fresh_green_cell();
-    // Cap of 1 pair: three same-batch N+1 findings from three
+    // Cap of 1 pair: three same-batch 1+N findings from three
     // services create three cross-service pairs, forcing evictions.
     let correlator = Mutex::new(detect::correlate_cross::CrossTraceCorrelator::new(
         detect::correlate_cross::CorrelationConfig {

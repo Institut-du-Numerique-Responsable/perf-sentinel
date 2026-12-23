@@ -712,7 +712,7 @@ async fn handle_findings_by_trace(
 ) -> Json<Vec<StoredFinding>> {
     // Cap for defense-in-depth, consistent with `/api/findings`. In normal
     // traffic a trace has a handful of findings, but a pathological trace
-    // with hundreds of N+1 clusters is possible. The cap prevents a large
+    // with hundreds of 1+N clusters is possible. The cap prevents a large
     // serialization under an unauthenticated loopback API.
     let mut results = state.findings_store.by_trace_id(&trace_id).await;
     results.truncate(MAX_FINDINGS_LIMIT);

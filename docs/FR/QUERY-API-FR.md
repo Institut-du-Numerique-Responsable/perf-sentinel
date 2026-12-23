@@ -739,7 +739,7 @@ v0.4.1 :
 Retourne tous les findings dont le `trace_id` correspond au segment de
 chemin, sous forme de tableau JSON. Même forme d'élément que
 `/api/findings`. Le plafond strict de 1000 entrées s'applique (traces
-pathologiques avec des centaines de clusters N+1). Contrairement à
+pathologiques avec des centaines de clusters 1+N). Contrairement à
 `/api/findings`, cet endpoint ne replie PAS par signature : c'est le
 chemin de triage d'une trace dont les spans ont déjà expiré de la
 fenêtre, il répond donc avec chaque détection retenue de cette trace et
@@ -1549,16 +1549,16 @@ passage compte comme en dessous :
 Le moteur n'a qu'un réglage de lenteur, les deux clés lentes le portent
 donc, et `slow_messaging` se compare à `slow_query_threshold_ms`. Les
 détecteurs de redondance signalent dès 2 occurrences, une valeur fixe,
-et n'ont donc pas de clé. Le N+1 n'est pas un type surveillé, aucun
+et n'ont donc pas de clé. Le 1+N n'est pas un type surveillé, aucun
 passage n'est donc compté sous `n_plus_one_threshold`.
 `n_plus_one_window_ms` est la plus longue pause admise entre deux
-occurrences N+1 consécutives, pas un seuil. Un changement
-de l'une ou l'autre clé N+1 entre deux jours d'une tendance signifie
+occurrences 1+N consécutives, pas un seuil. Un changement
+de l'une ou l'autre clé 1+N entre deux jours d'une tendance signifie
 que les détections de ces jours ont été mesurées sous des réglages
 différents. L'inverse ne vaut pas pour la mise à jour où la fenêtre
 s'est mise à borner les pauses : la clé a gardé son nom et sa valeur,
 si bien qu'une tendance à cheval sur cette version peut faire un saut
-sans qu'aucune des deux clés change, car les boucles N+1 plus longues
+sans qu'aucune des deux clés change, car les boucles 1+N plus longues
 que la fenêtre commencent à compter et remplacent certaines détections
 de redondance.
 

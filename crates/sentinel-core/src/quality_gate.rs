@@ -17,9 +17,9 @@ use crate::report::{GreenSummary, IngestStats, QualityGate, QualityRule};
 #[must_use]
 pub fn rule_label(rule: &str) -> Option<&'static str> {
     match rule {
-        "n_plus_one_sql_critical_max" => Some("Max critical N+1 SQL"),
-        "n_plus_one_http_warning_max" => Some("Max N+1 HTTP (warning+)"),
-        "n_plus_one_messaging_warning_max" => Some("Max N+1 messaging (warning+)"),
+        "n_plus_one_sql_critical_max" => Some("Max critical 1+N SQL"),
+        "n_plus_one_http_warning_max" => Some("Max 1+N HTTP (warning+)"),
+        "n_plus_one_messaging_warning_max" => Some("Max 1+N messaging (warning+)"),
         "io_waste_ratio_max" => Some("Max I/O waste ratio"),
         "min_usable_span_ratio" => Some("Min usable span ratio"),
         _ => None,

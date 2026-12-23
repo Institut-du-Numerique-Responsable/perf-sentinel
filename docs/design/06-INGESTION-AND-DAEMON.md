@@ -94,7 +94,7 @@ The SQL span's ancestor chain is `postgresql -> order-consumed`, so the linked `
 
 That index is built only when a request carries a linked `CONSUMER` span, and it doubles as the per-service gate: a service with no such span skips both lookups. Keying by parent forces a decision the ancestor walk never faced, since several sibling `receive` spans can share one parent. The first in batch order wins, which is deterministic but arbitrary: nothing in the spans says which message caused which query.
 
-Both legacy (pre-1.21) and stable (1.21+) [OTel semantic conventions](https://opentelemetry.io/docs/specs/semconv/) are supported: `db.statement` and `db.query.text` for SQL, `http.url` and `url.full` for HTTP, `http.method` and `http.request.method` for the HTTP verb, `http.status_code` and `http.response.status_code` for the status. That covers both older OTel SDKs and modern Java agents (v2.x). On an outbound HTTP span, the Micrometer Observation tags `method` and `status` (Spring Boot RestClient, RestTemplate, WebClient) are read last, after both conventions. The URL template follows the same rule: `url.template`, then the Micrometer `uri` tag, read only on a span classified as outbound HTTP through its URL, so never on a SERVER or RPC span, and ignored unless it starts with `/` (Micrometer writes `none` for a call built from a `URI` object). It is kept as `SpanEvent.url_template` beside the raw URL rather than replacing it, because the N+1 rule counts distinct params and those come from the raw URL (see [Recorded URL templates](./02-NORMALIZATION.md#recorded-url-templates)). Jaeger and Zipkin read the same tags under the same rules through the shared helpers of `ingest/mod.rs`, and the daemon's late endpoint resolution (`source_endpoint_updates`) goes through the same route function as batch conversion.
+Both legacy (pre-1.21) and stable (1.21+) [OTel semantic conventions](https://opentelemetry.io/docs/specs/semconv/) are supported: `db.statement` and `db.query.text` for SQL, `http.url` and `url.full` for HTTP, `http.method` and `http.request.method` for the HTTP verb, `http.status_code` and `http.response.status_code` for the status. That covers both older OTel SDKs and modern Java agents (v2.x). On an outbound HTTP span, the Micrometer Observation tags `method` and `status` (Spring Boot RestClient, RestTemplate, WebClient) are read last, after both conventions. The URL template follows the same rule: `url.template`, then the Micrometer `uri` tag, read only on a span classified as outbound HTTP through its URL, so never on a SERVER or RPC span, and ignored unless it starts with `/` (Micrometer writes `none` for a call built from a `URI` object). It is kept as `SpanEvent.url_template` beside the raw URL rather than replacing it, because the 1+N rule counts distinct params and those come from the raw URL (see [Recorded URL templates](./02-NORMALIZATION.md#recorded-url-templates)). Jaeger and Zipkin read the same tags under the same rules through the shared helpers of `ingest/mod.rs`, and the daemon's late endpoint resolution (`source_endpoint_updates`) goes through the same route function as batch conversion.
 
 ### Clock skew protection
 
@@ -358,7 +358,7 @@ The exemplar format follows the OpenMetrics specification: `metric{labels} value
 
 ## pg_stat_statements ingestion
 
-`ingest/pg_stat.rs` provides a standalone analysis path for PostgreSQL `pg_stat_statements` exports. Unlike trace-based ingestion, this data has no `trace_id` or `span_id`, so it cannot feed the N+1/redundant detection pipeline. Instead, it provides hotspot ranking and cross-referencing with trace findings.
+`ingest/pg_stat.rs` provides a standalone analysis path for PostgreSQL `pg_stat_statements` exports. Unlike trace-based ingestion, this data has no `trace_id` or `span_id`, so it cannot feed the 1+N/redundant detection pipeline. Instead, it provides hotspot ranking and cross-referencing with trace findings.
 
 ### Design decisions
 
@@ -373,7 +373,7 @@ The exemplar format follows the OpenMetrics specification: `metric{labels} value
 `rank_pg_stat(entries, top_n)` returns a `PgStatReport` with four rankings in a stable, position-indexed order: `[by_total_time, by_calls, by_mean_time, by_io_blocks]`. Each ranking holds the same top-N entries, reordered by its own criterion:
 
 - **by_total_time**: `total_exec_time_ms` descending. Queries that dominate wall-clock DB time. Primary hotspot signal.
-- **by_calls**: `calls` descending. High-volume queries, often N+1 candidates.
+- **by_calls**: `calls` descending. High-volume queries, often 1+N candidates.
 - **by_mean_time**: `mean_exec_time_ms` descending. Individually slow queries regardless of volume.
 - **by_io_blocks**: `shared_blks_hit + shared_blks_read` descending. Cache-pressure signal: queries that touch the most shared buffer pages, independent of whether those pages were hot or cold. Complements `by_total_time` when the CPU is idle but the buffer cache churns.
 

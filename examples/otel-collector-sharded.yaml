@@ -3,7 +3,7 @@
 # Uses the loadbalancingexporter from otel-collector-contrib to distribute
 # traces across multiple perf-sentinel instances with sticky routing by
 # trace_id (consistent hashing). All spans of a given trace land on the
-# same instance, preserving N+1 detection correctness.
+# same instance, preserving 1+N detection correctness.
 #
 # Requires: otel/opentelemetry-collector-contrib (not the vanilla collector).
 

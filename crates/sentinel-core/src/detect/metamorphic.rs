@@ -6,7 +6,7 @@
 //! exercised on thousands of generated workloads without a single
 //! hand-labeled corpus:
 //!
-//! - **amplification**: growing an already-detected N+1 group can only
+//! - **amplification**: growing an already-detected 1+N group can only
 //!   strengthen the finding, never weaken or drop it
 //! - **permutation**: span arrival order never changes what is found
 //! - **duplication**: a duplicated trace exactly doubles per-class findings
@@ -23,7 +23,7 @@
 //!   rule (`SanitizerAwareMode::Never`). The sanitizer/timing heuristics
 //!   are out of scope: their verdicts depend on group composition, so
 //!   span removal can legitimately flip them.
-//! - **exclusivity**: a template never appears in both the N+1 and the
+//! - **exclusivity**: a template never appears in both the 1+N and the
 //!   redundant finding sets for the same trace, under any
 //!   `SanitizerAwareMode` and any mix of duplicate / distinct /
 //!   sanitized workloads
@@ -156,7 +156,7 @@ fn any_mode() -> impl Strategy<Value = SanitizerAwareMode> {
 
 /// Workload mixing every classification path on overlapping templates.
 /// An exact-duplicate SQL series (redundant candidate), a distinct-params
-/// series (direct N+1 candidate), and an `OTel`-sanitized series
+/// series (direct 1+N candidate), and an `OTel`-sanitized series
 /// (heuristic candidate, ORM scope toggled) all share the
 /// `order_items / order_id` template and merge into one group. A
 /// duplicate HTTP series and a noise statement stay separate.
@@ -445,7 +445,7 @@ proptest! {
     }
 
     /// Silence: a workload where no template reaches the threshold must
-    /// produce no N+1 finding at all.
+    /// produce no 1+N finding at all.
     #[test]
     fn below_threshold_workloads_stay_silent(
         count in 1usize..(THRESHOLD as usize),
@@ -516,8 +516,8 @@ proptest! {
         assert_removal_monotone(events, &keep_mask)?;
     }
 
-    /// Exclusivity: `detect_redundant` receives the N+1 findings so a
-    /// template already classified as N+1 (direct rule or heuristic) is
+    /// Exclusivity: `detect_redundant` receives the 1+N findings so a
+    /// template already classified as 1+N (direct rule or heuristic) is
     /// never double-reported as redundant, whatever the mode and the mix
     /// of duplicate / distinct / sanitized spans sharing that template.
     #[test]
@@ -540,13 +540,13 @@ proptest! {
             };
             prop_assert!(
                 !claimed.contains(&(&twin, finding.pattern.template.as_str())),
-                "template classified both n+1 and redundant: {}",
+                "template classified both 1+N and redundant: {}",
                 finding.pattern.template
             );
         }
     }
 
-    /// Raising `min_cv` only ever withdraws the variance signal, so the N+1
+    /// Raising `min_cv` only ever withdraws the variance signal, so the 1+N
     /// templates found at a higher threshold are a subset of those found at
     /// a lower one, whatever the mode, on the SQL and the HTTP heuristic
     /// alike. Pins the knob's one-way action: a branch that consumed the
@@ -587,7 +587,7 @@ proptest! {
         let at_high = templates(high);
         prop_assert!(
             at_high.is_subset(&at_low),
-            "raising min_cv from {low} to {high} added n+1 templates: {:?}",
+            "raising min_cv from {low} to {high} added 1+N templates: {:?}",
             at_high.difference(&at_low).collect::<Vec<_>>()
         );
     }

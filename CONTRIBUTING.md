@@ -126,7 +126,7 @@ The batch pipeline is the approachable half of the codebase: plain ownership, no
 
 Leave `daemon/` (async, backpressure), `tui/` (mutable TUI state) and `score/carbon*` (carbon methodology) for later.
 
-Good first contributions: a new fixture plus a test case for an existing detector, or a polyglot N+1 fixture exercising the language-aware `SuggestedFix` table. Both are isolated, well-tested extension points (see the fixtures section below).
+Good first contributions: a new fixture plus a test case for an existing detector, or a polyglot 1+N fixture exercising the language-aware `SuggestedFix` table. Both are isolated, well-tested extension points (see the fixtures section below).
 
 ### Experienced with Rust
 
@@ -144,7 +144,7 @@ A finding always carries a generic `suggestion` line. It also carries a `suggest
 - **generic**: the language-level fallback.
 - **none**: no `suggested_fix`, only the generic `suggestion` line.
 
-| Detected framework                                | N+1 SQL  | Redundant SQL | Slow SQL | Pool saturation | Lab     |
+| Detected framework                                | 1+N SQL  | Redundant SQL | Slow SQL | Pool saturation | Lab     |
 |---------------------------------------------------|----------|---------------|----------|-----------------|---------|
 | JPA (Spring Data, Hibernate)                      | specific | specific      | specific | generic         | yes     |
 | Quarkus                                           | specific | specific      | specific | specific        | yes     |
@@ -261,9 +261,9 @@ Integration tests live in:
 Test fixtures live in `tests/fixtures/`. Group by purpose:
 
 - **Per-detector**: `n_plus_one_sql.json`, `n_plus_one_http.json`, `slow_queries.json`, `fanout.json`, `mixed.json`, `clean_traces.json`.
-- **Polyglot N+1 SQL** (one per ORM, used by the language-aware `SuggestedFix` tests): `n_plus_one_sql_java_jpa.json`, `n_plus_one_sql_java_quarkus.json`, `n_plus_one_sql_java_mutiny_reactive.json`, `n_plus_one_sql_csharp_ef_core.json`, `n_plus_one_sql_rust_diesel.json`, `n_plus_one_sql_php_laravel.json`.
+- **Polyglot 1+N SQL** (one per ORM, used by the language-aware `SuggestedFix` tests): `n_plus_one_sql_java_jpa.json`, `n_plus_one_sql_java_quarkus.json`, `n_plus_one_sql_java_mutiny_reactive.json`, `n_plus_one_sql_csharp_ef_core.json`, `n_plus_one_sql_rust_diesel.json`, `n_plus_one_sql_php_laravel.json`.
 - **End-to-end demo**: `demo.json` (10 findings across all detectors, drives `tapes/demo.tape`), `report_realistic.json` (5 findings, drives `crates/sentinel-cli/tests/browser/` Playwright stills), `report_minimal.json`, `report_three_estimation_states.json`.
-- **Synoptic running example**: `running_example.json` (3 traces, 4 findings, the quality gate fails) and its fixed variants, `running_example_n1_fixed.json` (the N+1 loop becomes one `IN` query), `running_example_redundant_fixed.json` (one `customers` read instead of three) and `running_example_fixed.json` (both fixes). `crates/sentinel-cli/tests/e2e/running_example.rs` pins every report figure that the [engine synoptic](https://perf-sentinel.dev/synoptique/) shows for each file. A change that moves one of them updates the test tables, and the synoptic is then republished with the new figure. Like `demo.json`, they are synthetic teaching data. A new ingest regression fixture should come from a real capture of the emitter.
+- **Synoptic running example**: `running_example.json` (3 traces, 4 findings, the quality gate fails) and its fixed variants, `running_example_n1_fixed.json` (the 1+N loop becomes one `IN` query), `running_example_redundant_fixed.json` (one `customers` read instead of three) and `running_example_fixed.json` (both fixes). `crates/sentinel-cli/tests/e2e/running_example.rs` pins every report figure that the [engine synoptic](https://perf-sentinel.dev/synoptique/) shows for each file. A change that moves one of them updates the test tables, and the synoptic is then republished with the new figure. Like `demo.json`, they are synthetic teaching data. A new ingest regression fixture should come from a real capture of the emitter.
 - **External formats**: `jaeger_export.json`, `zipkin_export.json`, `otlp_export.json`, `otlp_export.ndjson` (all auto-detected by `analyze --input`).
 - **Diff baseline**: `baseline_report.json` (consumed by `analyze --before`).
 - **Hub answers**: `hub_findings.json`, `hub_incidents.json`, `hub_incident.json` (PerfSentinelHub envelopes served by the mock Hub of `crates/sentinel-cli/tests/e2e/hub.rs`).

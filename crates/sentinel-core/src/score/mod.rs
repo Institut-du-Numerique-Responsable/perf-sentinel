@@ -317,7 +317,7 @@ pub(crate) struct AvoidableIoOps {
 /// `(trace_id, template, source_endpoint, grouping identity)`.
 type DedupKey<'a> = (&'a str, &'a str, &'a str, Option<(&'a str, &'a str)>);
 
-/// Avoidable ops seen at one dedup key. N+1 findings at one key describe
+/// Avoidable ops seen at one dedup key. 1+N findings at one key describe
 /// the same spans, so the largest stands for them. Redundant findings at
 /// one key differ by their params, so their span sets are disjoint and
 /// they add up.
@@ -341,7 +341,7 @@ impl<'a> KeyOps<'a> {
         }
     }
 
-    /// The findings the key is credited from: its N+1 one, or its
+    /// The findings the key is credited from: its 1+N one, or its
     /// redundant ones when they sum higher.
     fn credited(&self) -> &[(usize, &'a Finding)] {
         match &self.n_plus_one {
@@ -434,7 +434,7 @@ const fn finding_io_kind(finding_type: &FindingType) -> EventType {
 }
 
 /// Dedup avoidable I/O ops by (`trace_id`, template, `source_endpoint`,
-/// grouping), keeping per key the larger of its N+1 figure and its
+/// grouping), keeping per key the larger of its 1+N figure and its
 /// redundant findings summed (see [`KeyOps`]), plus the per-service split of the same deduped ops (so
 /// `service_avoidable_io_ops_total` cannot diverge from the global
 /// counter). Slow findings are not avoidable I/O: necessary operations
@@ -448,7 +448,7 @@ const fn finding_io_kind(finding_type: &FindingType) -> EventType {
 /// under the finding's own grouping (`""` when it has none): the split
 /// on `Pattern` knows services, not groupings, and its shape is pinned
 /// by the v1 report schema. Crediting the finding's grouping is exact
-/// because the N+1 and redundant detectors key their groups on the
+/// because the 1+N and redundant detectors key their groups on the
 /// grouping identity, so every span a finding charges already carries
 /// it, and the same template in two groupings of one trace is two
 /// disjoint span sets. The approximate part of the split is which

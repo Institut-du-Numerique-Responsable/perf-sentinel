@@ -38,13 +38,13 @@ pub const IIS_MODERATE: f64 = 2.0;
 /// High threshold, equal by choice to `Config::default().n_plus_one_threshold`
 /// (5). The two do not count the same thing: the IIS averages every I/O op of
 /// a request, the detector counts the repetitions of one normalized template.
-/// An IIS of 5 therefore does not imply an N+1 finding.
+/// An IIS of 5 therefore does not imply a 1+N finding.
 pub const IIS_HIGH: f64 = 5.0;
 
 /// Critical threshold, mechanically anchored on
 /// [`crate::detect::n_plus_one::CRITICAL_OCCURRENCE_THRESHOLD`] via the
 /// `iis_critical_matches_n_plus_one_detector_threshold` drift-guard
-/// test. The detector flips an N+1 finding to `Severity::Critical`
+/// test. The detector flips a 1+N finding to `Severity::Critical`
 /// exactly when `indices.len() >= CRITICAL_OCCURRENCE_THRESHOLD`.
 pub const IIS_CRITICAL: f64 = 10.0;
 
@@ -88,7 +88,7 @@ impl InterpretationLevel {
 
     /// Classify an I/O Intensity Score (IIS) into a band.
     ///
-    /// Comparisons use `>=` to match the N+1 detector's own
+    /// Comparisons use `>=` to match the 1+N detector's own
     /// `indices.len() >= 10` convention: an IIS of exactly 10.0 is
     /// [`Critical`], not [`High`].
     ///
@@ -204,7 +204,7 @@ mod tests {
     }
 
     /// Cross-module mechanical drift guard: `IIS_CRITICAL` must match
-    /// the N+1 detector's severity-escalation threshold. If one of the
+    /// the 1+N detector's severity-escalation threshold. If one of the
     /// two is updated, this test forces the other to follow by directly
     /// comparing against the crate-internal constant, not a literal.
     #[test]

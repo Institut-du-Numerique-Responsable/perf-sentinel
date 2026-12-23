@@ -45,12 +45,12 @@
 # Quality gate thresholds (used by `analyze --ci` and the daemon quality gate)
 # ---------------------------------------------------------------------------
 [thresholds]
-# Max number of critical N+1 SQL findings tolerated. Any finding above this
+# Max number of critical 1+N SQL findings tolerated. Any finding above this
 # fails the quality gate (non-zero exit code).
 n_plus_one_sql_critical_max = 0   # default 0, any positive integer
-# Max number of warning-level N+1 HTTP findings tolerated.
+# Max number of warning-level 1+N HTTP findings tolerated.
 n_plus_one_http_warning_max = 3   # default 3, any positive integer
-# Max number of warning-level N+1 messaging findings tolerated. Warning+ like
+# Max number of warning-level 1+N messaging findings tolerated. Warning+ like
 # the HTTP rule rather than critical-only: a client that batches its publishes
 # makes the occurrence count an upper bound.
 n_plus_one_messaging_warning_max = 3   # default 3, any positive integer
@@ -69,10 +69,10 @@ io_waste_ratio_max = 0.30   # default 0.30, bounds 0.0..1.0
 # their own)
 # ---------------------------------------------------------------------------
 [detection]
-# Largest pause (ms) allowed between two consecutive occurrences of one N+1
+# Largest pause (ms) allowed between two consecutive occurrences of one 1+N
 # group. A longer pause drops the group and the drop is counted.
 window_duration_ms = 500   # default 500, min 1
-# Minimum occurrences of a normalized template in one trace to flag N+1.
+# Minimum occurrences of a normalized template in one trace to flag 1+N.
 n_plus_one_min_occurrences = 5   # default 5, min 1
 # Slow-query threshold (ms). Spans above this value for a template that
 # repeats across traces are reported as `slow_sql` / `slow_http`.
@@ -89,8 +89,8 @@ chatty_service_min_calls = 15   # default 15, min 1
 pool_saturation_concurrent_threshold = 10   # default 10, min 2
 # Min sequential calls to the same target to flag `serialized_but_parallelizable`.
 serialized_min_sequential = 3   # default 3, min 2
-# An OTel sanitizer replaces SQL literals with placeholders, which makes an
-# N+1 and a repeated identical query look the same. This picks the recovery
+# An OTel sanitizer replaces SQL literals with placeholders, which makes a
+# 1+N and a repeated identical query look the same. This picks the recovery
 # heuristic: "auto", "strict", "always", "never". What each does, and the
 # ORM instrumentation scopes it recognizes:
 #   https://perf-sentinel.dev/docs/CONFIGURATION#sanitizer_aware_classification
@@ -102,21 +102,21 @@ serialized_min_sequential = 3   # default 3, min 2
 # you would rather over-report than miss one.
 #
 # Either way, past 3x `n_plus_one_min_occurrences` in one trace (15 by
-# default), a sanitized group is reported as N+1 under "strict" too, whatever
+# default), a sanitized group is reported as 1+N under "strict" too, whatever
 # the timing and whatever the scope. "strict" changes the verdict on moderate
 # counts only.
 sanitizer_aware_classification = "auto"   # default "auto"
 # Coefficient of variation of the per-span durations above which the heuristic
-# reads a sanitized SQL group, or a repeated HTTP call, as N+1 (durations spread
+# reads a sanitized SQL group, or a repeated HTTP call, as 1+N (durations spread
 # across cache states) rather than a cached repeat (durations cluster). Raise it
 # on a jittery runtime such as PHP-FPM or a CPU-throttled container, where even
-# repeats of one cached query spread past 0.5 and get reported as N+1 with the
+# repeats of one cached query spread past 0.5 and get reported as 1+N with the
 # wrong remediation hint.
 sanitizer_aware_min_cv = 0.5   # default 0.5, range (0, 10]
 
 # Attributes that separate one deployment from another, most specific first.
 # The first one present on a span decides which findings are the "same"
-# problem: two identical N+1 in two namespaces stay two findings instead of
+# problem: two identical 1+N in two namespaces stay two findings instead of
 # folding into one. Any resource or span attribute works, so a shared cluster
 # can group by tenant where the namespace does not tell tenants apart.
 # The others are still captured and displayed, never dropped.
@@ -352,7 +352,7 @@ max_tracked_pairs = 10000  # default 10000, memory ceiling for the table
 #
 # DaemonSet: one daemon per node splits the spans of a trace across pods
 #   unless an upstream collector routes by trace ID (OTel `loadbalancing`
-#   exporter, `routing_key: traceID`). Without it, N+1 groups fall under
+#   exporter, `routing_key: traceID`). Without it, 1+N groups fall under
 #   their threshold and the findings never appear, with no error and
 #   no metric that moves. `max_active_traces` and the queue capacities are
 #   then per pod, and `[daemon.correlation]` only ever sees one node's

@@ -54,7 +54,7 @@ Sleep 2s
 Show
 
 # 1. Create the first ack and screenshot the standalone success footer.
-Type "perf-sentinel ack create --signature n_plus_one_sql:order-svc:_api_v1_orders:0123456789abcdef0123456789abcdef --reason 'Known intentional N+1 in checkout, JIRA-1234' --kind intentional --expires 7d --by alice@example.com"
+Type "perf-sentinel ack create --signature n_plus_one_sql:order-svc:_api_v1_orders:0123456789abcdef0123456789abcdef --reason 'Known intentional 1+N in checkout, JIRA-1234' --kind intentional --expires 7d --by alice@example.com"
 Sleep 600ms
 Enter
 Sleep 2500ms

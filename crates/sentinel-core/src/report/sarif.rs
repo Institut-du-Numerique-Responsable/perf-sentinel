@@ -195,9 +195,9 @@ fn severity_to_sarif_level(severity: &Severity) -> &'static str {
 
 fn finding_type_description(ft: &FindingType) -> &'static str {
     match ft {
-        FindingType::NPlusOneSql => "N+1 SQL query pattern detected",
-        FindingType::NPlusOneHttp => "N+1 HTTP call pattern detected",
-        FindingType::NPlusOneMessaging => "N+1 message publish pattern detected",
+        FindingType::NPlusOneSql => "1+N SQL query pattern detected",
+        FindingType::NPlusOneHttp => "1+N HTTP call pattern detected",
+        FindingType::NPlusOneMessaging => "1+N message publish pattern detected",
         FindingType::RedundantSql => "Redundant SQL query detected",
         FindingType::RedundantHttp => "Redundant HTTP call detected",
         FindingType::SlowSql => "Slow SQL query pattern detected",
