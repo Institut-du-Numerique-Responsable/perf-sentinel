@@ -69,7 +69,7 @@
 .sp table.mx tbody th a{color:var(--text)}
 .sp table.mx tbody :is(th,td)+td{border-left:1px solid var(--v-rule)}
 .sp table.mx td:is(.full,.half,.none){background:var(--f)}
-.sp table.mx td .c{display:grid;grid-template-columns:13px minmax(0,1fr);gap:0 7px}
+.sp table.mx td .c{display:grid;grid-template-columns:13px minmax(min-content,1fr);gap:0 7px} /* a long word widens its column instead of leaving the cell */
 .sp table.mx td svg{margin-top:3px}
 .sp table.mx tr.us :is(th,td){border-top:2px solid var(--v-yes);border-bottom:2px solid var(--v-yes)}
 .sp table.mx tr.us td{font-weight:500}

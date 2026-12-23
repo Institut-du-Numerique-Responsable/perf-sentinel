@@ -149,3 +149,20 @@ test('no page of the site still shows the old idle memory', () => {
     assert.doesNotMatch(words(readFileSync(join(SITE, file), 'utf8')).replaceAll('\\u00a0', ' '), /\b17 (MB|Mo)\b|\b190 (MB|Mo)\b/, file);
   }
 });
+
+test('no text leaves its table cell, at any width', async () => {
+  for (const path of ['/comparison', '/fr/comparison']) {
+    const { page, close } = await open(path, { init: path.startsWith('/fr') ? [] : [() => localStorage.setItem('ps-lang', 'en')] });
+    try {
+      for (const width of [1440, 1280, 1000, 700, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        const out = await page.locator('table.mx td').evaluateAll((cells) => cells.filter((td) => {
+          const range = document.createRange();
+          range.selectNodeContents(td);
+          return range.getBoundingClientRect().right > td.getBoundingClientRect().right + 0.5;
+        }).map((td) => td.textContent));
+        assert.deepEqual(out, [], `${path} at ${width} px`);
+      }
+    } finally { await close(); }
+  }
+});
