@@ -1,0 +1,146 @@
+/* The comparison and performance pages, on top of assets/sources/page.css (type, contents
+   column, series colours). A verdict or a tool is always written beside its colour. */
+.sp{--c-ps:var(--g-peer);--c-ch:var(--g-data);--v-rule:#86A294;
+--v-yes:#0B7750;--v-mid:#946200;--v-no:#B8342F;--f-yes:#CDEBD9;--f-mid:#FCECB8;--f-no:#FADBD8;
+--p-yes:color-mix(in srgb,var(--f-yes) 42%,var(--bg));--p-no:color-mix(in srgb,var(--f-no) 42%,var(--bg))}
+[data-ps-root][data-theme="dark"] .sp{--v-rule:#44768A;
+--v-yes:#34C795;--v-mid:#F2C14E;--v-no:#FF8F8B;--f-yes:#0D4038;--f-mid:#453A14;--f-no:#4A262C;
+--p-no:color-mix(in srgb,var(--f-no) 62%,var(--bg))}
+.sp .sec{padding-top:64px}
+.sp .sec>.hd{border-top:1px solid var(--line-strong);padding-top:22px}
+.sp .hb p{margin:0 0 12px;max-width:62ch;color:var(--text-2)}
+.sp .hb p:last-child{margin-bottom:0}
+.sp .hb strong,.sp .cap strong{color:var(--text);font-weight:600}
+.sp h3.sub{font-size:19px;font-weight:600;line-height:1.35;margin:44px 0 4px;text-wrap:balance}
+.sp h3.sub+p{margin:0 0 18px;max-width:72ch;font-size:15px;color:var(--text-2)}
+.sp .cap{margin:14px 0 0;max-width:74ch;font-size:14px;line-height:1.55;color:var(--text-2)}
+.sp .warn{display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 12px;margin:26px 0 0;padding:16px 18px;border:1px solid var(--dns-line);border-radius:10px;background:var(--dns-bg)}
+.sp .warn svg{width:20px;height:20px;margin-top:3px;fill:none;stroke:var(--dns-ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sp .warn h3{font-size:17px;font-weight:600;color:var(--dns-ink)}
+.sp .warn p{margin:5px 0 0;max-width:76ch;font-size:15px;line-height:1.55;color:var(--text)}
+
+/* bars: one row per tool, one shared scale per chart */
+.sp .key{list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;margin:26px 0 0;padding:0;font-size:14px;color:var(--text)}
+.sp .key li{display:flex;align-items:center;gap:8px}
+.sp .key i{width:12px;height:12px;border-radius:3px}
+.sp .ps{background:var(--c-ps)}.sp .ch{background:var(--c-ch)}
+.sp .charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px;margin-top:20px}
+.sp figure.vz{margin:0;min-width:0}
+.sp figure.vz figcaption{margin:0}
+.sp figure.vz figcaption b{display:block;font-size:16px;font-weight:600;color:var(--text)}
+.sp figure.vz figcaption span{display:block;font-size:13px;font-weight:400;color:var(--text-2)}
+.sp .grp{margin-top:14px}
+.sp .grp>em{display:block;font-style:normal;font-size:13.5px;color:var(--text-2);margin-bottom:4px}
+.sp .br{display:grid;grid-template-columns:104px minmax(0,1fr) 92px;align-items:center;gap:0 10px;min-height:24px;font-size:13.5px;color:var(--text)}
+.sp .br .tr{height:16px;border-left:1px solid var(--line-strong)}
+.sp .br .tr i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0}
+.sp .br b{font:500 13px 'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap}
+
+/* tables of figures */
+.sp table.dt{width:100%;border-collapse:collapse;margin-top:22px;font-size:14.5px}
+.sp table.dt th{font-weight:400;text-align:left;vertical-align:top}
+.sp table.dt thead th{font-size:14px;color:var(--text-2);padding:0 16px 8px 0;border-bottom:1px solid var(--line-strong)}
+.sp table.dt tbody :is(th,td){padding:12px 16px 12px 0;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+.sp table.dt tbody th{line-height:1.4}
+.sp table.dt small{display:block;font-size:13px;color:var(--text-2)}
+.sp table.dt .q{font:500 14px 'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp table.dt .mut{color:var(--text-2);font-size:13.5px}
+.sp table.dt td.bar1{width:34%}
+.sp .rng{position:relative;height:16px;border-left:1px solid var(--line-strong)}
+.sp .rng i{position:absolute;inset:0 auto 0 0;border-radius:0 4px 4px 0;background:var(--c-ps);min-width:2px}
+.sp .rng i.max{background:color-mix(in srgb,var(--c-ps) 30%,transparent)}
+.sp .folds{margin-top:12px}
+.sp details.more{border-bottom:1px solid var(--border)}
+.sp details.more>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;font-weight:600;font-size:15px;color:var(--text)}
+.sp details.more>summary::-webkit-details-marker{display:none}
+.sp details:is(.more,.sol)[open]>summary svg.chev{transform:rotate(90deg)}
+.sp details.more p{margin:0 0 16px;max-width:76ch;font-size:14.5px;color:var(--text-2)}
+
+/* comparison tables: a fill and a mark per verdict */
+.sp .full{--v:var(--v-yes);--f:var(--f-yes)}.sp .half{--v:var(--v-mid);--f:var(--f-mid)}.sp .none{--v:var(--v-no);--f:var(--f-no)}
+.sp .signs{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;font-size:13.5px}
+.sp .signs li{display:flex;align-items:center;gap:7px;padding:5px 12px 5px 9px;border-radius:6px;background:var(--f);color:var(--text)}
+.sp :is(.signs,table.mx td) svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.6;fill:none;color:var(--v)}
+.sp .mw{margin-top:24px;overflow-x:auto}
+.sp table.mx{width:100%;min-width:900px;border-collapse:collapse;font-size:13.5px;line-height:1.4}
+.sp table.mx :is(th,td){text-align:left;vertical-align:top;font-weight:400;padding:11px 10px;border-bottom:1px solid var(--v-rule);color:var(--text)}
+.sp table.mx thead th{font-size:13.5px;color:var(--text-2);vertical-align:bottom}
+.sp table.mx tbody th{font-weight:600;font-size:14.5px;min-width:116px}
+.sp table.mx tbody th a{color:var(--text)}
+.sp table.mx tbody :is(th,td)+td{border-left:1px solid var(--v-rule)}
+.sp table.mx td:is(.full,.half,.none){background:var(--f)}
+.sp table.mx td .c{display:grid;grid-template-columns:13px minmax(0,1fr);gap:0 7px}
+.sp table.mx td svg{margin-top:3px}
+.sp table.mx tr.us :is(th,td){border-top:2px solid var(--v-yes);border-bottom:2px solid var(--v-yes)}
+.sp table.mx tr.us td{font-weight:500}
+
+/* Lists: a rule between two points only. In a multi-column list it sits above each point and
+   the list hides its first two pixel rows (a column can start on a half pixel), so no column
+   opens or ends on a line, wherever it breaks. */
+.sp ul.pts{list-style:none;margin:20px 0 0;padding:0;columns:2;column-gap:44px;clip-path:inset(2px 0 0)}
+.sp ul.pts li{break-inside:avoid;padding:12px 0 13px;border-top:1px solid var(--border);font-size:14.5px;line-height:1.55;color:var(--text-2)}
+.sp ul.pts li strong{color:var(--text);font-weight:600}
+.sp ol.four{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.sp ol.four li{padding:0 0 18px;font-size:17px;line-height:1.45;color:var(--text);text-wrap:pretty}
+/* + and - before each point, drawn: no screen reader spells them, the heading says which side it is */
+.sp :is(ul.plus,ul.minus) li{position:relative;padding-left:28px;color:color-mix(in srgb,var(--text) 82%,var(--text-2))}
+.sp :is(ul.plus,ul.minus) li::before,.sp ul.plus li::after{content:"";position:absolute;left:4px;top:1.45em;width:13px;height:2px;background:var(--v-yes)}
+.sp ul.plus li::after{left:9.5px;top:calc(1.45em - 5.5px);width:2px;height:13px}
+.sp ul.minus li::before{background:var(--v-no)}
+.sp .pbox{margin-top:14px;padding:6px 20px;border-radius:10px}
+.sp .pbox.plus,.sp .duo .plus-side{background:var(--p-yes)}
+.sp .pbox.minus,.sp .duo .minus-side{background:var(--p-no)}
+.sp .pbox ul.pts{margin-top:0}
+.sp :is(ul.plus,ul.minus) li{border-color:color-mix(in srgb,var(--v-rule) 38%,transparent)!important}
+
+/* one entry per solution */
+.sp .fam{margin:36px 0 0;padding-bottom:2px;font-size:19px;font-weight:600}
+.sp details.sol{border-bottom:1px solid var(--border)}
+.sp details.sol:has(+.fam),.sp details.sol:last-child,.sp details.more:last-child{border-bottom:0}
+.sp details.sol>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:230px minmax(0,1fr) 14px;gap:2px 20px;align-items:center;min-height:52px;padding:10px 4px}
+.sp details.sol>summary::-webkit-details-marker{display:none}
+.sp details.sol>summary h4{font-size:16px;font-weight:600;line-height:1.35}
+.sp details.sol>summary span{font-size:14.5px;color:var(--text-2);line-height:1.4}
+@media (hover:hover){.sp details.sol>summary:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}}
+.sp .solb{padding:2px 4px 26px}
+.sp .solb>p{margin:0 0 10px;max-width:78ch;font-size:14.5px;color:var(--text)}
+.sp .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin-top:14px}
+.sp .duo>div{padding:14px 18px 6px;border-radius:10px}
+.sp .duo h5{margin:0;padding-bottom:3px;font-size:16.5px;line-height:1.35;font-weight:600;color:var(--text)}
+.sp .duo ul{margin:0;padding:0;list-style:none}
+.sp .duo li{padding:9px 0 9px 28px;border-top:1px solid;font-size:14.5px;line-height:1.5}
+.sp .duo li:first-child{border-top:0}
+.sp .duo :is(ul.plus,ul.minus) li::before{top:1.25em}
+.sp .duo ul.plus li::after{top:calc(1.25em - 5.5px)}
+
+@media (min-width:761px){.sp .charts:has(>:nth-child(3))>:first-child{grid-row:span 2}}
+@media (max-width:960px){.sp .sec .hb{margin-top:12px}.sp .intro h1{margin-bottom:12px}}
+@media (max-width:760px){
+.sp .charts,.sp .duo,.sp ol.four{grid-template-columns:minmax(0,1fr)}
+.sp ul.pts{columns:1}
+.sp details.sol>summary{grid-template-columns:minmax(0,1fr) 14px}
+.sp details.sol>summary span{grid-column:1;grid-row:2}
+.sp details.sol>summary svg.chev{grid-column:2;grid-row:1}
+.sp .br{grid-template-columns:92px minmax(0,1fr) 84px}
+.sp table.dt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sp table.dt :is(tbody,tr,th,td){display:block}
+.sp table.dt tr{padding:12px 0;border-bottom:1px solid var(--border)}
+.sp table.dt tbody :is(th,td){padding:2px 0;border:0}
+.sp table.dt td.bar1{width:auto;padding:6px 0}
+.sp table.dt td[data-l]::before{content:attr(data-l) " : ";color:var(--text-2);font:400 13px 'DM Sans',system-ui,sans-serif}
+}
+@media (max-width:640px){
+.sp .pbox{padding:4px 14px}
+.sp .duo>div{padding:12px 14px 4px}
+.sp .mw{overflow:visible}
+.sp table.mx{min-width:0}
+.sp table.mx thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sp table.mx :is(tbody,tr,th,td){display:block}
+.sp table.mx tr{display:grid;gap:4px;padding:14px 0 12px;border-bottom:1px solid var(--line-strong)}
+.sp table.mx tr:last-child:not(.us){border-bottom:0}
+.sp table.mx tr.us{margin-bottom:6px;padding:14px 12px 12px;border:2px solid var(--v-yes);border-radius:10px}
+.sp table.mx tbody :is(th,td)+td,.sp table.mx tbody th,.sp table.mx tr.us :is(th,td){border:0}
+.sp table.mx tbody th{font-size:16px;padding:0 0 4px}
+.sp table.mx td{display:grid;grid-template-columns:118px minmax(0,1fr);gap:0 12px;padding:7px 10px;border-radius:5px;font-size:14px}
+.sp table.mx td::before{content:attr(data-l);color:var(--text);font-size:13px}
+}
