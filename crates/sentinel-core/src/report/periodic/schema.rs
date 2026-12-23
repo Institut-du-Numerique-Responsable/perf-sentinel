@@ -4,7 +4,7 @@
 //!
 //! v1.1 adds the `canonical_waste` / `operational_waste` tiers to
 //! `Aggregate`: avoidable energy and carbon at the binary-pinned canonical
-//! N+1 threshold and at the operator's configured threshold, side by side.
+//! 1+N threshold and at the operator's configured threshold, side by side.
 //! The pre-existing flat avoidable fields are retained as aliases of the
 //! canonical tier. Additive via `serde(default)`, so v1.0 readers and
 //! reports remain compatible.
@@ -498,8 +498,8 @@ pub struct CalibrationInputs {
 /// (measured through Alumet, a CPU-interpolated `SPECpower` figure, or a
 /// declared ceiling), otherwise the application-side share of the SQL
 /// spans, the energy the span scoring gave the emitting services (`models`
-/// says which). The `canonical_*` figures use the binary-pinned N+1
-/// threshold so the operator's N+1 threshold cannot lower the published
+/// says which). The `canonical_*` figures use the binary-pinned 1+N
+/// threshold so the operator's 1+N threshold cannot lower the published
 /// number.
 /// A breakdown of the aggregate totals and of `canonical_waste` and
 /// `operational_waste`, never an addend: `in_totals_energy_kwh` is the
@@ -583,7 +583,7 @@ pub(crate) fn is_known_placement(placement: &str) -> bool {
 /// both fields and the two can never drift.
 pub type MessagingWasteAggregate = DatabaseWasteAggregate;
 
-/// Avoidable energy and carbon for one N+1 threshold, summed over the period.
+/// Avoidable energy and carbon for one 1+N threshold, summed over the period.
 ///
 /// `n_plus_one_threshold` is the threshold that produced these figures: the
 /// binary-pinned [`crate::detect::DISCLOSURE_N_PLUS_ONE_THRESHOLD`] for the
@@ -739,14 +739,14 @@ pub struct Aggregate {
     /// its low bound. v1.9.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub estimated_optimization_potential_kgco2eq_high: Option<f64>,
-    /// Avoidable energy/carbon at the binary-pinned canonical N+1 threshold.
-    /// The operator's N+1 threshold cannot lower it: this is the headline
+    /// Avoidable energy/carbon at the binary-pinned canonical 1+N threshold.
+    /// The operator's 1+N threshold cannot lower it: this is the headline
     /// disclosure figure. `Default` (all zeros, threshold 0) for v1.0 reports.
     /// `skip_serializing_if` omits the default so a v1.0 report re-hashed on
     /// a v1.1 binary keeps the same `content_hash`.
     #[serde(default, skip_serializing_if = "WasteTier::is_default")]
     pub canonical_waste: WasteTier,
-    /// Avoidable energy/carbon at the operator's configured N+1 threshold,
+    /// Avoidable energy/carbon at the operator's configured 1+N threshold,
     /// recorded with that threshold so the gap to `canonical_waste` is
     /// visible. `Default` for v1.0 reports.
     #[serde(default, skip_serializing_if = "WasteTier::is_default")]

@@ -125,7 +125,7 @@ sum by (signature, type, severity, service) (
 )
 ```
 
-La requête suit le sélecteur de temps de Grafana et ne demande rien au daemon. Elle a trois coûts. Elle stocke une ligne par détection, donc un N+1 fréquent pèse sur le volume de logs comme il pèse sur le ring. Elle ne porte aucun état d'acquittement, puisqu'une ligne de log ne change plus une fois écrite. Et les limites de requête du backend (`max_query_length` et `max_query_series` pour Loki) bornent la profondeur et le nombre de signatures qu'une requête atteint, à vérifier avant de compter sur une longue plage. Le Hub est la voie prise en charge pour l'historique des findings. Cette recette convient à une flotte qui paie déjà la rétention de ses logs.
+La requête suit le sélecteur de temps de Grafana et ne demande rien au daemon. Elle a trois coûts. Elle stocke une ligne par détection, donc un 1+N fréquent pèse sur le volume de logs comme il pèse sur le ring. Elle ne porte aucun état d'acquittement, puisqu'une ligne de log ne change plus une fois écrite. Et les limites de requête du backend (`max_query_length` et `max_query_series` pour Loki) bornent la profondeur et le nombre de signatures qu'une requête atteint, à vérifier avant de compter sur une longue plage. Le Hub est la voie prise en charge pour l'historique des findings. Cette recette convient à une flotte qui paie déjà la rétention de ses logs.
 
 **Les corrélations cross-trace ne sont pas récupérables après coup.** Le `Report` archivé porte un tableau `correlations` vide par construction, et l'`analyze` batch ne produit jamais de corrélations, donc un rejeu Tempo ne les reconstruira pas non plus. Si une corrélation compte pour un incident, elle doit être capturée pendant que le daemon la détient encore. Une fois la fenêtre glissante du corrélateur passée, cette sortie est définitivement perdue. L'exception, depuis 0.30.0, est un daemon avec `[daemon.hub_export]` actif et un Hub en PerfSentinelHub 0.6.0 ou ultérieur : le daemon pousse les périodes actives de chaque paire sous forme d'épisodes, et le Hub les garde au-delà de la fenêtre.
 
@@ -430,7 +430,7 @@ Traitez de haut en bas par élimination. Les cas 1 et 2 représentent la grande 
 
 **Causes racines courantes.**
 
-- **N+1 SQL :** lazy loading de l'ORM, ou une fonctionnalité récente qui itère sur une collection sans `JOIN FETCH` / `selectinload` / `Include`.
+- **1+N SQL :** lazy loading de l'ORM, ou une fonctionnalité récente qui itère sur une collection sans `JOIN FETCH` / `selectinload` / `Include`.
 - **Saturation de pool :** pool de connexions sous-dimensionné, ou une dépendance aval qui a ralenti.
 - **Requête lente :** index manquant, ou un seuil de volume de données franchi (ce qui tournait en 50 ms à 10 k lignes tourne en 2 s à 10 M).
 
@@ -510,9 +510,9 @@ Exemple de sortie :
 
 **Causes probables.**
 
-1. **Régression légitime.** Un changement récent a introduit de nouveaux N+1 ou fait grimper le waste ratio. Inspectez `findings[]` dans le même JSON : `source_endpoint` localise le chemin code, `pattern.template` montre le SQL/HTTP normalisé, et `pattern.occurrences` donne l'ampleur.
+1. **Régression légitime.** Un changement récent a introduit de nouveaux 1+N ou fait grimper le waste ratio. Inspectez `findings[]` dans le même JSON : `source_endpoint` localise le chemin code, `pattern.template` montre le SQL/HTTP normalisé, et `pattern.occurrences` donne l'ampleur.
 2. **Seuil trop strict.** `.perf-sentinel.toml` peut avoir des tolérances à zéro qui échouent dès qu'un finding préexistant est là. Pour les projets legacy, envisagez un baseline à cliquet (resserrer progressivement plutôt qu'en une fois).
-3. **Données de test qui ont grandi.** Un dataset plus large dans les tests d'intégration peut franchir un seuil de détection (un N+1 à 5 occurrences ne se déclenche qu'au-delà d'un certain nombre d'itérations).
+3. **Données de test qui ont grandi.** Un dataset plus large dans les tests d'intégration peut franchir un seuil de détection (un 1+N à 5 occurrences ne se déclenche qu'au-delà d'un certain nombre d'itérations).
 
 **Correctif.** Ajustez soit le code, soit le seuil, pas les deux sous pression. Si le finding est réel, corrigez le code. Si le seuil est mal calibré, mettez à jour `.perf-sentinel.toml` et committez le changement pour qu'il soit relu.
 
@@ -603,7 +603,7 @@ Si les annotations sont présentes dans la sortie brute mais que Grafana ne les 
 
 **Causes probables.**
 
-1. **Aucun finding encore.** Les exemplars ne sont posés qu'à la détection. Un daemon à zéro finding n'en a aucun. Déclenchez du trafic sur un chemin qui produit un N+1 ou une requête lente.
+1. **Aucun finding encore.** Les exemplars ne sont posés qu'à la détection. Un daemon à zéro finding n'en a aucun. Déclenchez du trafic sur un chemin qui produit un 1+N ou une requête lente.
 2. **Stockage d'exemplars Prometheus non activé.** Prometheus doit être lancé avec `--enable-feature=exemplar-storage`. Vérifiez sur la page des flags Prometheus.
 3. **Datasource Grafana pas liée à Tempo.** Dans Grafana → Connections → datasource Prometheus → Exemplars, configurez un exemplar avec `datasourceUid` pointant vers votre datasource Tempo et `labelName: trace_id`.
 4. **`trace_id` épuré.** Perf Sentinel filtre les valeurs d'exemplar à `[a-zA-Z0-9_-]` et tronque à 64 caractères. Des formats de trace ID inhabituels (UUIDs avec accolades, encodages personnalisés) peuvent être déformés. Voir `sanitize_exemplar_value` dans `report/metrics.rs`.
@@ -720,7 +720,7 @@ curl -s http://perf-sentinel:4318/api/export/report | jq -r '.warning_details[].
 
 - Kubernetes `restartPolicy: Always` + marge de limite mémoire au-dessus du pic de RSS observé.
 - Alertez sur `perf_sentinel_active_traces` approchant `max_active_traces`. La pression montante précède souvent l'OOM.
-- Pour la HA, ne lancez plusieurs replicas que derrière un routage conscient des traces (hachage cohérent par `trace_id` dans le `loadbalancingexporter` du Collector OTel). Un Service en round-robin éclate les spans d'une même trace entre les pods, ce qui dégrade silencieusement la détection N+1. Chaque replica garde un état indépendant et il n'y a pas de corrélation cross-replica, le gain est donc la redondance face à une panne d'instance unique, pas une analyse partagée.
+- Pour la HA, ne lancez plusieurs replicas que derrière un routage conscient des traces (hachage cohérent par `trace_id` dans le `loadbalancingexporter` du Collector OTel). Un Service en round-robin éclate les spans d'une même trace entre les pods, ce qui dégrade silencieusement la détection 1+N. Chaque replica garde un état indépendant et il n'y a pas de corrélation cross-replica, le gain est donc la redondance face à une panne d'instance unique, pas une analyse partagée.
 - La continuité de collecte compte pour `disclose` : chaque redémarrage laisse un trou dans les fenêtres archivées qui alimentent la divulgation carbone. Persistez l'archive (mode StatefulSet avec `persistence.enabled`) pour que les indisponibilités ne laissent pas de trous dans l'historique de divulgation. Avec plus d'un replica, chaque pod écrit sa propre archive sur son propre PVC, donc `disclose` doit être lancé par pod et les sorties réconciliées.
 
 ---
@@ -874,7 +874,7 @@ valeurs dynamiques telles que des compteurs.
   rétention depuis la recherche.
 
 - `n_plus_one_window_dropped` (**par exécution**, batch seulement) :
-  l'exécution a écarté des groupes N+1 parce que deux occurrences
+  l'exécution a écarté des groupes 1+N parce que deux occurrences
   consécutives étaient séparées de plus de `[detection] window_duration_ms`.
   Le message donne le nombre par type d'événement. Soit une boucle marque
   une pause entre deux itérations, sur un appel distant par exemple,

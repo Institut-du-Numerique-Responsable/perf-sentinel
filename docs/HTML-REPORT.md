@@ -160,7 +160,7 @@ keeps the generic `Grouping` name and spells `key=value` on every option,
 since there the key is what tells the values apart. Every menu accepts
 several values at once.
 Values inside one menu are OR'd, and the menus AND with each other, so
-`Type: N+1 SQL, Slow SQL` with `Service: order-svc` reads as "either of
+`Type: 1+N SQL, Slow SQL` with `Service: order-svc` reads as "either of
 those two problems, on that one service". A menu that filters says so
 when collapsed, as `Type · 2`.
 
@@ -183,7 +183,7 @@ is kept across a tab switch, and matches of two characters or more are
 highlighted in the panel you are looking at.
 
 Findings match on their severity, type (both the raw slug
-`n_plus_one_sql` and the `N+1 SQL` label the row shows), service,
+`n_plus_one_sql` and the `1+N SQL` label the row shows), service,
 endpoint and SQL template. The other tabs match on their row text.
 The `Export CSV` button of a tab exports what its query left visible.
 

@@ -80,7 +80,7 @@ impl<'a> TraceIndices<'a> {
 /// A detected performance anti-pattern.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Finding {
-    /// The anti-pattern category (N+1, redundant, slow, fanout, etc.).
+    /// The anti-pattern category (1+N, redundant, slow, fanout, etc.).
     #[serde(rename = "type")]
     pub finding_type: FindingType,
     /// Severity level: critical, warning or info.
@@ -122,7 +122,7 @@ pub struct Finding {
     ///
     /// `None` (default, omitted from JSON) means direct classification
     /// via the standard pipeline rules (`distinct_params >= threshold`
-    /// for N+1, repeated identical `(template, params)` for redundant).
+    /// for 1+N, repeated identical `(template, params)` for redundant).
     /// `Some(SanitizerHeuristic)` means the type was inferred via the
     /// sanitizer-aware heuristic because the standard distinct-params signal
     /// was insufficient. SQL first requires evidence of collapsed literals.
@@ -386,14 +386,14 @@ impl Confidence {
 #[serde(rename_all = "snake_case")]
 pub enum ClassificationMethod {
     /// Standard pipeline classification (e.g. `distinct_params >=
-    /// threshold` for N+1, repeated identical `(template, params)` for
+    /// threshold` for 1+N, repeated identical `(template, params)` for
     /// redundant). Equivalent to the absence of the field. Emitted
     /// explicitly only when a caller wants to be unambiguous.
     Direct,
     /// Reclassified via a heuristic path. For SQL: the `OTel` agent's
     /// sanitizer collapsed parameters to `?`, and the timing/scope
-    /// signals suggest N+1 over redundant. For HTTP: repeated identical
-    /// params with high timing variance suggest N+1 over redundant.
+    /// signals suggest 1+N over redundant. For HTTP: repeated identical
+    /// params with high timing variance suggest 1+N over redundant.
     SanitizerHeuristic,
 }
 
@@ -413,7 +413,7 @@ pub struct Pattern {
     /// Count of distinct parameter sets observed across occurrences.
     pub distinct_params: usize,
     /// Median per-span duration in the group (µs). Diagnostic field
-    /// populated by the n+1 and slow detectors. Not used in the
+    /// populated by the 1+N and slow detectors. Not used in the
     /// detection verdict, exposed so downstream consumers can profile
     /// cache-warm patterns without needing daemon-log access.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -497,7 +497,7 @@ impl FindingType {
     /// RGESN 2024 criteria (ARCEP/Arcom/ADEME) this finding type relates to.
     ///
     /// An interpretive crosswalk, not a compliance certification: the RGESN
-    /// criterion titles do not name "N+1" or "slow query". These are the
+    /// criterion titles do not name "1+N" or "slow query". These are the
     /// criteria whose intent the anti-pattern bears on. `slow_*` returns an
     /// empty slice because RGESN family 9 "Algorithmie" is ML-specific and
     /// no criterion targets single-operation latency. Rationale and the full
@@ -539,9 +539,9 @@ impl FindingType {
     #[must_use]
     pub const fn display_label(&self) -> &'static str {
         match self {
-            Self::NPlusOneSql => "N+1 SQL",
-            Self::NPlusOneHttp => "N+1 HTTP",
-            Self::NPlusOneMessaging => "N+1 messaging",
+            Self::NPlusOneSql => "1+N SQL",
+            Self::NPlusOneHttp => "1+N HTTP",
+            Self::NPlusOneMessaging => "1+N messaging",
             Self::RedundantSql => "Redundant SQL",
             Self::RedundantHttp => "Redundant HTTP",
             Self::SlowSql => "Slow SQL",
@@ -556,7 +556,7 @@ impl FindingType {
 
     /// Whether this finding type represents avoidable I/O operations.
     ///
-    /// Only N+1 and redundant qualify (batchable or cacheable). Slow,
+    /// Only 1+N and redundant qualify (batchable or cacheable). Slow,
     /// fanout, chatty, pool saturation and serialized calls are excluded
     /// from waste scoring. The per-type rationale is in the "Not part of
     /// waste ratio" sections of `docs/design/04-DETECTION.md`.
@@ -681,7 +681,7 @@ pub(crate) struct PerTraceFindingArgs<'a> {
 }
 
 // Build a [`Finding`] from the common fields shared by per-trace
-// detectors (N+1, redundant, slow). Avoids duplicating the struct
+// detectors (1+N, redundant, slow). Avoids duplicating the struct
 // literal across detection modules. (doc kept as non-doc comment to
 // avoid an empty-line-after-doc-comment clippy error with the next fn.)
 
@@ -806,7 +806,7 @@ pub struct DetectionStats {
     /// Below-threshold passes per watched signature, as
     /// [`run_full_detection_with_below`] returns them.
     pub below: HashMap<Arc<str>, u64>,
-    /// N+1 groups dropped for a pause longer than `window_ms`.
+    /// 1+N groups dropped for a pause longer than `window_ms`.
     pub window_drops: WindowDrops,
 }
 
@@ -829,7 +829,7 @@ pub fn run_full_detection_parallel(
     )
 }
 
-/// [`run_full_detection_with_below`], also counting the N+1 groups the
+/// [`run_full_detection_with_below`], also counting the 1+N groups the
 /// window rejected. The findings equal `run_full_detection`'s.
 #[must_use]
 pub fn run_full_detection_with_stats(
@@ -941,7 +941,7 @@ fn detect_trace<'t>(
     // append() moves the backing allocation in O(1), no iterator
     // overhead. n_plus_one must run before redundant: redundant
     // receives its findings to skip templates already classified
-    // as N+1 (including sanitizer-heuristic reclassifications).
+    // as 1+N (including sanitizer-heuristic reclassifications).
     let mut n_plus_one_findings = n_plus_one::detect_n_plus_one_counted(
         trace,
         config.n_plus_one_threshold,
@@ -1199,7 +1199,7 @@ mod tests {
     #[test]
     fn detect_combines_n_plus_one_and_redundant() {
         use crate::test_helpers::{make_sql_event, make_trace};
-        // 5 events with different params trigger N+1
+        // 5 events with different params trigger 1+N
         // 3 events with same params trigger redundant
         let mut events = Vec::new();
         for i in 1..=5 {
@@ -1228,7 +1228,7 @@ mod tests {
         let has_redundant = findings
             .iter()
             .any(|f| f.finding_type == FindingType::RedundantSql);
-        assert!(has_n_plus_one, "should detect N+1");
+        assert!(has_n_plus_one, "should detect 1+N");
         assert!(has_redundant, "should detect redundant");
     }
 
@@ -1291,7 +1291,7 @@ mod tests {
 
     #[test]
     fn rgesn_criteria_crosswalk() {
-        // N+1 and redundant relate to server caching (7.1).
+        // 1+N and redundant relate to server caching (7.1).
         assert_eq!(FindingType::NPlusOneSql.rgesn_criteria(), &["7.1", "6.1"]);
         assert_eq!(FindingType::RedundantHttp.rgesn_criteria(), &["7.1", "6.5"]);
         assert_eq!(
@@ -1383,7 +1383,7 @@ mod tests {
     fn detect_all_three_types_on_one_trace() {
         use crate::test_helpers::{make_sql_event, make_sql_event_with_duration, make_trace};
         let mut events = Vec::new();
-        // 5 different params trigger N+1
+        // 5 different params trigger 1+N
         for i in 1..=5 {
             events.push(make_sql_event(
                 "trace-1",
@@ -1424,7 +1424,7 @@ mod tests {
             .iter()
             .any(|f| f.finding_type == FindingType::SlowSql);
 
-        assert!(has_n1, "should detect N+1");
+        assert!(has_n1, "should detect 1+N");
         assert!(has_redundant, "should detect redundant");
         assert!(has_slow, "should detect slow");
     }

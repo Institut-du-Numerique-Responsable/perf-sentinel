@@ -499,7 +499,7 @@ impl App {
             count = count.saturating_add(1);
         }
         // Timing only exists on the detectors that measure per-span
-        // durations, classification only inside the n+1 family, and the
+        // durations, classification only inside the 1+N family, and the
         // confidence row is absent on a batch run. The observation
         // window is unconditional, hence not counted here but in the
         // always-present rows below.

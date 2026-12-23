@@ -77,7 +77,7 @@ The quality gate (`quality_gate::evaluate`) is a distinct stage called after sco
 - Scoring to compute **all** metrics regardless of pass/fail
 - The quality gate to make a binary pass/fail decision based on configurable rules
 
-The five rules (max critical SQL N+1, max warning+ HTTP N+1, max warning+ messaging N+1, max waste ratio, and the opt-in minimum usable span ratio) are evaluated independently. The gate passes only if all rules pass. This is more flexible than a single severity threshold.
+The five rules (max critical SQL 1+N, max warning+ HTTP 1+N, max warning+ messaging 1+N, max waste ratio, and the opt-in minimum usable span ratio) are evaluated independently. The gate passes only if all rules pass. This is more flexible than a single severity threshold.
 
 ## Report structure
 

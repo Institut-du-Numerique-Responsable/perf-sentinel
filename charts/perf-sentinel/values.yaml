@@ -39,7 +39,7 @@ workload:
   daemonset:
     # -- Assert that every span of a trace reaches the same pod. Correlation is
     # per-trace and in-memory, so a trace split across pods is detected in
-    # pieces: N+1 groups fall under their threshold and go missing, silently.
+    # pieces: 1+N groups fall under their threshold and go missing, silently.
     # A plain Service in front of a DaemonSet round-robins and does split them.
     # Set to true only when an upstream collector routes by trace ID (for
     # example the OTel `loadbalancing` exporter with `routing_key: traceID`
@@ -370,7 +370,7 @@ config:
     # Sanitized SQL recovery. Run "strict" when a repeated identical query is
     # itself actionable, and raise the variance bar on a jittery runtime such as
     # PHP-FPM, where repeats of one cached query spread past 0.5 and get read as
-    # N+1. See docs/CONFIGURATION.md.
+    # 1+N. See docs/CONFIGURATION.md.
     # sanitizer_aware_classification = "auto"
     # sanitizer_aware_min_cv = 0.5
 

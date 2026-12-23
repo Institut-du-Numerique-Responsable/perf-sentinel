@@ -77,7 +77,7 @@ Le quality gate (`quality_gate::evaluate`) est une étape distincte appelée apr
 - Au scoring de calculer **toutes** les métriques indépendamment du pass/fail
 - Au quality gate de prendre une décision binaire pass/fail basée sur des règles configurables
 
-Les cinq règles (max N+1 SQL critiques, max N+1 HTTP warning+, max N+1 messaging warning+, max ratio de gaspillage, et le ratio minimal de spans exploitables en opt-in) sont évaluées indépendamment. Le gate passe uniquement si toutes les règles passent. C'est plus flexible qu'un seuil de sévérité unique.
+Les cinq règles (max 1+N SQL critiques, max 1+N HTTP warning+, max 1+N messaging warning+, max ratio de gaspillage, et le ratio minimal de spans exploitables en opt-in) sont évaluées indépendamment. Le gate passe uniquement si toutes les règles passent. C'est plus flexible qu'un seuil de sévérité unique.
 
 ## Structure du rapport
 

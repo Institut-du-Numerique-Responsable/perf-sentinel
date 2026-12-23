@@ -1,4 +1,4 @@
-//! N+1 detection for SQL queries and HTTP calls.
+//! 1+N detection for SQL queries and HTTP calls.
 //!
 //! Detects patterns where the same normalized template is called N times
 //! with different parameters within a single trace, with no pause between
@@ -13,7 +13,7 @@ use crate::normalize::{NormalizedEvent, sql};
 use super::sanitizer_aware::{self, SanitizerAwareMode, SanitizerVerdict};
 use super::{ClassificationMethod, Finding, FindingType, Severity};
 
-/// Occurrence count at which an N+1 finding escalates from
+/// Occurrence count at which a 1+N finding escalates from
 /// `Severity::Warning` to `Severity::Critical`.
 ///
 /// This is the canonical source of truth for the critical threshold.
@@ -22,16 +22,16 @@ use super::{ClassificationMethod, Finding, FindingType, Severity};
 /// here automatically updates the CLI interpretation band.
 pub(crate) const CRITICAL_OCCURRENCE_THRESHOLD: usize = 10;
 
-/// Fixed N+1 threshold for the avoidable energy/carbon archived for periodic
+/// Fixed 1+N threshold for the avoidable energy/carbon archived for periodic
 /// disclosure. Not operator-configurable: sourcing it from config would let
 /// a loose operational threshold shrink the disclosed waste. Value `2` is the
 /// most sensitive defensible threshold, so the figure is an upper bound that
-/// the operator's N+1 threshold cannot lower.
+/// the operator's 1+N threshold cannot lower.
 pub const DISCLOSURE_N_PLUS_ONE_THRESHOLD: u32 = 2;
 
 type NPlusOneKey<'a> = (&'a EventType, &'a str, Option<(&'a str, &'a str)>);
 
-/// Groups that classified as N+1 but were dropped because two consecutive
+/// Groups that classified as 1+N but were dropped because two consecutive
 /// occurrences sat more than the window apart, per event type.
 #[non_exhaustive]
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -69,7 +69,7 @@ impl WindowDrops {
     }
 }
 
-/// Detect N+1 patterns in a single trace.
+/// Detect 1+N patterns in a single trace.
 ///
 /// Groups spans by (`event_type`, template, effective grouping) and emits a finding when the
 /// number of occurrences reaches `threshold` and no pause between two
@@ -183,7 +183,7 @@ fn span_bounds_us(span: &NormalizedEvent) -> Option<(u64, u64)> {
     Some((start_us, start_us.saturating_add(span.event.duration_us)))
 }
 
-/// Decide whether an `(event_type, template, effective grouping)` group qualifies as N+1 and
+/// Decide whether an `(event_type, template, effective grouping)` group qualifies as 1+N and
 /// under which classification method.
 ///
 /// Returns `Some((distinct_params, classification_method))` to emit a
@@ -207,7 +207,7 @@ fn classify_group(
         return None;
     }
     // Messaging carries no params, so the rules below can never fire. N
-    // publishes to one destination are themselves the N+1, over a single
+    // publishes to one destination are themselves the 1+N, over a single
     // (empty) param set.
     if matches!(event_type, EventType::Messaging) {
         return Some((1, None));
@@ -532,7 +532,7 @@ mod tests {
                 )
             })
             .collect();
-        // Positive control: the order_item N+1 next to the checkouts must
+        // Positive control: the order_item 1+N next to the checkouts must
         // still be reported, so the skip cannot pass by silencing everything.
         events.extend((1..=5).map(|i| {
             make_sql_event(
@@ -552,7 +552,7 @@ mod tests {
         assert_eq!(findings.len(), 1, "{findings:#?}");
         assert!(
             findings[0].pattern.template.contains("order_item"),
-            "ten connection checkouts are not an N+1: {findings:?}"
+            "ten connection checkouts are not a 1+N: {findings:?}"
         );
     }
 
@@ -676,7 +676,7 @@ mod tests {
 
     #[test]
     fn same_params_not_n_plus_one() {
-        // 6 events with same template AND same params are not N+1 (that's redundant)
+        // 6 events with same template AND same params are not 1+N (that's redundant)
         let events: Vec<SpanEvent> = (1..=6)
             .map(|i| {
                 make_sql_event(
@@ -1163,7 +1163,7 @@ mod tests {
         let redundant_findings = crate::detect::redundant::detect_redundant(&trace, &n_plus_one);
         assert!(
             redundant_findings.is_empty(),
-            "redundant detector should skip a template already classified as n+1, got: {:?}",
+            "redundant detector should skip a template already classified as 1+N, got: {:?}",
             redundant_findings
                 .iter()
                 .map(|f| &f.finding_type)
@@ -1214,7 +1214,7 @@ mod tests {
         // a warm Npgsql pool. ORM scope present, per-span timings cluster
         // tight (no variance), but the occurrence count clears the
         // `3 * threshold` cache-warm bar. Strict must reclassify rather
-        // than miss a real n+1 just because the rows happen to be in
+        // than miss a real 1+N just because the rows happen to be in
         // memory. Quarkus + Hibernate would land on the same path.
         let durations = [100u64; 15];
         let events = crate::test_helpers::make_sanitized_n_plus_one_events(
@@ -1236,7 +1236,7 @@ mod tests {
 
     #[test]
     fn strict_mode_still_flags_n_plus_one_when_variance_high() {
-        // Real ORM-induced N+1: 10 lookups against different rows, the
+        // Real ORM-induced 1+N: 10 lookups against different rows, the
         // cache hit/miss spread the durations enough to clear CV > 0.5.
         // Strict emits because both signals (ORM scope + variance) fire.
         let durations = [100u64, 50, 200, 60, 250, 80, 300, 70, 150, 400];
@@ -1262,7 +1262,7 @@ mod tests {
         // same customer, served from cache, on a PHP-FPM runtime whose
         // scheduling jitter spreads the durations to CV ~ 0.75. Under the
         // 0.5 default the ORM scope plus the variance reclassify the
-        // group to N+1 and the redundant finding vanishes. Raising the
+        // group to 1+N and the redundant finding vanishes. Raising the
         // threshold keeps the redundant verdict.
         let durations = [400u64, 2600, 500, 3100, 450, 2900, 380, 3300, 420, 2700];
         let events = crate::test_helpers::make_sanitized_n_plus_one_events(
@@ -1291,7 +1291,7 @@ mod tests {
         assert_eq!(redundant[0].pattern.occurrences, 10);
     }
 
-    /// Build a bare-driver-shaped sanitized N+1: no ORM scope, every
+    /// Build a bare-driver-shaped sanitized 1+N: no ORM scope, every
     /// span under a common parent, timestamps strictly increasing with
     /// the supplied stride (ms). Used by the Strict bare-driver tests.
     /// Timestamps roll over to the seconds field when `count * stride_ms`
@@ -1370,9 +1370,9 @@ mod tests {
     fn strict_bare_driver_15_overlapping_reclassifies_via_high_occurrence() {
         // 15 concurrent overlapping spans (at the high_occurrence bar).
         // high_occurrence fires as both primary and corroborator, so
-        // even concurrent fan-out is reclassified as n+1. Under the
+        // even concurrent fan-out is reclassified as 1+N. Under the
         // looks_sanitized guard, 15 identical parameterized queries in
-        // one request is structurally n+1.
+        // one request is structurally 1+N.
         let durations = [100_000u64; 15];
         let events = make_bare_driver_sanitized_events(15, "fanout-root-span", 30, &durations);
         let trace = make_trace(events);

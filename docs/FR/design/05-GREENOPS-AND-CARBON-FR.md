@@ -53,7 +53,7 @@ Le tri gratuit à l'itération du `BTreeMap` est noyé par son surcoût `O(log K
 
 ```rust
 // dedup_avoidable_io_ops_by_service : valeur = KeyOps, le plus grand
-// finding N+1 et chaque finding redondant vu sur la clé
+// finding 1+N et chaque finding redondant vu sur la clé
 let mut dedup: HashMap<DedupKey<'_>, KeyOps<'_>> = HashMap::with_capacity(capacity);
 for f in findings {
     if !f.finding_type.is_avoidable_io() {
@@ -81,7 +81,7 @@ for &(avoidable, f) in dedup.values().flat_map(KeyOps::credited) {
 
 **Pourquoi inclure `source_endpoint` dans la clé ?** Le même template SQL (ex. `SELECT * FROM config WHERE key = ?`) peut être appelé depuis deux endpoints différents dans la même trace. Les opérations évitables de chaque endpoint doivent être comptées indépendamment. Sans `source_endpoint`, `max(5, 3) = 5` sous-compterait : le total correct est `5 + 3 = 8`.
 
-**Pourquoi le plus grand du chiffre N+1 et de la somme des redondants ?** Deux findings N+1 sur une même clé décrivent les mêmes spans, donc le plus grand les représente. Les findings redondants d'une même clé sont un même template appelé avec des paramètres différents, donc des ensembles de spans disjoints, et ils s'additionnent : 3 appels avec `id = 1` et 4 avec `id = 2` font 2 + 3 = 5 évitables, pas 3. Le détecteur redondant écarte un template que le détecteur N+1 a déjà signalé dans le même groupement, donc un finding N+1 et un finding redondant ne partagent plus de clé. Garder la plus grande des deux lectures reste sûr si cela arrivait, puisque l'ensemble N+1 inclurait alors le redondant.
+**Pourquoi le plus grand du chiffre 1+N et de la somme des redondants ?** Deux findings 1+N sur une même clé décrivent les mêmes spans, donc le plus grand les représente. Les findings redondants d'une même clé sont un même template appelé avec des paramètres différents, donc des ensembles de spans disjoints, et ils s'additionnent : 3 appels avec `id = 1` et 4 avec `id = 2` font 2 + 3 = 5 évitables, pas 3. Le détecteur redondant écarte un template que le détecteur 1+N a déjà signalé dans le même groupement, donc un finding 1+N et un finding redondant ne partagent plus de clé. Garder la plus grande des deux lectures reste sûr si cela arrivait, puisque l'ensemble 1+N inclurait alors le redondant.
 
 **Findings lents exclus :** les requêtes lentes sont des opérations nécessaires qui se trouvent être lentes. Elles ont besoin d'optimisation (indexation, cache), pas d'élimination. Les inclure dans le ratio de gaspillage confondrait "I/O gaspillées" avec "I/O lentes".
 
@@ -278,7 +278,7 @@ Cela préserve l'échelle relative (une réduction de 50% du gaspillage donne un
 
 **Le ratio compte des opérations, pas leur énergie.** Le même ratio par comptage met à l'échelle `co2.avoidable` et les deux paliers de gaspillage de la divulgation (opérationnel et canonique). Un SELECT évitable pèse une opération bien que son poids de verbe proxy soit 0,5x, toutes les opérations d'un service partagent une même énergie par op sur un backend mesuré, et une requête lente pèse une opération puisque `duration_us` n'est jamais lu. Le carbone évitable est donc surestimé quand les opérations évitables coûtent moins que le mélange comptabilisé, et sous-estimé quand elles coûtent plus.
 
-**Le carbone embarqué est exclu de l'évitable.** Vous ne pouvez pas faire disparaître le silicium fabriqué en corrigeant des requêtes N+1 : les émissions embarquées sont fixes par requête peu importe l'efficacité de l'application. L'estimation évitable ne considère que le terme opérationnel.
+**Le carbone embarqué est exclu de l'évitable.** Vous ne pouvez pas faire disparaître le silicium fabriqué en corrigeant des requêtes 1+N : les émissions embarquées sont fixes par requête peu importe l'efficacité de l'application. L'estimation évitable ne considère que le terme opérationnel.
 
 ### Termes d'hôte de base de données et de broker
 
@@ -460,7 +460,7 @@ L'étape de scoring suit des flags par région (`any_alumet`, `any_scaphandre`, 
 
 **Arrêt propre.** Le daemon capture le `JoinHandle` du scraper et appelle `.abort()` sur lui avant le drain `process_traces` final dans la branche Ctrl-C. Cela empêche les lignes de log "scrape failed" d'apparaître après le message "Shutting down daemon".
 
-**Ce que Scaphandre ne fait PAS.** Voir la section `Limites de précision Scaphandre` dans `docs/FR/LIMITATIONS-FR.md` pour la discussion complète. Scaphandre donne des coefficients par service, pas d'attribution par finding. Deux findings N+1 dans la même JVM pendant la même fenêtre de scrape partagent le même coefficient par construction, car RAPL est au niveau processus, pas au niveau span.
+**Ce que Scaphandre ne fait PAS.** Voir la section `Limites de précision Scaphandre` dans `docs/FR/LIMITATIONS-FR.md` pour la discussion complète. Scaphandre donne des coefficients par service, pas d'attribution par finding. Deux findings 1+N dans la même JVM pendant la même fenêtre de scrape partagent le même coefficient par construction, car RAPL est au niveau processus, pas au niveau span.
 
 ## Estimation d'énergie cloud (CPU% + SPECpower)
 
@@ -538,7 +538,7 @@ Passée la division, c'est la formule de Scaphandre mot pour mot, et elle hérit
 
 ## Attribution de l'énergie du broker
 
-Un broker pose le problème de la base de données en double : il brûle l'énergie d'une boucle de publication N+1, il n'émet aucun span à lui, et il est très souvent managé, donc il n'existe aucun hôte où faire tourner un agent de mesure. Perf Sentinel reprend la forme de `database_waste` avec le ratio messaging seul, `broker energy × (avoidable publish ops / total publish ops)`, rapportée en `green_summary.messaging_waste`. Un chiffre mesuré ou déclaré est une énergie d'hôte de broker, qui entre dans les totaux comme terme d'hôte `G_msg` dès que son carbone est converti (voir "Termes d'hôte de base de données et de broker" plus haut). Sans aucune des deux sources, le chiffre prend la forme estimée : la part côté application des spans de publication, l'énergie que le scoring des spans a donnée aux services qui publient, déjà comprise dans les totaux et sans aucune énergie d'hôte de broker, si bien qu'il n'y entre jamais une seconde fois.
+Un broker pose le problème de la base de données en double : il brûle l'énergie d'une boucle de publication 1+N, il n'émet aucun span à lui, et il est très souvent managé, donc il n'existe aucun hôte où faire tourner un agent de mesure. Perf Sentinel reprend la forme de `database_waste` avec le ratio messaging seul, `broker energy × (avoidable publish ops / total publish ops)`, rapportée en `green_summary.messaging_waste`. Un chiffre mesuré ou déclaré est une énergie d'hôte de broker, qui entre dans les totaux comme terme d'hôte `G_msg` dès que son carbone est converti (voir "Termes d'hôte de base de données et de broker" plus haut). Sans aucune des deux sources, le chiffre prend la forme estimée : la part côté application des spans de publication, l'énergie que le scoring des spans a donnée aux services qui publient, déjà comprise dans les totaux et sans aucune énergie d'hôte de broker, si bien qu'il n'y entre jamais une seconde fois.
 
 **Pourquoi pas un coefficient par publication.** Traité plus bas sous "Pourquoi aucun coefficient par publication ne peut être une mesure". La puissance d'un broker cesse de suivre le débit au-delà d'environ 20 % de sa capacité, l'énergie marginale n'est donc pas une constante, et les trois éléments qui la détermineraient (taux d'utilisation, facteur de réplication, topologie) sont invisibles depuis un span producteur. Le chiffre est une mesure au niveau du workload répartie par un ratio de comptage, jamais un coefficient.
 

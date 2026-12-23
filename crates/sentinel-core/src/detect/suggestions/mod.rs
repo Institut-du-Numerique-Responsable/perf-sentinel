@@ -682,7 +682,7 @@ fn has_hibernate_alias(template: &str) -> bool {
 /// not when no Hibernate span wraps it), yet the SQL still points to it.
 ///
 /// Only a SELECT qualifies: a bulk UPDATE or DELETE carries the same
-/// aliases, but the JPA fixes and the N+1 classification are about fetching.
+/// aliases, but the JPA fixes and the 1+N classification are about fetching.
 pub(crate) fn is_hibernate_select(template: &str) -> bool {
     // `hibernate.use_sql_comments` opens the statement with a block comment.
     let mut statement = template.trim_start();

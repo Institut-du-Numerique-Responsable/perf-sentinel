@@ -41,7 +41,7 @@ struct TimedSpan<'a> {
 /// The recurrence `dp[i] = max(dp[i-1], dp[p(i)] + 1)` yields the optimal
 /// count, and a backtrack pass reconstructs the selected spans.
 ///
-/// Sequences where all calls share the same template are skipped (N+1 territory).
+/// Sequences where all calls share the same template are skipped (1+N territory).
 #[must_use]
 pub fn detect_serialized(
     trace: &Trace,
@@ -340,7 +340,7 @@ fn evaluate_sequence(
 
     let distinct: HashSet<&str> = seq.iter().map(|&i| timed[i].template).collect();
 
-    // False positive guard: skip if ALL calls share the same template (N+1 territory)
+    // False positive guard: skip if ALL calls share the same template (1+N territory)
     if distinct.len() <= 1 {
         return None;
     }
@@ -640,7 +640,7 @@ mod tests {
         let findings = detect_serialized(&trace, &TraceIndices::build(&trace), 3);
         assert!(
             findings.is_empty(),
-            "same template = N+1 territory, should be skipped"
+            "same template = 1+N territory, should be skipped"
         );
     }
 

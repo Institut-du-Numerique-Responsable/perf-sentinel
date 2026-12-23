@@ -119,7 +119,7 @@ In all three cases, a tooling failure surfaces as a visible warning or an unstab
 
 The sticky PR comment (markdown block with finding counts and quality
 gate status) gives reviewers an at-a-glance view. For a deeper
-inspection (span tree with highlighted N+1s, framework-specific
+inspection (span tree with highlighted 1+Ns, framework-specific
 suggested fixes, pg_stat drill-down, full Diff against trunk), the
 GitHub Actions template optionally publishes a full HTML dashboard
 to GitHub Pages on every PR, linked from the sticky comment as:
@@ -586,7 +586,7 @@ That same SERVER gate can turn a passing gate red. The phantom inbound calls
 counted as I/O operations, and dropping them shrinks the waste-ratio
 denominator while no avoidable operation leaves with it, so `io_waste_ratio`
 rises on identical traffic. A trace of eight instrumented hops over one
-six-query N+1 moves from 5/14 to 5/6, `high` to `critical`. Re-baseline
+six-query 1+N moves from 5/14 to 5/6, `high` to `critical`. Re-baseline
 `[thresholds] io_waste_ratio_max` against a 0.11.2 run of your own corpus
 before the first pipeline that enforces it.
 

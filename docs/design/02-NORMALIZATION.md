@@ -163,14 +163,14 @@ Keeping the host stops two calls to the same path on different backends (`http:/
 
 ### Recorded URL templates
 
-An HTTP event can carry the URL template its instrumentation recorded, `SpanEvent.url_template`: the OpenTelemetry `url.template` attribute, else the Micrometer Observation `uri` tag of a client span (see [OTLP conversion](./06-INGESTION-AND-DAEMON.md#otlp-conversion)). The path masking only recognizes identifier shapes, so `/users/alice` and `/users/bob` give two templates, and an N+1 loop over names never forms a group. The recorded template names the variable instead.
+An HTTP event can carry the URL template its instrumentation recorded, `SpanEvent.url_template`: the OpenTelemetry `url.template` attribute, else the Micrometer Observation `uri` tag of a client span (see [OTLP conversion](./06-INGESTION-AND-DAEMON.md#otlp-conversion)). The path masking only recognizes identifier shapes, so `/users/alice` and `/users/bob` give two templates, and a 1+N loop over names never forms a group. The recorded template names the variable instead.
 
 `normalize_http_with_template` takes the shape of the path from the template, and the host and params from the raw URL, which stays the event's `target`:
 
 - The host is kept or dropped as `host_group_prefix` decides for the raw URL, so two services exposing one path stay apart.
 - The template loses its query part, and its segments are aligned with the trailing segments of the raw path. Micrometer records the string given to `.uri(...)` without the client's `baseUrl`, so `http://svc/api/v1` plus `/users/{id}` gives a raw path longer than the template. The leading extra segments stay in front of the template, masked.
 - A segment holding `{`, or a `:name` segment in the Express style the `url.template` semconv examples also show, is a variable: it stays as written and the raw segment becomes a param. A literal segment must equal its raw segment once both are masked, which also lets a template built by string concatenation (`/users/42`) match `/users/43`.
-- Params are the raw query params, then each raw segment aligned with a variable or masked, in path order. The N+1 rule counts them, which is why the template does not replace `target`.
+- Params are the raw query params, then each raw segment aligned with a variable or masked, in path order. The 1+N rule counts them, which is why the template does not replace `target`.
 
 A template that is not a path, holds whitespace, has more segments than the raw path, or has a literal that differs from the URL does not describe this call, and the event falls back to `normalize_http`. An event without a template is normalized as before, so the templates and signatures of OpenTelemetry agent spans do not move. Findings of a service whose spans carry a template change signature once, since the signature hashes the template. The output is a fixed point of `remask_http_template`, the remask applied to older reports: literal and prefix segments are already masked, and a `{variable}` or `:variable` is no identifier shape.
 

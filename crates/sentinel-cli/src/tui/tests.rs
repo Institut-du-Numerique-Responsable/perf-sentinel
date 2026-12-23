@@ -355,7 +355,7 @@ fn detail_panel_shows_timing_classification_window_and_confidence() {
         text.contains("CV 52.3%"),
         "CV must read as a percentage: {text}"
     );
-    // n+1 family, so the classification question applies.
+    // 1+N family, so the classification question applies.
     assert!(text.contains("direct"), "classification missing: {text}");
     let start =
         crate::render::fmt_local_iso("2025-07-10T14:32:01.000Z", crate::render::LOCAL_TIME_FORMAT);
@@ -896,7 +896,7 @@ fn scroll_clamps_with_cached_span_tree() {
     app.active_panel = Panel::Detail;
 
     // Inject a synthetic cached tree: 5 lines for the current trace.
-    // 8 base meta lines + 1 classification (the fixture is an n+1) +
+    // 8 base meta lines + 1 classification (the fixture is a 1+N) +
     // 1 window + 1 green_impact (the fixture sets it) + 2 (blank +
     // "Span tree:" header) + 5 (tree lines) = 18 logical rows, so the
     // clamp should plateau at 17. The fixture carries no per-span
@@ -1070,10 +1070,10 @@ fn draw_renders_selected_trace_findings() {
     // Fixture has trace-1 selected by default.
     let buf = render_once(&mut app, 120, 40);
     let text = buffer_text(&buf);
-    // The N+1 finding's type should appear somewhere in the findings panel.
+    // The 1+N finding's type should appear somewhere in the findings panel.
     assert!(
-        text.contains("n_plus_one_sql") || text.contains("N+1"),
-        "expected N+1 finding to render; got: {text}"
+        text.contains("n_plus_one_sql") || text.contains("1+N"),
+        "expected 1+N finding to render; got: {text}"
     );
 }
 
@@ -2523,9 +2523,9 @@ fn analyze_view_ranks_the_worst_findings() {
         text.contains("Top findings by impact:"),
         "section missing: {text}"
     );
-    // The fixture's critical N+1 carries 5 avoidable ops, so it outranks
+    // The fixture's critical 1+N carries 5 avoidable ops, so it outranks
     // the redundant read that carries none.
-    let n_plus_one = text.find("N+1 SQL").expect("n+1 row");
+    let n_plus_one = text.find("1+N SQL").expect("1+N row");
     let redundant = text.find("Redundant SQL").expect("redundant row");
     assert!(
         n_plus_one < redundant,
@@ -2539,7 +2539,7 @@ fn analyze_view_ranks_the_worst_findings() {
     // off by one runs it into the type with no space between the two.
     // The assertions above miss that case.
     assert!(
-        !text.contains("CRITICALN+1"),
+        !text.contains("CRITICAL1+N"),
         "the severity column must not run into the type: {text}"
     );
 }
@@ -2663,7 +2663,7 @@ fn sorting_also_ranks_the_findings_inside_a_trace() {
 
 #[test]
 fn the_list_opens_on_impact_and_cycles_to_severity_then_id() {
-    // make_test_app: trace-1 carries the critical N+1 (5 avoidable ops),
+    // make_test_app: trace-1 carries the critical 1+N (5 avoidable ops),
     // trace-2 the warning redundant with no green impact.
     let mut app = make_test_app();
     // The opening sort is impact, so a reader arrives on the costliest trace.

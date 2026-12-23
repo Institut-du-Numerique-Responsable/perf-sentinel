@@ -63,7 +63,7 @@ fn default_seen_count() -> u64 {
 /// is grouping-blind (see `acknowledgments::compute_signature`).
 /// Grouping answers who is affected and where, acknowledgment answers
 /// whether the code is accepted debt, and the second does not vary by
-/// deployment: the same N+1 in five tenants is one decision.
+/// deployment: the same 1+N in five tenants is one decision.
 /// Environments that need separate triage run separate daemons with
 /// separate stores. Keeping the signature grouping-blind also means
 /// reordering `grouping_attributes` never invalidates an existing ack.

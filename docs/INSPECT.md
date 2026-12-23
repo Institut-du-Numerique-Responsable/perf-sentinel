@@ -87,7 +87,7 @@ The screen splits into a 2-row layout:
 
 ```
 ┌─ Traces ──┬─ Findings ────────────────┬─ Correlations ────┐
-│ trace-1   │ [1] N+1 SQL CRITICAL      │ svc-a -> svc-b    │
+│ trace-1   │ [1] 1+N SQL CRITICAL      │ svc-a -> svc-b    │
 │ trace-2   │ [2] Redundant SQL WARNING │ ...               │
 │ ...       │ [3] Slow HTTP INFO        │                   │
 ├───────────┴───────────────────────────┴───────────────────┤

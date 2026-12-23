@@ -1834,7 +1834,7 @@ fn sticky_waste_figure<T: Clone>(
     }
 }
 
-/// Full detection over one batch, counting the N+1 groups the window
+/// Full detection over one batch, counting the 1+N groups the window
 /// dropped. Returns the findings and the watched below-threshold passes.
 fn detect_batch(
     traces: &[Trace],

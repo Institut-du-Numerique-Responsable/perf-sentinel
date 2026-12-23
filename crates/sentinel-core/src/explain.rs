@@ -303,7 +303,7 @@ fn format_trace_level_findings(out: &mut String, findings: &[InlineFinding], c: 
         let _ = writeln!(
             out,
             "  {severity_color}\u{2022} {} {} (\u{00d7}{}){}",
-            sanitize_for_terminal(&f.finding_type.replace('_', " ")),
+            sanitize_for_terminal(&humanize_type(&f.finding_type)),
             sanitize_for_terminal(&f.severity),
             f.occurrences,
             c.reset,
@@ -391,7 +391,7 @@ fn format_node(
         let _ = write!(
             out,
             " {severity_color}\u{2190} {} {} (\u{00d7}{}){}",
-            sanitize_for_terminal(&f.finding_type.replace('_', " ")),
+            sanitize_for_terminal(&humanize_type(&f.finding_type)),
             sanitize_for_terminal(&f.severity),
             f.occurrences,
             c.reset,
@@ -427,6 +427,10 @@ fn format_duration(us: u64) -> String {
     } else {
         format!("{:.2}s", us as f64 / 1_000_000.0)
     }
+}
+
+fn humanize_type(finding_type: &str) -> String {
+    finding_type.replace("n_plus_one", "1+N").replace('_', " ")
 }
 
 /// Format the explain tree as a JSON value.
@@ -647,7 +651,7 @@ mod tests {
 
     #[test]
     fn span_anchored_and_trace_level_coexist() {
-        // Five matching SQL spans trigger a span-anchored N+1 SQL finding,
+        // Five matching SQL spans trigger a span-anchored 1+N SQL finding,
         // alongside a trace-level chatty finding. Both should be captured.
         let events = crate::test_helpers::make_sql_series_events(5);
         let trace = make_trace(events);
@@ -657,7 +661,8 @@ mod tests {
         let tree = build_tree(&trace, &[nplus, chatty]);
 
         let has_inline = tree.roots.iter().any(|r| !r.findings.is_empty());
-        assert!(has_inline, "N+1 finding should annotate the SQL spans");
+        assert!(has_inline, "1+N finding should annotate the SQL spans");
+        assert!(format_tree_text(&tree, false).contains("1+N sql"));
         assert_eq!(
             tree.trace_level_findings.len(),
             1,

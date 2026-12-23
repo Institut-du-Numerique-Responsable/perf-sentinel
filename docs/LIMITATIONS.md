@@ -8,9 +8,9 @@
 - [Messaging: producer side only, no consumer analysis](#messaging-producer-side-only-no-consumer-analysis): why consumer spans are dropped and publish loops are flagged eagerly.
 - [Messaging: producer and consumer traces are linked, not merged](#messaging-producer-and-consumer-traces-are-linked-not-merged): why the broker hop is navigable but the two traces stay apart.
 - [SQL tokenizer](#sql-tokenizer): state-machine normalizer trade-offs.
-- [ORM bind parameters and N+1 vs redundant classification](#orm-bind-parameters-and-n1-vs-redundant-classification): how named bind placeholders affect classification.
-- [HTTP query-string redaction and N+1 visibility](#http-query-string-redaction-and-n1-visibility): why query-parameter N+1 loops are invisible under instrumentations that redact the query string.
-- [N+1 window: long pauses inside a loop](#n1-window-long-pauses-inside-a-loop): which N+1 groups the window still drops, and how to see them.
+- [ORM bind parameters and 1+N vs redundant classification](#orm-bind-parameters-and-1n-vs-redundant-classification): how named bind placeholders affect classification.
+- [HTTP query-string redaction and 1+N visibility](#http-query-string-redaction-and-1n-visibility): why query-parameter 1+N loops are invisible under instrumentations that redact the query string.
+- [1+N window: long pauses inside a loop](#1n-window-long-pauses-inside-a-loop): which 1+N groups the window still drops, and how to see them.
 - [Slow findings and waste ratio](#slow-findings-and-waste-ratio): why slow findings do not contribute to the I/O waste ratio.
 - [Score interpretation](#score-interpretation): the healthy / moderate / high / critical bands for `io_intensity_score` and `io_waste_ratio`.
 - [Fanout detection requires `parent_span_id`](#fanout-detection-requires-parent_span_id): instrumentation prerequisite.
@@ -68,7 +68,7 @@ On the daemon, a trace whose SQL spans arrived over several export requests is s
 
 ## Non-SQL datastores are not analyzed
 
-Perf Sentinel models three I/O kinds, relational SQL, outbound calls (HTTP and RPC such as gRPC) and message publishes. A span whose `db.system` names a non-SQL datastore (`redis`, `memcached`, `mongodb`, `cassandra`, `dynamodb`, `couchbase`, `couchdb`, `elasticsearch`, `opensearch`, `neo4j`, `hbase`, `geode`, `influxdb`) is dropped at ingestion. Its `db.statement` is not relational SQL and the SQL tokenizer would mangle it (a Redis `GET user:123` is not a query template). The drop is gated on `db.system` alone, so a non-SQL span is dropped whether or not it carries a statement or a URL, consistently across the OTLP, Jaeger and Zipkin paths. Dropping is the harm-reduction choice: it avoids false N+1 and redundant findings on cache or document traffic. A `db.system` that is absent or names a SQL engine (`postgresql`, `mysql`, `mssql`, `oracle`, `clickhouse`, `cockroachdb`, ...) is always treated as SQL, so no relational traffic is dropped by mistake.
+Perf Sentinel models three I/O kinds, relational SQL, outbound calls (HTTP and RPC such as gRPC) and message publishes. A span whose `db.system` names a non-SQL datastore (`redis`, `memcached`, `mongodb`, `cassandra`, `dynamodb`, `couchbase`, `couchdb`, `elasticsearch`, `opensearch`, `neo4j`, `hbase`, `geode`, `influxdb`) is dropped at ingestion. Its `db.statement` is not relational SQL and the SQL tokenizer would mangle it (a Redis `GET user:123` is not a query template). The drop is gated on `db.system` alone, so a non-SQL span is dropped whether or not it carries a statement or a URL, consistently across the OTLP, Jaeger and Zipkin paths. Dropping is the harm-reduction choice: it avoids false 1+N and redundant findings on cache or document traffic. A `db.system` that is absent or names a SQL engine (`postgresql`, `mysql`, `mssql`, `oracle`, `clickhouse`, `cockroachdb`, ...) is always treated as SQL, so no relational traffic is dropped by mistake.
 
 Because the span never enters the pipeline, a dropped non-SQL call is also invisible to the structural detectors (excessive fanout, serialized calls): a request that fans out to many cache or document-store calls will not raise those findings. On the OTLP path the drop is counted under the dedicated `non_sql_datastore` reason in `perf_sentinel_otlp_spans_filtered_total`, kept separate from `not_io` so a cache-only fleet does not trip the daemon zero-retention warning, which counts only instrumentation-gap reasons.
 
@@ -80,7 +80,7 @@ Admission is decided in a fixed order: a SQL statement wins, then an outbound UR
 
 A `PRODUCER` span without `messaging.system` is admitted as a publish too, since the Spring observations of `PulsarTemplate`, `RabbitTemplate` and `JmsTemplate` set none ([INSTRUMENTATION.md](./INSTRUMENTATION.md#required-span-attributes) gives the rules). Its system comes from the Spring template key, or from `peer.service = RabbitMQ`, and is `unknown` when neither names the broker, which is the case of JMS through Micrometer. A finding on an `unknown` system gets no broker-specific remediation advice. The span kind is the whole signal, so a hand-made `PRODUCER` span that publishes nothing, around an in-process queue for instance, is counted as a publish. Spring Integration channel sends, marked `PRODUCER` even on in-memory channels, are recognized by their `spring.integration.*` keys and left out, and so are Micrometer mail sends by their `smtp.*` keys. Through `RabbitTemplate` the target is the exchange, so a named exchange merges all its routing keys into one template, while a publish to the default exchange is named after its queue. Unlike the rest of the messaging path, this fallback is checked against a real capture: Spring Boot 4 publishing through Pulsar, RabbitMQ, JMS on Artemis and a Spring Integration channel. The fallback only applies to OTLP input: the Jaeger and Zipkin paths admit no publish, with or without `messaging.system`.
 
-A publish carries no bind parameters, so the N+1 rule for messaging is the occurrence count alone. N publishes to one destination, with no pause longer than the detection window between two of them, are reported as `n_plus_one_messaging` with a distinct-params count of 0, since the variation lives in the payload and payloads are never read. This is more eager than the SQL and HTTP rules, whose parameter variance can separate a loop from a legitimate repeat. A service that batches deliberately at the application level will be flagged, and the suggestion to use the broker's batch API is the intended reading. Raise `n_plus_one_threshold` if the noise outweighs it.
+A publish carries no bind parameters, so the 1+N rule for messaging is the occurrence count alone. N publishes to one destination, with no pause longer than the detection window between two of them, are reported as `n_plus_one_messaging` with a distinct-params count of 0, since the variation lives in the payload and payloads are never read. This is more eager than the SQL and HTTP rules, whose parameter variance can separate a loop from a legitimate repeat. A service that batches deliberately at the application level will be flagged, and the suggestion to use the broker's batch API is the intended reading. Raise `n_plus_one_threshold` if the noise outweighs it.
 
 There is no `redundant_messaging` finding type. Redundant detection groups on `(type, template, params)`, and with params always empty that key would collapse to the destination alone, so any two publishes to one destination would be reported as duplicates with a "cache or deduplicate" suggestion. Two messages are never the same message, so publish spans are skipped by that detector entirely. A repeated publish surfaces as `n_plus_one_messaging` or not at all.
 
@@ -139,21 +139,21 @@ The SQL normalizer uses a homemade tokenizer, a single-pass state machine, rathe
 
 If a query normalizes incorrectly, open an issue with the raw SQL anonymized.
 
-**Complementarity with pg_stat_statements.** Perf Sentinel sees per-trace patterns (N+1, redundant) that pg_stat_statements cannot. pg_stat_statements provides aggregate server-side stats (total calls, mean time) that Perf Sentinel does not track. Those stats drive rankings and the cross-reference only, never an energy, carbon or waste figure. Use both for full coverage.
+**Complementarity with pg_stat_statements.** Perf Sentinel sees per-trace patterns (1+N, redundant) that pg_stat_statements cannot. pg_stat_statements provides aggregate server-side stats (total calls, mean time) that Perf Sentinel does not track. Those stats drive rankings and the cross-reference only, never an energy, carbon or waste figure. Use both for full coverage.
 
-## ORM bind parameters and N+1 vs redundant classification
+## ORM bind parameters and 1+N vs redundant classification
 
 ORMs that use named bind parameters (Entity Framework Core with `@__param_0`, Hibernate with `?1`) produce SQL spans where the parameter values are not visible in the `db.statement`/`db.query.text` attribute. Perf Sentinel sees the template with the bind placeholders but not the actual values.
 
-This means that N+1 patterns (same query, different values) may be classified as `redundant_sql` (same query, same visible params) instead of `n_plus_one_sql` (same query, different params). Both findings correctly identify the repeated query pattern and the suggestion to batch or cache remains valid. When the placeholders are sanitized, the [sanitizer-aware classification](design/04-DETECTION.md#sanitizer-aware-classification) recovers `n_plus_one_sql` under the default `auto` mode from an ORM scope, from the table aliases of a SELECT Hibernate generated, or from timing variance. `redundant_sql` remains for hand-written SQL with steady latencies, under `never`, and under `strict` when nothing corroborates the ORM signal.
+This means that 1+N patterns (same query, different values) may be classified as `redundant_sql` (same query, same visible params) instead of `n_plus_one_sql` (same query, different params). Both findings correctly identify the repeated query pattern and the suggestion to batch or cache remains valid. When the placeholders are sanitized, the [sanitizer-aware classification](design/04-DETECTION.md#sanitizer-aware-classification) recovers `n_plus_one_sql` under the default `auto` mode from an ORM scope, from the table aliases of a SELECT Hibernate generated, or from timing variance. `redundant_sql` remains for hand-written SQL with steady latencies, under `never`, and under `strict` when nothing corroborates the ORM signal.
 
-ORMs that inline literal values (SeaORM with raw statements, JDBC without prepared statements) produce spans with visible parameter values, enabling accurate N+1 vs redundant classification.
+ORMs that inline literal values (SeaORM with raw statements, JDBC without prepared statements) produce spans with visible parameter values, enabling accurate 1+N vs redundant classification.
 
 The same limitation applies to RPC (gRPC, Dubbo). A gRPC request payload lives in the protobuf message body, not in a span attribute, so N distinct calls to one method share a single empty-parameter template and read as `redundant_http` rather than `n_plus_one_http`. RPC spans are also modeled as outbound HTTP calls (they carry no statement or URL), so their findings surface under the `_http` types with HTTP-flavored remediation text. Only the outbound `SpanKind::Client` side is admitted (the inbound handler span carries the same `rpc.*` keys but is inbound work). See [INSTRUMENTATION.md](./INSTRUMENTATION.md#required-span-attributes).
 
-## HTTP query-string redaction and N+1 visibility
+## HTTP query-string redaction and 1+N visibility
 
-N+1 HTTP detection depends on the varying request parameter being visible in the span. An N+1 loop that varies a path segment (`GET /api/orders/1`, `/api/orders/2`, ...) normalizes to `GET /api/orders/{id}` with distinct extracted params, and is detected. An N+1 loop that varies a query parameter (`GET /api/mock?seq=1`, `?seq=2`, ...) is only detected if the query string reaches the span intact.
+1+N HTTP detection depends on the varying request parameter being visible in the span. A 1+N loop that varies a path segment (`GET /api/orders/1`, `/api/orders/2`, ...) normalizes to `GET /api/orders/{id}` with distinct extracted params, and is detected. A 1+N loop that varies a query parameter (`GET /api/mock?seq=1`, `?seq=2`, ...) is only detected if the query string reaches the span intact.
 
 Some instrumentations redact the query string before export. On .NET, `url.full` carries a redacted query by default: the runtime's own `System.Net.Http` activity redacts it on .NET 9 and later (disable with `DOTNET_SYSTEM_NET_HTTP_DISABLEURIREDACTION=true`), and the `OpenTelemetry.Instrumentation.Http` package redacts it before .NET 9 (disable with `OTEL_DOTNET_EXPERIMENTAL_HTTPCLIENT_DISABLE_URL_QUERY_REDACTION=true`). When the query is redacted, every call in the loop carries a byte-identical `url.full`, so Perf Sentinel sees the pattern as `redundant_http` (same URL repeated), not `n_plus_one_http` (same URL, different parameter). The varying parameter was destroyed upstream, so no trace consumer (Jaeger, Tempo, or any OTLP backend) can recover it, not just Perf Sentinel.
 
@@ -161,19 +161,19 @@ Both verdicts identify the repeated-call pattern and the suggestion to batch rem
 
 ## HTTP host grouping trade-off
 
-The outbound-HTTP template keeps the callee host (`GET user-svc/api/x`), so two calls to the same path on different backend services stay separate groups instead of collapsing into a false `redundant_http`. The reverse cost is that a real N+1 can split when one backend is addressed with inconsistent host spelling within a trace. IPv4/IPv6 literals are dropped (load-balanced pod replicas keep deduping), a trailing DNS root dot is canonicalized (`svc.` == `svc`), and the host is lowercased. But a short name and its fully-qualified form (`user-svc` vs `user-svc.default.svc.cluster.local`) are not reconciled, so a loop that mixes both spellings against one backend can split into sub-threshold groups and go unreported. Likewise a per-item loop that fans out to distinctly-named backends on the same path (`GET shard-1/lookup`, `GET shard-2/lookup`, ...) is treated as distinct operations rather than one N+1, since those calls cannot be batched into a single endpoint. Emitting one consistent host spelling per callee keeps N+1 grouping intact.
+The outbound-HTTP template keeps the callee host (`GET user-svc/api/x`), so two calls to the same path on different backend services stay separate groups instead of collapsing into a false `redundant_http`. The reverse cost is that a real 1+N can split when one backend is addressed with inconsistent host spelling within a trace. IPv4/IPv6 literals are dropped (load-balanced pod replicas keep deduping), a trailing DNS root dot is canonicalized (`svc.` == `svc`), and the host is lowercased. But a short name and its fully-qualified form (`user-svc` vs `user-svc.default.svc.cluster.local`) are not reconciled, so a loop that mixes both spellings against one backend can split into sub-threshold groups and go unreported. Likewise a per-item loop that fans out to distinctly-named backends on the same path (`GET shard-1/lookup`, `GET shard-2/lookup`, ...) is treated as distinct operations rather than one 1+N, since those calls cannot be batched into a single endpoint. Emitting one consistent host spelling per callee keeps 1+N grouping intact.
 
-## N+1 window: long pauses inside a loop
+## 1+N window: long pauses inside a loop
 
-`[detection] window_duration_ms` (default 500 ms) is the largest pause allowed between two consecutive occurrences of one N+1 group. It keeps the same query repeated by unrelated steps of a long trace, such as a batch job or a long-lived consumer, from reading as a loop. A loop of slow iterations is reported however long it lasts, since its occurrences follow each other with no pause.
+`[detection] window_duration_ms` (default 500 ms) is the largest pause allowed between two consecutive occurrences of one 1+N group. It keeps the same query repeated by unrelated steps of a long trace, such as a batch job or a long-lived consumer, from reading as a loop. A loop of slow iterations is reported however long it lasts, since its occurrences follow each other with no pause.
 
-A group with one pause longer than the window is still dropped, for instance a loop whose iterations each make a 600 ms remote call between two queries. The whole group goes, even when the occurrences before the pause would form an N+1 on their own. The drop is counted rather than silent. A batch report adds an `n_plus_one_window_dropped` entry to `warning_details` with the count per event type. The daemon increments `perf_sentinel_n_plus_one_window_dropped_total{type}` and adds no warning to `/api/export/report`. A count is either a loop that pauses between iterations or one query repeated by unrelated steps, which the window is there to ignore: open the trace, and raise the knob if it shows a loop. The rationale is in [design 04](design/04-DETECTION.md#why-the-window-measures-pauses).
+A group with one pause longer than the window is still dropped, for instance a loop whose iterations each make a 600 ms remote call between two queries. The whole group goes, even when the occurrences before the pause would form a 1+N on their own. The drop is counted rather than silent. A batch report adds an `n_plus_one_window_dropped` entry to `warning_details` with the count per event type. The daemon increments `perf_sentinel_n_plus_one_window_dropped_total{type}` and adds no warning to `/api/export/report`. A count is either a loop that pauses between iterations or one query repeated by unrelated steps, which the window is there to ignore: open the trace, and raise the knob if it shows a loop. The rationale is in [design 04](design/04-DETECTION.md#why-the-window-measures-pauses).
 
 ## Slow findings and waste ratio
 
 Slow findings (`slow_sql`, `slow_http`) represent operations that are necessary but slow, not avoidable I/O. Therefore, slow findings do **not** contribute to the I/O waste ratio or the `avoidable_io_ops` count in the GreenOps summary. They still appear in the findings list with `green_impact.estimated_extra_io_ops: 0`.
 
-The waste ratio measures how much I/O could be eliminated (N+1, redundant), while slow findings highlight operations that need optimization (indexing, caching) rather than elimination. Energy does not read `duration_us` either: a slow query weighs one operation in every energy figure, so a long query's host cost is not modelled.
+The waste ratio measures how much I/O could be eliminated (1+N, redundant), while slow findings highlight operations that need optimization (indexing, caching) rather than elimination. Energy does not read `duration_us` either: a slow query weighs one operation in every energy figure, so a long query's host cost is not modelled.
 
 ## Session commands and waste ratio
 
@@ -181,7 +181,7 @@ Connection and session management statements follow the same rule for the same r
 
 They remain I/O operations and stay in `total_io_ops`, in per-service attribution and in the total carbon figure, because that work does happen. They do leave `avoidable_io_ops`, which is derived from findings. A deployment upgrading into this behavior therefore sees `io_waste_ratio` fall, along with `estimated_optimization_potential_kgco2eq` and the disclosed avoidable energy, with no change in application behavior. A `[thresholds] io_waste_ratio_max` calibrated before the change is looser than intended and should be re-baselined.
 
-The exclusion is narrow by construction: it covers only what a driver emits once per connection checkout. Statements emitted once per row or per entity stay visible, because batching them is a real fix. `SELECT 1` is not treated as a pool ping (it normalizes to the same template as a select of any bare literal). Nor are `SHOW COLUMNS` (schema introspection, one per entity), `SELECT @@IDENTITY` (generated keys, one per insert), or Oracle's `BEGIN pkg.proc(?); END;` anonymous block (a stored-procedure call, and an N+1 of those is real).
+The exclusion is narrow by construction: it covers only what a driver emits once per connection checkout. Statements emitted once per row or per entity stay visible, because batching them is a real fix. `SELECT 1` is not treated as a pool ping (it normalizes to the same template as a select of any bare literal). Nor are `SHOW COLUMNS` (schema introspection, one per entity), `SELECT @@IDENTITY` (generated keys, one per insert), or Oracle's `BEGIN pkg.proc(?); END;` anonymous block (a stored-procedure call, and a 1+N of those is real).
 
 ## Score interpretation
 
@@ -192,7 +192,7 @@ The CLI renders a `(healthy / moderate / high / critical)` qualifier next to `io
 | Band              | Anchor |
 |-------------------|--------|
 | IIS_MODERATE 2.0  | Rule of thumb, typical CRUD endpoint does 1-2 I/O ops |
-| IIS_HIGH 5.0      | Equal by choice to the default `n_plus_one_threshold`, but not the same count: the IIS averages every I/O op per request, the detector counts repetitions of one normalized template, so an IIS of 5 does not imply an N+1 finding |
+| IIS_HIGH 5.0      | Equal by choice to the default `n_plus_one_threshold`, but not the same count: the IIS averages every I/O op per request, the detector counts repetitions of one normalized template, so an IIS of 5 does not imply a 1+N finding |
 | IIS_CRITICAL 10.0 | The `indices.len() >= 10` severity escalation in `detect::n_plus_one`, same number tags `Severity::Critical` |
 | WASTE_HIGH 0.30   | Matches the default `io_waste_ratio_max`. The gate is user policy and the interpretation is a fixed heuristic. They stay independent so a relaxed gate does not silently mute the signal |
 | WASTE_CRITICAL 0.50 | At least half of analyzed I/O is avoidable waste |
@@ -281,7 +281,7 @@ The `perf-sentinel bench` command reports peak RSS (Resident Set Size) using pla
 
 Upstream sampling is applied before Perf Sentinel, in the SDK or the collector. It is separate from the daemon's own `sampling_rate` knob, covered below.
 
-Head-based sampling keeps or drops a whole trace at its root. Traces that are kept arrive complete, so the per-trace detectors (`n_plus_one`, `chatty_service`, `excessive_fanout`, `pool_saturation`, `serialized_calls`) stay correct on the traces Perf Sentinel does see: an N+1 inside a kept trace is still fully visible. What aggressive head-based sampling (the common 1% to 10% used in production, for cost) degrades is coverage, not per-trace structure:
+Head-based sampling keeps or drops a whole trace at its root. Traces that are kept arrive complete, so the per-trace detectors (`n_plus_one`, `chatty_service`, `excessive_fanout`, `pool_saturation`, `serialized_calls`) stay correct on the traces Perf Sentinel does see: a 1+N inside a kept trace is still fully visible. What aggressive head-based sampling (the common 1% to 10% used in production, for cost) degrades is coverage, not per-trace structure:
 
 - **Rare patterns may never appear.** A pattern that only occurs in a small fraction of traffic can be sampled out entirely and never reach detection.
 - **Aggregates are computed over a non-representative subset.** The I/O waste ratio and the Prometheus counters reflect only the sampled traces, so they cannot be read as whole-traffic figures.
@@ -292,7 +292,7 @@ Perf Sentinel does not inspect the W3C `sampled` flag and cannot tell a complete
 Recommendations:
 
 - For CI quality gates, run batch mode (`perf-sentinel analyze`) on fully captured traces. A gate should not decide on 1% of traffic.
-- In the daemon, if you must sample for cost, prefer tail-based sampling at the collector. Tail-based keeps whole traces too, and lets you choose which ones. Slow and error traces are not enough, since a fast N+1 is neither: add a `span_count` policy, as in [INSTRUMENTATION.md](./INSTRUMENTATION.md#sampling-and-filtering).
+- In the daemon, if you must sample for cost, prefer tail-based sampling at the collector. Tail-based keeps whole traces too, and lets you choose which ones. Slow and error traces are not enough, since a fast 1+N is neither: add a `span_count` policy, as in [INSTRUMENTATION.md](./INSTRUMENTATION.md#sampling-and-filtering).
 - Better still, do not sample the branch that feeds Perf Sentinel at all. Sampling bounds what a trace store retains, and Perf Sentinel retains nothing beyond a per-trace in-memory window, so a second collector pipeline exporting to the daemon without the sampler costs storage nothing. See [HELM-DEPLOYMENT.md](HELM-DEPLOYMENT.md#collector-sampling-and-what-reaches-the-daemon) for the layout.
 - Tail-based sampling does not fix the aggregates, only the per-trace structure. Worse for interpretation, the `errors`, `slow` and `span_count` policies bias retention toward heavy traces, so the surviving sample is not representative and no single factor corrects it. Do not publish a waste ratio or a carbon figure computed behind a sampler as a whole-traffic number, and treat `disclose` output from a sampled window as an understatement.
 
@@ -300,7 +300,7 @@ Recommendations:
 
 This is Perf Sentinel's own sampling knob, applied after ingestion, distinct from the upstream sampling described above. When `sampling_rate` is set below 1.0 in the `[daemon]` configuration, Perf Sentinel randomly drops traces to reduce resource usage. This means:
 
-- Some N+1 or redundant patterns may go undetected
+- Some 1+N or redundant patterns may go undetected
 - The waste ratio is computed only over sampled traces and may not represent the full traffic
 - Prometheus metrics (`perf_sentinel_traces_analyzed_total`) reflect only sampled traces
 
@@ -312,7 +312,7 @@ Unlike upstream sampling, this one the daemon can see. Below 1.0 it emits a `tun
 
 In streaming mode, each trace holds at most `max_events_per_trace` events (default: 1000) in a ring buffer. If a trace generates more events, the oldest are dropped. This can cause:
 
-- Missed N+1 patterns if the repeated operations fall outside the retained window
+- Missed 1+N patterns if the repeated operations fall outside the retained window
 - Undercounted occurrences in findings
 
 For traces with very high event counts, increase `max_events_per_trace` or investigate why a single trace generates so many operations.
@@ -338,7 +338,7 @@ detect+score run on a single dedicated analysis worker, decoupled from the inges
 - `perf_sentinel_analysis_queue_depth` exposes the current backlog. A sustained nonzero value means the worker is falling behind.
 - `perf_sentinel_analysis_shed_batches_total` and `perf_sentinel_analysis_shed_traces_total` count what was dropped. Alert on `rate(perf_sentinel_analysis_shed_batches_total[5m]) > 0`.
 
-A shed batch is dropped from detection entirely: its findings are never emitted and the cross-trace correlator never sees it. Because Perf Sentinel surfaces *recurring* patterns, a shed N+1 or chatty path is normally re-detected on the next request once the worker catches up. If you see sustained shedding, the daemon is undersized for the trace volume: scale out (shard by `trace_id`), raise `sampling_rate` headroom, or reduce per-trace cost upstream.
+A shed batch is dropped from detection entirely: its findings are never emitted and the cross-trace correlator never sees it. Because Perf Sentinel surfaces *recurring* patterns, a shed 1+N or chatty path is normally re-detected on the next request once the worker catches up. If you see sustained shedding, the daemon is undersized for the trace volume: scale out (shard by `trace_id`), raise `sampling_rate` headroom, or reduce per-trace cost upstream.
 
 Shedding is the response to *overload*, not to *failure*. If the analysis worker itself stops (e.g. a detector panics on a pathological trace), the daemon does not stay up analyzing nothing: it exits with an error so a supervisor (Kubernetes, systemd) restarts the process. This is the same fail-loud behavior the older inline-detection design had when a panic crashed the whole daemon. Any batch enqueued in the brief window before exit is counted as shed rather than lost silently.
 
@@ -352,7 +352,7 @@ The daemon's correlation state is entirely in memory: a 30s rolling window (`tra
 
 **A graceful shutdown drains, an ungraceful kill does not.** On a clean shutdown the daemon drains its window through detection before exiting. Both SIGINT (Ctrl+C) and, on Unix, SIGTERM trigger this drain, so a normal Kubernetes pod termination (rolling update, scale-down) flushes the in-flight window instead of dropping it. An *ungraceful* death still loses it: SIGKILL (the kubelet's forced kill after the termination grace period), an OOM kill, or a process crash skips the drain and drops the in-flight traces, up to one full window, with no recovery.
 
-The practical impact is small. What is in flight at that moment is incomplete traces (they have not hit their TTL, so they may still be receiving spans). Perf Sentinel also surfaces *recurring* patterns: an N+1 or a chatty path that the dropped window would have flagged reappears on the next request and is caught by the new process within seconds. The trace data is not lost either: it lives upstream in your collector or trace store. Runtime acknowledgments are file-backed and survive (see [StatefulSet mode](./HELM-DEPLOYMENT.md#statefulset)). The one place a gap is visible is the opt-in per-window NDJSON archive, which misses the window that was in flight at the kill. If that matters, keep `trace_ttl_ms` short, or run gates in batch mode where there is no window to lose.
+The practical impact is small. What is in flight at that moment is incomplete traces (they have not hit their TTL, so they may still be receiving spans). Perf Sentinel also surfaces *recurring* patterns: a 1+N or a chatty path that the dropped window would have flagged reappears on the next request and is caught by the new process within seconds. The trace data is not lost either: it lives upstream in your collector or trace store. Runtime acknowledgments are file-backed and survive (see [StatefulSet mode](./HELM-DEPLOYMENT.md#statefulset)). The one place a gap is visible is the opt-in per-window NDJSON archive, which misses the window that was in flight at the kill. If that matters, keep `trace_ttl_ms` short, or run gates in batch mode where there is no window to lose.
 
 **Replicas do not share state.** Each daemon instance is independent: its own window, its own metrics, its own correlator. The Helm chart exposes `workload.replicas`, but there is no leader election and no shared store. Two replicas analyzing the same service compute two partial pictures, never a merged one. Prometheus counters are per-replica and must be aggregated at the PromQL layer.
 
@@ -534,7 +534,7 @@ The definitions, quotes and references are in [docs/METHODOLOGY.md](METHODOLOGY.
 
 Perf Sentinel is a **directional waste counter** designed to:
 
-- **Detect performance anti-patterns** (N+1, redundant queries, fanout) and quantify their relative carbon impact.
+- **Detect performance anti-patterns** (1+N, redundant queries, fanout) and quantify their relative carbon impact.
 - **Compare runs** before/after optimization to validate that a fix reduces I/O.
 - **Catch carbon regressions** in CI as a guardrail.
 
@@ -550,7 +550,7 @@ It is **NOT a regulatory carbon accounting tool**. Do **NOT** use it for:
 
 | Use case                              | Reliability                              |
 |---------------------------------------|------------------------------------------|
-| Detect waste (N+1, fanout, redundant) | ✅ deterministic counting                |
+| Detect waste (1+N, fanout, redundant) | ✅ deterministic counting                |
 | Compare runs (baseline vs. fix)       | ✅ relative deltas are meaningful        |
 | Rank endpoints by relative impact     | ✅ within a single deployment            |
 | CI carbon regression guardrails       | ✅ via `[thresholds] io_waste_ratio_max` |
@@ -591,7 +591,7 @@ Country-code aliases (`fr`, `de`, `gb`, `ie`, `se`, `no`, `jp`, `br`, etc.) and 
 
 When `[green] use_hourly_profiles = true` (the default), the scoring stage uses the hour-specific (and month-specific when available) intensity for each span based on the span's UTC timestamp. Regions without a profile always use the flat annual value. Reports are tagged with `model = "io_proxy_v3"` (monthly x hourly), `"io_proxy_v2"` (flat-year hourly) or `"io_proxy_v1"` (annual) and each per-region breakdown row carries an `intensity_source` field (`"annual"`, `"hourly"` or `"monthly_hourly"`).
 
-**What this does and doesn't do.** The hourly path captures time-of-day variance (a 3am N+1 in France costs less than a 7pm N+1). Monthly x hourly profiles also capture seasonal variance for the 4 listed regions. It does **not** capture:
+**What this does and doesn't do.** The hourly path captures time-of-day variance (a 3am 1+N in France costs less than a 7pm 1+N). Monthly x hourly profiles also capture seasonal variance for the 4 listed regions. It does **not** capture:
 
 - **Weather-dependent fluctuations**: the embedded values are typical averages, not real-time data. A calm windless day in the UK will produce more carbon than the profile suggests.
 - **Real-time grid data**: the embedded profiles are static. For live carbon intensity (reported as `intensity_source = "real_time"`), enable the opt-in `[green.electricity_maps]` integration in daemon mode, see `docs/CONFIGURATION.md`.
@@ -654,7 +654,7 @@ The stationarity assumption is the same one Scaphandre carries: the sampled inte
 
 `[green.database_static]` with `placement = "dedicated"`, `nodes` and `instance_type` bills `nodes × P_max` over elapsed time, tagged `database_specpower`. It is an operator statement about provisioned hosts, not a reading, and its error has known directions.
 
-- **`P_max` over-states a lightly loaded database.** The ceiling is the power of every declared vCPU at 100 % CPU. A database running at 10 % draws far less, so the figure, and the database term it adds to `energy_kwh` and `co2.total`, is an upper bound on compute for most of the day. It does not move when an N+1 is fixed, only the SQL ratio does. A gap of more than one hour between two scored batches bills one hour, so a long quiet stretch is under-counted.
+- **`P_max` over-states a lightly loaded database.** The ceiling is the power of every declared vCPU at 100 % CPU. A database running at 10 % draws far less, so the figure, and the database term it adds to `energy_kwh` and `co2.total`, is an upper bound on compute for most of the day. It does not move when a 1+N is fixed, only the SQL ratio does. A gap of more than one hour between two scored batches bills one hour, so a long quiet stretch is under-counted.
 - **`nodes` counts readers and provisioned standbys.** Every provisioned host draws power whether or not it serves queries: the writer, each reader, each Multi-AZ standby. The operator declares them, the daemon cannot see them, and a cluster resized without updating `nodes` is billed at its old size.
 - **Managed storage, IOPS and network are not counted.** The SPECpower table covers CPU and baseboard. The storage layer behind a managed database, its provisioned IOPS and the network between its hosts draw power the ceiling leaves out, and on a storage-bound database they can outweigh compute.
 - **The application readings must not hold the database host.** The ceiling is added to the application energy, so a database host that a `[green.cloud.services]` CPU query also reads counts twice. A service left on its provider's default CPU query reads the first series of the fleet, which can be the database host, and the load warns about it: give each such service a `cpu_query` filtered to its own nodes. A database on an application node is declared `placement = "shared"` instead, which takes its share out of the node's reading, see [What cloud SPECpower does NOT do](#what-cloud-specpower-does-not-do).
@@ -703,7 +703,7 @@ Reports where at least one service used a measured coefficient are tagged with `
 
 **What Scaphandre does NOT do.** **Scaphandre gives per-service coefficients, not per-finding attribution**. Specifically:
 
-1. **RAPL is process-level, not span-level.** The metric `scaph_process_power_consumption_microwatts{exe="java"}` reports the total power draw of the `java` process. It cannot distinguish between two concurrent N+1 findings running in the same process at the same time. They share the coefficient by construction.
+1. **RAPL is process-level, not span-level.** The metric `scaph_process_power_consumption_microwatts{exe="java"}` reports the total power draw of the `java` process. It cannot distinguish between two concurrent 1+N findings running in the same process at the same time. They share the coefficient by construction.
 2. **Scrape interval is not the precision bottleneck.** A 5-second scrape window averages power over 5 seconds. Going to 1 second would not give you per-finding precision because RAPL itself averages at the 2s-Scaphandre-step granularity. The actual precision floor is "one coefficient per (service, scrape_window)".
 3. **Services selecting one process split its power.** If your architecture runs multiple logical services in the same JVM, Scaphandre's `exe="java"` reading covers all of them together. When several `process_map` matchers select that one process, its power is counted once and split between those services by the ops each emitted in the scrape window. The split follows op counts, not the CPU each service used inside the process.
 4. **OS scheduler noise.** Per-process power attribution via `process_cpu_time / total_cpu_time` is inherently noisy under mixed loads.
@@ -733,7 +733,7 @@ Perf Sentinel ships an opt-in integration with [Kepler](https://github.com/susta
 
 **What Kepler does NOT do.**
 
-1. **Container / process granularity, not per-finding attribution.** Two N+1 findings in the same container during the same scrape window share the same coefficient by construction.
+1. **Container / process granularity, not per-finding attribution.** Two 1+N findings in the same container during the same scrape window share the same coefficient by construction.
 2. **Active power only.** Idle power stays with the node, so a service's Kepler coefficient sits below its share of the energy the host draws. Treat Kepler readings as a stronger signal than the proxy, not as a replacement for an external meter.
 3. **CPU package only by default.** `zone = "package"` covers the socket, and the `dram` zone sits outside it. Plan for periphery loss on top of the standard caveat that RAPL captures only a platform-dependent share of wall-plug power.
 4. **Services on one label value split its joules.** Services mapped to the same `container_name` (or `comm` value under `metric_kind = "process"`) read one counter: its joules delta is counted once and split between them by the ops each emitted in the scrape window. Map each service to its own value when they run in separate containers, so each gets its own reading.
@@ -901,7 +901,7 @@ The serialized calls detector flags sequential sibling spans (same `parent_span_
 
 False positive considerations:
 - Sequential calls to the same service MAY have legitimate data dependencies the tool cannot observe (e.g., "create user" then "send welcome email" where the email needs the user ID).
-- The detector skips sequences where all calls share the same normalized template (that pattern is N+1, not serialization).
+- The detector skips sequences where all calls share the same normalized template (that pattern is 1+N, not serialization).
 - The `parent_span_id` field must be present on spans for this detector to work. Traces without parent-child relationships (e.g., flat JSON ingestion without span IDs) will not trigger serialized findings.
 
 The detector reports at most one finding per parent span: the single longest non-overlapping subsequence (found via dynamic programming). If a parent has two disjoint groups of serializable calls separated by overlapping spans, only the longest group is reported.
@@ -910,7 +910,7 @@ Serialized call findings are NOT counted as avoidable I/O. They represent a late
 
 ## Cross-trace correlation
 
-Cross-trace temporal correlation (`[daemon.correlation]`) requires daemon mode (`perf-sentinel watch`) with sustained, representative traffic. Correlations are statistical: they detect temporal co-occurrences, not causal relationships. A published correlation between an N+1 in service A and pool saturation in service B means they co-occur within the configured time lag more often than independent streams would, not that one causes the other.
+Cross-trace temporal correlation (`[daemon.correlation]`) requires daemon mode (`perf-sentinel watch`) with sustained, representative traffic. Correlations are statistical: they detect temporal co-occurrences, not causal relationships. A published correlation between a 1+N in service A and pool saturation in service B means they co-occur within the configured time lag more often than independent streams would, not that one causes the other.
 
 A pair is published on its q-value, the p-value of a coincidence test adjusted for the false discovery rate over every eligible pair. The null hypothesis is that, inside each 30 s stratum of the window, source and target findings occur independently and uniformly. This is the event coincidence analysis of [Donges et al. 2016](SOURCES.md#donges-et-al-2016), Eq. 21, applied stratum by stratum, with an edge term for the targets of the next stratum that a source near the end of its own still reaches. [04-DETECTION.md](design/04-DETECTION.md#significance-test-and-publication) gives the formulas.
 
@@ -1034,7 +1034,7 @@ The carbon estimation uses a fixed energy constant (`0.1 mWh per I/O operation`)
 
 ## pg_stat_statements ingestion
 
-- **No trace correlation.** `pg_stat_statements` data has no `trace_id` or `span_id`. It cannot be used for per-trace anti-pattern detection (N+1, redundant). It provides complementary hotspot analysis and cross-referencing with trace-based findings. Like `performance_schema` digests, it drives rankings only and never feeds energy, carbon or waste: the only database host energy signals are a measured cgroup (`[green.alumet.database]`), a declared cluster (`[green.database_static]`) and the CPU query of the declared hosts (its `cpu_query`, on hosts of their own or on an application node).
+- **No trace correlation.** `pg_stat_statements` data has no `trace_id` or `span_id`. It cannot be used for per-trace anti-pattern detection (1+N, redundant). It provides complementary hotspot analysis and cross-referencing with trace-based findings. Like `performance_schema` digests, it drives rankings only and never feeds energy, carbon or waste: the only database host energy signals are a measured cgroup (`[green.alumet.database]`), a declared cluster (`[green.database_static]`) and the CPU query of the declared hosts (its `cpu_query`, on hosts of their own or on an application node).
 - **CSV parsing.** The CSV parser handles RFC 4180 quoting (double-quoted fields, escaped `""`), but assumes UTF-8 input. Non-UTF-8 files will fail to parse.
 - **Pre-normalized queries.** PostgreSQL normalizes `pg_stat_statements` queries at the server level. Perf Sentinel applies its own normalization on top for cross-referencing, which may produce slightly different templates.
 - **No direct PostgreSQL connection.** In file mode (`--input`), Perf Sentinel reads exported CSV or JSON files. The `--prometheus` flag scrapes `postgres_exporter` metrics instead of connecting to PostgreSQL directly. See "Automated pg_stat ingestion from Prometheus" above for Prometheus-specific limitations.

@@ -107,9 +107,9 @@ The aggregator needs `green_summary` (for energy/carbon) and `per_endpoint_io_op
 
 ### Canonical avoidable tier at archive time (1.1+)
 
-The operator's `n_plus_one_threshold` decides which N+1 patterns become findings, so a loose threshold shrinks the avoidable energy/carbon the disclosure would report. `disclose` only sums pre-archived figures and cannot re-detect (findings suppressed by a high threshold are absent from the archive). The figure the N+1 threshold cannot lower therefore has to be produced where the raw traces still exist: the daemon archive path.
+The operator's `n_plus_one_threshold` decides which 1+N patterns become findings, so a loose threshold shrinks the avoidable energy/carbon the disclosure would report. `disclose` only sums pre-archived figures and cannot re-detect (findings suppressed by a high threshold are absent from the archive). The figure the 1+N threshold cannot lower therefore has to be produced where the raw traces still exist: the daemon archive path.
 
-`score::canonical::compute_disclosure_waste` runs one extra N+1 + redundant pass at the binary-pinned `DISCLOSURE_N_PLUS_ONE_THRESHOLD` (`2`) and rescales the avoidable energy/carbon from the operational summary's `operational_gco2` and `accounted_io_ops` (no second full carbon pass). It returns both tiers, archived on `Report.disclosure_waste`: `canonical` at the pinned threshold and `operational` at the operator's. The live dashboard and `findings_store` keep operational semantics, so only the disclosure archive carries the canonical tier. The aggregator folds both tiers into `aggregate.canonical_waste` / `operational_waste`, with the flat avoidable fields aliasing the canonical tier. The extra pass is paid only when archiving is enabled.
+`score::canonical::compute_disclosure_waste` runs one extra 1+N + redundant pass at the binary-pinned `DISCLOSURE_N_PLUS_ONE_THRESHOLD` (`2`) and rescales the avoidable energy/carbon from the operational summary's `operational_gco2` and `accounted_io_ops` (no second full carbon pass). It returns both tiers, archived on `Report.disclosure_waste`: `canonical` at the pinned threshold and `operational` at the operator's. The live dashboard and `findings_store` keep operational semantics, so only the disclosure archive carries the canonical tier. The aggregator folds both tiers into `aggregate.canonical_waste` / `operational_waste`, with the flat avoidable fields aliasing the canonical tier. The extra pass is paid only when archiving is enabled.
 
 A deferred upgrade would stamp the canonical threshold per window and reconcile across a heterogeneous binary fleet at aggregation time. Today the aggregator reconciles thresholds by `max` and surfaces the producing binaries via `aggregate.binary_versions`.
 
@@ -130,7 +130,7 @@ Every field is additive: it merges by the operation its window fold uses, and ea
 - Sums: requests, I/O ops, energy, carbon terms, window counts, avoidable figures per tier, database and messaging waste, the window bounds of the total and of the canonical tier with the count of windows that carried them.
 - Per-service accumulators: themselves sums and set unions.
 - Set unions: energy models, binary versions, carbon methodologies, scoring coefficients, per-service energy models, observed days.
-- Minimum and maximum: `first_seen` and `last_seen` per `(service, pattern)`, the tiers' N+1 threshold.
+- Minimum and maximum: `first_seen` and `last_seen` per `(service, pattern)`, the tiers' 1+N threshold.
 - Logical or: `calibration_applied`, `transport_coefficient_uncertain`.
 - Sum and count pairs: the per-service measured ratio, turned into a mean only in `finalize`, so days with more windows keep their weight.
 
@@ -246,7 +246,7 @@ Both sections are optional. Their absence leaves Perf Sentinel in its prior beha
 
 - **Runtime-attributed energy + per-service carbon when present.** `Builder::process_window` reads the source window's `green_summary.energy_kwh` and `per_service_carbon_kgco2eq` / `per_service_energy_kwh` / `per_service_region` maps when they are populated, and falls back to the I/O proxy + share distribution when they are not (proxy-only archives). The aggregator surfaces the observed `energy_model` tags under `methodology.calibration_inputs.energy_source_models`. See `docs/design/09-CARBON-ATTRIBUTION.md`.
 - **Optimization potential excludes embodied.** `estimated_optimization_potential_kgco2eq` sums `co2.avoidable.mid` only. `total_carbon_kgco2eq` is the full `co2.total.mid` (operational + embodied). The default disclaimers spell this out.
-- **`_unattributed` co-routes findings.** A window with no `per_endpoint_io_ops` and no runtime per-service maps lands both its energy/carbon and its findings under `_unattributed`. Without this routing, a service with N+1 findings could publish at `efficiency_score = 100` when its `total_io_ops` happened to be zero in the same window.
+- **`_unattributed` co-routes findings.** A window with no `per_endpoint_io_ops` and no runtime per-service maps lands both its energy/carbon and its findings under `_unattributed`. Without this routing, a service with 1+N findings could publish at `efficiency_score = 100` when its `total_io_ops` happened to be zero in the same window.
 
 ## The 75% runtime-calibration threshold
 
@@ -315,11 +315,11 @@ v1.9 publishes the uncertainty of the carbon figures: `aggregate.total_carbon_kg
 
 The bounds sit in the hashed body, so a v1.9 report's `content_hash` covers them. A report written without them re-hashes identically because every new field is skipped when absent.
 
-## Canonical tiers: a public figure the N+1 threshold cannot lower
+## Canonical tiers: a public figure the 1+N threshold cannot lower
 
 `score/canonical.rs` exists because of a conflict of interest built into the tool. The operator sets `n_plus_one_threshold`, which decides how many repetitions become a finding. Raising it is a legitimate tuning move in CI, where the goal is a signal-to-noise ratio a team will act on. But the avoidable energy and carbon a disclosure publishes derive from those same findings, so the same knob that quiets CI also shrinks the number the organisation discloses.
 
-Every archived window therefore carries two avoidable tiers. The operational tier uses the operator's configured threshold and is what the CLI, the gate and the dashboards show. The canonical tier uses `DISCLOSURE_N_PLUS_ONE_THRESHOLD`, pinned in the binary, and is what the disclosure publishes. Turning the knob moves the first and cannot move the second. Only the N+1 threshold is pinned. The detection window, the sanitizer mode and `sanitizer_aware_min_cv` stay configurable and feed the canonical figure as configured, and the disclosure does not record them. Two operators who set those three differently can publish different canonical figures from the same traffic.
+Every archived window therefore carries two avoidable tiers. The operational tier uses the operator's configured threshold and is what the CLI, the gate and the dashboards show. The canonical tier uses `DISCLOSURE_N_PLUS_ONE_THRESHOLD`, pinned in the binary, and is what the disclosure publishes. Turning the knob moves the first and cannot move the second. Only the 1+N threshold is pinned. The detection window, the sanitizer mode and `sanitizer_aware_min_cv` stay configurable and feed the canonical figure as configured, and the disclosure does not record them. Two operators who set those three differently can publish different canonical figures from the same traffic.
 
 Three consequences follow.
 
@@ -327,7 +327,7 @@ Three consequences follow.
 - **The canonical figure is not "the right one" and the operational one "wrong".** They answer different questions: what this team decided to chase, versus what a fixed public yardstick counts. The disclosure carries the threshold that produced each tier so the difference is auditable rather than implicit.
 - **The waste figures rescale from a ratio-independent base.** `messaging_waste` and `database_waste` scale their canonical leg off the window's own `energy_gco2`, not off the operational waste, so an operator threshold that zeroes the operational figure cannot zero the canonical carbon.
 
-The invariants that the N+1 threshold cannot move the canonical figure are tested under the `daemon` feature, since that is the only mode that produces both tiers.
+The invariants that the 1+N threshold cannot move the canonical figure are tested under the `daemon` feature, since that is the only mode that produces both tiers.
 
 ## Future revisions
 

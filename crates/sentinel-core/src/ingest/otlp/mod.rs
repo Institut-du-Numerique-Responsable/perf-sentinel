@@ -2529,7 +2529,7 @@ fn classify_io_event(
     // recognized SQL system, the resource is non-blank, and the span carries no
     // HTTP signal (legacy or stable). Fail closed: an HTTP route or a
     // non-SQL/unknown system is never fed to the SQL tokenizer. The resource is
-    // trimmed so stray collector whitespace does not fragment N+1 groups.
+    // trimmed so stray collector whitespace does not fragment 1+N groups.
     // db_system is the canonicalized effective system.
     if let Some(statement) = resolve_sql_statement(c, db_system) {
         // db_system (e.g. "postgresql") is the engine, not the SQL verb. The

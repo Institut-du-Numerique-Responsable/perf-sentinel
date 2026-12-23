@@ -37,7 +37,7 @@ Enter
 Type `cp $OLDPWD/tests/fixtures/demo.json traces.json`
 Enter
 # Two acks pinned to real signatures from the demo fixture: the
-# critical N+1 SQL and the warning N+1 HTTP, both on POST /api/orders/42/submit.
+# critical 1+N SQL and the warning 1+N HTTP, both on POST /api/orders/42/submit.
 Type `cat > .perf-sentinel-acknowledgments.toml <<'EOF'`
 Enter
 Type `[[acknowledged]]`

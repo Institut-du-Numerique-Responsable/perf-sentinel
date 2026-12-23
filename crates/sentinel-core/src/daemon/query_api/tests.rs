@@ -1865,7 +1865,7 @@ async fn handle_export_report_gate_survives_a_reload() {
 #[tokio::test]
 async fn handle_export_report_evaluates_real_quality_gate() {
     // The export endpoint must run the live gate, not a hardcoded pass.
-    // A critical N+1 SQL finding fails the default rule (max = 0).
+    // A critical 1+N SQL finding fails the default rule (max = 0).
     let state = make_state();
     state.metrics.events_processed_total.inc_by(10.0);
     state.metrics.traces_analyzed_total.inc_by(2.0);
@@ -1889,7 +1889,7 @@ async fn handle_export_report_evaluates_real_quality_gate() {
 
     assert!(
         !report.quality_gate.passed,
-        "critical N+1 SQL must fail gate"
+        "critical 1+N SQL must fail gate"
     );
     assert_eq!(report.quality_gate.rules.len(), 4, "all rules evaluated");
     let sql_rule = report

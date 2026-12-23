@@ -37,7 +37,7 @@ Perf Sentinel accepte les traces OpenTelemetry via OTLP (gRPC sur 4317, HTTP sur
 
 ## Démarrage rapide : CI batch
 
-Exécutez Perf Sentinel dans votre pipeline CI pour détecter les requêtes N+1 avant qu'elles n'atteignent la production. Il ne faut ni daemon ni Docker : le binaire lit un fichier de traces et retourne le code 1 quand le quality gate échoue.
+Exécutez Perf Sentinel dans votre pipeline CI pour détecter les requêtes 1+N avant qu'elles n'atteignent la production. Il ne faut ni daemon ni Docker : le binaire lit un fichier de traces et retourne le code 1 quand le quality gate échoue.
 
 ### Installation
 
@@ -53,7 +53,7 @@ Créez `.perf-sentinel.toml` à la racine de votre projet :
 
 ```toml
 [thresholds]
-n_plus_one_sql_critical_max = 0    # zéro tolérance pour les N+1 SQL
+n_plus_one_sql_critical_max = 0    # zéro tolérance pour les 1+N SQL
 io_waste_ratio_max = 0.30          # max 30% d'I/O évitables
 
 [detection]
@@ -191,9 +191,9 @@ Perf Sentinel ingère de l'OTLP, pas le format APM natif de Datadog, et n'embarq
 
 Perf Sentinel lit nativement la ressource Datadog (`dd.span.Resource`, où dd-trace laisse le SQL obfusqué). La détection SQL fonctionne donc tant que chaque span conserve un signal base de données : la clé stable `db.system.name` (ce qu'émettent les versions récentes du receiver), l'ancienne `db.system`, ou le tag dd-trace `db.type`. Aucun remappage d'attributs dans le Collector n'est nécessaire. Si une version du Collector les retire toutes, ajoutez un processor `transform` qui en restaure une pour que le garde-fou se déclenche.
 
-**Réserve sur N+1 contre requêtes redondantes.** dd-trace pré-obfusque le SQL (les littéraux sont déjà `?`), donc les paramètres par requête qui distinguent un N+1 d'une requête légitimement répétée ont disparu avant que Perf Sentinel ne les voie. En mode de détection `auto` par défaut, un vrai N+1 aux durées de requête uniformes peut apparaître comme `redundant_sql` plutôt que `n_plus_one_sql`. Réglez `[detection] sanitizer_aware_classification = "strict"` pour récupérer les cas à forte occurrence (3 fois le `n_plus_one_threshold` configuré, soit 15 requêtes identiques ou plus à la valeur par défaut de 5). Le scoring de gaspillage et de carbone est identique pour les deux types de finding.
+**Réserve sur 1+N contre requêtes redondantes.** dd-trace pré-obfusque le SQL (les littéraux sont déjà `?`), donc les paramètres par requête qui distinguent un 1+N d'une requête légitimement répétée ont disparu avant que Perf Sentinel ne les voie. En mode de détection `auto` par défaut, un vrai 1+N aux durées de requête uniformes peut apparaître comme `redundant_sql` plutôt que `n_plus_one_sql`. Réglez `[detection] sanitizer_aware_classification = "strict"` pour récupérer les cas à forte occurrence (3 fois le `n_plus_one_threshold` configuré, soit 15 requêtes identiques ou plus à la valeur par défaut de 5). Le scoring de gaspillage et de carbone est identique pour les deux types de finding.
 
-**PHP (Laravel, Symfony) via dd-trace-php.** La même réserve d'obfuscation s'applique : un vrai N+1 Laravel ou Symfony peut apparaître comme `redundant_sql` en mode `auto`, utilisez donc `sanitizer_aware_classification = "strict"`. Le pont perd aussi le signal de framework : le `datadogreceiver` pose un scope d'instrumentation `Datadog` fixe et ne mappe aucun attribut `code.*`, donc les findings dd-trace-php n'ont pas de `suggested_fix` adapté au framework (ils retombent sur `php_generic` ou restent non enrichis). Les corrections spécifiques Laravel/Eloquent et Symfony/Doctrine exigent l'instrumentation OpenTelemetry PHP native (scopes `io.opentelemetry.contrib.php.*`), voir [INSTRUMENTATION-FR.md](INSTRUMENTATION-FR.md).
+**PHP (Laravel, Symfony) via dd-trace-php.** La même réserve d'obfuscation s'applique : un vrai 1+N Laravel ou Symfony peut apparaître comme `redundant_sql` en mode `auto`, utilisez donc `sanitizer_aware_classification = "strict"`. Le pont perd aussi le signal de framework : le `datadogreceiver` pose un scope d'instrumentation `Datadog` fixe et ne mappe aucun attribut `code.*`, donc les findings dd-trace-php n'ont pas de `suggested_fix` adapté au framework (ils retombent sur `php_generic` ou restent non enrichis). Les corrections spécifiques Laravel/Eloquent et Symfony/Doctrine exigent l'instrumentation OpenTelemetry PHP native (scopes `io.opentelemetry.contrib.php.*`), voir [INSTRUMENTATION-FR.md](INSTRUMENTATION-FR.md).
 
 La mention "OpenTelemetry compliant" de Datadog est souvent mal comprise. Elle désigne en général l'agent Datadog qui ingère de l'OTLP (entrant, depuis des SDK OTel), ce qui est le sens inverse. Faire sortir les données dd-trace vers un backend OTLP passe par le chemin Collector ci-dessous.
 
@@ -661,7 +661,7 @@ perf-sentinel jaeger-query --endpoint http://jaeger:16686 --service order-svc --
 
 1. **Vérifiez les attributs de span.** Perf Sentinel ne traite que les spans avec `db.statement`/`db.query.text` (SQL) ou `http.url`/`url.full` (HTTP). Les autres spans sont ignorés.
 2. **Vérifiez le kind du span.** Depuis 0.11.2, un span `SERVER` portant une URL HTTP est un traitement entrant et non un appel sortant, il ne produit donc aucun finding HTTP même si l'attribut est présent. Les flottes sur les anciennes conventions sémantiques, qui posent aussi `http.url` sur le span de traitement, perdent ainsi les appels qu'elles voyaient auparavant. Un appel sortant se présente comme un span `CLIENT` du côté de l'appelant.
-3. **Vérifiez les seuils de détection.** Le seuil N+1 par défaut est 5 occurrences du même template normalisé dans la même trace. Si votre trace compte moins de 5 appels répétés, aucun finding n'est généré.
+3. **Vérifiez les seuils de détection.** Le seuil 1+N par défaut est 5 occurrences du même template normalisé dans la même trace. Si votre trace compte moins de 5 appels répétés, aucun finding n'est généré.
 4. **Vérifiez la normalisation des URLs.** Perf Sentinel remplace les segments de chemin numériques, les identifiants hexadécimaux et les codes alphanumériques en majuscules (`K7QX2P`) par `{id}`, et les UUIDs par `{uuid}`. Si vos URLs répétées ne diffèrent que par un autre identifiant texte (par exemple `/account/alice`, `/account/bob`), elles ne seront pas regroupées dans le même template.
 
 ### Erreur AOT cache avec le Java Agent

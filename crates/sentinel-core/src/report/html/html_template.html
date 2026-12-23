@@ -1566,7 +1566,7 @@
   // each key when the report carries detection_config.
   var FINDING_HELP = {
     n_plus_one_sql: "The same query shape fired once per row instead of once for the whole set. Flagged when a trace repeats one normalized SQL template at least `[detection] n_plus_one_min_occurrences` times with as many distinct parameter sets and no pause longer than `window_duration_ms` between two of them. Identical parameters classify as Redundant SQL instead.",
-    n_plus_one_http: "The same endpoint called once per item instead of once in bulk. Direct classification uses repeated normalized endpoints with distinct parameter sets. Otherwise, `sanitizer_aware_classification` can classify the group heuristically from timing and trace-shape signals; always mode deliberately forces that classification without those signals. Neither path proves the parameters were collapsed or that the calls are causally N+1. The detail identifies which path fired.",
+    n_plus_one_http: "The same endpoint called once per item instead of once in bulk. Direct classification uses repeated normalized endpoints with distinct parameter sets. Otherwise, `sanitizer_aware_classification` can classify the group heuristically from timing and trace-shape signals; always mode deliberately forces that classification without those signals. Neither path proves the parameters were collapsed or that the calls are causally 1+N. The detail identifies which path fired.",
     n_plus_one_messaging: "One broker publish per item instead of a batch. Flagged when a trace repeats one destination at least `[detection] n_plus_one_min_occurrences` times with as many distinct parameter sets and no pause longer than `window_duration_ms` between two of them.",
     redundant_sql: "The exact same query, template and parameters alike, ran more than once in one trace, so the later results could not differ. Two identical calls flag at info, five or more raise a warning: a cache or a local variable would remove them.",
     redundant_http: "The exact same HTTP call, endpoint and parameters alike, ran more than once in one trace. Two identical calls flag at info, five or more raise a warning.",
@@ -1609,19 +1609,19 @@
   var METHO_URL = "https://perf-sentinel.dev/docs/METHODOLOGY.html";
   var ENERGY_URL = "https://perf-sentinel.dev/docs/ENERGY.html";
   var HELP_DEEP = {
-    n_plus_one_sql: { t: "N+1 SQL", u: METHO_URL, s: [
+    n_plus_one_sql: { t: "1+N SQL", u: METHO_URL, s: [
       ["What it measures", "One query per row instead of one query for the whole set, the classic lazy-loading pattern: fetching 50 orders then firing 50 `SELECT * FROM order_item WHERE order_id = ?` instead of a single query for all 50."],
       ["How it is computed", "Literals are normalized away (`WHERE id = 42` becomes `WHERE id = ?`), so queries share a shape. The SQL spans of a trace are grouped by shape, and a group flags when it repeats at least `n_plus_one_min_occurrences` times with as many distinct parameter sets, one query per row, and no pause longer than `window_duration_ms` between two of them. Ten occurrences or more raise it to critical. The same shape with identical parameters is a different smell, Redundant SQL: the results could not differ."],
-      ["What tunes it", "`[detection] n_plus_one_min_occurrences`, `window_duration_ms`, `sanitizer_aware_classification`, which can keep already-parameterized safe patterns out of the count, and `sanitizer_aware_min_cv`, the timing spread past which a repeat reads as N+1."],
+      ["What tunes it", "`[detection] n_plus_one_min_occurrences`, `window_duration_ms`, `sanitizer_aware_classification`, which can keep already-parameterized safe patterns out of the count, and `sanitizer_aware_min_cv`, the timing spread past which a repeat reads as 1+N."],
       ["Limits", "The detector counts what the trace shows: a driver that batches the queries under the hood is invisible to it. A loop that pauses longer than `window_duration_ms` between two queries is dropped, and a batch run counts it in an `n_plus_one_window_dropped` warning."]
     ]},
-    n_plus_one_http: { t: "N+1 HTTP", u: METHO_URL, s: [
+    n_plus_one_http: { t: "1+N HTTP", u: METHO_URL, s: [
       ["What it measures", "One outbound HTTP call per item instead of one bulk call: fetching a list, then calling `GET /api/users/{id}` once per element."],
-      ["How it is computed", "Paths are normalized (`/users/42` becomes `/users/{id}`) so calls share a template. Direct classification uses repeated calls with distinct parameter sets and no pause longer than `window_duration_ms` between two of them. Otherwise, the optional sanitizer-aware path uses timing and trace-shape signals; always mode deliberately forces that path without those signals. Neither path proves that instrumentation collapsed the parameters or that the calls are causally N+1. The finding reports `sanitizer_heuristic` when that path fired. Ten or more occurrences is critical."],
+      ["How it is computed", "Paths are normalized (`/users/42` becomes `/users/{id}`) so calls share a template. Direct classification uses repeated calls with distinct parameter sets and no pause longer than `window_duration_ms` between two of them. Otherwise, the optional sanitizer-aware path uses timing and trace-shape signals; always mode deliberately forces that path without those signals. Neither path proves that instrumentation collapsed the parameters or that the calls are causally 1+N. The finding reports `sanitizer_heuristic` when that path fired. Ten or more occurrences is critical."],
       ["What tunes it", "`[detection] n_plus_one_min_occurrences`, `window_duration_ms`, `sanitizer_aware_classification`, and `sanitizer_aware_min_cv`."],
       ["Limits", "The detector sees spans, not the client's internal coalescing or caching. Use the displayed timestamps, duration distribution, distinct-parameter count and classification method to validate the signal in context."]
     ]},
-    n_plus_one_messaging: { t: "N+1 messaging", u: METHO_URL, s: [
+    n_plus_one_messaging: { t: "1+N messaging", u: METHO_URL, s: [
       ["What it measures", "One broker publish per item instead of a batched publish."],
       ["How it is computed", "Publish spans are grouped by destination, and a group flags when it repeats at least `n_plus_one_min_occurrences` times with as many distinct parameter sets and no pause longer than `window_duration_ms` between two of them."],
       ["What tunes it", "`[detection] n_plus_one_min_occurrences` and `window_duration_ms`."],
@@ -1629,7 +1629,7 @@
     ]},
     redundant_sql: { t: "Redundant SQL", u: METHO_URL, s: [
       ["What it measures", "The exact same query, shape and parameters alike, executed more than once in one trace: the later results could not differ from the first."],
-      ["How it is computed", "Spans are grouped by shape plus the full parameter set. Two identical executions flag at info, five or more raise a warning, a pattern typical of a loop or a missing cache. Distinct parameters classify as N+1 instead."],
+      ["How it is computed", "Spans are grouped by shape plus the full parameter set. Two identical executions flag at info, five or more raise a warning, a pattern typical of a loop or a missing cache. Distinct parameters classify as 1+N instead."],
       ["What tunes it", "Nothing: even two identical queries in one request are worth a look."],
       ["Limits", "The detector cannot know the data changed between the two executions, a deliberate re-read after a write looks redundant to it."]
     ]},
@@ -1703,7 +1703,7 @@
       ["Limits", "Real but irreducible by fixing an anti-pattern: it shrinks by serving more with less hardware, not by removing a query."]
     ]},
     avoidable_co2: { t: "Avoidable", u: METHO_URL + "#avoidable-energy-is-an-attributional-share", s: [
-      ["What it measures", "The share of operational carbon that the avoidable anti-patterns (N+1, redundant calls) account for, in proportion to their operation count."],
+      ["What it measures", "The share of operational carbon that the avoidable anti-patterns (1+N, redundant calls) account for, in proportion to their operation count."],
       ["How it is computed", "Operational carbon times the ratio of avoidable I/O operations over accounted ones, the `sci_v1_operational_ratio` methodology. Region-blind and excluding embodied by construction."],
       ["Why it matters", "This is the number a fix shrinks: the total also moves with traffic, this one moves with code quality."],
       ["Limits", "An attributional share, not a forecast of the energy a fix saves. Idle power and embodied carbon drop only when the fix frees capacity that is then handed back."]
@@ -1719,7 +1719,7 @@
       ["Limits", "A relative ranking signal: it tells you where to look first, not how many joules the endpoint burns."]
     ]},
     db_waste: { t: "Database waste", u: ENERGY_URL, s: [
-      ["What it measures", "The avoidable share of the energy of SQL work. Measured or declared mode covers the database host's own energy, the side of an N+1 the application trace cannot see. Estimated mode is the application-side share: the energy the services spent issuing the SQL spans."],
+      ["What it measures", "The avoidable share of the energy of SQL work. Measured or declared mode covers the database host's own energy, the side of a 1+N the application trace cannot see. Estimated mode is the application-side share: the energy the services spent issuing the SQL spans."],
       ["How it is computed", "Measured on the database cgroup (Alumet), CPU only so it understates the host, or declared from a provisioned cluster via the embedded SPECpower table, each times the SQL waste ratio. Estimated mode, when no database is declared: the energy the span scoring gave the window's SQL spans times the same ratio, a share the totals already count, never additional. The model tag says which mode produced the figure."],
       ["Limits", "A declaration bounds compute at full load without storage or network. A measured or declared host figure is inside the totals as a host term next to the instrumented services, once its carbon converts in a known region, and stays outside them otherwise. An estimated one is already inside them and holds no database host energy. A measurement and an estimate err in different directions."]
     ]},
@@ -1769,9 +1769,9 @@
     });
   }
   var TYPE_LABEL = {
-    n_plus_one_sql: "N+1 SQL",
-    n_plus_one_http: "N+1 HTTP",
-    n_plus_one_messaging: "N+1 messaging",
+    n_plus_one_sql: "1+N SQL",
+    n_plus_one_http: "1+N HTTP",
+    n_plus_one_messaging: "1+N messaging",
     redundant_sql: "Redundant SQL",
     redundant_http: "Redundant HTTP",
     slow_sql: "Slow SQL",
@@ -2220,9 +2220,9 @@
   // Unknown / forward-rolled keys fall through to a generic humanizer so a
   // future rule still reads sensibly instead of showing a raw snake_case key.
   var GATE_RULE_LABELS = {
-    n_plus_one_sql_critical_max: "Max critical N+1 SQL",
-    n_plus_one_http_warning_max: "Max N+1 HTTP (warning+)",
-    n_plus_one_messaging_warning_max: "Max N+1 messaging (warning+)",
+    n_plus_one_sql_critical_max: "Max critical 1+N SQL",
+    n_plus_one_http_warning_max: "Max 1+N HTTP (warning+)",
+    n_plus_one_messaging_warning_max: "Max 1+N messaging (warning+)",
     io_waste_ratio_max: "Max I/O waste ratio",
     min_usable_span_ratio: "Min usable span ratio"
   };
@@ -2235,7 +2235,7 @@
     if (s.endsWith("_max")) { prefix = "Max "; s = s.slice(0, -4); }
     else if (s.endsWith("_min")) { prefix = "Min "; s = s.slice(0, -4); }
     s = s.replace(/_/g, " ")
-      .replace(/\bn plus one\b/g, "N+1")
+      .replace(/\bn plus one\b/g, "1+N")
       .replace(/\bsql\b/gi, "SQL")
       .replace(/\bhttp\b/gi, "HTTP")
       .replace(/\bio\b/gi, "I/O");
@@ -3420,7 +3420,7 @@
   /// capped at 64 to cut cycles if any, the total row count is capped
   /// at 2000 to bound worst-case DOM size.
   // Collapse key: spans with the same event type and normalized template
-  // (e.g. the N near-identical N+1 queries) fold into one row.
+  // (e.g. the N near-identical 1+N queries) fold into one row.
   function collapseKey(span) {
     // Culprit membership joins the key: that rule is per span id, so a
     // group mixing named and unnamed siblings would let members[0] speak
@@ -3468,7 +3468,7 @@
     return groups;
   }
   // A collapsed leaf row: the first span's content plus a ×N badge and an
-  // "N × avg" duration, mirroring the model's folded N+1 rows.
+  // "N × avg" duration, mirroring the model's folded 1+N rows.
   function buildCollapsedRow(members, spans, depth, targetTpl) {
     var row = buildSpanRow(spans[members[0]], depth, targetTpl);
     var durEl = row.querySelector(".ps-span-dur");
@@ -3906,7 +3906,7 @@
         ? "avoidable / total ops · SQL " + fmtNum(greenSummary.avoidable_sql_io_ops || 0) + " of " + fmtNum(greenSummary.total_sql_io_ops)
         : "avoidable / total ops",
       bandTone(greenSummary.io_waste_ratio_band),
-      "Avoidable I/O operations (N+1, redundant calls) over all I/O operations of the window. Bands: healthy under 10%, moderate to 30%, high to 50%, critical above.",
+      "Avoidable I/O operations (1+N, redundant calls) over all I/O operations of the window. Bands: healthy under 10%, moderate to 30%, high to 50%, critical above.",
       "waste_ratio"
     ));
     var topOff = greenSummary.top_offenders && greenSummary.top_offenders[0];
@@ -5656,7 +5656,7 @@
 
   // The text a finding is searched on, in both the Findings list and the CSV
   // exports. Carries the type twice: the raw slug and the label the row shows,
-  // so "n_plus_one_sql" and "N+1 SQL" both match.
+  // so "n_plus_one_sql" and "1+N SQL" both match.
   function findingMatchBlob(f) {
     var type = f.type || f.finding_type;
     return [

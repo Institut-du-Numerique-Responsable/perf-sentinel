@@ -1015,7 +1015,7 @@ fn at_a_glance(w: &mut Writer, report: &PeriodicReport) {
     w.para(
         8.5,
         TEXT_2,
-        "The canonical figure uses an N+1 threshold fixed in the measuring binary, so the operator cannot lower it through that threshold. The operational figure uses the operator's own threshold and is what their dashboard shows. Both are published so a reader can compare.",
+        "The canonical figure uses a 1+N threshold fixed in the measuring binary, so the operator cannot lower it through that threshold. The operational figure uses the operator's own threshold and is what their dashboard shows. Both are published so a reader can compare.",
     );
     w.heading(&format!(
         "How much of the {} was actually measured",
@@ -1186,7 +1186,7 @@ fn waste_bar(w: &mut Writer, label: &str, tier: &WasteTier, color: Rgb, value_ro
         Face::Regular,
         9.0,
         TEXT,
-        &format!("{label}, N+1 from {}", tier.n_plus_one_threshold),
+        &format!("{label}, 1+N from {}", tier.n_plus_one_threshold),
     );
     let track_x = MARGIN + 120.0;
     let track_w = CONTENT_WIDTH - 120.0 - value_room;

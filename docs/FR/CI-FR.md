@@ -245,7 +245,7 @@ isolation doit tolérer.
 Le sticky comment de PR (bloc markdown avec comptage des findings et
 statut du quality gate) donne aux reviewers une vue d'ensemble
 immédiate. Pour une inspection plus approfondie (arbre des spans avec
-les N+1 surlignés, correctifs suggérés propres au framework, drill-down
+les 1+N surlignés, correctifs suggérés propres au framework, drill-down
 pg_stat, Diff complet contre trunk), le template GitHub Actions publie
 en option un dashboard HTML complet sur GitHub Pages à chaque PR,
 lié depuis le sticky comment sous la forme :
@@ -744,7 +744,7 @@ Cette même porte SERVER peut faire virer au rouge un gate qui passait. Les
 appels entrants fantômes comptaient comme des opérations d'I/O, et les retirer
 réduit le dénominateur du ratio de gaspillage sans qu'aucune opération évitable
 ne parte avec, donc `io_waste_ratio` monte à trafic identique. Une trace de huit
-sauts instrumentés au-dessus d'un N+1 de six requêtes passe de 5/14 à 5/6, de
+sauts instrumentés au-dessus d'un 1+N de six requêtes passe de 5/14 à 5/6, de
 `high` à `critical`. Ré-étalonnez `[thresholds] io_waste_ratio_max` sur une
 exécution 0.11.2 de votre propre corpus avant le premier pipeline qui l'applique.
 

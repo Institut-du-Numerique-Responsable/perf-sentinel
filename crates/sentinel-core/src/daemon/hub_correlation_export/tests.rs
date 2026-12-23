@@ -20,7 +20,7 @@ fn endpoint(service: &str, finding_type: FindingType, template: &str) -> Correla
     }
 }
 
-/// One snapshot row of the pair `order-svc` N+1 then `payment-svc` pool
+/// One snapshot row of the pair `order-svc` 1+N then `payment-svc` pool
 /// saturation.
 pub(crate) fn correlation(
     first_seen_ms: u64,

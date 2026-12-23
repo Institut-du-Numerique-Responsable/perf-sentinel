@@ -14,7 +14,7 @@ The `--format` flag provides explicit control over the output format: `text` (co
 
 ### Explain: per-trace tree view
 
-`perf-sentinel explain --input FILE --trace-id ID` builds a tree from `parent_span_id` relationships and annotates findings inline. It runs per-trace detectors only (N+1, redundant, slow, fanout). Cross-trace percentile findings are not included.
+`perf-sentinel explain --input FILE --trace-id ID` builds a tree from `parent_span_id` relationships and annotates findings inline. It runs per-trace detectors only (1+N, redundant, slow, fanout). Cross-trace percentile findings are not included.
 
 Output formats: `--format text` (colored tree with Unicode box-drawing characters, default) or `--format json` (nested JSON structure). Both include a `MAX_TREE_DEPTH` guard of 256 levels to prevent stack overflow on deeply nested traces.
 
@@ -496,7 +496,7 @@ Compares two trace sets and emits a delta report. Primary use case: PR CI integr
 
 ### Identity tuple
 
-Findings are matched across runs by the tuple `(finding_type, service, source_endpoint, pattern.template)`. Templates are normalized at detection time so direct equality suffices, no re-normalization at diff time. When the same identity tuple appears multiple times in one run (e.g. an N+1 template firing on different traces), the diff engine collapses the duplicates by keeping the worst-severity one. This avoids treating a count difference for the same template as a severity change.
+Findings are matched across runs by the tuple `(finding_type, service, source_endpoint, pattern.template)`. Templates are normalized at detection time so direct equality suffices, no re-normalization at diff time. When the same identity tuple appears multiple times in one run (e.g. a 1+N template firing on different traces), the diff engine collapses the duplicates by keeping the worst-severity one. This avoids treating a count difference for the same template as a severity change.
 
 ### Output sections
 
@@ -521,7 +521,7 @@ The `analyze --ci` quality gate is not duplicated on `diff`: the diff itself is 
 
 `report/interpret.rs` turns two raw metrics into a `healthy | moderate | high | critical` label. The labels are a rendering aid, but three of the thresholds behind them are not arbitrary, and the difference matters to anyone tempted to tune them.
 
-- `IIS_HIGH` (5.0) is equal by choice to the N+1 detector's default `n_plus_one_threshold`, and a drift-guard test keeps the two values together. They do not count the same thing: the IIS averages every I/O op per request, the detector counts repetitions of one normalized template, so an IIS of 5 does not imply an N+1 finding.
+- `IIS_HIGH` (5.0) is equal by choice to the 1+N detector's default `n_plus_one_threshold`, and a drift-guard test keeps the two values together. They do not count the same thing: the IIS averages every I/O op per request, the detector counts repetitions of one normalized template, so an IIS of 5 does not imply a 1+N finding.
 - `IIS_CRITICAL` (10.0) is mechanically anchored on `detect::n_plus_one::CRITICAL_OCCURRENCE_THRESHOLD`, with a drift-guard test that fails the build if either value moves without the other.
 - `IIS_MODERATE` (2.0) is a rule of thumb, not empirical: the intuition that a typical CRUD endpoint makes one or two I/O ops per request. Expect many legitimate endpoints to land here.
 - `WASTE_RATIO_HIGH` (0.30) is anchored on the default `io_waste_ratio_max`, not on the operator's configured value. The gate is user policy, the interpretation is a fixed heuristic, and a reader comparing two reports needs the second to mean the same thing in both.

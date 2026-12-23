@@ -1,4 +1,4 @@
-//! Sanitizer-aware classification for N+1 vs redundant.
+//! Sanitizer-aware classification for 1+N vs redundant.
 //!
 //! SQL path: gated on `looks_sanitized`, uses the ORM signal (scope or
 //! Hibernate aliases) + timing variance.
@@ -10,12 +10,12 @@
 use super::suggestions::is_hibernate_select;
 use crate::normalize::NormalizedEvent;
 
-/// How aggressively to reclassify sanitizer-collapsed SQL groups as N+1.
+/// How aggressively to reclassify sanitizer-collapsed SQL groups as 1+N.
 ///
 /// Wired from `[detection] sanitizer_aware_classification` in
 /// `.perf-sentinel.toml`. Default is [`SanitizerAwareMode::Auto`].
 ///
-/// Modes trade recall (catch more N+1) against precision (preserve
+/// Modes trade recall (catch more 1+N) against precision (preserve
 /// `redundant_sql` findings on legitimate repeated identical queries).
 /// `Auto` favors recall, `Strict` favors precision, `Always` and `Never`
 /// are the two ends of the dial.
@@ -31,7 +31,7 @@ pub enum SanitizerAwareMode {
     #[default]
     Auto,
     /// Reclassify any sanitized group with `>= threshold` occurrences.
-    /// Most aggressive: may flag a single-param redundancy as N+1.
+    /// Most aggressive: may flag a single-param redundancy as 1+N.
     Always,
     /// Disable the heuristic entirely. Falls back to the strict
     /// `distinct_params` check.
@@ -40,7 +40,7 @@ pub enum SanitizerAwareMode {
     /// high occurrence `>= 3x` threshold, or sequential siblings) fires
     /// conjointly with a corroborating signal (timing variance or high
     /// occurrence). High occurrence serves both roles: 15+ sanitized
-    /// identical templates in one trace is structurally N+1 under the
+    /// identical templates in one trace is structurally 1+N under the
     /// `looks_sanitized` guard. See `docs/design/04-DETECTION.md`.
     Strict,
 }
@@ -92,7 +92,7 @@ impl SanitizerAwareMode {
 /// Verdict from the heuristic on a single sanitized SQL group.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SanitizerVerdict {
-    /// Group looks like a sanitized N+1: emit `n_plus_one_sql`.
+    /// Group looks like a sanitized 1+N: emit `n_plus_one_sql`.
     LikelyNPlusOne,
     /// Heuristic could not gather enough signal: leave to the redundant
     /// detector.
@@ -140,7 +140,7 @@ const ORM_SCOPE_MARKERS: &[&str] = &[
     "diesel",
     // PHP: native OTel scopes `io.opentelemetry.contrib.php.{laravel,doctrine}`.
     // Laravel names the framework whose ORM is Eloquent, Doctrine is the ORM
-    // itself. Including them lets a sanitized Eloquent/Doctrine N+1 classify as
+    // itself. Including them lets a sanitized Eloquent/Doctrine 1+N classify as
     // `n_plus_one_sql` under `auto`, at parity with the JVM/Ruby stacks.
     "laravel",
     "doctrine",
@@ -151,7 +151,7 @@ const ORM_SCOPE_MARKERS: &[&str] = &[
 /// template carries a recognized placeholder (see
 /// [`template_has_placeholder`]) and `params` is empty.
 /// `normalize_sql` extracts literals, not placeholders, so a
-/// sanitized N+1 has `params == []` on every span. JSONB `?` caveat
+/// sanitized 1+N has `params == []` on every span. JSONB `?` caveat
 /// in the module-level note.
 #[must_use]
 pub fn looks_sanitized(spans: &[&NormalizedEvent]) -> bool {
@@ -244,7 +244,7 @@ const fn is_word_byte(b: u8) -> bool {
 }
 
 /// Aggregate the instrumentation scopes from every span in a group,
-/// deduplicated. Spans in a single ORM-induced N+1 share the same scope
+/// deduplicated. Spans in a single ORM-induced 1+N share the same scope
 /// chain, so most groups produce a single-entry vector. Bounded by the
 /// per-span scope cap enforced at ingest (`event::cap_instrumentation_scopes`),
 /// so the linear-scan dedup stays cheap.
@@ -278,7 +278,7 @@ fn has_orm_signal(spans: &[&NormalizedEvent], scopes: &[String]) -> bool {
 pub const DEFAULT_MIN_CV: f64 = 0.5;
 
 /// Returns `true` when the coefficient of variation (std-dev / mean)
-/// of the per-span `duration_us` values exceeds `cv_threshold`: true N+1
+/// of the per-span `duration_us` values exceeds `cv_threshold`: true 1+N
 /// hits different rows with different cache states (durations spread),
 /// redundant calls hit the same cache lines (durations cluster).
 /// Returns `false` for fewer than 3 spans, a zero mean, or an empty group.
@@ -346,7 +346,7 @@ pub fn classify_sanitized_sql_group(
 ///
 /// `high_occurrence` (>= 3x threshold, default 15) is both primary
 /// and corroborator: 15+ sanitized identical templates in one trace
-/// is structurally n+1 under the `looks_sanitized` guard, regardless
+/// is structurally 1+N under the `looks_sanitized` guard, regardless
 /// of ORM scope, sequential siblings, or variance. `sequential` is a
 /// lazy `FnOnce` skipped when `orm` or `high_occurrence` is true.
 #[must_use]
@@ -753,7 +753,7 @@ mod tests {
     fn bare_driver_sqlx_scope_does_not_match_orm_marker() {
         // Rust sqlx and Go jmoiron/sqlx are bare drivers, not ORMs. They
         // must not trigger the ORM scope signal on a sanitized group.
-        // Strict mode reclassifies their n+1 via the sequential-siblings
+        // Strict mode reclassifies their 1+N via the sequential-siblings
         // + variance path instead (see `n_plus_one::sequential_siblings_indexed`).
         assert!(!has_orm_scope(&["sqlx::query".to_string()]));
         assert!(!has_orm_scope(&["sqlx_core::pool::pool_inner".to_string()]));
@@ -780,7 +780,7 @@ mod tests {
 
     #[test]
     fn timing_variance_high_cv_returns_true() {
-        // Dispersed durations: cache cold/warm states across N+1 row
+        // Dispersed durations: cache cold/warm states across 1+N row
         // lookups. CV ~ 0.68 on this set.
         let normalized =
             sanitized_normalized_with_durations(&[100, 50, 200, 60, 250, 80, 300, 70, 150, 400]);
@@ -924,7 +924,7 @@ mod tests {
 
     #[test]
     fn strict_orm_scope_and_high_variance_returns_likely_n_plus_one() {
-        // Real ORM-induced N+1: 10 lookups against different rows, cache
+        // Real ORM-induced 1+N: 10 lookups against different rows, cache
         // hit/miss spread the durations. Both signals fire, Strict emits.
         let high_variance = [100u64, 50, 200, 60, 250, 80, 300, 70, 150, 400];
         let (normalized, scopes) = build_sanitized_group_for_strict(
@@ -985,7 +985,7 @@ mod tests {
     #[test]
     fn strict_bare_driver_sequential_but_low_variance_returns_inconclusive() {
         // Sequential cache-warming loop on a bare driver: tight timings,
-        // no real N+1. Strict must not reclassify on sequentiality alone.
+        // no real 1+N. Strict must not reclassify on sequentiality alone.
         let low_variance = [100u64, 102, 98, 101, 99, 100, 101, 99, 100, 102];
         let (normalized, scopes) = build_sanitized_group_for_strict(None, &low_variance);
         let refs: Vec<&NormalizedEvent> = normalized.iter().collect();

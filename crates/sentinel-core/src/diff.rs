@@ -32,7 +32,7 @@ use crate::report::{PerEndpointIoOps, Report, Warning};
 ///
 /// Two findings with the same `IdentityKey` are considered "the same
 /// anti-pattern" across runs. If multiple findings in one run share a
-/// key (e.g. the same N+1 template fired in two traces), the diff
+/// key (e.g. the same 1+N template fired in two traces), the diff
 /// engine collapses them to one entry by keeping the worst-severity
 /// finding for that key.
 type IdentityKey = (

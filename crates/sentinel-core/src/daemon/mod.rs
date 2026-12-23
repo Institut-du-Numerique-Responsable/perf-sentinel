@@ -1206,7 +1206,7 @@ total_applications_declared = 1
         }
         let mut client = client.expect("daemon Unix socket must bind within 1s");
 
-        // Send 6 N+1-worthy events so the detector has something to
+        // Send 6 1+N-worthy events so the detector has something to
         // flag, which guarantees `findings_total` increments.
         let mut payload = String::from("[");
         for i in 1..=6 {

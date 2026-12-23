@@ -36,7 +36,7 @@ test("dashboard tour", async ({ page }, testInfo) => {
   // Severity filter: the Warning chip drops the infos, leaving 4 warnings.
   await page.locator('#findings-filters .ps-chip[data-key="sev:warning"]').click();
   await pause(page, 1400);
-  // Stack a service filter on top: order-svc leaves only the two N+1s. The
+  // Stack a service filter on top: order-svc leaves only the two 1+Ns. The
   // menu opening is part of the tour, so it gets its own beat.
   await page.locator('#findings-filters details[data-filter-group="svc"] summary').click();
   await pause(page, 900);

@@ -52,7 +52,7 @@ for (trace_idx, trace) in traces.iter().enumerate() {
 ### Step 2: dedup avoidable I/O
 
 ```rust
-// dedup_avoidable_io_ops_by_service: value = KeyOps, the largest N+1
+// dedup_avoidable_io_ops_by_service: value = KeyOps, the largest 1+N
 // finding and every redundant one seen at the key
 let mut dedup: HashMap<DedupKey<'_>, KeyOps<'_>> = HashMap::with_capacity(capacity);
 for f in findings {
@@ -81,7 +81,7 @@ for &(avoidable, f) in dedup.values().flat_map(KeyOps::credited) {
 
 **Why include `source_endpoint` in the key?** The same SQL template (e.g., `SELECT * FROM config WHERE key = ?`) may be called from two different endpoints in the same trace. Each endpoint's avoidable ops should be counted independently. Without `source_endpoint`, `max(5, 3) = 5` would undercount. The correct total is `5 + 3 = 8`.
 
-**Why the larger of the N+1 figure and the redundant sum?** Two N+1 findings at one key describe the same spans, so the largest stands for them. Redundant findings at one key are one template called with different parameters, which are disjoint sets of spans, so they add up: 3 calls with `id = 1` and 4 with `id = 2` are 2 + 3 = 5 avoidable, not 3. The redundant detector skips a template the N+1 detector already reported in the same grouping, so an N+1 and a redundant finding no longer share a key. Keeping the larger of the two readings stays safe if they ever do, since the N+1 set would then include the redundant one.
+**Why the larger of the 1+N figure and the redundant sum?** Two 1+N findings at one key describe the same spans, so the largest stands for them. Redundant findings at one key are one template called with different parameters, which are disjoint sets of spans, so they add up: 3 calls with `id = 1` and 4 with `id = 2` are 2 + 3 = 5 avoidable, not 3. The redundant detector skips a template the 1+N detector already reported in the same grouping, so a 1+N and a redundant finding no longer share a key. Keeping the larger of the two readings stays safe if they ever do, since the 1+N set would then include the redundant one.
 
 **Slow findings excluded:** slow queries are necessary operations that happen to be slow. They need optimization (indexing, caching), not elimination. Including them in the waste ratio would conflate "wasteful I/O" with "slow I/O".
 
@@ -278,7 +278,7 @@ This preserves the relative scale (a 50% waste reduction yields a 50% drop in av
 
 **The ratio counts operations, not their energy.** The same op-count ratio scales `co2.avoidable` and both disclosure waste tiers (operational and canonical). An avoidable SELECT weighs one operation although its proxy verb weight is 0.5x, every operation of a service shares one energy per op on a measured backend, and a slow query weighs one operation because `duration_us` is never read. Avoidable carbon is therefore overstated when the avoidable operations are cheaper than the accounted mix, and understated when they are heavier.
 
-**Embodied carbon is excluded from avoidable.** You can't optimize away manufactured silicon by fixing N+1 queries: embodied emissions are fixed per request regardless of how efficient the application is. The avoidable estimate only considers the operational term.
+**Embodied carbon is excluded from avoidable.** You can't optimize away manufactured silicon by fixing 1+N queries: embodied emissions are fixed per request regardless of how efficient the application is. The avoidable estimate only considers the operational term.
 
 ### Database and broker host terms
 
@@ -460,7 +460,7 @@ The scoring stage tracks per-region flags (`any_alumet`, `any_scaphandre`, `any_
 
 **Graceful shutdown.** The daemon captures the scraper `JoinHandle` and calls `.abort()` on it before the final `process_traces` drain in the Ctrl-C arm. This prevents "scrape failed" log lines from appearing after the "Shutting down daemon" message.
 
-**What Scaphandre does NOT do.** See the `Scaphandre precision bounds` section in `docs/LIMITATIONS.md` for the full discussion. Scaphandre gives per-service coefficients, not per-finding attribution. Two N+1 findings in the same JVM during the same scrape window share the same coefficient by construction, because RAPL is process-level not span-level.
+**What Scaphandre does NOT do.** See the `Scaphandre precision bounds` section in `docs/LIMITATIONS.md` for the full discussion. Scaphandre gives per-service coefficients, not per-finding attribution. Two 1+N findings in the same JVM during the same scrape window share the same coefficient by construction, because RAPL is process-level not span-level.
 
 ## Cloud-native energy estimation (CPU% + SPECpower)
 
@@ -538,7 +538,7 @@ Past the division this is Scaphandre's formula verbatim, and it inherits the sam
 
 ## Broker energy attribution
 
-A broker poses the database's problem twice over: it burns the energy of an N+1 publish loop, it emits no span of its own, and it is very often managed, so there is no host to run an agent on. Perf Sentinel reuses the `database_waste` shape with the messaging-only ratio, `broker energy × (avoidable publish ops / total publish ops)`, reported as `green_summary.messaging_waste`. A measured or declared figure is broker host energy, which enters the totals as the `G_msg` host term once its carbon converts (see "Database and broker host terms" above). With neither source, the figure is the estimated form: the application-side share of the publish spans, the energy span scoring gave the publishing services, already inside the totals and holding no broker host energy, so it never enters them a second time.
+A broker poses the database's problem twice over: it burns the energy of a 1+N publish loop, it emits no span of its own, and it is very often managed, so there is no host to run an agent on. Perf Sentinel reuses the `database_waste` shape with the messaging-only ratio, `broker energy × (avoidable publish ops / total publish ops)`, reported as `green_summary.messaging_waste`. A measured or declared figure is broker host energy, which enters the totals as the `G_msg` host term once its carbon converts (see "Database and broker host terms" above). With neither source, the figure is the estimated form: the application-side share of the publish spans, the energy span scoring gave the publishing services, already inside the totals and holding no broker host energy, so it never enters them a second time.
 
 **Why not a per-publish coefficient.** Covered below under "Why no per-publish coefficient can be a measurement". Broker power stops tracking throughput past roughly 20 % of capacity, so marginal energy is not a constant, and the three determinants (utilisation point, replication factor, topology) are invisible from a producer span. The figure is a workload-level measurement split by a count-based ratio, never a coefficient.
 

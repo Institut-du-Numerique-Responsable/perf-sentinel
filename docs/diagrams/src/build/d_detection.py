@@ -9,14 +9,14 @@ from lib import Fig
 
 SLUG = "detection"
 TITLE = "Detection orchestration"
-DESC = ("Each trace runs seven detectors, N+1 first so redundant skips its templates, batch analysis running the "
+DESC = ("Each trace runs seven detectors, 1+N first so redundant skips its templates, batch analysis running the "
         "traces in parallel and keeping their order; with two traces or more a cross-trace pass flags slow templates "
         "by p99; fix hints are added and the findings sorted; batch analyze "
         "stops there, while the daemon can feed them to an opt-in cross-trace correlator.")
 W = 1040
 
 TITLE_FR = "Orchestration de la détection"
-DESC_FR = ("Chaque trace passe par sept détecteurs, N+1 en premier pour que la redondance ignore ses templates, "
+DESC_FR = ("Chaque trace passe par sept détecteurs, 1+N en premier pour que la redondance ignore ses templates, "
            "l'analyse batch traitant les traces en parallèle sans changer leur ordre ; à "
            "partir de deux traces, une passe entre traces signale les templates lents selon leur p99 ; les findings "
            "reçoivent une piste de correction, puis un tri les ordonne ; l'analyse batch s'arrête là, tandis que le daemon "
@@ -28,13 +28,13 @@ FR = {
     "Per trace": "Dans chaque trace",
     "most detectors split the spans by grouping, such as `k8s.namespace.name`":
         "la plupart des détecteurs séparent les spans par regroupement, `k8s.namespace.name` par exemple",
-    "N+1": "N+1",
+    "1+N": "1+N",
     "same template, distinct params,": "même template, paramètres distincts,",
     "`threshold` or more, no pause over `window_ms`": "au moins `threshold` fois, pauses d'au plus `window_ms`",
     "SQL · HTTP · messaging": "SQL · HTTP · messaging",
     "Redundant": "Redondance",
     "same template and same params,": "même template, mêmes paramètres,",
-    "twice or more, unless already N+1": "deux fois ou plus, sauf si déjà N+1",
+    "twice or more, unless already 1+N": "deux fois ou plus, sauf si déjà 1+N",
     "SQL · HTTP": "SQL · HTTP",
     "Slow": "Lenteur",
     "above `threshold_ms`, one template": "plus de `threshold_ms`, même template",
@@ -54,7 +54,7 @@ FR = {
     "Serialized calls": "Appels sérialisés",
     "`min_sequential` siblings or more": "au moins `min_sequential` spans frères",
     "that never overlap": "qui ne se chevauchent jamais",
-    "one shared template: left to N+1": "template unique : cas laissé au N+1",
+    "one shared template: left to 1+N": "template unique : cas laissé au 1+N",
     "With 2 traces or more": "À partir de 2 traces",
     "Cross-trace slow": "Lenteur entre traces",
     "p50 · p95 · p99 per template": "p50 · p95 · p99 par template",
@@ -108,10 +108,10 @@ def draw(theme, prefix, lang="en"):
     zx, zy, zw = 32, 112, 640
     c1, c2, cw = 52, 368, 284
     grid = [
-        ([("name", "N+1"), ("body", "same template, distinct params,"),
+        ([("name", "1+N"), ("body", "same template, distinct params,"),
           ("body", "`threshold` or more, no pause over `window_ms`"), ("monom", "SQL · HTTP · messaging")],
          [("name", "Redundant"), ("body", "same template and same params,"),
-          ("body", "twice or more, unless already N+1"), ("monom", "SQL · HTTP")]),
+          ("body", "twice or more, unless already 1+N"), ("monom", "SQL · HTTP")]),
         ([("name", "Slow"), ("body", "above `threshold_ms`, one template"),
           ("body", "at least `min_occurrences` times"), ("monom", "SQL · HTTP · messaging")],
          [("name", "Fanout"), ("body", "more than `max_fanout` children"),
@@ -121,7 +121,7 @@ def draw(theme, prefix, lang="en"):
          [("name", "Pool saturation"), ("body", "concurrent SQL spans of one"),
           ("body", "service at or above the threshold"), ("body", "sweep line over the durations")]),
         ([("name", "Serialized calls"), ("body", "`min_sequential` siblings or more"),
-          ("body", "that never overlap"), ("body", "one shared template: left to N+1")],
+          ("body", "that never overlap"), ("body", "one shared template: left to 1+N")],
          None),
     ]
     y = zy + 64

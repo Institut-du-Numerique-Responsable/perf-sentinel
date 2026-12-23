@@ -70,7 +70,7 @@ What survives sampling and what does not:
 
 |                                                                                                                 | Effect of upstream sampling                                                                                                                                                                     |
 |-----------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Per-trace detectors (`n_plus_one`, `chatty_service`, `excessive_fanout`, `serialized_calls`, `pool_saturation`) | **Unaffected on the traces that arrive.** Both head and tail policies keep or drop whole traces, so a kept trace still contains its full N+1 loop.                                              |
+| Per-trace detectors (`n_plus_one`, `chatty_service`, `excessive_fanout`, `serialized_calls`, `pool_saturation`) | **Unaffected on the traces that arrive.** Both head and tail policies keep or drop whole traces, so a kept trace still contains its full 1+N loop.                                              |
 | Coverage                                                                                                        | Degraded. A pattern living in a small share of the traffic can be sampled out entirely and never surface.                                                                                       |
 | Absolute counts (findings, occurrences, Prometheus totals)                                                      | Understated, silently. They describe the sample, and nothing scales them back up.                                                                                                               |
 | Ratios (I/O waste ratio, and the GreenOps figures derived from it)                                              | Consistent (a ratio of sums over a uniform trace sample) under a uniform sampler, which hits numerator and denominator alike. A tail sampler's `errors`, `slow` and `span_count` policies bias retention toward heavy traces, and the ratio drifts with them. |
@@ -116,7 +116,7 @@ Two constraints if you cannot avoid sampling in front of the daemon:
 
 - Prefer tail-based. It decides per whole trace after the fact, so
   traces arrive complete. Its usual policies (keep errors, keep slow
-  traces) miss a fast N+1, which is neither, so add a `span_count`
+  traces) miss a fast 1+N, which is neither, so add a `span_count`
   policy as in [INSTRUMENTATION.md](./INSTRUMENTATION.md#sampling-and-filtering).
   Head-based sampling at 1-10% is the worst case for detection.
 - Read the counts as a sample, and do not publish them as whole-traffic
@@ -395,7 +395,7 @@ workload:
 
 Rare. Useful only when you have a hard requirement for a daemon on every
 node (e.g. taking over an existing node-local trace forwarder role). A
-DaemonSet splits traces across nodes, which breaks N+1 detection unless
+DaemonSet splits traces across nodes, which breaks 1+N detection unless
 an upstream collector ensures all spans of a trace reach the same
 daemon. Most users do not need this mode.
 
@@ -1230,7 +1230,7 @@ blank when the hint is generic. `Code` is the call site from the span's
 them, the function alone when the instrumentation sends no file or line,
 `file:line` alone when it sends no function, blank when it sends none.
 A long path reads whole through the cell's inspect button. Types read
-as their labels, `N+1 SQL`
+as their labels, `1+N SQL`
 rather than `n_plus_one_sql`, on both dashboards. A `Grouping` column names the
 deployment each row belongs to, the first `[detection]
 grouping_attributes` its spans carried. The dashboard declares the

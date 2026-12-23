@@ -118,7 +118,7 @@ const DEMO_CORRELATIONS = [
     median_lag_ms: 12.1,
     first_seen: "2026-04-20T10:02:03Z",
     last_seen: "2026-04-20T11:38:44Z",
-    // Target is the order-svc n+1, so the sample is an order-svc trace holding
+    // Target is the order-svc 1+N, so the sample is an order-svc trace holding
     // the target "SELECT * FROM order_item" span.
     sample_trace_id: "trace-order-01",
     source_sample_trace_id: "trace-payment-01"
@@ -418,13 +418,13 @@ function injectDemoCorrelations(htmlPath: string) {
 // one carries no kind, like an ack written before kinds existed.
 //
 // The three signatures match real findings in report_realistic.json (the
-// order-svc n+1 on /api/orders/8/checkout, the payment-svc redundant read
+// order-svc 1+N on /api/orders/8/checkout, the payment-svc redundant read
 // on /api/payment/999, and the chat-svc slow_http), so three of the six
 // rows render with the "Revoke" button (acked state) instead of "Ack".
 // Named rather than numbered: the list is re-sorted at render, so a
 // position is not a stable way to point at a row. The "Show acknowledged"
 // still frame captures these acked rows. Without them the toggle would have
-// no visual effect on the demo dataset. The order-svc n+1 on
+// no visual effect on the demo dataset. The order-svc 1+N on
 // /api/orders/7/checkout stays un-acked so the existing
 // `02 explain trace tree` still finds a visible first row to click
 // without needing a `:visible` selector tweak.

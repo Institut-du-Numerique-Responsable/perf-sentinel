@@ -254,7 +254,7 @@ proptest! {
 
     /// Literal invariance: two statements sharing a skeleton but with
     /// different literal values, types, and IN-list arities produce the
-    /// same template. N+1 grouping by template depends on this property.
+    /// same template. 1+N grouping by template depends on this property.
     #[test]
     fn literals_never_change_the_template(
         (shape, eq_a, list_a, note_a) in statement(),
@@ -425,7 +425,7 @@ fn render_http(segments: &[Option<&str>], values: &[String]) -> (String, String)
 
 proptest! {
     /// Variable invariance: the values in the URL never change the
-    /// template, which N+1 grouping depends on.
+    /// template, which 1+N grouping depends on.
     #[test]
     fn template_variables_never_change_the_http_template(
         segments in template_segments(),

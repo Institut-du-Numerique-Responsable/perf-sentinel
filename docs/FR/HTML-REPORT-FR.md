@@ -168,7 +168,7 @@ clés (par exemple `k8s.namespace.name` sur certains findings et
 écrit `key=value` sur chaque option, puisque c'est la clé qui distingue
 les valeurs. Chaque menu accepte plusieurs valeurs à la fois. Les valeurs
 d'un même menu sont combinées par OU, et les menus entre eux par ET :
-`Type: N+1 SQL, Slow SQL` avec `Service: order-svc` se lit donc
+`Type: 1+N SQL, Slow SQL` avec `Service: order-svc` se lit donc
 "l'un ou l'autre de ces deux problèmes, sur ce seul service". Un menu qui
 filtre l'annonce une fois replié, sous la forme `Type · 2`.
 
@@ -193,7 +193,7 @@ changement d'onglet, et les correspondances de deux caractères ou plus
 sont surlignées dans le panneau que vous regardez.
 
 Les findings sont mis en correspondance sur leur sévérité, leur type
-(à la fois l'identifiant brut `n_plus_one_sql` et le libellé `N+1 SQL`
+(à la fois l'identifiant brut `n_plus_one_sql` et le libellé `1+N SQL`
 affiché sur la ligne), leur service, leur endpoint et leur template SQL.
 Les autres onglets sont mis en correspondance sur le texte de leurs
 lignes. Le bouton `Export CSV` d'un onglet exporte ce que la requête y a

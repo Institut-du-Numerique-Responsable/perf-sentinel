@@ -25,7 +25,7 @@ DESC_FR = ("Les services instrumentés avec dd-trace envoient leurs spans au dat
 # detect/sanitizer_aware.rs classify_sanitized_sql_group_strict, high_occurrence).
 READS = ("SQL from a non-blank `dd.span.Resource`,\nonly on a SQL engine named by `db.system.name`,\n"
          "`db.system` or `db.type`, with no HTTP signal;\notherwise the resource is ignored")
-LITERALS = ("literals arrive already `?`: an N+1 can read as redundant, and\nsetting "
+LITERALS = ("literals arrive already `?`: a 1+N can read as redundant, and\nsetting "
             "`sanitizer_aware_classification` to `\"strict\"` recovers it\nonly from 3× "
             "`n_plus_one_threshold` identical queries, 15 by default")
 SCOPE = "a fixed `Datadog` scope and no `code.*`: no framework-specific fix"
@@ -69,7 +69,7 @@ FR = {
     READS: "le SQL de `dd.span.Resource` s'il n'est pas vide,\nseulement sur un moteur SQL nommé par\n"
            "`db.system.name`, `db.system` ou `db.type`,\net sans signal HTTP ; sinon la ressource est ignorée",
     "What the bridge loses": "Ce que perd le pont",
-    LITERALS: "les littéraux arrivent déjà en `?` : un N+1 peut passer pour redondant,\net "
+    LITERALS: "les littéraux arrivent déjà en `?` : un 1+N peut passer pour redondant,\net "
               "`sanitizer_aware_classification` à `\"strict\"` ne le retrouve qu'à partir\nde 3× "
               "`n_plus_one_threshold` requêtes identiques, 15 par défaut",
     SCOPE: "un scope `Datadog` fixe et aucun `code.*` : pas de correctif propre au framework",

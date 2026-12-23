@@ -21,8 +21,8 @@ type NPlusOneKey<'a> = (&'a FindingType, &'a str, Option<(&'a str, &'a str)>);
 
 /// Detect redundant (exact duplicate) operations in a single trace.
 ///
-/// `n_plus_one_findings` is the slice of N+1 findings already produced
-/// for this trace. Templates that already triggered an N+1 finding (via
+/// `n_plus_one_findings` is the slice of 1+N findings already produced
+/// for this trace. Templates that already triggered a 1+N finding (via
 /// the standard distinct-params rule or via the sanitizer-aware
 /// heuristic) are skipped so the same template is not double-reported as
 /// both `n_plus_one_sql` and `redundant_sql`.
@@ -78,7 +78,7 @@ fn redundant_impl<'a>(
 
     let mut findings = Vec::new();
 
-    // Index N+1 groups once to avoid O(G*F) per-group scans. The type and
+    // Index 1+N groups once to avoid O(G*F) per-group scans. The type and
     // grouping identity keep unrelated redundant hits visible.
     let n_plus_one_index: HashSet<NPlusOneKey<'_>> = n_plus_one_findings
         .iter()
@@ -180,7 +180,7 @@ mod tests {
         assert!(findings[0].pattern.occurrences_by_service.is_empty());
     }
 
-    /// Same as the N+1 case: the redundant key has no service either.
+    /// Same as the 1+N case: the redundant key has no service either.
     #[test]
     fn redundant_across_services_splits_occurrences() {
         let mut events = crate::test_helpers::make_redundant_events();
@@ -412,7 +412,7 @@ mod tests {
     #[test]
     fn skips_groups_already_reclassified_as_n_plus_one() {
         // Two redundant groups in the same trace: template_X has 3 spans
-        // and is also flagged by n+1 (e.g. via the sanitizer-aware
+        // and is also flagged by 1+N (e.g. via the sanitizer-aware
         // heuristic), template_Y has 2 spans and is not. Only template_Y
         // should produce a redundant finding.
         let template_x = "SELECT * FROM order_item WHERE order_id = ?";
@@ -440,7 +440,7 @@ mod tests {
             FindingType::NPlusOneSql,
             Severity::Warning,
         )];
-        // Override the template on the synthetic n+1 finding to template_x.
+        // Override the template on the synthetic 1+N finding to template_x.
         let mut n_plus_one_findings = n_plus_one_findings;
         n_plus_one_findings[0].pattern.template = template_x.to_string();
 
@@ -452,7 +452,7 @@ mod tests {
 
     #[test]
     fn emits_redundant_when_n_plus_one_findings_empty() {
-        // Non-regression: an empty n+1 findings slice must leave a
+        // Non-regression: an empty 1+N findings slice must leave a
         // trivially redundant trace classified as redundant_sql.
         let events = crate::test_helpers::make_redundant_events();
         let trace = make_trace(events);

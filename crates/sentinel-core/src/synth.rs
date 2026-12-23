@@ -22,7 +22,7 @@ pub struct PatternMix {
 }
 
 impl Default for PatternMix {
-    /// Realistic fleet mix: mostly clean traffic, N+1 as the dominant
+    /// Realistic fleet mix: mostly clean traffic, 1+N as the dominant
     /// anti-pattern, the rest as a long tail.
     fn default() -> Self {
         Self {
@@ -280,7 +280,7 @@ impl TraceCtx {
     }
 }
 
-/// One lookup repeated with distinct literals: the classic N+1 loop.
+/// One lookup repeated with distinct literals: the classic 1+N loop.
 fn push_n_plus_one(events: &mut Vec<SpanEvent>, ctx: &TraceCtx, rng: &mut Rng) {
     let table = SQL_TABLES[rng.pick(SQL_TABLES.len())];
     let count = 6 + rng.pick(4);

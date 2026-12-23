@@ -177,7 +177,7 @@ pub(super) static FIXES: LazyLock<HashMap<(FindingType, Framework), SuggestedFix
             (
                 (NPlusOneSql, RustDiesel),
                 "Load associations with Diesel's `belonging_to` + `grouped_by` pattern \
-             (two queries instead of N+1), or use `.inner_join()` / `.left_join()` to \
+             (two queries instead of 1+N), or use `.inner_join()` / `.left_join()` to \
              fetch parent + children in a single query.",
                 Some("https://docs.diesel.rs/master/diesel/associations/index.html"),
             ),
@@ -212,7 +212,7 @@ pub(super) static FIXES: LazyLock<HashMap<(FindingType, Framework), SuggestedFix
                 (NPlusOneSql, PythonDjango),
                 "Use `select_related()` for foreign-key joins or `prefetch_related()` for \
              reverse/M2M relations to eager-load associations in one or two queries \
-             instead of N+1.",
+             instead of 1+N.",
                 Some("https://docs.djangoproject.com/en/5.2/ref/models/querysets/#select-related"),
             ),
             (
@@ -592,7 +592,7 @@ pub(super) static FIXES: LazyLock<HashMap<(FindingType, Framework), SuggestedFix
             (
                 (NPlusOneSql, GoGorm),
                 "Use `Preload()` or `Joins()` to eager-load the association in a \
-             single query instead of N+1 lazy loads.",
+             single query instead of 1+N lazy loads.",
                 Some("https://gorm.io/docs/preload.html"),
             ),
             (

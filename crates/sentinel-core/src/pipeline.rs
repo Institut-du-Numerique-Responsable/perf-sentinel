@@ -191,7 +191,7 @@ fn daemon_only_green_backend_warning(
     ))
 }
 
-/// N+1 groups the gap rule dropped, which otherwise leave no trace: a
+/// 1+N groups the gap rule dropped, which otherwise leave no trace: a
 /// slow loop then reads the same as no loop. Only numbers are
 /// interpolated, so `Warning::new` is enough.
 fn n_plus_one_window_warning(
@@ -210,7 +210,7 @@ fn n_plus_one_window_warning(
     Some(crate::report::Warning::new(
         crate::report::warnings::N_PLUS_ONE_WINDOW_DROPPED,
         format!(
-            "N+1 groups dropped because two consecutive occurrences were more \
+            "1+N groups dropped because two consecutive occurrences were more \
              than `[detection] window_duration_ms` = {window_ms} ms apart ({}). \
              Raise it if a loop pauses that long between iterations.",
             by_type.join(", ")
@@ -303,7 +303,7 @@ mod tests {
     fn waste_dedup_no_double_count() {
         use crate::test_helpers::{make_sql_event, make_sql_series_events};
         // 5 different params + 2 duplicates of param 1 = 7 events, same template
-        // N+1 fires on 7 occurrences with 5 distinct params (avoidable = 6)
+        // 1+N fires on 7 occurrences with 5 distinct params (avoidable = 6)
         // Redundant fires on 3 occurrences of order_id=1 (avoidable = 2)
         // Without dedup: 6 + 2 = 8. With dedup: max(6, 2) = 6.
         let mut events: Vec<SpanEvent> = make_sql_series_events(5);
@@ -335,7 +335,7 @@ mod tests {
     #[test]
     fn clean_events_zero_waste_ratio() {
         use crate::test_helpers::make_sql_event;
-        // 4 events with different templates: no N+1 (below threshold), no redundant
+        // 4 events with different templates: no 1+N (below threshold), no redundant
         let events = vec![
             make_sql_event(
                 "trace-1",
@@ -375,7 +375,7 @@ mod tests {
     #[test]
     fn pipeline_with_findings_computes_green_summary() {
         use crate::test_helpers::make_n_plus_one_events;
-        // 6 events with different params trigger an N+1 finding
+        // 6 events with different params trigger a 1+N finding
         let events = make_n_plus_one_events();
 
         let config = Config::default();
@@ -457,7 +457,7 @@ mod tests {
     #[test]
     fn green_disabled_skips_scoring() {
         use crate::test_helpers::make_n_plus_one_events;
-        // 6 events trigger an N+1 finding, but green scoring is disabled
+        // 6 events trigger a 1+N finding, but green scoring is disabled
         let events = make_n_plus_one_events();
 
         let config = Config {
@@ -781,8 +781,8 @@ mod tests {
         use std::collections::{HashMap, HashSet};
         const NUM_SHARDS: u64 = 2;
 
-        // Build a dataset with 4 distinct traces, each containing an
-        // N+1 SQL pattern (6 similar queries). Use different services
+        // Build a dataset with 4 distinct traces, each containing a
+        // 1+N SQL pattern (6 similar queries). Use different services
         // so the shards are non-trivial.
         let traces_data = [
             ("trace-A", "svc-alpha"),
@@ -811,7 +811,7 @@ mod tests {
         let baseline = analyze(all_events.clone(), &config);
         assert!(
             baseline.findings.len() >= 4,
-            "expected at least 4 findings (one N+1 per trace), got {}",
+            "expected at least 4 findings (one 1+N per trace), got {}",
             baseline.findings.len()
         );
 

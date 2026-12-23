@@ -7,8 +7,17 @@ application version, replacing the earlier independent `0.2.x` chart
 line. The two are not locked together: an application release bumps
 both, while a chart-only release bumps `version` alone and leaves
 `appVersion` on the last application release, as `0.9.16`, `0.9.18`
-through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
+through `0.9.21`, `0.9.27`, `0.26.3` and `0.57.1` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
+
+## [0.57.1]
+
+### Changed
+
+- **Chart-only release, `appVersion` stays `0.57.0`.** The description,
+  the install notes, the DaemonSet guard message and the values comments
+  write the anti-pattern `1+N` instead of `N+1`. No chart value or
+  template behavior changes.
 
 ## [0.57.0]
 
@@ -64,7 +73,7 @@ the chart version, to know which daemon image ships.
 
 ### Changed
 
-- **`appVersion` moves to `0.53.0`.** An N+1 loop longer than
+- **`appVersion` moves to `0.53.0`.** A 1+N loop longer than
   `window_duration_ms` is now reported: the window bounds the pause
   between two occurrences, and the groups still dropped are counted in
   the new `perf_sentinel_n_plus_one_window_dropped_total` counter.
@@ -1265,7 +1274,7 @@ removed, no template changes, and the shipped alerts are untouched.
   comment, `sanitizer_aware_classification` and the new
   `sanitizer_aware_min_cv`, both left commented out on their defaults. A
   jittery runtime such as PHP-FPM spreads repeats of one cached query past the
-  0.5 variance bar, which reports them as N+1 with a join hint where the fix is
+  0.5 variance bar, which reports them as 1+N with a join hint where the fix is
   to memoize, and the knob that settles it was reachable only from
   `docs/CONFIGURATION.md`.
 
@@ -1798,7 +1807,7 @@ intake panel, the two missing energy backends on the freshness panel, and batch
 shedding on the headroom panel. No template changes, but the default
 `config.toml` gains the fourth quality-gate rule `n_plus_one_messaging_warning_max
 = 3`, so a values file that keeps the bundled default now fails the gate on a
-service carrying four or more warning-or-higher N+1 messaging findings. Override
+service carrying four or more warning-or-higher 1+N messaging findings. Override
 the threshold under `config.toml` to keep the previous behaviour.
 
 ## [0.9.22]
@@ -1832,7 +1841,7 @@ chart-only `0.9.18` through `0.9.21` releases.
   fails its next reconcile until the value is set. Everything else is
   unaffected.
   Correlation is per-trace and in-memory, so spans of one trace landing
-  on different pods are analyzed in pieces: N+1 groups fall under their
+  on different pods are analyzed in pieces: 1+N groups fall under their
   threshold and the findings never appear. Nothing reports it, there is
   no error and no metric that moves, so the mode reads as working while
   detection is degraded. A plain Service in front of a DaemonSet
@@ -2314,7 +2323,7 @@ release is `0.9.22`.
 
 ### Changed
 
-- `appVersion` bumped to `0.9.4`. The daemon binary adds PHP framework-aware `suggested_fix`: findings on Laravel/Eloquent and Symfony/Doctrine stacks (detected via the native `io.opentelemetry.contrib.php.*` instrumentation scopes or a `.php` source path) carry framework-specific remediation, with a PHP generic fallback across all ten anti-patterns. The sanitizer-aware N+1 classifier now treats the Laravel and Doctrine scopes as ORM markers, so an obfuscated Eloquent/Doctrine N+1 classifies as `n_plus_one_sql` under the default `auto` mode. dd-trace-php bridged through the Collector `datadogreceiver` carries no framework signal. No chart template change, this bump tracks the new appVersion.
+- `appVersion` bumped to `0.9.4`. The daemon binary adds PHP framework-aware `suggested_fix`: findings on Laravel/Eloquent and Symfony/Doctrine stacks (detected via the native `io.opentelemetry.contrib.php.*` instrumentation scopes or a `.php` source path) carry framework-specific remediation, with a PHP generic fallback across all ten anti-patterns. The sanitizer-aware 1+N classifier now treats the Laravel and Doctrine scopes as ORM markers, so an obfuscated Eloquent/Doctrine 1+N classifies as `n_plus_one_sql` under the default `auto` mode. dd-trace-php bridged through the Collector `datadogreceiver` carries no framework signal. No chart template change, this bump tracks the new appVersion.
 - `artifacthub.io/images` annotation bumped to `ghcr.io/robintra/perf-sentinel:0.9.4` to keep the Artifact Hub display metadata in lockstep with `appVersion`.
 
 ## [0.9.3]
@@ -2377,7 +2386,7 @@ release is `0.9.22`.
 
 ### Changed
 
-- The post-install notes now warn when `workload.replicas` exceeds 1 on a non-DaemonSet workload. perf-sentinel keeps per-trace and correlation state in memory, per pod, with no shared state, so a round-robin Service splits one trace's spans across pods and silently degrades N+1 and correlation detection. The note points operators at `replicas=1` or trace-aware routing (consistent hashing by `trace_id` via the OTel Collector `loadbalancingexporter`).
+- The post-install notes now warn when `workload.replicas` exceeds 1 on a non-DaemonSet workload. perf-sentinel keeps per-trace and correlation state in memory, per pod, with no shared state, so a round-robin Service splits one trace's spans across pods and silently degrades 1+N and correlation detection. The note points operators at `replicas=1` or trace-aware routing (consistent hashing by `trace_id` via the OTel Collector `loadbalancingexporter`).
 - The default resource requests and limits are raised to match the measured daemon footprint (requests `50m`/`64Mi`, limits `500m`/`256Mi`). The daemon idles near 17Mi but holds 150-190Mi RSS under sustained ingestion, so the previous `64Mi` limit risked an OOMKill under load. The raw-manifest baseline in `docs/INSTRUMENTATION.md` is mirrored. No application change, `appVersion` stays `0.8.12`.
 
 ## [0.2.58]
@@ -2460,7 +2469,7 @@ release is `0.9.22`.
 
 ### Changed
 
-- `appVersion` bumped to `0.8.2` to track the two-tier avoidable energy and carbon breakdown added to the periodic public disclosure (a canonical N+1 threshold pinned in the binary that the operator cannot configure, next to the operational threshold, schema v1.1) and the ratatui 0.30.1 TUI backend bump. Template surface is unchanged, no migration needed beyond the chart bump. The report JSON schema gains the additive v1.1 waste tiers, v1.0 consumers are unaffected. No config or daemon wire change.
+- `appVersion` bumped to `0.8.2` to track the two-tier avoidable energy and carbon breakdown added to the periodic public disclosure (a canonical 1+N threshold pinned in the binary that the operator cannot configure, next to the operational threshold, schema v1.1) and the ratatui 0.30.1 TUI backend bump. Template surface is unchanged, no migration needed beyond the chart bump. The report JSON schema gains the additive v1.1 waste tiers, v1.0 consumers are unaffected. No config or daemon wire change.
 - `artifacthub.io/images` annotation bumped to `ghcr.io/robintra/perf-sentinel:0.8.2` to keep the Artifact Hub display metadata in lockstep with `appVersion`. Runtime image selection is unaffected (templates already resolve to `.Chart.AppVersion` when `values.yaml` `image.tag` is empty).
 
 ## [0.2.46]
@@ -2481,14 +2490,14 @@ release is `0.9.22`.
 
 ### Changed
 
-- `appVersion` bumped to `0.7.8` to track the daemon's `suggested_fix` coverage improvements (vendor-specific OTel scope recognition for .NET EF Core and Quarkus, service-name fallback) and the HTTP N+1 sanitizer-aware classification. Template surface is unchanged, no migration needed beyond the chart bump. All changes are additive, no config, CLI, daemon wire, or report JSON change.
+- `appVersion` bumped to `0.7.8` to track the daemon's `suggested_fix` coverage improvements (vendor-specific OTel scope recognition for .NET EF Core and Quarkus, service-name fallback) and the HTTP 1+N sanitizer-aware classification. Template surface is unchanged, no migration needed beyond the chart bump. All changes are additive, no config, CLI, daemon wire, or report JSON change.
 - `artifacthub.io/images` annotation bumped to `ghcr.io/robintra/perf-sentinel:0.7.8` to keep the Artifact Hub display metadata in lockstep with `appVersion`. Runtime image selection is unaffected (templates already resolve to `.Chart.AppVersion` when `values.yaml` `image.tag` is empty).
 
 ## [0.2.43]
 
 ### Changed
 
-- `appVersion` bumped to `0.7.7` to track the daemon's bare-driver n+1 sql fix in strict sanitizer-aware mode and the µs-precision fix applied to the `serialized_calls` and `pool_saturation` detectors. Template surface is unchanged, no migration needed beyond the chart bump. Operators with strict `quality_gate` rules should review the upgrade notes in the daemon `CHANGELOG.md` for the recommended re-baseline step on `n_plus_one_sql_critical_max`, `serialized_calls_critical_max` and `pool_saturation_critical_max`.
+- `appVersion` bumped to `0.7.7` to track the daemon's bare-driver 1+N sql fix in strict sanitizer-aware mode and the µs-precision fix applied to the `serialized_calls` and `pool_saturation` detectors. Template surface is unchanged, no migration needed beyond the chart bump. Operators with strict `quality_gate` rules should review the upgrade notes in the daemon `CHANGELOG.md` for the recommended re-baseline step on `n_plus_one_sql_critical_max`, `serialized_calls_critical_max` and `pool_saturation_critical_max`.
 - `artifacthub.io/images` annotation bumped to `ghcr.io/robintra/perf-sentinel:0.7.7` to keep the Artifact Hub display metadata in lockstep with `appVersion`. Runtime image selection is unaffected (templates already resolve to `.Chart.AppVersion` when `values.yaml` `image.tag` is empty).
 
 ## [0.2.42]

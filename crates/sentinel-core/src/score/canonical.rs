@@ -1,6 +1,6 @@
 //! Canonical-threshold avoidable computation for periodic disclosure.
 //!
-//! The operator's `n_plus_one_threshold` decides which N+1 patterns become
+//! The operator's `n_plus_one_threshold` decides which 1+N patterns become
 //! findings, so raising it shrinks the avoidable energy/carbon a disclosure
 //! would report. To keep that knob from lowering the public figure, the daemon
 //! archives the avoidable at a fixed canonical threshold
@@ -20,10 +20,10 @@ use super::region_breakdown::avoidable_share;
 use super::uncertainty::{Bounds, UNCERTAINTY_MODEL, host_factor};
 use super::{accounted_avoidable_io_ops, dedup_avoidable_io_ops_by_service};
 
-/// Re-run N+1 at [`DISCLOSURE_N_PLUS_ONE_THRESHOLD`] (then redundant against
+/// Re-run 1+N at [`DISCLOSURE_N_PLUS_ONE_THRESHOLD`] (then redundant against
 /// that set) over every trace, and dedup the avoidable I/O ops (total, SQL
 /// and messaging), first over every span, then without the ops `unaccounted`
-/// leaves outside every region. Only the N+1 threshold is overridden. The
+/// leaves outside every region. Only the 1+N threshold is overridden. The
 /// window, the sanitizer mode and its variance threshold stay as configured.
 #[must_use]
 pub(crate) fn compute_canonical_avoidable(
@@ -321,7 +321,7 @@ mod tests {
                 .1
                 .total
         };
-        // The 6 SQL spans of the N+1, 5 of them avoidable.
+        // The 6 SQL spans of the 1+N, 5 of them avoidable.
         let (ops, all_out) = compute_canonical_avoidable(
             &traces,
             &detect_config(50),
@@ -508,7 +508,7 @@ mod tests {
     }
 
     /// A window with one declared database host, for the bounds tests. The 6
-    /// SQL spans of the N+1 make the canonical ratio 5 / 6, so the host's
+    /// SQL spans of the 1+N make the canonical ratio 5 / 6, so the host's
     /// canonical carbon leg is 5 gCO2 of its 6.
     fn bounded_summary(in_totals: bool, uncertainty_model: &str) -> GreenSummary {
         use crate::report::DB_WASTE_MODEL_SPECPOWER;
@@ -708,7 +708,7 @@ mod tests {
     }
 
     /// A clean service with a region and a service with none running a
-    /// 10-call N+1: the estimated database figure covers the clean SQL energy
+    /// 10-call 1+N: the estimated database figure covers the clean SQL energy
     /// only, so its canonical leg is 0, not that energy at 9 / 20.
     #[test]
     fn estimated_db_canonical_leg_leaves_out_ops_with_no_region() {

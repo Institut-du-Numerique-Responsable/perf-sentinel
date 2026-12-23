@@ -244,20 +244,20 @@ v0.22.1	05ae8d8	2026-09-11	PASS
 #   in angle brackets, a "?" in the name). The 0.22.1 binary gives 47/53,
 #   the six differences being the shapes the release names.
 # - consumer-endpoint, new, 4/4 on a real Spring AMQP listener added to
-#   notification-service under the OpenTelemetry Java agent 2.30.0: the N+1
+#   notification-service under the OpenTelemetry Java agent 2.30.0: the 1+N
 #   behind the listener reports `rabbitmq order-service`, the received
 #   routing key, instead of `unknown`, on the daemon path, while the two
 #   messaging rows of validate-findings keep their HTTP route.
 # - correlation-finding: 198 pairs, all above the confidence floor and inside one
 #   grouping, the top ones on the new consumer path (the order-service publish
-#   ahead of the notification-service N+1).
+#   ahead of the notification-service 1+N).
 # - verify-grafana-dashboard with both dashboards resynced from upstream
 #   (overview version 8, findings version 5, parity byte for byte after
 #   jq --sort-keys), the alert rules, and the new Infinity leg: the lab now
 #   provisions the Infinity datasource with the daemon's read key, and the
 #   Findings, Correlations, Daemon status and Daemon acknowledgments
 #   targets answer through POST /api/ds/query, Findings 200 rows with a `Fix for` of `java jpa` on the
-#   listener's N+1, an empty selection with no error, Correlations 206 rows on
+#   listener's 1+N, an empty selection with no error, Correlations 206 rows on
 #   the 14 columns. The cluster ran kube-prometheus-stack 90.0.0, the Renovate
 #   bump to 91.3.0 landed on the lab's main during the pass and templates clean
 #   with the same values.
@@ -722,7 +722,7 @@ v0.35.0	37de952	2026-10-27	PASS
 v0.36.0	61eb01a	2026-10-28	PASS
 # v0.37.0: targeted pass on what the release adds (detection ledger, its
 # route and its push), local release binary built from 7a7932d4, no cluster.
-# detection-volume: the planted N+1 counted 12 times past a findings ring of
+# detection-volume: the planted 1+N counted 12 times past a findings ring of
 # 5, the same total through a limit=1 cursor walk, current_day is today, a
 # restart opens a new ledger with today gap=true and nothing carried over,
 # the push to a fake PerfSentinelHub carries the 12 detections and a day
@@ -895,9 +895,9 @@ v0.50.1	b7c0ac6	2026-11-28	PASS
 # v1.9, share card format 2): on the local 0.51.0 release binary at f2f41aad,
 # card-cli with its new leg K10 (format 2 signs both CO2 bounds, an input
 # without the high one or with it below the low one is refused, the frozen
-# v1 card still verifies), card-signal (S4 now with the N+1 threshold and
+# v1 card still verifies), card-signal (S4 now with the 1+N threshold and
 # window), detection-carbon with its new leg C7 (avoidable_gco2_high,
-# energy_models, traces_analyzed, traces_by_service and the N+1 thresholds,
+# energy_models, traces_analyzed, traces_by_service and the 1+N thresholds,
 # low <= mid <= high, in the API and the push), detection-volume,
 # database-host-groups, alumet-db-waste with its new check B-disclose-bounds
 # (a daemon archive publishes the four aggregate bounds, the model and the
@@ -955,7 +955,7 @@ v0.52.1	5105c8d	2026-12-09	PASS
 # PASS with reruns, ci-e2e-gitlab SKIP and template-gitlab-ci parity only (no
 # GitLab CE), limit-saturation-curve FAIL on the host (the 0.52.1 daemon fails
 # it the same way). New spring-observation-signals: Micrometer uri templates
-# and routes, the N+1 pause window, Hibernate aliases, Spring publishes and
+# and routes, the 1+N pause window, Hibernate aliases, Spring publishes and
 # listeners over OTLP, Zipkin and the daemon, and the 0.52.1 binary fails six
 # of its legs. long-running-drift ran as a 15 minute smoke.
 v0.53.0	699c003	2026-12-10	PASS

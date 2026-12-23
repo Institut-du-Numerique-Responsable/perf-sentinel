@@ -1614,7 +1614,7 @@ fn unknown_language_stays_unenriched() {
 
 #[test]
 fn lookup_table_misses_for_unmapped_rust_generic_n_plus_one_sql() {
-    // Rust generic (no ORM) has no fix for SQL N+1: we cannot give a
+    // Rust generic (no ORM) has no fix for SQL 1+N: we cannot give a
     // sensible cross-cutting recommendation without a specific ORM, and
     // most Rust HTTP handlers go through one of Diesel or SeaORM anyway.
     let f = finding_with_location(
@@ -1642,7 +1642,7 @@ fn enrich_populates_suggested_fix_when_match() {
 
 #[test]
 fn enrich_leaves_suggested_fix_none_when_no_match() {
-    // Rust file without an ORM hint and N+1 SQL: lookup misses
+    // Rust file without an ORM hint and 1+N SQL: lookup misses
     // because we don't ship a (NPlusOneSql, RustGeneric) fix.
     let mut findings = vec![finding_with_location(
         FindingType::NPlusOneSql,
