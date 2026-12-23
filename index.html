@@ -486,12 +486,12 @@
           <span data-dc-tpl="912" data-ico="rust" role="img" aria-label="Rust" style="width: 15px; height: 15px;"></span><span class="sc-interp">Rust ≥ 1.100.1 (MSRV)</span>
         </div>
       </div>
-      <p data-dc-tpl="913" data-intro=""><span class="sc-interp">The figures below time the analysis pipeline alone (on one thread, on synthetic datasets), so they isolate pipeline cost, not end-to-end throughput. Since 0.56.0, batch analysis spreads over the available cores.</span></p>
+      <p data-dc-tpl="913" data-intro=""><span class="sc-interp">Throughput and latency time the analysis pipeline alone, on one thread and synthetic data. They were measured in June 2026 on version 0.8.5 and isolate pipeline cost, not end-to-end throughput. Since 0.56.0, batch analysis spreads over the available cores.</span></p>
       <div data-dc-tpl="914" data-grid="stats" style="display: grid; grid-template-columns: repeat(4, minmax(0px, 1fr)); gap: 1px; margin-top: 30px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;">
         
           <div data-dc-tpl="916" style="background: var(--surface); padding: 20px 22px;">
             <div data-dc-tpl="917" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--rust);">
-              <div data-dc-tpl="918" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 20px; font-weight: 600; letter-spacing: -0.01em;"><span class="sc-interp">576k–⁠1.2M</span></div>
+              <div data-dc-tpl="918" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 20px; font-weight: 600; letter-spacing: -0.01em;"><span class="sc-interp">576k–⁠1.3M</span></div>
               <span data-dc-tpl="919" data-ico="gauge" aria-hidden="true"></span>
             </div>
             <div data-dc-tpl="920" style="margin-top: 5px; font-size: 13.5px; color: var(--text-2);"><span class="sc-interp">events/s, pipeline throughput (GCP c3-standard-8 x86 to M4 Pro)</span></div>
@@ -507,10 +507,10 @@
         
           <div data-dc-tpl="916" style="background: var(--surface); padding: 20px 22px;">
             <div data-dc-tpl="917" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--rust);">
-              <div data-dc-tpl="918" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 20px; font-weight: 600; letter-spacing: -0.01em;"><span class="sc-interp">17&nbsp;MB →&nbsp;1.26&nbsp;GB</span></div>
+              <div data-dc-tpl="918" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 20px; font-weight: 600; letter-spacing: -0.01em;"><span class="sc-interp">23&nbsp;MB →&nbsp;1.26&nbsp;GB</span></div>
               <span data-dc-tpl="919" data-ico="memory" aria-hidden="true"></span>
             </div>
-            <div data-dc-tpl="920" style="margin-top: 5px; font-size: 13.5px; color: var(--text-2);"><span class="sc-interp">daemon RSS: idle, then production peak, with 20 times the default finding pairs and 3 days of detection history</span></div>
+            <div data-dc-tpl="920" style="margin-top: 5px; font-size: 13.5px; color: var(--text-2);"><span class="sc-interp">daemon RSS: idle, then the highest reading of one production, with 20 times the default finding pairs and 3 days of detection history</span></div>
           </div>
         
           <div data-dc-tpl="916" style="background: var(--surface); padding: 20px 22px;">
@@ -522,7 +522,7 @@
           </div>
         
       </div>
-      <a data-dc-tpl="921" data-plain="" href="/guide#perf" class="scp4" style="display: inline-flex; align-items: center; gap: 7px; margin-top: 18px; font-size: 14px; font-weight: 600; color: var(--rust);"><span data-dc-tpl="922" data-ltext=""><span class="sc-interp">Full benchmarks in the docs</span></span><span data-dc-tpl="923" data-arrow=""> →</span></a>
+      <a data-dc-tpl="921" data-plain="" href="/performance" class="scp4" style="display: inline-flex; align-items: center; gap: 7px; margin-top: 18px; font-size: 14px; font-weight: 600; color: var(--rust);"><span data-dc-tpl="922" data-ltext=""><span class="sc-interp">Throughput, memory and ClickHouse in detail</span></span><span data-dc-tpl="923" data-arrow=""> →</span></a>
     </section>
 
     
@@ -776,7 +776,7 @@ shop/src/main/java/acme/cart/CartItemRepository.java:31</pre>
           <div data-dc-tpl="1421" data-cmp-row="" style="display: grid; grid-template-columns: 1.4fr 1fr 1fr; border-bottom: 1px solid var(--border); align-items: center;">
             <div data-dc-tpl="1422" style="padding: 16px 22px; font-size: 15px; font-weight: 500; color: var(--text);"><span class="sc-interp">Runtime footprint</span></div>
             <div data-dc-tpl="1423" data-label="Typical commercial APM" style="padding: 16px 18px; font-size: 14px; color: var(--text-2);"><span class="sc-interp">Agent per host or inside each service (~130 MB RSS for the Datadog Agent)</span></div>
-            <div data-dc-tpl="1424" data-label="Perf Sentinel" style="padding: 16px 18px; font-size: 14px; color: var(--text); font-weight: 500;"><span class="sc-interp">One daemon for the whole fleet, 17 MB idle, then sized by the findings it retains</span></div>
+            <div data-dc-tpl="1424" data-label="Perf Sentinel" style="padding: 16px 18px; font-size: 14px; color: var(--text); font-weight: 500;"><span class="sc-interp">One daemon for the whole fleet, 23 MB idle, then sized by the findings it retains</span></div>
           </div>
         
           <div data-dc-tpl="1421" data-cmp-row="" style="display: grid; grid-template-columns: 1.4fr 1fr 1fr; border-bottom: 1px solid var(--border); align-items: center;">
@@ -787,7 +787,7 @@ shop/src/main/java/acme/cart/CartItemRepository.java:31</pre>
         
           <div data-dc-tpl="1421" data-cmp-row="" style="display: grid; grid-template-columns: 1.4fr 1fr 1fr; border-bottom: 1px solid var(--border); align-items: center;">
             <div data-dc-tpl="1422" style="padding: 16px 22px; font-size: 15px; font-weight: 500; color: var(--text);"><span class="sc-interp">N+1 SQL &amp; HTTP detection</span></div>
-            <div data-dc-tpl="1423" data-label="Typical commercial APM" style="padding: 16px 18px; font-size: 14px; color: var(--text-2);"><span class="sc-interp">Yes, agent-bound</span></div>
+            <div data-dc-tpl="1423" data-label="Typical commercial APM" style="padding: 16px 18px; font-size: 14px; color: var(--text-2);"><span class="sc-interp">Depends on the tool</span></div>
             <div data-dc-tpl="1424" data-label="Perf Sentinel" style="padding: 16px 18px; font-size: 14px; color: var(--text); font-weight: 500;"><span class="sc-interp">Yes, protocol-level</span></div>
           </div>
         
@@ -822,8 +822,8 @@ shop/src/main/java/acme/cart/CartItemRepository.java:31</pre>
           </div>
         
       </div>
-      <p data-dc-tpl="1425" data-depth-only="det" style="margin: 16px 0px 0px; font-size: 13px; color: var(--text-2); max-width: 72ch;"><span class="sc-interp">‘Typical commercial APM’: agent-based SaaS tools such as Datadog and New Relic, varying by product. The agent figure, published by Datadog for Agent 7.34, excludes the per-service tracer, as Perf Sentinel’s excludes the OTel instrumentation it reads. Not a full APM: it runs alongside an observability suite, not instead of it. Per-tool comparison (Sentry, Hypersistence, Digma, Pyroscope, OTJAE) in the docs.</span></p><p data-dc-tpl="1426" data-depth-only="ess" style="margin: 16px 0px 0px; font-size: 13px; color: var(--text-2); max-width: 72ch;"><span class="sc-interp">‘Typical commercial APM’: agent-based SaaS tools such as Datadog and New Relic. Perf Sentinel runs alongside an observability suite, not instead of it.</span></p>
-      <div data-dc-tpl="1427" data-links="" style="margin-top: 14px;"><a data-dc-tpl="1428" data-plain="" href="/guide#compare" class="scp4" style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="1429" data-ltext=""><span class="sc-interp">Full comparison in the guide</span></span><span data-dc-tpl="1430" data-arrow=""> →</span></a>
+      <p data-dc-tpl="1425" data-depth-only="det" style="margin: 16px 0px 0px; font-size: 13px; color: var(--text-2); max-width: 72ch;"><span class="sc-interp">‘Typical commercial APM’: agent-based SaaS tools such as Datadog and New Relic, varying by product. The agent figure, published by Datadog for Agent 7.34, excludes the per-service tracer, as Perf Sentinel’s excludes the OTel instrumentation it reads. Not a full APM: it runs alongside an observability suite, not instead of it. The per-tool comparison has its own page.</span></p><p data-dc-tpl="1426" data-depth-only="ess" style="margin: 16px 0px 0px; font-size: 13px; color: var(--text-2); max-width: 72ch;"><span class="sc-interp">‘Typical commercial APM’: agent-based SaaS tools such as Datadog and New Relic. Perf Sentinel runs alongside an observability suite, not instead of it.</span></p>
+      <div data-dc-tpl="1427" data-links="" style="margin-top: 14px;"><a data-dc-tpl="1428" data-plain="" href="/comparison" class="scp4" style="display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="1429" data-ltext=""><span class="sc-interp">Full comparison, tool by tool</span></span><span data-dc-tpl="1430" data-arrow=""> →</span></a>
       </div>
         <div data-dc-tpl="1435" style="margin-top: 30px; background: var(--surface); border: 1px solid color-mix(in srgb,var(--coral) 38%,transparent); border-radius: 14px; padding: 22px 26px;">
           <h3 data-dc-tpl="1436" style="margin: 0px; font-size: 18.5px; font-weight: 600; color: var(--coral);"><span class="sc-interp">What Perf Sentinel is not</span></h3>
@@ -1044,9 +1044,9 @@ shop/src/main/java/acme/cart/CartItemRepository.java:31</pre>
           <div data-dc-tpl="1677" style="display: flex; flex-direction: column; gap: 9px; font-size: 14px; color: var(--text-2);">
             <a data-dc-tpl="1678" href="/#detection" data-tech-only="" class="scp9"><span class="sc-interp">Detection</span></a>
             <a data-dc-tpl="1679" href="/#modes" data-tech-only="" class="scp9"><span class="sc-interp">Deploy</span></a>
-            <a data-dc-tpl="1680" href="/#perf" data-tech-only="" class="scp9"><span class="sc-interp">Performance</span></a>
+            <a data-dc-tpl="1680" href="/performance" data-tech-only="" class="scp9"><span class="sc-interp">Performance</span></a>
             <a data-dc-tpl="1681" href="/#greenops" class="scp9"><span class="sc-interp">GreenOps</span></a>
-            <a data-dc-tpl="1682" href="/#comparatif" class="scp9"><span class="sc-interp">Comparison</span></a>
+            <a data-dc-tpl="1682" href="/comparison" class="scp9"><span class="sc-interp">Comparison</span></a>
             <a data-dc-tpl="1683" href="/technologies" class="scp9"><span class="sc-interp">Supported technologies</span></a>
           </div>
         </div>
@@ -2018,7 +2018,7 @@ shop/src/main/java/acme/cart/CartItemRepository.java:31</pre>
           </div>
         </sc-for>
       </div>
-      <a data-plain href="{{ guideBase }}#perf" style="display:inline-flex;align-items:center;gap:7px;margin-top:18px;font-size:14px;font-weight:600;color:var(--rust)" style-hover="gap:11px"><span data-ltext>{{ perfMore }}</span><span data-arrow> →</span></a>
+      <a data-plain href="{{ perfHref }}" style="display:inline-flex;align-items:center;gap:7px;margin-top:18px;font-size:14px;font-weight:600;color:var(--rust)" style-hover="gap:11px"><span data-ltext>{{ perfMore }}</span><span data-arrow> →</span></a>
     </section>
 
     <!-- HUB -->
@@ -2245,7 +2245,7 @@ shop/src/main/java/acme/cart/CartItemRepository.java:31</pre>
         </sc-for>
       </div>
       <p style="margin:16px 0 0;font-size:13px;color:var(--text-2);max-width:72ch" data-depth-only="det">{{ cmpFoot }}</p><p style="margin:16px 0 0;font-size:13px;color:var(--text-2);max-width:72ch" data-depth-only="ess">{{ cmpFootEss }}</p>
-      <div data-links="" style="margin-top:14px"><a data-plain href="{{ guideBase }}#compare" style="display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--accent-strong)" style-hover="gap:11px"><span data-ltext>{{ cmpMore }}</span><span data-arrow> →</span></a>
+      <div data-links="" style="margin-top:14px"><a data-plain href="{{ cmpHref }}" style="display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--accent-strong)" style-hover="gap:11px"><span data-ltext>{{ cmpMore }}</span><span data-arrow> →</span></a>
       <sc-if value="{{ supplyMore }}"><a data-plain href="{{ guideBase }}#supply" style="display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--accent-strong)" style-hover="gap:11px"><span data-ltext>{{ supplyMore }}</span><span data-arrow> →</span></a></sc-if></div>
         <div style="margin-top:30px;background:var(--surface);border:1px solid color-mix(in srgb,var(--coral) 38%,transparent);border-radius:14px;padding:22px 26px">
           <h3 style="margin:0;font-size:18.5px;font-weight:600;color:var(--coral)">{{ cpNotTitle }}</h3>
@@ -2409,9 +2409,9 @@ shop/src/main/java/acme/cart/CartItemRepository.java:31</pre>
           <div style="display:flex;flex-direction:column;gap:9px;font-size:14px;color:var(--text-2)">
             <a href="{{ homeBase }}#detection" data-tech-only="" style-hover="color:var(--accent)">{{ navDetection }}</a>
             <a href="{{ homeBase }}#modes" data-tech-only="" style-hover="color:var(--accent)">{{ navExecution }}</a>
-            <a href="{{ homeBase }}#perf" data-tech-only="" style-hover="color:var(--accent)">{{ navPerf }}</a>
+            <a href="{{ perfHref }}" data-tech-only="" style-hover="color:var(--accent)">{{ navPerf }}</a>
             <a href="{{ homeBase }}#greenops" style-hover="color:var(--accent)">{{ navGreenops }}</a>
-            <a href="{{ homeBase }}#comparatif" style-hover="color:var(--accent)">{{ navComparison }}</a>
+            <a href="{{ cmpHref }}" style-hover="color:var(--accent)">{{ navComparison }}</a>
             <a href="{{ techHref }}" style-hover="color:var(--accent)">{{ ftTech }}</a>
           </div>
         </div>
@@ -2660,7 +2660,7 @@ class Component extends DCLogic {
           { cap: 'Score d’efficacité et de gaspillage', apm: 'Non', ps: 'Intégré' },
           { cap: 'Licence et hébergement', apm: 'SaaS propriétaire, à l’usage', ps: 'Open source, auto-hébergeable' },
         ],
-        cmpFoot: '« Outil commercial type » désigne les solutions SaaS à base d’agent (Datadog, New Relic, etc.). Perf Sentinel ne les remplace pas, il s’y ajoute pour la détection du gaspillage et le volet carbone. Le comparatif détaillé par outil figure dans la documentation.',
+        cmpFoot: '« Outil commercial type » désigne les solutions SaaS à base d’agent (Datadog, New Relic, etc.). Perf Sentinel ne les remplace pas, il s’y ajoute pour la détection du gaspillage et le volet carbone. Le comparatif détaillé par outil a sa propre page.',
         cpNotTitle: 'Ce que Perf Sentinel n’est pas',
         cpNot: [
           { lead: 'Pas un outil de supervision complet.', body: 'Pas de tableaux de bord temps réel ni d’alertes. Il cible le gaspillage, en amont des mises en production ou en analyse après coup.' },
@@ -2724,7 +2724,7 @@ class Component extends DCLogic {
           { cap: 'Efficiency and waste score', apm: 'No', ps: 'Built-in' },
           { cap: 'License and hosting', apm: 'Proprietary SaaS, usage-based', ps: 'Open source, self-hostable' },
         ],
-        cmpFoot: '“Typical commercial tool” refers to agent-based SaaS solutions (Datadog, New Relic, and the like). Perf Sentinel does not replace them. It adds waste detection and the carbon angle alongside. The full per-tool comparison is in the documentation.',
+        cmpFoot: '“Typical commercial tool” refers to agent-based SaaS solutions (Datadog, New Relic, and the like). Perf Sentinel does not replace them. It adds waste detection and the carbon angle alongside. The full per-tool comparison has its own page.',
         cpNotTitle: 'What Perf Sentinel is not',
         cpNot: [
           { lead: 'Not a full monitoring suite.', body: 'No real-time dashboards or alerts. It targets waste, ahead of releases or in after-the-fact analysis.' },
@@ -2840,7 +2840,7 @@ class Component extends DCLogic {
           ctaText: 'Faites lancer Perf Sentinel par votre équipe technique sur une application : vous obtenez ses requêtes évitables et leur estimation en énergie et en carbone. La démo en direct montre le rapport sans rien installer.',
           ctaEndA: 'Ouvrir la démo en direct', ctaEndAHref: '/exemple/dashboard', ctaEndB: 'Transmettre la page technique à votre équipe', ctaEndBHref: '/fr/?profile=tech',
           proofCalls: 'Exemple de la démo : 12 appels pour afficher un panier, 1 suffit',
-          cmpFoot: '« Outil commercial type » désigne les solutions SaaS à base d’agent (Datadog, New Relic, etc.), facturées par hôte, par utilisateur ou par volume de données, et installées sur chaque serveur. Perf Sentinel ne les remplace pas, il s’y ajoute sans abonnement ni coût qui grandit avec le trafic. Le comparatif détaillé par outil figure dans la documentation.',
+          cmpFoot: '« Outil commercial type » désigne les solutions SaaS à base d’agent (Datadog, New Relic, etc.), facturées par hôte, par utilisateur ou par volume de données, et installées sur chaque serveur. Perf Sentinel ne les remplace pas, il s’y ajoute sans abonnement ni coût qui grandit avec le trafic. Le comparatif détaillé par outil a sa propre page.',
           goNoteB: ', possible quand l’outil tourne en continu sur vos serveurs, rend l’énergie (E) plus fidèle. Au-delà du carbone, chaque requête évitable supprimée réduit la charge sur vos serveurs : le même décompte d’opérations éclaire les arbitrages de coût d’infrastructure, sans prétendre chiffrer votre facture.',
         },
         legal: {
@@ -2885,7 +2885,7 @@ class Component extends DCLogic {
           smpT: '',
           proofChipsAria: 'En bref', proofChips: [{ t: 'Binaire auto-hébergé' }, { t: 'AGPL-3.0' }, { t: 'SBOM SPDX à chaque version' }, { t: 'Provenance attestée (Sigstore)' }, { t: 'Tags de release signés' }, { t: 'Sans SaaS' }],
           cmpT1: 'Léger, ouvert, et ', cmpWCarbon: 'auditable',
-          cmpFoot: '« Outil commercial type » désigne les solutions SaaS propriétaires à base d’agent (Datadog, New Relic, etc.). Perf Sentinel est sous licence AGPL-3.0, auto-hébergeable, avec des binaires à provenance attestée et vérifiable, les points qu’une revue de sécurité ou fournisseur vérifie en général. Le comparatif détaillé par outil figure dans la documentation.',
+          cmpFoot: '« Outil commercial type » désigne les solutions SaaS propriétaires à base d’agent (Datadog, New Relic, etc.). Perf Sentinel est sous licence AGPL-3.0, auto-hébergeable, avec des binaires à provenance attestée et vérifiable, les points qu’une revue de sécurité ou fournisseur vérifie en général. Le comparatif détaillé par outil a sa propre page.',
           supplyMore: 'Provenance, SBOM et audits dans le guide',
         },
       },
@@ -2937,7 +2937,7 @@ class Component extends DCLogic {
           ctaText: 'Have your tech team run Perf Sentinel on one application: you get its avoidable queries and their energy and carbon estimate. The live demo shows the report with nothing to install.',
           ctaEndA: 'Open the live demo', ctaEndAHref: '/exemple/dashboard', ctaEndB: 'Send the technical page to your team', ctaEndBHref: '/?profile=tech',
           proofCalls: 'Demo example: 12 calls to show one cart, 1 is enough',
-          cmpFoot: '“Typical commercial tool” refers to agent-based SaaS solutions (Datadog, New Relic, and the like), priced per host, per user or by data volume, and installed on every server. Perf Sentinel does not replace them. It runs alongside, without a subscription or a cost that grows with traffic. The full per-tool comparison is in the documentation.',
+          cmpFoot: '“Typical commercial tool” refers to agent-based SaaS solutions (Datadog, New Relic, and the like), priced per host, per user or by data volume, and installed on every server. Perf Sentinel does not replace them. It runs alongside, without a subscription or a cost that grows with traffic. The full per-tool comparison has its own page.',
           goNoteB: ', possible when the tool runs continuously on your servers, makes the energy (E) more accurate. Beyond carbon, every avoidable query removed cuts the load on your servers: the same operation count informs infrastructure-cost trade-offs, without claiming to price your bill.',
         },
         legal: {
@@ -2982,7 +2982,7 @@ class Component extends DCLogic {
           smpT: '',
           proofChipsAria: 'At a glance', proofChips: [{ t: 'Self-hosted binary' }, { t: 'AGPL-3.0' }, { t: 'SPDX SBOM with every release' }, { t: 'Attested provenance (Sigstore)' }, { t: 'Signed release tags' }, { t: 'No SaaS' }],
           cmpT1: 'Light, open, and ', cmpWCarbon: 'auditable',
-          cmpFoot: '“Typical commercial tool” refers to proprietary agent-based SaaS solutions (Datadog, New Relic, and the like). Perf Sentinel is AGPL-3.0, self-hostable, with binaries of attested and verifiable provenance, the points a security or vendor review usually checks. The full per-tool comparison is in the documentation.',
+          cmpFoot: '“Typical commercial tool” refers to proprietary agent-based SaaS solutions (Datadog, New Relic, and the like). Perf Sentinel is AGPL-3.0, self-hostable, with binaries of attested and verifiable provenance, the points a security or vendor review usually checks. The full per-tool comparison has its own page.',
           supplyMore: 'Provenance, SBOM and audits in the guide',
         },
       },
@@ -3071,7 +3071,7 @@ class Component extends DCLogic {
         carbonBuPoints: [{ t: 'Observes the real application, query by query.' }, { t: 'Translates each operation into energy then carbon, following the SCI method.' }, { t: 'Pinpoints avoidable waste and its cost.' }],
         carbonBuResultA: 'A quantified hotspot, ', carbonBuResultB: 'attributable to the code', carbonBuResultC: ' and ', carbonBuResultD: 'directly actionable',
         goMore: 'GreenOps metrics in the guide', goEnergy: 'Energy & carbon, in plain language',
-        cmpMore: 'Full comparison in the guide',
+        cmpMore: 'Full comparison, tool by tool',
         cpNotTitle: 'What Perf Sentinel is not',
         cpNot: [
           { lead: 'Not a full APM replacement.', body: 'It has no RUM, no log aggregation and no alerting UI, which Datadog, New Relic and Sentry cover.' },
@@ -3151,13 +3151,13 @@ class Component extends DCLogic {
         navPerf: 'Performance',
         perfEyebrow: '// built in rust',
         perfT1: 'A single ', perfWRust: 'Rust', perfT2: ' binary, measured',
-        perfIntro: 'The figures below time the analysis pipeline alone (on one thread, on synthetic datasets), so they isolate pipeline cost, not end-to-end throughput. Since 0.56.0, batch analysis spreads over the available cores.',
+        perfIntro: 'Throughput and latency time the analysis pipeline alone, on one thread and synthetic data. They were measured in June 2026 on version 0.8.5 and isolate pipeline cost, not end-to-end throughput. Since 0.56.0, batch analysis spreads over the available cores.',
         perfBadgeTpl: 'Rust ≥ {v} (MSRV)', hubBadgeTpl: '.NET SDK {v}',
-        perfMore: 'Full benchmarks in the docs', modesMore: 'Deployment in depth in the guide', modesCi: 'GitHub Actions, GitLab CI and Jenkins templates',
+        perfMore: 'Throughput, memory and ClickHouse in detail', modesMore: 'Deployment in depth in the guide', modesCi: 'GitHub Actions, GitLab CI and Jenkins templates',
         perfStats: [
-          { icon: 'gauge', value: '576k–\u20601.2M', label: 'events/s, pipeline throughput (GCP c3-standard-8 x86 to M4 Pro)' },
+          { icon: 'gauge', value: '576k–\u20601.3M', label: 'events/s, pipeline throughput (GCP c3-standard-8 x86 to M4 Pro)' },
           { icon: 'timer', value: '0.8–\u20601.9\u00a0µs', label: 'per event, p50 to p99' },
-          { icon: 'memory', value: '17\u00a0MB →\u00a01.26\u00a0GB', label: 'daemon RSS: idle, then production peak, with 20 times the default finding pairs and 3 days of detection history' },
+          { icon: 'memory', value: '23\u00a0MB →\u00a01.26\u00a0GB', label: 'daemon RSS: idle, then the highest reading of one production, with 20 times the default finding pairs and 3 days of detection history' },
           { icon: 'package', value: 'Rust 2024', label: 'with a static musl binary and a FROM scratch image' },
         ],
         mesEyebrow: '// measurement sources',
@@ -3194,16 +3194,16 @@ class Component extends DCLogic {
         cmpT1: 'Lightweight, agnostic, CI-native, ', cmpWCarbon: 'carbon-aware',
         cmpHCap: 'Capability', cmpHApm: 'Typical commercial APM',
         compare: [
-          { cap: 'Runtime footprint', apm: 'Agent per host or inside each service (~130 MB RSS for the Datadog Agent)', ps: 'One daemon for the whole fleet, 17 MB idle, then sized by the findings it retains' },
+          { cap: 'Runtime footprint', apm: 'Agent per host or inside each service (~130 MB RSS for the Datadog Agent)', ps: 'One daemon for the whole fleet, 23 MB idle, then sized by the findings it retains' },
           { cap: 'Language coverage', apm: 'Per-language agents or SDK', ps: 'Any OTel-instrumented runtime' },
-          { cap: 'N+1 SQL & HTTP detection', apm: 'Yes, agent-bound', ps: 'Yes, protocol-level' },
+          { cap: 'N+1 SQL & HTTP detection', apm: 'Depends on the tool', ps: 'Yes, protocol-level' },
           { cap: 'Cross-service correlation', apm: 'Yes', ps: 'Yes, via trace ID' },
           { cap: 'Native CI quality gate', apm: 'No gate on trace anti-patterns', ps: 'Yes, exit 1 on threshold' },
           { cap: 'GreenOps score (IIS, waste ratio)', apm: 'No', ps: 'Built-in' },
           { cap: 'Per-span carbon attribution', apm: 'No', ps: 'Yes (SCI-aligned, directional)' },
           { cap: 'License & hosting', apm: 'Proprietary SaaS, usage-based', ps: 'AGPL-3.0, fully self-hostable' },
         ],
-        cmpFoot: "‘Typical commercial APM’: agent-based SaaS tools such as Datadog and New Relic, varying by product. The agent figure, published by Datadog for Agent 7.34, excludes the per-service tracer, as Perf Sentinel’s excludes the OTel instrumentation it reads. Not a full APM: it runs alongside an observability suite, not instead of it. Per-tool comparison (Sentry, Hypersistence, Digma, Pyroscope, OTJAE) in the docs.",
+        cmpFoot: "‘Typical commercial APM’: agent-based SaaS tools such as Datadog and New Relic, varying by product. The agent figure, published by Datadog for Agent 7.34, excludes the per-service tracer, as Perf Sentinel’s excludes the OTel instrumentation it reads. Not a full APM: it runs alongside an observability suite, not instead of it. The per-tool comparison has its own page.",
         ctaTitle: 'Put the sentinel in your pipeline',
         ctaText: 'Built-in demo with nothing to install on the app side, then a quality gate on captured traces or an OTLP daemon beside your tracing.',
         demoCmt1: 'terminal report', demoCmt2: 'interactive TUI', demoCmt3: 'HTML dashboard',
@@ -3306,7 +3306,7 @@ class Component extends DCLogic {
         carbonBuPoints: [{ t: 'Observe l’application réelle, requête par requête.' }, { t: 'Traduit chaque traitement en énergie puis en carbone, selon la méthode SCI.' }, { t: 'Pointe les gaspillages évitables et leur coût.' }],
         carbonBuResultA: 'Gisement chiffré, ', carbonBuResultB: 'attribuable au code', carbonBuResultC: ' et ', carbonBuResultD: 'directement actionnable',
         goMore: 'Métriques GreenOps dans le guide', goEnergy: 'Énergie et carbone, vulgarisés',
-        cmpMore: 'Comparatif complet dans le guide',
+        cmpMore: 'Comparatif complet, solution par solution',
         cpNotTitle: 'Ce que Perf Sentinel n\u2019est pas',
         cpNot: [
           { lead: 'Pas un remplacement d’APM complet.', body: 'L’outil n’a ni RUM, ni agrégation de logs, ni interface d’alerting, que Datadog, New Relic et Sentry couvrent.' },
@@ -3386,13 +3386,13 @@ class Component extends DCLogic {
         navPerf: 'Performance',
         perfEyebrow: '// écrit en rust',
         perfT1: 'Un mono-binaire ', perfWRust: 'Rust', perfT2: ', mesuré',
-        perfIntro: 'Les chiffres ci-dessous chronomètrent le pipeline d\u2019analyse seul (sur un seul fil, sur jeux de données synthétiques) : ils isolent le coût du pipeline, pas un débit de bout en bout. Depuis la 0.56.0, l\u2019analyse batch se répartit sur les cœurs disponibles.',
+        perfIntro: 'Le débit et la latence chronomètrent le pipeline d\u2019analyse seul, sur un seul fil et des données synthétiques. Mesurés en juin 2026 sur la version 0.8.5, ils isolent le coût du pipeline, pas un débit de bout en bout. Depuis la 0.56.0, l\u2019analyse batch se répartit sur les cœurs disponibles.',
         perfBadgeTpl: 'Rust ≥ {v} (MSRV)', hubBadgeTpl: 'SDK .NET {v}',
-        perfMore: 'Benchmarks détaillés dans la doc', modesMore: 'Déploiement en détail dans le guide', modesCi: 'Modèles GitHub Actions, GitLab CI et Jenkins',
+        perfMore: 'Débit, mémoire et ClickHouse en détail', modesMore: 'Déploiement en détail dans le guide', modesCi: 'Modèles GitHub Actions, GitLab CI et Jenkins',
         perfStats: [
-          { icon: 'gauge', value: '576k–\u20601.2M', label: 'évts/s, débit pipeline (GCP c3-standard-8 x86 à M4 Pro)' },
-          { icon: 'timer', value: '0.8–\u20601.9\u00a0µs', label: 'par évènement, p50 à p99' },
-          { icon: 'memory', value: '17\u00a0Mo →\u00a01,26\u00a0Go', label: 'RSS du daemon : au repos, puis pic en production, avec 20 fois les paires de findings par défaut et 3 jours d’historique des détections' },
+          { icon: 'gauge', value: '576k–\u20601,3M', label: 'évts/s, débit pipeline (GCP c3-standard-8 x86 à M4 Pro)' },
+          { icon: 'timer', value: '0,8–\u20601,9\u00a0µs', label: 'par évènement, p50 à p99' },
+          { icon: 'memory', value: '23\u00a0Mo →\u00a01,26\u00a0Go', label: 'RSS du daemon : au repos, puis le plus haut relevé d’une production, avec 20 fois les paires de findings par défaut et 3 jours d’historique des détections' },
           { icon: 'package', value: 'Rust 2024', label: 'avec binaire statique musl et image FROM scratch' },
         ],
         mesEyebrow: '// sources de mesure',
@@ -3429,16 +3429,16 @@ class Component extends DCLogic {
         cmpT1: 'Léger, agnostique, CI-natif, ', cmpWCarbon: 'carbon-aware',
         cmpHCap: 'Capacité', cmpHApm: 'APM commercial type',
         compare: [
-          { cap: 'Empreinte runtime', apm: 'Agent par hôte ou dans chaque service (~130 Mo RSS pour l\u2019Agent Datadog)', ps: 'Un seul daemon pour toute la flotte, 17 Mo au repos, puis selon les findings retenus' },
+          { cap: 'Empreinte runtime', apm: 'Agent par hôte ou dans chaque service (~130 Mo RSS pour l\u2019Agent Datadog)', ps: 'Un seul daemon pour toute la flotte, 23 Mo au repos, puis selon les findings retenus' },
           { cap: 'Couverture langages', apm: 'Agents par langage ou SDK', ps: 'Tout runtime instrumenté OTel' },
-          { cap: 'Détection N+1 SQL & HTTP', apm: 'Oui, liée à l\u2019agent', ps: 'Oui, au niveau protocole' },
+          { cap: 'Détection N+1 SQL & HTTP', apm: 'Selon l\u2019outil', ps: 'Oui, au niveau protocole' },
           { cap: 'Corrélation cross-service', apm: 'Oui', ps: 'Oui, via trace ID' },
           { cap: 'Quality gate CI natif', apm: 'Pas de gate sur les anti-patterns de traces', ps: 'Oui, exit 1 sur seuil' },
           { cap: 'Score GreenOps (IIS, gaspillage)', apm: 'Non', ps: 'Intégré' },
           { cap: 'Attribution carbone par span', apm: 'Non', ps: 'Oui (aligné SCI, directionnel)' },
           { cap: 'Licence & hébergement', apm: 'SaaS propriétaire, à l\u2019usage', ps: 'AGPL-3.0, auto-hébergeable' },
         ],
-        cmpFoot: '« APM commercial type » : outils SaaS à agent, variables selon le produit, comme Datadog ou New Relic. Le chiffre d’agent, publié par Datadog pour l’Agent 7.34, exclut le traceur par service, comme celui de Perf Sentinel exclut l’instrumentation OTel qu’il lit. Pas un APM complet : il s’adosse à une suite d’observabilité sans la remplacer. Comparatif par outil (Sentry, Hypersistence, Digma, Pyroscope, OTJAE) dans la doc.',
+        cmpFoot: '« APM commercial type » : outils SaaS à agent, variables selon le produit, comme Datadog ou New Relic. Le chiffre d’agent, publié par Datadog pour l’Agent 7.34, exclut le traceur par service, comme celui de Perf Sentinel exclut l’instrumentation OTel qu’il lit. Pas un APM complet : il s’adosse à une suite d’observabilité sans la remplacer. Le comparatif par outil a sa propre page.',
         ctaTitle: 'Posez la sentinelle dans votre pipeline',
         ctaText: 'Démo intégrée sans rien installer côté apps, puis quality gate sur traces capturées ou daemon OTLP à côté de votre tracing.',
         demoCmt1: 'rapport terminal', demoCmt2: 'TUI interactif', demoCmt3: 'dashboard HTML',
@@ -3664,7 +3664,7 @@ class Component extends DCLogic {
       carbonBuEyebrow: t.carbonBuEyebrow, carbonBuTitle: t.carbonBuTitle, carbonBuPoints: t.carbonBuPoints, carbonBuResultA: t.carbonBuResultA, carbonBuResultB: t.carbonBuResultB, carbonBuResultC: t.carbonBuResultC, carbonBuResultD: t.carbonBuResultD,
       modEyebrow: t.modEyebrow, modTitle: t.modTitle, modCols: t.modCols, modSrc: t.modSrc, modSrcList: t.modSrcList, modFlow: t.modFlow,
       navPerf: t.navPerf, perfEyebrow: t.perfEyebrow, perfT1: t.perfT1, perfWRust: t.perfWRust, perfT2: t.perfT2, perfIntro: t.perfIntro, perfBadge: t.perfBadgeTpl.replace('{v}', this.state.rustVersion || '1.100.1'), perfStats: t.perfStats,
-      perfMore: t.perfMore, modesMore: t.modesMore, modesCi: t.modesCi,
+      perfMore: t.perfMore, perfHref: lang === 'fr' ? '/fr/performance' : '/performance', cmpHref: lang === 'fr' ? '/fr/comparison' : '/comparison', modesMore: t.modesMore, modesCi: t.modesCi,
       goEqAria: t.goEqAria, goEqTotal: t.goEqTotal, goEqET: t.goEqET, goEqES: t.goEqES, goEqIT: t.goEqIT, goEqIS: t.goEqIS, goEqMT: t.goEqMT, goEqMS: t.goEqMS, goEqLo: t.goEqLo, goEqMid: t.goEqMid, goEqHi: t.goEqHi, goEqBounds: t.goEqBounds, goEqAvLabel: t.goEqAvLabel, goEqAvText: t.goEqAvText,
       lgcAria: t.lgcAria || '', lgcSteps: t.lgcSteps || [], lgcScope: t.lgcScope || '',
       proofAvT: t.proofAvT || '', proofAvS: t.proofAvS || '', proofEq: t.proofEq || '', proofFoot: t.proofFoot || '', proofCalls: t.proofCalls || '', proofChipsAria: t.proofChipsAria || '', proofChips: t.proofChips || [],

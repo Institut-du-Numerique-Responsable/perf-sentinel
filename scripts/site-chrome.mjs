@@ -27,6 +27,8 @@ export const HOME_HREF = { fr: '/fr/', en: '/' };
 export const GUIDE_HREF = { fr: '/fr/guide', en: '/guide' };
 const TECH_HREF = { fr: '/fr/technologies', en: '/technologies' };
 const WHO_HREF = { fr: '/fr/references', en: '/references' };
+const PERF_HREF = { fr: '/fr/performance', en: '/performance' };
+const CMP_HREF = { fr: '/fr/comparison', en: '/comparison' };
 const SRC_HREF = { fr: '/fr/sources', en: '/sources' };
 const CONTRIB_HREF = 'https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/CONTRIBUTING.md#what-to-contribute-by-difficulty';
 const HOME = { fr: 'Accueil', en: 'Home' };
@@ -66,7 +68,7 @@ export function footer(lang) {
   return `<footer style="border-top:1px solid var(--border);background:var(--surface-2)"><div style="max-width:1120px;margin:0 auto;padding:48px 28px 36px">` +
     `<div data-grid="ftcols" style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px">` +
     `<div><img data-logo="light" src="/assets/logo-h-light.svg" alt="perf sentinel" style="height:40px;width:auto"><img data-logo="dark" src="/assets/logo-h-dark.svg" alt="perf sentinel" style="height:40px;width:auto"><p style="margin:16px 0 0;font-size:13.5px;color:var(--text-2);max-width:240px;line-height:1.55">${f.tagline}</p></div>` +
-    col(f.product, [[HOME_HREF[lang] + '#detection', f.detection], [HOME_HREF[lang] + '#modes', f.execution], [HOME_HREF[lang] + '#perf', f.perf], [HOME_HREF[lang] + '#greenops', f.greenops], [HOME_HREF[lang] + '#comparatif', f.comparison], [TECH_HREF[lang], f.tech]]) +
+    col(f.product, [[HOME_HREF[lang] + '#detection', f.detection], [HOME_HREF[lang] + '#modes', f.execution], [PERF_HREF[lang], f.perf], [HOME_HREF[lang] + '#greenops', f.greenops], [CMP_HREF[lang], f.comparison], [TECH_HREF[lang], f.tech]]) +
     col(f.docs, [[GUIDE_HREF[lang] + '#quickstart', f.quickstart], [GUIDE_HREF[lang] + '#cli', f.cli], [GUIDE_HREF[lang] + '#config', f.config], [GUIDE_HREF[lang] + '#metrics', f.method], [SRC_HREF[lang], f.sources]]) +
     col(f.project, [['https://github.com/Institut-du-Numerique-Responsable/perf-sentinel', 'GitHub'], ['https://crates.io/crates/perf-sentinel', 'crates.io'], ['https://docs.rs/perf-sentinel-core', 'docs.rs'], [HOME_HREF[lang] + '#license', f.license], [HOME_HREF[lang] + '#security', f.security], [WHO_HREF[lang], f.who], [CONTRIB_HREF, f.contrib]]) +
     `</div>` +

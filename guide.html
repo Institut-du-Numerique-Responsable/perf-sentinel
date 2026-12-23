@@ -528,477 +528,230 @@
       
       <section data-dc-tpl="218" style="padding-top: 54px;">
         <h2 data-dc-tpl="219" style="margin: 0px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.015em; color: var(--text);"><span class="sc-interp">Performance</span></h2>
-        <p data-dc-tpl="220" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 680px;"><span class="sc-interp"><code class="dc-cmd">perf-sentinel bench</code> times the analysis pipeline only (normalize → correlate → detect → score), on one thread, on synthetic datasets: the pure pipeline cost, not end-to-end throughput nor a daemon-under-load benchmark.</span></p>
-        <div data-dc-tpl="221" style="margin-top: 22px; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px;">
-          <div data-dc-tpl="222" class="ps-gt" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; font-size: 13.5px;">
-            
-              <div data-dc-tpl="224" style="background: var(--surface-2); padding: 11px 16px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">Dataset (44,043 synthetic events)</span></div>
-            
-              <div data-dc-tpl="224" style="background: var(--surface-2); padding: 11px 16px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">Platform</span></div>
-            
-              <div data-dc-tpl="224" style="background: var(--surface-2); padding: 11px 16px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">Pipeline throughput</span></div>
-            
-              <div data-dc-tpl="224" style="background: var(--surface-2); padding: 11px 16px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">p50 / p99 per event</span></div>
-            
-            
-              <div data-dc-tpl="226" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text);"><span class="sc-interp">Repeated pattern</span></div>
-              <div data-dc-tpl="227" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">x86 Xeon 8481C</span></div>
-              <div data-dc-tpl="228" style="padding: 11px 16px; border-bottom: 1px solid var(--border); font-family: &quot;JetBrains Mono&quot;, monospace; color: var(--accent-strong);"><span class="sc-interp">~576k evt/s</span></div>
-              <div data-dc-tpl="229" style="padding: 11px 16px; border-bottom: 1px solid var(--border); font-family: &quot;JetBrains Mono&quot;, monospace; color: var(--text-2);"><span class="sc-interp">1.72 / 1.88 µs</span></div>
-            
-              <div data-dc-tpl="226" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text);"><span class="sc-interp">Repeated pattern</span></div>
-              <div data-dc-tpl="227" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Apple M4 Pro</span></div>
-              <div data-dc-tpl="228" style="padding: 11px 16px; border-bottom: 1px solid var(--border); font-family: &quot;JetBrains Mono&quot;, monospace; color: var(--accent-strong);"><span class="sc-interp">~1.23M evt/s</span></div>
-              <div data-dc-tpl="229" style="padding: 11px 16px; border-bottom: 1px solid var(--border); font-family: &quot;JetBrains Mono&quot;, monospace; color: var(--text-2);"><span class="sc-interp">0.81 / 0.89 µs</span></div>
-            
-              <div data-dc-tpl="226" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text);"><span class="sc-interp">Varied SQL</span></div>
-              <div data-dc-tpl="227" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">x86 Xeon 8481C</span></div>
-              <div data-dc-tpl="228" style="padding: 11px 16px; border-bottom: 1px solid var(--border); font-family: &quot;JetBrains Mono&quot;, monospace; color: var(--accent-strong);"><span class="sc-interp">~640k evt/s</span></div>
-              <div data-dc-tpl="229" style="padding: 11px 16px; border-bottom: 1px solid var(--border); font-family: &quot;JetBrains Mono&quot;, monospace; color: var(--text-2);"><span class="sc-interp">1.54 / 1.69 µs</span></div>
-            
-              <div data-dc-tpl="226" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text);"><span class="sc-interp">Varied SQL</span></div>
-              <div data-dc-tpl="227" style="padding: 11px 16px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Apple M4 Pro</span></div>
-              <div data-dc-tpl="228" style="padding: 11px 16px; border-bottom: 1px solid var(--border); font-family: &quot;JetBrains Mono&quot;, monospace; color: var(--accent-strong);"><span class="sc-interp">~1.33M evt/s</span></div>
-              <div data-dc-tpl="229" style="padding: 11px 16px; border-bottom: 1px solid var(--border); font-family: &quot;JetBrains Mono&quot;, monospace; color: var(--text-2);"><span class="sc-interp">0.75 / 0.81 µs</span></div>
-            
-          </div>
-        </div>
-        <ul data-dc-tpl="230" style="margin: 14px 0px 0px; padding-left: 20px; font-size: 13.5px; color: var(--text-2); line-height: 1.6; max-width: 680px;"><li data-dc-tpl="232" style="margin: 3px 0px;"><span class="sc-interp">x86: GCP c3-standard-8 (Xeon 8481C @ 2.70 GHz, 8 vCPU), measured June 2026.</span></li><li data-dc-tpl="232" style="margin: 3px 0px;"><span class="sc-interp">M4: Mac mini M4 Pro (12 cores, 24 GB), measured 2026-06-08.</span></li></ul><p data-dc-tpl="233" style="margin: 16px 0px 0px; font-size: 13.5px; color: var(--text-2); line-height: 1.6; max-width: 680px;"><span class="sc-interp">Both measurements use release 0.8.5 (musl+mimalloc on x86, system allocator native on M4). The pipeline has changed since. With the native artifacts the M4 Pro sustains about 2.1× one 8481C vCPU (2.14× repeated, 2.08× varied). p50 / p99 are per-event latency over 10 iterations. Daemon memory: ~17 MB RSS at rest, peaking ~190 MB under a sustained ~1.0M evt/s ingestion load (down from 237 MB on 0.6.1, under the 250 MB ceiling). Those are lab figures with an empty findings ring, and they are not what you size a pod with: the memory note below has the production numbers. Rust edition 2024, rustc 1.96.0. Reproduce with <code class="dc-cmd">perf-sentinel bench --help</code>.</span></p>
-        
-          <details data-dc-tpl="235" style="margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
-            <summary data-dc-tpl="236" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">Bench methodology (clock scope, datasets)</span></summary>
-            <p data-dc-tpl="237" style="margin: 10px 0px 0px; font-size: 13.5px; color: var(--text-2); line-height: 1.6; white-space: pre-line;"><span class="sc-interp">File reads, JSON parsing and ingestion all happen before the clock starts, and input batches are cloned up front. The figures were taken on one thread. Since 0.56.0, batch analysis spreads over the available cores, and <code class="dc-cmd">RAYON_NUM_THREADS=1</code> brings back one thread. Both datasets are 44,043 synthetic events built by duplicating the demo fixture. One repeats the same pattern and the other uses random SQL per query. This isolates pipeline throughput but does not reflect real-production diversity.</span></p>
-          </details>
-        
-          <details data-dc-tpl="235" style="margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
-            <summary data-dc-tpl="236" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">Same-chip allocator breakdown</span></summary>
-            <p data-dc-tpl="237" style="margin: 10px 0px 0px; font-size: 13.5px; color: var(--text-2); line-height: 1.6; white-space: pre-line;"><span class="sc-interp">The x86 musl artifact links mimalloc while the macOS arm64 artifact uses the system allocator, so cross-platform binaries differ by allocator as well as ISA. On the same M4 Pro the musl+mimalloc build (the <code class="dc-cmd">linux/arm64</code> artifact in a Docker container) reaches ~1.39M / ~1.51M evt/s versus ~1.23M / ~1.33M native, about 13% faster, confirming the allocator as the main cause of higher Docker throughput. At equal build (both musl+mimalloc), the M4 Pro is ~2.4× the x86 8481C (2.41× repeated, 2.36× varied).</span></p>
-          </details>
-        
-          <details data-dc-tpl="235" style="margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
-            <summary data-dc-tpl="236" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">Memory: lab idle vs a production daemon</span></summary>
-            <p data-dc-tpl="237" style="margin: 10px 0px 0px; font-size: 13.5px; color: var(--text-2); line-height: 1.6; white-space: pre-line;"><span class="sc-interp">bench prints <code class="dc-cmd">rss_peak_bytes</code>, but that is dominated by the pre-cloned input batches (10 iterations × 44,043 events), not the daemon footprint, and it is not comparable across operating systems (current RSS from /proc on Linux, peak RSS via <code class="dc-cmd">getrusage</code> on macOS). Profiled separately on the same M4 Pro in a Docker Desktop <code class="dc-cmd">linux/arm64</code> VM, the daemon idles at ~17 MB in musl+mimalloc (~10 MB native, mimalloc trades a little RSS for allocator speed) and peaks ~190 MB under a sustained ~1.0M evt/s load, down from 237 MB on 0.6.1, under the 250 MB ceiling.
+        <p data-dc-tpl="220" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 680px;"><span class="sc-interp">The analysis pipeline handles 576,000 to 1.3 million events per second on one thread (0.8.5, June 2026, synthetic data). The daemon takes 23 MB idle, then its memory follows the findings it keeps: size a pod from <code class="dc-cmd">max_retained_findings</code>.</span></p>
+        <p data-dc-tpl="221" style="margin: 12px 0px 0px; font-size: 15.5px;"><a data-dc-tpl="222" data-plain="" href="/performance" style="font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="223" data-ltext=""><span class="sc-interp">Every figure, and the comparison with ClickHouse</span></span><span data-dc-tpl="224" data-arrow=""> →</span></a></p>
+      </section>
 
-A production daemon is a different shape. On a Kubernetes StatefulSet running 0.19.0 with <code class="dc-cmd">max_retained_findings = 100000</code>, <code class="dc-cmd">process_resident_memory_bytes</code> starts near 88 MB, climbs while the ring fills and then holds: over 7 days, a 980 MB median and a 1.2 GB p90 that is the day-to-day ceiling, with one excursion to 1.8 GB that decayed back over the following day, no restart and no OOM under a 2 GiB limit with a 1 GiB request. Ingestion throughput did not drive it (30 evt/s median, 520 evt/s p95, 2.1k evt/s peak). The retained findings did, at roughly 3 to 6 KB of RSS each depending on how much evidence a finding carries. Another production daemon, on 0.44.1 with the default findings retention, 20 times the default finding pairs (<code class="dc-cmd">max_tracked_pairs = 200000</code>) and 3 days of detection history (<code class="dc-cmd">[daemon.detections] retained_days = 3</code>), climbs in steps and peaks at 1.26 GiB: the step at UTC midnight comes from the detection history opening a new day. So size the pod from <code class="dc-cmd">max_retained_findings</code>, not from the idle figure: a few hundred MB at the 10000 default, 1 to 2 GB at 100000, and <code class="dc-cmd">0</code> hands the whole store back when the query API is off. Past the defaults, <code class="dc-cmd">max_tracked_pairs</code> and <code class="dc-cmd">[daemon.detections]</code> count too. Since 0.50.0, <code class="dc-cmd">[daemon.detections] max_signatures_per_day</code> caps rows, one per signature and grouping, and defaults to 50000 instead of 10000, so a fleet with many namespaces can hold more detection history in memory.</span></p>
-          </details>
-        
+      
+      <section data-dc-tpl="225" style="padding-top: 54px;">
+        <h2 data-dc-tpl="226" style="margin: 0px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.015em; color: var(--text);"><span class="sc-interp">How it compares</span></h2>
+        <p data-dc-tpl="227" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 680px;"><span class="sc-interp">Perf Sentinel’s niche: lightweight, protocol-agnostic, CI-native and carbon-aware, not a replacement for a full observability suite.</span></p>
+        <p data-dc-tpl="228" style="margin: 12px 0px 0px; font-size: 15.5px;"><a data-dc-tpl="229" data-plain="" href="/comparison" style="font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="230" data-ltext=""><span class="sc-interp">Full comparison, tool by tool</span></span><span data-dc-tpl="231" data-arrow=""> →</span></a></p>
+      </section>
+
+      
+      <section data-dc-tpl="232" style="padding-top: 54px;">
+        <h2 data-dc-tpl="233" style="margin: 0px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.015em; color: var(--text);"><span class="sc-interp">Acknowledging known findings</span></h2>
+        <p data-dc-tpl="234" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 680px; line-height: 1.65;"><span class="sc-interp">Drop a .perf-sentinel-acknowledgments.toml at your repo root to suppress findings the team has accepted: each gets a SHA-256 signature, and they are filtered from analyze / report / inspect / diff and don’t count toward the quality gate. Runtime acks against a live daemon are exposed via the ack CLI, the live HTML dashboard, the TUI, and the findings dashboard, whose Ack column opens the ack page of a PerfSentinelHub that relays to the daemon. An ack can say why: false positive, intentional or other, which the TUI, the HTML dashboard and the Hub ask for. The Hub’s engineering recap turns these into each detector’s observed precision among the acknowledged findings, with its interval, from 5 typed acks on.</span></p>
+        <a data-dc-tpl="235" data-plain="" href="/docs/ACK-WORKFLOW" class="scp3" style="display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="236" data-ltext=""><span class="sc-interp">Acknowledgment workflow</span></span><span data-dc-tpl="237" data-arrow=""> →</span></a>
       </section>
 
       
       <section data-dc-tpl="238" style="padding-top: 54px;">
-        <h2 data-dc-tpl="239" style="margin: 0px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.015em; color: var(--text);"><span class="sc-interp">How it compares</span></h2>
-        <p data-dc-tpl="240" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 680px;"><span class="sc-interp">Perf Sentinel’s niche: lightweight, protocol-agnostic, CI-native and carbon-aware, not a replacement for a full observability suite.</span></p>
-        <div data-dc-tpl="241" style="margin-top: 22px; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px;">
-          <div data-dc-tpl="242" class="ps-gt" style="display: grid; grid-template-columns: auto repeat(8, minmax(min-content, 1fr)); min-width: min-content; font-size: 12.5px; overflow-wrap: normal;">
-            
-              <div data-dc-tpl="244" style="background: var(--surface-2); padding: 10px 7px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">Capability</span></div>
-            
-              <div data-dc-tpl="244" style="background: var(--surface-2); padding: 10px 7px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">Hypersistence</span></div>
-            
-              <div data-dc-tpl="244" style="background: var(--surface-2); padding: 10px 7px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">Datadog</span></div>
-            
-              <div data-dc-tpl="244" style="background: var(--surface-2); padding: 10px 7px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">New Relic</span></div>
-            
-              <div data-dc-tpl="244" style="background: var(--surface-2); padding: 10px 7px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">Sentry</span></div>
-            
-              <div data-dc-tpl="244" style="background: var(--surface-2); padding: 10px 7px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">Digma (JetBrains)</span></div>
-            
-              <div data-dc-tpl="244" style="background: var(--surface-2); padding: 10px 7px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">Pyroscope</span></div>
-            
-              <div data-dc-tpl="244" style="background: var(--surface-2); padding: 10px 7px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">OTJAE</span></div>
-            
-              <div data-dc-tpl="244" style="background: var(--surface-2); padding: 10px 7px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); white-space: nowrap;"><span class="sc-interp">Perf Sentinel</span></div>
-            
-            
-              <div data-dc-tpl="246" style="padding: 10px 7px; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--text);"><span class="sc-interp">N+1 SQL detection</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">JPA only, test-time</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes (DBM)</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes (OOTB)</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes, IDE (JVM/.NET)</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes, protocol-level</span></div>
-              
-            
-              <div data-dc-tpl="246" style="padding: 10px 7px; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--text);"><span class="sc-interp">N+1 HTTP detection</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Partial</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes</span></div>
-              
-            
-              <div data-dc-tpl="246" style="padding: 10px 7px; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--text);"><span class="sc-interp">Polyglot support</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Java only</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Per-language agents</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Per-language agents</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Most languages (SDK)</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">JVM + .NET</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">eBPF + SDKs</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">JVM only</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Any OTel runtime</span></div>
-              
-            
-              <div data-dc-tpl="246" style="padding: 10px 7px; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--text);"><span class="sc-interp">Cross-service correlation</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Partial (API chatter)</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Trace-to-profile</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Intra-JVM only</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Via trace ID</span></div>
-              
-            
-              <div data-dc-tpl="246" style="padding: 10px 7px; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--text);"><span class="sc-interp">Per-span carbon/energy</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes (CCF)</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes (SCI, directional)</span></div>
-              
-            
-              <div data-dc-tpl="246" style="padding: 10px 7px; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--text);"><span class="sc-interp">GreenOps score (IIS, waste)</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Built-in</span></div>
-              
-            
-              <div data-dc-tpl="246" style="padding: 10px 7px; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--text);"><span class="sc-interp">Runtime footprint</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Library</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Host agent ~130 MB + tracers</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">In-process agent, RSS unpublished</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">SDK + backend</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Docker or Kubernetes backend</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Alloy or SDK, scales with load</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">JVM agent</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">One daemon, 17 MB idle</span></div>
-              
-            
-              <div data-dc-tpl="246" style="padding: 10px 7px; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--text);"><span class="sc-interp">Native CI/CD quality gate</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Manual test asserts</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Alerts, no gate</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Alerts, no gate</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Alerts, no gate</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">No</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Yes (exit 1)</span></div>
-              
-            
-              <div data-dc-tpl="246" style="padding: 10px 7px; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--text);"><span class="sc-interp">License</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Commercial</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Proprietary SaaS</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Proprietary SaaS</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">FSL → Apache-2</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Freemium</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">AGPL-3.0</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">Apache-2.0</span></div>
-              
-                <div data-dc-tpl="248" style="padding: 10px 7px; border-bottom: 1px solid var(--border); color: var(--text-2);"><span class="sc-interp">AGPL-3.0</span></div>
-              
-            
-          </div>
-        </div>
-        <p data-dc-tpl="249" style="margin: 14px 0px 0px; font-size: 12.5px; color: var(--text-2);"><span class="sc-interp">The Datadog figure is the one Datadog publishes for its Agent 7.34 on a c5.xlarge instance, excluding the tracers loaded in each service. New Relic publishes no RSS figure for its APM agents, and Grafana sizes Alloy by profile volume. The Perf Sentinel figure likewise excludes the OTel instrumentation it reads. Real overhead depends on instrumentation scope.</span></p>
-      </section>
-
-      
-      <section data-dc-tpl="250" style="padding-top: 54px;">
-        <h2 data-dc-tpl="251" style="margin: 0px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.015em; color: var(--text);"><span class="sc-interp">Acknowledging known findings</span></h2>
-        <p data-dc-tpl="252" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 680px; line-height: 1.65;"><span class="sc-interp">Drop a .perf-sentinel-acknowledgments.toml at your repo root to suppress findings the team has accepted: each gets a SHA-256 signature, and they are filtered from analyze / report / inspect / diff and don’t count toward the quality gate. Runtime acks against a live daemon are exposed via the ack CLI, the live HTML dashboard, the TUI, and the findings dashboard, whose Ack column opens the ack page of a PerfSentinelHub that relays to the daemon. An ack can say why: false positive, intentional or other, which the TUI, the HTML dashboard and the Hub ask for. The Hub’s engineering recap turns these into each detector’s observed precision among the acknowledged findings, with its interval, from 5 typed acks on.</span></p>
-        <a data-dc-tpl="253" data-plain="" href="/docs/ACK-WORKFLOW" class="scp3" style="display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="254" data-ltext=""><span class="sc-interp">Acknowledgment workflow</span></span><span data-dc-tpl="255" data-arrow=""> →</span></a>
-      </section>
-
-      
-      <section data-dc-tpl="256" style="padding-top: 54px;">
-        <h2 data-dc-tpl="257" style="margin: 0px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.015em; color: var(--text);"><span class="sc-interp">Deployment</span></h2>
-        <p data-dc-tpl="258" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 660px;"><span class="sc-interp">Pick the lightest deployment that fits where your traces live. The central collector is a single stateful daemon, so horizontal replicas need trace-id-aware load balancing and do not share correlation state. Upstream trace sampling (head-based vs tail-based) and the daemon’s own <code class="dc-cmd">sampling_rate</code> undercount the repetition-based detectors, and under sustained overload the daemon sheds whole analysis batches rather than blocking ingestion. Every shed batch is counted in the metrics.</span></p>
- <a data-dc-tpl="259" data-plain="" href="/synoptique/?lang=en#niveau=carte&amp;mode=cli" class="scp3" style="display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="260" data-ltext=""><span class="sc-interp">The deployments on the synoptic map</span></span><span data-dc-tpl="261" data-arrow=""> →</span></a>
-        <div data-dc-tpl="262" style="display: flex; flex-direction: column; gap: 12px; margin-top: 22px;">
+        <h2 data-dc-tpl="239" style="margin: 0px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.015em; color: var(--text);"><span class="sc-interp">Deployment</span></h2>
+        <p data-dc-tpl="240" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 660px;"><span class="sc-interp">Pick the lightest deployment that fits where your traces live. The central collector is a single stateful daemon, so horizontal replicas need trace-id-aware load balancing and do not share correlation state. Upstream trace sampling (head-based vs tail-based) and the daemon’s own <code class="dc-cmd">sampling_rate</code> undercount the repetition-based detectors, and under sustained overload the daemon sheds whole analysis batches rather than blocking ingestion. Every shed batch is counted in the metrics.</span></p>
+ <a data-dc-tpl="241" data-plain="" href="/synoptique/?lang=en#niveau=carte&amp;mode=cli" class="scp3" style="display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="242" data-ltext=""><span class="sc-interp">The deployments on the synoptic map</span></span><span data-dc-tpl="243" data-arrow=""> →</span></a>
+        <div data-dc-tpl="244" style="display: flex; flex-direction: column; gap: 12px; margin-top: 22px;">
           
-            <div data-dc-tpl="264" class="ps-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px;">
-              <div data-dc-tpl="265" style="font-size: 16px; font-weight: 600; color: var(--text);"><span class="sc-interp">Standalone</span></div>
-              <div data-dc-tpl="266" style="margin-top: 6px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp">Local analysis, TUI and single-file HTML reports. Nothing deployed on the app side.</span></div>
+            <div data-dc-tpl="246" class="ps-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px;">
+              <div data-dc-tpl="247" style="font-size: 16px; font-weight: 600; color: var(--text);"><span class="sc-interp">Standalone</span></div>
+              <div data-dc-tpl="248" style="margin-top: 6px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp">Local analysis, TUI and single-file HTML reports. Nothing deployed on the app side.</span></div>
             </div>
           
-            <div data-dc-tpl="264" class="ps-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px;">
-              <div data-dc-tpl="265" style="font-size: 16px; font-weight: 600; color: var(--text);"><span class="sc-interp">CI batch</span></div>
-              <div data-dc-tpl="266" style="margin-top: 6px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp"><code class="dc-cmd">perf-sentinel analyze --ci</code> on captured traces, exit 1 over a threshold. The simplest gate, nothing long-running.</span></div>
+            <div data-dc-tpl="246" class="ps-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px;">
+              <div data-dc-tpl="247" style="font-size: 16px; font-weight: 600; color: var(--text);"><span class="sc-interp">CI batch</span></div>
+              <div data-dc-tpl="248" style="margin-top: 6px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp"><code class="dc-cmd">perf-sentinel analyze --ci</code> on captured traces, exit 1 over a threshold. The simplest gate, nothing long-running.</span></div>
             </div>
           
-            <div data-dc-tpl="264" class="ps-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px;">
-              <div data-dc-tpl="265" style="font-size: 16px; font-weight: 600; color: var(--text);"><span class="sc-interp">Sidecar daemon</span></div>
-              <div data-dc-tpl="266" style="margin-top: 6px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp">One watch daemon per service, ingesting that service’s OTLP traces right beside it for isolated debugging.</span></div>
+            <div data-dc-tpl="246" class="ps-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px;">
+              <div data-dc-tpl="247" style="font-size: 16px; font-weight: 600; color: var(--text);"><span class="sc-interp">Sidecar daemon</span></div>
+              <div data-dc-tpl="248" style="margin-top: 6px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp">One watch daemon per service, ingesting that service’s OTLP traces right beside it for isolated debugging.</span></div>
             </div>
           
-            <div data-dc-tpl="264" class="ps-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px;">
-              <div data-dc-tpl="265" style="font-size: 16px; font-weight: 600; color: var(--text);"><span class="sc-interp">Central collector</span></div>
-              <div data-dc-tpl="266" style="margin-top: 6px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp">An OpenTelemetry Collector routes to a single long-running watch daemon, with Prometheus <code class="dc-cmd">/metrics</code> and the query API. The daemon keeps its window of traces in memory: a clean shutdown finishes the analysis, a hard kill loses it.</span></div>
+            <div data-dc-tpl="246" class="ps-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px;">
+              <div data-dc-tpl="247" style="font-size: 16px; font-weight: 600; color: var(--text);"><span class="sc-interp">Central collector</span></div>
+              <div data-dc-tpl="248" style="margin-top: 6px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp">An OpenTelemetry Collector routes to a single long-running watch daemon, with Prometheus <code class="dc-cmd">/metrics</code> and the query API. The daemon keeps its window of traces in memory: a clean shutdown finishes the analysis, a hard kill loses it.</span></div>
             </div>
           
-            <div data-dc-tpl="264" class="ps-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px;">
-              <div data-dc-tpl="265" style="font-size: 16px; font-weight: 600; color: var(--text);"><span class="sc-interp">Hub-backed fleet</span></div>
-              <div data-dc-tpl="266" style="margin-top: 6px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp">Daemons push their findings to PerfSentinelHub, a separate service that keeps a queryable history across services and the date each finding was first seen. The central collector above holds a bounded ring and shares no state between replicas, so it cannot provide that history. A scheduled job can also publish the periodic reports there: the Hub checks them, renders their PDF and shares them under an expiring link. A daemon that does not push is polled instead, and the Hub counts the findings its ring evicted before a poll could read them. Its recap screen ranks, by day, week or month, what to fix first and what moved, in an engineering and a management view. A trend reads up or down only when a test on the detection rate shows a clear change, and a fix marked done is confirmed once the finding is no longer detected and its drop against the 7 days before is clear. With <code class="dc-cmd">Hub:Recaps:Subscriptions</code> set, each closed period is frozen into a report sent by signed webhook and e-mail. Share cards need engine 0.39.0 or later, 0.51.0 for their CO₂ range, <code class="dc-cmd">Hub:Cards:Organisation</code> set by an admin and the <code class="dc-cmd">cards.write</code> permission (role <code class="dc-cmd">member</code>): the recap screen then shows “Share a result” under the reports, and anyone checks a card at perf-sentinel.dev/verifier or with <code class="dc-cmd">perf-sentinel verify-card</code>.</span></div>
+            <div data-dc-tpl="246" class="ps-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px;">
+              <div data-dc-tpl="247" style="font-size: 16px; font-weight: 600; color: var(--text);"><span class="sc-interp">Hub-backed fleet</span></div>
+              <div data-dc-tpl="248" style="margin-top: 6px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp">Daemons push their findings to PerfSentinelHub, a separate service that keeps a queryable history across services and the date each finding was first seen. The central collector above holds a bounded ring and shares no state between replicas, so it cannot provide that history. A scheduled job can also publish the periodic reports there: the Hub checks them, renders their PDF and shares them under an expiring link. A daemon that does not push is polled instead, and the Hub counts the findings its ring evicted before a poll could read them. Its recap screen ranks, by day, week or month, what to fix first and what moved, in an engineering and a management view. A trend reads up or down only when a test on the detection rate shows a clear change, and a fix marked done is confirmed once the finding is no longer detected and its drop against the 7 days before is clear. With <code class="dc-cmd">Hub:Recaps:Subscriptions</code> set, each closed period is frozen into a report sent by signed webhook and e-mail. Share cards need engine 0.39.0 or later, 0.51.0 for their CO₂ range, <code class="dc-cmd">Hub:Cards:Organisation</code> set by an admin and the <code class="dc-cmd">cards.write</code> permission (role <code class="dc-cmd">member</code>): the recap screen then shows “Share a result” under the reports, and anyone checks a card at perf-sentinel.dev/verifier or with <code class="dc-cmd">perf-sentinel verify-card</code>.</span></div>
             </div>
           
         </div>
         
-        <div data-dc-tpl="267" style="display: flex; flex-direction: column; gap: 12px; margin-top: 24px;">
+        <div data-dc-tpl="249" style="display: flex; flex-direction: column; gap: 12px; margin-top: 24px;">
           
-            <details data-dc-tpl="269" style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
-              <summary data-dc-tpl="270" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">Local dev</span></summary>
-              <img data-dc-tpl="271" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/perf-sentinel-local-dev.svg" alt="" loading="lazy" class="ps-zoom" style="width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin-top: 14px;">
+            <details data-dc-tpl="251" style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
+              <summary data-dc-tpl="252" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">Local dev</span></summary>
+              <img data-dc-tpl="253" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/perf-sentinel-local-dev.svg" alt="" loading="lazy" class="ps-zoom" style="width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin-top: 14px;">
             </details>
           
-            <details data-dc-tpl="269" style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
-              <summary data-dc-tpl="270" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">CI/CD</span></summary>
-              <img data-dc-tpl="271" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/perf-sentinel-CI.svg" alt="" loading="lazy" class="ps-zoom" style="width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin-top: 14px;">
+            <details data-dc-tpl="251" style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
+              <summary data-dc-tpl="252" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">CI/CD</span></summary>
+              <img data-dc-tpl="253" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/perf-sentinel-CI.svg" alt="" loading="lazy" class="ps-zoom" style="width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin-top: 14px;">
             </details>
           
-            <details data-dc-tpl="269" style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
-              <summary data-dc-tpl="270" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">Staging</span></summary>
-              <img data-dc-tpl="271" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/perf-sentinel-staging.svg" alt="" loading="lazy" class="ps-zoom" style="width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin-top: 14px;">
+            <details data-dc-tpl="251" style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
+              <summary data-dc-tpl="252" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">Staging</span></summary>
+              <img data-dc-tpl="253" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/perf-sentinel-staging.svg" alt="" loading="lazy" class="ps-zoom" style="width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin-top: 14px;">
             </details>
           
-            <details data-dc-tpl="269" style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
-              <summary data-dc-tpl="270" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">Production</span></summary>
-              <img data-dc-tpl="271" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/perf-sentinel-production.svg" alt="" loading="lazy" class="ps-zoom" style="width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin-top: 14px;">
+            <details data-dc-tpl="251" style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
+              <summary data-dc-tpl="252" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">Production</span></summary>
+              <img data-dc-tpl="253" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/perf-sentinel-production.svg" alt="" loading="lazy" class="ps-zoom" style="width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin-top: 14px;">
             </details>
           
-            <details data-dc-tpl="269" style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
-              <summary data-dc-tpl="270" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">GreenOps (cross-cutting)</span></summary>
-              <img data-dc-tpl="271" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/perf-sentinel-GreenOps.svg" alt="" loading="lazy" class="ps-zoom" style="width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin-top: 14px;">
+            <details data-dc-tpl="251" style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
+              <summary data-dc-tpl="252" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">GreenOps (cross-cutting)</span></summary>
+              <img data-dc-tpl="253" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/perf-sentinel-GreenOps.svg" alt="" loading="lazy" class="ps-zoom" style="width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin-top: 14px;">
             </details>
           
-            <details data-dc-tpl="269" style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
-              <summary data-dc-tpl="270" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">End-to-end</span></summary>
-              <img data-dc-tpl="271" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/global-integration.svg" alt="" loading="lazy" class="ps-zoom" style="width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin-top: 14px;">
+            <details data-dc-tpl="251" style="border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 14px 18px;">
+              <summary data-dc-tpl="252" style="cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text);"><span class="sc-interp">End-to-end</span></summary>
+              <img data-dc-tpl="253" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/global-integration.svg" alt="" loading="lazy" class="ps-zoom" style="width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin-top: 14px;">
             </details>
           
         </div>
-      <div data-dc-tpl="272" style="margin: 30px 0px 0px; max-width: 760px;"><p data-dc-tpl="273" style="margin: 0px 0px 10px; font-size: 13.5px; color: var(--text-2); line-height: 1.6;"><span class="sc-interp">Live operator monitor over a running daemon, for DevOps / SRE, four Tab-cycled tabs (Advisor hints, Energy/carbon mix, Trends charts, Scrapers health) via <code class="dc-cmd">perf-sentinel query --daemon &lt;URL&gt; monitor</code>:</span></p><figure data-dc-tpl="274" class="ps-media"><button data-dc-tpl="275" type="button" class="ps-media-btn" data-src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/monitor/demo.gif"><span data-dc-tpl="276" class="ps-media-play">▶</span> <span class="sc-interp">Play the demo (GIF)</span></button></figure></div>
-      <div data-dc-tpl="277" style="margin: 30px 0px 0px; max-width: 760px;"><p data-dc-tpl="278" style="margin: 0px 0px 10px; font-size: 13.5px; color: var(--text-2); line-height: 1.6;"><span class="sc-interp">Two example Grafana dashboards ship in the repository. Neither ships in the Helm chart. You import them into the Grafana you already run. The overview reads the Prometheus <code class="dc-cmd">/metrics</code> counters, the findings one reads the query API through the Infinity plugin, and both carry a <code class="dc-cmd">Compatibility</code> badge that says when the daemon feeding them is older than their panels need. A collapsed <code class="dc-cmd">History (Hub)</code> row reads PerfSentinelHub instead, over the time picker’s range, where the daemon’s ring is bounded by volume and cannot look back:</span></p><figure data-dc-tpl="280" class="ps-media"><button data-dc-tpl="281" type="button" class="ps-media-btn" data-src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/grafana/overview.png"><span data-dc-tpl="282" class="ps-media-play">▶</span> <span class="sc-interp">Load the overview dashboard (PNG)</span></button></figure><figure data-dc-tpl="280" class="ps-media"><button data-dc-tpl="281" type="button" class="ps-media-btn" data-src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/grafana/findings.png"><span data-dc-tpl="282" class="ps-media-play">▶</span> <span class="sc-interp">Load the findings dashboard (PNG)</span></button></figure></div> <a data-dc-tpl="283" data-plain="" href="/docs/INTEGRATION" class="scp3" style="display: inline-flex; align-items: center; gap: 7px; margin-top: 18px; font-size: 14px; font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="284" data-ltext=""><span class="sc-interp">Full integration guide</span></span><span data-dc-tpl="285" data-arrow=""> →</span></a> </section>
+      <div data-dc-tpl="254" style="margin: 30px 0px 0px; max-width: 760px;"><p data-dc-tpl="255" style="margin: 0px 0px 10px; font-size: 13.5px; color: var(--text-2); line-height: 1.6;"><span class="sc-interp">Live operator monitor over a running daemon, for DevOps / SRE, four Tab-cycled tabs (Advisor hints, Energy/carbon mix, Trends charts, Scrapers health) via <code class="dc-cmd">perf-sentinel query --daemon &lt;URL&gt; monitor</code>:</span></p><figure data-dc-tpl="256" class="ps-media"><button data-dc-tpl="257" type="button" class="ps-media-btn" data-src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/monitor/demo.gif"><span data-dc-tpl="258" class="ps-media-play">▶</span> <span class="sc-interp">Play the demo (GIF)</span></button></figure></div>
+      <div data-dc-tpl="259" style="margin: 30px 0px 0px; max-width: 760px;"><p data-dc-tpl="260" style="margin: 0px 0px 10px; font-size: 13.5px; color: var(--text-2); line-height: 1.6;"><span class="sc-interp">Two example Grafana dashboards ship in the repository. Neither ships in the Helm chart. You import them into the Grafana you already run. The overview reads the Prometheus <code class="dc-cmd">/metrics</code> counters, the findings one reads the query API through the Infinity plugin, and both carry a <code class="dc-cmd">Compatibility</code> badge that says when the daemon feeding them is older than their panels need. A collapsed <code class="dc-cmd">History (Hub)</code> row reads PerfSentinelHub instead, over the time picker’s range, where the daemon’s ring is bounded by volume and cannot look back:</span></p><figure data-dc-tpl="262" class="ps-media"><button data-dc-tpl="263" type="button" class="ps-media-btn" data-src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/grafana/overview.png"><span data-dc-tpl="264" class="ps-media-play">▶</span> <span class="sc-interp">Load the overview dashboard (PNG)</span></button></figure><figure data-dc-tpl="262" class="ps-media"><button data-dc-tpl="263" type="button" class="ps-media-btn" data-src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/grafana/findings.png"><span data-dc-tpl="264" class="ps-media-play">▶</span> <span class="sc-interp">Load the findings dashboard (PNG)</span></button></figure></div> <a data-dc-tpl="265" data-plain="" href="/docs/INTEGRATION" class="scp3" style="display: inline-flex; align-items: center; gap: 7px; margin-top: 18px; font-size: 14px; font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="266" data-ltext=""><span class="sc-interp">Full integration guide</span></span><span data-dc-tpl="267" data-arrow=""> →</span></a> </section>
 
       
-      <section data-dc-tpl="286" style="padding-top: 54px;">
-        <h2 data-dc-tpl="287" style="margin: 0px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.015em; color: var(--text);"><span class="sc-interp">Privacy &amp; security</span></h2>
-        <p data-dc-tpl="288" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 660px;"><span class="sc-interp">Perf Sentinel runs inside your network and makes no outbound call you did not configure.</span></p>
-        <div data-dc-tpl="289" style="display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 22px;">
+      <section data-dc-tpl="268" style="padding-top: 54px;">
+        <h2 data-dc-tpl="269" style="margin: 0px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.015em; color: var(--text);"><span class="sc-interp">Privacy &amp; security</span></h2>
+        <p data-dc-tpl="270" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 660px;"><span class="sc-interp">Perf Sentinel runs inside your network and makes no outbound call you did not configure.</span></p>
+        <div data-dc-tpl="271" style="display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 22px;">
           
-            <div data-dc-tpl="291" class="ps-card" style="display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px;">
-              <span data-dc-tpl="292" style="flex: 0 0 auto; width: 22px; height: 22px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-strong); display: grid; place-items: center; font-size: 13px; font-weight: 700;">✓</span>
-              <div data-dc-tpl="293">
-                <div data-dc-tpl="294" style="font-size: 15.5px; font-weight: 600; color: var(--text);"><span class="sc-interp">On-prem processing</span></div>
-                <div data-dc-tpl="295" style="margin-top: 4px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp">Traces are analyzed in place. No silent outbound calls, no usage telemetry baked in. Raw span content lives in memory only (30s TTL, 10k-trace LRU), and the daemon never writes it to disk. What it emits carries the normalized template, with SQL literals and numeric or UUID path segments replaced by placeholders, and a few documented exceptions.</span></div>
+            <div data-dc-tpl="273" class="ps-card" style="display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px;">
+              <span data-dc-tpl="274" style="flex: 0 0 auto; width: 22px; height: 22px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-strong); display: grid; place-items: center; font-size: 13px; font-weight: 700;">✓</span>
+              <div data-dc-tpl="275">
+                <div data-dc-tpl="276" style="font-size: 15.5px; font-weight: 600; color: var(--text);"><span class="sc-interp">On-prem processing</span></div>
+                <div data-dc-tpl="277" style="margin-top: 4px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp">Traces are analyzed in place. No silent outbound calls, no usage telemetry baked in. Raw span content lives in memory only (30s TTL, 10k-trace LRU), and the daemon never writes it to disk. What it emits carries the normalized template, with SQL literals and numeric or UUID path segments replaced by placeholders, and a few documented exceptions.</span></div>
               </div>
             </div>
           
-            <div data-dc-tpl="291" class="ps-card" style="display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px;">
-              <span data-dc-tpl="292" style="flex: 0 0 auto; width: 22px; height: 22px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-strong); display: grid; place-items: center; font-size: 13px; font-weight: 700;">✓</span>
-              <div data-dc-tpl="293">
-                <div data-dc-tpl="294" style="font-size: 15.5px; font-weight: 600; color: var(--text);"><span class="sc-interp">Localhost by default</span></div>
-                <div data-dc-tpl="295" style="margin-top: 4px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp">The binary listens on 127.0.0.1, the Helm chart on 0.0.0.0 inside the pod. TLS, CORS and the ack API key are all opt-in.</span></div>
+            <div data-dc-tpl="273" class="ps-card" style="display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px;">
+              <span data-dc-tpl="274" style="flex: 0 0 auto; width: 22px; height: 22px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-strong); display: grid; place-items: center; font-size: 13px; font-weight: 700;">✓</span>
+              <div data-dc-tpl="275">
+                <div data-dc-tpl="276" style="font-size: 15.5px; font-weight: 600; color: var(--text);"><span class="sc-interp">Localhost by default</span></div>
+                <div data-dc-tpl="277" style="margin-top: 4px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp">The binary listens on 127.0.0.1, the Helm chart on 0.0.0.0 inside the pod. TLS, CORS and the ack API key are all opt-in.</span></div>
               </div>
             </div>
           
-            <div data-dc-tpl="291" class="ps-card" style="display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px;">
-              <span data-dc-tpl="292" style="flex: 0 0 auto; width: 22px; height: 22px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-strong); display: grid; place-items: center; font-size: 13px; font-weight: 700;">✓</span>
-              <div data-dc-tpl="293">
-                <div data-dc-tpl="294" style="font-size: 15.5px; font-weight: 600; color: var(--text);"><span class="sc-interp">Locked-down surface</span></div>
-                <div data-dc-tpl="295" style="margin-top: 4px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp">Read-only GET endpoints and the OTLP ingestion listeners can be restricted, and the no-auth threat model is documented. The endpoints trust their senders, so keep ingestion on a trusted network and put a reverse proxy or network policy in front before exposing anything beyond localhost.</span></div>
+            <div data-dc-tpl="273" class="ps-card" style="display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px;">
+              <span data-dc-tpl="274" style="flex: 0 0 auto; width: 22px; height: 22px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-strong); display: grid; place-items: center; font-size: 13px; font-weight: 700;">✓</span>
+              <div data-dc-tpl="275">
+                <div data-dc-tpl="276" style="font-size: 15.5px; font-weight: 600; color: var(--text);"><span class="sc-interp">Locked-down surface</span></div>
+                <div data-dc-tpl="277" style="margin-top: 4px; font-size: 14px; color: var(--text-2); line-height: 1.55;"><span class="sc-interp">Read-only GET endpoints and the OTLP ingestion listeners can be restricted, and the no-auth threat model is documented. The endpoints trust their senders, so keep ingestion on a trusted network and put a reverse proxy or network policy in front before exposing anything beyond localhost.</span></div>
               </div>
             </div>
           
         </div>
-        <a data-dc-tpl="296" data-plain="" href="/docs/LIMITATIONS" class="scp3" style="display: inline-flex; align-items: center; gap: 7px; margin-top: 18px; font-size: 14px; font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="297" data-ltext=""><span class="sc-interp">Limitations &amp; threat model</span></span><span data-dc-tpl="298" data-arrow=""> →</span></a>
+        <a data-dc-tpl="278" data-plain="" href="/docs/LIMITATIONS" class="scp3" style="display: inline-flex; align-items: center; gap: 7px; margin-top: 18px; font-size: 14px; font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="279" data-ltext=""><span class="sc-interp">Limitations &amp; threat model</span></span><span data-dc-tpl="280" data-arrow=""> →</span></a>
       </section>
 
       
-      <section data-dc-tpl="299" style="padding-top: 54px;">
-        <h2 data-dc-tpl="300" style="margin: 0px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.015em; color: var(--text);"><span class="sc-interp">Supply chain &amp; releases</span></h2>
-        <p data-dc-tpl="301" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 680px; line-height: 1.65;"><span class="sc-interp">Every GitHub Action is pinned to a 40-character commit SHA, the production image is FROM scratch, Cargo.lock is committed and audited daily by cargo audit, and workflow token permissions default to read-only. Release tags are signed, and binaries carry SLSA build provenance attested through Sigstore.</span></p>
-        <p data-dc-tpl="302" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 680px; line-height: 1.65;"><span class="sc-interp">Releases follow a documented procedure gated by a mandatory simulation-lab run, with the Helm chart versioned in lockstep. Release binaries carry SLSA build provenance (Build Level 2, Sigstore + Rekor) and embedded <code class="dc-cmd">cargo-auditable</code> data (<code class="dc-cmd">cargo audit bin</code>), and each release ships an SPDX SBOM attested under the SPDX predicate. Dependabot opens weekly grouped PRs.</span></p>
-        <a data-dc-tpl="303" data-plain="" href="/docs/SUPPLY-CHAIN" class="scp3" style="display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="304" data-ltext=""><span class="sc-interp">Supply chain &amp; provenance</span></span><span data-dc-tpl="305" data-arrow=""> →</span></a>
+      <section data-dc-tpl="281" style="padding-top: 54px;">
+        <h2 data-dc-tpl="282" style="margin: 0px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.015em; color: var(--text);"><span class="sc-interp">Supply chain &amp; releases</span></h2>
+        <p data-dc-tpl="283" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 680px; line-height: 1.65;"><span class="sc-interp">Every GitHub Action is pinned to a 40-character commit SHA, the production image is FROM scratch, Cargo.lock is committed and audited daily by cargo audit, and workflow token permissions default to read-only. Release tags are signed, and binaries carry SLSA build provenance attested through Sigstore.</span></p>
+        <p data-dc-tpl="284" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 680px; line-height: 1.65;"><span class="sc-interp">Releases follow a documented procedure gated by a mandatory simulation-lab run, with the Helm chart versioned in lockstep. Release binaries carry SLSA build provenance (Build Level 2, Sigstore + Rekor) and embedded <code class="dc-cmd">cargo-auditable</code> data (<code class="dc-cmd">cargo audit bin</code>), and each release ships an SPDX SBOM attested under the SPDX predicate. Dependabot opens weekly grouped PRs.</span></p>
+        <a data-dc-tpl="285" data-plain="" href="/docs/SUPPLY-CHAIN" class="scp3" style="display: inline-flex; align-items: center; gap: 7px; margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="286" data-ltext=""><span class="sc-interp">Supply chain &amp; provenance</span></span><span data-dc-tpl="287" data-arrow=""> →</span></a>
       </section>
 
       
-      <section data-dc-tpl="306" style="padding-top: 54px;">
-        <h2 data-dc-tpl="307" style="margin: 0px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.015em; color: var(--text);"><span class="sc-interp">Detailed documentation</span></h2>
-        <p data-dc-tpl="308" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 660px;"><span class="sc-interp">Every topic above is covered in full in the reference. Direct access to a page, and to the table of supported technologies:</span></p>
-        <div data-dc-tpl="309" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 22px;">
+      <section data-dc-tpl="288" style="padding-top: 54px;">
+        <h2 data-dc-tpl="289" style="margin: 0px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.015em; color: var(--text);"><span class="sc-interp">Detailed documentation</span></h2>
+        <p data-dc-tpl="290" style="margin: 14px 0px 0px; font-size: 15.5px; color: var(--text-2); max-width: 660px;"><span class="sc-interp">Every topic above is covered in full in the reference. Direct access to a page, and to the table of supported technologies:</span></p>
+        <div data-dc-tpl="291" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 22px;">
           
-            <a data-dc-tpl="311" data-plain="" href="/technologies" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Technologies</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">What Perf Sentinel supports, technology by technology</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/technologies" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Technologies</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">What Perf Sentinel supports, technology by technology</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/ARCHITECTURE" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Architecture</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Pipeline, modules and key types</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/ARCHITECTURE" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Architecture</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Pipeline, modules and key types</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/INTEGRATION" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Integration</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Batch, sidecar, gateway, standalone</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/INTEGRATION" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Integration</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Batch, sidecar, gateway, standalone</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/INSTRUMENTATION" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Instrumentation</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Per-language OTLP setup</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/INSTRUMENTATION" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Instrumentation</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Per-language OTLP setup</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/CI" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">CI</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">GitHub Actions, GitLab, Jenkins recipes</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/CI" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">CI</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">GitHub Actions, GitLab, Jenkins recipes</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/CONFIGURATION" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Configuration</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Full <code class="dc-cmd">.perf-sentinel.toml</code> reference</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/CONFIGURATION" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Configuration</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Full <code class="dc-cmd">.perf-sentinel.toml</code> reference</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/CLI" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">CLI reference</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Every subcommand and flag</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/CLI" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">CLI reference</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Every subcommand and flag</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/METRICS" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Metrics</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Prometheus metrics on <code class="dc-cmd">/metrics</code></span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/METRICS" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Metrics</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Prometheus metrics on <code class="dc-cmd">/metrics</code></span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/QUERY-API" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Query API</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Daemon HTTP endpoints</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/QUERY-API" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Query API</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Daemon HTTP endpoints</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/SARIF" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">SARIF</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Code scanning output format</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/SARIF" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">SARIF</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Code scanning output format</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/SCHEMA" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Schema</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Disclosure report JSON schema</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/SCHEMA" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Schema</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Disclosure report JSON schema</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/HTML-REPORT" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">HTML report</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">The offline dashboard</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/HTML-REPORT" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">HTML report</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">The offline dashboard</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/INSPECT" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Inspect (TUI)</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Interactive drill-down</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/INSPECT" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Inspect (TUI)</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Interactive drill-down</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/REPORTING" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Reporting</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Periodic public disclosure</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/REPORTING" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Reporting</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Periodic public disclosure</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/METHODOLOGY" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Methodology</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Traces to energy and carbon</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/METHODOLOGY" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Methodology</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Traces to energy and carbon</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/LIMITATIONS" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Limitations</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Known trade-offs and boundaries</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/LIMITATIONS" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Limitations</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Known trade-offs and boundaries</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/SECURITY-OVERVIEW" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Security overview</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">For a security review</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/SECURITY-OVERVIEW" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Security overview</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">For a security review</span></div>
             </a>
           
-            <a data-dc-tpl="311" data-plain="" href="/docs/SUPPLY-CHAIN" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
-              <div data-dc-tpl="312" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Supply chain</span> →</div>
-              <div data-dc-tpl="313" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Signing and provenance</span></div>
+            <a data-dc-tpl="293" data-plain="" href="/docs/SUPPLY-CHAIN" class="scp2" style="display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+              <div data-dc-tpl="294" style="font-size: 14.5px; font-weight: 600; color: var(--accent-strong);"><span class="sc-interp">Supply chain</span> →</div>
+              <div data-dc-tpl="295" style="margin-top: 3px; font-size: 13px; color: var(--text-2); line-height: 1.45;"><span class="sc-interp">Signing and provenance</span></div>
             </a>
           
         </div>
@@ -1007,7 +760,7 @@ A production daemon is a different shape. On a Kubernetes StatefulSet running 0.
 
     </main>
   </div>
-  <footer data-dc-tpl="314" style="border-top: 1px solid var(--border); background: var(--surface-2);"><div data-dc-tpl="315" style="max-width: 1180px; margin: 0px auto; padding: 48px 28px 36px;"><div data-dc-tpl="316" data-grid="ftcols" style="display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 32px;"><div data-dc-tpl="317"><img data-dc-tpl="318" data-logo="light" src="/assets/logo-h-light.svg" alt="perf sentinel" style="height: 40px; width: auto;"><img data-dc-tpl="319" data-logo="dark" src="/assets/logo-h-dark.svg" alt="perf sentinel" style="height: 40px; width: auto;"><p data-dc-tpl="320" style="margin: 16px 0px 0px; font-size: 13.5px; color: var(--text-2); max-width: 240px; line-height: 1.55;"><span class="sc-interp">Protocol-level I/O anti-pattern detector, self-hostable and carbon-aware.</span></p></div><div data-dc-tpl="321"><div data-dc-tpl="322" style="font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 13px;"><span class="sc-interp">Product</span></div><div data-dc-tpl="323" style="display: flex; flex-direction: column; gap: 9px; font-size: 14px; color: var(--text-2);"><a data-dc-tpl="324" href="/#detection"><span class="sc-interp">Detection</span></a><a data-dc-tpl="325" href="/#modes"><span class="sc-interp">Deploy</span></a><a data-dc-tpl="326" href="/#perf"><span class="sc-interp">Performance</span></a><a data-dc-tpl="327" href="/#greenops"><span class="sc-interp">GreenOps</span></a><a data-dc-tpl="328" href="/#comparatif"><span class="sc-interp">Comparison</span></a><a data-dc-tpl="329" href="/technologies"><span class="sc-interp">Supported technologies</span></a></div></div><div data-dc-tpl="330"><div data-dc-tpl="331" style="font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 13px;"><span class="sc-interp">Documentation</span></div><div data-dc-tpl="332" style="display: flex; flex-direction: column; gap: 9px; font-size: 14px; color: var(--text-2);"><a data-dc-tpl="333" href="/guide#quickstart"><span class="sc-interp">Quickstart</span></a><a data-dc-tpl="334" href="/guide#cli"><span class="sc-interp">CLI reference</span></a><a data-dc-tpl="335" href="/guide#config"><span class="sc-interp">Configuration</span></a><a data-dc-tpl="336" href="/guide#metrics"><span class="sc-interp">GreenOps methodology</span></a><a data-dc-tpl="337" href="/sources"><span class="sc-interp">Scientific sources</span></a></div></div><div data-dc-tpl="338"><div data-dc-tpl="339" style="font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 13px;"><span class="sc-interp">Project</span></div><div data-dc-tpl="340" style="display: flex; flex-direction: column; gap: 9px; font-size: 14px; color: var(--text-2);"><a data-dc-tpl="341" href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel">GitHub<span data-dc-tpl="342" data-arrow="ext" aria-hidden="true"> ↗</span></a><a data-dc-tpl="343" href="https://crates.io/crates/perf-sentinel">crates.io<span data-dc-tpl="344" data-arrow="ext" aria-hidden="true"> ↗</span></a><a data-dc-tpl="345" href="https://docs.rs/perf-sentinel-core">docs.rs<span data-dc-tpl="346" data-arrow="ext" aria-hidden="true"> ↗</span></a><a data-dc-tpl="347" href="/#license"><span class="sc-interp">AGPL-3.0 license</span></a><a data-dc-tpl="348" href="/#security"><span class="sc-interp">Security</span></a><a data-dc-tpl="349" href="/references"><span class="sc-interp">Who uses it</span></a><a data-dc-tpl="350" href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/CONTRIBUTING.md#what-to-contribute-by-difficulty"><span class="sc-interp">Contribute</span><span data-dc-tpl="351" data-arrow="ext" aria-hidden="true"> ↗</span></a></div></div></div><div data-dc-tpl="352" style="display: flex; justify-content: space-between; gap: 18px; margin-top: 26px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-2);"><div data-dc-tpl="353" style="display: flex; flex-direction: column; gap: 6px;"><span data-dc-tpl="354"><span class="sc-interp">© 2026 Robin Trassard and contributors · Institut du Numérique Responsable · AGPL-3.0 · Eco-designed page, no tracking script</span></span><span data-dc-tpl="355" style="display: flex; gap: 14px;"><a data-dc-tpl="356" href="/legal-notice"><span class="sc-interp">Legal notice</span></a><a data-dc-tpl="357" href="/privacy-policy"><span class="sc-interp">Privacy</span></a></span></div><span data-dc-tpl="358"><span class="sc-interp">Logo &amp; banner, </span><a data-dc-tpl="359" href="https://www.linkedin.com/in/gwendoline-meignen-b0224873/" target="_blank" rel="noopener">Gwendoline Meignen<span data-dc-tpl="360" data-arrow="ext" aria-hidden="true"> ↗</span></a></span></div></div></footer>
+  <footer data-dc-tpl="296" style="border-top: 1px solid var(--border); background: var(--surface-2);"><div data-dc-tpl="297" style="max-width: 1180px; margin: 0px auto; padding: 48px 28px 36px;"><div data-dc-tpl="298" data-grid="ftcols" style="display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 32px;"><div data-dc-tpl="299"><img data-dc-tpl="300" data-logo="light" src="/assets/logo-h-light.svg" alt="perf sentinel" style="height: 40px; width: auto;"><img data-dc-tpl="301" data-logo="dark" src="/assets/logo-h-dark.svg" alt="perf sentinel" style="height: 40px; width: auto;"><p data-dc-tpl="302" style="margin: 16px 0px 0px; font-size: 13.5px; color: var(--text-2); max-width: 240px; line-height: 1.55;"><span class="sc-interp">Protocol-level I/O anti-pattern detector, self-hostable and carbon-aware.</span></p></div><div data-dc-tpl="303"><div data-dc-tpl="304" style="font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 13px;"><span class="sc-interp">Product</span></div><div data-dc-tpl="305" style="display: flex; flex-direction: column; gap: 9px; font-size: 14px; color: var(--text-2);"><a data-dc-tpl="306" href="/#detection"><span class="sc-interp">Detection</span></a><a data-dc-tpl="307" href="/#modes"><span class="sc-interp">Deploy</span></a><a data-dc-tpl="308" href="/performance"><span class="sc-interp">Performance</span></a><a data-dc-tpl="309" href="/#greenops"><span class="sc-interp">GreenOps</span></a><a data-dc-tpl="310" href="/comparison"><span class="sc-interp">Comparison</span></a><a data-dc-tpl="311" href="/technologies"><span class="sc-interp">Supported technologies</span></a></div></div><div data-dc-tpl="312"><div data-dc-tpl="313" style="font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 13px;"><span class="sc-interp">Documentation</span></div><div data-dc-tpl="314" style="display: flex; flex-direction: column; gap: 9px; font-size: 14px; color: var(--text-2);"><a data-dc-tpl="315" href="/guide#quickstart"><span class="sc-interp">Quickstart</span></a><a data-dc-tpl="316" href="/guide#cli"><span class="sc-interp">CLI reference</span></a><a data-dc-tpl="317" href="/guide#config"><span class="sc-interp">Configuration</span></a><a data-dc-tpl="318" href="/guide#metrics"><span class="sc-interp">GreenOps methodology</span></a><a data-dc-tpl="319" href="/sources"><span class="sc-interp">Scientific sources</span></a></div></div><div data-dc-tpl="320"><div data-dc-tpl="321" style="font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 13px;"><span class="sc-interp">Project</span></div><div data-dc-tpl="322" style="display: flex; flex-direction: column; gap: 9px; font-size: 14px; color: var(--text-2);"><a data-dc-tpl="323" href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel">GitHub<span data-dc-tpl="324" data-arrow="ext" aria-hidden="true"> ↗</span></a><a data-dc-tpl="325" href="https://crates.io/crates/perf-sentinel">crates.io<span data-dc-tpl="326" data-arrow="ext" aria-hidden="true"> ↗</span></a><a data-dc-tpl="327" href="https://docs.rs/perf-sentinel-core">docs.rs<span data-dc-tpl="328" data-arrow="ext" aria-hidden="true"> ↗</span></a><a data-dc-tpl="329" href="/#license"><span class="sc-interp">AGPL-3.0 license</span></a><a data-dc-tpl="330" href="/#security"><span class="sc-interp">Security</span></a><a data-dc-tpl="331" href="/references"><span class="sc-interp">Who uses it</span></a><a data-dc-tpl="332" href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/CONTRIBUTING.md#what-to-contribute-by-difficulty"><span class="sc-interp">Contribute</span><span data-dc-tpl="333" data-arrow="ext" aria-hidden="true"> ↗</span></a></div></div></div><div data-dc-tpl="334" style="display: flex; justify-content: space-between; gap: 18px; margin-top: 26px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-2);"><div data-dc-tpl="335" style="display: flex; flex-direction: column; gap: 6px;"><span data-dc-tpl="336"><span class="sc-interp">© 2026 Robin Trassard and contributors · Institut du Numérique Responsable · AGPL-3.0 · Eco-designed page, no tracking script</span></span><span data-dc-tpl="337" style="display: flex; gap: 14px;"><a data-dc-tpl="338" href="/legal-notice"><span class="sc-interp">Legal notice</span></a><a data-dc-tpl="339" href="/privacy-policy"><span class="sc-interp">Privacy</span></a></span></div><span data-dc-tpl="340"><span class="sc-interp">Logo &amp; banner, </span><a data-dc-tpl="341" href="https://www.linkedin.com/in/gwendoline-meignen-b0224873/" target="_blank" rel="noopener">Gwendoline Meignen<span data-dc-tpl="342" data-arrow="ext" aria-hidden="true"> ↗</span></a></span></div></div></footer>
   
 
 </div></div></div></div><!--seo-prerender-end--><x-dc>
@@ -1332,46 +1085,14 @@ a:not([data-plain]){text-decoration:underline;text-underline-offset:2px}a:not([d
       <section id="perf" style="padding-top:54px">
         <h2 style="margin:0;font-size:clamp(24px,2.6vw,30px);font-weight:700;letter-spacing:-.015em;color:var(--text)">{{ pfTitle }}</h2>
         <p style="margin:14px 0 0;font-size:15.5px;color:var(--text-2);max-width:680px">{{ pfIntro }}</p>
-        <div style="margin-top:22px;overflow-x:auto;border:1px solid var(--border);border-radius:10px">
-          <div class="ps-gt" style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;font-size:13.5px">
-            <sc-for list="{{ pfHead }}" as="h" hint-placeholder-count="0">
-              <div style="background:var(--surface-2);padding:11px 16px;font-weight:600;color:var(--text-2);border-bottom:1px solid var(--border);white-space:nowrap">{{ h }}</div>
-            </sc-for>
-            <sc-for list="{{ pfRows }}" as="r" hint-placeholder-count="0">
-              <div style="padding:11px 16px;border-bottom:1px solid var(--border);color:var(--text)">{{ r.ds }}</div>
-              <div style="padding:11px 16px;border-bottom:1px solid var(--border);color:var(--text-2)">{{ r.plat }}</div>
-              <div style="padding:11px 16px;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;color:var(--accent-strong)">{{ r.thr }}</div>
-              <div style="padding:11px 16px;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;color:var(--text-2)">{{ r.lat }}</div>
-            </sc-for>
-          </div>
-        </div>
-        <ul style="margin:14px 0 0;padding-left:20px;font-size:13.5px;color:var(--text-2);line-height:1.6;max-width:680px"><sc-for list="{{ pfProvenance }}" as="pv" hint-placeholder-count="2"><li style="margin:3px 0">{{ pv }}</li></sc-for></ul><p style="margin:16px 0 0;font-size:13.5px;color:var(--text-2);line-height:1.6;max-width:680px">{{ pfNote }}</p>
-        <sc-for list="{{ pfDetails }}" as="d" hint-placeholder-count="3">
-          <details style="margin-top:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:14px 18px">
-            <summary style="cursor:pointer;font-weight:600;font-size:14px;color:var(--text)">{{ d.title }}</summary>
-            <p style="margin:10px 0 0;font-size:13.5px;color:var(--text-2);line-height:1.6;white-space:pre-line">{{ d.body }}</p>
-          </details>
-        </sc-for>
+        <p style="margin:12px 0 0;font-size:15.5px"><a data-plain href="{{ pfHref }}" style="font-weight:600;color:var(--accent-strong)"><span data-ltext>{{ pfMore }}</span><span data-arrow> →</span></a></p>
       </section>
 
       <!-- COMPARISON -->
       <section id="compare" style="padding-top:54px">
         <h2 style="margin:0;font-size:clamp(24px,2.6vw,30px);font-weight:700;letter-spacing:-.015em;color:var(--text)">{{ cpTitle }}</h2>
         <p style="margin:14px 0 0;font-size:15.5px;color:var(--text-2);max-width:680px">{{ cpIntro }}</p>
-        <div style="margin-top:22px;overflow-x:auto;border:1px solid var(--border);border-radius:10px">
-          <div class="ps-gt" style="display:grid;grid-template-columns:auto repeat(8,minmax(min-content,1fr));min-width:min-content;font-size:12.5px;overflow-wrap:normal">
-            <sc-for list="{{ cpTools }}" as="t" hint-placeholder-count="0">
-              <div style="background:var(--surface-2);padding:10px 7px;font-weight:600;color:var(--text-2);border-bottom:1px solid var(--border);white-space:nowrap">{{ t }}</div>
-            </sc-for>
-            <sc-for list="{{ cpRows }}" as="r" hint-placeholder-count="0">
-              <div style="padding:10px 7px;border-bottom:1px solid var(--border);font-weight:600;color:var(--text)">{{ r.cap }}</div>
-              <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="0">
-                <div style="padding:10px 7px;border-bottom:1px solid var(--border);color:var(--text-2)">{{ c }}</div>
-              </sc-for>
-            </sc-for>
-          </div>
-        </div>
-        <p style="margin:14px 0 0;font-size:12.5px;color:var(--text-2)">{{ cpFoot }}</p>
+        <p style="margin:12px 0 0;font-size:15.5px"><a data-plain href="{{ cpHref }}" style="font-weight:600;color:var(--accent-strong)"><span data-ltext>{{ cpMore }}</span><span data-arrow> →</span></a></p>
       </section>
 
       <!-- ACK -->
@@ -1449,7 +1170,7 @@ a:not([data-plain]){text-decoration:underline;text-underline-offset:2px}a:not([d
 
     </main>
   </div>
-  <footer style="border-top:1px solid var(--border);background:var(--surface-2)"><div style="max-width:1180px;margin:0 auto;padding:48px 28px 36px"><div data-grid="ftcols" style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px"><div><img data-logo="light" src="/assets/logo-h-light.svg" alt="perf sentinel" style="height:40px;width:auto"><img data-logo="dark" src="/assets/logo-h-dark.svg" alt="perf sentinel" style="height:40px;width:auto"><p style="margin:16px 0 0;font-size:13.5px;color:var(--text-2);max-width:240px;line-height:1.55">{{ ftTagline }}</p></div><div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:13px">{{ ftColProduct }}</div><div style="display:flex;flex-direction:column;gap:9px;font-size:14px;color:var(--text-2)"><a href="{{ homeBase }}#detection">{{ navDetection }}</a><a href="{{ homeBase }}#modes">{{ navExecution }}</a><a href="{{ homeBase }}#perf">{{ navPerf }}</a><a href="{{ homeBase }}#greenops">{{ navGreenops }}</a><a href="{{ homeBase }}#comparatif">{{ navComparison }}</a><a href="{{ techHref }}">{{ ftTech }}</a></div></div><div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:13px">{{ ftColDocs }}</div><div style="display:flex;flex-direction:column;gap:9px;font-size:14px;color:var(--text-2)"><a href="{{ guideBase }}#quickstart">{{ ftDocQuickstart }}</a><a href="{{ guideBase }}#cli">{{ ftDocCli }}</a><a href="{{ guideBase }}#config">{{ ftDocConfig }}</a><a href="{{ guideBase }}#metrics">{{ ftDocMethod }}</a><a href="{{ srcHref }}">{{ srcLink }}</a></div></div><div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:13px">{{ ftColProject }}</div><div style="display:flex;flex-direction:column;gap:9px;font-size:14px;color:var(--text-2)"><a href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel">GitHub<span data-arrow="ext" aria-hidden="true"> ↗</span></a><a href="https://crates.io/crates/perf-sentinel">crates.io<span data-arrow="ext" aria-hidden="true"> ↗</span></a><a href="https://docs.rs/perf-sentinel-core">docs.rs<span data-arrow="ext" aria-hidden="true"> ↗</span></a><a href="{{ homeBase }}#license">{{ ftProjLicense }}</a><a href="{{ homeBase }}#security">{{ navSecurity }}</a><a href="{{ whoHref }}">{{ navWho }}</a><a href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/CONTRIBUTING.md#what-to-contribute-by-difficulty">{{ navContrib }}<span data-arrow="ext" aria-hidden="true"> ↗</span></a></div></div></div><div style="display:flex;justify-content:space-between;gap:18px;margin-top:26px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2)"><div style="display:flex;flex-direction:column;gap:6px"><span>{{ ftLeft }}</span><span style="display:flex;gap:14px"><a href="{{ ftLegalHref }}">{{ ftLegalNotice }}</a><a href="{{ ftPrivacyHref }}">{{ ftPrivacy }}</a></span></div><span>{{ ftCreditPrefix }}<a href="https://www.linkedin.com/in/gwendoline-meignen-b0224873/" target="_blank" rel="noopener" id="ftCredit">Gwendoline Meignen<span data-arrow="ext" aria-hidden="true"> ↗</span></a></span></div></div></footer>
+  <footer style="border-top:1px solid var(--border);background:var(--surface-2)"><div style="max-width:1180px;margin:0 auto;padding:48px 28px 36px"><div data-grid="ftcols" style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px"><div><img data-logo="light" src="/assets/logo-h-light.svg" alt="perf sentinel" style="height:40px;width:auto"><img data-logo="dark" src="/assets/logo-h-dark.svg" alt="perf sentinel" style="height:40px;width:auto"><p style="margin:16px 0 0;font-size:13.5px;color:var(--text-2);max-width:240px;line-height:1.55">{{ ftTagline }}</p></div><div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:13px">{{ ftColProduct }}</div><div style="display:flex;flex-direction:column;gap:9px;font-size:14px;color:var(--text-2)"><a href="{{ homeBase }}#detection">{{ navDetection }}</a><a href="{{ homeBase }}#modes">{{ navExecution }}</a><a href="{{ pfHref }}">{{ navPerf }}</a><a href="{{ homeBase }}#greenops">{{ navGreenops }}</a><a href="{{ cpHref }}">{{ navComparison }}</a><a href="{{ techHref }}">{{ ftTech }}</a></div></div><div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:13px">{{ ftColDocs }}</div><div style="display:flex;flex-direction:column;gap:9px;font-size:14px;color:var(--text-2)"><a href="{{ guideBase }}#quickstart">{{ ftDocQuickstart }}</a><a href="{{ guideBase }}#cli">{{ ftDocCli }}</a><a href="{{ guideBase }}#config">{{ ftDocConfig }}</a><a href="{{ guideBase }}#metrics">{{ ftDocMethod }}</a><a href="{{ srcHref }}">{{ srcLink }}</a></div></div><div><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:13px">{{ ftColProject }}</div><div style="display:flex;flex-direction:column;gap:9px;font-size:14px;color:var(--text-2)"><a href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel">GitHub<span data-arrow="ext" aria-hidden="true"> ↗</span></a><a href="https://crates.io/crates/perf-sentinel">crates.io<span data-arrow="ext" aria-hidden="true"> ↗</span></a><a href="https://docs.rs/perf-sentinel-core">docs.rs<span data-arrow="ext" aria-hidden="true"> ↗</span></a><a href="{{ homeBase }}#license">{{ ftProjLicense }}</a><a href="{{ homeBase }}#security">{{ navSecurity }}</a><a href="{{ whoHref }}">{{ navWho }}</a><a href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/CONTRIBUTING.md#what-to-contribute-by-difficulty">{{ navContrib }}<span data-arrow="ext" aria-hidden="true"> ↗</span></a></div></div></div><div style="display:flex;justify-content:space-between;gap:18px;margin-top:26px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2)"><div style="display:flex;flex-direction:column;gap:6px"><span>{{ ftLeft }}</span><span style="display:flex;gap:14px"><a href="{{ ftLegalHref }}">{{ ftLegalNotice }}</a><a href="{{ ftPrivacyHref }}">{{ ftPrivacy }}</a></span></div><span>{{ ftCreditPrefix }}<a href="https://www.linkedin.com/in/gwendoline-meignen-b0224873/" target="_blank" rel="noopener" id="ftCredit">Gwendoline Meignen<span data-arrow="ext" aria-hidden="true"> ↗</span></a></span></div></div></footer>
   {{ lightboxEl }}
 
 </div>
@@ -1637,11 +1358,6 @@ class Component extends DCLogic {
         ],
         cliCheat: 'One-liner cheat sheet for the rest of the surface',
         csCode: 'perf-sentinel explain --input traces.json --trace-id abc123        # tree view of one trace\nperf-sentinel inspect --input traces.json                          # interactive TUI\nperf-sentinel diff --before base.json --after head.json            # PR regression diff\nperf-sentinel pg-stat --input pg_stat.csv --traces traces.json     # PostgreSQL hotspots\nperf-sentinel mysql-stat --input mysql_perf.csv --traces traces.json  # MySQL hotspots\nperf-sentinel tempo --endpoint http://tempo:3200 --trace-id <id>   # pull from Grafana Tempo\nperf-sentinel jaeger-query --endpoint http://jaeger:16686 --service order-svc\nperf-sentinel calibrate --traces traces.json --measured-energy rapl.csv\nperf-sentinel completions zsh > ~/.zfunc/_perf-sentinel            # shell completions\nperf-sentinel man > perf-sentinel.1                                # man page\nperf-sentinel query findings --service order-svc                   # talk to a running daemon',
-        pfDetails: [
-          { title: 'Bench methodology (clock scope, datasets)', body: 'File reads, JSON parsing and ingestion all happen before the clock starts, and input batches are cloned up front. The figures were taken on one thread. Since 0.56.0, batch analysis spreads over the available cores, and `RAYON_NUM_THREADS=1` brings back one thread. Both datasets are 44,043 synthetic events built by duplicating the demo fixture. One repeats the same pattern and the other uses random SQL per query. This isolates pipeline throughput but does not reflect real-production diversity.' },
-          { title: 'Same-chip allocator breakdown', body: 'The x86 musl artifact links mimalloc while the macOS arm64 artifact uses the system allocator, so cross-platform binaries differ by allocator as well as ISA. On the same M4 Pro the musl+mimalloc build (the `linux/arm64` artifact in a Docker container) reaches ~1.39M / ~1.51M evt/s versus ~1.23M / ~1.33M native, about 13% faster, confirming the allocator as the main cause of higher Docker throughput. At equal build (both musl+mimalloc), the M4 Pro is ~2.4× the x86 8481C (2.41× repeated, 2.36× varied).' },
-          { title: 'Memory: lab idle vs a production daemon', body: 'bench prints `rss_peak_bytes`, but that is dominated by the pre-cloned input batches (10 iterations × 44,043 events), not the daemon footprint, and it is not comparable across operating systems (current RSS from /proc on Linux, peak RSS via `getrusage` on macOS). Profiled separately on the same M4 Pro in a Docker Desktop `linux/arm64` VM, the daemon idles at ~17 MB in musl+mimalloc (~10 MB native, mimalloc trades a little RSS for allocator speed) and peaks ~190 MB under a sustained ~1.0M evt/s load, down from 237 MB on 0.6.1, under the 250 MB ceiling.\n\nA production daemon is a different shape. On a Kubernetes StatefulSet running 0.19.0 with `max_retained_findings = 100000`, `process_resident_memory_bytes` starts near 88 MB, climbs while the ring fills and then holds: over 7 days, a 980 MB median and a 1.2 GB p90 that is the day-to-day ceiling, with one excursion to 1.8 GB that decayed back over the following day, no restart and no OOM under a 2 GiB limit with a 1 GiB request. Ingestion throughput did not drive it (30 evt/s median, 520 evt/s p95, 2.1k evt/s peak). The retained findings did, at roughly 3 to 6 KB of RSS each depending on how much evidence a finding carries. Another production daemon, on 0.44.1 with the default findings retention, 20 times the default finding pairs (`max_tracked_pairs = 200000`) and 3 days of detection history (`[daemon.detections] retained_days = 3`), climbs in steps and peaks at 1.26 GiB: the step at UTC midnight comes from the detection history opening a new day. So size the pod from `max_retained_findings`, not from the idle figure: a few hundred MB at the 10000 default, 1 to 2 GB at 100000, and `0` hands the whole store back when the query API is off. Past the defaults, `max_tracked_pairs` and `[daemon.detections]` count too. Since 0.50.0, `[daemon.detections] max_signatures_per_day` caps rows, one per signature and grouping, and defaults to 50000 instead of 10000, so a fleet with many namespaces can hold more detection history in memory.' },
-        ],
         cliMoreLabel: '// more subcommands',
         cliMore: [
           { name: 'capture', desc: 'Receive OTLP into a trace file, no Collector needed.' },
@@ -1733,29 +1449,8 @@ class Component extends DCLogic {
         spIntro: 'Every GitHub Action is pinned to a 40-character commit SHA, the production image is FROM scratch, Cargo.lock is committed and audited daily by cargo audit, and workflow token permissions default to read-only. Release tags are signed, and binaries carry SLSA build provenance attested through Sigstore.',
         spRelease: 'Releases follow a documented procedure gated by a mandatory simulation-lab run, with the Helm chart versioned in lockstep. Release binaries carry SLSA build provenance (Build Level 2, Sigstore + Rekor) and embedded `cargo-auditable` data (`cargo audit bin`), and each release ships an SPDX SBOM attested under the SPDX predicate. Dependabot opens weekly grouped PRs.',
         spMore: 'Supply chain & provenance',
-        pfTitle: 'Performance', pfIntro: '`perf-sentinel bench` times the analysis pipeline only (normalize → correlate → detect → score), on one thread, on synthetic datasets: the pure pipeline cost, not end-to-end throughput nor a daemon-under-load benchmark.',
-        pfHead: ['Dataset (44,043 synthetic events)', 'Platform', 'Pipeline throughput', 'p50 / p99 per event'],
-        pfRows: [
-          { ds: 'Repeated pattern', plat: 'x86 Xeon 8481C', thr: '~576k evt/s', lat: '1.72 / 1.88 µs' },
-          { ds: 'Repeated pattern', plat: 'Apple M4 Pro', thr: '~1.23M evt/s', lat: '0.81 / 0.89 µs' },
-          { ds: 'Varied SQL', plat: 'x86 Xeon 8481C', thr: '~640k evt/s', lat: '1.54 / 1.69 µs' },
-          { ds: 'Varied SQL', plat: 'Apple M4 Pro', thr: '~1.33M evt/s', lat: '0.75 / 0.81 µs' },
-        ],
-        pfProvenance: ['x86: GCP c3-standard-8 (Xeon 8481C @ 2.70 GHz, 8 vCPU), measured June 2026.', 'M4: Mac mini M4 Pro (12 cores, 24 GB), measured 2026-06-08.'], pfNote: 'Both measurements use release 0.8.5 (musl+mimalloc on x86, system allocator native on M4). The pipeline has changed since. With the native artifacts the M4 Pro sustains about 2.1× one 8481C vCPU (2.14× repeated, 2.08× varied). p50 / p99 are per-event latency over 10 iterations. Daemon memory: ~17 MB RSS at rest, peaking ~190 MB under a sustained ~1.0M evt/s ingestion load (down from 237 MB on 0.6.1, under the 250 MB ceiling). Those are lab figures with an empty findings ring, and they are not what you size a pod with: the memory note below has the production numbers. Rust edition 2024, rustc 1.96.0. Reproduce with `perf-sentinel bench --help`.',
-        cpTitle: 'How it compares', cpIntro: 'Perf Sentinel\u2019s niche: lightweight, protocol-agnostic, CI-native and carbon-aware, not a replacement for a full observability suite.',
-        cpTools: ['Capability', 'Hypersistence', 'Datadog', 'New Relic', 'Sentry', 'Digma (JetBrains)', 'Pyroscope', 'OTJAE', 'Perf Sentinel'],
-        cpRows: [
-          { cap: 'N+1 SQL detection', cells: ['JPA only, test-time', 'Yes (DBM)', 'Yes', 'Yes (OOTB)', 'Yes, IDE (JVM/.NET)', 'No', 'No', 'Yes, protocol-level'] },
-          { cap: 'N+1 HTTP detection', cells: ['No', 'Yes', 'Yes', 'Yes', 'Partial', 'No', 'No', 'Yes'] },
-          { cap: 'Polyglot support', cells: ['Java only', 'Per-language agents', 'Per-language agents', 'Most languages (SDK)', 'JVM + .NET', 'eBPF + SDKs', 'JVM only', 'Any OTel runtime'] },
-          { cap: 'Cross-service correlation', cells: ['No', 'Yes', 'Yes', 'Yes', 'Partial (API chatter)', 'Trace-to-profile', 'Intra-JVM only', 'Via trace ID'] },
-          { cap: 'Per-span carbon/energy', cells: ['No', 'No', 'No', 'No', 'No', 'No', 'Yes (CCF)', 'Yes (SCI, directional)'] },
-          { cap: 'GreenOps score (IIS, waste)', cells: ['No', 'No', 'No', 'No', 'No', 'No', 'No', 'Built-in'] },
-          { cap: 'Runtime footprint', cells: ['Library', 'Host agent ~130 MB + tracers', 'In-process agent, RSS unpublished', 'SDK + backend', 'Docker or Kubernetes backend', 'Alloy or SDK, scales with load', 'JVM agent', 'One daemon, 17 MB idle'] },
-          { cap: 'Native CI/CD quality gate', cells: ['Manual test asserts', 'Alerts, no gate', 'Alerts, no gate', 'Alerts, no gate', 'No', 'No', 'No', 'Yes (exit 1)'] },
-          { cap: 'License', cells: ['Commercial', 'Proprietary SaaS', 'Proprietary SaaS', 'FSL → Apache-2', 'Freemium', 'AGPL-3.0', 'Apache-2.0', 'AGPL-3.0'] },
-        ],
-        cpFoot: 'The Datadog figure is the one Datadog publishes for its Agent 7.34 on a c5.xlarge instance, excluding the tracers loaded in each service. New Relic publishes no RSS figure for its APM agents, and Grafana sizes Alloy by profile volume. The Perf Sentinel figure likewise excludes the OTel instrumentation it reads. Real overhead depends on instrumentation scope.',
+        pfTitle: 'Performance', pfMore: 'Every figure, and the comparison with ClickHouse', pfIntro: 'The analysis pipeline handles 576,000 to 1.3 million events per second on one thread (0.8.5, June 2026, synthetic data). The daemon takes 23 MB idle, then its memory follows the findings it keeps: size a pod from `max_retained_findings`.',
+        cpTitle: 'How it compares', cpMore: 'Full comparison, tool by tool', cpIntro: 'Perf Sentinel\u2019s niche: lightweight, protocol-agnostic, CI-native and carbon-aware, not a replacement for a full observability suite.',
         dpTitle: 'Deployment', dpIntro: 'Pick the lightest deployment that fits where your traces live. The central collector is a single stateful daemon, so horizontal replicas need trace-id-aware load balancing and do not share correlation state. Upstream trace sampling (head-based vs tail-based) and the daemon’s own `sampling_rate` undercount the repetition-based detectors, and under sustained overload the daemon sheds whole analysis batches rather than blocking ingestion. Every shed batch is counted in the metrics.',
         dpModes: [ { name: 'Standalone', desc: 'Local analysis, TUI and single-file HTML reports. Nothing deployed on the app side.' }, { name: 'CI batch', desc: '`perf-sentinel analyze --ci` on captured traces, exit 1 over a threshold. The simplest gate, nothing long-running.' }, { name: 'Sidecar daemon', desc: 'One watch daemon per service, ingesting that service\u2019s OTLP traces right beside it for isolated debugging.' }, { name: 'Central collector', desc: 'An OpenTelemetry Collector routes to a single long-running watch daemon, with Prometheus `/metrics` and the query API. The daemon keeps its window of traces in memory: a clean shutdown finishes the analysis, a hard kill loses it.' }, { name: 'Hub-backed fleet', desc: 'Daemons push their findings to PerfSentinelHub, a separate service that keeps a queryable history across services and the date each finding was first seen. The central collector above holds a bounded ring and shares no state between replicas, so it cannot provide that history. A scheduled job can also publish the periodic reports there: the Hub checks them, renders their PDF and shares them under an expiring link. A daemon that does not push is polled instead, and the Hub counts the findings its ring evicted before a poll could read them. Its recap screen ranks, by day, week or month, what to fix first and what moved, in an engineering and a management view. A trend reads up or down only when a test on the detection rate shows a clear change, and a fix marked done is confirmed once the finding is no longer detected and its drop against the 7 days before is clear. With `Hub:Recaps:Subscriptions` set, each closed period is frozen into a report sent by signed webhook and e-mail. Share cards need engine 0.39.0 or later, 0.51.0 for their CO₂ range, `Hub:Cards:Organisation` set by an admin and the `cards.write` permission (role `member`): the recap screen then shows “Share a result” under the reports, and anyone checks a card at perf-sentinel.dev/verifier or with `perf-sentinel verify-card`.' } ],
         dpMore: 'Full integration guide', dpMonitorPlay: 'Play the demo (GIF)',
@@ -1843,11 +1538,6 @@ class Component extends DCLogic {
         ],
         cliCheat: 'Aide-mémoire en une ligne pour le reste de la surface',
         csCode: 'perf-sentinel explain --input traces.json --trace-id abc123        # vue arbre d\u2019une trace\nperf-sentinel inspect --input traces.json                          # TUI interactif\nperf-sentinel diff --before base.json --after head.json            # diff de régression PR\nperf-sentinel pg-stat --input pg_stat.csv --traces traces.json     # hotspots PostgreSQL\nperf-sentinel mysql-stat --input mysql_perf.csv --traces traces.json  # hotspots MySQL\nperf-sentinel tempo --endpoint http://tempo:3200 --trace-id <id>   # récupère depuis Grafana Tempo\nperf-sentinel jaeger-query --endpoint http://jaeger:16686 --service order-svc\nperf-sentinel calibrate --traces traces.json --measured-energy rapl.csv\nperf-sentinel completions zsh > ~/.zfunc/_perf-sentinel            # complétions shell\nperf-sentinel man > perf-sentinel.1                                # page man\nperf-sentinel query findings --service order-svc                   # interroge un daemon live',
-        pfDetails: [
-          { title: 'Méthodologie du bench (périmètre du chrono, jeux de données)', body: 'La lecture du fichier, le parsing JSON et l\u2019ingestion ont tous lieu avant le démarrage du chrono, et les lots d\u2019entrée sont clonés en amont. Les chiffres ont été pris sur un seul fil. Depuis la 0.56.0, l\u2019analyse batch se répartit sur les cœurs disponibles, et `RAYON_NUM_THREADS=1` revient à un seul fil. Les deux jeux comptent 44 043 évènements synthétiques, construits en dupliquant la fixture de démo. L\u2019un répète le même motif et l\u2019autre utilise du SQL aléatoire par requête. Cela isole le débit du pipeline mais ne reflète pas la diversité d\u2019une vraie production.' },
-          { title: 'Détail par allocateur sur la même puce', body: 'L\u2019artefact musl x86 est lié à mimalloc tandis que l\u2019artefact macOS arm64 utilise l\u2019allocateur système. Les binaires diffèrent donc par l\u2019allocateur autant que par l\u2019ISA. Sur le même M4 Pro, le build musl+mimalloc (l’artefact `linux/arm64` en conteneur Docker) atteint ~1,39M / ~1,51M évt/s contre ~1,23M / ~1,33M en natif, ~13 % plus vite que l\u2019allocateur natif de macOS, confirmant l\u2019allocateur comme cause principale du débit plus élevé en Docker. À build équivalent, le M4 Pro fait ~2,4× le x86 8481C (2,41× répété, 2,36× varié).' },
-          { title: 'Mémoire : repos en labo vs daemon en production', body: 'bench affiche `rss_peak_bytes`, mais cette valeur est dominée par les lots d\u2019entrée pré-clonés (10 itérations × 44 043 évènements), ce n\u2019est pas l\u2019empreinte du daemon. Ce rss_peak n’est pas non plus comparable entre OS (RSS courant via /proc sous Linux, pic via `getrusage` sous macOS). Profilé séparément sur le même M4 Pro dans une VM Docker Desktop `linux/arm64`, le daemon tourne à ~17 Mo au repos en musl+mimalloc (~10 Mo en natif, mimalloc échange un peu de RSS contre de la vitesse) et culmine à ~190 Mo sous une charge soutenue de ~1,0M évt/s, contre 237 Mo sur 0.6.1, sous le plafond de 250 Mo.\n\nUn daemon en production a un tout autre profil. Sur un StatefulSet Kubernetes en 0.19.0 avec `max_retained_findings = 100000`, `process_resident_memory_bytes` démarre vers 88 Mo, monte pendant que l’anneau se remplit puis se stabilise : sur 7 jours, médiane à 980 Mo et p90 à 1,2 Go qui est le plafond des journées normales, avec une excursion isolée à 1,8 Go redescendue sur la journée suivante, aucun redémarrage ni OOM sous une limite de 2 Gio et une requests de 1 Gio. Le débit d’ingestion ne pilote pas cette mémoire (médiane 30 évt/s, p95 520 évt/s, pic 2,1k évt/s). Ce sont les findings retenus qui la pilotent, à environ 3 à 6 Ko de RSS chacun selon la quantité de preuves qu’ils portent. Un autre daemon de production, en 0.44.1 avec la rétention de findings par défaut, 20 fois les paires de findings par défaut (`max_tracked_pairs = 200000`) et 3 jours d’historique des détections (`[daemon.detections] retained_days = 3`), monte par paliers et culmine à 1,26 Gio : le palier de minuit UTC vient de l’historique des détections, qui ouvre un nouveau jour. Dimensionnez donc le pod à partir de `max_retained_findings`, pas à partir du chiffre au repos : quelques centaines de Mo à la valeur par défaut de 10000, 1 à 2 Go à 100000, et `0` restitue tout le stockage quand l’API de requêtage est désactivée. Au-delà des valeurs par défaut, `max_tracked_pairs` et `[daemon.detections]` comptent aussi. Depuis la 0.50.0, `[daemon.detections] max_signatures_per_day` plafonne des lignes, une par signature et par grouping, et vaut 50000 par défaut au lieu de 10000 : une flotte à nombreux namespaces peut donc garder plus d’historique des détections en mémoire.' },
-        ],
         cliMoreLabel: '// autres sous-commandes',
         cliMore: [
           { name: 'capture', desc: 'Reçoit de l\'OTLP dans un fichier de traces, sans Collector.' },
@@ -1939,29 +1629,8 @@ class Component extends DCLogic {
         spIntro: 'Chaque GitHub Action est épinglée à un SHA de commit de 40 caractères, l\u2019image de production est FROM scratch, Cargo.lock est commité et audité quotidiennement par cargo audit, et les permissions de token des workflows sont en lecture seule par défaut. Les tags de release sont signés, et les binaires portent une provenance SLSA attestée via Sigstore.',
         spRelease: 'Les publications suivent une procédure documentée, gardée par un run obligatoire du lab de simulation, le chart Helm étant versionné en lockstep. Les binaires de release portent une provenance SLSA (Build niveau 2, Sigstore + Rekor) et des données `cargo-auditable` embarquées (`cargo audit bin`), et chaque release publie un SBOM SPDX attesté sous le prédicat SPDX. Dependabot ouvre des PR hebdomadaires groupées.',
         spMore: 'Chaîne d\u2019appro. & provenance',
-        pfTitle: 'Performance', pfIntro: '`perf-sentinel bench` ne chronomètre que le pipeline d\u2019analyse (normalize → correlate → detect → score), sur un seul fil, sur jeux de données synthétiques : le coût pur du pipeline, pas un débit de bout en bout ni un benchmark du daemon sous charge.',
-        pfHead: ['Jeu de données (44 043 évènements synthétiques)', 'Plateforme', 'Débit pipeline', 'p50 / p99 par évènement'],
-        pfRows: [
-          { ds: 'Motif répété', plat: 'x86 Xeon 8481C', thr: '~576k évt/s', lat: '1,72 / 1,88 µs' },
-          { ds: 'Motif répété', plat: 'Apple M4 Pro', thr: '~1,23M évt/s', lat: '0,81 / 0,89 µs' },
-          { ds: 'SQL varié', plat: 'x86 Xeon 8481C', thr: '~640k évt/s', lat: '1,54 / 1,69 µs' },
-          { ds: 'SQL varié', plat: 'Apple M4 Pro', thr: '~1,33M évt/s', lat: '0,75 / 0,81 µs' },
-        ],
-        pfProvenance: ['x86 : GCP c3-standard-8 (Xeon 8481C à 2,70 GHz, 8 vCPU), mesuré en juin 2026.', 'M4 : Mac mini M4 Pro (12 cœurs, 24 Go), mesuré le 2026-06-08.'], pfNote: 'Les deux mesures portent sur la version 0.8.5 (musl+mimalloc sur x86, allocateur système en natif sur M4). Le pipeline a évolué depuis. Avec les artefacts natifs, le M4 Pro tient environ 2,1× un vCPU 8481C (2,14× répété, 2,08× varié). p50 / p99 = latence par évènement sur 10 itérations. Mémoire du daemon : ~17 Mo RSS au repos, pic ~190 Mo sous une charge d\u2019ingestion soutenue de ~1,0M évt/s (contre 237 Mo sur 0.6.1, sous le plafond de 250 Mo). Ce sont des chiffres de labo avec un anneau de findings vide, ce n\u2019est pas ce qui dimensionne un pod : la note mémoire ci-dessous donne les chiffres de production. Rust édition 2024, rustc 1.96.0. Reproduire avec `perf-sentinel bench --help`.',
-        cpTitle: 'Comment ça se compare', cpIntro: 'La niche de Perf Sentinel : léger, agnostique du protocole, natif CI/CD et carbon-aware, pas un remplacement d\u2019une suite d\u2019observabilité complète.',
-        cpTools: ['Capacité', 'Hypersistence', 'Datadog', 'New Relic', 'Sentry', 'Digma (JetBrains)', 'Pyroscope', 'OTJAE', 'Perf Sentinel'],
-        cpRows: [
-          { cap: 'Détection N+1 SQL', cells: ['JPA uniquement, test-time', 'Oui (DBM)', 'Oui', 'Oui (OOTB)', 'Oui, IDE (JVM/.NET)', 'Non', 'Non', 'Oui, niveau protocole'] },
-          { cap: 'Détection N+1 HTTP', cells: ['Non', 'Oui', 'Oui', 'Oui', 'Partiel', 'Non', 'Non', 'Oui'] },
-          { cap: 'Support polyglotte', cells: ['Java uniquement', 'Agents par langage', 'Agents par langage', 'Plupart des langages (SDK)', 'JVM + .NET', 'eBPF + SDKs', 'JVM uniquement', 'Tout runtime OTel'] },
-          { cap: 'Corrélation cross-service', cells: ['Non', 'Oui', 'Oui', 'Oui', 'Partiel (appels excessifs)', 'Trace-to-profile', 'Intra-JVM uniquement', 'Via trace ID'] },
-          { cap: 'Carbone/énergie par span', cells: ['Non', 'Non', 'Non', 'Non', 'Non', 'Non', 'Oui (CCF)', 'Oui (SCI, directionnel)'] },
-          { cap: 'Score GreenOps (IIS, gaspillage)', cells: ['Non', 'Non', 'Non', 'Non', 'Non', 'Non', 'Non', 'Intégré'] },
-          { cap: 'Empreinte runtime', cells: ['Bibliothèque', 'Agent hôte ~130 Mo + traceurs', 'Agent intégré, RSS non publié', 'SDK + backend', 'Backend Docker ou Kubernetes', 'Alloy ou SDK, selon la charge', 'Agent JVM', 'Un daemon, 17 Mo au repos'] },
-          { cap: 'Quality gate CI/CD natif', cells: ['Asserts manuels', 'Alertes, pas de gate', 'Alertes, pas de gate', 'Alertes, pas de gate', 'Non', 'Non', 'Non', 'Oui (exit 1)'] },
-          { cap: 'Licence', cells: ['Commerciale', 'SaaS propriétaire', 'SaaS propriétaire', 'FSL → Apache-2', 'Freemium', 'AGPL-3.0', 'Apache-2.0', 'AGPL-3.0'] },
-        ],
-        cpFoot: 'Le chiffre Datadog est celui que Datadog publie pour son Agent 7.34 sur une instance c5.xlarge, hors traceurs chargés dans chaque service. New Relic ne publie pas de RSS pour ses agents APM, et Grafana dimensionne Alloy selon le volume de profils. Le chiffre de Perf Sentinel exclut de même l\u2019instrumentation OTel qu\u2019il lit. L\u2019overhead réel dépend du périmètre d\u2019instrumentation.',
+        pfTitle: 'Performance', pfMore: 'Tous les chiffres, et la comparaison avec ClickHouse', pfIntro: 'Le pipeline d\u2019analyse traite de 576 000 à 1,3 million d\u2019évènements par seconde sur un seul fil (0.8.5, juin 2026, données synthétiques). Le daemon prend 23 Mo au repos, puis sa mémoire suit les findings qu\u2019il garde : dimensionnez un pod depuis `max_retained_findings`.',
+        cpTitle: 'Comment ça se compare', cpMore: 'Comparatif complet, solution par solution', cpIntro: 'La niche de Perf Sentinel : léger, agnostique du protocole, natif CI/CD et carbon-aware, pas un remplacement d\u2019une suite d\u2019observabilité complète.',
         dpTitle: 'Déploiement', dpIntro: 'Choisissez le déploiement le plus léger adapté à l\u2019endroit où vivent vos traces. Le collecteur central est un daemon unique avec état, donc des réplicas horizontaux exigent un load balancing par trace-id et ne partagent pas l’état de corrélation. L’échantillonnage de traces en amont (head ou tail) et le `sampling_rate` du daemon sous-comptent les détecteurs par répétition, et sous surcharge soutenue le daemon déleste des lots d’analyse entiers plutôt que de bloquer l’ingestion. Chaque lot délesté est compté dans les métriques.',
         dpModes: [ { name: 'Autonome', desc: 'Analyse locale, TUI et rapports HTML en un seul fichier. Rien à déployer côté apps.' }, { name: 'Batch CI', desc: '`perf-sentinel analyze --ci` sur traces capturées, exit 1 au dépassement de seuil. Le gate le plus simple, rien de long-running.' }, { name: 'Daemon sidecar', desc: 'Un daemon watch par service, qui ingère les traces OTLP de ce service juste à côté, pour du debug isolé.' }, { name: 'Collector central', desc: 'Un OpenTelemetry Collector route vers un daemon watch unique long-running, avec `/metrics` Prometheus et l\u2019API de query. Le daemon garde sa fen\u00eatre de traces en m\u00e9moire : un arr\u00eat propre en termine l\u2019analyse, un arr\u00eat brutal la perd.' }, { name: 'Flotte adoss\u00e9e au Hub', desc: 'Les daemons poussent leurs findings vers PerfSentinelHub, un service s\u00e9par\u00e9 qui conserve un historique interrogeable \u00e0 l\u2019\u00e9chelle des services et la date de premi\u00e8re apparition de chaque finding. Le collector central ci-dessus garde un tampon born\u00e9 et ne partage aucun \u00e9tat entre r\u00e9pliques, il ne peut donc pas fournir cet historique. Une t\u00e2che planifi\u00e9e peut aussi y publier les rapports p\u00e9riodiques\u00a0: le Hub les v\u00e9rifie, rend leur PDF et les partage par un lien qui expire. Un daemon qui ne pousse pas est interrog\u00e9 \u00e0 la place, et le Hub compte les findings que son anneau a \u00e9vinc\u00e9s avant qu\u2019une lecture les voie. Son \u00e9cran de r\u00e9cap classe, par jour, semaine ou mois, ce qu\u2019il faut corriger d\u2019abord et ce qui a boug\u00e9, en vue technique et en vue pilotage. Une tendance ne se lit à la hausse ou à la baisse que si un test sur le taux de détection montre un changement net, et une correction marquée faite est confirmée quand le finding n’est plus détecté et que sa baisse par rapport aux 7 jours d’avant est nette. Avec `Hub:Recaps:Subscriptions` renseign\u00e9, chaque p\u00e9riode close est fig\u00e9e en un rapport envoy\u00e9 par webhook sign\u00e9 et par e-mail. Les cartes \u00e0 partager demandent le moteur 0.39.0 ou plus r\u00e9cent, 0.51.0 pour leur fourchette de CO₂, `Hub:Cards:Organisation` renseign\u00e9 par un admin et la permission `cards.write` (r\u00f4le `member`)\u00a0: l\u2019\u00e9cran du r\u00e9cap affiche alors \u00ab\u00a0Partager un r\u00e9sultat\u00a0\u00bb sous les rapports, et chacun v\u00e9rifie une carte sur perf-sentinel.dev/verifier ou avec `perf-sentinel verify-card`.' } ],
         dpMore: 'Guide d\u2019intégration complet', dpMonitorPlay: 'Lancer la démo (GIF)',
@@ -2042,7 +1711,6 @@ class Component extends DCLogic {
       cfTitle: t.cfTitle, cfIntro: t.cfIntro, cfCode: this.codeEl(this.hlToml(t.cfCode), true), cfFields: t.cfFields,
       cliTitle: t.cliTitle, cliIntro: t.cliIntro, cliMap: t.cliMap, cliPrimary: t.cliPrimary.map(c => ({ ...c, exampleEl: this.codeEl(this.hlBash(c.example), false) })), cliMoreLabel: t.cliMoreLabel, cliMore: t.cliMore,
       cliCheat: t.cliCheat, csCodeEl: this.codeEl(this.hlBash(t.csCode), true),
-      pfDetails: t.pfDetails,
       fmTitle: t.fmTitle, fmIntro: t.fmIntro, fmInLabel: t.fmInLabel, fmOutLabel: t.fmOutLabel, fmInputs: t.fmInputs, fmOutputs: t.fmOutputs,
       mtTitle: t.mtTitle, mtIntro: t.mtIntro, mtItems: t.mtItems, mtBandsLabel: t.mtBandsLabel, mtBands: t.mtBands, mtBandsNote: t.mtBandsNote, mtSrcTitle: t.mtSrcTitle, mtSrcIntro: t.mtSrcIntro, mtSrcHead: t.mtSrcHead, mtSrcRows: t.mtSrcRows, mtRigor: t.mtRigor, mtSuitable: t.mtSuitable, mtNotVerified: t.mtNotVerified, mtAnd: t.mtAnd, mtLimitsText: t.mtLimitsText, mtMethodText: t.mtMethodText, mtReportText: t.mtReportText, mtPairings: t.mtPairings, mtDisclose: t.mtDisclose, mtLimitsHref: lang === 'fr' ? '/docs/fr/LIMITATIONS#précision-des-estimations-carbone' : '/docs/LIMITATIONS#carbon-estimates-accuracy', mtMethodHref: lang === 'fr' ? '/docs/fr/METHODOLOGY' : '/docs/METHODOLOGY', mtEnergyText: t.mtEnergyText, mtEnergyHref: lang === 'fr' ? '/docs/fr/ENERGY' : '/docs/ENERGY', mtReportHref: lang === 'fr' ? '/docs/fr/REPORTING' : '/docs/REPORTING',
       ftLeft: t.ftLeft, ftRight: t.ftRight, ftTagline: t.ftTagline, ftColProduct: t.ftColProduct, ftColDocs: t.ftColDocs, ftColProject: t.ftColProject, navDetection: t.navDetection, navExecution: t.navExecution, navPerf: t.navPerf, navGreenops: t.navGreenops, navComparison: t.navComparison, ftDocQuickstart: t.ftDocQuickstart, ftDocCli: t.ftDocCli, ftDocConfig: t.ftDocConfig, ftDocMethod: t.ftDocMethod, ftProjLicense: t.ftProjLicense, ftTech: t.ftTech, navSecurity: t.navSecurity, navWho: t.navWho, navContrib: t.navContrib, whoHref, ftLegalNotice: t.ftLegalNotice, ftPrivacy: t.ftPrivacy, ftLegalHref: lang === 'fr' ? '/mentions-legales' : '/legal-notice', ftPrivacyHref: lang === 'fr' ? '/confidentialite' : '/privacy-policy', ftCreditPrefix: t.ftCreditPrefix,
@@ -2052,8 +1720,8 @@ class Component extends DCLogic {
       ) : null, dtFoot: t.dtFoot,
       akTitle: t.akTitle, akIntro: t.akIntro, akMore: t.akMore,
       spTitle: t.spTitle, spIntro: t.spIntro, spRelease: t.spRelease, spMore: t.spMore,
-      pfTitle: t.pfTitle, pfIntro: t.pfIntro, pfHead: t.pfHead, pfRows: t.pfRows, pfNote: t.pfNote, pfProvenance: t.pfProvenance,
-      cpTitle: t.cpTitle, cpIntro: t.cpIntro, cpTools: t.cpTools, cpRows: t.cpRows, cpFoot: t.cpFoot,
+      pfTitle: t.pfTitle, pfIntro: t.pfIntro, pfMore: t.pfMore, pfHref: lang === 'fr' ? '/fr/performance' : '/performance',
+      cpTitle: t.cpTitle, cpIntro: t.cpIntro, cpMore: t.cpMore, cpHref: lang === 'fr' ? '/fr/comparison' : '/comparison',
       dpTitle: t.dpTitle, dpIntro: t.dpIntro, dpModes: t.dpModes, dpMore: t.dpMore, dpMonitorCap: t.dpMonitorCap, dpMonitorPlay: t.dpMonitorPlay, dpGrafanaCap: t.dpGrafanaCap, dpGrafana: t.dpGrafana, dpDiagrams: t.dpDiagrams,
       pvTitle: t.pvTitle, pvIntro: t.pvIntro, pvPoints: t.pvPoints, pvMore: t.pvMore,
       frTitle: t.frTitle, frIntro: t.frIntro,

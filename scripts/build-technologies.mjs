@@ -216,7 +216,7 @@ export function referencesMain(references, teams, lang) {
   const list = references.length
     ? `<table><thead><tr><th scope="col">${r.org}</th><th scope="col" class="d">${r.since}</th><th scope="col" class="c">${r.card}</th><th scope="col" class="c">${r.report}</th></tr></thead>` +
       `<tbody>${references.map((x) => referenceHtml(x, t)).join('')}</tbody></table>`
-    : `<div class="empty"><p>${r.empty}</p><p>${r.emptyText}</p><a class="btn" href="#figurer">${r.ask}</a></div>`;
+    : `<div class="empty"><p>${r.empty}</p><p>${r.emptyText}</p><a class="btn" data-plain href="#figurer">${r.ask}</a></div>`;
   const { count, since } = teamsSummary({ teams });
   const anon = count
     ? `<p class="anon">${sign('full', true)}<span>${r.anon(count, month(since, t))} <a href="${r.technologiesHref}">${r.anonLink(count)}</a></span></p>`
@@ -224,7 +224,7 @@ export function referencesMain(references, teams, lang) {
   return `<section class="intro"><h1>${r.h1}</h1><p>${r.intro}</p></section>` +
     `<section id="liste"><h2>${r.orgs}</h2>${list}${anon}</section>` +
     `<section id="figurer"><h2>${r.join}</h2><ol class="steps">${r.steps.map(([b, s]) => `<li><b>${b}</b><span>${s}</span></li>`).join('')}</ol>` +
-    `<a class="btn" href="${ISSUE_FORM}">${r.ask}${EXT}</a><p class="limit">${r.anonymous(mailto(r))}</p></section>` +
+    `<a class="btn" data-plain href="${ISSUE_FORM}">${r.ask}${EXT}</a><p class="limit">${r.anonymous(mailto(r))}</p></section>` +
     `<section><h2>${r.proofs}</h2><dl class="proofs"><div><dt>${r.card}</dt><dd>${r.cardProof}</dd></div><div><dt>${r.report}</dt><dd>${r.reportProof}</dd></div><div><dt>${r.unnamed}</dt><dd>${r.unnamedProof}</dd></div></dl>` +
     `<p class="limit">${r.limit}</p></section>`;
 }
