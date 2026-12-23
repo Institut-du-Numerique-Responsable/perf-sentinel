@@ -6,7 +6,7 @@ description: |
   pool saturation, serialized parallelizable calls, fanout. Scores I/O
   intensity per endpoint (GreenOps).
 type: application
-version: 0.57.0
+version: 0.57.1
 appVersion: "0.57.0"
 kubeVersion: ">=1.24.0-0"
 home: https://github.com/Institut-du-Numerique-Responsable/perf-sentinel
@@ -37,7 +37,7 @@ annotations:
       url: https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/docs/HELM-DEPLOYMENT.md
   artifacthub.io/changes: |
     - kind: changed
-      description: "appVersion 0.57.0. m8i and c8i hosts are priced on Granite Rapids instead of Emerald Rapids, so their modeled energy and carbon drop by 29% at idle and 44% at full load with no change in workload. r8i and r8a get a power profile. A [green.cloud] section that lists no service, with no host cpu_query, now warns at startup. No chart value or template changes."
+      description: "Chart-only release, appVersion stays 0.57.0. The chart texts write the anti-pattern 1+N instead of N+1. No chart value or template behavior changes."
   artifacthub.io/images: |
     - name: perf-sentinel
       image: ghcr.io/institut-du-numerique-responsable/perf-sentinel:0.57.0

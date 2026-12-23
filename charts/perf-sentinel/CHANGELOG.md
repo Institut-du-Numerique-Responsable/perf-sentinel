@@ -7,8 +7,17 @@ application version, replacing the earlier independent `0.2.x` chart
 line. The two are not locked together: an application release bumps
 both, while a chart-only release bumps `version` alone and leaves
 `appVersion` on the last application release, as `0.9.16`, `0.9.18`
-through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
+through `0.9.21`, `0.9.27`, `0.26.3` and `0.57.1` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
+
+## [0.57.1]
+
+### Changed
+
+- **Chart-only release, `appVersion` stays `0.57.0`.** The description,
+  the install notes, the DaemonSet guard message and the values comments
+  write the anti-pattern `1+N` instead of `N+1`. No chart value or
+  template behavior changes.
 
 ## [0.57.0]
 
