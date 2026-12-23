@@ -46,12 +46,12 @@ export function comparisonMain(lang) {
 
   const performance = t('/fr/performance#memory', '/performance#memory');
   return intro(t('Comparatif', 'Comparison'), [
-    t('Face aux autres solutions, en quoi Perf Sentinel est-il avantageux, ou non ?', 'Next to the other tools, where does Perf Sentinel do better, and where does it not?'),
+    t('Face aux autres solutions, en quoi Perf Sentinel est-il avantageux, ou non ?', 'Compared with the other tools, where does Perf Sentinel do better, and where does it not?'),
     t('Perf Sentinel désigne ici tout son écosystème : le moteur, le Hub, les tableaux Grafana fournis et le plugin Claude Code. Un plugin JetBrains est à venir.', 'Perf Sentinel here means its whole ecosystem: the engine, the Hub, the Grafana dashboards it ships and the Claude Code plugin. A JetBrains plugin is coming.')]) +
     contents(lang, [['distinct', t('Ce qui le distingue', 'What sets it apart')], ['overview', t('Vue d’ensemble', 'Overview')], ['runtime', t('À l’exécution', 'At runtime')],
       ['ecosystem', t('Avantages et désavantages', 'Strengths and drawbacks')], ['solutions', t('Face à chaque solution', 'Tool by tool'), FAMILIES.map((f) => [f.id, text(f.name)])], ['sources', t('Sources et limites', 'Sources and limits')]]) +
     section('distinct', t('Ce qui le distingue', 'What sets it apart'), `<ol class="four">${DISTINCT.map((d) => `<li>${text(d)}</li>`).join('')}</ol><p>${t(
-      'Détecter les N+1, garder les données chez soi, suivre un problème avec Jira ou être open source : c’est vrai aussi, mais d’autres le font.', 'Detecting N+1 calls, keeping the data at home, tracking a problem with Jira or being open source: true as well, but others do it.')}</p>`) +
+      'Détecter les N+1, garder les données chez soi, suivre un problème avec Jira ou être open source : c’est vrai aussi, mais d’autres le font.', 'Detecting N+1 calls, keeping the data on your own servers, tracking a problem with Jira or being open source: true as well, but others do it.')}</p>`) +
     section('overview', t('Vue d’ensemble', 'Overview'), [
       t(`« Non » veut seulement dire : absent de la documentation officielle en ${CHECKED.fr}.`, `“No” only means: absent from the official documentation in ${CHECKED.en}.`),
       t('Perf Sentinel ne remplace pas une suite d’observabilité. Il s’ajoute à côté, et se branche à Grafana.', 'Perf Sentinel does not replace an observability suite. It runs next to one, and plugs into Grafana.')],
@@ -61,7 +61,7 @@ export function comparisonMain(lang) {
       table('runtime-table', t('À l’exécution', 'At runtime'), RUNTIME)) +
     section('ecosystem', t('Avantages et désavantages', 'Strengths and drawbacks'), [t('Ceux de Perf Sentinel, sans comparaison aux autres outils.', 'Those of Perf Sentinel, without comparing it to the other tools.')],
       `<h3 class="sub">${t('Avantages', 'Strengths')}</h3><div class="pbox plus">${list(ECOSYSTEM.pros, 'pts plus')}</div><h3 class="sub">${t('Désavantages', 'Drawbacks')}</h3><div class="pbox minus">${list(ECOSYSTEM.cons, 'pts minus')}</div>`) +
-    section('solutions', t('Face à chaque solution', 'Tool by tool'), [t('Les avantages et les désavantages sont ceux de la solution citée, face à Perf Sentinel et à tout son écosystème.', 'The strengths and drawbacks are those of the tool named, next to Perf Sentinel and its whole ecosystem.')],
+    section('solutions', t('Face à chaque solution', 'Tool by tool'), [t('Les avantages et les désavantages sont ceux de la solution citée, face à Perf Sentinel et à tout son écosystème.', 'The strengths and drawbacks are those of the tool named, compared with Perf Sentinel and its whole ecosystem.')],
       FAMILIES.map((f) => `<h3 class="fam" id="${f.id}">${text(f.name)}</h3>${f.solutions.map((id) => entry(SOLUTIONS.find((s) => s.id === id))).join('')}`).join('')) +
     section('sources', t('Sources et limites', 'Sources and limits'), [t(
       `Les faits sur Perf Sentinel viennent de la version 0.56.0 du moteur et de la 0.29.0 du Hub. Ceux sur les autres outils viennent de leurs pages officielles et de leurs dépôts publics, relus en ${CHECKED.fr}.`,
@@ -69,7 +69,7 @@ export function comparisonMain(lang) {
 }
 
 const COPY = {
-  en: { title: 'Comparison', desc: 'Perf Sentinel next to Sentry, Datadog, Dynatrace, New Relic, Elastic and others: detection, PR gate, tracking, energy and carbon, with the sources.' },
+  en: { title: 'Comparison', desc: 'Perf Sentinel compared with Sentry, Datadog, Dynatrace, New Relic, Elastic and others: detection, PR gate, tracking, energy and carbon, with the sources.' },
   fr: { title: 'Comparatif', desc: 'Perf Sentinel face à Sentry, Datadog, Dynatrace, New Relic, Elastic et d’autres : détection, blocage de PR, suivi, énergie et carbone, avec les sources.' },
 };
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) writePages('comparison', COPY, comparisonMain, process.argv[2]);

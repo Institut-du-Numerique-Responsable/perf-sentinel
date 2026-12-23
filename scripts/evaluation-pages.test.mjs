@@ -93,7 +93,8 @@ test('a link to an entry opens it', async () => {
   try {
     await page.waitForFunction(() => {
       const d = document.getElementById('datadog');
-      return d.open && Math.abs(d.getBoundingClientRect().top) < innerHeight / 2;
+      const top = d.getBoundingClientRect().top;
+      return d.open && top >= document.querySelector('header').getBoundingClientRect().bottom && top < innerHeight / 2;
     });
     assert.equal(await page.locator('details.sol[open]').count(), 1);
   } finally { await close(); }

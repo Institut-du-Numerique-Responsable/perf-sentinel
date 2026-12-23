@@ -95,7 +95,7 @@
 
 /* one entry per solution */
 .sp .fam{margin:36px 0 0;padding-bottom:2px;font-size:19px;font-weight:600}
-.sp details.sol{border-bottom:1px solid var(--border)}
+.sp details.sol{border-bottom:1px solid var(--border);scroll-margin-top:var(--top)}
 .sp details.sol:has(+.fam),.sp details.sol:last-child,.sp details.more:last-child{border-bottom:0}
 .sp details.sol>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:230px minmax(0,1fr) 14px;gap:2px 20px;align-items:center;min-height:52px;padding:10px 4px}
 .sp details.sol>summary::-webkit-details-marker{display:none}
