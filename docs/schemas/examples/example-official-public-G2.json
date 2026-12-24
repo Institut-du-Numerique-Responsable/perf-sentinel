@@ -6,9 +6,9 @@
     "integrity_level": "hash-only",
     "generated_at": "2026-04-05T12:00:00Z",
     "generated_by": "daemon",
-    "perf_sentinel_version": "0.55.0",
+    "perf_sentinel_version": "0.58.0",
     "report_uuid": "00000000-0000-4000-8000-000000000002",
-    "binary_version": "0.55.0"
+    "binary_version": "0.58.0"
   },
   "organisation": {
     "name": "Example SAS",
@@ -58,7 +58,7 @@
   },
   "methodology": {
     "sci_specification": "ISO/IEC 21031:2024",
-    "perf_sentinel_version": "0.55.0",
+    "perf_sentinel_version": "0.58.0",
     "enabled_patterns": [
       "n_plus_one_sql",
       "n_plus_one_http",
@@ -123,11 +123,11 @@
       ],
       "caveats": [
         "Interpretive crosswalk, not a certification or an audited inventory.",
-        "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v2) when the period publishes aggregate.total_carbon_kgco2eq_low and _high.",
+        "Figures carry per-term uncertainty bounds (ghg_lognormal_bounds_v3) when the period publishes aggregate.total_carbon_kgco2eq_low and _high.",
         "Scope is IT compute only. It covers neither non-IT scopes nor the market-based Scope 2 figure."
       ]
     },
-    "uncertainty_model": "ghg_lognormal_bounds_v2",
+    "uncertainty_model": "ghg_lognormal_bounds_v3",
     "uncertainty_factors": [
       {
         "term": "energy_io_proxy",
@@ -204,7 +204,14 @@
         "low_factor": 3.0,
         "high_factor": 3.0,
         "basis": "judgement",
-        "source": "Boavizta #214 (configuration envelope, per-request allocation unsourced)"
+        "source": "Boavizta #214 (configuration envelope, per-request allocation unsourced); GHG Protocol 2011"
+      },
+      {
+        "term": "embodied_default_request_rate",
+        "low_factor": 30.0,
+        "high_factor": 30.0,
+        "basis": "judgement",
+        "source": "Published request rates per server, 28 operators (convenience sample)"
       },
       {
         "term": "transport",
@@ -268,7 +275,7 @@
     },
     "period_coverage": 0.91,
     "binary_versions": [
-      "0.55.0"
+      "0.58.0"
     ],
     "runtime_windows_count": 164,
     "fallback_windows_count": 16,
@@ -328,9 +335,9 @@
     }
   ],
   "integrity": {
-    "content_hash": "sha256:f5e3ddae66b3d3d2bd055313df0d0bbe8053928f32b5bc8b556a36297be80bfb",
-    "binary_hash": "sha256:4760d0a0bc70adcbeab16862f95c33fa84c0fae3c57d6af530c5fb473386542b",
-    "binary_verification_url": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.55.0",
+    "content_hash": "sha256:1d6df6bb2590ec333fa17b19d58bb825cd662d2b381c3b40f9e2f79b0ae699af",
+    "binary_hash": "sha256:f30890061ef5311af07149ac0374d486c25441fd89292da695b835f00c4a854e",
+    "binary_verification_url": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.58.0",
     "trace_integrity_chain": {
       "breaks": 0,
       "breaks_outside_period": 0,
@@ -344,7 +351,7 @@
   "notes": {
     "disclaimers": [
       "Directional estimate, not regulatory-grade.",
-      "Carbon bounds follow the GHG Protocol lognormal convention inside each term and are summed across terms (ghg_lognormal_bounds_v2). When the period publishes bounds, each factor is listed under methodology.uncertainty_factors, sourced or marked judgement. The I/O proxy factor dominates whenever energy is not measured.",
+      "Carbon bounds follow the GHG Protocol lognormal convention inside each term and are summed across terms (ghg_lognormal_bounds_v3). When the period publishes bounds, each factor is listed under methodology.uncertainty_factors, sourced or marked judgement. The I/O proxy factor dominates the operational bounds whenever energy is not measured. The embodied bounds are wider when the embodied coefficient is the default one, whose request rate is assumed.",
       "Optimization potential excludes embodied hardware emissions (SCI M term). It is an attributional share of the period's energy, in proportion to the avoidable operations, not a forecast of what a fix saves.",
       "Per-service carbon includes operational emissions only; embodied carbon (SCI M term) is reported in the aggregate total but not attributed per service.",
       "Energy and carbon attribution per service is runtime-attributed when the window's energy_model is non-empty, and archives written before this feature shipped fall back to the proportional I/O share.",
