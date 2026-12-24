@@ -1025,3 +1025,16 @@ v0.56.0	f39e38b	2026-12-21	PASS
 # alumet-db-waste, alumet-conformance, calibrate-mode, disclose 11/11,
 # esrs-e1-crosswalk 5/5, intent-validator 4/4.
 v0.57.0	0cce9dc	2026-12-22	PASS
+
+# v0.58.0 (2026-12-24), lab 9bc1e1d. Targeted pass, not verify-all-scenarios:
+# carbon bounds v3 (default embodied value at x/35.7, declared one at x/3),
+# Rust 1.101.0, trim-paths in the release profile, no detector change. Against
+# 4338b495, as the macOS release binary and as a daemon image built from it
+# (tools/daemon-image), --version 0.58.0. No cluster.
+# config-fragments gains leg I2, the two embodied bounds read back from the
+# report (the 0.56.0 binary fails that leg only). alumet-db-waste checks the
+# v3 model and its request rate row in a disclosure of a daemon archive.
+# database-host-groups, broker-messaging-waste, detection-carbon,
+# alumet-conformance, calibrate-mode, disclose 11/11, esrs-e1-crosswalk 5/5,
+# intent-validator 4/4, verify-hash-roundtrip 7/7.
+v0.58.0	9bc1e1d	2026-12-24	PASS
