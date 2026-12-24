@@ -188,7 +188,7 @@ The default of `0.001 gCO₂/request` is a judgement value derived from assumed 
 - 4 years × 365 days × 86400 seconds × 1 request/sec ≈ 126 million requests amortized per server.
 - 1000 kgCO₂eq is 1e6 g per server. 1e6 g / 126e6 requests ≈ 0.008 gCO₂/req at 1 req/sec. The figure falls as the request rate rises: the `0.001` default is reached at about 8 req/sec sustained over the four years.
 
-The `0.001 g/req` default therefore fits a server sustaining about 8 req/sec. A busier server amortizes below it and an idler one above it, so it is not an upper bound for lightly-loaded servers. Users with measured infrastructure data should set their own value via `[green] embodied_carbon_per_request_gco2`.
+The `0.001 g/req` default therefore fits a server sustaining about 8 req/sec. A busier server amortizes below it and an idler one above it, so it is not an upper bound for lightly-loaded servers. The ×/÷3 bound of the term covers the server footprint and lifetime, not this request rate. Users with measured infrastructure data should set their own value via `[green] embodied_carbon_per_request_gco2`.
 
 **Embodied is region-independent.** Hardware manufacturing emissions don't vary by deployment location. Perf Sentinel emits embodied carbon unconditionally when green scoring is enabled, even when no region resolves, so users see at least a floor estimate.
 

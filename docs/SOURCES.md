@@ -91,7 +91,7 @@ The SQL verb weights are "a heuristic, not benchmark measurements", and no sourc
 
 ### Embodied carbon per request
 
-The allocation of embodied carbon per request has no source, and [Boavizta](#boavizta) does not support it.
+The allocation of embodied carbon per request has no source, and [Boavizta](#boavizta) does not support it. The default assumes about 8 requests per second per server, and the ×/÷3 bound does not cover that rate.
 
 ### The accuracy of SPECpower curves on a cloud host
 
@@ -602,9 +602,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** GHG Protocol, *Quantitative Inventory Uncertainty*, guidance to the Product Standard and the Corporate Value Chain (Scope 3) Standard, undated PDF (file created October 2011). https://ghgprotocol.org/sites/default/files/Quantitative%20Uncertainty%20Guidance.pdf
 - **Status:** standard or specification
 - **Read:** full text except the propagation equation, which is an image, checked 2026-12.
-- **Establishes:** For activity data and emission factors, the log-normal distribution "is often determined to be a reasonable fit". The approximate 95 % geometric interval runs from mean / GSD² to mean x GSD². Pedigree factors combine by summing squared logarithms and "are ultimately based on expert judgment".
+- **Establishes:** For activity data and emission factors, the log-normal distribution "is often determined to be a reasonable fit". The approximate 95 % geometric interval runs from mean / GSD² to mean x GSD². Pedigree factors combine by summing squared logarithms and "are ultimately based on expert judgment". Its table 2 suggests basic uncertainty factors per category, 3.00 for infrastructure, which it calls a minimal rating.
 - **Used in Perf Sentinel for:** the `ghg_lognormal_bounds_v2` model in `score/uncertainty.rs`, [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds), [LIMITATIONS.md, uncertainty](LIMITATIONS.md#uncertainty-bounds-derived-term-by-term), [REPORTING.md](REPORTING.md).
-- **Does not support:** any factor value, the sum of bounds between terms (Perf Sentinel's own conservative rule).
+- **Does not support:** the factors of the other terms, the allocation of embodied carbon per request, the sum of bounds between terms (Perf Sentinel's own conservative rule).
 
 ### GHG Protocol 2015
 
@@ -868,7 +868,7 @@ Every figure of the engine, with its value and the entries it rests on. A `judge
 | ×/÷1.35 | 1.35 | `K_I_HOURLY_PROFILE` | `score/uncertainty.rs` | I | judgement | [Miller et al. 2022](#miller-et-al-2022) applied to average daily profiles by analogy. | [Miller et al. 2022](#miller-et-al-2022) | [Miller et al. 2022](#miller-et-al-2022) | checked |
 | ×/÷1.5 | 1.5 | `K_I_ANNUAL_TABLE` | `score/uncertainty.rs` | I | judgement | Informed by [Miller et al. 2022](#miller-et-al-2022) and [Tranberg et al. 2019](#tranberg-et-al-2019), without covering Tranberg's x1.8. | [Miller et al. 2022](#miller-et-al-2022), [Tranberg et al. 2019](#tranberg-et-al-2019) | [Tranberg et al. 2019](#tranberg-et-al-2019) | checked |
 | `ember-2025` | ember-2025 | `CARBON_TABLE_VINTAGE` | `score/carbon_data.rs` | I | sourced | The nationally gridded rows of the annual table carry Ember's generation-based intensity, latest year per country. | [Ember 2025](#ember-2025) | [Ember 2025](#ember-2025) | not checked by CI |
-| ×/÷3 | 3 | `K_EMBODIED` | `score/uncertainty.rs` | M | judgement | Informed by the [Boavizta](#boavizta) configuration envelope. No source exists for the allocation per request. | [Boavizta](#boavizta) | [Boavizta](#boavizta) | checked |
+| ×/÷3 | 3 | `K_EMBODIED` | `score/uncertainty.rs` | M | judgement | Informed by the [Boavizta](#boavizta) configuration envelope, and equal to the minimal factor that [GHG Protocol 2011](#ghg-protocol-2011) suggests for infrastructure. It covers the server, not the request rate. No source exists for the allocation per request. | [Boavizta](#boavizta) | [Boavizta](#boavizta) | checked |
 | low ÷1.5, high ×3.5 | (1.5, 3.5) | `HOST_MEASURED` | `score/uncertainty.rs` | E | judgement | An Alumet host figure is a RAPL reading, so it takes `K_E_RAPL`, see that row. | [Guan et al. 2023](#guan-et-al-2023), [HM Green IT Lab jss2025](#hm-green-it-lab-jss2025), [Pasianotto et al. 2026](#pasianotto-et-al-2026) | [Raffin et al. 2025](#raffin-et-al-2025), [Guan et al. 2023](#guan-et-al-2023), [HM Green IT Lab jss2025](#hm-green-it-lab-jss2025), [Pasianotto et al. 2026](#pasianotto-et-al-2026) | checked |
 | low ÷2, high ×1 | (2, 1) | `HOST_DECLARED` | `score/uncertainty.rs` | E | judgement | No source. | — | — | checked |
 | 1e-7 kWh per operation | 1e-7 kWh | `ENERGY_PER_IO_OP_KWH` | `score/carbon.rs` | E | judgement | An order-of-magnitude approximation, not a measured value. Its bound is `K_E_IO_PROXY`. | — | [Moawad et al. 2026](#moawad-et-al-2026), [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026), [Sehgal et al. 2010](#sehgal-et-al-2010) | checked |

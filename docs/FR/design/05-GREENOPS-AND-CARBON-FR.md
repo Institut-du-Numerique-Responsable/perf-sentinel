@@ -188,7 +188,7 @@ Le défaut de `0.001 gCO₂/request` est une valeur de jugement dérivée de chi
 - 4 ans × 365 jours × 86400 secondes × 1 requête/sec ≈ 126 millions de requêtes amorties par serveur.
 - 1000 kgCO₂eq font 1e6 g par serveur. 1e6 g / 126e6 requêtes ≈ 0,008 gCO₂/req à 1 req/sec. Ce chiffre baisse quand le débit augmente : le défaut `0.001` correspond à environ 8 req/sec soutenues sur les quatre ans.
 
-Le défaut `0.001 g/req` convient donc à un serveur qui soutient environ 8 req/sec. Un serveur plus chargé s'amortit en dessous et un serveur moins chargé au-dessus, ce n'est donc pas une borne supérieure pour des serveurs peu chargés. Les utilisateurs avec des données d'infrastructure mesurées devraient fixer leur propre valeur via `[green] embodied_carbon_per_request_gco2`.
+Le défaut `0.001 g/req` convient donc à un serveur qui soutient environ 8 req/sec. Un serveur plus chargé s'amortit en dessous et un serveur moins chargé au-dessus, ce n'est donc pas une borne supérieure pour des serveurs peu chargés. La borne ×/÷3 du terme couvre l'empreinte et la durée de vie du serveur, pas ce débit de requêtes. Les utilisateurs avec des données d'infrastructure mesurées devraient fixer leur propre valeur via `[green] embodied_carbon_per_request_gco2`.
 
 **L'embarqué est indépendant de la région.** Les émissions de fabrication matérielle ne varient pas selon le lieu de déploiement. Perf Sentinel émet le carbone embarqué inconditionnellement quand le scoring vert est activé, même quand aucune région ne se résout, pour que les utilisateurs voient au moins une estimation plancher.
 

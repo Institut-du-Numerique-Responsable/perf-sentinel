@@ -496,7 +496,7 @@ Every CO₂ estimate is reported as `{ low, mid, high }`. The bounds are derived
 The note printed by the CLI and the TUI points here. The per-term spans are:
 
 - **Operational term**: about ×10 on the uncalibrated I/O proxy. With the annual grid table and a provider or generic PUE, that is ×/÷10.4 to ×/÷10.5, against about ×/÷2.2 to ×/÷2.3 on a calibrated proxy or cloud SPECpower, about ×/÷1.8 to ×/÷1.9 on Redfish, and about ÷1.8 to ÷1.9 below and ×3.7 to ×3.8 above on RAPL, whose high side covers the wall energy the counters miss (see [What software-only attribution covers](#what-software-only-attribution-covers)).
-- **Embodied term**: ×/÷3.
+- **Embodied term**: ×/÷3. It covers the server footprint and lifetime behind the default, not its request rate. The `0.001 g/req` default assumes about 8 req/sec per server, a rate with no source: below about 2.6 or above about 24 req/sec, the rate alone moves the term outside its bounds. This term can make up most of `co2.total`, so set `[green] embodied_carbon_per_request_gco2` from your own servers and traffic. `co2.avoidable` leaves it out.
 - **Transport term**: asymmetric, ÷40 below and ×1.475 above, from the sourced 0.001 to 0.059 kWh/GB range around the fixed 0.04.
 - **Database and broker host terms**: about ÷1.9 and ×3.8 for an Alumet measurement (a RAPL reading, as on the operational term), ÷2.3 and ×1.6 for a declared ceiling (an upper bound), ×/÷2.3 for hosts priced on their CPU.
 

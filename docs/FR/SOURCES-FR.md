@@ -91,7 +91,7 @@ Les poids par verbe SQL sont une heuristique, pas des mesures de banc d'essai, e
 
 ### Le carbone embarqué par requête
 
-L'allocation du carbone embarqué par requête n'a pas de source, et [Boavizta](#boavizta) ne la soutient pas.
+L'allocation du carbone embarqué par requête n'a pas de source, et [Boavizta](#boavizta) ne la soutient pas. Le défaut suppose environ 8 requêtes par seconde et par serveur, et la borne ×/÷3 ne couvre pas ce débit.
 
 ### La précision des courbes SPECpower sur un hôte cloud
 
@@ -608,9 +608,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** GHG Protocol, *Quantitative Inventory Uncertainty*, guide associé au Product Standard et au Corporate Value Chain (Scope 3) Standard, PDF non daté (fichier créé en octobre 2011). https://ghgprotocol.org/sites/default/files/Quantitative%20Uncertainty%20Guidance.pdf
 - **Statut :** norme ou spécification
 - **Lecture :** texte intégral, sauf l'équation de propagation qui est une image, vérifié en 2026-12.
-- **Établit :** Pour les données d'activité et les facteurs d'émission, la loi log-normale « is often determined to be a reasonable fit ». L'intervalle géométrique à 95 % approché va de moyenne / GSD² à moyenne x GSD². Les facteurs de la matrice de pedigree se combinent en sommant les carrés des logarithmes et « are ultimately based on expert judgment ».
+- **Établit :** Pour les données d'activité et les facteurs d'émission, la loi log-normale « is often determined to be a reasonable fit ». L'intervalle géométrique à 95 % approché va de moyenne / GSD² à moyenne x GSD². Les facteurs de la matrice de pedigree se combinent en sommant les carrés des logarithmes et « are ultimately based on expert judgment ». Son tableau 2 suggère des facteurs d'incertitude de base par catégorie, 3,00 pour l'infrastructure, qu'il présente comme un minimum.
 - **Utilisée dans Perf Sentinel pour :** le modèle `ghg_lognormal_bounds_v2` de `score/uncertainty.rs`, [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone), [LIMITATIONS-FR.md, incertitude](LIMITATIONS-FR.md#incertitude--bornes-dérivées-terme-à-terme), [REPORTING-FR.md](REPORTING-FR.md).
-- **Ne soutient pas :** une valeur de facteur, la somme des bornes entre termes (règle prudente propre à Perf Sentinel).
+- **Ne soutient pas :** les facteurs des autres termes, l'allocation du carbone embarqué par requête, la somme des bornes entre termes (règle prudente propre à Perf Sentinel).
 
 ### GHG Protocol 2015
 
@@ -882,7 +882,7 @@ Chaque chiffre du moteur, avec sa valeur et les entrées sur lesquelles il repos
 | ×/÷1,35 | 1.35 | `K_I_HOURLY_PROFILE` | `score/uncertainty.rs` | I | jugement | [Miller et al. 2022](#miller-et-al-2022) appliqué par analogie à des profils journaliers moyens. | [Miller et al. 2022](#miller-et-al-2022) | [Miller et al. 2022](#miller-et-al-2022) | vérifié |
 | ×/÷1,5 | 1.5 | `K_I_ANNUAL_TABLE` | `score/uncertainty.rs` | I | jugement | Éclairé par [Miller et al. 2022](#miller-et-al-2022) et [Tranberg et al. 2019](#tranberg-et-al-2019), sans couvrir le x1,8 de Tranberg. | [Miller et al. 2022](#miller-et-al-2022), [Tranberg et al. 2019](#tranberg-et-al-2019) | [Tranberg et al. 2019](#tranberg-et-al-2019) | vérifié |
 | `ember-2025` | ember-2025 | `CARBON_TABLE_VINTAGE` | `score/carbon_data.rs` | I | sourcé | Les lignes nationales de la table annuelle portent l'intensité d'Ember fondée sur la production, dernière année par pays. | [Ember 2025](#ember-2025) | [Ember 2025](#ember-2025) | non vérifié par la CI |
-| ×/÷3 | 3 | `K_EMBODIED` | `score/uncertainty.rs` | M | jugement | Éclairé par l'enveloppe de configuration de [Boavizta](#boavizta). Aucune source n'existe pour l'allocation par requête. | [Boavizta](#boavizta) | [Boavizta](#boavizta) | vérifié |
+| ×/÷3 | 3 | `K_EMBODIED` | `score/uncertainty.rs` | M | jugement | Éclairé par l'enveloppe de configuration de [Boavizta](#boavizta), et égal au facteur minimal que le [GHG Protocol 2011](#ghg-protocol-2011) suggère pour l'infrastructure. Il couvre le serveur, pas le débit de requêtes. Aucune source n'existe pour l'allocation par requête. | [Boavizta](#boavizta) | [Boavizta](#boavizta) | vérifié |
 | bas ÷1,5, haut ×3,5 | (1.5, 3.5) | `HOST_MEASURED` | `score/uncertainty.rs` | E | jugement | Un chiffre d'hôte Alumet est une lecture RAPL : il prend donc `K_E_RAPL`, voir cette ligne. | [Guan et al. 2023](#guan-et-al-2023), [HM Green IT Lab jss2025](#hm-green-it-lab-jss2025), [Pasianotto et al. 2026](#pasianotto-et-al-2026) | [Raffin et al. 2025](#raffin-et-al-2025), [Guan et al. 2023](#guan-et-al-2023), [HM Green IT Lab jss2025](#hm-green-it-lab-jss2025), [Pasianotto et al. 2026](#pasianotto-et-al-2026) | vérifié |
 | bas ÷2, haut ×1 | (2, 1) | `HOST_DECLARED` | `score/uncertainty.rs` | E | jugement | Sans source. | — | — | vérifié |
 | 1e-7 kWh par opération | 1e-7 kWh | `ENERGY_PER_IO_OP_KWH` | `score/carbon.rs` | E | jugement | Un ordre de grandeur, pas une valeur mesurée. Sa borne est `K_E_IO_PROXY`. | — | [Moawad et al. 2026](#moawad-et-al-2026), [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026), [Sehgal et al. 2010](#sehgal-et-al-2010) | vérifié |
