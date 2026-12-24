@@ -481,7 +481,8 @@ fn analyze_view_renders_gate_and_offenders() {
 
 /// The mandatory note follows the model of the bounds: a report from before
 /// them reads as the old nominal x2 band, a v1 one as leaving out the wall
-/// energy of a RAPL reading, a current one as per-term bounds.
+/// energy of a RAPL reading, a v2 one as leaving out the request rate of the
+/// default embodied value, a current one as per-term bounds.
 #[test]
 fn analyze_view_renders_carbon_block_and_uncertainty_note() {
     for (model_field, note) in [
@@ -492,6 +493,10 @@ fn analyze_view_renders_carbon_block_and_uncertainty_note() {
         ),
         (
             r#","uncertainty_model":"ghg_lognormal_bounds_v2""#,
+            "leave out the request rate",
+        ),
+        (
+            r#","uncertainty_model":"ghg_lognormal_bounds_v3""#,
             "multiplicative uncertainty",
         ),
     ] {

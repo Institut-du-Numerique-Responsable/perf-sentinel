@@ -188,7 +188,53 @@ Le défaut de `0.001 gCO₂/request` est une valeur de jugement dérivée de chi
 - 4 ans × 365 jours × 86400 secondes × 1 requête/sec ≈ 126 millions de requêtes amorties par serveur.
 - 1000 kgCO₂eq font 1e6 g par serveur. 1e6 g / 126e6 requêtes ≈ 0,008 gCO₂/req à 1 req/sec. Ce chiffre baisse quand le débit augmente : le défaut `0.001` correspond à environ 8 req/sec soutenues sur les quatre ans.
 
-Le défaut `0.001 g/req` convient donc à un serveur qui soutient environ 8 req/sec. Un serveur plus chargé s'amortit en dessous et un serveur moins chargé au-dessus, ce n'est donc pas une borne supérieure pour des serveurs peu chargés. La borne ×/÷3 du terme couvre l'empreinte et la durée de vie du serveur, pas ce débit de requêtes. Les utilisateurs avec des données d'infrastructure mesurées devraient fixer leur propre valeur via `[green] embodied_carbon_per_request_gco2`.
+Le défaut `0.001 g/req` convient donc à un serveur qui soutient environ 8 req/sec. Un serveur plus chargé s'amortit en dessous et un serveur moins chargé au-dessus, ce n'est donc pas une borne supérieure pour des serveurs peu chargés. Les utilisateurs avec des données d'infrastructure mesurées devraient fixer leur propre valeur via `[green] embodied_carbon_per_request_gco2`.
+
+#### Débit de requêtes derrière le défaut
+
+Le défaut suppose environ 7,9 requêtes par seconde et par serveur physique, en moyenne sur la vie du serveur, nuits comprises. Ce débit est inconnu pour un opérateur donné, les bornes lui donnent donc son propre facteur, ×/÷30, un jugement éclairé par des données :
+
+- Les règles d'inclusion, de conversion et d'arrondi ont été écrites avant la recherche. Un point demande un volume de production et un nombre de serveurs publiés pour la même période, à partir de 2010.
+- 28 opérateurs répondent aux critères, 15 d'entreprise et 13 grand public. Ensemble, leur moyenne géométrique est de 7,3 req/s par serveur, à côté des 7,9 supposés, donc la valeur centrale ne change pas.
+- L'intervalle pour un nouvel opérateur, un intervalle de prédiction de Student sur les logarithmes, atteint ×21,3 au-dessus et ÷17,9 en dessous du défaut. Le cran suivant de l'échelle d'arrondi, 1,5, 2, 3, 5, 7, 10, 15, 20, 30, 50, est 30. La bande va de 0,26 à 238 req/s et contient les 28 points.
+- Une seconde estimation, par le temps CPU par requête (cœurs, utilisation, secondes CPU), donne une dispersion d'environ ×/÷13 autour d'un débit plus élevé, 62 req/s. Ce débit est dans la bande, mais le haut de sa dispersion, environ 800 req/s, n'y est pas : des serveurs récents sous des requêtes légères peuvent passer sous la borne basse.
+
+Deux choix s'écartent des règles écrites ou restent ouverts. Les règles retenaient la seule classe entreprise, ce qui donne ×42,7 au-dessus et ÷9,0 en dessous. Cette asymétrie vient du décalage de la moyenne d'entreprise (3,6 req/s), qui change de sens avec la génération des serveurs et avec la seconde estimation : les deux classes sont donc réunies et le facteur est symétrique. Et l'échantillon est de commodité : des opérateurs qui publient leurs chiffres, souvent de grande taille, 18 des 28 points d'avant 2015. Les applications internes peu utilisées sont presque absentes, et elles se trouvent du côté haut de la borne de carbone. Le facteur n'est pas un intervalle à 95 % mesuré.
+
+Combiné au facteur du serveur par la règle 1, il donne exp(√(ln²3 + ln²30)) ≈ 35,7. Il s'applique quand le coefficient est exactement le défaut, si bien que le `embodied_gco2_per_request` publié dit au lecteur quel facteur a servi. Un opérateur qui connaît ses serveurs et son trafic déclare sa propre valeur et obtient ×/÷3.
+
+Débits convertis depuis les chiffres publiés (un pic compte pour moitié, et un serveur physique pour 96 vCPU ou 10 machines virtuelles quand sa taille est inconnue). Chaque lien donne la source principale :
+
+| Opérateur | Classe | Année | req/s par serveur |
+|---|---|---:|---:|
+| [Accenture (application interne)](https://greensoftware.foundation/articles/how-accenture-implemented-the-sci-specification-score-to-track-software-emissions/) | entreprise | 2023 | 0,81 |
+| [Pinboard](https://highscalability.com/pinboardin-architecture-pay-to-play-to-keep-a-system-small/) | entreprise | 2010 | 0,83 |
+| [Agence de voyages en ligne](https://www.cs.upc.edu/~gavalda/papers/iiscw10.pdf) | entreprise | 2010 | 0,91 |
+| [Salesforce](https://highscalability.com/salesforce-architecture-how-they-handle-13-billion-transacti/) | entreprise | 2013 | 1 |
+| [Travelport](https://www.sec.gov/Archives/edgar/data/0001424755/000114420418009811/tv483889_10k.htm) | entreprise | 2017 | 1,1 |
+| [NHS Spine 2](https://www.theregister.com/2014/09/09/nhs_spin2_rips_out_oracle/) | entreprise | 2014 | 1,4 |
+| [GOV.UK](https://insidegovuk.blog.gov.uk/2013/10/25/gov-uk-one-year-on-twice-as-many-visits/) | entreprise | 2013 | 2,4 |
+| [Mollom](https://highscalability.com/mollom-architecture-killing-over-373-million-spams-at-100-re/) | entreprise | 2011 | 3,2 |
+| [Viddler](https://highscalability.com/viddler-architecture-7-million-embeds-a-day-and-1500-reqsec/) | entreprise | 2011 | 3,4 |
+| [Endava (détection de fraude)](https://github.com/Green-Software-Foundation/sci-guide/blob/a1df2ad6b4bfedd3743b716369edb8fabdd9f844/use-case-submissions/Endava-Fraud%20Detection%20API%20case%20study.md) | entreprise | 2023 | 8,1 |
+| [Microsoft (4 fermes SharePoint)](https://learn.microsoft.com/en-us/previous-versions/office/sharepoint-server-2010/ff758650%28v=office.14%29) | entreprise | 2010 | 9,5 |
+| [Zapier](https://highscalability.com/a-journey-through-how-zapier-automates-billions-of-workflow/) | entreprise | 2016 | 10 |
+| [Egnyte](https://highscalability.com/egnyte-architecture-lessons-learned-in-building-and-scaling-65bcda83ffae163275932626/) | entreprise | 2019 | 11 |
+| [Atlassian (Confluence, 2 Jira)](https://confluence.atlassian.com/enterprise/confluence-data-center-sample-deployment-and-monitoring-strategy-951386345.html) | entreprise | 2018 | 18 |
+| [Shopify](https://shopify.engineering/bfcm-war-room) | entreprise | 2026 | 66 |
+| [Tagged](https://highscalability.com/tagged-architecture-scaling-to-100-million-users-1000-server/) | grand public | 2011 | 1,9 |
+| [Bitly](https://highscalability.com/bitly-lessons-learned-building-a-distributed-system-that-han/) | grand public | 2014 | 6,3 |
+| [Facebook](https://web.archive.org/web/20110105060438/http://royal.pingdom.com/2010/06/18/the-software-behind-facebook/) | grand public | 2010 | 7,2 |
+| [TripAdvisor](https://highscalability.com/tripadvisor-architecture-40m-visitors-200m-dynamic-page-view/) | grand public | 2011 | 9,3 |
+| [Vinted](https://highscalability.com/vinted-architecture-keeping-a-busy-portal-stable-by-deployin/) | grand public | 2015 | 10 |
+| [Sify](https://highscalability.com/sifycom-architecture-a-portal-at-3900-requests-per-second/) | grand public | 2010 | 14 |
+| [Evernote](https://web.archive.org/web/20111228072040/http://blog.evernote.com/tech/2011/05/17/architectural-digest/) | grand public | 2011 | 15 |
+| [Wikimedia](https://grafana.wikimedia.org) | grand public | 2026 | 15 |
+| [Tumblr](https://highscalability.com/tumblr-architecture-15-billion-page-views-a-month-and-harder/) | grand public | 2012 | 20 |
+| [Poppen.de](https://highscalability.com/poppende-architecture/) | grand public | 2010 | 27 |
+| [Stack Exchange](https://nickcraver.com/blog/2016/02/17/stack-overflow-the-architecture-2016-edition/) | grand public | 2016 | 55 |
+| [MocoSpace](https://highscalability.com/mocospace-architecture-3-billion-mobile-page-views-a-month/) | grand public | 2010 | 82 |
+| [Disqus](https://highscalability.com/scaling-disqus-to-75-million-comments-and-17000-rps/) | grand public | 2010 | 85 |
 
 **L'embarqué est indépendant de la région.** Les émissions de fabrication matérielle ne varient pas selon le lieu de déploiement. Perf Sentinel émet le carbone embarqué inconditionnellement quand le scoring vert est activé, même quand aucune région ne se résout, pour que les utilisateurs voient au moins une estimation plancher.
 
@@ -322,7 +368,7 @@ pub struct CarbonEstimate {
 }
 ```
 
-`CarbonReport.uncertainty_model` nomme le modèle derrière chaque borne du rapport, `ghg_lognormal_bounds_v2` (`score::uncertainty::UNCERTAINTY_MODEL`), et `CarbonReport.energy_models` liste les groupes d'énergie de la fenêtre. `operational_gco2_low` et `operational_gco2_high` portent les bornes du seul terme opérationnel.
+`CarbonReport.uncertainty_model` nomme le modèle derrière chaque borne du rapport, `ghg_lognormal_bounds_v3` (`score::uncertainty::UNCERTAINTY_MODEL`), et `CarbonReport.energy_models` liste les groupes d'énergie de la fenêtre. `operational_gco2_low` et `operational_gco2_high` portent les bornes du seul terme opérationnel.
 
 **Forme.** `score/uncertainty.rs` donne à chaque terme un facteur multiplicatif `k`, lu comme un intervalle géométrique à 95 % approché `[valeur / k, valeur × k]` avec `k = GSD²`, la convention lognormale du guide *Quantitative Inventory Uncertainty* du GHG Protocol. Un `Factor` a un côté bas et un côté haut, tous deux au moins égaux à 1 : les termes à sens unique et asymétriques n'ont pas besoin de cas particulier.
 

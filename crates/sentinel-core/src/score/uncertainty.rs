@@ -31,7 +31,8 @@ use serde::Serialize;
 
 use super::carbon::{
     CO2_MODEL_ALUMET, CO2_MODEL_CLOUD_SPECPOWER, CO2_MODEL_KEPLER, CO2_MODEL_REDFISH,
-    CO2_MODEL_SCAPHANDRE, DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH, GENERIC_PUE, IntensitySource,
+    CO2_MODEL_SCAPHANDRE, DEFAULT_EMBODIED_CARBON_PER_REQUEST_GCO2,
+    DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH, GENERIC_PUE, IntensitySource,
     NETWORK_ENERGY_PER_BYTE_KWH_HIGH, NETWORK_ENERGY_PER_BYTE_KWH_LOW,
 };
 use crate::report::is_declared_model;
@@ -40,24 +41,31 @@ use crate::report::is_declared_model;
 /// The disclosure publishes [`FACTOR_TABLE`] under this identifier and
 /// readers rely on that pairing. The identifier also covers the combination
 /// rules: rule 1 inside a term, rule 2 across terms, the widest PUE and
-/// intensity factors per energy group, and the host and proxy path factors
-/// ([`host_factor`], [`proxy_path_factor`]). Changing a row of the table, a
+/// intensity factors per energy group, the host and proxy path factors
+/// ([`host_factor`], [`proxy_path_factor`]) and the embodied one
+/// ([`embodied_factor`]). Changing a row of the table, a
 /// factor, a term or one of these rules requires a new identifier.
-pub const UNCERTAINTY_MODEL: &str = "ghg_lognormal_bounds_v2";
+pub const UNCERTAINTY_MODEL: &str = "ghg_lognormal_bounds_v3";
 
 /// The note the CLI and the TUI print under the CO₂ figures, keyed on the
 /// `uncertainty_model` of the report they read. A report from before the
-/// bounds carries the old nominal x2 band, and a v1 report bounds a RAPL
-/// reading within the counters' scope only. The model id comes from the
-/// input, so an unknown one is never echoed.
+/// bounds carries the old nominal x2 band, a v1 report bounds a RAPL reading
+/// within the counters' scope only, and a v1 or v2 report leaves out the
+/// request rate behind the default embodied value. The model id comes from
+/// the input, so an unknown one is never echoed.
 #[must_use]
 pub fn bounds_note(uncertainty_model: &str) -> &'static str {
     match uncertainty_model {
         UNCERTAINTY_MODEL => {
             "Note: CO\u{2082} low and high bounds add up the multiplicative uncertainty of each \
-             term (ghg_lognormal_bounds_v2). The operational term spans about \u{00d7}10 on the \
-             uncalibrated I/O proxy, and its high bound on a RAPL reading covers the wall energy \
-             the counters miss. See docs/LIMITATIONS.md."
+             term (ghg_lognormal_bounds_v3). The operational term spans about \u{00d7}10 on the \
+             uncalibrated I/O proxy, and the embodied term about \u{00d7}36 on its default value, \
+             \u{00d7}3 on a declared one. See docs/LIMITATIONS.md."
+        }
+        "ghg_lognormal_bounds_v2" => {
+            "Note: CO\u{2082} low and high bounds add up the multiplicative uncertainty of each \
+             term (ghg_lognormal_bounds_v2). They leave out the request rate behind the default \
+             embodied value, which later versions cover. See docs/LIMITATIONS.md."
         }
         "ghg_lognormal_bounds_v1" => {
             "Note: CO\u{2082} low and high bounds add up the multiplicative uncertainty of each \
@@ -155,10 +163,18 @@ pub const K_I_HOURLY_PROFILE: f64 = 1.35;
 /// kgCO2eq/MWh).
 pub const K_I_ANNUAL_TABLE: f64 = 1.5;
 
-/// Factor of the embodied carbon term.
+/// Factor of the embodied carbon term: the server footprint and its lifetime.
 /// Judgement informed by the Boavizta configuration envelope x0.40 to x3.16
-/// (issue 214). No source exists for the allocation per request.
+/// (issue 214), and equal to the minimal factor the GHG Protocol guidance
+/// suggests for infrastructure. No source exists for the allocation per
+/// request.
 pub const K_EMBODIED: f64 = 3.0;
+
+/// Factor of the request rate the default embodied value assumes, about 8
+/// requests per second and per server. Judgement informed by the rates 28
+/// operators published, a convenience sample. Derivation in
+/// `docs/design/05-GREENOPS-AND-CARBON.md`.
+pub const K_EMBODIED_DEFAULT_RATE: f64 = 30.0;
 
 /// A multiplicative factor with one value per side. Both are at least 1 (checked
 /// in debug builds by [`Factor::symmetric`], [`combine`] and [`Bounds::of`]) and
@@ -297,6 +313,20 @@ pub fn intensity_factor(source: IntensitySource) -> Factor {
     })
 }
 
+/// The factor of the embodied term for a coefficient in gCO₂eq per request. A
+/// declared one covers the server alone. The default also carries the request
+/// rate it assumes. An operator who declares exactly the default gets the wider
+/// factor, so the published coefficient alone tells a reader which one applies.
+#[must_use]
+pub fn embodied_factor(per_request_gco2: f64) -> Factor {
+    let server = Factor::symmetric(K_EMBODIED);
+    if (per_request_gco2 - DEFAULT_EMBODIED_CARBON_PER_REQUEST_GCO2).abs() < 1e-12 {
+        combine(&[server, Factor::symmetric(K_EMBODIED_DEFAULT_RATE)])
+    } else {
+        server
+    }
+}
+
 /// The PUE factor: the provider one for a finite PUE other than the generic
 /// PUE, the generic one otherwise. A PUE that is not finite (NaN or infinite)
 /// takes the generic factor, the wider and so the prudent one.
@@ -395,7 +425,7 @@ const fn table_row(term: &'static str, f: Factor, basis: Basis, source: &'static
 /// The factors applied, one row per term, as published in the disclosure.
 /// The table is published under [`UNCERTAINTY_MODEL`], so any change to a
 /// row requires a new model identifier.
-pub const FACTOR_TABLE: [FactorRow; 15] = [
+pub const FACTOR_TABLE: [FactorRow; 16] = [
     table_row(
         "energy_io_proxy",
         Factor::symmetric(K_E_IO_PROXY),
@@ -460,7 +490,14 @@ pub const FACTOR_TABLE: [FactorRow; 15] = [
         "embodied",
         Factor::symmetric(K_EMBODIED),
         Basis::Judgement,
-        "Boavizta #214 (configuration envelope, per-request allocation unsourced)",
+        "Boavizta #214 (configuration envelope, per-request allocation unsourced); GHG Protocol 2011",
+    ),
+    // Combined with `embodied` when the coefficient is the default one.
+    table_row(
+        "embodied_default_request_rate",
+        Factor::symmetric(K_EMBODIED_DEFAULT_RATE),
+        Basis::Judgement,
+        "Published request rates per server, 28 operators (convenience sample)",
     ),
     // The same ratios `transport_bounds` applies, from the `carbon.rs` network
     // coefficients, 40 and 1.475.
@@ -502,6 +539,11 @@ mod tests {
             v1.contains("ghg_lognormal_bounds_v1") && v1.contains("leave out"),
             "{v1}"
         );
+        let v2 = bounds_note("ghg_lognormal_bounds_v2");
+        assert!(
+            v2.contains("ghg_lognormal_bounds_v2") && v2.contains("request rate"),
+            "{v2}"
+        );
         assert!(bounds_note("").contains("nominal"));
         let other = bounds_note("\u{1b}[2Jinjected_v9");
         assert!(other.contains("does not describe"), "{other}");
@@ -517,6 +559,98 @@ mod tests {
         )
     }
 
+    /// The rows of [`FACTOR_TABLE`] as published, copied by hand.
+    const PINNED_ROWS: [(&str, f64, f64, Basis, &str); 16] = [
+        (
+            "energy_io_proxy",
+            10.0,
+            10.0,
+            Basis::Judgement,
+            "Moawad 2026 (preprint); Spanergy 2026",
+        ),
+        ("energy_io_proxy_calibrated", 2.0, 2.0, Basis::Judgement, ""),
+        (
+            "energy_rapl",
+            1.5,
+            3.5,
+            Basis::Judgement,
+            "Hackenberg 2015; Jay 2023; McCullough 2011; Guan 2023; HM Green IT Lab jss2025; Pasianotto 2026",
+        ),
+        (
+            "energy_redfish_bmc",
+            1.5,
+            1.5,
+            Basis::Judgement,
+            "Khan 2018",
+        ),
+        (
+            "energy_cloud_specpower",
+            2.0,
+            2.0,
+            Basis::Judgement,
+            "Moawad 2026 (preprint); McCullough 2011",
+        ),
+        (
+            "pue_provider",
+            1.05,
+            1.05,
+            Basis::Judgement,
+            "Google data center efficiency (campus spread extended by analogy to every provider)",
+        ),
+        ("pue_generic", 1.3, 1.3, Basis::Judgement, "Uptime 2024"),
+        ("intensity_real_time", 1.2, 1.2, Basis::Judgement, ""),
+        (
+            "intensity_hourly_profile",
+            1.35,
+            1.35,
+            Basis::Judgement,
+            "Miller 2022",
+        ),
+        (
+            "intensity_annual_table",
+            1.5,
+            1.5,
+            Basis::Judgement,
+            "Miller 2022; Tranberg 2019",
+        ),
+        (
+            "embodied",
+            3.0,
+            3.0,
+            Basis::Judgement,
+            "Boavizta #214 (configuration envelope, per-request allocation unsourced); GHG Protocol 2011",
+        ),
+        (
+            "embodied_default_request_rate",
+            30.0,
+            30.0,
+            Basis::Judgement,
+            "Published request rates per server, 28 operators (convenience sample)",
+        ),
+        (
+            "transport",
+            40.0,
+            1.475,
+            Basis::Sourced,
+            "Cloud Carbon Footprint; Sustainable Web Design v4",
+        ),
+        (
+            "host_measured_alumet",
+            1.5,
+            3.5,
+            Basis::Judgement,
+            "Guan 2023; HM Green IT Lab jss2025; Pasianotto 2026",
+        ),
+        ("host_declared_ceiling", 2.0, 1.0, Basis::Judgement, ""),
+        (
+            "host_modeled_specpower",
+            2.0,
+            2.0,
+            Basis::Judgement,
+            "Moawad 2026 (preprint); McCullough 2011",
+        ),
+    ];
+
     /// Pins the whole published table, with the model id it is published
     /// under. A literal copy on purpose: the test fails on any change to a
     /// row, and the change must come with a new `UNCERTAINTY_MODEL` id.
@@ -525,92 +659,9 @@ mod tests {
         const ADVICE: &str = "FACTOR_TABLE is published under UNCERTAINTY_MODEL, so changing any \
             row (term, factors, basis or source), adding one or removing one requires a new \
             UNCERTAINTY_MODEL id. Change the id, then update this pin to the new id and rows.";
-        let pinned: [(&str, f64, f64, Basis, &str); 15] = [
-            (
-                "energy_io_proxy",
-                10.0,
-                10.0,
-                Basis::Judgement,
-                "Moawad 2026 (preprint); Spanergy 2026",
-            ),
-            ("energy_io_proxy_calibrated", 2.0, 2.0, Basis::Judgement, ""),
-            (
-                "energy_rapl",
-                1.5,
-                3.5,
-                Basis::Judgement,
-                "Hackenberg 2015; Jay 2023; McCullough 2011; Guan 2023; HM Green IT Lab jss2025; Pasianotto 2026",
-            ),
-            (
-                "energy_redfish_bmc",
-                1.5,
-                1.5,
-                Basis::Judgement,
-                "Khan 2018",
-            ),
-            (
-                "energy_cloud_specpower",
-                2.0,
-                2.0,
-                Basis::Judgement,
-                "Moawad 2026 (preprint); McCullough 2011",
-            ),
-            (
-                "pue_provider",
-                1.05,
-                1.05,
-                Basis::Judgement,
-                "Google data center efficiency (campus spread extended by analogy to every provider)",
-            ),
-            ("pue_generic", 1.3, 1.3, Basis::Judgement, "Uptime 2024"),
-            ("intensity_real_time", 1.2, 1.2, Basis::Judgement, ""),
-            (
-                "intensity_hourly_profile",
-                1.35,
-                1.35,
-                Basis::Judgement,
-                "Miller 2022",
-            ),
-            (
-                "intensity_annual_table",
-                1.5,
-                1.5,
-                Basis::Judgement,
-                "Miller 2022; Tranberg 2019",
-            ),
-            (
-                "embodied",
-                3.0,
-                3.0,
-                Basis::Judgement,
-                "Boavizta #214 (configuration envelope, per-request allocation unsourced)",
-            ),
-            (
-                "transport",
-                40.0,
-                1.475,
-                Basis::Sourced,
-                "Cloud Carbon Footprint; Sustainable Web Design v4",
-            ),
-            (
-                "host_measured_alumet",
-                1.5,
-                3.5,
-                Basis::Judgement,
-                "Guan 2023; HM Green IT Lab jss2025; Pasianotto 2026",
-            ),
-            ("host_declared_ceiling", 2.0, 1.0, Basis::Judgement, ""),
-            (
-                "host_modeled_specpower",
-                2.0,
-                2.0,
-                Basis::Judgement,
-                "Moawad 2026 (preprint); McCullough 2011",
-            ),
-        ];
-        assert_eq!(UNCERTAINTY_MODEL, "ghg_lognormal_bounds_v2", "{ADVICE}");
-        assert_eq!(FACTOR_TABLE.len(), pinned.len(), "{ADVICE}");
-        for (row, (term, low, high, basis, source)) in FACTOR_TABLE.iter().zip(pinned) {
+        assert_eq!(UNCERTAINTY_MODEL, "ghg_lognormal_bounds_v3", "{ADVICE}");
+        assert_eq!(FACTOR_TABLE.len(), PINNED_ROWS.len(), "{ADVICE}");
+        for (row, (term, low, high, basis, source)) in FACTOR_TABLE.iter().zip(PINNED_ROWS) {
             assert_eq!(row.term, term, "row {term}: {ADVICE}");
             // The transport ratios come from float division, hence the margin.
             assert!(
@@ -663,9 +714,18 @@ mod tests {
     }
 
     #[test]
-    fn embodied_alone_is_times_three() {
-        let b = Bounds::of(6.0, Factor::symmetric(K_EMBODIED));
+    fn a_declared_embodied_value_is_times_three() {
+        assert_eq!(embodied_factor(0.002), Factor::symmetric(3.0));
+        let b = Bounds::of(6.0, embodied_factor(0.002));
         assert_eq!((b.low, b.high), (2.0, 18.0));
+    }
+
+    /// The default also assumes a request rate, so its bound is wider.
+    #[test]
+    fn the_default_embodied_value_also_covers_its_request_rate() {
+        let f = embodied_factor(DEFAULT_EMBODIED_CARBON_PER_REQUEST_GCO2);
+        assert_eq!(f, k(&[3.0, 30.0]));
+        assert!((f.low - 35.667).abs() < 1e-3 && (f.high - 35.667).abs() < 1e-3);
     }
 
     #[test]

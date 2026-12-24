@@ -188,7 +188,53 @@ The default of `0.001 gCO₂/request` is a judgement value derived from assumed 
 - 4 years × 365 days × 86400 seconds × 1 request/sec ≈ 126 million requests amortized per server.
 - 1000 kgCO₂eq is 1e6 g per server. 1e6 g / 126e6 requests ≈ 0.008 gCO₂/req at 1 req/sec. The figure falls as the request rate rises: the `0.001` default is reached at about 8 req/sec sustained over the four years.
 
-The `0.001 g/req` default therefore fits a server sustaining about 8 req/sec. A busier server amortizes below it and an idler one above it, so it is not an upper bound for lightly-loaded servers. The ×/÷3 bound of the term covers the server footprint and lifetime, not this request rate. Users with measured infrastructure data should set their own value via `[green] embodied_carbon_per_request_gco2`.
+The `0.001 g/req` default therefore fits a server sustaining about 8 req/sec. A busier server amortizes below it and an idler one above it, so it is not an upper bound for lightly-loaded servers. Users with measured infrastructure data should set their own value via `[green] embodied_carbon_per_request_gco2`.
+
+#### Request rate behind the default
+
+The default assumes about 7.9 requests per second and per physical server, averaged over the life of the server, nights included. That rate is unknown for a given operator, so the bounds give it a factor of its own, ×/÷30, a judgement informed by data:
+
+- The inclusion, conversion and rounding rules were written before the search. A point needs a production volume and a server count published for the same period, from 2010 on.
+- 28 operators qualified, 15 enterprise and 13 consumer. Taken together, their geometric mean is 7.3 req/s per server, next to the assumed 7.9, so the central value stays.
+- The interval for one new operator, a Student prediction interval on the logarithms, reaches ×21.3 above and ÷17.9 below the default. The next step of the rounding scale, 1.5, 2, 3, 5, 7, 10, 15, 20, 30, 50, is 30. The band runs from 0.26 to 238 req/s and holds all 28 points.
+- A second estimate from CPU time per request (cores, utilization, CPU seconds) gives a spread of about ×/÷13 around a higher rate, 62 req/s. That rate is inside the band, but the upper end of its spread, about 800 req/s, is not: recent servers under light requests can sit below the low bound.
+
+Two choices depart from the rules as written or stay open. The rules selected the enterprise class alone, which gives ×42.7 above and ÷9.0 below. That asymmetry comes from the offset of the enterprise mean (3.6 req/s), which changes sign with the server generation and with the second estimate, so both classes are pooled and the factor is symmetric. And this is a convenience sample: operators who publish their figures, often large ones, 18 of the 28 points before 2015. Lightly used internal applications are nearly absent, and they sit on the high side of the carbon bound. The factor is not a measured 95 % interval.
+
+Combined with the server factor by rule 1, it gives exp(√(ln²3 + ln²30)) ≈ 35.7. It applies when the coefficient is exactly the default, so the published `embodied_gco2_per_request` tells a reader which factor was used. An operator who knows its servers and traffic declares its own value and gets ×/÷3.
+
+Rates converted from the published figures (a peak counts for half, and a physical server for 96 vCPU or 10 virtual machines when its size is unknown). Each link gives the main source:
+
+| Operator | Class | Year | req/s per server |
+|---|---|---:|---:|
+| [Accenture (internal application)](https://greensoftware.foundation/articles/how-accenture-implemented-the-sci-specification-score-to-track-software-emissions/) | enterprise | 2023 | 0.81 |
+| [Pinboard](https://highscalability.com/pinboardin-architecture-pay-to-play-to-keep-a-system-small/) | enterprise | 2010 | 0.83 |
+| [Online travel agency](https://www.cs.upc.edu/~gavalda/papers/iiscw10.pdf) | enterprise | 2010 | 0.91 |
+| [Salesforce](https://highscalability.com/salesforce-architecture-how-they-handle-13-billion-transacti/) | enterprise | 2013 | 1 |
+| [Travelport](https://www.sec.gov/Archives/edgar/data/0001424755/000114420418009811/tv483889_10k.htm) | enterprise | 2017 | 1.1 |
+| [NHS Spine 2](https://www.theregister.com/2014/09/09/nhs_spin2_rips_out_oracle/) | enterprise | 2014 | 1.4 |
+| [GOV.UK](https://insidegovuk.blog.gov.uk/2013/10/25/gov-uk-one-year-on-twice-as-many-visits/) | enterprise | 2013 | 2.4 |
+| [Mollom](https://highscalability.com/mollom-architecture-killing-over-373-million-spams-at-100-re/) | enterprise | 2011 | 3.2 |
+| [Viddler](https://highscalability.com/viddler-architecture-7-million-embeds-a-day-and-1500-reqsec/) | enterprise | 2011 | 3.4 |
+| [Endava (fraud detection)](https://github.com/Green-Software-Foundation/sci-guide/blob/a1df2ad6b4bfedd3743b716369edb8fabdd9f844/use-case-submissions/Endava-Fraud%20Detection%20API%20case%20study.md) | enterprise | 2023 | 8.1 |
+| [Microsoft (4 SharePoint farms)](https://learn.microsoft.com/en-us/previous-versions/office/sharepoint-server-2010/ff758650%28v=office.14%29) | enterprise | 2010 | 9.5 |
+| [Zapier](https://highscalability.com/a-journey-through-how-zapier-automates-billions-of-workflow/) | enterprise | 2016 | 10 |
+| [Egnyte](https://highscalability.com/egnyte-architecture-lessons-learned-in-building-and-scaling-65bcda83ffae163275932626/) | enterprise | 2019 | 11 |
+| [Atlassian (Confluence, 2 Jira)](https://confluence.atlassian.com/enterprise/confluence-data-center-sample-deployment-and-monitoring-strategy-951386345.html) | enterprise | 2018 | 18 |
+| [Shopify](https://shopify.engineering/bfcm-war-room) | enterprise | 2026 | 66 |
+| [Tagged](https://highscalability.com/tagged-architecture-scaling-to-100-million-users-1000-server/) | consumer | 2011 | 1.9 |
+| [Bitly](https://highscalability.com/bitly-lessons-learned-building-a-distributed-system-that-han/) | consumer | 2014 | 6.3 |
+| [Facebook](https://web.archive.org/web/20110105060438/http://royal.pingdom.com/2010/06/18/the-software-behind-facebook/) | consumer | 2010 | 7.2 |
+| [TripAdvisor](https://highscalability.com/tripadvisor-architecture-40m-visitors-200m-dynamic-page-view/) | consumer | 2011 | 9.3 |
+| [Vinted](https://highscalability.com/vinted-architecture-keeping-a-busy-portal-stable-by-deployin/) | consumer | 2015 | 10 |
+| [Sify](https://highscalability.com/sifycom-architecture-a-portal-at-3900-requests-per-second/) | consumer | 2010 | 14 |
+| [Evernote](https://web.archive.org/web/20111228072040/http://blog.evernote.com/tech/2011/05/17/architectural-digest/) | consumer | 2011 | 15 |
+| [Wikimedia](https://grafana.wikimedia.org) | consumer | 2026 | 15 |
+| [Tumblr](https://highscalability.com/tumblr-architecture-15-billion-page-views-a-month-and-harder/) | consumer | 2012 | 20 |
+| [Poppen.de](https://highscalability.com/poppende-architecture/) | consumer | 2010 | 27 |
+| [Stack Exchange](https://nickcraver.com/blog/2016/02/17/stack-overflow-the-architecture-2016-edition/) | consumer | 2016 | 55 |
+| [MocoSpace](https://highscalability.com/mocospace-architecture-3-billion-mobile-page-views-a-month/) | consumer | 2010 | 82 |
+| [Disqus](https://highscalability.com/scaling-disqus-to-75-million-comments-and-17000-rps/) | consumer | 2010 | 85 |
 
 **Embodied is region-independent.** Hardware manufacturing emissions don't vary by deployment location. Perf Sentinel emits embodied carbon unconditionally when green scoring is enabled, even when no region resolves, so users see at least a floor estimate.
 
@@ -322,7 +368,7 @@ pub struct CarbonEstimate {
 }
 ```
 
-`CarbonReport.uncertainty_model` names the model behind every bound of the report, `ghg_lognormal_bounds_v2` (`score::uncertainty::UNCERTAINTY_MODEL`), and `CarbonReport.energy_models` lists the energy groups of the window. `operational_gco2_low` and `operational_gco2_high` carry the bounds of the operational term alone.
+`CarbonReport.uncertainty_model` names the model behind every bound of the report, `ghg_lognormal_bounds_v3` (`score::uncertainty::UNCERTAINTY_MODEL`), and `CarbonReport.energy_models` lists the energy groups of the window. `operational_gco2_low` and `operational_gco2_high` carry the bounds of the operational term alone.
 
 **Form.** `score/uncertainty.rs` gives each term a multiplicative factor `k`, read as an approximate 95% geometric interval `[value / k, value × k]` with `k = GSD²`, the lognormal convention of the GHG Protocol guidance *Quantitative Inventory Uncertainty*. A `Factor` has a low side and a high side, both at least 1, so one-sided and asymmetric terms need no special case.
 

@@ -235,12 +235,12 @@ fn cli_disclose_writes_schema_v1_9_with_the_carbon_bounds() {
     );
     assert_eq!(
         report["methodology"]["uncertainty_model"],
-        "ghg_lognormal_bounds_v2"
+        "ghg_lognormal_bounds_v3"
     );
     let factors = report["methodology"]["uncertainty_factors"]
         .as_array()
         .unwrap();
-    assert_eq!(factors.len(), 15);
+    assert_eq!(factors.len(), 16);
     let proxy = factors
         .iter()
         .find(|f| f["term"] == "energy_io_proxy")
