@@ -10,6 +10,21 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.58.0]
+
+### Changed
+
+- **`appVersion` moves to `0.58.0`.** The low and high bounds of the
+  total CO2 widen for a daemon that keeps the default embodied carbon
+  value: that term goes from about ×/÷3 to about ×/÷36, under
+  `ghg_lognormal_bounds_v3`. Set
+  `[green] embodied_carbon_per_request_gco2` from your own servers and
+  traffic to keep ×/÷3. Central values and avoidable figures do not
+  change. A disclosure period that mixes windows archived by `0.57.0`
+  or earlier with windows of `0.58.0` publishes no bounds, so upgrade at
+  the start of a period. The image is built with Rust 1.101.0. No chart
+  value or template changes.
+
 ## [0.57.0]
 
 ### Changed
