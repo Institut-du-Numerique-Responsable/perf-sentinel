@@ -88,7 +88,7 @@ Perf Sentinel embarque une table d'intensité réseau statique et accepte une su
 
 ## CO2 embarqué
 
-Le terme SCI `M` couvre les émissions du silicium fabriqué, amorties par requête. Perf Sentinel utilise un coefficient par défaut fixe documenté dans `config.rs::DEFAULT_EMBODIED_CARBON_PER_REQUEST_GCO2`, surchargeable via `[green] embodied_carbon_per_request_gco2`. Le CO2 embarqué est indépendant de la région, ajouté au CO2 opérationnel avant que le total par fenêtre ne soit sommé sur la période du rapport.
+Le terme SCI `M` couvre les émissions du silicium fabriqué, amorties par requête. Perf Sentinel utilise un coefficient par défaut fixe documenté dans `config.rs::DEFAULT_EMBODIED_CARBON_PER_REQUEST_GCO2`, surchargeable via `[green] embodied_carbon_per_request_gco2` ([comment calculer la vôtre](CONFIGURATION-FR.md#calculer-votre-valeur-de-carbone-embarqué)). Le CO2 embarqué est indépendant de la région, ajouté au CO2 opérationnel avant que le total par fenêtre ne soit sommé sur la période du rapport.
 
 ## Termes d'hôte de base de données et de broker
 

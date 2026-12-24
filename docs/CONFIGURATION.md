@@ -225,6 +225,48 @@ GreenOps scoring configuration aligned with [SCI v1.0](https://github.com/Green-
 | `include_network_transport`        | boolean | ignored  | Deprecated and ignored since 0.9.25: the transport term is always computed, always displayed and always disclosed, a display toggle on a published figure had no remaining justification. The key still parses, with a warning. The term needs `response_size_bytes` on HTTP spans (OTel `http.response.body.size` attribute) and the callee region mapped via `[green.service_regions]`. Same-region calls are excluded. Transport CO₂ appears as `transport_gco2` in the JSON report |
 | `network_energy_per_byte_kwh`      | float   | ignored  | Deprecated and ignored since 0.9.25. The coefficient is fixed at 0.04 kWh/GB so every disclosure scales transport identically, and the disclosure publishes low and high bounds from the sourced 0.001-0.059 kWh/GB range beside it (see LIMITATIONS.md, network transport). The key still parses, with a warning                                                                                                                                                                      |
 
+#### Computing your embodied carbon value
+
+The `0.001` default assumes about 8 requests per second per physical server, so the bounds of the total are wide when you keep it ([LIMITATIONS.md](LIMITATIONS.md#uncertainty-bounds-derived-term-by-term)). A value computed from your own servers and traffic narrows them:
+
+```text
+g per request = physical servers used × manufacturing footprint (g) / (lifetime in years × requests per year)
+```
+
+| Input | Where to find it |
+|---|---|
+| Physical servers used | Every server behind the requests: application, database and cache. In the cloud, your share of a server |
+| Manufacturing footprint | The manufacturer's carbon footprint sheet, or [Boavizta](https://doc.api.boavizta.org/). Failing that, about 1000 kg per server, an assumption |
+| Lifetime | Your depreciation period. Failing that, 4 years, an assumption |
+| Requests per year | Your monitoring, as an average that includes nights and weekends, never the peak |
+
+**On your own servers.** Four servers of 1000 kg kept 4 years, for 50 requests per second on average (1.58 billion a year): 4,000,000 / (4 × 1.58e9) ≈ `0.00063`.
+
+**In the cloud.** Work from the vCPUs you rent:
+
+1. Add up the production vCPUs, databases and caches included. With autoscaling, take the average from the hours billed. For example 20 instances of 4 vCPUs, a managed database of 2 × 8 and a cache of 4 make 100 vCPUs.
+2. Divide by the vCPUs of a whole physical server, about 96 when you do not know it. Here 100 / 96 ≈ 1.04 server, so about 1040 kg, or 260 kg per year over 4 years.
+3. Divide by the requests of the year:
+
+| Average traffic | Requests per year | Value |
+|---|---:|---:|
+| 5 million per day | 1.8 billion | `0.00014` |
+| 700,000 per day | 256 million | `0.00102` |
+| 200,000 per day | 73 million | `0.0036` |
+
+A service with modest traffic often lands above the default. Its reported carbon then rises, and fits its servers better.
+
+Points to watch:
+
+- One request is one trace: an incoming request with all its internal calls. Counting each call between services makes the value too low.
+- Perf Sentinel multiplies the value by the traces it analyzes. When traces are sampled, by the SDK, a collector or `[daemon] sampling_rate`, the total covers the sampled traces only. Count every request of the year in the formula all the same, and say the sampling rate next to a published total.
+- When several applications share the servers, split the servers between them, or their manufacturing is counted several times.
+- Services with no visible vCPU (serverless, object storage, managed queues) are left out of this method. Say so next to the figure.
+- If your cloud provider reports manufacturing emissions, use them in place of steps 1 and 2, over the same period as the requests.
+- Perf Sentinel does not check the value. Any value other than the default takes the narrow bounds, so a guess would claim a precision you do not have.
+
+Write down the inputs next to the value, so that you can justify a published figure. Review it once a year, or when the infrastructure or the traffic changes noticeably, at the start of a disclosure period.
+
 #### `[green.service_regions]`
 
 Per-service region overrides used when OTel `cloud.region` is absent from spans (e.g. Jaeger / Zipkin ingestion). Maps a service name to a region key. Service names match case-insensitively, so two keys that differ only in case and map to different regions are rejected at load.

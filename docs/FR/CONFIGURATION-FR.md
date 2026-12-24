@@ -241,6 +241,48 @@ Configuration du scoring GreenOps alignée sur [SCI v1.0](https://github.com/Gre
 | `include_network_transport`        | booléen  | ignoré    | Dépréciée et ignorée depuis la 0.9.25 : le terme de transport est toujours calculé, toujours affiché et toujours publié, un interrupteur d'affichage sur un chiffre publié n'avait plus de justification. La clé se parse encore, avec un avertissement. Le terme requiert `response_size_bytes` sur les spans HTTP (attribut OTel `http.response.body.size`) et la région cible mappée via `[green.service_regions]`. Les appels intra-région sont exclus. Le CO₂ transport apparaît comme `transport_gco2` dans le rapport JSON |
 | `network_energy_per_byte_kwh`      | flottant | ignoré    | Dépréciée et ignorée depuis la 0.9.25. Le coefficient est fixé à 0.04 kWh/Go pour que chaque divulgation mette le transport à la même échelle, et la divulgation publie à côté une borne basse et une borne haute tirées de la fourchette sourcée 0.001-0.059 kWh/Go (voir LIMITATIONS-FR.md, transport réseau). La clé se parse encore, avec un avertissement                                                                                                                                                                    |
 
+#### Calculer votre valeur de carbone embarqué
+
+Le défaut `0.001` suppose environ 8 requêtes par seconde et par serveur physique, les bornes du total sont donc larges si vous le gardez ([LIMITATIONS-FR.md](LIMITATIONS-FR.md#incertitude--bornes-dérivées-terme-à-terme)). Une valeur calculée d'après vos serveurs et votre trafic les resserre :
+
+```text
+g par requête = serveurs physiques utilisés × empreinte de fabrication (g) / (durée de vie en années × requêtes par an)
+```
+
+| Donnée | Où la trouver |
+|---|---|
+| Serveurs physiques utilisés | Tous les serveurs derrière les requêtes : application, base de données et cache. Dans le cloud, votre part d'un serveur |
+| Empreinte de fabrication | La fiche carbone du constructeur, ou [Boavizta](https://doc.api.boavizta.org/). À défaut, environ 1000 kg par serveur, une hypothèse |
+| Durée de vie | Votre durée d'amortissement. À défaut, 4 ans, une hypothèse |
+| Requêtes par an | Votre supervision, en moyenne, nuits et week-ends compris, jamais au pic |
+
+**Sur vos propres serveurs.** Quatre serveurs de 1000 kg gardés 4 ans, pour 50 requêtes par seconde en moyenne (1,58 milliard par an) : 4 000 000 / (4 × 1,58e9) ≈ `0.00063`.
+
+**Dans le cloud.** Partez des vCPU que vous louez :
+
+1. Additionnez les vCPU de production, bases de données et caches compris. Avec de l'autoscaling, prenez la moyenne tirée des heures facturées. Par exemple, 20 instances de 4 vCPU, une base managée de 2 × 8 et un cache de 4 font 100 vCPU.
+2. Divisez par les vCPU d'un serveur physique entier, environ 96 si vous ne les connaissez pas. Ici 100 / 96 ≈ 1,04 serveur, donc environ 1040 kg, soit 260 kg par an sur 4 ans.
+3. Divisez par les requêtes de l'année :
+
+| Trafic moyen | Requêtes par an | Valeur |
+|---|---:|---:|
+| 5 millions par jour | 1,8 milliard | `0.00014` |
+| 700 000 par jour | 256 millions | `0.00102` |
+| 200 000 par jour | 73 millions | `0.0036` |
+
+Un service au trafic modeste se retrouve souvent au-dessus du défaut. Son carbone affiché augmente alors, et correspond mieux à ses serveurs.
+
+Points d'attention :
+
+- Une requête est une trace : une requête entrante avec tous ses appels internes. Compter chaque appel entre services donne une valeur trop basse.
+- Perf Sentinel multiplie la valeur par les traces qu'il analyse. Quand les traces sont échantillonnées, par le SDK, un collecteur ou `[daemon] sampling_rate`, le total ne couvre que les traces retenues. Comptez quand même toutes les requêtes de l'année dans la formule, et indiquez le taux d'échantillonnage à côté d'un total publié.
+- Quand plusieurs applications partagent les serveurs, répartissez les serveurs entre elles, sinon leur fabrication est comptée plusieurs fois.
+- Les services sans vCPU visible (serverless, stockage objet, files managées) restent hors de cette méthode. Dites-le à côté du chiffre.
+- Si votre fournisseur cloud publie les émissions de fabrication, utilisez-les à la place des étapes 1 et 2, sur la même période que les requêtes.
+- Perf Sentinel ne vérifie pas la valeur. Toute valeur autre que le défaut prend les bornes étroites, une valeur au hasard afficherait donc une précision que vous n'avez pas.
+
+Notez les données à côté de la valeur, pour pouvoir justifier un chiffre publié. Revoyez-la une fois par an, ou quand l'infrastructure ou le trafic change nettement, au début d'une période de divulgation.
+
 #### `[green.service_regions]`
 
 Surcharges de région par service utilisées quand `cloud.region` OTel est absent des spans (ex. ingestion Jaeger / Zipkin). Associe un nom de service à une clé de région. Les noms de service se comparent sans tenir compte de la casse, donc deux clés qui ne diffèrent que par la casse et pointent vers des régions différentes sont refusées au chargement.

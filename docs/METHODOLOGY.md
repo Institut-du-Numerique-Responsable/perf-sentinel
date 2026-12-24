@@ -88,7 +88,7 @@ Perf Sentinel ships with a static grid-intensity table and accepts a real-time o
 
 ## Embodied CO2
 
-The SCI `M` term covers manufactured-silicon emissions amortised per request. Perf Sentinel uses a fixed default coefficient documented in `config.rs::DEFAULT_EMBODIED_CARBON_PER_REQUEST_GCO2`, overridable via `[green] embodied_carbon_per_request_gco2`. Embodied CO2 is region-independent and is added to operational CO2 before the per-window total is summed across the disclosure period.
+The SCI `M` term covers manufactured-silicon emissions amortised per request. Perf Sentinel uses a fixed default coefficient documented in `config.rs::DEFAULT_EMBODIED_CARBON_PER_REQUEST_GCO2`, overridable via `[green] embodied_carbon_per_request_gco2` ([how to compute yours](CONFIGURATION.md#computing-your-embodied-carbon-value)). Embodied CO2 is region-independent and is added to operational CO2 before the per-window total is summed across the disclosure period.
 
 ## Database and broker host terms
 
