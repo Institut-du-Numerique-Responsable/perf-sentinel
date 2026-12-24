@@ -146,7 +146,7 @@
         <div data-dc-tpl="305" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 16px;">
           <div data-dc-tpl="306" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 13px; color: var(--accent); letter-spacing: 0.04em;"><span class="sc-interp">Read this first</span></div>
           <div data-dc-tpl="307" style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <a data-dc-tpl="308" data-plain="" href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.57.0" target="_blank" rel="noopener" class="scp5" style="display: inline-flex; align-items: center; font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12.5px; color: var(--rust); background: color-mix(in srgb,var(--rust) 12%,transparent); border: 1px solid color-mix(in srgb,var(--rust) 38%,transparent); border-radius: 999px; padding: 6px 12px;"><span class="sc-interp">Perf Sentinel v0.57.0</span></a>
+            <a data-dc-tpl="308" data-plain="" href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.58.0" target="_blank" rel="noopener" class="scp5" style="display: inline-flex; align-items: center; font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12.5px; color: var(--rust); background: color-mix(in srgb,var(--rust) 12%,transparent); border: 1px solid color-mix(in srgb,var(--rust) 38%,transparent); border-radius: 999px; padding: 6px 12px;"><span class="sc-interp">Perf Sentinel v0.58.0</span></a>
             <a data-dc-tpl="309" data-plain="" href="https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/releases/tag/v0.29.1" target="_blank" rel="noopener" class="scp6" style="display: inline-flex; align-items: center; font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12.5px; color: var(--dotnet); background: color-mix(in srgb,var(--dotnet) 12%,transparent); border: 1px solid color-mix(in srgb,var(--dotnet) 38%,transparent); border-radius: 999px; padding: 6px 12px;"><span class="sc-interp">Perf Sentinel Hub v0.29.1</span></a>
           </div>
         </div>
@@ -483,7 +483,7 @@
       <div data-dc-tpl="907" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 13px; color: var(--rust); letter-spacing: 0.04em;"><span class="sc-interp">// built in rust</span></div>
       <div data-dc-tpl="908" style="display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-top: 12px;">
         <h2 data-dc-tpl="909" style="margin: 0px; font-size: clamp(28px, 3.4vw, 38px); font-weight: 700; letter-spacing: -0.018em; color: var(--text);"><span class="sc-interp">A single </span><span data-dc-tpl="910" style="color: var(--rust);"><span class="sc-interp">Rust</span></span><span class="sc-interp"> binary, measured</span></h2><div data-dc-tpl="911" style="display: inline-flex; align-items: center; gap: 9px; font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 12.5px; color: var(--rust); background: color-mix(in srgb,var(--rust) 12%,transparent); border: 1px solid color-mix(in srgb,var(--rust) 38%,transparent); border-radius: 999px; padding: 8px 14px;">
-          <span data-dc-tpl="912" data-ico="rust" role="img" aria-label="Rust" style="width: 15px; height: 15px;"></span><span class="sc-interp">Rust ≥ 1.100.1 (MSRV)</span>
+          <span data-dc-tpl="912" data-ico="rust" role="img" aria-label="Rust" style="width: 15px; height: 15px;"></span><span class="sc-interp">Rust ≥ 1.101.0 (MSRV)</span>
         </div>
       </div>
       <p data-dc-tpl="913" data-intro=""><span class="sc-interp">Throughput and latency time the analysis pipeline alone, on one thread and synthetic data. They were measured in June 2026 on version 0.8.5 and isolate pipeline cost, not end-to-end throughput. Since 0.56.0, batch analysis spreads over the available cores.</span></p>
@@ -3690,8 +3690,8 @@ class Component extends DCLogic {
         'perf-sentinel analyze --input traces.json --format sarif > findings.sarif',
       ].map((c, k) => [`ciCmd${k + 1}View`, c.split(' ').flatMap((w, i) => [i ? ' ' : '', React.createElement('span', { key: i, style: { whiteSpace: 'nowrap' } }, w)])])),
       ctaGuide: t.ctaGuide, ctaGuideHref: lang === 'fr' ? '/fr/guide#install' : '/guide#install',
-      psRelLabel: 'Perf Sentinel v' + (this.state.psVersion || '0.57.0'),
-      psRelHref: 'https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v' + (this.state.psVersion || '0.57.0'),
+      psRelLabel: 'Perf Sentinel v' + (this.state.psVersion || '0.58.0'),
+      psRelHref: 'https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v' + (this.state.psVersion || '0.58.0'),
       hubRelLabel: 'Perf Sentinel Hub v' + (this.state.hubVersion || '0.29.1'),
       hubRelHref: 'https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/releases/tag/v' + (this.state.hubVersion || '0.29.1'),
       ftTagline: t.ftTagline, ftColProduct: t.ftColProduct, ftColDocs: t.ftColDocs, ftColProject: t.ftColProject,
