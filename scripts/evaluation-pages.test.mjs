@@ -10,9 +10,10 @@ import { chromium, open as openPage } from './page-test-helpers.mjs';
 import { SITE } from './evaluation-kit.mjs';
 import { comparisonMain } from './build-comparison.mjs';
 import { performanceMain } from './build-performance.mjs';
+import { calculatorMain } from './build-calculator.mjs';
 import { SOLUTIONS } from './comparison-content.mjs';
 
-const BUILD = { comparison: comparisonMain, performance: performanceMain };
+const BUILD = { comparison: comparisonMain, performance: performanceMain, calculator: calculatorMain };
 const PATHS = Object.keys(BUILD).flatMap((s) => [`/${s}`, `/fr/${s}`]);
 let server;
 let browser;

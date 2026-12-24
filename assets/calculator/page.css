@@ -1,0 +1,65 @@
+/* The calculator page, on top of the sources and evaluation stylesheets. */
+.sp .tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:28px 44px;margin-top:30px;align-items:start}
+.sp fieldset{border:0;margin:0;padding:0;min-width:0}
+.sp legend{padding:0;font-size:15px;font-weight:600;color:var(--text)}
+.sp .pick{display:grid;grid-template-columns:1fr 1fr;margin-top:8px;border:1px solid var(--ctl-line);border-radius:10px;background:var(--surface);overflow:hidden}
+.sp .pick label{position:relative;display:grid;place-items:center;min-height:44px;font-size:15px;font-weight:500;cursor:pointer;color:var(--text-2);transition:background-color .15s,color .15s}
+.sp .pick label+label{border-left:1px solid var(--ctl-line)}
+.sp .pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sp .pick label:has(:checked){background:var(--accent-soft);color:var(--accent-strong);font-weight:600}
+.sp .pick label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:-3px;border-radius:10px}
+.sp .f{margin-top:20px}
+.sp .f>label,.sp .f>.row>label{display:block;font-size:15px;font-weight:600;color:var(--text)}
+.sp .row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sp .in{display:flex;margin-top:7px;border:1px solid var(--ctl-line);border-radius:10px;background:var(--surface);transition:border-color .15s}
+.sp .in:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.sp .in input{flex:1;min-width:0;height:44px;border:0;background:none;padding:0 12px;font:500 16px 'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--text);caret-color:var(--accent)}
+.sp .in input:focus-visible,.sp .in select:focus-visible{outline:none!important}
+.sp .in .u{align-self:center;padding:0 13px 0 4px;font-size:14px;color:var(--text-2);white-space:nowrap}
+.sp .in select{border:0;border-left:1px solid var(--border);background:none;color:var(--text);font:500 14px 'DM Sans',system-ui,sans-serif;padding:0 10px;height:44px;border-radius:0 10px 10px 0;cursor:pointer}
+.sp .in select option{color:#1c2a24;background:#fff}
+.sp .in.bad{border-color:var(--v-no)}
+.sp .hint,.sp .err{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:var(--text-2)}
+.sp .err{color:var(--v-no);font-weight:500}
+.sp .f>label.chk,.sp .f>.row>label.chk{display:flex;align-items:flex-start;gap:9px;font-size:14.5px;font-weight:500;line-height:1.4;color:var(--text);cursor:pointer;min-height:24px}
+.sp .chk input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--accent-strong);cursor:pointer}
+.sp .f>.row>label.chk{font-weight:400;font-size:13.5px;color:var(--text-2);white-space:nowrap}
+.sp .two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.sp .out{position:sticky;top:92px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);padding:22px 24px 20px}
+.sp .out h3{font-size:15px;font-weight:600;line-height:1.35}
+.sp .val{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:6px}
+.sp .val b{font:600 34px/1.15 'JetBrains Mono',ui-monospace,monospace;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--text)}
+.sp .val span{font-size:14.5px;color:var(--text-2)}
+.sp .wait{margin:10px 0 0;font-size:15px;color:var(--text-2)}
+.sp .cmp{margin:22px 0 0}
+.sp .cmp figcaption{font-size:14px;font-weight:600;color:var(--text)}
+.sp .axis{position:relative;margin-top:10px;padding-bottom:22px}
+.sp .grid{position:absolute;inset:0 0 18px;pointer-events:none}
+.sp .grid i{position:absolute;top:0;bottom:0;border-left:1px solid var(--border)}
+.sp .grid span{position:absolute;top:100%;font:400 11.5px 'JetBrains Mono',ui-monospace,monospace;color:var(--text-2);transform:translateX(-50%);margin-top:3px;white-space:nowrap}
+.sp .grid :is(i:first-child span){transform:none}.sp .grid :is(i:last-child span){transform:translateX(-100%)}
+.sp .iv{position:relative;padding:6px 0 10px}
+.sp .iv em{display:flex;justify-content:space-between;gap:10px;font-style:normal;font-size:13.5px;color:var(--text);background:var(--surface);position:relative}
+.sp .iv em span{color:var(--text-2);font-size:13px}
+.sp .iv .tr{position:relative;height:14px;margin-top:5px}
+.sp .iv .tr i{position:absolute;top:0;bottom:0;border-radius:4px;transition:left .22s cubic-bezier(.2,.8,.2,1),width .22s cubic-bezier(.2,.8,.2,1)}
+.sp .iv .tr b{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--text);transition:left .22s cubic-bezier(.2,.8,.2,1)}
+.sp .iv.def .tr i{background:color-mix(in srgb,var(--text-2) 34%,transparent)}
+.sp .iv.own .tr i{background:var(--c-ps)}
+.sp .term{margin:18px 0 0;border-radius:10px;background:var(--term-bg);color:var(--term-text);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.sp .term pre{margin:0;padding:3px 0;font:400 13px/1.65 'JetBrains Mono',ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.sp .term .copy,.sp .term .copy:hover{min-height:32px;padding:0 11px;font-size:12.5px;color:var(--term-text);background:rgba(224,244,237,.09);border-color:rgba(224,244,237,.3)}
+.sp .notes2{list-style:none;margin:16px 0 0;padding:0}
+.sp .notes2 li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:0 10px;padding:9px 0;font-size:14px;line-height:1.5;color:var(--text)}
+.sp .notes2 li+li{border-top:1px solid var(--border)}
+.sp .notes2 svg{width:17px;height:17px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--v)}
+.sp .ok{--v:var(--v-yes)}.sp .mid{--v:var(--v-mid)}.sp .no{--v:var(--v-no)}
+.sp .foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.sp .lnk{all:unset;cursor:pointer;color:var(--accent-strong);text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:600;min-height:32px;display:inline-flex;align-items:center}
+[data-ps-root] .sp .lnk:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.sp input[type=date]{color-scheme:light}[data-theme="dark"] .sp input[type=date]{color-scheme:dark}
+.sp .in input[type=date]{font-size:14.5px;padding:0 10px}
+@media(max-width:900px){.sp .tool{grid-template-columns:minmax(0,1fr)}.sp .out{position:static;padding:18px 16px}}
+@media(max-width:420px){.sp .two{grid-template-columns:minmax(0,1fr)}.sp .iv em{flex-direction:column;gap:0}}
+html:not(.js) .sp .tool{display:none}
+.sp .notes2.first{margin-top:8px}

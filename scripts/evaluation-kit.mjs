@@ -40,8 +40,9 @@ export function contents(lang, items) {
 
 const FORBIDDEN = /maison|home-?grown|home-?made|mes essais|my tests|\b17\s?(?:Mo|MB)|\b190\s?(?:Mo|MB)|—|undefined|\bNaN\b/i;
 
-/** Builds slug for both languages and writes nothing unless both are complete. copy: {en, fr} of {title, desc}. */
-export function writePages(slug, copy, main, outDir = SITE) {
+/** Builds slug for both languages and writes nothing unless both are complete. copy: {en, fr} of {title, desc}.
+    extraHead: the stylesheet and script a page adds to the shared ones. */
+export function writePages(slug, copy, main, outDir = SITE, extraHead = '') {
   const path = { en: `/${slug}`, fr: `/fr/${slug}` };
   const alternates = `<link rel="alternate" hreflang="en" href="${ORIGIN}${path.en}"><link rel="alternate" hreflang="fr" href="${ORIGIN}${path.fr}"><link rel="alternate" hreflang="x-default" href="${ORIGIN}${path.en}">`;
   // The js class lands before the body paints and goes on load unless page.js set spReady, as on the sources page.
@@ -56,7 +57,7 @@ export function writePages(slug, copy, main, outDir = SITE) {
     if (lang === 'fr') html = nbsp(html);
     const other = lang === 'fr' ? 'en' : 'fr';
     return [lang === 'fr' ? `fr/${slug}.html` : `${slug}.html`, page(lang, path[other], copy[lang].title, copy[lang].desc, html,
-      { head: `<link rel="canonical" href="${ORIGIN}${path[lang]}">${alternates}${assets}${lang === 'en' ? redirect : ''}`, mainClass: 'sp' })];
+      { head: `<link rel="canonical" href="${ORIGIN}${path[lang]}">${alternates}${assets}${extraHead}${lang === 'en' ? redirect : ''}`, mainClass: 'sp' })];
   });
   mkdirSync(join(outDir, 'fr'), { recursive: true });
   for (const [file, html] of pages) {
