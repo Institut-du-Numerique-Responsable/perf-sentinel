@@ -243,7 +243,7 @@ Configuration du scoring GreenOps alignée sur [SCI v1.0](https://github.com/Gre
 
 #### Calculer votre valeur de carbone embarqué
 
-Le défaut `0.001` suppose environ 8 requêtes par seconde et par serveur physique, les bornes du total sont donc larges si vous le gardez ([LIMITATIONS-FR.md](LIMITATIONS-FR.md#incertitude--bornes-dérivées-terme-à-terme)). Une valeur calculée d'après vos serveurs et votre trafic les resserre :
+Le défaut `0.001` suppose environ 8 requêtes par seconde et par serveur physique, les bornes du total sont donc larges si vous le gardez ([LIMITATIONS-FR.md](LIMITATIONS-FR.md#incertitude--bornes-dérivées-terme-à-terme)). Une valeur calculée d'après vos serveurs et votre trafic les resserre. Le [calculateur](https://perf-sentinel.dev/fr/calculator#embodied) fait le calcul dans votre navigateur :
 
 ```text
 g par requête = serveurs physiques utilisés × empreinte de fabrication (g) / (durée de vie en années × requêtes par an)

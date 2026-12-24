@@ -227,7 +227,7 @@ GreenOps scoring configuration aligned with [SCI v1.0](https://github.com/Green-
 
 #### Computing your embodied carbon value
 
-The `0.001` default assumes about 8 requests per second per physical server, so the bounds of the total are wide when you keep it ([LIMITATIONS.md](LIMITATIONS.md#uncertainty-bounds-derived-term-by-term)). A value computed from your own servers and traffic narrows them:
+The `0.001` default assumes about 8 requests per second per physical server, so the bounds of the total are wide when you keep it ([LIMITATIONS.md](LIMITATIONS.md#uncertainty-bounds-derived-term-by-term)). A value computed from your own servers and traffic narrows them. The [calculator](https://perf-sentinel.dev/calculator#embodied) does the arithmetic in your browser:
 
 ```text
 g per request = physical servers used × manufacturing footprint (g) / (lifetime in years × requests per year)
