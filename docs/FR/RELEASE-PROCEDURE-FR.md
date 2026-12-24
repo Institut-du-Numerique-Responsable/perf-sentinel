@@ -324,6 +324,8 @@ Le release gate n'est **jamais** invoqué depuis ce workflow. Si une PR ajoute u
 
 **`publish-crate` expire en attendant l'index crates.io.** Le job échoue strictement pour éviter une release dans un état partiel. Attendre 5 minutes, puis relancer le job en échec depuis l'UI GitHub Actions. Si la crate est déjà sur l'index, le job le détectera et finira.
 
+**Le build macOS est annulé au bout d'environ 15 minutes.** GitHub n'avait aucun runner macOS arm64 libre, et tous les jobs suivants sont sautés. Rien n'est publié, et le tag reste valide. `auto-rerun.yml` relance la release, jusqu'à six essais, tant que seul ce build manque. Au-delà, lancer `gh run rerun <run-id> --failed`.
+
 **Le scan Trivy signale un CVE HIGH ou CRITICAL.** Le job `docker` bloque. Vérifier si une reconstruction de l'image de base résout le problème (`docker pull` puis relancer le workflow). Si le CVE est dans une dépendance Cargo, mettre à jour la dépendance dans une nouvelle PR et publier une release patch. Ne pas contourner le scan.
 
 ## Référence du format de ledger
