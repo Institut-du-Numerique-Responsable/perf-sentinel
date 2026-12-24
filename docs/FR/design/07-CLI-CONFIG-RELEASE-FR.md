@@ -391,6 +391,7 @@ lto = "thin"
 strip = true
 panic = "abort"
 opt-level = 3
+trim-paths = "object"
 ```
 
 ### `codegen-units = 1`
@@ -402,6 +403,12 @@ Référence : [The Rust Performance Book: Build Configuration](https://nnetherco
 ### `lto = "thin"`
 
 [ThinLTO](https://blog.llvm.org/2016/06/thinlto-scalable-and-incremental-lto.html) fournit la plupart des bénéfices de taille de binaire et de performance du LTO complet avec des temps de liaison significativement plus rapides. Le LTO complet ajoute ~30s au temps de liaison sur ce projet avec un bénéfice supplémentaire marginal. ThinLTO permet l'inlining inter-modules et l'élimination de code mort tout en prenant en charge les builds incrémentaux.
+
+### `trim-paths = "object"`
+
+Les messages de panique embarquent le chemin du fichier source dont ils viennent. Ce réglage remplace les répertoires de la machine de compilation par des préfixes neutres (`/cargo/registry/...`, `/rustc/...`, `.` pour le workspace). Un binaire ne porte donc pas le répertoire personnel de celui qui l'a compilé, et des compilations faites depuis des répertoires différents diffèrent moins. Le profil `profiling` le remet à `none`, car les profileurs ont besoin des vrais chemins.
+
+Référence : [The Cargo Book: trim-paths](https://doc.rust-lang.org/stable/cargo/reference/profiles.html#trim-paths)
 
 ### `strip = true`
 

@@ -1339,7 +1339,7 @@ impl PeriodState {
 fn bounds_kg(low_g: f64, mid_g: f64, high_g: f64) -> Option<BoundsKg> {
     let sane = |v: f64| v.is_finite() && v >= 0.0;
     (sane(low_g) && sane(high_g) && low_g <= mid_g && mid_g <= high_g)
-        .then(|| (low_g / 1000.0, high_g / 1000.0))
+        .then_some((low_g / 1000.0, high_g / 1000.0))
 }
 
 /// The bounds one window contributes: its total, then its canonical
