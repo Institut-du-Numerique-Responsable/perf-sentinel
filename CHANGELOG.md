@@ -4,6 +4,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.58.0] - 2026-12-24
+
 ### Changed
 
 - The pinned toolchain moves from Rust 1.100.1 to 1.101.0 (`rust-toolchain.toml`, `rust-version`, the CI comments that name it and CONTRIBUTING.md).

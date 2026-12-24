@@ -6,8 +6,8 @@ description: |
   pool saturation, serialized parallelizable calls, fanout. Scores I/O
   intensity per endpoint (GreenOps).
 type: application
-version: 0.57.0
-appVersion: "0.57.0"
+version: 0.58.0
+appVersion: "0.58.0"
 kubeVersion: ">=1.24.0-0"
 home: https://github.com/Institut-du-Numerique-Responsable/perf-sentinel
 icon: https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/logo/logo-horizontal.svg
@@ -37,10 +37,10 @@ annotations:
       url: https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/docs/HELM-DEPLOYMENT.md
   artifacthub.io/changes: |
     - kind: changed
-      description: "appVersion 0.57.0. m8i and c8i hosts are priced on Granite Rapids instead of Emerald Rapids, so their modeled energy and carbon drop by 29% at idle and 44% at full load with no change in workload. r8i and r8a get a power profile. A [green.cloud] section that lists no service, with no host cpu_query, now warns at startup. No chart value or template changes."
+      description: "appVersion 0.58.0. The low and high bounds of the total CO2 widen on the default embodied carbon value, from about x3 to about x36 for that term, under ghg_lognormal_bounds_v3. Set [green] embodied_carbon_per_request_gco2 from your own servers and traffic to keep x3. A disclosure period that mixes windows of 0.57.0 or earlier and 0.58.0 publishes no bounds. Central values do not change. No chart value or template changes."
   artifacthub.io/images: |
     - name: perf-sentinel
-      image: ghcr.io/institut-du-numerique-responsable/perf-sentinel:0.57.0
+      image: ghcr.io/institut-du-numerique-responsable/perf-sentinel:0.58.0
       platforms:
         - linux/amd64
         - linux/arm64
