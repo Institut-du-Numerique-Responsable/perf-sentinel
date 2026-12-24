@@ -390,6 +390,7 @@ lto = "thin"
 strip = true
 panic = "abort"
 opt-level = 3
+trim-paths = "object"
 ```
 
 ### `codegen-units = 1`
@@ -401,6 +402,12 @@ Reference: [The Rust Performance Book: Build Configuration](https://nnethercote.
 ### `lto = "thin"`
 
 [ThinLTO](https://blog.llvm.org/2016/06/thinlto-scalable-and-incremental-lto.html) provides most of the binary size and performance benefits of full LTO with significantly faster link times. Full LTO adds ~30s to link time on this project with marginal additional benefit. ThinLTO allows cross-module inlining and dead code elimination while supporting incremental builds.
+
+### `trim-paths = "object"`
+
+Panic messages embed the path of the source file they come from. This setting replaces the directories of the build machine with neutral prefixes (`/cargo/registry/...`, `/rustc/...`, `.` for the workspace), so a binary does not carry the home directory of whoever built it, and builds from different directories differ less. The `profiling` profile sets it back to `none`, since profilers need the real paths.
+
+Reference: [The Cargo Book: trim-paths](https://doc.rust-lang.org/stable/cargo/reference/profiles.html#trim-paths)
 
 ### `strip = true`
 

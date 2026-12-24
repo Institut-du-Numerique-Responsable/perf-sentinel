@@ -7,6 +7,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 ### Changed
 
 - The pinned toolchain moves from Rust 1.100.1 to 1.101.0 (`rust-toolchain.toml`, `rust-version`, the CI comments that name it and CONTRIBUTING.md).
+- Release binaries no longer embed the directories of the machine that built them (`trim-paths = "object"` in the release profile). Panic messages name a crate and its source file under a neutral prefix.
 
 ## [0.57.0] - 2026-12-22
 

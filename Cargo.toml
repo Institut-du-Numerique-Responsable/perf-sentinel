@@ -17,6 +17,8 @@ lto = "thin"
 strip = true
 panic = "abort"
 opt-level = 3
+# Keeps build machine paths out of the shipped binaries.
+trim-paths = "object"
 
 # A debug JPEG XL encode of one card takes about 15 s, and the card
 # tests run several.
@@ -29,6 +31,8 @@ opt-level = 3
 inherits = "release"
 debug = true
 strip = false
+# Profilers need the real source paths.
+trim-paths = "none"
 
 # Catch cognitive-complexity regressions at pre-commit time rather
 # than at SonarCloud time. Clippy's `cognitive_complexity` lint uses
