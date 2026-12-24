@@ -984,7 +984,7 @@ mod layout_and_pages {
         let (mut report, _) = baked_report();
         report.aggregate.total_carbon_kgco2eq_low = Some(0.21);
         report.aggregate.total_carbon_kgco2eq_high = Some(9.87);
-        report.methodology.uncertainty_model = Some("ghg_lognormal_bounds_v2".to_string());
+        report.methodology.uncertainty_model = Some("ghg_lognormal_bounds_v3".to_string());
         report.methodology.uncertainty_factors =
             crate::report::periodic::schema::UncertaintyFactor::published();
         let all = texts(&layout_pages(&PageContext::for_report(&report))).join(" ");
@@ -993,7 +993,7 @@ mod layout_and_pages {
             "{all}"
         );
         assert!(
-            all.contains("methodology.uncertainty_model ghg_lognormal_bounds_v2"),
+            all.contains("methodology.uncertainty_model ghg_lognormal_bounds_v3"),
             "{all}"
         );
         assert!(

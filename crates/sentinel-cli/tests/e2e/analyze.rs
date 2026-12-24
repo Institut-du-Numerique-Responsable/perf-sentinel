@@ -560,7 +560,7 @@ fn cli_analyze_with_config_region_shows_co2() {
     assert!(co2["operational_gco2_low"].is_number());
     assert!(co2["operational_gco2_high"].is_number());
     assert!(co2["embodied_gco2"].is_number());
-    assert_eq!(co2["uncertainty_model"], "ghg_lognormal_bounds_v2");
+    assert_eq!(co2["uncertainty_model"], "ghg_lognormal_bounds_v3");
     assert_eq!(co2["energy_models"], serde_json::json!(["io_proxy_v1"]));
 
     let regions = &report["green_summary"]["regions"];

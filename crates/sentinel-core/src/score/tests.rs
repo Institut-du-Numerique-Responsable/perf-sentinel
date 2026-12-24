@@ -8,7 +8,7 @@ use crate::score::carbon::{
     ENERGY_PER_IO_OP_KWH, IntensitySource, RealTimeIntensityEntry, UNKNOWN_REGION, db_waste_gco2,
 };
 use crate::score::uncertainty::{
-    Bounds, Factor, K_E_IO_PROXY, K_E_IO_PROXY_CALIBRATED, K_E_RAPL, K_EMBODIED, K_I_ANNUAL_TABLE,
+    Bounds, Factor, K_E_IO_PROXY, K_E_IO_PROXY_CALIBRATED, K_E_RAPL, K_I_ANNUAL_TABLE,
     K_PUE_PROVIDER, combine, host_factor,
 };
 use crate::test_helpers::{make_http_event, make_sql_event, make_trace};
@@ -4296,16 +4296,36 @@ fn group_factor_of(energy: Factor) -> Factor {
     ])
 }
 
+/// The factor of the default embodied value: the server x3 and its request
+/// rate x30, combined.
+fn default_embodied() -> f64 {
+    combine(&[Factor::symmetric(3.0), Factor::symmetric(30.0)]).high
+}
+
 fn close(a: f64, b: f64) -> bool {
     (a - b).abs() < 1e-12
+}
+
+/// A coefficient the operator declares keeps the server factor alone.
+#[test]
+fn a_declared_embodied_coefficient_keeps_the_narrow_bound() {
+    let trace = make_trace_with_region("t1", "eu-west-3", 6);
+    let ctx = CarbonContext {
+        embodied_per_request_gco2: 0.002,
+        ..bounds_ctx()
+    };
+    let co2 = score_green(&[trace], vec![], Some(&ctx)).1.co2.unwrap();
+    let k = group_factor(K_E_IO_PROXY);
+    let high = co2.operational_gco2 * k.high + co2.embodied_gco2 * 3.0;
+    assert!(close(co2.total.high, high), "{:?}", co2.total);
 }
 
 #[test]
 fn proxy_window_bounds_combine_energy_pue_and_intensity_then_add_embodied() {
     let co2 = score_proxy_window();
     let k = group_factor(K_E_IO_PROXY);
-    let high = co2.operational_gco2 * k.high + co2.embodied_gco2 * K_EMBODIED;
-    let low = co2.operational_gco2 / k.low + co2.embodied_gco2 / K_EMBODIED;
+    let high = co2.operational_gco2 * k.high + co2.embodied_gco2 * default_embodied();
+    let low = co2.operational_gco2 / k.low + co2.embodied_gco2 / default_embodied();
     assert!(
         close(co2.total.high, high) && close(co2.total.low, low),
         "{:?}",
@@ -4319,7 +4339,7 @@ fn proxy_window_bounds_combine_energy_pue_and_intensity_then_add_embodied() {
         co2.operational_gco2_low.unwrap(),
         co2.operational_gco2 / k.low
     ));
-    assert_eq!(co2.uncertainty_model, "ghg_lognormal_bounds_v2");
+    assert_eq!(co2.uncertainty_model, "ghg_lognormal_bounds_v3");
     assert_eq!(co2.energy_models, vec!["io_proxy_v1".to_string()]);
 }
 
@@ -4405,11 +4425,11 @@ fn declared_database_host_adds_its_bounds_to_total_and_avoidable() {
     );
     assert!(close(
         co2.total.high,
-        op_high + co2.embodied_gco2 * K_EMBODIED + g_db * f.high
+        op_high + co2.embodied_gco2 * default_embodied() + g_db * f.high
     ));
     assert!(close(
         co2.total.low,
-        op_low + co2.embodied_gco2 / K_EMBODIED + g_db / f.low
+        op_low + co2.embodied_gco2 / default_embodied() + g_db / f.low
     ));
     let waste = db.waste_gco2.unwrap();
     let ratio = 5.0 / 6.0;
@@ -4490,7 +4510,7 @@ fn unresolved_region_window_has_no_nan_bounds() {
     assert_eq!(co2.avoidable.bounds(), Bounds::default());
     assert_eq!(
         co2.total.bounds(),
-        Bounds::of(co2.embodied_gco2, Factor::symmetric(K_EMBODIED))
+        Bounds::of(co2.embodied_gco2, Factor::symmetric(default_embodied()))
     );
     assert_eq!(co2.energy_models, Vec::<String>::new());
 }

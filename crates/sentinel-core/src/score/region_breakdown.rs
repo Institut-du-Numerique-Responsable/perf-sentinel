@@ -11,7 +11,7 @@ use super::carbon::{
     REGION_STATUS_KNOWN, REGION_STATUS_OUT_OF_TABLE, REGION_STATUS_UNRESOLVED, RealTimeProvider,
     RegionBreakdown, UNKNOWN_REGION, lookup_region_lower,
 };
-use super::uncertainty::{Bounds, Factor, K_EMBODIED, UNCERTAINTY_MODEL, transport_bounds};
+use super::uncertainty::{Bounds, UNCERTAINTY_MODEL, embodied_factor, transport_bounds};
 
 /// Per-region CO₂ accumulator. `intensity_sum_per_op / total_ops`
 /// gives the ops-weighted mean intensity for the breakdown row.
@@ -377,7 +377,10 @@ pub(super) fn finalize_carbon_report(
     // Total = SCI v1.0 numerator (E × I) + M + T, summed over all analyzed
     // traces. NOT the SCI per-R intensity, that is `sci_per_trace` below.
     let total = operational
-        .plus(Bounds::of(embodied_gco2, Factor::symmetric(K_EMBODIED)))
+        .plus(Bounds::of(
+            embodied_gco2,
+            embodied_factor(embodied_per_request_gco2),
+        ))
         .plus(transport_bounds(total_transport_gco2));
 
     // Avoidable CO₂ via region-blind ratio. Numerator and denominator both

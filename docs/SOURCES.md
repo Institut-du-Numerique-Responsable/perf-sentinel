@@ -91,7 +91,7 @@ The SQL verb weights are "a heuristic, not benchmark measurements", and no sourc
 
 ### Embodied carbon per request
 
-The allocation of embodied carbon per request has no source, and [Boavizta](#boavizta) does not support it. The default assumes about 8 requests per second per server, and the ×/÷3 bound does not cover that rate.
+The allocation of embodied carbon per request has no source, and [Boavizta](#boavizta) does not support it. The default assumes about 8 requests per second per server. [Published request rates 2010-2026](#published-request-rates-2010-2026) informs the width of its bound, not the rate itself.
 
 ### The accuracy of SPECpower curves on a cloud host
 
@@ -603,7 +603,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Status:** standard or specification
 - **Read:** full text except the propagation equation, which is an image, checked 2026-12.
 - **Establishes:** For activity data and emission factors, the log-normal distribution "is often determined to be a reasonable fit". The approximate 95 % geometric interval runs from mean / GSD² to mean x GSD². Pedigree factors combine by summing squared logarithms and "are ultimately based on expert judgment". Its table 2 suggests basic uncertainty factors per category, 3.00 for infrastructure, which it calls a minimal rating.
-- **Used in Perf Sentinel for:** the `ghg_lognormal_bounds_v2` model in `score/uncertainty.rs`, [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds), [LIMITATIONS.md, uncertainty](LIMITATIONS.md#uncertainty-bounds-derived-term-by-term), [REPORTING.md](REPORTING.md).
+- **Used in Perf Sentinel for:** the `ghg_lognormal_bounds_v3` model in `score/uncertainty.rs`, [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds), [LIMITATIONS.md, uncertainty](LIMITATIONS.md#uncertainty-bounds-derived-term-by-term), [REPORTING.md](REPORTING.md).
 - **Does not support:** the factors of the other terms, the allocation of embodied carbon per request, the sum of bounds between terms (Perf Sentinel's own conservative rule).
 
 ### GHG Protocol 2015
@@ -613,6 +613,15 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Read:** some sections, chapters on boundaries and the location-based method (table 6.2), checked 2026-12.
 - **Establishes:** Scope 2 includes indirect emissions from generation only, upstream emissions going to scope 3 category 3, and location-based emission factors "should convey combustion-only (direct) GHG emission rates" (table 6.2).
 - **Used in Perf Sentinel for:** the comment on `EmissionFactorType::Direct` in `score/electricity_maps/config.rs`.
+
+### Published request rates 2010-2026
+
+- **Citation:** Public figures of 28 operators on their production traffic and server counts, 2010 to 2026: engineering blogs, High Scalability case studies, vendor deployment pages, one annual report, one conference paper (doi:10.1109/iiswc.2010.5649408) and one public metrics dashboard. Each operator and its link: [design 05, request rate behind the default](design/05-GREENOPS-AND-CARBON.md#request-rate-behind-the-default).
+- **Status:** industry report
+- **Read:** some sections, the passages of each source that give the traffic and the server count, checked 2026-12. The Travelport annual report was read through a summarizing tool.
+- **Establishes:** The average rate per physical server, once converted, spans 0.81 to 85 requests per second across the 28 operators, with a geometric mean of 7.3.
+- **Used in Perf Sentinel for:** `K_EMBODIED_DEFAULT_RATE` in `score/uncertainty.rs`, the bounds of the default embodied value, [LIMITATIONS.md, uncertainty](LIMITATIONS.md#uncertainty-bounds-derived-term-by-term).
+- **Does not support:** a measured 95 % interval (a convenience sample of operators who publish, their figures unaudited), a rate for lightly used internal applications.
 
 ### UNEP/SETAC 2011
 
@@ -869,6 +878,7 @@ Every figure of the engine, with its value and the entries it rests on. A `judge
 | ×/÷1.5 | 1.5 | `K_I_ANNUAL_TABLE` | `score/uncertainty.rs` | I | judgement | Informed by [Miller et al. 2022](#miller-et-al-2022) and [Tranberg et al. 2019](#tranberg-et-al-2019), without covering Tranberg's x1.8. | [Miller et al. 2022](#miller-et-al-2022), [Tranberg et al. 2019](#tranberg-et-al-2019) | [Tranberg et al. 2019](#tranberg-et-al-2019) | checked |
 | `ember-2025` | ember-2025 | `CARBON_TABLE_VINTAGE` | `score/carbon_data.rs` | I | sourced | The nationally gridded rows of the annual table carry Ember's generation-based intensity, latest year per country. | [Ember 2025](#ember-2025) | [Ember 2025](#ember-2025) | not checked by CI |
 | ×/÷3 | 3 | `K_EMBODIED` | `score/uncertainty.rs` | M | judgement | Informed by the [Boavizta](#boavizta) configuration envelope, and equal to the minimal factor that [GHG Protocol 2011](#ghg-protocol-2011) suggests for infrastructure. It covers the server, not the request rate. No source exists for the allocation per request. | [Boavizta](#boavizta) | [Boavizta](#boavizta) | checked |
+| ×/÷30 | 30 | `K_EMBODIED_DEFAULT_RATE` | `score/uncertainty.rs` | M | judgement | Informed by [Published request rates 2010-2026](#published-request-rates-2010-2026), a convenience sample. Combined with `K_EMBODIED` when the coefficient is the default one, about ×/÷36. | — | [Published request rates 2010-2026](#published-request-rates-2010-2026) | checked |
 | low ÷1.5, high ×3.5 | (1.5, 3.5) | `HOST_MEASURED` | `score/uncertainty.rs` | E | judgement | An Alumet host figure is a RAPL reading, so it takes `K_E_RAPL`, see that row. | [Guan et al. 2023](#guan-et-al-2023), [HM Green IT Lab jss2025](#hm-green-it-lab-jss2025), [Pasianotto et al. 2026](#pasianotto-et-al-2026) | [Raffin et al. 2025](#raffin-et-al-2025), [Guan et al. 2023](#guan-et-al-2023), [HM Green IT Lab jss2025](#hm-green-it-lab-jss2025), [Pasianotto et al. 2026](#pasianotto-et-al-2026) | checked |
 | low ÷2, high ×1 | (2, 1) | `HOST_DECLARED` | `score/uncertainty.rs` | E | judgement | No source. | — | — | checked |
 | 1e-7 kWh per operation | 1e-7 kWh | `ENERGY_PER_IO_OP_KWH` | `score/carbon.rs` | E | judgement | An order-of-magnitude approximation, not a measured value. Its bound is `K_E_IO_PROXY`. | — | [Moawad et al. 2026](#moawad-et-al-2026), [Perdigão Batista et al. 2026](#perdigão-batista-et-al-2026), [Sehgal et al. 2010](#sehgal-et-al-2010) | checked |
@@ -898,7 +908,7 @@ Every figure of the engine, with its value and the entries it rests on. A `judge
 | n ≥ ⌈ln(α/2) / ln(max(θ0, 1−θ0))⌉, 6 at equal exposures | — | `RateRatio.EnoughData` | Hub, [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs) | detection | judgement | The smallest total of detections for which the heavier side of the split can reach α in the central test: below it no split can read up or down, and the trend reads `not_enough_data`. Derived from the central p-value of [Fay 2010](#fay-2010), applied to trends only. | [Fay 2010](#fay-2010) | [Gu et al. 2008](#gu-et-al-2008) | not checked by CI |
 | interval widened ×/÷√φ on the log scale around the observed ratio, φ ≥ 1 | — | `RateRatio.Dispersion`, `RateRatio.Widen` | Hub, [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs) | detection | judgement | Quasi-Poisson dispersion: φ is Pearson's chi-square of the daily counts against each period's own rate, per degree of freedom, never below 1, so the interval only widens and the p-value stays the exact one. A multiplicative adjustment of the kind [Spiegelhalter 2005](#spiegelhalter-2005) finds feasible, its formula not taken from the paper. | [Spiegelhalter 2005](#spiegelhalter-2005) | [Spiegelhalter 2005](#spiegelhalter-2005) | not checked by CI |
 | carbon = E × PUE × I + M | — | `carbon formula` | `score/carbon.rs` | model | sourced | The SCI frame of the Green Software Foundation: operational emissions, here energy times PUE times grid intensity, plus embodied emissions M. | [Green Software Foundation 2024](#green-software-foundation-2024) | — | not checked by CI |
-| 95 % interval, value ÷ k to value × k, k = GSD² | ghg_lognormal_bounds_v2 | `UNCERTAINTY_MODEL` | `score/uncertainty.rs` | model | sourced | The log-normal convention of the GHG Protocol uncertainty guidance, whose approximate 95 % geometric interval runs from the mean ÷ GSD² to the mean × GSD². | [GHG Protocol 2011](#ghg-protocol-2011) | [GHG Protocol 2011](#ghg-protocol-2011) | not checked by CI |
+| 95 % interval, value ÷ k to value × k, k = GSD² | ghg_lognormal_bounds_v3 | `UNCERTAINTY_MODEL` | `score/uncertainty.rs` | model | sourced | The log-normal convention of the GHG Protocol uncertainty guidance, whose approximate 95 % geometric interval runs from the mean ÷ GSD² to the mean × GSD². | [GHG Protocol 2011](#ghg-protocol-2011) | [GHG Protocol 2011](#ghg-protocol-2011) | not checked by CI |
 
 File paths of the engine are relative to `crates/sentinel-core/src/`.
 

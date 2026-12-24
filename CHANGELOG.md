@@ -8,6 +8,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 - The pinned toolchain moves from Rust 1.100.1 to 1.101.0 (`rust-toolchain.toml`, `rust-version`, the CI comments that name it and CONTRIBUTING.md).
 - Release binaries no longer embed the directories of the machine that built them (`trim-paths = "object"` in the release profile). Panic messages name a crate and its source file under a neutral prefix.
+- **The carbon bounds move to `ghg_lognormal_bounds_v3`: the default embodied carbon value gets a wider band, about ×/÷36 instead of ×/÷3.** The `0.001 g` per request default assumes about 8 requests per second and per server, a rate the bounds did not cover. It now takes a factor of its own, ×/÷30, a judgement informed by the figures 28 operators published. A value declared in `[green] embodied_carbon_per_request_gco2` keeps ×/÷3. Central values and avoidable figures do not change. `methodology.uncertainty_factors` gains the `embodied_default_request_rate` row.
+- A disclosure period that mixes windows of `ghg_lognormal_bounds_v2` and `v3` publishes no bounds, as for any change of model: start a period on one version.
 
 ## [0.57.0] - 2026-12-22
 

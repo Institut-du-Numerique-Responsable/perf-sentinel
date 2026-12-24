@@ -12,7 +12,7 @@ DESC = ("Each span takes the first available energy per operation (a measured ba
         "proxy priced at measured times w over mean_weight, or the I/O proxy) and the first available grid "
         "intensity (live feed, hourly profile, annual table); energy times intensity times PUE gives the "
         "per-op carbon, summed with embodied and transport into the total and scaled by the avoidable ratio, "
-        "the host terms added to both when a host source is set, and the ghg_lognormal_bounds_v2 step bounds both.")
+        "the host terms added to both when a host source is set, and the ghg_lognormal_bounds_v3 step bounds both.")
 W = 1040
 
 # Code constants the figure draws, checked against the Rust sources by build.py.
@@ -46,7 +46,7 @@ DESC_FR = ("Chaque span prend la première énergie par opération disponible (u
            "disponible (flux en direct, profil horaire, table annuelle) ; énergie fois intensité fois PUE donne le "
            "carbone par opération, additionné avec l'embarqué et le transport dans le total et multiplié par le "
            "ratio évitable, les termes d'hôte s'ajoutant aux deux quand une source d'hôte est déclarée, et l'étape "
-           "ghg_lognormal_bounds_v2 borne les deux.")
+           "ghg_lognormal_bounds_v3 borne les deux.")
 # English label -> French label; formulas map to themselves, `code` spans are
 # never translated. Numbers take decimal commas on the way out.
 FR = {
@@ -260,7 +260,7 @@ def draw(theme, prefix, lang="en"):
     bnd = f.node(rx, bnd_top, 240, [
         ("tag", "Low and high"),
         ("name", "Uncertainty bounds"),
-        ("mono", "`ghg_lognormal_bounds_v2`"),
+        ("mono", "`ghg_lognormal_bounds_v3`"),
         ("gap", 4),
         ("body", "per term: each energy group,"),
         ("body", "M, T and the host terms,"),
