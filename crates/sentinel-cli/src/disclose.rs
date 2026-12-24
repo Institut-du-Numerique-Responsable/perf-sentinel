@@ -410,7 +410,7 @@ pub(crate) fn build_report(
     };
     let embodied_per_request = embodied_total.and_then(|total| {
         let requests = aggregate.aggregate.total_requests;
-        (requests > 0).then(|| total / requests as f64)
+        (requests > 0).then_some(total / requests as f64)
     });
     // The model and its factors are published exactly with the bounds they
     // derived, so a reader never gets one without the other.
