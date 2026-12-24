@@ -244,7 +244,7 @@
 <li>4 years × 365 days × 86400 seconds × 1 request/sec ≈ 126 million requests amortized per server.</li>
 <li>1000 kgCO₂eq is 1e6 g per server. 1e6 g / 126e6 requests ≈ 0.008 gCO₂/req at 1 req/sec. The figure falls as the request rate rises: the <code class="ps-ic">0.001</code> default is reached at about 8 req/sec sustained over the four years.</li>
 </ul>
-<p class="ps-p">The <code class="ps-ic">0.001 g/req</code> default therefore fits a server sustaining about 8 req/sec. A busier server amortizes below it and an idler one above it, so it is not an upper bound for lightly-loaded servers. Users with measured infrastructure data should set their own value via <code class="ps-ic">[green] embodied_carbon_per_request_gco2</code>.</p>
+<p class="ps-p">The <code class="ps-ic">0.001 g/req</code> default therefore fits a server sustaining about 8 req/sec. A busier server amortizes below it and an idler one above it, so it is not an upper bound for lightly-loaded servers. The ×/÷3 bound of the term covers the server footprint and lifetime, not this request rate. Users with measured infrastructure data should set their own value via <code class="ps-ic">[green] embodied_carbon_per_request_gco2</code>.</p>
 <p class="ps-p"><strong>Embodied is region-independent.</strong> Hardware manufacturing emissions don't vary by deployment location. Perf Sentinel emits embodied carbon unconditionally when green scoring is enabled, even when no region resolves, so users see at least a floor estimate.</p>
 <h3 id="conversion-formula" class="ps-h3">Conversion formula</h3>
 <p class="ps-p">For each region bucket:</p>
