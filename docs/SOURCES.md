@@ -640,10 +640,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** D. Tsirogiannis, S. Harizopoulos, M. A. Shah, "Analyzing the energy efficiency of a database server", ACM SIGMOD 2010, pp. 231-242. doi:10.1145/1807167.1807194
 - **Status:** peer-reviewed conference
-- **Read:** abstract only, through an abstract index, checked 2026-12. The full text could not be read (ACM HTTP 403, an empty third-party copy).
-- **Establishes:** Common database operations can exercise the full dynamic power range of a server, and the CPU power of different operators at the same CPU utilization "can differ by as much as 60%".
+- **Read:** full text, the [copy hosted by the University of Antwerp](https://adrem.uantwerpen.be/sites/default/files/energy_sigmod10.pdf), checked 2026-12.
+- **Establishes:** On one 8-core server of 2009 running analytic workloads, the CPU power of different database operators at the same CPU utilization differs by as much as 60%, and idle power is about half of peak power. With whole-system power, the highest performing configuration is also the most energy-efficient in almost all cases, and the exceptions gain less than 10%.
 - **Used in Perf Sentinel for:** the premise that operation classes differ in cost and the caveat on count-based ratios, [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [LIMITATIONS.md, per-operation energy coefficients](LIMITATIONS.md#per-operation-energy-coefficients), [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
-- **Does not support:** the SQL verb weights (the paper measures no SQL verb), a per-query energy figure.
+- **Does not support:** the SQL verb weights (the paper runs read queries only and compares no SQL verbs), a per-query energy figure, a conclusion on OLTP workloads (the authors say their results do not directly apply).
 
 ### Xu et al. 2010
 

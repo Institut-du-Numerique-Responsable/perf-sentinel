@@ -648,10 +648,10 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** D. Tsirogiannis, S. Harizopoulos, M. A. Shah, "Analyzing the energy efficiency of a database server", ACM SIGMOD 2010, p. 231-242. doi:10.1145/1807167.1807194
 - **Statut :** conférence à comité de lecture
-- **Lecture :** résumé seulement, par un index de résumés, vérifié en 2026-12. Le texte intégral n'a pas pu être lu (HTTP 403 chez ACM, copie tierce vide).
-- **Établit :** Les opérations courantes d'une base de données peuvent parcourir toute la plage de puissance dynamique d'un serveur, et la puissance CPU de différents opérateurs à utilisation CPU égale « can differ by as much as 60% ».
+- **Lecture :** texte intégral, la [copie hébergée par l'université d'Anvers](https://adrem.uantwerpen.be/sites/default/files/energy_sigmod10.pdf), vérifié en 2026-12.
+- **Établit :** Sur un serveur de 2009 à 8 cœurs exécutant des charges analytiques, la puissance CPU de différents opérateurs de base de données à utilisation CPU égale varie jusqu'à 60 %, et la puissance au repos représente environ la moitié de la puissance de pointe. En puissance du système entier, la configuration la plus performante est aussi la plus efficace en énergie dans presque tous les cas, et les exceptions gagnent moins de 10 %.
 - **Utilisée dans Perf Sentinel pour :** l'idée que les familles d'opérations n'ont pas le même coût et la réserve sur les ratios par comptage, [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas), [LIMITATIONS-FR.md, coefficients énergétiques par opération](LIMITATIONS-FR.md#coefficients-énergétiques-par-opération), [design 05, coefficients énergétiques par opération](design/05-GREENOPS-AND-CARBON-FR.md#coefficients-énergétiques-par-opération).
-- **Ne soutient pas :** les poids par verbe SQL (l'article ne mesure aucun verbe SQL), un chiffre d'énergie par requête.
+- **Ne soutient pas :** les poids par verbe SQL (l'article n'exécute que des requêtes de lecture et ne compare aucun verbe SQL), un chiffre d'énergie par requête, une conclusion sur les charges OLTP (les auteurs disent que leurs résultats ne s'y appliquent pas directement).
 
 ### Xu et al. 2010
 
