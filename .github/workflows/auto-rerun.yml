@@ -4,7 +4,8 @@
 # etc. These are the ~1-3% of runs that fail on a hosted runner without
 # any repo-side cause and succeed on a retry.
 #
-# Does NOT mask real failures: the second attempt is the last. A second
+# Does NOT mask real failures: the second attempt is the last, except for a
+# release that only misses a macOS runner (the `macos` job below). A second
 # consecutive failure stays red and requires human triage. The cap is
 # enforced by `github.event.workflow_run.run_attempt < 2`, so only the first
 # attempt is retried. The rerun itself produces `run_attempt == 2`, which
@@ -54,4 +55,38 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           echo "::notice::Auto-rerunning failed ${RUN_NAME} run ${RUN_ID} (attempt ${RUN_ATTEMPT})"
+          gh run rerun "${RUN_ID}" --failed --repo "${REPO}"
+
+  # GitHub cancels a job no runner picked up after about 15 minutes, which
+  # happens to macOS arm64 when its pool is short, and everything after the
+  # builds is then skipped. The same run on the same signed tag passes once a
+  # runner is free, so a release goes on past the second attempt, up to six,
+  # when that build is the only thing missing. Any other failure stays red.
+  macos:
+    name: Rerun a release without a macOS runner
+    if: >-
+      github.event.workflow_run.name == 'Release'
+      && github.event.workflow_run.conclusion == 'failure'
+      && github.event.workflow_run.run_attempt >= 2
+      && github.event.workflow_run.run_attempt < 6
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: write  # Reads the jobs of the failed run and reruns them.
+    steps:
+      - name: Rerun when only the macOS build is missing, for want of a runner
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          jobs="$(gh api "repos/${REPO}/actions/runs/${RUN_ID}/jobs?per_page=100")"
+          only_macos='map(select(.conclusion != "success" and .conclusion != "skipped")) | length > 0 and all(.conclusion == "cancelled" and (.runner_name // "") == "" and .name == "Build aarch64-apple-darwin")'
+          if ! jq -e ".jobs | ${only_macos}" <<<"${jobs}" >/dev/null; then
+            echo "Something else failed, nothing to rerun."
+            exit 0
+          fi
+          echo "::notice::No macOS runner picked up the build of run ${RUN_ID}, rerunning it in ten minutes"
+          sleep 600
           gh run rerun "${RUN_ID}" --failed --repo "${REPO}"
