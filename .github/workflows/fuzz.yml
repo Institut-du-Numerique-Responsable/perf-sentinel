@@ -41,7 +41,7 @@ jobs:
     env:
       # cargo-fuzz needs a nightly for -Zsanitizer. Dated so a broken nightly
       # cannot redden the job, bump it by hand.
-      NIGHTLY: nightly-2026-10-01
+      NIGHTLY: nightly-2026-12-20
       TARGET: ${{ matrix.target }}
       FUZZ_SECONDS: ${{ github.event_name == 'pull_request' && '120' || inputs.seconds || '1200' }}
     steps:
