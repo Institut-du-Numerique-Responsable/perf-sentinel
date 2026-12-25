@@ -92,7 +92,7 @@
       ],
       "calibration_applied": false,
       "scoring_coefficients": [
-        "embodied_gco2_per_request=0.04",
+        "embodied_gco2_per_request=0.00004",
         "per_operation_coefficients=true",
         "use_hourly_profiles=true"
       ],
@@ -100,7 +100,7 @@
         "sci_v1_numerator"
       ],
       "embodied_gco2_total": 166.0,
-      "embodied_gco2_per_request": 0.04
+      "embodied_gco2_per_request": 0.00004
     },
     "standard_crosswalk": {
       "standard": "ESRS E1 (Delegated Regulation (EU) 2023/5303)",
@@ -246,30 +246,30 @@
   "aggregate": {
     "total_requests": 4150000,
     "total_energy_kwh": 18.42,
-    "total_carbon_kgco2eq": 1.91,
-    "total_carbon_kgco2eq_low": 0.824,
-    "total_carbon_kgco2eq_high": 5.761,
+    "total_carbon_kgco2eq": 1.139,
+    "total_carbon_kgco2eq_low": 0.482,
+    "total_carbon_kgco2eq_high": 3.481,
     "carbon_breakdown": {
-      "operational_kgco2eq": 1.744,
+      "operational_kgco2eq": 0.973,
       "embodied_kgco2eq": 0.166
     },
     "aggregate_efficiency_score": 82.1,
     "aggregate_waste_ratio": 0.18,
     "anti_patterns_detected_count": 47,
-    "estimated_optimization_potential_kgco2eq": 0.34,
-    "estimated_optimization_potential_kgco2eq_low": 0.15,
-    "estimated_optimization_potential_kgco2eq_high": 1.026,
+    "estimated_optimization_potential_kgco2eq": 0.173,
+    "estimated_optimization_potential_kgco2eq_low": 0.076,
+    "estimated_optimization_potential_kgco2eq_high": 0.53,
     "canonical_waste": {
       "n_plus_one_threshold": 2,
       "energy_kwh": 3.27,
-      "carbon_kgco2eq": 0.34,
+      "carbon_kgco2eq": 0.173,
       "waste_ratio": 0.18,
       "efficiency_score": 82.1
     },
     "operational_waste": {
       "n_plus_one_threshold": 5,
       "energy_kwh": 1.84,
-      "carbon_kgco2eq": 0.19,
+      "carbon_kgco2eq": 0.097,
       "waste_ratio": 0.1,
       "efficiency_score": 90.0
     },
@@ -309,7 +309,7 @@
       "endpoints_observed": 14,
       "total_requests": 2100000,
       "energy_kwh": 9.4,
-      "carbon_kgco2eq": 0.98,
+      "carbon_kgco2eq": 0.496,
       "efficiency_score": 78.0,
       "anti_patterns_detected_count": 20
     },
@@ -319,7 +319,7 @@
       "endpoints_observed": 9,
       "total_requests": 1500000,
       "energy_kwh": 6.7,
-      "carbon_kgco2eq": 0.7,
+      "carbon_kgco2eq": 0.354,
       "efficiency_score": 86.0,
       "anti_patterns_detected_count": 22
     },
@@ -329,14 +329,14 @@
       "endpoints_observed": 6,
       "total_requests": 550000,
       "energy_kwh": 2.32,
-      "carbon_kgco2eq": 0.23,
+      "carbon_kgco2eq": 0.123,
       "efficiency_score": 84.5,
       "anti_patterns_detected_count": 5
     }
   ],
   "integrity": {
-    "content_hash": "sha256:5fd35024c88adeafa23cf7710ef335a8a47f5ddec374618feb71310b273b06bc",
-    "binary_hash": "sha256:c144bc98725d731b60703fe1e83055c7338498598405d5d69923f665741b0c8c",
+    "content_hash": "sha256:e536fb9b0e7731e0da21e65c4300aefb9f7e0d5e75ead1b9f3ef77f261ebac41",
+    "binary_hash": "sha256:f40c7ba2c612e31f7d8157569622aed0b864fa88e333f4725dde16ceb4380221",
     "binary_verification_url": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.58.0",
     "trace_integrity_chain": {
       "breaks": 0,
@@ -352,8 +352,8 @@
       "signer_identity": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/.github/workflows/sample-disclosure.yml@refs/heads/main",
       "signer_issuer": "https://token.actions.githubusercontent.com",
       "rekor_url": "https://rekor.sigstore.dev",
-      "rekor_log_index": 4579162855,
-      "signed_at": "2026-12-24T18:15:51Z"
+      "rekor_log_index": 4583932935,
+      "signed_at": "2026-12-25T12:32:01Z"
     }
   },
   "notes": {
