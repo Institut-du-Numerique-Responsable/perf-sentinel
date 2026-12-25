@@ -4,6 +4,10 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+### Changed
+
+- The official public example disclosure, `docs/schemas/examples/example-official-public-G2.json`, moves to perf-sentinel 0.58.1, whose texts it already carries, with the `binary_hash` of the published 0.58.1 `perf-sentinel-linux-amd64` binary and a rebaked `content_hash`. Its figures and bounds do not move.
+
 ### Fixed
 
 - "Top findings by impact", in the HTML dashboard's Overview and in the TUI's Analyze view, lists a problem seen in several traces once. Each trace had its own row, so one N+1 could fill three of the five places with identical lines. The dashboard row now gives the number of traces, its share of I/O covers all of them, and it carries the namespace like the Findings list.
