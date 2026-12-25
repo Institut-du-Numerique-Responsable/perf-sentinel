@@ -11,7 +11,7 @@ const sheetOf = (id) => sheets.indexOf($(`.z[data-zone="${id}"]`).closest('.pg')
 const order = zones.map((z) => z.dataset.zone);
 const routes = Object.fromEntries(PROFILES.map((p) => [p, new Map($$(`#texts [data-profile="${p}"] article`).map((a) => [a.dataset.step, a]))]));
 
-const known = (v) => (PROFILES.includes(v) ? v : FROM_SITE[v]);
+const known = (v) => (PROFILES.includes(v) ? v : Object.hasOwn(FROM_SITE, v ?? '') && FROM_SITE[v]);
 function firstProfile() {
   const asked = known(new URLSearchParams(location.search).get('profile'));
   if (asked) return asked;
@@ -59,13 +59,13 @@ function camera() {
 function forge() {
   const d = fake.dataset;
   fake.classList.toggle('bad', altered);
-  $('#alter').setAttribute('aria-pressed', altered);
   $('#alter').textContent = altered ? d.restore : d.alter;
   $('#again').textContent = altered ? d.false : d.real;
   $('#verdict').textContent = altered ? d.differ : d.same;
 }
 
 function draw() {
+  const held = tour.contains(document.activeElement) && document.activeElement;
   const ids = [...routes[profile].keys()], at = ids.indexOf(step), text = routes[profile].get(step), here = sheetOf(step), d = tour.dataset;
   sheets.forEach((s, i) => { s.classList.toggle('on', i === here); s.inert = i !== here; });
   zones.forEach((z) => { z.classList.toggle('on', z.dataset.zone === step); z.classList.toggle('off', !ids.includes(z.dataset.zone)); });
@@ -90,13 +90,14 @@ function draw() {
   altered = false;
   forge();
   view.classList.toggle('all', whole);
-  $('#whole').setAttribute('aria-pressed', whole);
   $('#whole').textContent = whole ? d.detail : d.whole;
   $('#count').textContent = `${at + 1} ${d.of} ${ids.length}`;
   $('#prev').disabled = !at;
   $('#next').textContent = at === ids.length - 1 ? d.again : d.next;
   $$('#texts > section').forEach((s) => s.classList.toggle('on', s.dataset.profile === profile));
   camera();
+  // The control that had the focus may be on a hidden sheet or off by now: the text takes over.
+  if (held && (held.disabled || held.hidden || held.closest('[inert]'))) $('.body').focus({ preventScroll: true });
   // The address shares this step for this reader. The profile stored for the site stays as it was.
   const query = new URLSearchParams(location.search);
   query.set('profile', profile);
@@ -120,7 +121,7 @@ tour.addEventListener('click', (e) => {
   else if (z && !z.matches('.off') && !String(getSelection())) go(z.dataset.zone);
 });
 addEventListener('keydown', (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest?.('input,select,textarea')) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !(e.target === document.body || tour.contains(e.target))) return;
   const ids = [...routes[profile].keys()], at = ids.indexOf(step);
   if (e.key === 'ArrowRight' && at < ids.length - 1) move(1);
   if (e.key === 'ArrowLeft' && at) move(-1);

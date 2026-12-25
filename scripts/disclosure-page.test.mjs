@@ -119,7 +119,7 @@ test('changing reader keeps the step, or takes the nearest on the same sheet', a
 });
 
 test('the page opens on the profile chosen on the site, never changes it, and survives a bad address', async () => {
-  const cases = [['', 'exec', 'rse', 'figs'], ['', 'proc', 'legal', 'who'], ['', null, 'tech', 'who'], ['?profile=legal#esrs', 'tech', 'legal', 'esrs'], ['?profile=nobody#nowhere', null, 'tech', 'who'], ['?profile=rse#%E0%A4%A', null, 'rse', 'figs']];
+  const cases = [['', 'exec', 'rse', 'figs'], ['', 'proc', 'legal', 'who'], ['', null, 'tech', 'who'], ['?profile=legal#esrs', 'tech', 'legal', 'esrs'], ['?profile=nobody#nowhere', null, 'tech', 'who'], ['?profile=constructor', '__proto__', 'tech', 'who'], ['?profile=rse#%E0%A4%A', null, 'rse', 'figs']];
   await Promise.all(cases.map(async ([address, stored, profile, step]) => {
     const { page, close } = await open(`/fr/disclosure${address}`, { init: stored ? [[(v) => localStorage.setItem('ps-persona', v), stored]] : [] });
     try {
@@ -170,6 +170,30 @@ test('the keyboard walks the route, and a forged figure changes the code', async
     await page.click('#alter');
     assert.equal(await page.innerText('#again'), real);
   } finally { await close(); }
+});
+
+test('the keyboard keeps its place when the sheet under it changes', async () => {
+  const { page, close } = await open('/disclosure?profile=tech#sign');
+  try {
+    const inside = () => page.evaluate(() => document.querySelector('#tour').contains(document.activeElement));
+    await page.focus('.pin[data-go="sign"]');
+    await page.keyboard.press('ArrowRight');
+    assert.deepEqual([await at(page), await inside()], [['tech', 'perim'], true]);
+    await page.goto(`${server.url}/disclosure?profile=tech#figs`);
+    await page.focus('#prev');
+    await page.keyboard.press('Enter');
+    assert.deepEqual([await at(page), await inside()], [['tech', 'who'], true]);
+    await page.focus('header a');
+    await page.keyboard.press('ArrowRight');
+    assert.deepEqual(await at(page), ['tech', 'who'], 'the arrows belong to the tour');
+  } finally { await close(); }
+});
+
+test('no route quotes the carbon without its range', () => {
+  for (const lang of ['fr', 'en']) {
+    const f = figures(report(), lang);
+    for (const s of steps((fr, en) => (lang === 'fr' ? fr : en), f)) if (s.rse?.box?.includes(f.kgAbout)) assert.ok(s.rse.box.includes(f.hiAbout), `${lang} ${s.id}`);
+  }
 });
 
 test('without JavaScript every sheet and every explanation is there', async () => {
