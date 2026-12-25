@@ -11,9 +11,10 @@ import { SITE } from './evaluation-kit.mjs';
 import { comparisonMain } from './build-comparison.mjs';
 import { performanceMain } from './build-performance.mjs';
 import { calculatorMain } from './build-calculator.mjs';
+import { rgesnMain } from './build-rgesn.mjs';
 import { SOLUTIONS } from './comparison-content.mjs';
 
-const BUILD = { comparison: comparisonMain, performance: performanceMain, calculator: calculatorMain };
+const BUILD = { comparison: comparisonMain, performance: performanceMain, calculator: calculatorMain, rgesn: rgesnMain };
 const PATHS = Object.keys(BUILD).flatMap((s) => [`/${s}`, `/fr/${s}`]);
 let server;
 let browser;
