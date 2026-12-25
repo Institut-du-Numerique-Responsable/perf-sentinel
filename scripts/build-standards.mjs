@@ -25,7 +25,7 @@ export function standardsMain(lang) {
   const methods = [
     ['SCI (ISO/IEC 21031)', t('Une méthode pour chiffrer le carbone d’un logiciel.', 'A method to put a carbon figure on software.'), t('Toute équipe, si elle le souhaite.', 'Any team, if it wants to.'), 'full', t('Méthode suivie pour le calcul', 'The method our calculation follows')],
     ['GHG Protocol', t('Les règles internationales de comptabilité des gaz à effet de serre.', 'The international rules for greenhouse gas accounting.'), t('Toute organisation, si elle le souhaite.', 'Any organisation, if it wants to.'), 'half', t('Sert à calculer nos fourchettes, pas à faire un inventaire', 'Used to compute our ranges, not to build an inventory')],
-    [t('Référentiel ADEME des applicatifs', 'ADEME rules for applications'), t('La méthode française pour évaluer un applicatif sur tout son cycle de vie, publiée en juin 2026.', 'The French method to assess an application over its whole life cycle, published in June 2026.'), t('Ceux qui évaluent un applicatif avec la méthode de l’ADEME.', 'Those who assess an application with the ADEME method.'), 'none', t('Pas encore comparé', 'Not compared yet')],
+    [t('Référentiel ADEME des applicatifs', 'ADEME rules for applications'), t('La méthode française pour chiffrer l’impact d’un applicatif sur tout son cycle de vie, publiée en juin 2026.', 'The French method to put a figure on the impact of an application over its whole life cycle, published in June 2026.'), t('Toute équipe, si elle le souhaite.', 'Any team, if it wants to.'), 'half', t('Peut fournir une partie des données sur les serveurs', 'Can provide part of the data on servers')],
     ['RGESN', t('78 critères d’écoconception des services numériques.', '78 criteria for the eco-design of digital services.'), t('Toute équipe, si elle le souhaite.', 'Any team, if it wants to.'), 'half', `${t('En éclaire six.', 'Sheds light on six.')} ${rgesn}`],
   ];
   const duties = [
@@ -41,6 +41,12 @@ export function standardsMain(lang) {
     t('<strong>Aucun contrôle extérieur</strong> : personne d’indépendant n’a encore vérifié que notre calcul respecte la norme.', '<strong>No outside check</strong>: nobody independent has verified yet that our calculation meets the standard.'),
     t(`<strong>Une énergie souvent estimée</strong> : sans sonde sur le serveur, elle est connue à un facteur 10 près. ${doc('ENERGY', 'ENERGY', 'Comprendre le calcul')}`, `<strong>Energy that is often estimated</strong>: without a probe on the server, it is known to within a factor of 10. ${doc('ENERGY', 'ENERGY', 'Understand the calculation')}`),
   ];
+  const ademe = [
+    t('<strong>Le même calcul pour les serveurs</strong> : l’énergie, l’efficacité du centre de données, le carbone de l’électricité, plus une part de la fabrication.', '<strong>The same calculation for servers</strong>: energy, the efficiency of the data centre, the carbon of electricity, plus a share of manufacturing.'),
+    t('<strong>Un périmètre bien plus large</strong> : le référentiel compte aussi les terminaux, le réseau, les services tiers, la fin de vie du matériel, et d’autres impacts que le carbone.', '<strong>A much wider scope</strong>: the rules also count user devices, the network, third-party services, the end of life of the hardware, and impacts other than carbon.'),
+    t('<strong>Un partage différent</strong> : il répartit l’énergie selon le travail du processeur, de la mémoire et du stockage. Sans sonde, nous la répartissons selon le nombre d’appels.', '<strong>A different split</strong>: they share energy by the work of the processor, memory and storage. Without a probe, we share it by the number of calls.'),
+    t('<strong>Pas de comparaison entre applications</strong> : le référentiel ne permet pas de dire que l’une est meilleure que l’autre, et nos chiffres non plus.', '<strong>No comparison between applications</strong>: the rules cannot tell that one is better than another, and neither can our figures.'),
+  ];
   const report = [
     t('<strong>N’ajoutez pas nos chiffres au total</strong> : l’électricité de vos serveurs y est en général déjà. Vous la compteriez deux fois.', '<strong>Do not add our figures to the total</strong>: the electricity of your servers is usually in it already. You would count it twice.'),
     t('<strong>Servez-vous-en pour les actions</strong> : quelle application corriger d’abord, et ce qui a changé après la correction.', '<strong>Use them for the actions</strong>: which application to fix first, and what changed after the fix.'),
@@ -49,8 +55,8 @@ export function standardsMain(lang) {
   ];
   const missing = [
     t('<strong>Mesurer plus souvent</strong> l’énergie, au lieu de l’estimer.', '<strong>Measure energy more often</strong>, instead of estimating it.'),
-    t('<strong>Comparer notre méthode</strong> au référentiel de l’ADEME.', '<strong>Compare our method</strong> with the ADEME rules.'),
-    t('<strong>La faire relire</strong> par un tiers indépendant.', '<strong>Have it reviewed</strong> by an independent third party.'),
+    t('<strong>Partager l’énergie</strong> comme le demande le référentiel de l’ADEME.', '<strong>Share energy</strong> the way the ADEME rules ask.'),
+    t('<strong>Faire relire notre méthode</strong> par un tiers indépendant.', '<strong>Have our method reviewed</strong> by an independent third party.'),
     t('<strong>Réussir un premier essai</strong> dans un organisme public.', '<strong>Run a first successful trial</strong> in a public body.'),
   ];
   const sources = [
@@ -58,17 +64,18 @@ export function standardsMain(lang) {
     t(`<strong>Loi REEN</strong> : ${link(REEN, 'loi du 15 novembre 2021')}, lue dans sa version d’origine.`, `<strong>REEN law</strong>: ${link(REEN, 'law of 15 November 2021')}, read in its original version.`),
     t(`<strong>CSRD</strong> : ${link(CSRD, 'résumé officiel de la directive 2026/470')}, qui a relevé les seuils. Chaque pays doit encore l’appliquer dans son droit.`, `<strong>CSRD</strong>: ${link(CSRD, 'official summary of directive 2026/470')} (in French), which raised the thresholds. Each country still has to write it into its law.`),
     t(`<strong>Méthodes</strong> : ${link(SCI, 'SCI')} et ${link(GHG, 'GHG Protocol')}. Nos lectures sont dans ${link('/fr/sources#reference-frameworks', 'les sources')}.`, `<strong>Methods</strong>: ${link(SCI, 'SCI')} and ${link(GHG, 'GHG Protocol')}. What we read is in ${link('/sources#reference-frameworks', 'the sources')}.`),
-    t(`<strong>ADEME</strong> : seule la ${link(ADEME, 'présentation du référentiel')} a été lue, pas ses 64 pages.`, `<strong>ADEME</strong>: only the ${link(ADEME, 'presentation of the rules')} (in French) was read, not the 64 pages.`),
+    t(`<strong>ADEME</strong> : ${link(ADEME, 'référentiel des applicatifs numériques')}, lu en entier. Il renvoie à un référentiel parent, dont nous n’avons lu que la première version.`, `<strong>ADEME</strong>: ${link(ADEME, 'rules for digital applications')} (in French), read in full. They refer to parent rules, of which we only read the first version.`),
     t(`<strong>Une erreur, ou un texte oublié ?</strong> ${link(ISSUES, 'Signalez-le dans une issue')}`, `<strong>A mistake, or a missing text?</strong> ${link(ISSUES, 'Report it in an issue')}`),
   ];
 
   return intro(t('Normes et référentiels', 'Standards and frameworks'), [
     t('Quels textes comptent pour le carbone d’un logiciel, qui doit les appliquer, et ce que Perf Sentinel apporte pour chacun.', 'Which texts matter for the carbon of software, who has to apply them, and what Perf Sentinel brings to each.'),
     t('<strong>Perf Sentinel n’est pas encore un outil réglementaire.</strong> Il aide à agir et à documenter, il n’établit aucun bilan officiel.', '<strong>Perf Sentinel is not a regulatory tool yet.</strong> It helps you act and document, it does not produce any official report.')]) +
-    contents(lang, [['texts', t('Les textes', 'The texts')], ['aligned', t('« Aligné sur le SCI »', '“Aligned with the SCI”')], ['reports', t('Dans un bilan officiel', 'In an official report')], ['missing', t('Ce qui manque encore', 'What is still missing')], ['sources', t('Sources', 'Sources')]]) +
+    contents(lang, [['texts', t('Les textes', 'The texts')], ['aligned', t('« Aligné sur le SCI »', '“Aligned with the SCI”')], ['ademe', t('Face au référentiel ADEME', 'Against the ADEME rules')], ['reports', t('Dans un bilan officiel', 'In an official report')], ['missing', t('Ce qui manque encore', 'What is still missing')], ['sources', t('Sources', 'Sources')]]) +
     section('texts', t('Les textes', 'The texts'), [t('La dernière colonne est notre lecture. Aucun des organismes cités ne l’a validée.', 'The last column is our reading. None of the bodies named has endorsed it.')],
       `<h3 class="sub">${t('Ce que la loi impose', 'What the law requires')}</h3>${verdictTable('duties-table', t('Les obligations légales', 'The legal duties'), name, heads, duties)}<h3 class="sub">${t('Les méthodes', 'The methods')}</h3>${verdictTable('methods-table', t('Les méthodes', 'The methods'), name, heads, methods)}`) +
     section('aligned', t('« Aligné sur le SCI »', '“Aligned with the SCI”'), [t('Nous l’écrivons souvent. Voici ce que cela veut dire, et ce que cela ne veut pas dire.', 'We often write it. Here is what it means, and what it does not.')], list(aligned, 'pts')) +
+    section('ademe', t('Face au référentiel ADEME', 'Against the ADEME rules'), [t('Un rapport Perf Sentinel n’est pas une évaluation au sens de l’ADEME. Il peut en nourrir une partie.', 'A Perf Sentinel report is not an assessment in the ADEME sense. It can feed part of one.')], list(ademe, 'pts')) +
     section('reports', t('Dans un bilan officiel', 'In an official report'), [t('Un bilan couvre toute l’organisation : bâtiments, déplacements, achats. Perf Sentinel n’en voit que les logiciels suivis.', 'A footprint covers the whole organisation: buildings, travel, purchases. Perf Sentinel only sees the software it follows.')], list(report, 'pts')) +
     section('missing', t('Ce qui manque encore', 'What is still missing'), `<ol class="four">${missing.map((m) => `<li>${m}</li>`).join('')}</ol><p>${t(
       `C’est le chemin vers un usage réglementaire, sans date pour l’instant. Vous êtes concerné ? ${link(ISSUES, 'Parlons-en')}`, `This is the path to regulatory use, with no date for now. Does it concern you? ${link(ISSUES, 'Let us talk')}`)}</p>`) +
