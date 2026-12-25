@@ -502,7 +502,7 @@ No infrastructure prerequisite: the I/O proxy model and the embedded grid tables
 >
 > For a plain-language walk-through of how counts become kWh and gCO₂ per configured option, see [docs/ENERGY.md](docs/ENERGY.md).
 
-Concrete pairings: pass the I/O counts and per-region energy estimates to Watershed, Sweep, Greenly or Persefoni as activity data, or use Perf Sentinel directly to support RGESN (Référentiel Général d'Écoconception de Services Numériques, ARCEP/Ademe/DINUM 2024) work on software optimization. N+1 detection, redundant calls, caching and fanout reduction map onto the corresponding criteria.
+Concrete pairings: pass the I/O counts and per-region energy estimates to Watershed, Sweep, Greenly or Persefoni as activity data, or use Perf Sentinel directly to support RGESN (Référentiel Général d'Écoconception de Services Numériques, Arcep, Arcom and ADEME, 2024) work on software optimization. The detectors relate to some of its 78 criteria, as an interpretive reading and not a compliance claim.
 
 For organisations who still want to publish a *non-regulatory* periodic efficiency disclosure (quarterly/yearly JSON, optional Sigstore signature), the optional `perf-sentinel disclose` workflow is documented in [docs/REPORTING.md](docs/REPORTING.md). It stays off the main quickstart path.
 

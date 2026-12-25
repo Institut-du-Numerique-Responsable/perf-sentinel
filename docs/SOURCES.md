@@ -822,8 +822,8 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** Arcep, Arcom, ADEME, *Référentiel général de l'écoconception des services numériques* (RGESN), version 2024. https://www.arcep.fr/uploads/tx_gspublication/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf
 - **Status:** institutional guidance
-- **Read:** full text of the criteria list and summary, checked 2026-12.
-- **Establishes:** 78 eco-design criteria in 9 families, among them 3.2 (an architecture that adapts resources to demand), 4.9 and 4.10 (limit server requests), 6.1 (weight and request budget per screen), 6.5 (avoid loading unused resources), 7.1 (server cache for most-used data) and 8.10 (minimize the impact of asynchronous computation and data transfer).
+- **Read:** some sections, the introduction (p. 2 to 8), the criteria listed by priority (p. 9 to 13) and the practice sheets of 2.6, 3.2, 4.9, 4.10, 6.1, 6.5, 7.1 and 8.10, checked 2026-12.
+- **Establishes:** 78 eco-design criteria in 9 families, in a document that calls itself non-binding and makes a published eco-design declaration a prerequisite for claiming its application. Among them are 2.6 (a design review and a code review that aim to reduce environmental impact), 3.2 (an architecture that adapts resources to demand), 4.9 (limit server requests during user input), 4.10 (validate form input on the user's device), 6.1 (weight and request budget per screen), 6.5 (avoid loading unused resources), 7.1 (server cache for most-used data) and 8.10 (move asynchronous computation and transfers away from electricity and infrastructure peaks).
 - **Used in Perf Sentinel for:** the detector-to-criteria crosswalk `FindingType::rgesn_criteria()` in `detect/mod.rs`, [METHODOLOGY.md, RGESN 2024 crosswalk](METHODOLOGY.md#rgesn-2024-crosswalk), [SCHEMA.md](SCHEMA.md).
 - **Does not support:** a compliance claim (the crosswalk is interpretive, as the docs say).
 

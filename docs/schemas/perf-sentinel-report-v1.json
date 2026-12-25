@@ -736,7 +736,7 @@
         "rgesn_criteria": {
           "type": "array",
           "items": { "type": "string" },
-          "description": "Since v1.3. RGESN 2024 criteria this anti-pattern relates to (interpretive crosswalk, see docs/METHODOLOGY.md). Empty/absent for slow_* and on pre-v1.3 reports."
+          "description": "Since v1.3. RGESN 2024 criteria this anti-pattern relates to (interpretive crosswalk, see docs/METHODOLOGY.md). Empty/absent for slow_* and serialized_calls, and on pre-v1.3 reports."
         }
       }
     },

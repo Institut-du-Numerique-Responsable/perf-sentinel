@@ -498,19 +498,19 @@ impl FindingType {
     ///
     /// An interpretive crosswalk, not a compliance certification: the RGESN
     /// criterion titles do not name "N+1" or "slow query". These are the
-    /// criteria whose intent the anti-pattern bears on. `slow_*` returns an
-    /// empty slice because RGESN family 9 "Algorithmie" is ML-specific and
-    /// no criterion targets single-operation latency. Rationale and the full
-    /// crosswalk live in `docs/METHODOLOGY.md`.
+    /// criteria whose intent the anti-pattern bears on. `slow_*` and
+    /// `serialized_calls` return an empty slice: no criterion targets latency
+    /// (8.10 is about shifting deferrable work off-peak, not running calls in
+    /// parallel). Rationale and the full crosswalk live in
+    /// `docs/METHODOLOGY.md`.
     #[must_use]
     pub const fn rgesn_criteria(&self) -> &'static [&'static str] {
         match self {
             Self::NPlusOneSql | Self::NPlusOneHttp | Self::NPlusOneMessaging => &["7.1", "6.1"],
             Self::RedundantSql | Self::RedundantHttp => &["7.1", "6.5"],
-            Self::ChattyService => &["4.9", "4.10", "6.1"],
+            Self::ChattyService => &["4.9", "6.1"],
             Self::ExcessiveFanout | Self::PoolSaturation => &["3.2"],
-            Self::SerializedCalls => &["8.10"],
-            Self::SlowSql | Self::SlowHttp | Self::SlowMessaging => &[],
+            Self::SerializedCalls | Self::SlowSql | Self::SlowHttp | Self::SlowMessaging => &[],
         }
     }
 
@@ -1294,14 +1294,14 @@ mod tests {
         // N+1 and redundant relate to server caching (7.1).
         assert_eq!(FindingType::NPlusOneSql.rgesn_criteria(), &["7.1", "6.1"]);
         assert_eq!(FindingType::RedundantHttp.rgesn_criteria(), &["7.1", "6.5"]);
-        assert_eq!(
-            FindingType::ChattyService.rgesn_criteria(),
-            &["4.9", "4.10", "6.1"]
-        );
+        assert_eq!(FindingType::ChattyService.rgesn_criteria(), &["4.9", "6.1"]);
         assert_eq!(FindingType::ExcessiveFanout.rgesn_criteria(), &["3.2"]);
         assert_eq!(FindingType::PoolSaturation.rgesn_criteria(), &["3.2"]);
-        assert_eq!(FindingType::SerializedCalls.rgesn_criteria(), &["8.10"]);
-        // slow_* has no direct RGESN criterion (family 9 is ML-specific).
+        // No RGESN criterion targets latency, so these carry none.
+        assert_eq!(
+            FindingType::SerializedCalls.rgesn_criteria(),
+            &[] as &[&str]
+        );
         assert_eq!(FindingType::SlowSql.rgesn_criteria(), &[] as &[&str]);
         assert_eq!(FindingType::SlowHttp.rgesn_criteria(), &[] as &[&str]);
     }
