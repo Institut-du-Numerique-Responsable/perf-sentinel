@@ -6,6 +6,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ### Changed
 
+- The disclosure PDF no longer prints "conformance core-required" next to ISO/IEC 21031:2024, which read as a claim of conformity. It now says the report follows the method of that standard, not independently verified. The `methodology.conformance` field does not change and stays in the annex.
 - The RGESN 2024 crosswalk drops two criteria whose practice sheets do not match the finding: `serialized_calls` no longer cites 8.10 (moving deferrable work off-peak) and carries no criterion, and `chatty_service` no longer cites 4.10 (form validation on the user's device). Only `rgesn_criteria` in new internal disclosures changes. Detection, scores, carbon figures and published reports do not. METHODOLOGY now marks each remaining link as direct or indirect.
 - The official public example disclosure, `docs/schemas/examples/example-official-public-G2.json`, moves to perf-sentinel 0.58.0 under `ghg_lognormal_bounds_v3`, with its factor table, crosswalk caveat and disclaimer, the `binary_hash` of the published 0.58.0 `perf-sentinel-linux-amd64` binary and a rebaked `content_hash`. Its figures and bounds do not move: it declares its own embodied coefficient.
 
