@@ -3,19 +3,8 @@
 // Exits 1 and writes nothing when a text misses a language, a cell has an unknown verdict or
 // an entry has no family.
 import { pathToFileURL } from 'node:url';
-import { CHEVRON, contents, intro, link, section, writePages } from './evaluation-kit.mjs';
+import { CHEVRON, contents, intro, link, section, sign, writePages } from './evaluation-kit.mjs';
 import { CHECKED, DISTINCT, ECOSYSTEM, FAMILIES, NOTES, OVERVIEW, RUNTIME, SOLUTIONS } from './comparison-content.mjs';
-
-// Same drawings as the technologies page: a full, half or empty disc in front of the word.
-const SIGN = {
-  full: '<circle cx="8" cy="8" r="6.2" fill="currentColor"/>',
-  half: '<circle cx="8" cy="8" r="6.2"/><path d="M8 1.8a6.2 6.2 0 0 0 0 12.4z" fill="currentColor"/>',
-  none: '<circle cx="8" cy="8" r="6.2"/>',
-};
-const sign = (verdict) => {
-  if (!SIGN[verdict]) throw new Error(`unknown verdict "${verdict}"`);
-  return `<svg viewBox="0 0 16 16" aria-hidden="true">${SIGN[verdict]}</svg>`;
-};
 
 export function comparisonMain(lang) {
   const t = (fr, en) => (lang === 'fr' ? fr : en);

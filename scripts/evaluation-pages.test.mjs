@@ -12,9 +12,10 @@ import { comparisonMain } from './build-comparison.mjs';
 import { performanceMain } from './build-performance.mjs';
 import { calculatorMain } from './build-calculator.mjs';
 import { rgesnMain } from './build-rgesn.mjs';
+import { standardsMain } from './build-standards.mjs';
 import { SOLUTIONS } from './comparison-content.mjs';
 
-const BUILD = { comparison: comparisonMain, performance: performanceMain, calculator: calculatorMain, rgesn: rgesnMain };
+const BUILD = { comparison: comparisonMain, performance: performanceMain, calculator: calculatorMain, rgesn: rgesnMain, standards: standardsMain };
 const PATHS = Object.keys(BUILD).flatMap((s) => [`/${s}`, `/fr/${s}`]);
 let server;
 let browser;

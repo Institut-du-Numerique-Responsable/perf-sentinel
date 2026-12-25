@@ -31,6 +31,22 @@ export const intro = (h1, paragraphs) => `<section class="intro">${head(`<h1 id=
 export const section = (id, title, lead, body = '') =>
   `<section class="sec" id="${id}">${head(`<h2>${title}</h2>`, Array.isArray(lead) ? paras(lead) : lead)}${body}</section>`;
 
+// Same drawings as the technologies page: a full, half or empty disc in front of the word.
+const SIGN = {
+  full: '<circle cx="8" cy="8" r="6.2" fill="currentColor"/>',
+  half: '<circle cx="8" cy="8" r="6.2"/><path d="M8 1.8a6.2 6.2 0 0 0 0 12.4z" fill="currentColor"/>',
+  none: '<circle cx="8" cy="8" r="6.2"/>',
+};
+export const sign = (verdict) => {
+  if (!SIGN[verdict]) throw new Error(`unknown verdict "${verdict}"`);
+  return `<svg viewBox="0 0 16 16" aria-hidden="true">${SIGN[verdict]}</svg>`;
+};
+
+/** rows: [name, first cell, second cell, verdict, text of the verdict]; heads: the three columns after the name. */
+export const verdictTable = (id, label, name, heads, rows) =>
+  `<div class="mw" tabindex="0" role="region" aria-label="${label}"><table class="mx" id="${id}"><thead><tr><th scope="col">${name}</th>${heads.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>` +
+  rows.map(([row, a, b, v, text]) => `<tr><th scope="row">${row}</th><td data-l="${heads[0]}">${a}</td><td data-l="${heads[1]}">${b}</td><td class="${v}" data-l="${heads[2]}"><span class="c">${sign(v)}<span>${text}</span></span></td></tr>`).join('') + '</tbody></table></div>';
+
 /** items: [id, label, sub items]. It ships open: without JavaScript it is a plain list of links. */
 export function contents(lang, items) {
   const label = lang === 'fr' ? 'Sur cette page' : 'On this page';

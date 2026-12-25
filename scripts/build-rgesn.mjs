@@ -4,18 +4,11 @@
 // crosswalk of docs/METHODOLOGY.md in the engine repository, plus 2.6, which is about how a
 // team uses the tool and not about a detector. Change both together.
 import { pathToFileURL } from 'node:url';
-import { contents, intro, link, section, writePages } from './evaluation-kit.mjs';
+import { contents, intro, link, section, verdictTable, writePages } from './evaluation-kit.mjs';
 
 const PDF = 'https://www.arcep.fr/uploads/tx_gspublication/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf';
 const OFFICIAL = 'https://ecoresponsable.numerique.gouv.fr/publications/referentiel-general-ecoconception/';
 const ISSUES = 'https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/issues';
-
-// The discs of the comparison page: full for a direct link, half for an indirect one.
-const SIGN = {
-  full: '<circle cx="8" cy="8" r="6.2" fill="currentColor"/>',
-  half: '<circle cx="8" cy="8" r="6.2"/><path d="M8 1.8a6.2 6.2 0 0 0 0 12.4z" fill="currentColor"/>',
-};
-const sign = (v) => `<svg viewBox="0 0 16 16" aria-hidden="true">${SIGN[v]}</svg>`;
 
 export function rgesnMain(lang) {
   const t = (fr, en) => (lang === 'fr' ? fr : en);
@@ -41,8 +34,7 @@ export function rgesnMain(lang) {
   ];
   const heads = [t('Ce que demande la fiche', 'What the sheet asks'), t('Ce que montre Perf Sentinel', 'What Perf Sentinel shows'), t('Lien', 'Link')];
   const label = t('Les six critères concernés', 'The six criteria concerned');
-  const table = `<div class="mw" tabindex="0" role="region" aria-label="${label}"><table class="mx rg" id="criteria-table"><thead><tr><th scope="col">${t('Critère', 'Criterion')}</th>${heads.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>` +
-    rows.map(([id, asks, shows, v, text]) => `<tr><th scope="row">${id}</th><td data-l="${heads[0]}">${asks}</td><td data-l="${heads[1]}">${shows}</td><td class="${v}" data-l="${heads[2]}"><span class="c">${sign(v)}<span>${text}</span></span></td></tr>`).join('') + '</tbody></table></div>';
+  const table = verdictTable('criteria-table', label, t('Critère', 'Criterion'), heads, rows);
 
   const does = [
     t('<strong>Éclairer la revue de code</strong> : il montre les appels répétés ou redondants, et peut bloquer une modification qui en ajoute trop.', '<strong>Inform the code review</strong>: it shows repeated or redundant calls, and can block a change that adds too many.'),
@@ -67,6 +59,7 @@ export function rgesnMain(lang) {
     t(`<strong>Ce que nous avons lu</strong> : l’introduction, la liste des critères et les fiches citées, pas les 131 pages. Voir ${reading}.`, `<strong>What we read</strong>: the introduction, the list of criteria and the sheets cited, not all 131 pages. See ${reading}.`),
     t('<strong>Deux rapprochements retirés</strong> : jusqu’à la version 0.58.0, les rapports internes citent aussi les critères 4.10 et 8.10. Leurs fiches parlent d’autre chose.', '<strong>Two links withdrawn</strong>: up to version 0.58.0, internal reports also cite criteria 4.10 and 8.10. Their sheets are about something else.'),
     t('<strong>Un lien à connaître</strong> : l’Institut du Numérique Responsable porte Perf Sentinel, et a participé à des travaux dont le RGESN s’est inspiré.', '<strong>A tie to know about</strong>: the Institut du Numérique Responsable stewards Perf Sentinel, and took part in earlier work the RGESN draws on.'),
+    t(`<strong>Les autres textes</strong> : SCI, BEGES, CSRD, loi REEN. Voir ${link('/fr/standards', 'Normes et référentiels')}.`, `<strong>The other texts</strong>: SCI, BEGES, CSRD, REEN law. See ${link('/standards', 'Standards and frameworks')}.`),
     t(`<strong>Une erreur ?</strong> ${link(ISSUES, 'Signalez-la dans une issue')}`, `<strong>A mistake?</strong> ${link(ISSUES, 'Report it in an issue')}`),
   ];
 
