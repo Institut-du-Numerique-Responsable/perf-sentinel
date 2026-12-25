@@ -6,7 +6,7 @@
 //! full screen). Enter descends `Analyze -> Inspect -> Explain`, Esc
 //! ascends back.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io;
 use std::time::Duration;
 
@@ -1131,7 +1131,13 @@ impl App {
             "Top findings by impact:".to_string(),
             Style::default().add_modifier(Modifier::BOLD),
         )));
-        for &(f, avoidable) in ranked.iter().take(Self::TOP_FINDINGS_ROWS) {
+        // Detection is per trace: one row per recurring problem.
+        let mut seen = HashSet::new();
+        let top = ranked
+            .iter()
+            .filter(|(f, _)| seen.insert(crate::render::recurrence_key(f)))
+            .take(Self::TOP_FINDINGS_ROWS);
+        for &(f, avoidable) in top {
             lines.push(Line::from(vec![
                 Span::raw("  - ".to_string()),
                 // 9, not 8: `CRITICAL` is 8 characters, so a width of 8

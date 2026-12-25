@@ -8,6 +8,10 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 - The official public example disclosure, `docs/schemas/examples/example-official-public-G2.json`, moves to perf-sentinel 0.58.1, whose texts it already carries, with the `binary_hash` of the published 0.58.1 `perf-sentinel-linux-amd64` binary and a rebaked `content_hash`. Its figures and bounds do not move.
 
+### Fixed
+
+- "Top findings by impact", in the HTML dashboard's Overview and in the TUI's Analyze view, lists a problem seen in several traces once. Each trace had its own row, so one N+1 could fill three of the five places with identical lines. The dashboard row now gives the number of traces, its share of I/O covers all of them, and it carries the namespace like the Findings list.
+
 ## [0.58.1] - 2026-12-25
 
 ### Changed
@@ -860,7 +864,6 @@ The embedded reference data keeps its vintages for this release: the SPECpower i
 - `Cargo.lock` moves `cc` to 1.6.0, `const-hex` to 1.19.3, `find-msvc-tools` to 0.1.14 and `smallvec` to 1.16.2, and `fuzz/Cargo.lock` follows the root lock again on every crate they share. The fuzz lock had stayed on tokio 1.53.1, hyper 1.11.1, hyper-util 0.1.20, libc 0.2.189 and want 0.3.1, and an IDE that indexes both workspaces then held two `TcpStream` types and reported false E0277 errors in `daemon/tls.rs`.
 - The release workflow attaches only the release artifacts, the binaries, the SBOM and `SHA256SUMS.txt`. It downloaded every artifact of the run, and when the Docker job finished first, its `.dockerbuild` build record went out with the release, as it did on v0.26.1, from which it has been removed. That file was in neither `SHA256SUMS.txt` nor the build provenance attestation.
 
-
 ## [0.26.1] - 2026-10-09
 
 This release is a patch: it adds no API surface, removes nothing, and no public type of `perf-sentinel-core` changes shape. No finding appears, disappears or changes signature, and the daemon's API, its metrics and the findings it exports do not change. The two example dashboards gain French variants under `examples/FR/`, the toolchain moves to Rust 1.99.0 and the lockfiles move to the newest compatible dependency releases.
@@ -1348,7 +1351,6 @@ This release bumps the minor rather than the patch: `perf-sentinel-core` is publ
 
 Migration: a config carrying a stale or misspelled key now stops the daemon at startup instead of running degraded. Load it once with `perf-sentinel analyze --config <file>` before rolling it out, the error names the key. Keys removed in 0.6.0 keep their dedicated migration message, that scan runs before serde and is unaffected.
 
-
 ### Docs
 
 - `docs/CONFIGURATION.md` documented `[daemon.correlation] max_tracked_pairs` as defaulting to `1000`; the code has used `10000` since the knob existed, which is what `docs/RUNBOOK.md` already said. An operator sizing a fleet against the wrong default under-provisions by a factor of ten. The knob now also appears in the chart's commented `[daemon.correlation]` block, which listed the three other keys and silently omitted the one that truncates: pairs scale with finding types times services, so enabling correlation on a seven-service fleet overruns the cap and `/api/correlations` returns an arbitrary subset with nothing on the output saying so. `perf_sentinel_correlator_pairs_evicted_total` is the signal that it is happening, and the reference now states that this knob, unlike the other daemon limits, gets no comfort-zone warning at startup.
@@ -1535,7 +1537,6 @@ Version `0.9.27` was a chart-only release, so the application line goes from
 - The carbon of the database and of the broker is published beside the split, as `database_kgco2eq_out_of_total` and `messaging_kgco2eq_out_of_total`. Both blocks already reported their waste, never their total, so the only carbon figure a reader could see for those subsystems was the avoidable part. They stay outside the sum and outside `total_carbon_kgco2eq`, since a database cgroup and a broker are a different scope from the instrumented services and folding them in would mix perimeters, but a reader now finds every carbon figure a run produced in one place. Windows archived before this carry no such figure and the fields are simply absent.
 
 - The coefficients that scale the published figures are recorded in every archived window and published as `calibration_inputs.scoring_coefficients`: the embodied gCO2 per request, the network kWh per byte, and the two model switches. None of them appeared in a report before, so halving one changed every number with nothing to show for it. They are collected from the windows rather than from the machine running `disclose`, which is the only correct source when a period was measured elsewhere, and a coefficient changed mid-period publishes both values instead of one.
-
 
 - `examples/perf-sentinel.toml` documents the daemon surface in full. It carried 14 of the 31 keys `[daemon]` accepts, with `[daemon.correlation]`, `[daemon.ack]`, `[daemon.cors]` and `[daemon.archive]` absent entirely, and an unknown key under `[daemon]` is ignored in silence, so a name recalled from memory reads as a code bug rather than a config mistake. Every key now appears with its default, its hard bounds and the startup-warning band where one exists. Three additions beyond the list: a block for the settings that change what the daemon reports or exposes rather than how fast it runs (`sampling_rate`, `memory_high_water_pct`, TLS, CORS), a block on what a deployment topology changes, since runtime acks and the archive only survive on a StatefulSet with persistence and a DaemonSet splits traces unless the collector routes by trace ID, and links to the online reference. Every key was loaded through the binary to confirm it parses and warns as documented. Every line now names the default to restore and the accepted range, and the file departs from the code defaults on two points it calls out: `environment = "production"`, since that is what the daemon this file describes runs as, and cross-service correlation switched on. `[daemon.correlation]` also gains the parsing test it never had, which pins the one conversion that can break quietly, `window_minutes` in the file against `window_ms` in the code.
 
@@ -1846,7 +1847,6 @@ Version `0.9.27` was a chart-only release, so the application line goes from
 - The Inspect view gives the Correlations panel more width by narrowing the Findings panel. When the Findings column is too slim for the full "[acked by <who>]" ack suffix it collapses to a compact "[acked]" marker, so the ack status stays visible in narrow terminals.
 - Dark-mode contrast tuned across all HTML reports: lighter muted (secondary and tertiary) text, more visible control borders and elevated surfaces, and the footer "perf-sentinel" credit link now uses the success-green accent.
 
-
 ## [0.8.9]
 
 ### Fixed
@@ -1856,7 +1856,6 @@ Version `0.9.27` was a chart-only release, so the application line goes from
 ### Documentation
 
 - The crates.io install command in both READMEs and the distribution-strategy notes now recommends `cargo install perf-sentinel --locked` for reproducible fresh installs.
-
 
 ## [0.8.8]
 
