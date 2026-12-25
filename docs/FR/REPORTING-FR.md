@@ -132,11 +132,13 @@ Pour `intent = official`, le validateur vérifie que chaque borne publiée est u
 
 ## Correspondance ESRS E1 (v1.3)
 
-Chaque rapport porte `methodology.standard_crosswalk`, une correspondance interprétative de ses chiffres vers la norme européenne de reporting climat ESRS E1 (règlement délégué (UE) 2023/2772) :
+Chaque rapport porte `methodology.standard_crosswalk`, une correspondance interprétative de ses chiffres vers la norme européenne de reporting climat ESRS E1 (règlement délégué (UE) 2023/2772, révisé par le (UE) 2026/1563) :
 
-- `aggregate.total_energy_kwh` alimente **E1-5** (consommation et mix énergétiques), à convertir en MWh. Perf Sentinel ne ventile pas ce chiffre par source fossile, nucléaire ou renouvelable. Il inclut l'énergie des hôtes de base de données et de broker quand le `in_totals_windows` correspondant n'est pas nul.
-- les termes carbone opérationnel, base de données et broker alimentent **E1-6 Scope 2** en base location-based. ESRS exige aussi un Scope 2 market-based, que SCI exclut, c'est donc une entrée partielle.
-- le carbone embarqué (le terme SCI `M`, agrégat seulement) alimente **E1-6 Scope 3** (catégories 1 et 2). ESRS admet les estimations et données proxy pour le Scope 3.
+- `aggregate.total_energy_kwh` alimente **E1-7** (consommation et mix énergétiques), à convertir en MWh. Perf Sentinel ne ventile pas ce chiffre par source fossile, nucléaire ou renouvelable. Il inclut l'énergie des hôtes de base de données et de broker quand le `in_totals_windows` correspondant n'est pas nul.
+- les termes carbone opérationnel, base de données et broker alimentent **E1-8 Scope 2** en base location-based. ESRS exige aussi un Scope 2 market-based, que SCI exclut, c'est donc une entrée partielle.
+- le carbone embarqué (le terme SCI `M`, agrégat seulement) alimente **E1-8 Scope 3** (catégories 1 et 2). ESRS admet les estimations et données proxy pour le Scope 3.
+
+La révision de 2026 a renuméroté ces exigences : E1-7 était E1-5 et E1-8 était E1-6. Pour un exercice qui commence en 2026, l'entreprise choisit l'une ou l'autre version et doit dire laquelle. La version révisée est obligatoire à partir de 2027. Les rapports citent les deux numéros. Ceux écrits par la 0.58.0 et les versions antérieures ne portent que les anciens, sous un numéro de règlement erroné (2023/5303).
 
 C'est une **aide à la correspondance, pas une certification**. Elle ne transforme pas un rapport en déclaration CSRD : les chiffres gardent leurs bornes d'incertitude, le périmètre est l'IT compute uniquement, et un inventaire audité par un organisme qualifié reste requis. Les mêmes mises en garde figurent dans le rapport lui-même, sous `standard_crosswalk.caveats` et dans `notes.disclaimers`.
 
