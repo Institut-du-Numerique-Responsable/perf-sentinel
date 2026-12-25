@@ -266,7 +266,7 @@
 <li>Control characters (newlines, NUL, etc.) that could break a SARIF consumer's tokenizer or inject into logs.</li>
 <li>Unicode BiDi overrides and invisible format characters (<code class="ps-ic">U+061C</code>, <code class="ps-ic">U+180E</code>, <code class="ps-ic">U+202A..U+202E</code>, <code class="ps-ic">U+2066..U+2069</code>, <code class="ps-ic">U+200B..U+200F</code>, <code class="ps-ic">U+FEFF</code>) that can confuse rendered filenames (Trojan Source class of attack, CVE-2021-42574).</li>
 </ul>
-<p class="ps-p">Findings with a rejected filepath still appear in the SARIF report. They have no <code class="ps-ic">locations</code>, and the other result fields remain. A <code class="ps-ic">location</code> without <code class="ps-ic">physicalLocation</code> would be valid SARIF, but the Warnings NG parser (Jenkins, violations-lib) then rejects the whole file.</p>
+<p class="ps-p">Findings with a rejected filepath still appear in the SARIF report. They have no <code class="ps-ic">locations</code>, and the other result fields remain. A <code class="ps-ic">location</code> without <code class="ps-ic">physicalLocation</code> would be valid SARIF, but the Warnings NG parser of Jenkins rejected the whole file until violations-lib 3.0.3 (analysis-model 14.21.0, November 2026), and older installations still do.</p>
 <h2 id="query-subcommand" class="ps-h2"><code class="ps-ic">query</code> subcommand</h2>
 <p class="ps-p"><code class="ps-ic">perf-sentinel query</code> queries a running daemon's HTTP API. It requires the <code class="ps-ic">daemon</code> feature flag.</p>
 <h3 id="sub-actions" class="ps-h3">Sub-actions</h3>
