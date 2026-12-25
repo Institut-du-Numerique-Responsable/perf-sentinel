@@ -5,6 +5,7 @@ Côté CI : comment exécuter Perf Sentinel en mode batch contre un fixture de t
 ## Sommaire
 
 - [Mode CI (analyse batch)](#mode-ci-analyse-batch) : l'invocation CLI sous-jacente et la sémantique des codes de sortie derrière chaque recette ci-dessous.
+- [Fils et mémoire d'une analyse](#fils-et-mémoire-dune-analyse) : contenir une analyse à quelques cœurs ou sous un plafond mémoire, sur un runner partagé.
 - [Recettes d'intégration CI](#recettes-dintégration-ci) : templates copier-coller pour GitHub Actions, GitLab CI et Jenkins, plus la philosophie du quality gate et le chemin du rapport HTML interactif pour chaque fournisseur.
 - [Détection de régressions sur PR (sous-commande `diff`)](#détection-de-régressions-sur-pr-sous-commande-diff) : compare un ensemble de traces de PR à un ensemble de traces baseline pour signaler les régressions.
 
@@ -71,6 +72,26 @@ Les sous-commandes batch (`analyze`, `report`, `diff`, `tempo`, `jaeger-query`, 
 Les deux codes d'échec au-dessus du plancher `clap` sont distincts pour qu'un pipeline CI puisse brancher sur le code exact plutôt que d'inférer la cause depuis l'existence d'un fichier ou le résultat d'un step. Voir [Échecs d'outillage vs dépassements du quality gate](#échecs-doutillage-vs-dépassements-du-quality-gate) plus bas pour la façon dont chacun des trois templates officiels utilise ça. Avant la 0.9.17, les échecs d'outillage sortaient aussi en `1`. Les pipelines qui vérifient seulement un code de sortie non-zéro ne sont pas affectés.
 
 ---
+
+## Fils et mémoire d'une analyse
+
+`analyze`, `diff`, `report`, `bench`, `tempo` et `jaeger-query` utilisent tous les cœurs qu'on leur donne. Sur un runner CI partagé ou modeste, deux réglages contiennent une analyse :
+
+```bash
+RAYON_NUM_THREADS=2 perf-sentinel analyze --input traces.json --ci
+perf-sentinel analyze --input traces.json --ci --memory-limit-mib 1024
+```
+
+| Vous réglez                             | Fils                 | Mémoire                               |
+|-----------------------------------------|----------------------|---------------------------------------|
+| rien                                    | un par cœur          | pas de plafond                        |
+| `RAYON_NUM_THREADS=2`                   | 2                    | pas de plafond                        |
+| `--memory-limit-mib 1024` (Linux)       | 1                    | 1 024 Mio pour le processus           |
+| les deux                                | le nombre demandé    | le même plafond, tous fils compris    |
+
+`RAYON_NUM_THREADS=0` compte comme non réglé. Le plafond tient quel que soit le nombre de fils : plus de fils ne le contournent jamais, ils l'atteignent plus tôt. Une analyse qui le dépasse s'arrête d'elle-même, avec le code de sortie 134 dans un shell. C'est un échec d'outillage, pas un dépassement du quality gate. Le rapport ne dépend pas du nombre de fils.
+
+La mémoire qu'une analyse demande : [LIMITATIONS-FR.md](LIMITATIONS-FR.md). Ce que les fils coûtent en temps CPU : [CONFIGURATION-FR.md](CONFIGURATION-FR.md#fils-danalyse).
 
 ## Recettes d'intégration CI
 

@@ -438,6 +438,14 @@ dans [`SHARE-CARD-FR.md`](./SHARE-CARD-FR.md), avec leurs lignes JSON,
 leurs codes de sortie et leurs charges utiles. La complétion shell et
 la page de manuel sont documentées plus bas sur cette page.
 
+## Fils et mémoire
+
+L'option globale `--memory-limit-mib` plafonne la mémoire de n'importe
+quelle sous-commande sous Linux, et `RAYON_NUM_THREADS` fixe le nombre de
+fils de l'analyse batch. Une analyse plafonnée prend un seul fil, sauf si
+vous en fixez un autre nombre. Les combinaisons sont dans
+[`CI-FR.md`](./CI-FR.md#fils-et-mémoire-dune-analyse).
+
 ## Heures au terminal
 
 Toute heure affichée pour une personne est en heure locale : la ligne

@@ -19,6 +19,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 - The ESRS E1 crosswalk follows the 2026 revision of the standard, Delegated Regulation (EU) 2026/1563, optional for financial years starting in 2026 and mandatory from 2027. Energy maps to E1-7 and emissions to E1-8, each with its former number, E1-5 and E1-6, which now name other requirements. The original regulation is cited by its own number, (EU) 2023/2772, and no longer as 2023/5303, the number of the Commission document. No figure changes, and published disclosures keep what they carry.
 - The disclaimer on that crosswalk says a CSRD report requires third-party assurance. It said "an audited CSRD inventory", more than the directive asks for.
 - METHODOLOGY points a CSRD Scope 2 reader to the operational, database and broker terms of `carbon_breakdown`, not to the carbon total, which also holds embodied carbon. README and the docs no longer say that the GHG Protocol requires third-party verification.
+- CI.md gains a section on the threads and the memory of a run: `RAYON_NUM_THREADS`, `--memory-limit-mib`, and what each does to the other. CLI.md and CONFIGURATION.md point to it.
 
 ## [0.58.0] - 2026-12-24
 

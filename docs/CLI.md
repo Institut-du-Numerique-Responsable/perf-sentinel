@@ -411,6 +411,13 @@ commands, `card keygen`, `card render` and `verify-card`, are covered in
 and payloads. Shell completions and the man page are documented below
 on this page.
 
+## Threads and memory
+
+The global flag `--memory-limit-mib` caps the memory of any subcommand on
+Linux, and `RAYON_NUM_THREADS` sets how many threads the batch analysis
+runs on. A capped run takes one thread unless you set a count. The
+combinations are in [`CI.md`](./CI.md#threads-and-memory-of-a-run).
+
 ## Times on the terminal
 
 Every time printed for a person is in the local time zone: the
