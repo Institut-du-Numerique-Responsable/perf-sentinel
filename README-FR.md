@@ -502,7 +502,7 @@ Aucun prérequis d'infrastructure : le modèle proxy I/O et les tables de résea
 >
 > Pour un parcours vulgarisé de la transformation des comptages en kWh et gCO₂ selon les options choisies, voir [docs/FR/ENERGY-FR.md](docs/FR/ENERGY-FR.md).
 
-Couplages concrets : passer les comptes I/O et estimations énergie par région à Watershed, Sweep, Greenly ou Persefoni comme données d'activité, ou utiliser Perf Sentinel directement pour étayer une démarche RGESN (Référentiel Général d'Écoconception de Services Numériques, ARCEP/Ademe/DINUM 2024) sur les critères d'optimisation logicielle. La détection de N+1, les appels redondants, la mise en cache et la réduction du fanout correspondent aux critères concernés.
+Couplages concrets : passer les comptes I/O et estimations énergie par région à Watershed, Sweep, Greenly ou Persefoni comme données d'activité, ou utiliser Perf Sentinel directement pour étayer une démarche RGESN (Référentiel Général d'Écoconception de Services Numériques, Arcep, Arcom et ADEME, 2024) sur les critères d'optimisation logicielle. Les détecteurs se rattachent à certains de ses 78 critères, à titre interprétatif et sans valoir conformité.
 
 Pour les organisations qui souhaitent malgré tout publier une *divulgation périodique non-réglementaire* d'efficacité logicielle (JSON trimestriel/annuel, signature Sigstore optionnelle), le workflow optionnel `perf-sentinel disclose` est documenté dans [docs/FR/REPORTING-FR.md](docs/FR/REPORTING-FR.md). Il reste hors du chemin de démarrage principal.
 
