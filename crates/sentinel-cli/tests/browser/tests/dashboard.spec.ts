@@ -1527,3 +1527,34 @@ test("50. the acks table shows a kind newer than the page as sent, never a proto
   await expect(kindCell("future-kind-sig")).toHaveText("wont_fix");
   await expect(kindCell("proto-kind-sig")).toHaveText("constructor");
 });
+
+test("51. the Overview lists a finding repeated across traces once", async ({ page }) => {
+  // Detection is per trace, so a recurring problem is several findings. One row
+  // each filled the top five with lines nothing told apart.
+  await page.route("**/dashboard.html", async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    const repeated = body.replace(
+      /(<script id="report-data" type="application\/json">\s*)([\s\S]*?)(\s*<\/script>)/,
+      (_match, open, json, close) => {
+        const payload = JSON.parse(json);
+        const worst = payload.report.findings.find((f: { severity: string }) => f.severity === "critical")
+          ?? payload.report.findings[0];
+        const copies = ["b", "c"].map((id) => ({ ...worst, trace_id: `${worst.trace_id}-${id}` }));
+        payload.report.findings.push(...copies);
+        return open + JSON.stringify(payload) + close;
+      }
+    );
+    await route.fulfill({ response, body: repeated });
+  });
+  await loadDashboard(page, "#overview");
+  const rows = page.locator(".ps-overview-finding");
+  const labels = await rows.allInnerTexts();
+  expect(labels.length).toBeGreaterThan(1);
+  expect(new Set(labels).size, "every row must be distinct").toBe(labels.length);
+  await expect(rows.filter({ hasText: "3 traces" })).toHaveCount(1);
+
+  await rows.filter({ hasText: "3 traces" }).click();
+  await expect(page.locator("#tab-findings")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#explain-foot")).toContainText("detected in 3 traces");
+});

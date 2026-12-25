@@ -2359,28 +2359,32 @@
     // every sink), so rank by real impact here: severity, then avoidable
     // I/O, then IIS.
     var topByImpact = findings.slice().sort(function (a, b) {
-      var sa = SEV_RANK[a.severity] ?? 3, sb = SEV_RANK[b.severity] ?? 3;
-      if (sa !== sb) return sa - sb;
       var ga = a.green_impact || {}, gb = b.green_impact || {};
-      var ia = ga.estimated_extra_io_ops || 0, ib = gb.estimated_extra_io_ops || 0;
-      if (ia !== ib) return ib - ia;
-      return (gb.io_intensity_score || 0) - (ga.io_intensity_score || 0);
+      return severityRankOf(a) - severityRankOf(b) || opsOf(b) - opsOf(a) ||
+        (gb.io_intensity_score || 0) - (ga.io_intensity_score || 0);
+    });
+    // Detection is per trace: one row per recurring problem, worst first.
+    var seen = new Set();
+    topByImpact = topByImpact.filter(function (f) {
+      var key = recurrenceKey(f);
+      return !seen.has(key) && seen.add(key);
     });
     topByImpact.slice(0, 5).forEach(function (f) {
       var row = el("div", "ps-row ps-overview-finding");
-      // Left column: severity + "type · ×N" then the service / endpoint.
+      // Left column: severity + "type · ×N · M traces" then the service / endpoint.
       var left = el("div", "ps-of-left");
       var top = el("div", "ps-fin-topline");
       top.appendChild(sevPill(f.severity));
       var occ = (f.pattern && f.pattern.occurrences) || 0;
       var typeText = typeLabel(f.type || f.finding_type);
-      top.appendChild(el("span", "ps-fin-type", occ ? typeText + " · ×" + occ : typeText));
+      if (occ) typeText += " · ×" + occ;
+      var rec = recurrenceOf(f);
+      if (rec.count > 1) typeText += " · " + plural(rec.count, "trace");
+      top.appendChild(el("span", "ps-fin-type", typeText));
       left.appendChild(top);
-      var ovSub = el("span", "ps-fin-service ps-fin-sub");
-      highlightEndpoint(ovSub, (f.service || "-") + " · " + (f.source_endpoint || "-"));
-      left.appendChild(ovSub);
+      left.appendChild(findingSubLine(f));
       row.appendChild(left);
-      // Right column: per-finding green impact (IIS + avoidable-I/O share).
+      // Right column: green impact (IIS + the avoidable-I/O share of every trace).
       // The prototype showed a co2-per-finding figure, which the pipeline
       // does not compute. green_impact is the real equivalent.
       var gi = f.green_impact || {};
@@ -2392,7 +2396,7 @@
         right.appendChild(el(
           "span",
           "ps-of-secondary",
-          Math.round((gi.estimated_extra_io_ops / totalIo) * 100) + "% of I/O"
+          Math.round((rec.ops / totalIo) * 100) + "% of I/O"
         ));
       }
       row.appendChild(right);
@@ -2976,6 +2980,21 @@
 
   function resetShownCount() { shownCount = LIST_CAP; }
 
+  function findingSubLine(f) {
+    var finSub = el("span", "ps-fin-service ps-fin-sub");
+    // Without it two deployments of one service read as duplicate rows.
+    var groupingValue = findingNamespace(f);
+    var endpointHost = groupingValue ? el("span", "ps-fin-endpoint-text") : finSub;
+    highlightEndpoint(endpointHost, (f.service || "-") + " · " + (f.source_endpoint || "-"));
+    if (groupingValue) {
+      finSub.appendChild(endpointHost);
+      var mark = el("span", "ps-fin-grouping", groupingValue);
+      mark.title = findingGroupingLabel(f);
+      finSub.appendChild(mark);
+    }
+    return finSub;
+  }
+
   function buildFindingRow(f, idx) {
     var row = el("div", "ps-row");
     setAttr(row, "data-idx", idx);
@@ -3001,18 +3020,7 @@
     }
     row.appendChild(topLine);
 
-    var finSub = el("span", "ps-fin-service ps-fin-sub");
-    // Without it two deployments of one service read as duplicate rows.
-    var groupingValue = findingNamespace(f);
-    var endpointHost = groupingValue ? el("span", "ps-fin-endpoint-text") : finSub;
-    highlightEndpoint(endpointHost, (f.service || "-") + " · " + (f.source_endpoint || "-"));
-    if (groupingValue) {
-      finSub.appendChild(endpointHost);
-      var mark = el("span", "ps-fin-grouping", groupingValue);
-      mark.title = findingGroupingLabel(f);
-      finSub.appendChild(mark);
-    }
-    row.appendChild(finSub);
+    row.appendChild(findingSubLine(f));
 
     // The normalized template is not shown in the compact row but stays
     // available to assistive tech. Search matches it through the data
