@@ -625,6 +625,7 @@ mod layout_and_pages {
     #[test]
     fn a_total_close_to_a_bound_never_prints_over_its_label() {
         let (mut report, _) = baked_report();
+        report.aggregate.total_carbon_kgco2eq = 1.91;
         report.aggregate.total_carbon_kgco2eq_low = Some(1.80);
         report.aggregate.total_carbon_kgco2eq_high = Some(9.87);
         let low = extent(&report, "1.80");

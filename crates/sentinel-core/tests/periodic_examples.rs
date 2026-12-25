@@ -100,6 +100,43 @@ fn example_official_public_g2_publishes_the_current_carbon_bounds() {
     }
 }
 
+/// A reader adds these up: the parts must match what the notes say of them.
+#[test]
+fn example_figures_agree_with_each_other() {
+    for rel in [
+        "docs/schemas/examples/example-internal-G1.json",
+        "docs/schemas/examples/example-official-public-G2.json",
+    ] {
+        let r = load_example(rel);
+        let a = &r.aggregate;
+        let (kwh, kg) = r
+            .applications
+            .iter()
+            .map(|app| match app {
+                Application::G1(x) => (x.energy_kwh, x.carbon_kgco2eq),
+                Application::G2(x) => (x.energy_kwh, x.carbon_kgco2eq),
+            })
+            .fold((0.0, 0.0), |(e, c), (x, y)| (e + x, c + y));
+        let close = |x: f64, y: f64| assert!((x - y).abs() < 1e-3, "{rel}: {x} vs {y}");
+        close(kwh, a.total_energy_kwh);
+        // Per-service carbon is operational only, so is the avoidable share.
+        for tier in [&a.canonical_waste, &a.operational_waste] {
+            close(tier.carbon_kgco2eq, tier.energy_kwh * kg / kwh);
+        }
+        let Some(breakdown) = &a.carbon_breakdown else {
+            assert!(kg < a.total_carbon_kgco2eq, "{rel}: {kg}");
+            continue;
+        };
+        close(kg, breakdown.operational_kgco2eq.expect("operational term"));
+        let inputs = &r.methodology.calibration_inputs;
+        let per_request = inputs.embodied_gco2_per_request.expect("coefficient");
+        close(
+            breakdown.embodied_kgco2eq.expect("embodied term"),
+            per_request * a.total_requests as f64 / 1000.0,
+        );
+    }
+}
+
 #[test]
 fn example_hashes_are_deterministic() {
     let g1 = load_example("docs/schemas/examples/example-internal-G1.json");

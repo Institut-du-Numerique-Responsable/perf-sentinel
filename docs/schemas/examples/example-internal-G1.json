@@ -90,22 +90,22 @@
   "aggregate": {
     "total_requests": 4150000,
     "total_energy_kwh": 18.42,
-    "total_carbon_kgco2eq": 1.91,
+    "total_carbon_kgco2eq": 1.139,
     "aggregate_efficiency_score": 82.1,
     "aggregate_waste_ratio": 0.18,
     "anti_patterns_detected_count": 47,
-    "estimated_optimization_potential_kgco2eq": 0.34,
+    "estimated_optimization_potential_kgco2eq": 0.173,
     "canonical_waste": {
       "n_plus_one_threshold": 2,
       "energy_kwh": 3.27,
-      "carbon_kgco2eq": 0.34,
+      "carbon_kgco2eq": 0.173,
       "waste_ratio": 0.18,
       "efficiency_score": 82.1
     },
     "operational_waste": {
       "n_plus_one_threshold": 5,
       "energy_kwh": 1.84,
-      "carbon_kgco2eq": 0.19,
+      "carbon_kgco2eq": 0.097,
       "waste_ratio": 0.10,
       "efficiency_score": 90.0
     },
@@ -138,14 +138,14 @@
       "endpoints_observed": 14,
       "total_requests": 2100000,
       "energy_kwh": 9.4,
-      "carbon_kgco2eq": 0.98,
+      "carbon_kgco2eq": 0.496,
       "efficiency_score": 78.0,
       "anti_patterns": [
         {
           "type": "n_plus_one_sql",
           "occurrences": 12,
           "estimated_waste_kwh": 0.05,
-          "estimated_waste_kgco2eq": 0.006,
+          "estimated_waste_kgco2eq": 0.0026,
           "first_seen": "2026-01-04T10:00:00Z",
           "last_seen": "2026-03-29T18:00:00Z"
         },
@@ -153,7 +153,7 @@
           "type": "redundant_sql",
           "occurrences": 8,
           "estimated_waste_kwh": 0.03,
-          "estimated_waste_kgco2eq": 0.004,
+          "estimated_waste_kgco2eq": 0.0016,
           "first_seen": "2026-01-10T09:12:00Z",
           "last_seen": "2026-03-30T11:45:00Z"
         }
@@ -166,7 +166,7 @@
       "endpoints_observed": 9,
       "total_requests": 1500000,
       "energy_kwh": 6.7,
-      "carbon_kgco2eq": 0.70,
+      "carbon_kgco2eq": 0.354,
       "efficiency_score": 86.0,
       "anti_patterns": [
         {
@@ -186,7 +186,7 @@
       "endpoints_observed": 6,
       "total_requests": 550000,
       "energy_kwh": 2.32,
-      "carbon_kgco2eq": 0.23,
+      "carbon_kgco2eq": 0.123,
       "efficiency_score": 84.5,
       "anti_patterns": [
         {

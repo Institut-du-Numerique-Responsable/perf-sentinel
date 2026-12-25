@@ -1779,9 +1779,8 @@ fn method(w: &mut Writer, report: &PeriodicReport) {
     w.row(
         "Specification",
         &format!(
-            "{} · conformance {}",
-            methodology.sci_specification,
-            wire(&methodology.conformance)
+            "method of {}, not independently verified",
+            methodology.sci_specification
         ),
         Face::Mono,
     );
