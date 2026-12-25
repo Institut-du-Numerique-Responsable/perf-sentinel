@@ -10,6 +10,17 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.58.1]
+
+### Changed
+
+- **`appVersion` moves to `0.58.1`.** Text corrections in the periodic
+  disclosures written by `disclose` and `disclose-pdf`: the ESRS E1
+  crosswalk follows the 2026 revision of the standard, with the former
+  numbers beside the new ones, and the PDF no longer reads as a claim of
+  conformity to ISO/IEC 21031. No figure, metric or API changes in the
+  daemon. No chart value or template changes.
+
 ## [0.58.0]
 
 ### Changed
