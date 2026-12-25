@@ -87,7 +87,7 @@ perf-sentinel analyze --input traces.json --ci --memory-limit-mib 1024
 | `--memory-limit-mib 1024` (Linux)       | 1                 | 1,024 MiB for the process   |
 | both                                    | the count you set | the same cap, all threads included |
 
-`RAYON_NUM_THREADS=0` counts as not set. The cap holds whatever the thread count: more threads never get around it, they reach it sooner. A run past the cap aborts on its own, with exit code 134 through a shell, which is a tooling failure and not a quality-gate breach. The report does not depend on the thread count.
+`RAYON_NUM_THREADS=0` counts as not set: one thread per core, or a single one under `--memory-limit-mib`. To get several threads under a cap, name the count. The cap holds whatever the thread count: more threads never get around it, they reach it sooner. A run past the cap aborts on its own, with exit code 134 through a shell, which is a tooling failure and not a quality-gate breach. The report does not depend on the thread count.
 
 How much memory a run needs: [LIMITATIONS.md](LIMITATIONS.md). What threads cost in CPU time: [CONFIGURATION.md](CONFIGURATION.md#analysis-threads).
 
