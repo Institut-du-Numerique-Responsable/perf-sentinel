@@ -326,11 +326,11 @@ pub struct CrosswalkEntry {
 impl StandardCrosswalk {
     /// The canonical ESRS E1 (climate change) crosswalk for the current schema
     /// version. ESRS E1 is the EU climate-reporting standard under the CSRD
-    /// (Delegated Regulation (EU) 2023/5303).
+    /// (Delegated Regulation (EU) 2023/2772).
     #[must_use]
     pub fn esrs_e1() -> Self {
         Self {
-            standard: "ESRS E1 (Delegated Regulation (EU) 2023/5303)".to_string(),
+            standard: "ESRS E1 (Delegated Regulation (EU) 2023/2772)".to_string(),
             mappings: vec![
                 CrosswalkEntry {
                     report_field: "aggregate.total_energy_kwh".to_string(),
