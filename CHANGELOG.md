@@ -10,6 +10,10 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 - The RGESN 2024 crosswalk drops two criteria whose practice sheets do not match the finding: `serialized_calls` no longer cites 8.10 (moving deferrable work off-peak) and carries no criterion, and `chatty_service` no longer cites 4.10 (form validation on the user's device). Only `rgesn_criteria` in new internal disclosures changes. Detection, scores, carbon figures and published reports do not. METHODOLOGY now marks each remaining link as direct or indirect.
 - The official public example disclosure, `docs/schemas/examples/example-official-public-G2.json`, moves to perf-sentinel 0.58.0 under `ghg_lognormal_bounds_v3`, with its factor table, crosswalk caveat and disclaimer, the `binary_hash` of the published 0.58.0 `perf-sentinel-linux-amd64` binary and a rebaked `content_hash`. Its figures and bounds do not move: it declares its own embodied coefficient.
 
+### Fixed
+
+- The two example disclosures of `docs/schemas/examples/` add up. Per-application carbon summed to the total with embodied carbon although it is operational only, avoidable carbon was priced on that same total, the declared embodied coefficient was 1,000 times too high for its total, and the carbon intensity was nearly twice that of Paris. Only the examples were wrong. A test now checks these sums.
+
 ## [0.58.0] - 2026-12-24
 
 ### Changed
