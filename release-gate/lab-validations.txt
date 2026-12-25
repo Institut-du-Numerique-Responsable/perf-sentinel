@@ -1038,3 +1038,15 @@ v0.57.0	0cce9dc	2026-12-22	PASS
 # alumet-conformance, calibrate-mode, disclose 11/11, esrs-e1-crosswalk 5/5,
 # intent-validator 4/4, verify-hash-roundtrip 7/7.
 v0.58.0	9bc1e1d	2026-12-24	PASS
+# v0.58.1 (2026-12-25), lab 361fe9b. Targeted pass, not verify-all-scenarios:
+# text corrections of the periodic disclosures (ESRS E1 numbering of 2026, RGESN
+# criteria 4.10 and 8.10 dropped, PDF wording), no figure and no detector change.
+# Against fe065be9, as a daemon image built from it (tools/daemon-image),
+# --version 0.58.1. The commits after it touch docs and comments only. No cluster.
+# esrs-e1-crosswalk 5/5 and rgesn-crosswalk 2/2 follow the new texts.
+# batch-analysis-threads 5/5, its comparison with 0.55.0 leaves out the carbon
+# bounds 0.58.0 widened. sarif-warnings-ng 3/3 on analysis-model 14.20.0 and
+# 14.22.0. disclose, disclose-temporal, intent-validator, verify-hash-roundtrip,
+# verify-hash-fail-closed, sci-functional-unit 4/4 (daemon leg skipped),
+# detection-carbon, alumet-db-waste, broker-messaging-waste, database-host-groups.
+v0.58.1	361fe9b	2026-12-25	PASS
