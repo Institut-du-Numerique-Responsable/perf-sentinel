@@ -8,11 +8,13 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 - The disclosure PDF no longer prints "conformance core-required" next to ISO/IEC 21031:2024, which read as a claim of conformity. It now says the report follows the method of that standard, not independently verified. The `methodology.conformance` field does not change and stays in the annex.
 - The RGESN 2024 crosswalk drops two criteria whose practice sheets do not match the finding: `serialized_calls` no longer cites 8.10 (moving deferrable work off-peak) and carries no criterion, and `chatty_service` no longer cites 4.10 (form validation on the user's device). Only `rgesn_criteria` in new internal disclosures changes. Detection, scores, carbon figures and published reports do not. METHODOLOGY now marks each remaining link as direct or indirect.
-- The official public example disclosure, `docs/schemas/examples/example-official-public-G2.json`, moves to perf-sentinel 0.58.0 under `ghg_lognormal_bounds_v3`, with its factor table, crosswalk caveat and disclaimer, the `binary_hash` of the published 0.58.0 `perf-sentinel-linux-amd64` binary and a rebaked `content_hash`. Its figures and bounds do not move: it declares its own embodied coefficient.
+- The official public example disclosure, `docs/schemas/examples/example-official-public-G2.json`, moves to perf-sentinel 0.58.0 under `ghg_lognormal_bounds_v3`, with its factor table, crosswalk caveat and disclaimer, the `binary_hash` of the published 0.58.0 `perf-sentinel-linux-amd64` binary and a rebaked `content_hash`. It now includes a database host and a broker host in its totals, one modeled from its CPU use and one declared at its ceiling, so a reader sees both rows.
 
 ### Fixed
 
 - The two example disclosures of `docs/schemas/examples/` add up. Per-application carbon summed to the total with embodied carbon although it is operational only, avoidable carbon was priced on that same total, the declared embodied coefficient was 1,000 times too high for its total, and the carbon intensity was nearly twice that of Paris. Only the examples were wrong. A test now checks these sums.
+- The closing statement of the disclosure PDF, "What this document is", stays whole on one page. Its last line could end up alone on the next one.
+- The ESRS E1 crosswalk cites the regulation by its number, Delegated Regulation (EU) 2023/2772. It cited 2023/5303, the number of the Commission document that became it. New disclosures and their PDF change, published ones keep what they carry.
 
 ## [0.58.0] - 2026-12-24
 

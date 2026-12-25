@@ -457,6 +457,9 @@ mod layout_and_pages {
     #[test]
     fn the_carbon_breakdown_is_printed_with_the_figures_outside_the_total() {
         let (mut report, _) = baked_report();
+        report.aggregate.database_waste = None;
+        report.aggregate.messaging_waste = None;
+        report.notes.disclaimers.clear();
         report.aggregate.carbon_breakdown =
             Some(crate::report::periodic::schema::CarbonBreakdown {
                 operational_kgco2eq: Some(1.71),
@@ -1220,6 +1223,28 @@ mod layout_and_pages {
         let cover = page_text(&pages[0]);
         assert!(cover.contains(&format!("age {verify}")), "{cover}");
         assert!(!cover.contains("age 5"), "{cover}");
+    }
+
+    #[test]
+    fn the_closing_statement_stays_whole_on_the_limits_page() {
+        let (report, _) = baked_report();
+        let pages = layout_pages(&PageContext::for_report(&report));
+        assert_eq!(page_of(&pages, "What this document is"), 4);
+        assert_eq!(page_of(&pages, "no buildings."), 4);
+        assert_eq!(page_of(&pages, "Five minutes to know"), 5);
+        // A longer report moves the statement whole, never its last line alone.
+        for extra in 1..12 {
+            let mut longer = report.clone();
+            for _ in 0..extra {
+                longer.notes.disclaimers.push("One more limit.".to_string());
+            }
+            let pages = layout_pages(&PageContext::for_report(&longer));
+            assert_eq!(
+                page_of(&pages, "What this document is"),
+                page_of(&pages, "no buildings."),
+                "{extra} more disclaimers"
+            );
+        }
     }
 
     #[test]

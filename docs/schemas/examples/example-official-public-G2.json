@@ -103,7 +103,7 @@
       "embodied_gco2_per_request": 0.00004
     },
     "standard_crosswalk": {
-      "standard": "ESRS E1 (Delegated Regulation (EU) 2023/5303)",
+      "standard": "ESRS E1 (Delegated Regulation (EU) 2023/2772)",
       "mappings": [
         {
           "report_field": "aggregate.total_energy_kwh",
@@ -245,31 +245,33 @@
   },
   "aggregate": {
     "total_requests": 4150000,
-    "total_energy_kwh": 18.42,
-    "total_carbon_kgco2eq": 1.139,
-    "total_carbon_kgco2eq_low": 0.482,
-    "total_carbon_kgco2eq_high": 3.481,
+    "total_energy_kwh": 32.63,
+    "total_carbon_kgco2eq": 1.89,
+    "total_carbon_kgco2eq_low": 0.805,
+    "total_carbon_kgco2eq_high": 4.955,
     "carbon_breakdown": {
       "operational_kgco2eq": 0.973,
-      "embodied_kgco2eq": 0.166
+      "embodied_kgco2eq": 0.166,
+      "database_kgco2eq": 0.363,
+      "messaging_kgco2eq": 0.388
     },
     "aggregate_efficiency_score": 82.1,
     "aggregate_waste_ratio": 0.18,
     "anti_patterns_detected_count": 47,
-    "estimated_optimization_potential_kgco2eq": 0.173,
-    "estimated_optimization_potential_kgco2eq_low": 0.076,
-    "estimated_optimization_potential_kgco2eq_high": 0.53,
+    "estimated_optimization_potential_kgco2eq": 0.272,
+    "estimated_optimization_potential_kgco2eq_low": 0.119,
+    "estimated_optimization_potential_kgco2eq_high": 0.747,
     "canonical_waste": {
       "n_plus_one_threshold": 2,
-      "energy_kwh": 3.27,
-      "carbon_kgco2eq": 0.173,
+      "energy_kwh": 5.148,
+      "carbon_kgco2eq": 0.272,
       "waste_ratio": 0.18,
       "efficiency_score": 82.1
     },
     "operational_waste": {
       "n_plus_one_threshold": 5,
-      "energy_kwh": 1.84,
-      "carbon_kgco2eq": 0.097,
+      "energy_kwh": 2.811,
+      "carbon_kgco2eq": 0.148,
       "waste_ratio": 0.1,
       "efficiency_score": 90.0
     },
@@ -300,6 +302,50 @@
       "observed_days": 87,
       "days_in_period": 90,
       "largest_gap_days": 2
+    },
+    "database_waste": {
+      "energy_kwh": 6.87,
+      "measured_energy_kwh": 0.0,
+      "modeled_energy_kwh": 6.87,
+      "in_totals_energy_kwh": 6.87,
+      "models": [
+        "cloud_specpower"
+      ],
+      "placements": [
+        "dedicated"
+      ],
+      "windows_with_figure": 180,
+      "measured_windows": 0,
+      "modeled_windows": 180,
+      "estimated_windows": 0,
+      "in_totals_windows": 180,
+      "windows_with_carbon": 180,
+      "operational_waste_kwh": 0.824,
+      "operational_waste_kgco2eq": 0.0436,
+      "canonical_waste_kwh": 1.511,
+      "canonical_waste_kgco2eq": 0.0799
+    },
+    "messaging_waste": {
+      "energy_kwh": 7.34,
+      "measured_energy_kwh": 0.0,
+      "declared_energy_kwh": 7.34,
+      "in_totals_energy_kwh": 7.34,
+      "models": [
+        "broker_specpower"
+      ],
+      "placements": [
+        "dedicated"
+      ],
+      "windows_with_figure": 180,
+      "measured_windows": 0,
+      "declared_windows": 180,
+      "estimated_windows": 0,
+      "in_totals_windows": 180,
+      "windows_with_carbon": 180,
+      "operational_waste_kwh": 0.147,
+      "operational_waste_kgco2eq": 0.0078,
+      "canonical_waste_kwh": 0.367,
+      "canonical_waste_kgco2eq": 0.0194
     }
   },
   "applications": [
@@ -335,7 +381,7 @@
     }
   ],
   "integrity": {
-    "content_hash": "sha256:27ee9063fdc29436b3c0145391e97fa619922044a105ea7a36348084b8d7157e",
+    "content_hash": "sha256:80c3d86b0c2b8fa2c2ab109d6ca327c2ab0ecb4f81763b3e751886e976b7a913",
     "binary_hash": "sha256:f30890061ef5311af07149ac0374d486c25441fd89292da695b835f00c4a854e",
     "binary_verification_url": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.58.0",
     "trace_integrity_chain": {
@@ -359,8 +405,8 @@
       "Methodology: ISO/IEC 21031:2024 (SCI).",
       "An ESRS E1 datapoint crosswalk is provided under methodology.standard_crosswalk as a mapping aid, not a substitute for an audited CSRD inventory.",
       "Temporal coverage: 87/90 declared days carried measured traffic (96.7%, largest gap 2 days). Archiving is traffic-gated, so days without measured traffic, including legitimately quiet periods, lower this figure. It is a lower bound on activity, not a daemon-uptime guarantee.",
-      "Database hosts are outside the period totals: total_energy_kwh and total_carbon_kgco2eq hold no database host energy. No window carried a database figure.",
-      "Broker hosts are outside the period totals: total_energy_kwh and total_carbon_kgco2eq hold no broker host energy. No window carried a broker figure."
+      "Database host energy is inside the period totals in all 180 windows that carried a database figure (over the period, models cloud_specpower, placements dedicated). Its carbon is in total_carbon_kgco2eq and in no application's figures.",
+      "Broker host energy is inside the period totals in all 180 windows that carried a broker figure (over the period, models broker_specpower, placements dedicated). Its carbon is in total_carbon_kgco2eq and in no application's figures."
     ],
     "reference_urls": {
       "methodology": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/docs/METHODOLOGY.md",

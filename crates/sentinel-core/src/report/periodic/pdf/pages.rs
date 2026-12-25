@@ -330,6 +330,16 @@ impl Writer {
         self.y += 1.0;
     }
 
+    /// A heading and its paragraph, kept on one page.
+    fn statement(&mut self, heading: &str, text: &str) {
+        const SIZE: f32 = 8.5;
+        let lines = wrap(&plain(text), Face::Regular, SIZE, CONTENT_WIDTH).len();
+        #[allow(clippy::cast_precision_loss)] // a few lines
+        self.ensure(26.0 + lines as f32 * SIZE * 1.5);
+        self.heading(heading);
+        self.para(SIZE, TEXT_2, text);
+    }
+
     /// A label in the left column and its value wrapped in the right one.
     fn row(&mut self, label: &str, value: &str, value_face: Face) {
         self.columns(
@@ -1817,14 +1827,12 @@ fn method(w: &mut Writer, report: &PeriodicReport) {
     }
     w.heading("Disclaimers, exactly as the report carries them");
     disclaimers(w, report);
-    w.heading("What this document is");
     let audience = match report.report_metadata.confidentiality_level {
         Confidentiality::Public => "A public transparency report",
         Confidentiality::Internal => "An internal report",
     };
-    w.para(
-        8.5,
-        TEXT_2,
+    w.statement(
+        "What this document is",
         &format!(
             "{audience} produced by an open-source tool, published by {} on its own responsibility. It is not an audited inventory and does not make a CSRD submission. The scope is IT compute observed through application traces: no end-user devices, no buildings.",
             report.organisation.name
@@ -1903,7 +1911,7 @@ fn disclaimers(w: &mut Writer, report: &PeriodicReport) {
             TEXT,
             disclaimer,
         );
-        w.y += 3.0;
+        w.y += 2.0;
     }
 }
 
