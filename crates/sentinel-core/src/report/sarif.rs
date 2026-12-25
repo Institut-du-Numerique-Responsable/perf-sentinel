@@ -81,7 +81,9 @@ pub struct SarifResult {
     pub rank: Option<u32>,
     /// One location when the finding has a source file, none otherwise. A
     /// location without `physicalLocation` is valid SARIF, but the Jenkins
-    /// Warnings NG parser (violations-lib) throws on it and drops the whole file.
+    /// Warnings NG parser threw on it and dropped the whole file until
+    /// violations-lib 3.0.3 (analysis-model 14.21.0, November 2026). Kept out
+    /// for the installations that still run an older one.
     /// GitHub code scanning shows a result only when it has a physical location.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub locations: Vec<SarifLocation>,
@@ -570,7 +572,7 @@ mod tests {
         let value = serde_json::to_value(finding_to_result(&finding)).unwrap();
         assert_eq!(value["ruleId"], "n_plus_one_sql");
         assert_eq!(value["level"], "warning");
-        // Warnings NG (violations-lib) throws on a location without physicalLocation.
+        // Warnings NG before violations-lib 3.0.3 throws on a location without physicalLocation.
         assert!(value.get("locations").is_none());
         assert_eq!(value["properties"]["service"], "order-svc");
         assert_eq!(

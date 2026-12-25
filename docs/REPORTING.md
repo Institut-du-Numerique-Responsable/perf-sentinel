@@ -140,7 +140,7 @@ Every report carries `methodology.standard_crosswalk`, an interpretive map from 
 
 The 2026 revision renumbered these requirements: E1-7 was E1-5 and E1-8 was E1-6. For a financial year starting in 2026, a company may apply either version and must say which one. The revised one is mandatory from 2027. Reports name both numbers. Those written by 0.58.0 and earlier carry the old numbers alone, under a wrong regulation number (2023/5303).
 
-This is a **mapping aid, not a certification**. It does not make a report a CSRD submission: the figures keep their uncertainty bounds, the scope is IT compute only, and an audited inventory by a qualified body is still required. The same caveats ship in-band under `standard_crosswalk.caveats` and in `notes.disclaimers`.
+This is a **mapping aid, not a certification**. It does not make a report a CSRD submission: the figures keep their uncertainty bounds, the scope is IT compute only, and a CSRD report still requires third-party assurance. The same caveats ship in-band under `standard_crosswalk.caveats` and in `notes.disclaimers`.
 
 ## Inputs
 

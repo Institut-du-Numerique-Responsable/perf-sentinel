@@ -287,7 +287,7 @@ This is the in-binary signal closest to the self-disclosure escape hatch "just s
 
 ## Standard crosswalk and RGESN criteria (v1.3)
 
-v1.3 adds two interpretive mapping fields, neither of which is a gate. `methodology.standard_crosswalk` is an ESRS E1 datapoint crosswalk: a mapping aid that points each disclosure figure at the closest CSRD / ESRS E1 datapoint, carrying an explicit disclaimer that it is not a substitute for an audited inventory. `applications[].anti_patterns[].rgesn_criteria` tags each detected anti-pattern with the RGESN 2024 (Référentiel général d'écoconception de services numériques) criteria it relates to, so an eco-design auditor can map a finding back to the reference framework. Both are `#[serde(default)]` additive extensions: older readers ignore them, and a report written without them re-hashes identically. The wire reference for both lives in `docs/SCHEMA.md`.
+v1.3 adds two interpretive mapping fields, neither of which is a gate. `methodology.standard_crosswalk` is an ESRS E1 datapoint crosswalk: a mapping aid that points each disclosure figure at the closest CSRD / ESRS E1 datapoint, carrying an explicit disclaimer that it is not a substitute for a CSRD report. `applications[].anti_patterns[].rgesn_criteria` tags each detected anti-pattern with the RGESN 2024 (Référentiel général d'écoconception de services numériques) criteria it relates to, so an eco-design auditor can map a finding back to the reference framework. Both are `#[serde(default)]` additive extensions: older readers ignore them, and a report written without them re-hashes identically. The wire reference for both lives in `docs/SCHEMA.md`.
 
 ## Workload waste blocks (v1.4, v1.5)
 

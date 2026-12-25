@@ -5,6 +5,7 @@ CI-side integration: run perf-sentinel in batch mode against a trace fixture pro
 ## Contents
 
 - [CI mode (batch analysis)](#ci-mode-batch-analysis): the underlying CLI invocation and exit-code semantics behind every recipe below.
+- [Threads and memory of a run](#threads-and-memory-of-a-run): how to hold a run to a few cores or a memory cap on a shared runner.
 - [CI integration recipes](#ci-integration-recipes): copy-pasteable templates for GitHub Actions, GitLab CI and Jenkins, plus the quality-gate philosophy and the interactive HTML report path for each provider.
 - [PR regression detection (`diff` subcommand)](#pr-regression-detection-diff-subcommand): compare a PR trace set against a baseline trace set to flag regressions.
 
@@ -69,6 +70,26 @@ The batch subcommands (`analyze`, `report`, `diff`, `tempo`, `jaeger-query`, `pg
 The two failure codes above the `clap` floor are distinct so a CI pipeline can branch on the exact code instead of inferring the cause from file existence or step outcome. See [Tooling failures vs quality-gate breaches](#tooling-failures-vs-quality-gate-breaches) below for how each of the three official templates uses this. Before 0.9.17, tooling failures exited `1` too. Pipelines that only check for a non-zero exit code are unaffected.
 
 ---
+
+## Threads and memory of a run
+
+`analyze`, `diff`, `report`, `bench`, `tempo` and `jaeger-query` use every core they are given. On a shared or small CI runner, two settings keep a run in its place:
+
+```bash
+RAYON_NUM_THREADS=2 perf-sentinel analyze --input traces.json --ci
+perf-sentinel analyze --input traces.json --ci --memory-limit-mib 1024
+```
+
+| You set                                 | Threads           | Memory                      |
+|-----------------------------------------|-------------------|-----------------------------|
+| nothing                                 | one per core      | no cap                      |
+| `RAYON_NUM_THREADS=2`                   | 2                 | no cap                      |
+| `--memory-limit-mib 1024` (Linux)       | 1                 | 1,024 MiB for the process   |
+| both                                    | the count you set | the same cap, all threads included |
+
+`RAYON_NUM_THREADS=0` counts as not set: one thread per core, or a single one under `--memory-limit-mib`. To get several threads under a cap, name the count. The cap holds whatever the thread count: more threads never get around it, they reach it sooner. A run past the cap stops on its own, which is a tooling failure and not a quality-gate breach: exit code 134 through a shell, 139 when Perf Sentinel is the first process of a container, and 75 when the trace file alone does not fit. The report does not depend on the thread count.
+
+How much memory a run needs: [LIMITATIONS.md](LIMITATIONS.md). What threads cost in CPU time: [CONFIGURATION.md](CONFIGURATION.md#analysis-threads).
 
 ## CI integration recipes
 
@@ -606,7 +627,7 @@ jobs:
   diff:
     runs-on: ubuntu-latest
     env:
-      PERF_SENTINEL_VERSION: "0.58.0"
+      PERF_SENTINEL_VERSION: "0.58.1"
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
         with:
