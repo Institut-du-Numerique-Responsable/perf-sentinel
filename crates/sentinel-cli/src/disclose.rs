@@ -919,7 +919,7 @@ fn default_disclaimers() -> Vec<String> {
         "Energy and carbon attribution per service is runtime-attributed when the window's energy_model is non-empty, and archives written before this feature shipped fall back to the proportional I/O share.".to_string(),
         "Not suitable for CSRD or GHG Protocol Scope 3 reporting.".to_string(),
         "Methodology: ISO/IEC 21031:2024 (SCI).".to_string(),
-        "An ESRS E1 datapoint crosswalk is provided under methodology.standard_crosswalk as a mapping aid, not a substitute for an audited CSRD inventory.".to_string(),
+        "An ESRS E1 datapoint crosswalk is provided under methodology.standard_crosswalk as a mapping aid, not a substitute for a CSRD report, which requires third-party assurance.".to_string(),
     ]
 }
 

@@ -4,6 +4,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.58.1] - 2026-12-25
+
 ### Changed
 
 - The disclosure PDF no longer prints "conformance core-required" next to ISO/IEC 21031:2024, which read as a claim of conformity. It now says the report follows the method of that standard, not independently verified. The `methodology.conformance` field does not change and stays in the annex.
@@ -14,8 +16,9 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 - The two example disclosures of `docs/schemas/examples/` add up. Per-application carbon summed to the total with embodied carbon although it is operational only, avoidable carbon was priced on that same total, the declared embodied coefficient was 1,000 times too high for its total, and the carbon intensity was nearly twice that of Paris. Only the examples were wrong. A test now checks these sums.
 - The closing statement of the disclosure PDF, "What this document is", stays whole on one page. Its last line could end up alone on the next one.
-- The ESRS E1 crosswalk cites the regulation by its number, Delegated Regulation (EU) 2023/2772. It cited 2023/5303, the number of the Commission document that became it. New disclosures and their PDF change, published ones keep what they carry.
-- The ESRS E1 crosswalk follows the 2026 revision of the standard, Delegated Regulation (EU) 2026/1563, optional for financial years starting in 2026 and mandatory from 2027. Energy maps to E1-7 and emissions to E1-8, each with its former number, E1-5 and E1-6, which now name other requirements. No figure changes.
+- The ESRS E1 crosswalk follows the 2026 revision of the standard, Delegated Regulation (EU) 2026/1563, optional for financial years starting in 2026 and mandatory from 2027. Energy maps to E1-7 and emissions to E1-8, each with its former number, E1-5 and E1-6, which now name other requirements. The original regulation is cited by its own number, (EU) 2023/2772, and no longer as 2023/5303, the number of the Commission document. No figure changes, and published disclosures keep what they carry.
+- The disclaimer on that crosswalk says a CSRD report requires third-party assurance. It said "an audited CSRD inventory", more than the directive asks for.
+- METHODOLOGY points a CSRD Scope 2 reader to the operational, database and broker terms of `carbon_breakdown`, not to the carbon total, which also holds embodied carbon. README and the docs no longer say that the GHG Protocol requires third-party verification.
 
 ## [0.58.0] - 2026-12-24
 

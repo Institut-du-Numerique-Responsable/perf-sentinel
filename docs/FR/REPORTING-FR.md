@@ -140,7 +140,7 @@ Chaque rapport porte `methodology.standard_crosswalk`, une correspondance interp
 
 La révision de 2026 a renuméroté ces exigences : E1-7 était E1-5 et E1-8 était E1-6. Pour un exercice qui commence en 2026, l'entreprise choisit l'une ou l'autre version et doit dire laquelle. La version révisée est obligatoire à partir de 2027. Les rapports citent les deux numéros. Ceux écrits par la 0.58.0 et les versions antérieures ne portent que les anciens, sous un numéro de règlement erroné (2023/5303).
 
-C'est une **aide à la correspondance, pas une certification**. Elle ne transforme pas un rapport en déclaration CSRD : les chiffres gardent leurs bornes d'incertitude, le périmètre est l'IT compute uniquement, et un inventaire audité par un organisme qualifié reste requis. Les mêmes mises en garde figurent dans le rapport lui-même, sous `standard_crosswalk.caveats` et dans `notes.disclaimers`.
+C'est une **aide à la correspondance, pas une certification**. Elle ne transforme pas un rapport en déclaration CSRD : les chiffres gardent leurs bornes d'incertitude, le périmètre est l'IT compute uniquement, et un rapport CSRD exige toujours une vérification par un tiers. Les mêmes mises en garde figurent dans le rapport lui-même, sous `standard_crosswalk.caveats` et dans `notes.disclaimers`.
 
 ## Entrées
 
