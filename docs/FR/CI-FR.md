@@ -89,7 +89,7 @@ perf-sentinel analyze --input traces.json --ci --memory-limit-mib 1024
 | `--memory-limit-mib 1024` (Linux)       | 1                    | 1 024 Mio pour le processus           |
 | les deux                                | le nombre demandé    | le même plafond, tous fils compris    |
 
-`RAYON_NUM_THREADS=0` compte comme non réglé : un fil par cœur, ou un seul sous `--memory-limit-mib`. Pour avoir plusieurs fils sous un plafond, donnez leur nombre. Le plafond tient quel que soit le nombre de fils : plus de fils ne le contournent jamais, ils l'atteignent plus tôt. Une analyse qui le dépasse s'arrête d'elle-même, avec le code de sortie 134 dans un shell. C'est un échec d'outillage, pas un dépassement du quality gate. Le rapport ne dépend pas du nombre de fils.
+`RAYON_NUM_THREADS=0` compte comme non réglé : un fil par cœur, ou un seul sous `--memory-limit-mib`. Pour avoir plusieurs fils sous un plafond, donnez leur nombre. Le plafond tient quel que soit le nombre de fils : plus de fils ne le contournent jamais, ils l'atteignent plus tôt. Une analyse qui le dépasse s'arrête d'elle-même. C'est un échec d'outillage, pas un dépassement du quality gate : code de sortie 134 dans un shell, 139 quand Perf Sentinel est le premier processus d'un conteneur, et 75 quand le fichier de traces ne tient déjà pas à lui seul. Le rapport ne dépend pas du nombre de fils.
 
 La mémoire qu'une analyse demande : [LIMITATIONS-FR.md](LIMITATIONS-FR.md). Ce que les fils coûtent en temps CPU : [CONFIGURATION-FR.md](CONFIGURATION-FR.md#fils-danalyse).
 
