@@ -103,7 +103,7 @@
       "embodied_gco2_per_request": 0.00004
     },
     "standard_crosswalk": {
-      "standard": "ESRS E1 (Delegated Regulation (EU) 2023/5303)",
+      "standard": "ESRS E1 (Delegated Regulation (EU) 2023/2772)",
       "mappings": [
         {
           "report_field": "aggregate.total_energy_kwh",
@@ -247,8 +247,8 @@
     "total_requests": 4150000,
     "total_energy_kwh": 32.63,
     "total_carbon_kgco2eq": 1.89,
-    "total_carbon_kgco2eq_low": 0.848,
-    "total_carbon_kgco2eq_high": 4.694,
+    "total_carbon_kgco2eq_low": 0.805,
+    "total_carbon_kgco2eq_high": 4.955,
     "carbon_breakdown": {
       "operational_kgco2eq": 0.973,
       "embodied_kgco2eq": 0.166,
@@ -258,20 +258,20 @@
     "aggregate_efficiency_score": 82.1,
     "aggregate_waste_ratio": 0.18,
     "anti_patterns_detected_count": 47,
-    "estimated_optimization_potential_kgco2eq": 0.173,
-    "estimated_optimization_potential_kgco2eq_low": 0.076,
-    "estimated_optimization_potential_kgco2eq_high": 0.53,
+    "estimated_optimization_potential_kgco2eq": 0.272,
+    "estimated_optimization_potential_kgco2eq_low": 0.119,
+    "estimated_optimization_potential_kgco2eq_high": 0.747,
     "canonical_waste": {
       "n_plus_one_threshold": 2,
-      "energy_kwh": 3.27,
-      "carbon_kgco2eq": 0.173,
+      "energy_kwh": 5.148,
+      "carbon_kgco2eq": 0.272,
       "waste_ratio": 0.18,
       "efficiency_score": 82.1
     },
     "operational_waste": {
       "n_plus_one_threshold": 5,
-      "energy_kwh": 1.84,
-      "carbon_kgco2eq": 0.097,
+      "energy_kwh": 2.811,
+      "carbon_kgco2eq": 0.148,
       "waste_ratio": 0.1,
       "efficiency_score": 90.0
     },
@@ -381,7 +381,7 @@
     }
   ],
   "integrity": {
-    "content_hash": "sha256:55942b4e2b5c7ac88398d2b40a8dbb8f0b2d95eb35da4801716ce10c551583aa",
+    "content_hash": "sha256:80c3d86b0c2b8fa2c2ab109d6ca327c2ab0ecb4f81763b3e751886e976b7a913",
     "binary_hash": "sha256:f30890061ef5311af07149ac0374d486c25441fd89292da695b835f00c4a854e",
     "binary_verification_url": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.58.0",
     "trace_integrity_chain": {

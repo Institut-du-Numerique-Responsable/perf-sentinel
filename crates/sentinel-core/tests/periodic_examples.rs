@@ -125,7 +125,8 @@ fn example_figures_agree_with_each_other() {
             .map(|block| block.in_totals_energy_kwh)
             .sum();
         close(kwh + hosts, a.total_energy_kwh);
-        // Per-service carbon is operational only, so is the avoidable share.
+        // Per-service carbon is operational only, so is the avoidable share. A
+        // host in the totals is priced at the same intensity here.
         for tier in [&a.canonical_waste, &a.operational_waste] {
             close(tier.carbon_kgco2eq, tier.energy_kwh * kg / kwh);
         }
@@ -253,5 +254,100 @@ fn nested_carbon_and_chain_objects_require_their_core_fields() {
             "breaks",
             "breaks_outside_period"
         ])
+    );
+}
+
+/// The official example publishes what the engine would derive from its own
+/// figures: hosts in both waste tiers, and bounds from the published factors.
+#[test]
+fn the_official_example_carries_the_bounds_the_engine_derives() {
+    use sentinel_core::score::carbon::IntensitySource;
+    use sentinel_core::score::uncertainty::{
+        Bounds, combine, embodied_factor, energy_factor, host_factor, intensity_factor, pue_factor,
+    };
+
+    const AWS_PUE: f64 = 1.15;
+    let close = |x: f64, y: f64| assert!((x - y).abs() < 2e-3, "{x} vs {y}");
+    let r = load_example("docs/schemas/examples/example-official-public-G2.json");
+    let a = &r.aggregate;
+    let breakdown = a.carbon_breakdown.as_ref().expect("breakdown");
+    let hosts: Vec<_> = [
+        (&a.database_waste, breakdown.database_kgco2eq),
+        (&a.messaging_waste, breakdown.messaging_kgco2eq),
+    ]
+    .into_iter()
+    .map(|(block, kg)| {
+        let block = block.as_ref().expect("host block");
+        let model = block.models.first().expect("model");
+        (block, kg.expect("host carbon"), host_factor(model))
+    })
+    .collect();
+
+    // Applications: the measured services and the proxy ones are two groups.
+    let mut applications = Bounds::default();
+    for app in &r.applications {
+        let Application::G2(app) = app else {
+            panic!("a G2 example")
+        };
+        let measured = a.per_service_measured_ratio[&app.service_name] > 0.5;
+        let factor = combine(&[
+            energy_factor(measured.then_some("cloud_specpower"), false),
+            pue_factor(AWS_PUE),
+            intensity_factor(IntensitySource::RealTime),
+        ]);
+        applications = applications.plus(Bounds::of(app.carbon_kgco2eq, factor));
+    }
+    let per_request = r
+        .methodology
+        .calibration_inputs
+        .embodied_gco2_per_request
+        .expect("coefficient");
+    let embodied = Bounds::of(
+        breakdown.embodied_kgco2eq.expect("embodied term"),
+        embodied_factor(per_request),
+    );
+    let total = hosts
+        .iter()
+        .fold(applications.plus(embodied), |sum, (_, kg, factor)| {
+            sum.plus(Bounds::of(*kg, *factor))
+        });
+    close(total.mid, a.total_carbon_kgco2eq);
+    close(total.low, a.total_carbon_kgco2eq_low.expect("low"));
+    close(total.high, a.total_carbon_kgco2eq_high.expect("high"));
+
+    // Avoidable: the applications' share, plus the waste of each host.
+    let waste_kg = |x: &sentinel_core::report::periodic::schema::DatabaseWasteAggregate| -> f64 {
+        x.canonical_waste_kgco2eq.expect("host waste")
+    };
+    let app_kg = a.canonical_waste.carbon_kgco2eq
+        - hosts.iter().map(|(block, ..)| waste_kg(block)).sum::<f64>();
+    let app_kwh = a.canonical_waste.energy_kwh
+        - hosts
+            .iter()
+            .map(|(block, ..)| block.canonical_waste_kwh)
+            .sum::<f64>();
+    let share = app_kg / applications.mid;
+    close(
+        app_kwh / (a.total_energy_kwh - hosts.iter().map(|(b, ..)| b.energy_kwh).sum::<f64>()),
+        share,
+    );
+    assert!(
+        (share - a.canonical_waste.waste_ratio).abs() < 5e-3,
+        "{share}"
+    );
+    let potential = hosts
+        .iter()
+        .fold(applications.scaled(share), |sum, (block, _, factor)| {
+            sum.plus(Bounds::of(waste_kg(block), *factor))
+        });
+    close(potential.mid, a.estimated_optimization_potential_kgco2eq);
+    close(
+        potential.low,
+        a.estimated_optimization_potential_kgco2eq_low.expect("low"),
+    );
+    close(
+        potential.high,
+        a.estimated_optimization_potential_kgco2eq_high
+            .expect("high"),
     );
 }
