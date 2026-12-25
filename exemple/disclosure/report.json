@@ -3,7 +3,7 @@
   "report_metadata": {
     "intent": "official",
     "confidentiality_level": "public",
-    "integrity_level": "hash-only",
+    "integrity_level": "signed",
     "generated_at": "2026-04-05T12:00:00Z",
     "generated_by": "daemon",
     "perf_sentinel_version": "0.58.0",
@@ -281,28 +281,6 @@
     ],
     "runtime_windows_count": 164,
     "fallback_windows_count": 16,
-    "per_service_energy_models": {
-      "billing": [
-        "io_proxy_v3"
-      ],
-      "catalog": [
-        "cloud_specpower"
-      ],
-      "checkout": [
-        "cloud_specpower"
-      ]
-    },
-    "per_service_measured_ratio": {
-      "billing": 0.0,
-      "catalog": 1.0,
-      "checkout": 1.0
-    },
-    "temporal_coverage": {
-      "temporal_coverage": 0.967,
-      "observed_days": 87,
-      "days_in_period": 90,
-      "largest_gap_days": 2
-    },
     "database_waste": {
       "energy_kwh": 6.87,
       "measured_energy_kwh": 0.0,
@@ -346,6 +324,28 @@
       "operational_waste_kgco2eq": 0.0078,
       "canonical_waste_kwh": 0.367,
       "canonical_waste_kgco2eq": 0.0194
+    },
+    "per_service_energy_models": {
+      "billing": [
+        "io_proxy_v3"
+      ],
+      "catalog": [
+        "cloud_specpower"
+      ],
+      "checkout": [
+        "cloud_specpower"
+      ]
+    },
+    "per_service_measured_ratio": {
+      "billing": 0.0,
+      "catalog": 1.0,
+      "checkout": 1.0
+    },
+    "temporal_coverage": {
+      "temporal_coverage": 0.967,
+      "observed_days": 87,
+      "days_in_period": 90,
+      "largest_gap_days": 2
     }
   },
   "applications": [
@@ -381,8 +381,8 @@
     }
   ],
   "integrity": {
-    "content_hash": "sha256:3906babb53d0ce589f0175111a9b2d63283b7c889b31e6ca5a1b167e1e1116c8",
-    "binary_hash": "sha256:f30890061ef5311af07149ac0374d486c25441fd89292da695b835f00c4a854e",
+    "content_hash": "sha256:c40bee153454ca830b5d6e9de4fd6fb05ed5f29c69aef8213dd9c81d36496c15",
+    "binary_hash": "sha256:acb884a513e486dae6902c1a57bebfafd526c7a6f6c89a072e649720654d3e1a",
     "binary_verification_url": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.58.0",
     "trace_integrity_chain": {
       "breaks": 0,
@@ -392,7 +392,15 @@
       "windows_unchained": 0,
       "windows_verified": 180
     },
-    "signature": null
+    "signature": {
+      "format": "sigstore-cosign-intoto-v1",
+      "bundle_url": "https://perf-sentinel.dev/exemple/disclosure/bundle.sig",
+      "signer_identity": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/.github/workflows/sample-disclosure.yml@refs/heads/main",
+      "signer_issuer": "https://token.actions.githubusercontent.com",
+      "rekor_url": "https://rekor.sigstore.dev",
+      "rekor_log_index": 4584459448,
+      "signed_at": "2026-12-25T16:09:05Z"
+    }
   },
   "notes": {
     "disclaimers": [
