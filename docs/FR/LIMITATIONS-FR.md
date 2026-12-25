@@ -551,7 +551,7 @@ Perf Sentinel est un **compteur de gaspillage directionnel** conçu pour :
 
 Ce n'est **PAS un outil de comptabilité carbone réglementaire**. **N'utilisez PAS** Perf Sentinel pour :
 
-- Le reporting CSRD (Corporate Sustainability Reporting Directive).
+- Le reporting CSRD (Corporate Sustainability Reporting Directive) à lui seul. Il peut en fournir une petite partie des données, voir la [correspondance ESRS E1](REPORTING-FR.md#correspondance-esrs-e1-v13).
 - Les déclarations GHG Protocol Scope 3.
 - Des documents de conformité à valeur d'audit.
 - Comparer des valeurs CO₂ absolues entre infrastructures différentes (le modèle suppose un profil serveur uniforme et moyen).

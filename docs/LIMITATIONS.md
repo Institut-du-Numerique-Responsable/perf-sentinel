@@ -540,7 +540,7 @@ Perf Sentinel is a **directional waste counter** designed to:
 
 It is **NOT a regulatory carbon accounting tool**. Do **NOT** use it for:
 
-- CSRD (Corporate Sustainability Reporting Directive) reporting.
+- CSRD (Corporate Sustainability Reporting Directive) reporting on its own. It can supply a small part of the data, see the [ESRS E1 crosswalk](REPORTING.md#esrs-e1-crosswalk-v13).
 - GHG Protocol Scope 3 disclosures.
 - Audit-grade compliance documents.
 - Comparing absolute CO₂ values across different infrastructures (the model assumes a uniform, average server profile).
