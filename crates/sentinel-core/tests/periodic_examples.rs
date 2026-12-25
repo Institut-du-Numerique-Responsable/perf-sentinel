@@ -118,7 +118,13 @@ fn example_figures_agree_with_each_other() {
             })
             .fold((0.0, 0.0), |(e, c), (x, y)| (e + x, c + y));
         let close = |x: f64, y: f64| assert!((x - y).abs() < 1e-3, "{rel}: {x} vs {y}");
-        close(kwh, a.total_energy_kwh);
+        // Database and broker hosts are in the total and in no application.
+        let hosts: f64 = [&a.database_waste, &a.messaging_waste]
+            .into_iter()
+            .flatten()
+            .map(|block| block.in_totals_energy_kwh)
+            .sum();
+        close(kwh + hosts, a.total_energy_kwh);
         // Per-service carbon is operational only, so is the avoidable share.
         for tier in [&a.canonical_waste, &a.operational_waste] {
             close(tier.carbon_kgco2eq, tier.energy_kwh * kg / kwh);
@@ -134,6 +140,24 @@ fn example_figures_agree_with_each_other() {
             breakdown.embodied_kgco2eq.expect("embodied term"),
             per_request * a.total_requests as f64 / 1000.0,
         );
+        // The official example shows both hosts, priced like the applications.
+        for (block, term) in [
+            (&a.database_waste, breakdown.database_kgco2eq),
+            (&a.messaging_waste, breakdown.messaging_kgco2eq),
+        ] {
+            let block = block.as_ref().expect("host block");
+            close(
+                term.expect("host term"),
+                block.in_totals_energy_kwh * kg / kwh,
+            );
+        }
+        let terms = [
+            breakdown.operational_kgco2eq,
+            breakdown.embodied_kgco2eq,
+            breakdown.database_kgco2eq,
+            breakdown.messaging_kgco2eq,
+        ];
+        close(terms.into_iter().flatten().sum(), a.total_carbon_kgco2eq);
     }
 }
 
