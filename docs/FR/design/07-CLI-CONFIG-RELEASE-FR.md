@@ -236,7 +236,7 @@ L'attribut OTel `code.filepath` est contrôlé par l'attaquant (un span hostile 
 - Caractères de contrôle (retours à la ligne, NUL, etc.) qui pourraient casser le tokenizer du consommateur SARIF ou injecter dans les logs.
 - Surcharges Unicode BiDi et caractères de format invisibles (`U+061C`, `U+180E`, `U+202A..U+202E`, `U+2066..U+2069`, `U+200B..U+200F`, `U+FEFF`) qui peuvent confondre l'affichage des noms de fichier (classe d'attaque Trojan Source, CVE-2021-42574).
 
-Les findings dont le filepath est rejeté apparaissent toujours dans le rapport SARIF. Ils n'ont pas de `locations`, les autres champs du résultat restent. Une `location` sans `physicalLocation` serait du SARIF valide, mais le parseur de Warnings NG (Jenkins, violations-lib) rejette alors tout le fichier.
+Les findings dont le filepath est rejeté apparaissent toujours dans le rapport SARIF. Ils n'ont pas de `locations`, les autres champs du résultat restent. Une `location` sans `physicalLocation` serait du SARIF valide, mais le parseur de Warnings NG, dans Jenkins, rejetait tout le fichier jusqu'à violations-lib 3.0.3 (analysis-model 14.21.0, novembre 2026), et les installations plus anciennes le font encore.
 
 ## Sous-commande `query`
 
