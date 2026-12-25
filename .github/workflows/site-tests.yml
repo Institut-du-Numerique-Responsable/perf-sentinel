@@ -75,4 +75,5 @@ jobs:
           scripts/technologies-page.test.mjs
           scripts/verifier-page.test.mjs
           scripts/evaluation-pages.test.mjs
+          scripts/disclosure-page.test.mjs
           scripts/toc.test.mjs
