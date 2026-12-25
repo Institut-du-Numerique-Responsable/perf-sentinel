@@ -871,8 +871,8 @@ pub struct AntiPatternDetail {
     #[serde(with = "crate::time::rfc3339_serde")]
     pub last_seen: Timestamp,
     /// RGESN 2024 criteria this anti-pattern relates to (interpretive
-    /// crosswalk, see `docs/METHODOLOGY.md`). Empty for `slow_*` (no direct
-    /// criterion). Absent on pre-v1.3 reports.
+    /// crosswalk, see `docs/METHODOLOGY.md`). Empty for `slow_*` and
+    /// `serialized_calls` (no criterion). Absent on pre-v1.3 reports.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rgesn_criteria: Vec<String>,
 }
