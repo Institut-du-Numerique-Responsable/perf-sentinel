@@ -15,6 +15,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 - The two example disclosures of `docs/schemas/examples/` add up. Per-application carbon summed to the total with embodied carbon although it is operational only, avoidable carbon was priced on that same total, the declared embodied coefficient was 1,000 times too high for its total, and the carbon intensity was nearly twice that of Paris. Only the examples were wrong. A test now checks these sums.
 - The closing statement of the disclosure PDF, "What this document is", stays whole on one page. Its last line could end up alone on the next one.
 - The ESRS E1 crosswalk cites the regulation by its number, Delegated Regulation (EU) 2023/2772. It cited 2023/5303, the number of the Commission document that became it. New disclosures and their PDF change, published ones keep what they carry.
+- The ESRS E1 crosswalk follows the 2026 revision of the standard, Delegated Regulation (EU) 2026/1563, optional for financial years starting in 2026 and mandatory from 2027. Energy maps to E1-7 and emissions to E1-8, each with its former number, E1-5 and E1-6, which now name other requirements. No figure changes.
 
 ## [0.58.0] - 2026-12-24
 

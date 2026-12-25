@@ -1229,6 +1229,7 @@ mod layout_and_pages {
     fn the_closing_statement_stays_whole_on_the_limits_page() {
         let (report, _) = baked_report();
         let pages = layout_pages(&PageContext::for_report(&report));
+        assert_eq!(page_of(&pages, "Which services consumed what"), 3);
         assert_eq!(page_of(&pages, "What this document is"), 4);
         assert_eq!(page_of(&pages, "no buildings."), 4);
         assert_eq!(page_of(&pages, "Five minutes to know"), 5);

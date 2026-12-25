@@ -132,11 +132,13 @@ For `intent = official`, the validator checks that every published bound is a fi
 
 ## ESRS E1 crosswalk (v1.3)
 
-Every report carries `methodology.standard_crosswalk`, an interpretive map from its figures to the EU climate-reporting standard ESRS E1 (Delegated Regulation (EU) 2023/2772):
+Every report carries `methodology.standard_crosswalk`, an interpretive map from its figures to the EU climate-reporting standard ESRS E1 (Delegated Regulation (EU) 2023/2772, revised by (EU) 2026/1563):
 
-- `aggregate.total_energy_kwh` feeds **E1-5** (energy consumption and mix), to be converted to MWh. Perf Sentinel does not split the figure by fossil, nuclear or renewable source. It includes database and broker host energy when the matching `in_totals_windows` is non-zero.
-- the operational, database and broker carbon terms feed **E1-6 Scope 2** on a location-based basis. ESRS also requires a market-based Scope 2 figure, which SCI excludes, so this is a partial input.
-- embodied carbon (the SCI `M` term, aggregate only) feeds **E1-6 Scope 3** (categories 1 and 2). ESRS admits estimates and proxy data for Scope 3.
+- `aggregate.total_energy_kwh` feeds **E1-7** (energy consumption and mix), to be converted to MWh. Perf Sentinel does not split the figure by fossil, nuclear or renewable source. It includes database and broker host energy when the matching `in_totals_windows` is non-zero.
+- the operational, database and broker carbon terms feed **E1-8 Scope 2** on a location-based basis. ESRS also requires a market-based Scope 2 figure, which SCI excludes, so this is a partial input.
+- embodied carbon (the SCI `M` term, aggregate only) feeds **E1-8 Scope 3** (categories 1 and 2). ESRS admits estimates and proxy data for Scope 3.
+
+The 2026 revision renumbered these requirements: E1-7 was E1-5 and E1-8 was E1-6. For a financial year starting in 2026, a company may apply either version and must say which one. The revised one is mandatory from 2027. Reports name both numbers. Those written by 0.58.0 and earlier carry the old numbers alone, under a wrong regulation number (2023/5303).
 
 This is a **mapping aid, not a certification**. It does not make a report a CSRD submission: the figures keep their uncertainty bounds, the scope is IT compute only, and an audited inventory by a qualified body is still required. The same caveats ship in-band under `standard_crosswalk.caveats` and in `notes.disclaimers`.
 

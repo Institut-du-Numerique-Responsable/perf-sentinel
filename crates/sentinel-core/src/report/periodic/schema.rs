@@ -18,7 +18,7 @@
 //! its `content_hash`.
 //!
 //! v1.3 adds `Methodology.standard_crosswalk` (an interpretive ESRS E1
-//! datapoint crosswalk, constant per schema version) and per-pattern
+//! datapoint crosswalk, the same in every report of one release) and per-pattern
 //! `AntiPatternDetail.rgesn_criteria` (RGESN 2024 criteria). Both follow the
 //! same `serde(default)` + `skip_serializing_if` rule, so an older report keeps
 //! its `content_hash` when re-hashed here.
@@ -297,7 +297,7 @@ impl CoverageBasis {
 }
 
 /// Crosswalk between this report's figures and a recognized reporting
-/// standard. Constant per schema version (the field-to-datapoint mapping does
+/// standard. The same in every report of one release (the field-to-datapoint mapping does
 /// not vary per report), surfaced so a consumer preparing a regulatory filing
 /// sees which datapoints these figures feed without consulting the docs. This
 /// is an interpretive mapping, NOT a certification: see `caveats`. Absent on
@@ -324,27 +324,29 @@ pub struct CrosswalkEntry {
 }
 
 impl StandardCrosswalk {
-    /// The canonical ESRS E1 (climate change) crosswalk for the current schema
-    /// version. ESRS E1 is the EU climate-reporting standard under the CSRD
-    /// (Delegated Regulation (EU) 2023/2772).
+    /// The canonical ESRS E1 (climate change) crosswalk of this version of
+    /// Perf Sentinel. ESRS E1 is the EU climate-reporting standard under the CSRD
+    /// (Delegated Regulation (EU) 2023/2772). Delegated Regulation (EU)
+    /// 2026/1563 renumbered its requirements: optional for financial years
+    /// starting in 2026, mandatory from 2027. Both numbers are given.
     #[must_use]
     pub fn esrs_e1() -> Self {
         Self {
-            standard: "ESRS E1 (Delegated Regulation (EU) 2023/2772)".to_string(),
+            standard: "ESRS E1 (Delegated Regulation (EU) 2023/2772, revised by (EU) 2026/1563)".to_string(),
             mappings: vec![
                 CrosswalkEntry {
                     report_field: "aggregate.total_energy_kwh".to_string(),
-                    datapoint: "E1-5 Energy consumption and mix".to_string(),
+                    datapoint: "E1-7 Energy consumption and mix (formerly E1-5)".to_string(),
                     note: "Convert kWh to MWh. Not disaggregated by fossil, nuclear or renewable source. Includes database and broker host energy when the matching database_waste or messaging_waste in_totals_windows is non-zero.".to_string(),
                 },
                 CrosswalkEntry {
                     report_field: "aggregate.total_carbon_kgco2eq (operational, database and broker terms)".to_string(),
-                    datapoint: "E1-6 Gross Scope 2 GHG emissions (location-based)".to_string(),
+                    datapoint: "E1-8 Gross Scope 2 GHG emissions, location-based (formerly E1-6)".to_string(),
                     note: "Location-based only. ESRS also requires a market-based figure, which SCI excludes.".to_string(),
                 },
                 CrosswalkEntry {
                     report_field: "embodied carbon (SCI M term, aggregate only)".to_string(),
-                    datapoint: "E1-6 Gross Scope 3 GHG emissions (categories 1 and 2)".to_string(),
+                    datapoint: "E1-8 Gross Scope 3 GHG emissions, categories 1 and 2 (formerly E1-6)".to_string(),
                     note: "Hardware lifecycle. ESRS admits estimates and proxy data for Scope 3.".to_string(),
                 },
             ],
@@ -379,8 +381,8 @@ pub struct Methodology {
     pub core_patterns_required: Vec<String>,
     pub conformance: Conformance,
     pub calibration_inputs: CalibrationInputs,
-    /// Crosswalk to a recognized reporting standard (ESRS E1). Constant per
-    /// schema version, an interpretive mapping not a certification. Absent on
+    /// Crosswalk to a recognized reporting standard (ESRS E1). The same in
+    /// every report of one release, an interpretive mapping not a certification. Absent on
     /// pre-v1.3 reports.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub standard_crosswalk: Option<StandardCrosswalk>,
@@ -1597,8 +1599,8 @@ mod tests {
         let xw = StandardCrosswalk::esrs_e1();
         let datapoints: Vec<&str> = xw.mappings.iter().map(|m| m.datapoint.as_str()).collect();
         assert!(
-            datapoints.iter().any(|d| d.contains("E1-5")),
-            "energy -> E1-5"
+            datapoints[0].starts_with("E1-7") && datapoints[0].contains("E1-5"),
+            "energy -> E1-7, E1-5 before the 2026 revision"
         );
         assert!(
             datapoints.iter().any(|d| d.contains("Scope 2")),
@@ -1607,6 +1609,12 @@ mod tests {
         assert!(
             datapoints.iter().any(|d| d.contains("Scope 3")),
             "embodied -> Scope 3"
+        );
+        assert!(
+            datapoints[1..]
+                .iter()
+                .all(|d| d.starts_with("E1-8") && d.contains("E1-6")),
+            "emissions -> E1-8, E1-6 before the 2026 revision"
         );
         // The location-based vs market-based caveat must be surfaced so the
         // figure is not mistaken for a complete ESRS Scope 2 disclosure.

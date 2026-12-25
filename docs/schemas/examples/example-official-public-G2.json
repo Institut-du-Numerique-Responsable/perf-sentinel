@@ -103,21 +103,21 @@
       "embodied_gco2_per_request": 0.00004
     },
     "standard_crosswalk": {
-      "standard": "ESRS E1 (Delegated Regulation (EU) 2023/2772)",
+      "standard": "ESRS E1 (Delegated Regulation (EU) 2023/2772, revised by (EU) 2026/1563)",
       "mappings": [
         {
           "report_field": "aggregate.total_energy_kwh",
-          "datapoint": "E1-5 Energy consumption and mix",
+          "datapoint": "E1-7 Energy consumption and mix (formerly E1-5)",
           "note": "Convert kWh to MWh. Not disaggregated by fossil, nuclear or renewable source. Includes database and broker host energy when the matching database_waste or messaging_waste in_totals_windows is non-zero."
         },
         {
           "report_field": "aggregate.total_carbon_kgco2eq (operational, database and broker terms)",
-          "datapoint": "E1-6 Gross Scope 2 GHG emissions (location-based)",
+          "datapoint": "E1-8 Gross Scope 2 GHG emissions, location-based (formerly E1-6)",
           "note": "Location-based only. ESRS also requires a market-based figure, which SCI excludes."
         },
         {
           "report_field": "embodied carbon (SCI M term, aggregate only)",
-          "datapoint": "E1-6 Gross Scope 3 GHG emissions (categories 1 and 2)",
+          "datapoint": "E1-8 Gross Scope 3 GHG emissions, categories 1 and 2 (formerly E1-6)",
           "note": "Hardware lifecycle. ESRS admits estimates and proxy data for Scope 3."
         }
       ],
@@ -381,7 +381,7 @@
     }
   ],
   "integrity": {
-    "content_hash": "sha256:80c3d86b0c2b8fa2c2ab109d6ca327c2ab0ecb4f81763b3e751886e976b7a913",
+    "content_hash": "sha256:3906babb53d0ce589f0175111a9b2d63283b7c889b31e6ca5a1b167e1e1116c8",
     "binary_hash": "sha256:f30890061ef5311af07149ac0374d486c25441fd89292da695b835f00c4a854e",
     "binary_verification_url": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.58.0",
     "trace_integrity_chain": {
