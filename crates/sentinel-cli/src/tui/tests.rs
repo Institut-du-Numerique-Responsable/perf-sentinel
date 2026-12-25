@@ -2549,6 +2549,21 @@ fn analyze_view_ranks_the_worst_findings() {
     );
 }
 
+/// A problem seen in several traces is one row, not one row per trace.
+#[test]
+fn analyze_view_lists_a_recurring_finding_once() {
+    let mut app = make_test_app();
+    let mut again = app.all_findings[0].clone();
+    again.trace_id = "trace-2".to_string();
+    app.all_findings.push(again);
+    app.avoidable_ops.push(app.avoidable_ops[0]);
+    let mut lines = Vec::new();
+    app.push_top_findings_lines(&mut lines, dim_style());
+    let text = line_text(&lines);
+    assert_eq!(text.matches("N+1 SQL").count(), 1, "{text}");
+    assert_eq!(text.matches("Redundant SQL").count(), 1, "{text}");
+}
+
 /// The terminal browser filters findings by severity, like the dashboard.
 #[test]
 fn severity_filter_narrows_the_findings_panel() {
