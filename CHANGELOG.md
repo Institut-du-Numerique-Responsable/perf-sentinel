@@ -11,6 +11,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 ### Fixed
 
 - "Top findings by impact", in the HTML dashboard's Overview and in the TUI's Analyze view, lists a problem seen in several traces once. Each trace had its own row, so one N+1 could fill three of the five places with identical lines. The dashboard row now gives the number of traces, its share of I/O covers all of them, and it carries the namespace like the Findings list.
+- The disclosure PDF no longer says that energy is measured when it is not. Its "At a glance" page printed "Energy is measured from the work the services did" on every report, including those priced by the I/O proxy. The sentence now follows the sources the report records: power readings, SPECpower tables (a model), the I/O proxy, or a mix, with the operator's calibration and the limits of software probes. The cover says "Computed by Perf Sentinel" and the coverage heading no longer says "actually measured". The dashboard help, METHODOLOGY, SCHEMA, REPORTING and README no longer present SPECpower as a measurement. No figure changes.
 
 ## [0.58.1] - 2026-12-25
 
