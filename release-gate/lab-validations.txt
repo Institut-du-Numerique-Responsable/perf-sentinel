@@ -1050,3 +1050,15 @@ v0.58.0	9bc1e1d	2026-12-24	PASS
 # verify-hash-fail-closed, sci-functional-unit 4/4 (daemon leg skipped),
 # detection-carbon, alumet-db-waste, broker-messaging-waste, database-host-groups.
 v0.58.1	361fe9b	2026-12-25	PASS
+# v0.58.2 (2026-12-26), lab a41dcc2. Targeted pass, not verify-all-scenarios:
+# the energy sentence of the disclosure PDF and the grouped top findings of the
+# dashboard and the TUI, no figure and no detector change. Against 097416c5, as a
+# daemon image built from it (tools/daemon-image), --version 0.58.2. No cluster.
+# disclose 12/12, its new check of the PDF energy source fails on the published
+# 0.58.1 image. disclose-temporal 5/5, intent-validator 4/4,
+# verify-hash-roundtrip 7/7, verify-hash-fail-closed, esrs-e1-crosswalk,
+# rgesn-crosswalk, sci-functional-unit 4/4 (daemon leg skipped),
+# sarif-warnings-ng, detection-carbon, alumet-db-waste, broker-messaging-waste,
+# database-host-groups. output-formats-coverage not run, its traces come from a
+# cluster. The grouped top findings rest on the browser and TUI tests.
+v0.58.2	a41dcc2	2026-12-26	PASS
