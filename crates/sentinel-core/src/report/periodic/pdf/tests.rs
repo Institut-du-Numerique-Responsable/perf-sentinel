@@ -252,7 +252,9 @@ fn exit_contract_reasons() {
 mod layout_and_pages {
 
     use super::super::layout::{Face, group4, text_width, wrap};
-    use super::super::pages::{CarbonBand, Op, PageContext, kept_clear, layout_pages};
+    use super::super::pages::{
+        CarbonBand, Op, PageContext, energy_provenance, kept_clear, layout_pages,
+    };
     use super::super::{PAGE_HEIGHT, PAGE_WIDTH};
     use super::*;
     use crate::report::periodic::Application;
@@ -693,6 +695,158 @@ mod layout_and_pages {
             in_totals_windows: 1,
             ..Default::default()
         }
+    }
+
+    /// The G2 example with these per-service `(model tag, measured ratio)`,
+    /// fully runtime-attributed, no host in the totals.
+    fn with_sources(services: &[(&str, f64)]) -> PeriodicReport {
+        let (mut report, _) = baked_report();
+        let tags = services.iter().map(|(tag, _)| (*tag).to_string());
+        report.methodology.calibration_inputs.energy_source_models = tags.collect();
+        let a = &mut report.aggregate;
+        a.database_waste = None;
+        a.messaging_waste = None;
+        a.fallback_windows_count = 0;
+        let named = |i: usize| format!("service-{i}");
+        a.per_service_energy_models = (services.iter().enumerate())
+            .map(|(i, (tag, _))| (named(i), [(*tag).to_string()].into()))
+            .collect();
+        a.per_service_measured_ratio = (services.iter().enumerate())
+            .map(|(i, (_, ratio))| (named(i), *ratio))
+            .collect();
+        report
+    }
+
+    const PROXY: &str =
+        "Energy is not measured but estimated from counts of database, HTTP and message calls.";
+    const TABLE: &str = "Energy is not measured but modeled from server power tables (SPECpower).";
+    const TABLE_PROXY: &str = "Energy is not measured but modeled from server power tables (SPECpower) and counts of database, HTTP and message calls.";
+    const UNKNOWN: &str =
+        "This report does not record whether its energy was measured or estimated.";
+    const RAPL: &str = "power readings (processor and memory at most)";
+    const BMC: &str = "power readings of the server";
+    const BOTH: &str = "power readings (some of the processor and memory at most)";
+
+    fn all_read(read: &str) -> String {
+        format!("Energy comes from {read}, attributed to the software observed.")
+    }
+
+    fn partly(read: &str, rest: &str) -> String {
+        format!("Energy is only partly measured: {read} where available, else {rest}.")
+    }
+
+    #[test]
+    fn at_a_glance_says_where_the_energy_comes_from() {
+        let calls = "counts of database, HTTP and message calls";
+        let table = "server power tables (SPECpower)";
+        let table_and_calls = format!("{table} and {calls}");
+        let cases: Vec<(&[(&str, f64)], String)> = vec![
+            (&[("io_proxy_v3", 0.0)], PROXY.into()),
+            // A live intensity feed hides the proxy tag, not the ratio.
+            (&[("electricity_maps_api", 0.0)], PROXY.into()),
+            (&[("cloud_specpower", 1.0)], TABLE.into()),
+            (
+                &[("cloud_specpower", 1.0), ("io_proxy_v3", 0.0)],
+                TABLE_PROXY.into(),
+            ),
+            (&[("redfish_bmc", 1.0)], all_read(BMC)),
+            (&[("alumet_rapl", 1.0)], all_read(RAPL)),
+            (&[("scaphandre_rapl", 1.0)], all_read(RAPL)),
+            (&[("kepler_ebpf", 1.0)], all_read(RAPL)),
+            (
+                &[("kepler_ebpf", 1.0), ("redfish_bmc", 1.0)],
+                all_read(BOTH),
+            ),
+            (&[("scaphandre_rapl", 0.87)], partly(RAPL, calls)),
+            (
+                &[("redfish_bmc", 1.0), ("grid_operator_api", 0.0)],
+                partly(BMC, calls),
+            ),
+            (
+                &[("alumet_rapl", 1.0), ("cloud_specpower", 1.0)],
+                partly(RAPL, table),
+            ),
+            (
+                &[
+                    ("alumet_rapl", 1.0),
+                    ("cloud_specpower", 1.0),
+                    ("io_proxy_v3", 0.0),
+                ],
+                partly(RAPL, &table_and_calls),
+            ),
+            (&[], UNKNOWN.into()),
+        ];
+        for (services, expected) in cases {
+            let report = with_sources(services);
+            assert_eq!(energy_provenance(&report), expected, "{services:?}");
+            let page = at_a_glance_text(&report);
+            assert!(page.contains(&expected), "{services:?}: {page}");
+        }
+        // The published example: SPECpower and proxy.
+        assert_eq!(energy_provenance(&baked_report().0), TABLE_PROXY);
+    }
+
+    #[test]
+    fn energy_provenance_never_rounds_up_to_measured() {
+        // The operator's calibration rescales the proxy, it measures nothing.
+        let mut report = with_sources(&[("io_proxy_v3", 0.0)]);
+        report.methodology.calibration_inputs.calibration_applied = true;
+        assert_eq!(
+            energy_provenance(&report),
+            "Energy is not measured but estimated from counts of database, HTTP and message calls, some operator-calibrated."
+        );
+
+        // A declared host inside the totals is a table beside the readings.
+        let mut report = with_sources(&[("redfish_bmc", 1.0)]);
+        let sources = &mut report.methodology.calibration_inputs.energy_source_models;
+        sources.insert("broker_specpower".to_string());
+        assert_eq!(
+            energy_provenance(&report),
+            partly(BMC, "server power tables (SPECpower)")
+        );
+
+        // A window without per-service energy, or a report older than the
+        // measured ratio, cannot vouch for the whole total.
+        let mut report = with_sources(&[("redfish_bmc", 1.0)]);
+        report.aggregate.fallback_windows_count = 1;
+        assert_eq!(
+            energy_provenance(&report),
+            partly(BMC, "counts of database, HTTP and message calls")
+        );
+        let mut report = with_sources(&[("redfish_bmc", 1.0)]);
+        report.aggregate.per_service_measured_ratio.clear();
+        assert_eq!(
+            energy_provenance(&report),
+            partly(BMC, "counts of database, HTTP and message calls")
+        );
+
+        // An intensity feed alone says nothing about the energy.
+        let mut report = with_sources(&[]);
+        let sources = &mut report.methodology.calibration_inputs.energy_source_models;
+        sources.insert("electricity_maps_api".to_string());
+        assert_eq!(energy_provenance(&report), UNKNOWN);
+    }
+
+    #[test]
+    fn the_longest_provenance_keeps_page_two_whole() {
+        let mut report = with_sources(&[
+            ("alumet_rapl", 1.0),
+            ("cloud_specpower", 1.0),
+            ("io_proxy_v3", 0.0),
+        ]);
+        report.methodology.calibration_inputs.calibration_applied = true;
+        let example = baked_report().0.aggregate;
+        report.aggregate.database_waste = example.database_waste;
+        report.aggregate.messaging_waste = example.messaging_waste;
+        let expected = partly(
+            RAPL,
+            "server power tables (SPECpower) and counts of database, HTTP and message calls, some operator-calibrated",
+        );
+        assert_eq!(energy_provenance(&report), expected);
+        let pages = layout_pages(&PageContext::for_report(&report));
+        assert_eq!(page_of(&pages, &expected), 2);
+        assert_eq!(page_of(&pages, "the market-based Scope 2 figure."), 2);
+        assert_eq!(page_of(&pages, "Which services consumed what"), 3);
     }
 
     #[test]

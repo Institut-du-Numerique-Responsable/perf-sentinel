@@ -13,6 +13,10 @@ use crate::report::periodic::schema::{
     WasteTier,
 };
 use crate::report::periodic::{Application, AttestationBinding, Confidentiality, PeriodicReport};
+use crate::score::carbon::{
+    CO2_MODEL_ALUMET, CO2_MODEL_CLOUD_SPECPOWER, CO2_MODEL_KEPLER, CO2_MODEL_REDFISH,
+    CO2_MODEL_SCAPHANDRE,
+};
 
 pub(crate) type Rgb = (u8, u8, u8);
 
@@ -613,7 +617,7 @@ fn cover(w: &mut Writer, context: &PageContext<'_>, verify_page: usize) {
         "%-d %B %Y"
     };
     let subtitle = format!(
-        "{}, {} to {}, {} days. Measured by Perf Sentinel {}.",
+        "{}, {} to {}, {} days. Computed by Perf Sentinel {}.",
         capitalised(&wire(&period.period_type).replace('-', " ")),
         period.from_date.strftime(from),
         period.to_date.strftime("%-d %B %Y"),
@@ -958,11 +962,11 @@ fn at_a_glance(w: &mut Writer, report: &PeriodicReport) {
     w.section("At a glance");
     w.title("Three numbers, and how sure we are of them");
     let intro = format!(
-        "Energy is measured from the work the services did. {} Carbon applies the carbon intensity of the electricity grid to that energy. Avoidable is what a known class of defects, repeated database and HTTP calls, wasted.",
+        "{} {} Carbon applies the grid's carbon intensity to that energy. Avoidable is what repeated calls wasted.",
+        energy_provenance(report),
         host_perimeter(aggregate)
     );
     w.para(10.5, TEXT_2, &intro);
-    w.y += 2.0;
     let carbon = aggregate.total_carbon_kgco2eq;
     cards(
         w,
@@ -1025,10 +1029,10 @@ fn at_a_glance(w: &mut Writer, report: &PeriodicReport) {
     w.para(
         8.5,
         TEXT_2,
-        "The canonical figure uses an N+1 threshold fixed in the measuring binary, so the operator cannot lower it through that threshold. The operational figure uses the operator's own threshold and is what their dashboard shows. Both are published so a reader can compare.",
+        "The canonical figure uses an N+1 threshold fixed in the measuring binary, so the operator cannot lower it through that threshold. The operational figure uses the operator's own threshold and is what their dashboard shows. Both are published for comparison.",
     );
     w.heading(&format!(
-        "How much of the {} was actually measured",
+        "How much of the {} the data covers",
         period_noun(report)
     ));
     // period_coverage reads 1.0 when absent, so a bar would show a full
@@ -1336,6 +1340,74 @@ fn crosswalk(w: &mut Writer, report: &PeriodicReport) {
                 crosswalk.caveats.join(" ")
             ),
         );
+    }
+}
+
+/// Where the energy total comes from: power readings, `SPECpower` tables, the
+/// I/O proxy, or a mix. Only a period fully covered by readings escapes "not
+/// measured" and "only partly measured".
+pub(super) fn energy_provenance(report: &PeriodicReport) -> String {
+    let aggregate = &report.aggregate;
+    let calibration = &report.methodology.calibration_inputs;
+    let is_rapl = |tag: &str| {
+        matches!(
+            tag,
+            CO2_MODEL_ALUMET | CO2_MODEL_SCAPHANDRE | CO2_MODEL_KEPLER
+        )
+    };
+    let is_reading = |tag: &str| is_rapl(tag) || tag == CO2_MODEL_REDFISH;
+    let is_table =
+        |tag: &str| tag == CO2_MODEL_CLOUD_SPECPOWER || crate::report::is_declared_model(tag);
+    let services = || {
+        aggregate
+            .per_service_energy_models
+            .values()
+            .flatten()
+            .map(String::as_str)
+    };
+    let any = |test: &dyn Fn(&str) -> bool| {
+        let mut tags = calibration.energy_source_models.iter();
+        tags.any(|tag| test(tag)) || services().any(test)
+    };
+    let (readings, tables) = (any(&is_reading), any(&is_table));
+    let ratios = &aggregate.per_service_measured_ratio;
+    // A service tag that names no energy source is a live intensity feed
+    // over the proxy. A tag alone covers one operation, not all of them.
+    let estimated = any(&|tag| tag.starts_with("io_proxy"))
+        || services().any(|tag| !is_reading(tag) && !is_table(tag))
+        || ratios.values().any(|ratio| *ratio < 1.0)
+        || calibration.calibration_applied
+        || ((readings || tables) && (ratios.is_empty() || aggregate.fallback_windows_count > 0));
+    // RAPL sees the processor and at most the memory, a BMC the chassis.
+    let read = match (any(&is_rapl), any(&|tag| tag == CO2_MODEL_REDFISH)) {
+        (true, true) => "power readings (some of the processor and memory at most)",
+        (true, false) => "power readings (processor and memory at most)",
+        _ => "power readings of the server",
+    };
+    let table = "server power tables (SPECpower)";
+    let calls = if calibration.calibration_applied {
+        "counts of database, HTTP and message calls, some operator-calibrated"
+    } else {
+        "counts of database, HTTP and message calls"
+    };
+    let partly = "Energy is only partly measured:";
+    match (readings, tables, estimated) {
+        (false, false, false) => {
+            "This report does not record whether its energy was measured or estimated.".to_string()
+        }
+        (false, false, true) => format!("Energy is not measured but estimated from {calls}."),
+        (false, true, false) => format!("Energy is not measured but modeled from {table}."),
+        (false, true, true) => {
+            format!("Energy is not measured but modeled from {table} and {calls}.")
+        }
+        (true, false, false) => {
+            format!("Energy comes from {read}, attributed to the software observed.")
+        }
+        (true, false, true) => format!("{partly} {read} where available, else {calls}."),
+        (true, true, false) => format!("{partly} {read} where available, else {table}."),
+        (true, true, true) => {
+            format!("{partly} {read} where available, else {table} and {calls}.")
+        }
     }
 }
 

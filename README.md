@@ -498,7 +498,7 @@ No infrastructure prerequisite: the I/O proxy model and the embedded grid tables
 >
 > It is suitable as a primary data source for a horizontal carbon accounting platform, or as an internal controlling tool for software-emissions KPIs and RGESN work.
 >
-> It is **not yet third-party verified**, and does not make a CSRD report or a GHG Protocol inventory by itself. Both cover far more than IT, and CSRD also requires limited assurance by a third party. CO₂ totals carry low and high bounds derived term by term, about ×/÷10 on the operational term in the default proxy mode (tighter with a calibration or any measured-energy source: Alumet RAPL, Scaphandre RAPL, Kepler RAPL, Redfish BMC, or cloud SPECpower). Methodology, sources and bounds: [docs/LIMITATIONS.md#carbon-estimates-accuracy](docs/LIMITATIONS.md#carbon-estimates-accuracy) and [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
+> It is **not yet third-party verified**, and does not make a CSRD report or a GHG Protocol inventory by itself. Both cover far more than IT, and CSRD also requires limited assurance by a third party. CO₂ totals carry low and high bounds derived term by term, about ×/÷10 on the operational term in the default proxy mode (tighter with a calibration or any energy backend: Alumet RAPL, Scaphandre RAPL, Kepler RAPL, Redfish BMC, or the cloud SPECpower model). Methodology, sources and bounds: [docs/LIMITATIONS.md#carbon-estimates-accuracy](docs/LIMITATIONS.md#carbon-estimates-accuracy) and [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
 >
 > For a plain-language walk-through of how counts become kWh and gCO₂ per configured option, see [docs/ENERGY.md](docs/ENERGY.md).
 

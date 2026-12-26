@@ -112,7 +112,7 @@ L'agrégat porte quatre champs optionnels qui décrivent la qualité des archive
 ### Champs de qualité par service (0.7.0+)
 
 - `per_service_energy_models` associe chaque service à l'ensemble des tags de modèle énergétique observés sur la période (`scaphandre_rapl`, `cloud_specpower`, `io_proxy_v3`, etc.). Le suffixe `+cal` est retiré avant insertion. Le flag `calibration_applied` de `methodology.calibration_inputs`, qui vaut pour toute la période, porte cette information à la place.
-- `per_service_measured_ratio` est la moyenne par service de la fraction par fenêtre des spans dont l'énergie a été résolue par Scaphandre ou cloud SPECpower. Une valeur proche de `1.0` signifie que le service est entièrement mesuré sur la période, `0.0` qu'il s'appuie sur le repli proxy. C'est une moyenne arithmétique simple des ratios par fenêtre, pas pondérée par le nombre de spans : une fenêtre de 10 spans et une fenêtre de 10000 spans contribuent à part égale à la moyenne.
+- `per_service_measured_ratio` est la moyenne par service de la fraction par fenêtre des spans dont l'énergie a été résolue par un backend d'énergie, relevé de puissance ou cloud SPECpower. Une valeur proche de `1.0` signifie qu'un backend a couvert le service sur la période, ce qui n'est une mesure que si `per_service_energy_models` ne cite pas `cloud_specpower`. `0.0` signifie qu'il s'appuie sur le repli proxy. C'est une moyenne arithmétique simple des ratios par fenêtre, pas pondérée par le nombre de spans : une fenêtre de 10 spans et une fenêtre de 10000 spans contribuent à part égale à la moyenne.
 
 ### Couverture temporelle (v1.2)
 

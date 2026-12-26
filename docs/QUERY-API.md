@@ -441,7 +441,7 @@ set listed under **Response shape**.)
 ### GET /api/energy
 
 Live health of the sixteen energy/intensity backends (since 0.8.8):
-the five scraped measured-energy sources (Alumet, Scaphandre, Kepler,
+the five scraped energy sources (Alumet, Scaphandre, Kepler,
 Redfish, cloud SPECpower), the two host CPU queries (`database_cpu`,
 `broker_cpu`) and the nine real-time intensity APIs,
 Electricity Maps and the grid operator feeds (RTE éCO2mix, NESO,
