@@ -60,7 +60,7 @@ export function rgesnMain(lang) {
     t('<strong>Deux rapprochements retirés</strong> : jusqu’à la version 0.58.0, les rapports internes citent aussi les critères 4.10 et 8.10. Leurs fiches parlent d’autre chose.', '<strong>Two links withdrawn</strong>: up to version 0.58.0, internal reports also cite criteria 4.10 and 8.10. Their sheets are about something else.'),
     t('<strong>Un lien à connaître</strong> : l’Institut du Numérique Responsable porte Perf Sentinel, et a participé à des travaux dont le RGESN s’est inspiré.', '<strong>A tie to know about</strong>: the Institut du Numérique Responsable stewards Perf Sentinel, and took part in earlier work the RGESN draws on.'),
     t(`<strong>Les autres textes</strong> : SCI, BEGES, CSRD, loi REEN. Voir ${link('/fr/standards', 'Normes et référentiels')}.`, `<strong>The other texts</strong>: SCI, BEGES, CSRD, REEN law. See ${link('/standards', 'Standards and frameworks')}.`),
-    t(`<strong>Une erreur ?</strong> ${link(ISSUES, 'Signalez-la dans une issue')}`, `<strong>A mistake?</strong> ${link(ISSUES, 'Report it in an issue')}`),
+    t(`<strong>Une erreur ?</strong> ${link(ISSUES, 'Signalez-la sur GitHub')}`, `<strong>A mistake?</strong> ${link(ISSUES, 'Report it on GitHub')}`),
   ];
 
   return intro(t('Perf\u00a0Sentinel et le\u00a0RGESN', 'Perf\u00a0Sentinel and the\u00a0RGESN'), [

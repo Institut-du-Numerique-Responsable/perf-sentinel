@@ -65,7 +65,7 @@ export function standardsMain(lang) {
     t(`<strong>CSRD</strong> : ${link(CSRD, 'résumé officiel de la directive 2026/470')}, qui a relevé les seuils. Chaque pays doit encore l’appliquer dans son droit.`, `<strong>CSRD</strong>: ${link(CSRD, 'official summary of directive 2026/470')} (in French), which raised the thresholds. Each country still has to write it into its law.`),
     t(`<strong>Méthodes</strong> : ${link(SCI, 'SCI')} et ${link(GHG, 'GHG Protocol')}. Nos lectures sont dans ${link('/fr/sources#reference-frameworks', 'les sources')}.`, `<strong>Methods</strong>: ${link(SCI, 'SCI')} and ${link(GHG, 'GHG Protocol')}. What we read is in ${link('/sources#reference-frameworks', 'the sources')}.`),
     t(`<strong>ADEME</strong> : ${link(ADEME, 'référentiel des applicatifs numériques')}, lu en entier. Il renvoie à un référentiel parent, dont nous n’avons lu que la première version.`, `<strong>ADEME</strong>: ${link(ADEME, 'rules for digital applications')} (in French), read in full. They refer to parent rules, of which we only read the first version.`),
-    t(`<strong>Une erreur, ou un texte oublié ?</strong> ${link(ISSUES, 'Signalez-le dans une issue')}`, `<strong>A mistake, or a missing text?</strong> ${link(ISSUES, 'Report it in an issue')}`),
+    t(`<strong>Une erreur, ou un texte oublié ?</strong> ${link(ISSUES, 'Signalez-le sur GitHub')}`, `<strong>A mistake, or a missing text?</strong> ${link(ISSUES, 'Report it on GitHub')}`),
   ];
 
   return intro(t('Normes et référentiels', 'Standards and frameworks'), [
