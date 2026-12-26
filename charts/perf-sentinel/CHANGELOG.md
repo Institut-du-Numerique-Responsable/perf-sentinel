@@ -10,6 +10,17 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.58.2]
+
+### Changed
+
+- **`appVersion` moves to `0.58.2`.** The PDF written by `disclose-pdf` says
+  where the energy of the report comes from, power readings, SPECpower
+  tables, the I/O proxy or a mix, and no longer calls an estimate measured.
+  The Overview of the HTML dashboard lists a finding seen in several traces
+  once. No figure, metric or API changes in the daemon. No chart value or
+  template changes.
+
 ## [0.58.1]
 
 ### Changed
