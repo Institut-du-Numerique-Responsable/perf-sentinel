@@ -2516,9 +2516,30 @@ class Component extends DCLogic {
     window.addEventListener('scroll', this._onDots, { passive: true });
     window.addEventListener('resize', this._onDots);
     this._onDots();
+    this.showPersona();
   }
 
-  componentDidUpdate() { if (this._onDots) this._onDots(); }
+  componentDidUpdate() { if (this._onDots) this._onDots(); this.showPersona(); }
+
+  // On a phone the persona bar scrolls sideways: bring the chosen pill into view,
+  // once per choice so the reader's own swipe is never undone.
+  showPersona() {
+    const bar = document.querySelector('#dc-root [data-persona-bar]'), pill = bar && bar.querySelector('[data-active="true"]');
+    if (!pill) return;
+    const scrolls = bar.scrollWidth > bar.clientWidth, key = pill.textContent + scrolls;
+    if (key === this._shownPill) return;
+    this._shownPill = key;
+    const left = pill.offsetLeft, right = left + pill.offsetWidth;
+    if (scrolls && (left < bar.scrollLeft || right > bar.scrollLeft + bar.clientWidth - 32)) bar.scrollLeft = left - (bar.clientWidth - pill.offsetWidth) / 2;
+  }
+
+  // French typography: a no-break space before : ? ! ; so the sign never starts a line.
+  frenchSpacing(v) {
+    if (typeof v === 'string') return v.replace(/ ([:?!;])(?=\s|$)/g, '\u00a0$1');
+    if (Array.isArray(v)) return v.map((x) => this.frenchSpacing(x));
+    if (v && Object.getPrototypeOf(v) === Object.prototype) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, this.frenchSpacing(x)]));
+    return v;
+  }
 
   // GitHub reads are kept six hours in localStorage: the unauthenticated API
   // allows 60 calls an hour per IP, shared by everyone behind that IP.
@@ -3606,7 +3627,8 @@ class Component extends DCLogic {
     const theme = this.curTheme();
     const lang = this.curLang();
     const persona = this.curPersona();
-    const t = Object.assign({}, this.dict()[lang], this.personaPatch(lang, persona));
+    const copy = Object.assign({}, this.dict()[lang], this.personaPatch(lang, persona));
+    const t = lang === 'fr' ? this.frenchSpacing(copy) : copy;
     const install = this.props.installCommand || 'cargo install perf-sentinel --locked';
     const refBase = lang === 'fr' ? '/docs/fr/' : '/docs/';
     const guideBase = lang === 'fr' ? '/fr/guide' : '/guide';

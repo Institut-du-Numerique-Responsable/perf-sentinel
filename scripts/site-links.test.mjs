@@ -17,7 +17,7 @@ const L = {
   },
   fr: {
     home: '/fr/', guide: '/fr/guide', refs: '/fr/references', tech: '/fr/technologies', ref: 'Référence', who: 'Qui l’utilise', contrib: 'Contribuer', newTab: '(s’ouvre dans un nouvel onglet)', src: '/fr/sources', srcText: 'Sources scientifiques', calc: '/fr/calculator', calcText: 'Calculateur', std: '/fr/standards', stdText: 'Normes et référentiels', rgesn: '/fr/rgesn', disc: '/fr/disclosure', discText: 'Lire un rapport',
-    gov: 'Qui utilise Perf Sentinel', stackGuide: '/docs/fr/INSTRUMENTATION', stackQ: 'Votre technologie n’est pas dans cette grille ?', stackL: 'Voir où elle en est et comment l’ajouter',
+    gov: 'Qui utilise Perf Sentinel', stackGuide: '/docs/fr/INSTRUMENTATION', stackQ: 'Votre technologie n’est pas dans cette grille\u00a0?', stackL: 'Voir où elle en est et comment l’ajouter',
     mat: 'Voir qui l’utilise', pub: 'Figurer parmi les organisations qui l’utilisent',
     qsLink: 'tableau des technologies', qsSentence: 'Le tableau des technologies dit où en est la vôtre.',
     docsT: 'Technologies', docsD: 'Ce que Perf Sentinel prend en charge, technologie par technologie',
@@ -334,11 +334,31 @@ test('no horizontal scroll at 390px on the home page and the guide', async () =>
   }
 });
 
+test('on a phone the chosen profile is in view, and French signs never start a line', async () => {
+  for (const home of ['/', '/fr/']) {
+    for (const profile of ['tech', 'legal', 'proc']) {
+      const { page, close } = await open(`${home}?profile=${profile}`, { viewport: { width: 360, height: 844 } });
+      try {
+        const pill = page.locator('#dc-root [data-persona-bar] [data-active="true"]');
+        await page.waitForFunction(() => {
+          const r = document.querySelector('#dc-root [data-persona-bar] [data-active="true"]')?.getBoundingClientRect();
+          return r && r.width > 0 && r.left >= 0 && r.right <= innerWidth - 20;
+        }, null, { timeout: 5000 }).catch(() => {});
+        const box = await pill.boundingBox();
+        assert.ok(box.x >= 0 && box.x + box.width <= 340, `${home} ${profile}: pill at ${box.x}, ${box.width} wide`);
+        if (home === '/fr/' && profile === 'legal') {
+          assert.doesNotMatch(await page.locator('#dc-root #why').innerText(), / [:?!;](\s|$)/m);
+        }
+      } finally { await close(); }
+    }
+  }
+});
+
 test('the prerendered copies carry the new links', async () => {
   for (const [, t] of LANGS) {
     const raw = async (path) => {
       const html = await (await fetch(server.url + path)).text();
-      return html.slice(html.indexOf('<div id="seo-prerender"'), html.indexOf('<x-dc'));
+      return html.slice(html.indexOf('<div id="seo-prerender"'), html.indexOf('<x-dc')).replaceAll('&nbsp;', '\u00a0');
     };
     const home = await raw(t.home);
     for (const s of [`href="${t.refs}"`, `href="${t.refs}#figurer"`, `href="${t.tech}"`, `href="${CONTRIB}"`, t.who, t.contrib, t.gov, t.stackQ, t.stackL, t.mat, t.pub]) {
