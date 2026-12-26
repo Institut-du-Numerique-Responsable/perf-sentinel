@@ -6,9 +6,9 @@
     "integrity_level": "hash-only",
     "generated_at": "2026-04-05T12:00:00Z",
     "generated_by": "daemon",
-    "perf_sentinel_version": "0.58.1",
+    "perf_sentinel_version": "0.58.2",
     "report_uuid": "00000000-0000-4000-8000-000000000002",
-    "binary_version": "0.58.1"
+    "binary_version": "0.58.2"
   },
   "organisation": {
     "name": "Example SAS",
@@ -58,7 +58,7 @@
   },
   "methodology": {
     "sci_specification": "ISO/IEC 21031:2024",
-    "perf_sentinel_version": "0.58.1",
+    "perf_sentinel_version": "0.58.2",
     "enabled_patterns": [
       "n_plus_one_sql",
       "n_plus_one_http",
@@ -277,7 +277,7 @@
     },
     "period_coverage": 0.91,
     "binary_versions": [
-      "0.58.1"
+      "0.58.2"
     ],
     "runtime_windows_count": 164,
     "fallback_windows_count": 16,
@@ -381,9 +381,9 @@
     }
   ],
   "integrity": {
-    "content_hash": "sha256:d2d5d86a640a7aed52a2ec5d6a3e91e8e1bb69d9b03197e29acc3e4d74980fa8",
-    "binary_hash": "sha256:0e53d7d3555eeea419e231e8f59ec24386b9753f95fb73ff807a661c2098c599",
-    "binary_verification_url": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.58.1",
+    "content_hash": "sha256:f17e35498f138a715f25ebc85121d99ecb0173fbe65af216408612ea9a10a80c",
+    "binary_hash": "sha256:0dc11223eee51952319c24a9e810cfc6466c92649cb496ce66a5666673b613f6",
+    "binary_verification_url": "https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.58.2",
     "trace_integrity_chain": {
       "breaks": 0,
       "breaks_outside_period": 0,

@@ -4,6 +4,10 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+### Changed
+
+- The official public example disclosure, `docs/schemas/examples/example-official-public-G2.json`, moves to perf-sentinel 0.58.2, with the `binary_hash` of the published 0.58.2 `perf-sentinel-linux-amd64` binary and a rebaked `content_hash`. Its figures and bounds do not move.
+
 ## [0.58.2] - 2026-12-26
 
 ### Changed
