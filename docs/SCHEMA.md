@@ -112,7 +112,7 @@ The aggregate carries four optional fields that describe the quality of the sour
 ### Per-service quality fields (0.7.0+)
 
 - `per_service_energy_models` maps each service to the set of energy-model tags observed across the period (`scaphandre_rapl`, `cloud_specpower`, `io_proxy_v3`, etc.). The `+cal` suffix is stripped before insertion. The period-wide `calibration_applied` flag in `methodology.calibration_inputs` carries that information instead.
-- `per_service_measured_ratio` is the per-service mean of the per-window fraction of spans whose energy was resolved by Scaphandre or cloud SPECpower. A value close to `1.0` means the service is fully measured across the period, `0.0` means it relies on proxy fallback. This is a simple arithmetic mean of per-window ratios, not span-weighted: a window with 10 spans and a window with 10000 spans contribute equally to the mean.
+- `per_service_measured_ratio` is the per-service mean of the per-window fraction of spans whose energy was resolved by an energy backend, a power reading or cloud SPECpower. A value close to `1.0` means a backend covered the service across the period, which is a measurement only if `per_service_energy_models` names no `cloud_specpower`. `0.0` means it relies on proxy fallback. This is a simple arithmetic mean of per-window ratios, not span-weighted: a window with 10 spans and a window with 10000 spans contribute equally to the mean.
 
 ### Temporal coverage (v1.2)
 

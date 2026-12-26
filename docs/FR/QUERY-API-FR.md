@@ -458,7 +458,7 @@ l'ensemble complet listé sous **Forme de réponse**.)
 ### GET /api/energy
 
 Santé live des seize backends énergie/intensité (depuis 0.8.8) : les
-cinq sources d'énergie mesurée scrappées (Alumet, Scaphandre, Kepler,
+cinq sources d'énergie scrappées (Alumet, Scaphandre, Kepler,
 Redfish, SPECpower cloud), les deux requêtes CPU d'hôte (`database_cpu`,
 `broker_cpu`) et les neuf API d'intensité temps réel,
 Electricity Maps et les flux des gestionnaires de réseau (RTE éCO2mix,

@@ -1694,7 +1694,7 @@
     ]},
     operational_co2: { t: "Operational CO2", u: METHO_URL + "#energy-per-operation", s: [
       ["What it measures", "The carbon of actually running the workload: energy used times the grid carbon intensity of the resolved region."],
-      ["How it is computed", "Energy is either measured (RAPL via Scaphandre, Kepler or Alumet, BMC via Redfish, or the embedded SPECpower table for cloud instances) or modeled from I/O counts with per-operation coefficients. Intensity comes from the embedded per-region table, hourly profiles, or Electricity Maps live when configured."],
+      ["How it is computed", "Energy is either measured (RAPL via Scaphandre, Kepler or Alumet, BMC via Redfish), modeled from the embedded SPECpower table at the CPU load of a cloud instance, or modeled from I/O counts with per-operation coefficients. Intensity comes from the embedded per-region table, hourly profiles, or Electricity Maps live when configured."],
       ["Why it matters", "The only SCI term a code fix can reduce: the avoidable share lives here."]
     ]},
     embodied_co2: { t: "Embodied CO2", u: METHO_URL + "#background-energy-and-sci-primer", s: [

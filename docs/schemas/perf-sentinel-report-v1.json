@@ -616,7 +616,7 @@
             "minimum": 0,
             "maximum": 1
           },
-          "description": "Per-service mean of the per-window measured-ratio across the period. 1.0 means every span had measured energy across every window; 0.0 means the service fell back to proxy entirely."
+          "description": "Per-service mean of the per-window measured-ratio across the period. 1.0 means an energy backend, a power reading or cloud_specpower (a model, not a measurement), covered every span across every window; 0.0 means the service fell back to proxy entirely."
         },
         "temporal_coverage": {
           "$ref": "#/$defs/TemporalCoverage",
