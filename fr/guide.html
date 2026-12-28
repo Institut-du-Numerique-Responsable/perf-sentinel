@@ -138,7 +138,7 @@
 
 <span style="color:var(--term-comment)"># ou via Docker</span>
 <span style="color:var(--code-cmd);font-weight:600">docker</span> run <span style="color:var(--code-flag)">--rm</span> <span style="color:var(--code-flag)">-p</span> <span style="color:var(--code-num)">4317:4317</span> <span style="color:var(--code-flag)">-p</span> <span style="color:var(--code-num)">4318:4318</span> \
-  <span style="color:var(--code-cmd);font-weight:600">ghcr.io/Institut-du-Numerique-Responsable/perf-sentinel:latest</span> <span style="color:var(--code-sub)">watch</span> <span style="color:var(--code-flag)">--listen-address</span> <span style="color:var(--code-num)">0.0.0.0</span></code></pre>
+  <span style="color:var(--code-cmd);font-weight:600">ghcr.io/institut-du-numerique-responsable/perf-sentinel:latest</span> <span style="color:var(--code-sub)">watch</span> <span style="color:var(--code-flag)">--listen-address</span> <span style="color:var(--code-num)">0.0.0.0</span></code></pre>
         </div>
         <p data-dc-tpl="111" style="margin: 16px 0px 0px; font-size: 14px; color: var(--text-2); max-width: 660px;"><span class="sc-interp">Un chart Helm est publié pour les déploiements Kubernetes. Les images conteneur sont disponibles sur ghcr.io et Docker Hub.</span></p>
       </section>
@@ -412,7 +412,7 @@
               
                 <div data-dc-tpl="177" class="ps-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
                   <div data-dc-tpl="178" style="font-size: 14.5px; font-weight: 600; color: var(--text);"><span class="sc-interp">Divulgation périodique</span></div>
-                  <div data-dc-tpl="179" style="margin-top: 4px; font-size: 13px; color: var(--text-2); line-height: 1.5;"><span class="sc-interp">JSON perf-sentinel-report/v1.8 vérifiable par hash, signable Sigstore.</span></div>
+                  <div data-dc-tpl="179" style="margin-top: 4px; font-size: 13px; color: var(--text-2); line-height: 1.5;"><span class="sc-interp">JSON perf-sentinel-report/v1.9 vérifiable par hash, signable Sigstore.</span></div>
                 </div>
               
                 <div data-dc-tpl="177" class="ps-card" style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
@@ -614,7 +614,7 @@
             </details>
           
         </div>
-      <div data-dc-tpl="264" style="margin: 30px 0px 0px; max-width: 760px;"><p data-dc-tpl="265" style="margin: 0px 0px 10px; font-size: 13.5px; color: var(--text-2); line-height: 1.6;"><span class="sc-interp">Moniteur opérateur live sur un daemon en marche, pour les DevOps / SRE, quatre onglets cyclés par Tab (hints Advisor, mix énergie/carbone, courbes Trends, santé des Scrapers) via <code class="dc-cmd">perf-sentinel query --daemon &lt;URL&gt; monitor</code> :</span></p><figure data-dc-tpl="266" class="ps-media"><button data-dc-tpl="267" type="button" class="ps-media-btn" data-src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/monitor/demo.gif"><span data-dc-tpl="268" class="ps-media-play">▶</span> <span class="sc-interp">Lancer la démo (GIF)</span></button></figure></div>
+      <div data-dc-tpl="264" style="margin: 30px 0px 0px; max-width: 760px;"><p data-dc-tpl="265" style="margin: 0px 0px 10px; font-size: 13.5px; color: var(--text-2); line-height: 1.6;"><span class="sc-interp">Moniteur opérateur live sur un daemon en marche, pour les DevOps / SRE, six onglets cyclés par Tab (hints Advisor, mix énergie/carbone, courbes Trends, santé des Scrapers, Config, Incidents) via <code class="dc-cmd">perf-sentinel query --daemon &lt;URL&gt; monitor</code> :</span></p><figure data-dc-tpl="266" class="ps-media"><button data-dc-tpl="267" type="button" class="ps-media-btn" data-src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/monitor/demo.gif"><span data-dc-tpl="268" class="ps-media-play">▶</span> <span class="sc-interp">Lancer la démo (GIF)</span></button></figure></div>
       <div data-dc-tpl="269" style="margin: 30px 0px 0px; max-width: 760px;"><p data-dc-tpl="270" style="margin: 0px 0px 10px; font-size: 13.5px; color: var(--text-2); line-height: 1.6;"><span class="sc-interp">Deux dashboards Grafana d’exemple sont livrés dans le dépôt. Aucun n’est livré dans le chart Helm. Vous les importez dans le Grafana que vous exploitez déjà. Celui de vue d’ensemble lit les compteurs Prometheus <code class="dc-cmd">/metrics</code>, celui des findings lit l’API de query via le greffon Infinity, et les deux portent un badge <code class="dc-cmd">Compatibility</code> qui signale quand le daemon qui les alimente est plus ancien que ce que leurs panneaux demandent. Une rangée repliée <code class="dc-cmd">History (Hub)</code> lit PerfSentinelHub à la place, sur la plage du sélecteur de temps, là où le tampon du daemon est borné par le volume et ne remonte pas :</span></p><figure data-dc-tpl="272" class="ps-media"><button data-dc-tpl="273" type="button" class="ps-media-btn" data-src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/grafana/overview.png"><span data-dc-tpl="274" class="ps-media-play">▶</span> <span class="sc-interp">Charger le dashboard de vue d’ensemble (PNG)</span></button></figure><figure data-dc-tpl="272" class="ps-media"><button data-dc-tpl="273" type="button" class="ps-media-btn" data-src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/grafana/findings.png"><span data-dc-tpl="274" class="ps-media-play">▶</span> <span class="sc-interp">Charger le dashboard des findings (PNG)</span></button></figure></div> <a data-dc-tpl="275" data-plain="" href="/docs/fr/INTEGRATION" class="scp3" style="display: inline-flex; align-items: center; gap: 7px; margin-top: 18px; font-size: 14px; font-weight: 600; color: var(--accent-strong);"><span data-dc-tpl="276" data-ltext=""><span class="sc-interp">Guide d’intégration complet</span></span><span data-dc-tpl="277" data-arrow=""> →</span></a> </section>
 
       
@@ -1338,7 +1338,7 @@ class Component extends DCLogic {
         qsCcLink: 'the plugin on GitHub',
         inTitle: 'Installation',
         inIntro: 'Pick crates.io, a prebuilt binary, or the container image. Linux binaries target musl, so they are static and run on any distribution, including FROM scratch images. In a CI pipeline, pin an exact version and read the CHANGELOG before each version bump. Finding identities and quality gate figures can move between versions.',
-        inCode: '# from crates.io\ncargo install perf-sentinel --locked\n\n# or a prebuilt binary (Linux amd64/arm64, macOS arm64, Windows amd64)\nchmod +x perf-sentinel-linux-amd64\nsudo mv perf-sentinel-linux-amd64 /usr/local/bin/perf-sentinel\n\n# or via Docker\ndocker run --rm -p 4317:4317 -p 4318:4318 \\\n  ghcr.io/Institut-du-Numerique-Responsable/perf-sentinel:latest watch --listen-address 0.0.0.0',
+        inCode: '# from crates.io\ncargo install perf-sentinel --locked\n\n# or a prebuilt binary (Linux amd64/arm64, macOS arm64, Windows amd64)\nchmod +x perf-sentinel-linux-amd64\nsudo mv perf-sentinel-linux-amd64 /usr/local/bin/perf-sentinel\n\n# or via Docker\ndocker run --rm -p 4317:4317 -p 4318:4318 \\\n  ghcr.io/institut-du-numerique-responsable/perf-sentinel:latest watch --listen-address 0.0.0.0',
         inNote: 'A Helm chart is published for Kubernetes deployments. Container images are available on ghcr.io and Docker Hub.',
         cfTitle: 'Configuration',
         cfIntro: 'Drop a `.perf-sentinel.toml` at the repository root. Thresholds drive the CI gate, and detection tunes how anti-patterns are flagged.',
@@ -1399,7 +1399,7 @@ class Component extends DCLogic {
           { name: 'HTML dashboard', desc: 'Single-file offline report with CSV export.' },
           { name: 'Interactive TUI', desc: 'Analyze, Inspect and Explain in one keyboard drill-down.' },
           { name: 'Live daemon', desc: 'NDJSON findings, Prometheus `/metrics`, `/health` probe, query API.' },
-          { name: 'Periodic disclosure', desc: 'Hash-verifiable perf-sentinel-report/v1.8 JSON, Sigstore-signable.' },
+          { name: 'Periodic disclosure', desc: 'Hash-verifiable perf-sentinel-report/v1.9 JSON, Sigstore-signable.' },
           { name: 'Disclosure PDF', desc: 'PDF/A-3b rendering of a periodic report for readers without tools, with the JSON, the attestation and the bundle attached.' },
           { name: 'Hub export', desc: 'Bounded, coalesced push of live findings, incidents and correlations to PerfSentinelHub, retried on failure. A finding it has to drop is named by the advisor and fires an alert.' },
         ],
@@ -1461,7 +1461,7 @@ class Component extends DCLogic {
         dpGrafana: [
           { label: 'Load the overview dashboard (PNG)', url: 'https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/grafana/overview.png' },
           { label: 'Load the findings dashboard (PNG)', url: 'https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/grafana/findings.png' },
-        ], dpMonitorCap: 'Live operator monitor over a running daemon, for DevOps / SRE, four Tab-cycled tabs (Advisor hints, Energy/carbon mix, Trends charts, Scrapers health) via `perf-sentinel query --daemon <URL> monitor`:',
+        ], dpMonitorCap: 'Live operator monitor over a running daemon, for DevOps / SRE, six Tab-cycled tabs (Advisor hints, Energy/carbon mix, Trends charts, Scrapers health, Config, Incidents) via `perf-sentinel query --daemon <URL> monitor`:',
         dpDiagrams: [
           { label: 'Local dev', url: 'https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/perf-sentinel-local-dev.svg' },
           { label: 'CI/CD', url: 'https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/perf-sentinel-CI.svg' },
@@ -1519,7 +1519,7 @@ class Component extends DCLogic {
         qsCcLink: 'le plugin sur GitHub',
         inTitle: 'Installation',
         inIntro: 'Au choix : crates.io, un binaire pré-construit, ou l\u2019image conteneur. Les binaires Linux ciblent musl : statiques, ils tournent sur n\u2019importe quelle distribution, y compris les images FROM scratch. Dans un pipeline CI, épinglez une version exacte et lisez le CHANGELOG avant chaque changement de version. L’identité des findings et les chiffres du quality gate peuvent bouger d’une version à l’autre.',
-        inCode: '# depuis crates.io\ncargo install perf-sentinel --locked\n\n# ou un binaire pré-construit (Linux amd64/arm64, macOS arm64, Windows amd64)\nchmod +x perf-sentinel-linux-amd64\nsudo mv perf-sentinel-linux-amd64 /usr/local/bin/perf-sentinel\n\n# ou via Docker\ndocker run --rm -p 4317:4317 -p 4318:4318 \\\n  ghcr.io/Institut-du-Numerique-Responsable/perf-sentinel:latest watch --listen-address 0.0.0.0',
+        inCode: '# depuis crates.io\ncargo install perf-sentinel --locked\n\n# ou un binaire pré-construit (Linux amd64/arm64, macOS arm64, Windows amd64)\nchmod +x perf-sentinel-linux-amd64\nsudo mv perf-sentinel-linux-amd64 /usr/local/bin/perf-sentinel\n\n# ou via Docker\ndocker run --rm -p 4317:4317 -p 4318:4318 \\\n  ghcr.io/institut-du-numerique-responsable/perf-sentinel:latest watch --listen-address 0.0.0.0',
         inNote: 'Un chart Helm est publié pour les déploiements Kubernetes. Les images conteneur sont disponibles sur ghcr.io et Docker Hub.',
         cfTitle: 'Configuration',
         cfIntro: 'Déposez un `.perf-sentinel.toml` à la racine du dépôt. Les seuils pilotent le gate CI, et la détection ajuste la façon dont les anti-patterns sont signalés.',
@@ -1580,7 +1580,7 @@ class Component extends DCLogic {
           { name: 'Dashboard HTML', desc: 'Rapport offline en un seul fichier avec export CSV.' },
           { name: 'TUI interactif', desc: 'Analyze, Inspect et Explain en un seul drill-down clavier.' },
           { name: 'Daemon live', desc: 'Findings NDJSON, `/metrics` Prometheus, sonde `/health`, API de query.' },
-          { name: 'Divulgation périodique', desc: 'JSON perf-sentinel-report/v1.8 vérifiable par hash, signable Sigstore.' },
+          { name: 'Divulgation périodique', desc: 'JSON perf-sentinel-report/v1.9 vérifiable par hash, signable Sigstore.' },
           { name: 'PDF de divulgation', desc: 'Rendu PDF/A-3b d’un rapport périodique pour les lecteurs sans outil, avec le JSON, l’attestation et le bundle en pièces jointes.' },
           { name: 'Export Hub', desc: 'Push borné et fusionné des findings live, des incidents et des corrélations vers PerfSentinelHub, rejoué en cas d’échec. Un finding qu’il doit abandonner est signalé par le conseiller et déclenche une alerte.' },
         ],
@@ -1642,7 +1642,7 @@ class Component extends DCLogic {
         dpGrafana: [
           { label: 'Charger le dashboard de vue d\u2019ensemble (PNG)', url: 'https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/grafana/overview.png' },
           { label: 'Charger le dashboard des findings (PNG)', url: 'https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/img/grafana/findings.png' },
-        ], dpMonitorCap: 'Moniteur opérateur live sur un daemon en marche, pour les DevOps / SRE, quatre onglets cyclés par Tab (hints Advisor, mix énergie/carbone, courbes Trends, santé des Scrapers) via `perf-sentinel query --daemon <URL> monitor` :',
+        ], dpMonitorCap: 'Moniteur opérateur live sur un daemon en marche, pour les DevOps / SRE, six onglets cyclés par Tab (hints Advisor, mix énergie/carbone, courbes Trends, santé des Scrapers, Config, Incidents) via `perf-sentinel query --daemon <URL> monitor` :',
         dpDiagrams: [
           { label: 'Dev local', url: 'https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/perf-sentinel-local-dev.svg' },
           { label: 'CI/CD', url: 'https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel-simulation-lab/main/docs/diagrams/svg/perf-sentinel-CI.svg' },
