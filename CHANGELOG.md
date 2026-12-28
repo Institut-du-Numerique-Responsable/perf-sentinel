@@ -13,7 +13,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ### Fixed
 
-- The docs promised more than the cross-trace correlation test delivers. When an endpoint fires in bursts, the daemon can count a burst finding by finding, because it hands over each eviction tick sorted by trace id. The p-value can then be too small and `fdr_alpha` no longer bounds the rate of false pairs, whatever `fdr_method`. LIMITATIONS and design 04 now say so, with two other cases: a source locked on the end of its 30 s strata, and periodic findings. The code does not change, and correlation stays off by default.
+- The docs promised more than the cross-trace correlation test delivers. When an endpoint fires in bursts, or steadily with less than `lag_threshold_ms` between findings, the daemon can count each finding as a source, because it hands over each eviction tick sorted by trace id. The p-value can then be too small and `fdr_alpha` no longer bounds the rate of false pairs, whatever `fdr_method`. LIMITATIONS and design 04 now say so, with three other cases: a source locked on the end of its 30 s strata, more than 200 counted sources, and periodic findings. The code does not change, and correlation stays off by default.
 - The docs no longer call ×3.3 (Guan et al. 2023) the largest RAPL-to-wall gap observed. Three sources already cited give more: up to ×8.0 with the fans at full speed (Hackenberg et al. 2015), ×7.0 with eight idle GPUs (Jay et al. 2023), and about ×5 for the package alone on a workstation near rest (Khan et al. 2018). The RAPL factor leaves them out and keeps its value, ÷1.5 and ×3.5, so on such machines the wall energy can sit above the high bound.
 
 ## [0.58.2] - 2026-12-26

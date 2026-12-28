@@ -54,7 +54,7 @@ pub struct EcaOutcome {
 }
 
 /// How the false discovery rate is controlled across the tested pairs. Both
-/// methods need p-values that do not err low, which bursts of sources counted
+/// methods need p-values that do not err low, which close sources counted
 /// out of order break.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -124,8 +124,8 @@ pub fn eca_test(strata: &[Stratum], lag_ms: u64, observed: u32) -> EcaOutcome {
         .sum();
     // More sources than fit `lag_ms` apart, so two windows overlap. Only a flag:
     // p does not change, and fewer sources can overlap unseen. Not Donges Eq. 17
-    // (sources spaced much more widely): sources `lag_ms` apart have disjoint
-    // windows, and the tail then errs high without it. Exceptions in design 04.
+    // (sources spaced much more widely): windows `lag_ms` apart share 1 ms at
+    // most, and the tail then errs high without it. Exceptions in design 04.
     let overlap = strata
         .iter()
         .any(|s| s.sources >= 2 && u64::from(s.sources - 1).saturating_mul(lag_ms) >= s.width_ms);
