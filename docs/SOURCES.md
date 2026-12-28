@@ -428,8 +428,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** G. J. Miller, K. Novan, A. Jenn, "Hourly accounting of carbon emissions from electricity consumption", Environmental Research Letters 17(4), art. 044073, 2022. doi:10.1088/1748-9326/ac6147
 - **Status:** peer-reviewed journal
-- **Read:** abstract only, checked 2026-12.
-- **Establishes:** Against hourly accounting, annual-average accounting "can over- or under-estimate carbon inventories as much as 35%" in certain settings, with effectively no bias in others, and monthly averages do not substantially reduce the bias.
+- **Read:** full text of the publisher's web page (CC BY 4.0), checked 2026-12.
+- **Not read:** the supplementary information, and the figures beyond their captions.
+- **Establishes:** Against hourly accounting, annual-average accounting "can over- or under-estimate carbon inventories as much as 35%" in certain settings, with effectively no bias in others (abstract). In most cases, monthly averages do not substantially reduce the bias (abstract).
 - **Used in Perf Sentinel for:** `K_I_REAL_TIME`, `K_I_HOURLY_PROFILE` and `K_I_ANNUAL_TABLE` in `score/uncertainty.rs`, [LIMITATIONS.md, hourly carbon profiles](LIMITATIONS.md#hourly-carbon-profiles), [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19).
 - **Does not support:** the gain of the embedded average daily profiles (an analogy, as the docs say), the region behind the 35 %.
 
@@ -437,8 +438,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** B. Tranberg, O. Corradi, B. Lajoie, T. Gibon, I. Staffell, G. B. Andresen, "Real-time carbon accounting method for the European electricity markets", Energy Strategy Reviews 26, art. 100367, 2019. doi:10.1016/j.esr.2019.100367 (preprint arXiv:1812.06679).
 - **Status:** peer-reviewed journal
-- **Read:** full text of the preprint and its supplementary material, checked 2026-12.
-- **Establishes:** Hourly flow tracing over European areas in 2017 finds substantial differences between production and consumption intensities, up to about x1.8 for one country (Austria, 136 against 248 kgCO2eq/MWh, supplementary table 4). In the same table the two annual averages stay within 10 % of each other in Spain (340 against 327), Finland (191 against 174), France (76 against 82) and Hungary (439 against 447).
+- **Read:** full text of the preprint (arXiv v3) and its supplementary material, checked 2026-12.
+- **Not read:** the version published in Energy Strategy Reviews.
+- **Establishes:** Hourly flow tracing over European areas in 2017 finds substantial differences between production and consumption intensities (abstract), up to about x1.8 for one country (Austria, 136 against 248 kgCO2eq/MWh, supplementary table 4, p. 14). In the same table the two annual averages stay within 10 % of each other in Spain (340 against 327), Finland (191 against 174), France (76 against 82) and Hungary (439 against 447) (supplementary table 4, p. 14).
 - **Used in Perf Sentinel for:** `K_I_REAL_TIME` and `K_I_ANNUAL_TABLE` in `score/uncertainty.rs`, and the gap the latter states it does not cover, [METHODOLOGY.md, operational CO2](METHODOLOGY.md#operational-co2), [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19).
 - **Does not support:** a bound on the difference between Ember and Electricity Maps values.
 
@@ -446,8 +448,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** Ember, yearly electricity data, global generation release (one row per country, year and source), CC BY 4.0. https://ember-energy.org/data/
 - **Status:** dataset
-- **Read:** via `scripts/refresh-carbon-data.py`, the emissions intensity of each country's "Total generation" row, refreshed 2026-12-09.
-- **Establishes:** Generation-based emissions intensity of electricity (gCO2e/kWh) per country, latest year per country.
+- **Read:** via `scripts/refresh-carbon-data.py`, refreshed 2026-12-09, with Ember's [methodology](https://files.ember-energy.org/public-downloads/ember_electricity_data_methodology.pdf), checked 2026-12.
+- **Parts read:** the columns `ISO 3 code`, `Year`, `Electricity source` and `Emissions intensity (gCO2e/kWh)`, and the methodology on emissions (p. 15 and 16).
+- **Not read:** the other columns, and the rest of the methodology, country notes included.
+- **Establishes:** Emissions intensity of electricity (gCO2e/kWh) per country, latest year per country (columns `Emissions intensity (gCO2e/kWh)` and `Year`, row "Total generation"), generation-based: generation multiplied by emissions factors (methodology, p. 15). The figures "aim to include full lifecycle emissions" (methodology, p. 15).
 - **Used in Perf Sentinel for:** the nationally gridded rows of the annual table (`score/carbon_data.rs`, `CARBON_TABLE_VINTAGE` = `ember-2025`) and the levels of the hourly profiles, [METHODOLOGY.md, operational CO2](METHODOLOGY.md#operational-co2), [design 05, carbon intensity data](design/05-GREENOPS-AND-CARBON.md#carbon-intensity-data).
 - **Does not support:** subnational grids, a consumption-based intensity.
 
@@ -455,24 +459,30 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** Electricity Maps, yearly and hourly carbon intensity data per zone, consumption-based. https://portal.electricitymaps.com/datasets
 - **Status:** dataset
-- **Read:** page checked 2026-12, the dataset portal. The levels embedded in Perf Sentinel were not re-derived from it.
-- **Establishes:** Consumption-based carbon intensity per grid zone, yearly and hourly.
+- **Read:** page checked 2026-12, through an [archived copy](https://web.archive.org/web/20251013155038/https://portal.electricitymaps.com/datasets?zone=US) of the dataset portal (13 October 2025), the [help center article](https://help.electricitymaps.com/en/articles/13169264-datasets-and-csv-downloads) on datasets and the [methodology](https://www.electricitymaps.com/data/methodology). The portal address now leads to the live map, and the files are kept for academic users and Scope 2 accounting.
+- **Parts read:** the list of files on the archived portal page, the help center article, and part I of the methodology.
+- **Not read:** the files themselves, which need an account. The levels embedded in Perf Sentinel were not re-derived from them.
+- **Establishes:** Consumption-based carbon intensity (methodology, under "I. Foundational Methodological Choices") per grid zone (help center article, under "What CSV datasets include"), yearly and hourly (archived portal page, under "Datasets").
 - **Used in Perf Sentinel for:** the subnational rows of `MANUAL_CARBON_ROWS` in `score/carbon.rs` and the levels to which some hourly profiles are rescaled (`score/carbon_profiles.rs`: France, Germany, Brazil), [LIMITATIONS.md, hourly carbon profiles](LIMITATIONS.md#hourly-carbon-profiles).
 
 ### Electricity Maps API
 
 - **Citation:** Electricity Maps API, live carbon intensity per zone, `lifecycle` or `direct` emission factor. https://app.electricitymaps.com/developer-hub/api/reference
 - **Status:** dataset
-- **Read:** via the client in `score/electricity_maps/`, checked 2026-12.
-- **Establishes:** Live carbon intensity per zone, with either a lifecycle factor or a direct, combustion-only one.
+- **Read:** via the client in `score/electricity_maps/`, with the [API documentation](https://app.electricitymaps.com/docs), opened in a browser, checked 2026-12. The client calls version 4 of the API, and the documentation describes version 5.
+- **Parts read:** the fields `carbonIntensity`, `isEstimated` and `estimationMethod`, and the documentation pages on emission factors and on the migration from v4.
+- **Not read:** the other endpoints of the API.
+- **Establishes:** Live carbon intensity per zone (field `carbonIntensity`), with either a lifecycle factor or a direct one, which counts only the emissions "released directly from the operation of the power plant (like burning fuel)" (under "Emission factors").
 - **Used in Perf Sentinel for:** the `real_time` intensity source when `[green.electricity_maps]` is configured, [CONFIGURATION.md](CONFIGURATION.md), [design 05](design/05-GREENOPS-AND-CARBON.md#electricity-maps-real-time-intensity-integration), [METHODOLOGY.md](METHODOLOGY.md#background-energy-and-sci-primer).
 
 ### ENTSO-E Transparency Platform
 
 - **Citation:** ENTSO-E Transparency Platform, hourly generation per European bidding zone, fed by the transmission system operators (EirGrid, TenneT, Svenska kraftnät, Elia, Fingrid, Terna, REE, PSE, Statnett and others). https://transparency.entsoe.eu/
 - **Status:** dataset
-- **Read:** page checked 2026-12, the platform is reachable. The profile shapes embedded in Perf Sentinel were not re-derived from it.
-- **Establishes:** Hourly generation by production type for the European bidding zones.
+- **Read:** page checked 2026-12, the platform's [description of generation per production type](https://transparencyplatform.zendesk.com/hc/en-us/articles/16648290299284-Actual-Generation-per-Production-Type-16-1-B-C), opened in a browser.
+- **Parts read:** the descriptions of the generation published under articles 16.1.b and 16.1.c.
+- **Not read:** the data itself. The profile shapes embedded in Perf Sentinel were not re-derived from it.
+- **Establishes:** Net generation by production type and per market time unit, estimated where it is not known (under "Aggregated generation per type"), given for each bidding zone in the case of wind and solar power (under "Actual wind and solar power generation").
 - **Used in Perf Sentinel for:** the shapes of the European hourly profiles, 2022 to 2024 (`score/carbon_profiles.rs`, including the per-operator credits of the flat-year European profiles), [LIMITATIONS.md, hourly carbon profiles](LIMITATIONS.md#hourly-carbon-profiles), [design 05, hourly profiles](design/05-GREENOPS-AND-CARBON.md#hourly-carbon-intensity-profiles).
 - **Does not support:** measured shapes of the current year (the profiles are static averages).
 
@@ -480,96 +490,120 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** U.S. Energy Information Administration, Open Data API, hourly generation by fuel type per balancing authority (PJM, MISO, CAISO, BPA and others). https://www.eia.gov/opendata/
 - **Status:** dataset
-- **Read:** page checked 2026-12, the portal is reachable. The profile shapes embedded in Perf Sentinel were not re-derived from it.
-- **Establishes:** Hourly generation by fuel type for U.S. balancing authorities.
+- **Read:** page checked 2026-12, the open data portal and its page [About the EIA-930 data](https://www.eia.gov/electricity/930-content/about.html), opened in a browser.
+- **Parts read:** the data elements, their descriptions, the time reporting and the file descriptions of the EIA-930 page.
+- **Not read:** the API itself, which needs a key. The profile shapes embedded in Perf Sentinel were not re-derived from it.
+- **Establishes:** Hourly generation by fuel type for U.S. balancing authorities (under "Downloadable .csv files"), limited to the generating units that an authority manages or can see (under "Net generation and net generation by energy source").
 - **Used in Perf Sentinel for:** the U.S. hourly profiles (`us-east-1`, `us-east-2`, `us-west-1`, `us-west-2` in `score/carbon_profiles.rs`), [LIMITATIONS.md, hourly carbon profiles](LIMITATIONS.md#hourly-carbon-profiles).
 
 ### AEMO and OpenNEM
 
 - **Citation:** Australian Energy Market Operator, National Electricity Market 5-minute generation data, read through OpenNEM (now Open Electricity). https://openelectricity.org.au/
 - **Status:** dataset
-- **Read:** page checked 2026-12, the site is reachable. The profile shape embedded in Perf Sentinel was not re-derived from it.
-- **Establishes:** Generation data of the National Electricity Market at 5-minute steps.
+- **Read:** page checked 2026-12, the site's about page and the [networks guide](https://docs.openelectricity.org.au/guides/networks) of its documentation.
+- **Parts read:** the description of the National Electricity Market in the networks guide, and the mission text of the about page.
+- **Not read:** the data itself. The profile shape embedded in Perf Sentinel was not re-derived from it.
+- **Establishes:** Generation data of the National Electricity Market at 5-minute steps (under "Primary Networks").
 - **Used in Perf Sentinel for:** the Sydney (`ap-southeast-2`) hourly profile in `score/carbon_profiles.rs`, [RELEASE-PROCEDURE.md](RELEASE-PROCEDURE.md).
 
 ### NESO Carbon Intensity API
 
 - **Citation:** National Energy System Operator (formerly National Grid ESO), Carbon Intensity API for Great Britain, CC BY 4.0 and API terms. https://api.carbonintensity.org.uk
 - **Status:** dataset
-- **Read:** via the feed client `score/grid_feed/neso.rs` and its documentation in CONFIGURATION.md, endpoint checked 2026-12.
-- **Establishes:** Half-hourly direct CO2 intensity of electricity consumed in Great Britain, imports included.
+- **Read:** via the feed client `score/grid_feed/neso.rs`, with NESO's [forecast methodology](https://www.neso.energy/data-portal/national-carbon-intensity-forecast/national_carbon_intensity_forecast_methodology) (issue of May 2024), checked 2026-12.
+- **Parts read:** the fields `from`, `intensity.actual` and `intensity.forecast`, and the whole methodology (3 pages).
+- **Not read:** the regional and statistics endpoints of the API.
+- **Establishes:** Half-hourly direct CO2 intensity of electricity consumed in Great Britain, imports included, upstream emissions left out (methodology, p. 1). Biomass counts at 120 gCO2/kWh (methodology, table 1, p. 2), a value reported as 120 ± 120 under 'consumption-based' accounting (methodology, note i, p. 3).
 - **Used in Perf Sentinel for:** the shape of the UK (`eu-west-2`) hourly profile and the live `real_time` rows tagged `neso`, [ENERGY.md, sources](ENERGY.md#sources), [CONFIGURATION.md](CONFIGURATION.md), [design 05, hourly profiles](design/05-GREENOPS-AND-CARBON.md#hourly-carbon-intensity-profiles).
 
 ### Fraunhofer ISE Energy-Charts
 
 - **Citation:** Fraunhofer Institute for Solar Energy Systems ISE, Energy-Charts. https://www.energy-charts.info/
 - **Status:** dataset
-- **Read:** page checked 2026-12, the site is reachable. The profile shape embedded in Perf Sentinel was not re-derived from it.
-- **Establishes:** Public electricity generation and emission data for Germany.
+- **Read:** page checked 2026-12, the [API documentation](https://api.energy-charts.info/) and the [CO2 emissions chart](https://www.energy-charts.info/charts/co2_emissions/chart.htm?l=en&c=DE), opened in a browser.
+- **Parts read:** the description of the public power endpoint, and the title, source and yearly values of the emissions chart.
+- **Not read:** the other charts and endpoints. The profile shape embedded in Perf Sentinel was not re-derived from them.
+- **Establishes:** Public electricity generation per production type (API documentation, under "Public Power") and emission data for Germany, these from the Umweltbundesamt (under "Carbon dioxide emissions from electricity generation in Germany").
 - **Used in Perf Sentinel for:** the shape of the Germany (`eu-central-1`) hourly profile, [design 05, hourly profiles](design/05-GREENOPS-AND-CARBON.md#hourly-carbon-intensity-profiles).
 
 ### RTE éCO2mix
 
 - **Citation:** RTE, éCO2mix national real-time data (`eco2mix-national-tr`) on the ODRÉ open data platform, Licence Ouverte v2.0. https://odre.opendatasoft.com/
 - **Status:** dataset
-- **Read:** via the feed client `score/grid_feed/rte.rs` and its documentation in CONFIGURATION.md, endpoint checked 2026-12.
-- **Establishes:** Direct emissions of French electricity production at 15-minute steps, imports excluded.
+- **Read:** via the feed client `score/grid_feed/rte.rs`, with the dataset's description on ODRÉ and [RTE's page on CO2 per kWh](https://www.rte-france.com/donnees-publications/eco2mix-donnees-temps-reel/emissions-co2-par-kwh-produit-france), checked 2026-12.
+- **Parts read:** the fields `taux_co2` and `date_heure`, the dataset's description, and the method text of RTE's page.
+- **Not read:** the other fields of the dataset.
+- **Establishes:** Direct emissions of French electricity production at 15-minute steps (field `taux_co2`, and the dataset's description), from combustion in thermal plants only, imports excluded (RTE's page, under "Emissions de gaz à effet de serre liées à la production d'électricité en France").
 - **Used in Perf Sentinel for:** the shape of the France (`eu-west-3`) hourly profile and the live `real_time` rows tagged `rte_eco2mix`, [ENERGY.md, sources](ENERGY.md#sources), [CONFIGURATION.md](CONFIGURATION.md).
 
 ### Fingrid open data
 
 - **Citation:** Fingrid, open data datasets 265 (consumption) and 266 (production) of Finland, CC BY 4.0. https://data.fingrid.fi/
 - **Status:** dataset
-- **Read:** via the feed client `score/grid_feed/fingrid.rs` and its documentation in CONFIGURATION.md, dataset pages checked 2026-12.
-- **Establishes:** Direct emission factors of Finnish electricity production or consumption at 3-minute steps.
+- **Read:** via the feed client `score/grid_feed/fingrid.rs`, with the pages of datasets 265 and 266 and Fingrid's [method page](https://www.fingrid.fi/en/electricity-market-information/real-time-co2-emissions-estimate/), checked 2026-12.
+- **Parts read:** the fields `startTime` and `value`, the pages of datasets 265 and 266, and the text and table 2 of the method page.
+- **Not read:** the other datasets, and the history of coefficients in table 1 of the method page.
+- **Establishes:** Direct emission factors of Finnish electricity production or consumption at 3-minute steps (row "Data period" of both dataset pages), the life cycle of plants and infrastructure being left out (method page, under "Real-time CO2 emissions estimate"). In consumption, imports count at country coefficients updated once a year (method page, under "Real-time CO2 emissions estimate").
 - **Used in Perf Sentinel for:** the live `real_time` rows tagged `fingrid`, [ENERGY.md, sources](ENERGY.md#sources), [CONFIGURATION.md](CONFIGURATION.md).
 
 ### Energinet Energi Data Service
 
 - **Citation:** Energinet, Energi Data Service, dataset `CO2Emis`, Denmark `DK1` and `DK2`, CC BY 4.0. https://api.energidataservice.dk
 - **Status:** dataset
-- **Read:** via the feed client `score/grid_feed/energinet.rs` and its documentation in CONFIGURATION.md, endpoint checked 2026-12.
-- **Establishes:** Direct CO2 per kWh consumed in Denmark at 5-minute steps, imports included.
+- **Read:** via the feed client `score/grid_feed/energinet.rs`, with the dataset's description and Energinet's [declaration for 2023](https://www.energinet.dk/media/tsfjn5hj/24_06569-4-miljodeklaration-2023-arsgennemnsnit.pdf) (in Danish), checked 2026-12.
+- **Parts read:** the columns `Minutes5UTC`, `PriceArea` and `CO2Emission`, the dataset's description, and page 4 of the declaration for 2023.
+- **Not read:** the rest of the declaration, and the other datasets.
+- **Establishes:** CO2 per kWh consumed in Denmark at 5-minute steps, imports included (dataset's description, under "CO2 Emission"). It is direct: the declarations this description refers to count only combustion, not fuel transport or the building and disposal of plants (declaration for 2023, p. 4).
 - **Used in Perf Sentinel for:** the live `real_time` rows tagged `energinet`, [ENERGY.md, sources](ENERGY.md#sources), [CONFIGURATION.md](CONFIGURATION.md).
 
 ### REE e·sios
 
 - **Citation:** Red Eléctrica (REE), e·sios, indicator 10355, mainland Spain, under the e·sios legal notice. https://api.esios.ree.es
 - **Status:** dataset
-- **Read:** via the feed client `score/grid_feed/esios.rs` and its documentation in CONFIGURATION.md, endpoint checked 2026-12.
-- **Establishes:** Direct CO2 of peninsular Spanish generation at 5-minute steps, imports excluded.
+- **Read:** via the feed client `score/grid_feed/esios.rs`, with the indicator's page on e·sios, opened in a browser, and REE's [note on CO2 emissions](https://api.esios.ree.es/documents/580/download?locale=es) (March 2021, in Spanish), checked 2026-12.
+- **Parts read:** the fields `value`, `datetime_utc` and `geo_id`, the information box of the indicator, and REE's note, which does not name the indicator.
+- **Not read:** the other indicators.
+- **Establishes:** CO2 of peninsular Spanish generation (field `geo_id`) at 5-minute steps (under "CO2 ASOCIADO GENERACIÓN T.REAL"). REE's emission factors count direct emissions only (note, annex I, p. 5), and leave out the emissions of imported energy (note, annex I, p. 8).
 - **Used in Perf Sentinel for:** the live `real_time` rows tagged `ree_esios`, [ENERGY.md, sources](ENERGY.md#sources), [CONFIGURATION.md](CONFIGURATION.md).
 
 ### Open Electricity
 
 - **Citation:** Open Electricity (The Superpower Institute), API v4, Australian NEM regions and WEM, CC BY-NC 4.0. https://openelectricity.org.au/
 - **Status:** dataset
-- **Read:** via the feed client `score/grid_feed/open_electricity.rs` and its documentation in CONFIGURATION.md, checked 2026-12.
-- **Establishes:** Direct emissions over regional generation in Australia at 5-minute steps, rooftop solar included, imports excluded.
+- **Read:** via the feed client `score/grid_feed/open_electricity.rs`, with the [emissions](https://docs.openelectricity.org.au/guides/emissions) and [networks](https://docs.openelectricity.org.au/guides/networks) guides, checked 2026-12.
+- **Parts read:** the metrics `energy` and `emissions` by `region` and `fueltech`, and the emissions and networks guides.
+- **Not read:** the market and facility endpoints.
+- **Establishes:** Direct emissions, "Scope 1", without life cycle or fuel extraction (emissions guide, under "Scope Limitations"), over regional generation in Australia, imports excluded (emissions guide, under "Interconnector Flows"), at 5-minute steps (networks guide, under "Primary Networks"). Rooftop solar is included (field `solar_rooftop`), from a source at 30-minute steps (networks guide, under "Secondary Networks").
 - **Used in Perf Sentinel for:** the live `real_time` rows tagged `open_electricity`, [ENERGY.md, sources](ENERGY.md#sources), [CONFIGURATION.md](CONFIGURATION.md).
 
 ### MAVIR
 
 - **Citation:** MAVIR (Hungarian transmission system operator), chart 1000687 export, no open licence. https://rtdwweb.mavir.hu/
 - **Status:** dataset
-- **Read:** via the feed client `score/grid_feed/mavir.rs` and its documentation in CONFIGURATION.md, checked 2026-12.
-- **Establishes:** Direct CO2 of Hungarian domestic power plants per gross domestic generation at 15-minute steps, imports excluded.
+- **Read:** via the feed client `score/grid_feed/mavir.rs`, with the Hungarian and English exports of the chart, checked 2026-12. The operator's website asks robots not to read it, so its pages were not opened.
+- **Parts read:** the column titles of both exports, and the time and measured-ratio columns that the client reads.
+- **Not read:** the operator's website, and its method, which the export does not give.
+- **Establishes:** Greenhouse gases emitted by Hungarian power producers per gross domestic generation at 15-minute steps, without household and prosumer solar (column "Measured ratio of greenhouse gas emission in gross domestic production - w/o HSPP and Prosumer PV generation"). That these emissions are direct, with imports excluded, is not documented in the export (passage not located, checked 2026-12).
 - **Used in Perf Sentinel for:** the live `real_time` rows tagged `mavir`, [ENERGY.md, sources](ENERGY.md#sources), [CONFIGURATION.md](CONFIGURATION.md).
 
 ### em6
 
 - **Citation:** em6 (Energy Market Services, Transpower), current carbon intensity, New Zealand, all rights reserved. https://api.em6.co.nz/ords/em6/data_api
 - **Status:** dataset
-- **Read:** via the feed client `score/grid_feed/em6.rs` and its documentation in CONFIGURATION.md, endpoint checked 2026-12.
-- **Establishes:** Direct CO2 of grid-connected generation in New Zealand at 30-minute steps.
+- **Read:** via the feed client `score/grid_feed/em6.rs`, with the operator's [carbon methodology](https://web.archive.org/web/20260208071130/https://www.ems.co.nz/documents/817/em6_carbon_intensity_1.6.pdf) (version 1.6, November 2025, copy archived on 8 February 2026), checked 2026-12. The operator's site answers HTTP 403.
+- **Parts read:** the fields `timestamp` and `nz_carbon_gkwh`, and the methodology up to its API examples.
+- **Not read:** the other em6 feeds.
+- **Establishes:** Direct CO2 of electricity generation in New Zealand, from emission factors given only to the units that produce CO2 (methodology, under "Methodology"), at 30-minute steps (field `timestamp`). It covers grid-connected generation, embedded generation not being visible (methodology, under "Limitations"), without battery discharge (methodology, under "Batteries").
 - **Used in Perf Sentinel for:** the live `real_time` rows tagged `em6`, [ENERGY.md, sources](ENERGY.md#sources), [CONFIGURATION.md](CONFIGURATION.md).
 
 ### Uptime Institute 2024
 
 - **Citation:** Uptime Institute, *Global Data Center Survey 2024*, and Uptime Institute Journal, "Large data centers are mostly more efficient, analysis confirms", 7 February 2024.
 - **Status:** industry report
-- **Read:** some sections, PUE section of the survey and full text of the journal post, checked 2026-12.
-- **Establishes:** The 2024 survey gives an industry average PUE of 1.56 (n = 526) and publishes means only, no dispersion. The journal post gives 1.58 for 2023 and a capacity-weighted figure of 1.47, on 2023 data.
+- **Read:** some sections, survey PDF with page numbers and the journal post on its web page, checked 2026-12.
+- **Parts read:** pages 7 to 9 and figure 2 of the survey, its other mentions of PUE, and the whole journal post.
+- **Not read:** the rest of the survey.
+- **Establishes:** The 2024 survey gives an industry average PUE of 1.56 (p. 7), over the largest data center of each respondent (n = 526, figure 2, p. 8), and publishes means only, no dispersion (all parts read). The journal post gives 1.58 for 2023, weighted per respondent, and a capacity-weighted figure of 1.47, on 2023 data (under "Influence of larger sites on PUE").
 - **Used in Perf Sentinel for:** `K_PUE_GENERIC` in `score/uncertainty.rs`, [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19), [design 05, PUE values](design/05-GREENOPS-AND-CARBON.md#pue-values).
 - **Does not support:** a spread around the average PUE.
 
@@ -577,8 +611,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** D. Donnellan, A. Lawrence, D. Bizo, O. Rogers, P. Judge, J. Davis, M. Smolaks, R. Weinschenk, *Uptime Institute Global Data Center Survey 2025*, UII Keynote Report 180, July 2025.
 - **Status:** industry report
-- **Read:** some sections, PUE section (p. 7 and 8, figure 2), checked 2026-12.
-- **Establishes:** Respondents' annual PUE had a weighted average of 1.54 in 2025 (n = 681), after 1.58 in 2023 and 1.56 in 2024, the sixth year the figure barely moved.
+- **Read:** some sections, survey PDF with page numbers, checked 2026-12.
+- **Parts read:** the PUE section, p. 7 and 8, with figure 2.
+- **Not read:** the rest of the survey.
+- **Establishes:** Respondents' annual PUE had a weighted average of 1.54 in 2025 (p. 7, and n = 681, figure 2), after 1.58 in 2023 and 1.56 in 2024 (figure 2), the sixth year the figure barely moved (p. 7).
 - **Used in Perf Sentinel for:** `GENERIC_PUE` = 1.5 in `score/carbon.rs`, [design 05, PUE values](design/05-GREENOPS-AND-CARBON.md#pue-values).
 
 ### Google 2026
@@ -586,7 +622,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** Google, "Data center efficiency". https://datacenters.google/efficiency/
 - **Status:** industry report
 - **Read:** full text of the page, checked 2026-12.
-- **Establishes:** A fleet trailing-twelve-month PUE of 1.09 at Q4 2024 and at Q2 2026, with campuses from 1.04 to 1.15 at Q2 2026.
+- **Establishes:** A fleet trailing-twelve-month PUE of 1.09 at Q4 2024 (under "2024 PUE Yearly Report") and at Q2 2026, with campuses from 1.04 to 1.15 at Q2 2026, among those with at least twelve months of data (under "2026 PUE Yearly Report").
 - **Used in Perf Sentinel for:** the GCP PUE of 1.09 in `Provider::pue` (`score/carbon.rs`), `K_PUE_PROVIDER` in `score/uncertainty.rs`, [design 05, PUE values](design/05-GREENOPS-AND-CARBON.md#pue-values).
 - **Does not support:** the spread of other providers (extended to them by analogy).
 
@@ -595,15 +631,17 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** Amazon, "AWS Cloud" sustainability page. https://sustainability.aboutamazon.com/products-services/aws-cloud
 - **Status:** industry report
 - **Read:** page checked 2026-12.
-- **Establishes:** A global average PUE of 1.15 for 2024 and 1.14 for 2025.
+- **Parts read:** the text under "Power usage effectiveness", and the global and geographic rows of the table "AWS PUE and WUE".
+- **Not read:** the rest of the page, and the PUE methodology it refers to.
+- **Establishes:** A global average PUE of 1.15 for 2024 and 1.14 for 2025 (under "Power usage effectiveness", and row "Global" of the table).
 - **Used in Perf Sentinel for:** the AWS PUE of 1.15 in `Provider::pue` (`score/carbon.rs`), [design 05, PUE values](design/05-GREENOPS-AND-CARBON.md#pue-values).
 
 ### Microsoft 2025
 
 - **Citation:** Microsoft, "Datacenter efficiency". https://datacenters.microsoft.com/sustainability/efficiency/
 - **Status:** industry report
-- **Read:** page checked 2026-12.
-- **Establishes:** A global PUE of 1.17 for FY25 (July 2024 to June 2025) and 1.16 for FY24, over datacenters that Microsoft fully owns and controls.
+- **Read:** full text of the page, opened in a browser, checked 2026-12. The site answers HTTP 403 to automated fetches.
+- **Establishes:** A global PUE of 1.17 for FY25 (July 2024 to June 2025) and 1.16 for FY24 (row "Global"), over datacenters that Microsoft fully owns and controls and that had been operational for 12 months (under "What is WUE?", in the notes to the table).
 - **Used in Perf Sentinel for:** the Azure PUE of 1.17 in `Provider::pue` (`score/carbon.rs`), [design 05, PUE values](design/05-GREENOPS-AND-CARBON.md#pue-values).
 
 ### OVHcloud 2025
@@ -611,15 +649,17 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** OVHcloud, "PUE, WUE, REF values, Fiscal Year 2025". https://www.ovhcloud.com/sites/default/files/external_files/kpis_fy25.pdf
 - **Status:** industry report
 - **Read:** full text, checked 2026-12.
-- **Establishes:** A group PUE of 1.24 for FY25, with datacenters from 1.19 (Strasbourg, Erith, Limburg) to 1.36 (Vint Hill).
+- **Establishes:** A group PUE of 1.24 for FY25 (row "OVH Group"), with datacenters from 1.19 (Strasbourg, Erith, Limburg) to 1.36 (Vint Hill) (column "PUE").
 - **Used in Perf Sentinel for:** the OVHcloud PUE of 1.24 in `Provider::pue` (`score/carbon.rs`), [design 05, PUE values](design/05-GREENOPS-AND-CARBON.md#pue-values).
 
 ### Scaleway 2025
 
 - **Citation:** Scaleway, *Impact Report 2025*. https://www-uploads.scaleway.com/Impact_Report2025_22ee3a8232.pdf
 - **Status:** industry report
-- **Read:** some sections, PUE pages, checked 2026-12.
-- **Establishes:** An average PUE of 1.375 in 2024 over ten datacenters (four in France, three in the Netherlands, three in Poland), from 1.24 (WAW2) to 1.50 (WAW1, WAW3).
+- **Read:** some sections, PDF with page numbers, checked 2026-12.
+- **Parts read:** pages 23 to 28, 31 and 32 (key indicators, data center table, PUE and WUE, French data centers).
+- **Not read:** the rest of the report.
+- **Establishes:** An average PUE of 1.375 in 2024 (p. 25) over ten datacenters, four in France, three in the Netherlands, three in Poland (p. 23), from 1.24 (WAW2) to 1.50 (WAW1, WAW3) (table of p. 25).
 - **Used in Perf Sentinel for:** the Scaleway PUE of 1.375 in `Provider::pue` (`score/carbon.rs`), [design 05, PUE values](design/05-GREENOPS-AND-CARBON.md#pue-values).
 
 ## Life cycle, embodied carbon and accounting frameworks
@@ -991,3 +1031,6 @@ Errors in Perf Sentinel's citations or figures, found and corrected.
 | 2026-12-28 | Fieni et al. 2020 cited as if SmartWatts estimated power with "less than 3.5 % of error on average" without reserve | The authors write that it "can ensure" such estimations (section I, p. 1) | `7497ed19` |
 | 2026-12-28 | Shen et al. 2013 said to account for the power of requests with errors of at most 11 % against a wattmeter on the machines measured | No request is measured directly. The 11 % is the error of a prediction of system power for new mixes of requests, on one machine. The summed request energy errs by up to 9 % with online recalibration, and up to 35 % without it (section 4.2) | `7497ed19` |
 | 2026-12-28 | Davy 2021 said to conclude that SPECpower data "would greatly underestimate" the power of the c5 instances | The author writes it under the condition "if our measurements are not too wrong", and names CPUs that do not match exactly as a possible reason for the gap (section 4.4) | `7497ed19` |
+| 2026-12-28 | Miller et al. 2022 cited as if monthly averages never reduced the bias of annual accounting substantially | The authors write "in most cases" (abstract). For residential buildings, monthly averages reduce it by over 50 % on average (section 4.3) | this commit |
+| 2026-12-28 | The ENTSO-E Transparency Platform said to publish hourly generation for the bidding zones | It publishes generation per market time unit, and the page read names the bidding zone for wind and solar power only | this commit |
+| 2026-12-28 | MAVIR's ratio said to count direct CO2, imports excluded | The export speaks of greenhouse gases, and does not say whether they are direct nor how imports count | this commit |
