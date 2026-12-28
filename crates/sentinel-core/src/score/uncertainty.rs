@@ -87,8 +87,11 @@ pub fn bounds_note(uncertainty_model: &str) -> &'static str {
 /// Energy factor of the I/O proxy, a bracket of `/10` and `x10`.
 /// Judgement: the docs already call the coefficient an order of magnitude and
 /// no study validates a per-operation coefficient. Moawad 2026 (preprint) and
-/// Perdigão Batista 2026 (Spanergy, IEEE `CCGrid` 2026) show wide gaps. The
-/// `FACTOR_TABLE` row labelled Spanergy a preprint up to
+/// Perdigão Batista 2026 (Spanergy, IEEE `CCGrid` 2026) show wide gaps. The low
+/// side does not cover light operations: in its runs of the `OpenTelemetry` Demo,
+/// CPU energy comes to about 27 mJ per user request, under a tenth of the 0.36 J
+/// of one operation.
+/// The `FACTOR_TABLE` row labelled Spanergy a preprint up to
 /// `ghg_lognormal_bounds_v1`.
 pub const K_E_IO_PROXY: f64 = 10.0;
 

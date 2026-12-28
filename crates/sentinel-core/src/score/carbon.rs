@@ -64,7 +64,8 @@ pub const DEFAULT_NETWORK_ENERGY_PER_BYTE_KWH: f64 = 0.000_000_000_04;
 pub const NETWORK_ENERGY_PER_BYTE_KWH_LOW: f64 = 0.000_000_000_001;
 
 /// Bracket high bound, 0.059 kWh/GB (Sustainable Web Design Model v4
-/// operational network segment, includes access networks, a ceiling).
+/// operational network segment). A world average over whole networks,
+/// not a ceiling: single operators report more.
 pub const NETWORK_ENERGY_PER_BYTE_KWH_HIGH: f64 = 0.000_000_000_059;
 
 /// Carbon estimation model: flat annual proxy.
