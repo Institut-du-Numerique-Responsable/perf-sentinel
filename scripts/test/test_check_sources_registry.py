@@ -203,6 +203,10 @@ class PassageTest(unittest.TestCase):
             ("Gu et al. 2008 find 1.5 W (table 2).", 1),
             ('It "cannot be confirmed" (section 4). "Another quote" (section 5).', 2),
             ("Une phrase (p.\u00a09). « Une citation\u00a0» (résumé).", 2),
+            ("SCI = (O + M) per R. For the grid intensity it is another matter (p. 4).", 2),
+            ("SCI = (O + M) par R. Pour l'intensité du réseau, c'est autre chose (p. 4).", 2),
+            ("The idle draw is 1.5 W. The model is linear (p. 4).", 2),
+            ("It is linear (fitted per host. Table 3) overall.", 1),
         ]:
             with self.subTest(text=text):
                 self.assertEqual(len(csr.sentences(text)), n)
@@ -213,10 +217,12 @@ class PassageTest(unittest.TestCase):
                    'row "Total generation"', "computed by `scripts/x.py` from columns `a` and `b`", "whole text",
                    "all parts read", "passage not located, checked 2026-12", "under review, 2026-12",
                    "relative overhead 0.591, section V-F",
-                   "section V.A.2", "section V-F", "Appendix B", "table S4"],
+                   "section V.A.2", "section V-F", "Appendix B", "table S4",
+                   "section 4, abstract", "abstract; section 4", "computed from [the table](#x)"],
             "fr": ["section 5.1, p.\u00a09:8", "tableau 3", "résumé", "théorème 1.2", "sous «\u00a0Fleet-wide PUE\u00a0»",
                    "colonne `value`", "ligne «\u00a0Total generation\u00a0»", "calculé par `scripts/x.py`", "texte entier",
-                   "toutes les parties lues", "passage non retrouvé, vérifié en 2026-12", "en cours de vérification, 2026-12"],
+                   "toutes les parties lues", "passage non retrouvé, vérifié en 2026-12", "en cours de vérification, 2026-12",
+                   "section 4, résumé", "calculé à partir de [ce tableau](#x)"],
         }.items():
             for form in forms:
                 with self.subTest(form=form):
@@ -226,8 +232,11 @@ class PassageTest(unittest.TestCase):
         for lang, texts in {
             "en": ["Lift is P(A, B) / (P(A) P(B)).", "The mean is 1.56 (n = 526).", "No fit (R² 0.05).",
                    "Said early (Introduction).", "A claim (part of the total).", "A claim (table of contents).",
-                   "A claim (rows of data).", "A claim (section heading)."],
-            "fr": ["Une affirmation (partie du total)."],
+                   "A claim (rows of data).", "A claim (section heading).", "A claim (abstract syntax tree).",
+                   "A claim (computed from n = 526)."],
+            "fr": ["Une affirmation (partie du total).", "Une affirmation (en résumé, rien).",
+                   "Une affirmation (résumé des résultats).", "Une affirmation (calculé à partir de n = 526).",
+                   "Une affirmation (calculé par nos soins)."],
         }.items():
             for text in texts:
                 with self.subTest(text=text):
@@ -270,6 +279,14 @@ class ReadingTest(unittest.TestCase):
         self.assertEqual(reading("fr", "copie des auteurs, vérifié en 2026-12.\n",
                                  "copie des auteurs, vérifié en 2026-12.\n- **Non lu :** la version de l'éditeur.\n"),
                          ["mirror: Alpha et al. 2020: Not read only in FR"])
+
+    def test_empty_not_read_on_full_text_is_missing(self):
+        self.assertEqual(reading("en", "author copy, checked 2026-12.\n",
+                                 "author copy, checked 2026-12.\n- **Not read:**\n"),
+                         ["field: Alpha et al. 2020: Not read missing", "mirror: Alpha et al. 2020: Not read only in EN"])
+        self.assertEqual(reading("fr", "copie des auteurs, vérifié en 2026-12.\n",
+                                 "copie des auteurs, vérifié en 2026-12.\n- **Non lu :**\n"),
+                         ["field: Alpha et al. 2020: Non lu missing (FR)", "mirror: Alpha et al. 2020: Not read only in FR"])
 
     def test_parts_read_holds_no_link(self):
         for link in ["[the column](#x)", "https://example.org/data"]:

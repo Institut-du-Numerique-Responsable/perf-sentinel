@@ -42,7 +42,8 @@ line per problem:
   mirror: <ident>: missing in FR|EN
   mirror: <ident>: machine|file|kind|term|CI|rests on|not supported by differs
   field: <key>: Parts read missing         a read level other than full text without the field,
-                                           or with it empty (the same for Not read)
+                                           or with it empty (the same for Not read, which
+                                           full text may leave out but not leave empty)
   field: <key>: Parts read not allowed with full text
   field: <key>: Parts read holds a link    the page shows the field inside a clickable area
   passage: <key>: sentence <n> has none: '<text>'   a sentence of Establishes without a passage in
@@ -103,24 +104,24 @@ FIELDS = {
 OPTIONAL = {"parts_read", "not_read", "does_not_support"}
 # The passage forms admitted in parentheses after a claim of "Establishes".
 # Words match in any case, a place is a number, a roman or capital label, or a quoted name.
+# "abstract" alone is also a common word, so it counts only as a whole item of the parenthesis.
 _NUM = r"(?:\d[\w.:-]*|[IVXLC]+(?:[.-]\w+)*(?!\w)|[A-Z]\d*(?:\.\w+)*(?!\w))"
 PASSAGES = {
     "en": [rf"(?i:sections?|chapters?|appendix|annex|part|practice sheets?|criteri(?:on|a)|tables?|figures?|theorems?"
-           rf"|definition|equations?|Eqs?\.|pp?\.) {_NUM}", r"(?i:abstract)\b", r'(?i:under) "[^"]+"',
-           r"(?i:columns?|fields?|rows?|files?) [`\"]", r"(?i:computed (?:by|from)) ", r"(?i:whole text)$",
+           rf"|definition|equations?|Eqs?\.|pp?\.) {_NUM}", r"(?:^|(?<=, ))(?i:abstract)(?=[,;]|$)", r'(?i:under) "[^"]+"',
+           r"(?i:columns?|fields?|rows?|files?) [`\"]", r"(?i:computed (?:by|from)) [`\[]", r"(?i:whole text)$",
            r"(?i:all parts read)$", r"(?i:passage not located, checked) \d{4}-\d{2}$",
            r"(?i:under review), \d{4}-\d{2}$"],
     "fr": [rf"(?i:sections?|chapitres?|annexe|partie|fiches?|critères?|tableaux?|figures?|théorèmes?|définition"
-           rf"|équations?|éq\.|p\.) {_NUM}", r"(?i:résumé)\b", r"(?i:sous) « [^»]+ »",
-           r"(?i:colonnes?|champs?|lignes?|fichiers?) [`«]", r"(?i:calculé (?:par|à partir de)) ",
+           rf"|équations?|éq\.|p\.) {_NUM}", r"(?:^|(?<=, ))(?i:résumé)(?=[,;]|$)", r"(?i:sous) « [^»]+ »",
+           r"(?i:colonnes?|champs?|lignes?|fichiers?) [`«]", r"(?i:calculé (?:par|à partir de)) [`\[]",
            r"(?i:texte entier)$", r"(?i:toutes les parties lues)$",
            r"(?i:passage non retrouvé, vérifié en) \d{4}-\d{2}$", r"(?i:en cours de vérification), \d{4}-\d{2}$"],
 }
 _PASSAGE = {lang: re.compile(r"(?<![\w-])(?:" + "|".join(forms) + ")") for lang, forms in PASSAGES.items()}
 _WHOLE_TEXT = re.compile(r"(?<![\w-])(?:whole text|texte entier)$", re.I)
-# A full stop after one of these ends no sentence.
-# shortcut: a sentence ending in a lone capital ("per R.") joins the next one, extend if the registry writes one.
-_ABBREVIATION = re.compile(r"(?:\bet al|\b[Ee]qs?|\b[Éé]q|\bpp?|\b[Ff]igs?|\bvs|\be\.g|\bi\.e|\bNo|\b[A-Z])\.$")
+# A full stop after one of these ends no sentence. A lone capital is not one: "per R." ends a sentence.
+_ABBREVIATION = re.compile(r"(?:\bet al|\b[Ee]qs?|\b[Éé]q|\bpp?|\b[Ff]igs?|\bvs|\be\.g|\bi\.e|\bNo)\.$")
 _SENTENCE_END = re.compile(r"[.!?](?:\s?[»\"”])?(?=\s+[\"«(]?\s?[A-ZÀ-ÖØ-Þ0-9`])")
 _NO_BREAK = str.maketrans("\u00a0\u202f", "  ")  # the French registry's spaces read as plain ones
 NO_ENTRY = {"en": "No entry yet.", "fr": "Aucune entrée pour l'instant."}
@@ -445,10 +446,10 @@ def _check_parts(e: Entry, lang: str) -> list[str]:
     labels = dict(FIELDS[lang])
     if e.read_level != "full text":
         out = [f"field: {e.key}: {labels[a]} missing" for a in ("parts_read", "not_read") if not getattr(e, a)]
-    elif e.parts_read is not None:
-        out = [f"field: {e.key}: {labels['parts_read']} not allowed with full text"]
     else:
-        out = []
+        out = [] if e.parts_read is None else [f"field: {e.key}: {labels['parts_read']} not allowed with full text"]
+        if e.not_read == "":  # optional here, but an empty field says nothing
+            out.append(f"field: {e.key}: {labels['not_read']} missing")
     if re.search(r"\]\(|://", e.parts_read or ""):
         out.append(f"field: {e.key}: {labels['parts_read']} holds a link")
     return out
