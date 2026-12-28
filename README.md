@@ -7,6 +7,8 @@
 
 🇫🇷 [Lire en français](README-FR.md)
 
+🌐 **To discover Perf Sentinel, we recommend the website over this README:** [perf-sentinel.dev](https://perf-sentinel.dev), with a live demo, a [guide](https://perf-sentinel.dev/guide), an [animated synoptic](https://perf-sentinel.dev/synoptique/?lang=en) and the [documentation](https://perf-sentinel.dev/docs/).
+
 <p align="center">
     <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2FInstitut-du-Numerique-Responsable%2Fperf-sentinel%2Fmain%2FCargo.toml&query=%24.workspace.package.rust-version&suffix=%20stable&label=rust%202024&color=D34516&logo=rust" alt="Rust" /></a>
     <a href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/actions/workflows/ci.yml"><img src="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
@@ -33,8 +35,6 @@
 > - **Audit your own tracing first:** spans that lack those attributes are dropped. On OTLP input the report counts them (spans received, spans filtered, and the daemon exports the count on `/metrics`), but a thin or empty report can still mean *no problems found* or *no usable instrumentation*. `perf-sentinel inspect` shows what was extracted from your traces. An empty span tree means those attributes are missing upstream. For what instrumentation quality caps: [Instrumentation quality bounds findings](docs/LIMITATIONS.md#instrumentation-quality-bounds-findings).
 > - **What it is *not*:** a full APM, a continuous profiler, or a standalone regulatory carbon accounting platform (yet). See [What Perf Sentinel is not](#what-perf-sentinel-is-not).
 > - **Maturity:** beta, pre-1.0. In production with one team since June 2026, on a Kubernetes cluster. The CLI surface, config keys and on-disk formats may still change between releases before 1.0, with breaking changes called out in the [release notes](https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases). The JSON output enums are the one part under an explicit stability contract (see [Input and output formats](#input-and-output-formats)).
-
-**See it before installing:** [perf-sentinel.dev](https://perf-sentinel.dev) has a live demo, a [getting-started guide](https://perf-sentinel.dev/guide) and an [animated synoptic](https://perf-sentinel.dev/synoptique/?lang=en) that follows a trace until it becomes a finding.
 
 **Is your stack supported?** See the [technologies page](https://perf-sentinel.dev/technologies): frameworks, databases, brokers, trace sources, clouds, energy probes, grid feeds and CI, with what each one still lacks.
 
