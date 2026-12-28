@@ -102,19 +102,21 @@ FIELDS = {
 # Not required of every entry. check_reading() says when the first two are.
 OPTIONAL = {"parts_read", "not_read", "does_not_support"}
 # The passage forms admitted in parentheses after a claim of "Establishes".
-_NUM = r"[\dA-Z][\w.:-]*"
+# Words match in any case, a place is a number, a roman or capital label, or a quoted name.
+_NUM = r"(?:\d[\w.:-]*|[IVXLC]+(?:[.-]\w+)*(?!\w)|[A-Z]\d*(?:\.\w+)*(?!\w))"
 PASSAGES = {
-    "en": [rf"(?:sections?|chapters?|appendix|annex|part|practice sheets?|criteri(?:on|a)|tables?|figures?|theorems?"
-           rf"|definition|equations?|Eqs?\.|pp?\.) {_NUM}", r"abstract\b", r'under "[^"]+"',
-           r"(?:columns?|fields?|rows?|files?) [`\"\w]", r"computed (?:by|from) ", r"whole text$", r"all parts read$",
-           r"passage not located, checked \d{4}-\d{2}$", r"under review, \d{4}-\d{2}$"],
-    "fr": [rf"(?:sections?|chapitres?|annexe|partie|fiches?|critères?|tableaux?|figures?|théorèmes?|définition"
-           rf"|équations?|éq\.|p\.) {_NUM}", r"résumé\b", r"sous « [^»]+ »",
-           r"(?:colonnes?|champs?|lignes?|fichiers?) [`«\w]", r"calculé (?:par|à partir de) ", r"texte entier$",
-           r"toutes les parties lues$", r"passage non retrouvé, vérifié en \d{4}-\d{2}$",
-           r"en cours de vérification, \d{4}-\d{2}$"],
+    "en": [rf"(?i:sections?|chapters?|appendix|annex|part|practice sheets?|criteri(?:on|a)|tables?|figures?|theorems?"
+           rf"|definition|equations?|Eqs?\.|pp?\.) {_NUM}", r"(?i:abstract)\b", r'(?i:under) "[^"]+"',
+           r"(?i:columns?|fields?|rows?|files?) [`\"]", r"(?i:computed (?:by|from)) ", r"(?i:whole text)$",
+           r"(?i:all parts read)$", r"(?i:passage not located, checked) \d{4}-\d{2}$",
+           r"(?i:under review), \d{4}-\d{2}$"],
+    "fr": [rf"(?i:sections?|chapitres?|annexe|partie|fiches?|critères?|tableaux?|figures?|théorèmes?|définition"
+           rf"|équations?|éq\.|p\.) {_NUM}", r"(?i:résumé)\b", r"(?i:sous) « [^»]+ »",
+           r"(?i:colonnes?|champs?|lignes?|fichiers?) [`«]", r"(?i:calculé (?:par|à partir de)) ",
+           r"(?i:texte entier)$", r"(?i:toutes les parties lues)$",
+           r"(?i:passage non retrouvé, vérifié en) \d{4}-\d{2}$", r"(?i:en cours de vérification), \d{4}-\d{2}$"],
 }
-_PASSAGE = {lang: re.compile(r"(?<![\w-])(?:" + "|".join(forms) + ")", re.I) for lang, forms in PASSAGES.items()}
+_PASSAGE = {lang: re.compile(r"(?<![\w-])(?:" + "|".join(forms) + ")") for lang, forms in PASSAGES.items()}
 _WHOLE_TEXT = re.compile(r"(?<![\w-])(?:whole text|texte entier)$", re.I)
 # A full stop after one of these ends no sentence.
 # shortcut: a sentence ending in a lone capital ("per R.") joins the next one, extend if the registry writes one.

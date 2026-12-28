@@ -212,7 +212,8 @@ class PassageTest(unittest.TestCase):
             "en": ["section 5.1, p. 9:8", "table 3", "abstract", "Theorem 1.2", 'under "Fleet-wide PUE"', "column `value`",
                    'row "Total generation"', "computed by `scripts/x.py` from columns `a` and `b`", "whole text",
                    "all parts read", "passage not located, checked 2026-12", "under review, 2026-12",
-                   "relative overhead 0.591, section V-F"],
+                   "relative overhead 0.591, section V-F",
+                   "section V.A.2", "section V-F", "Appendix B", "table S4"],
             "fr": ["section 5.1, p.\u00a09:8", "tableau 3", "résumé", "théorème 1.2", "sous «\u00a0Fleet-wide PUE\u00a0»",
                    "colonne `value`", "ligne «\u00a0Total generation\u00a0»", "calculé par `scripts/x.py`", "texte entier",
                    "toutes les parties lues", "passage non retrouvé, vérifié en 2026-12", "en cours de vérification, 2026-12"],
@@ -221,11 +222,16 @@ class PassageTest(unittest.TestCase):
                 with self.subTest(form=form):
                     self.assertEqual(len(csr.passages(f"A claim ({form}).", lang)), 1)
 
-    def test_a_calculation_is_no_passage(self):
-        for text in ["Lift is P(A, B) / (P(A) P(B)).", "The mean is 1.56 (n = 526).", "No fit (R² 0.05).",
-                     "Said early (Introduction)."]:
-            with self.subTest(text=text):
-                self.assertEqual(csr.passages(text, "en"), [])
+    def test_a_calculation_or_plain_words_are_no_passage(self):
+        for lang, texts in {
+            "en": ["Lift is P(A, B) / (P(A) P(B)).", "The mean is 1.56 (n = 526).", "No fit (R² 0.05).",
+                   "Said early (Introduction).", "A claim (part of the total).", "A claim (table of contents).",
+                   "A claim (rows of data).", "A claim (section heading)."],
+            "fr": ["Une affirmation (partie du total)."],
+        }.items():
+            for text in texts:
+                with self.subTest(text=text):
+                    self.assertEqual(csr.passages(text, lang), [])
 
 
 def reading(lang: str, old: str, new: str) -> list[str]:
