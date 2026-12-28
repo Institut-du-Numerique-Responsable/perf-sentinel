@@ -1,4 +1,11 @@
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/.github/main/profile/assets/inr-logo-horizontal-blanc.svg">
+    <img src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/.github/main/profile/assets/inr-logo-horizontal-couleur.svg" alt="Institut du Numérique Responsable" width="300">
+  </picture>
+</p>
+
+<p align="center">
     <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2FInstitut-du-Numerique-Responsable%2Fperf-sentinel%2Fmain%2FCargo.toml&query=%24.workspace.package.rust-version&suffix=%20stable&label=rust%202024&color=D34516&logo=rust" alt="Rust" /></a>
     <a href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/actions/workflows/ci.yml"><img src="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/actions/workflows/security-audit.yml"><img src="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/actions/workflows/security-audit.yml/badge.svg" alt="Security Audit" /></a>
