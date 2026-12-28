@@ -1484,4 +1484,11 @@ fn grid_feed_regions_are_labelled_and_announced() {
         line.ends_with("MAVIR), direct emissions (MAVIR: not stated)"),
         "{line}"
     );
+    gs.regions.drain(..3);
+    assert_eq!(
+        grid_scoring_line(&gs).as_deref(),
+        Some(
+            "  Carbon scoring: grid operator open data (MAVIR), basis of the emissions not stated"
+        )
+    );
 }
