@@ -677,7 +677,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** Boavizta, BoaviztAPI documentation (pages "Error margin" and "Consumption profiles") and issue Boavizta/boaviztapi#214. https://doc.api.boavizta.org/, https://github.com/Boavizta/boaviztapi/issues/214
 - **Status:** tool documentation
 - **Read:** full text of the two documentation pages and of issue #214 with its comments, checked 2026-12.
-- **Establishes:** BoaviztAPI's `min` and `max` cover the uncertainty of incomplete input only: the configuration of the equipment (issue #214, under "Problem"), and defaults such as the usage location (under "Error margin from default values"). They are evaluated as extreme scenarios, for example a high and a low amount of RAM (issue #214, under "Problem"). "We do not take into account the error margin from the impact factors in the API" (under "Error margin from the impact factors"), and error margins are "not yet implemented" for consumption profiles (under "Consumption profile"). An embodied GWP response quoted in #214 spans x0.40 to x3.16 around its central value (252.48 to 2010.6 around 636.11, issue #214, under "Problem").
+- **Establishes:** BoaviztAPI's `min` and `max` cover the uncertainty of incomplete input only (under "Error margin from incomplete user input"), such as the configuration of the equipment (issue #214, under "Problem") or a default usage location (under "Error margin from default values"). They are computed at the lowest and the highest value, for example a low and a high amount of RAM (issue #214, under "Problem"). "We do not take into account the error margin from the impact factors in the API" (under "Error margin from the impact factors"), and error margins are "not yet implemented" for consumption profiles (under "Consumption profile"). An embodied GWP response for a server, end of life left out, spans x0.40 to x3.16 around its value, 252.48 to 2010.6 kgCO2e for 636.11 (issue #214, under "Problem").
 - **Used in Perf Sentinel for:** `K_EMBODIED` in `score/uncertainty.rs`, [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds), the embodied term, [design 05, embodied carbon](design/05-GREENOPS-AND-CARBON.md#embodied-carbon-m-term).
 - **Does not support:** the allocation of embodied carbon per request (no source exists, as the code says), a statistical confidence interval.
 
@@ -687,7 +687,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Status:** standard or specification
 - **Read:** full text of version 1.1.0 on the GSF site, checked 2026-12.
 - **Not read:** the ISO text (paywall).
-- **Establishes:** SCI = (O + M) per R (under "Methodology summary"). For the grid intensity of the operational emissions O, when the electricity comes from a grid, "the short run marginal, long run marginal, or average emissions grid intensity of that grid shall be used, which excludes any market-based measures" (under "Region-specific carbon intensity"). Embodied emissions are M = TE x TS x RS (under "Embodied emissions"). Modelled data is allowed when real data is lacking ("the SCI allows for data generated through modeling, using best estimates instead", under "Introduction").
+- **Establishes:** SCI = (O + M) per R (under "Methodology summary"). For the grid intensity of the operational emissions O, when the electricity consumption is connected to a grid, "the short run marginal, long run marginal, or average emissions grid intensity of that grid shall be used, which excludes any market-based measures" (under "Region-specific carbon intensity"). The share of embodied emissions of a software application is M = TE x TS x RS (under "Embodied emissions"). Modelled data is allowed when real data is lacking ("the SCI allows for data generated through modeling, using best estimates instead", under "Introduction").
 - **Used in Perf Sentinel for:** the SCI frame `carbon = E x I + M`, applied as `E x PUE x I + M`, the embodied allocation, [METHODOLOGY.md](METHODOLOGY.md#background-energy-and-sci-primer), [ENERGY.md, where each number comes from](ENERGY.md#where-each-number-comes-from), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [LIMITATIONS.md, SCI semantics](LIMITATIONS.md#sci-v10-semantics-numerator-vs-intensity), [design 05](design/05-GREENOPS-AND-CARBON.md#sci-v10-alignment).
 - **Does not support:** any coefficient, an uncertainty model or bounds.
 
@@ -696,7 +696,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** GHG Protocol, *Quantitative Inventory Uncertainty*, guidance to the Product Standard and the Corporate Value Chain (Scope 3) Standard, undated PDF (file created October 2011). https://ghgprotocol.org/sites/default/files/Quantitative%20Uncertainty%20Guidance.pdf
 - **Status:** standard or specification
 - **Read:** full text, the two equations and the figures read on the page images, checked 2026-12.
-- **Establishes:** For activity data and emission factors, the log-normal distribution "is often determined to be a reasonable fit" (p. 1). The approximate 95 % geometric interval runs from mean / GSD² to mean x GSD² (note 21, p. 10). Pedigree factors combine by summing squared logarithms (p. 2) and "are ultimately based on expert judgment" (p. 1). Its table 2 suggests basic uncertainty factors per category, 3.00 for infrastructure (table 2, p. 3), which it calls a minimal rating (p. 2).
+- **Establishes:** For activity data and emission factors, the log-normal distribution "is often determined to be a reasonable fit" (p. 1). The approximate 95 % geometric interval runs from mean / GSD² to mean x GSD² (note 21, p. 10). The uncertainty factors of one input give its GSD² as exp(√Σ(ln U)²), the basic factor included (p. 2), and those of the pedigree matrix "are ultimately based on expert judgment" (p. 1). Independent log-normal inputs propagate to a total by summing their squared ln GSD, each weighted by its squared sensitivity (p. 3). Its table 2 suggests basic uncertainty factors per category, 3.00 for infrastructure (table 2, p. 3), a minimal rating that "may vary by process type or other factors" (p. 2).
 - **Used in Perf Sentinel for:** the `ghg_lognormal_bounds_v3` model in `score/uncertainty.rs`, [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds), [LIMITATIONS.md, uncertainty](LIMITATIONS.md#uncertainty-bounds-derived-term-by-term), [REPORTING.md](REPORTING.md).
 - **Does not support:** the factors of the other terms, the allocation of embodied carbon per request, the sum of bounds between terms (Perf Sentinel's own conservative rule).
 
@@ -707,7 +707,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Read:** some sections, PDF of the GHG Protocol site with its corrections up to April 2025, checked 2026-12.
 - **Parts read:** section 5.3 of chapter 5 (scope 2 boundary), section 6.5 and table 6.2 of chapter 6 (location-based emission factors).
 - **Not read:** the other sections and chapters, and the appendices.
-- **Establishes:** Scope 2 includes indirect emissions from generation only, upstream emissions going to scope 3 category 3 (section 5.3, p. 34), and location-based emission factors "should convey combustion-only (direct) GHG emission rates" (table 6.2, p. 47).
+- **Establishes:** Scope 2 includes indirect emissions from generation only, those of upstream fuels, transmission and distribution going to scope 3 category 3 (section 5.3, p. 34), and location-based emission factors "should convey combustion-only (direct) GHG emission rates" (table 6.2, p. 47).
 - **Used in Perf Sentinel for:** the comment on `EmissionFactorType::Direct` in `score/electricity_maps/config.rs`.
 
 ### Published request rates 2010-2026
@@ -725,7 +725,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** UNEP/SETAC Life Cycle Initiative, *Global Guidance Principles for Life Cycle Assessment Databases: A Basis for Greener Processes and Products* ("Shonan Guidance Principles"), eds. G. Sonnemann and B. Vigon, UNEP, Paris, 2011.
 - **Status:** institutional guidance
-- **Read:** full text, definitions verified word for word on the PDF hosted by the IBICT repository, checked 2026-12.
+- **Read:** full text, definitions verified word for word on the [PDF hosted by the IBICT repository](https://bdlis.ibict.br/bitstreams/0528d402-83f5-4770-b160-32c0db3d58d0/download), checked 2026-12.
 - **Establishes:** The glossary definitions of the attributional approach (p. 132) and the consequential approach (p. 133).
 - **Used in Perf Sentinel for:** [METHODOLOGY.md, avoidable energy is an attributional share](METHODOLOGY.md#avoidable-energy-is-an-attributional-share), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [LIMITATIONS.md](LIMITATIONS.md#avoidable-is-an-attributional-share-not-a-saving).
 - **Does not support:** a figure for what a fix saves.
@@ -735,9 +735,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** World Business Council for Sustainable Development, *Guidance on Avoided Emissions*, March 2023.
 - **Status:** institutional guidance
 - **Read:** some sections, the [Internet Archive copy of 23 March 2023](https://web.archive.org/web/20230323180039/https://www.wbcsd.org/contentwbc/download/15909/229494/1), checked 2026-12. The WBCSD archive site did not answer.
-- **Parts read:** the definition of avoided emissions (p. 13 and 17) and the reporting principles (p. 10 and section 6.1.1, p. 40).
+- **Parts read:** the definition of avoided emissions (p. 14 and 17) and the reporting principles (p. 10 and section 6.1.1, p. 40).
 - **Not read:** the rest of the guidance, and its version 2.0 of July 2025 (download behind a registration form).
-- **Establishes:** Avoided emissions are "the result of a comparative assessment between a scenario including the use of a given solution, and a hypothetical scenario where the solution is not present" (p. 13), and they "shall always be reported separately from" GHG inventory footprints (p. 10, and section 6.1.1, p. 40).
+- **Establishes:** Avoided emissions are "the result of a comparative assessment between a scenario including the use of a given solution, and a hypothetical scenario where the solution is not present" (p. 14), and they "shall always be reported separately from" GHG inventory footprints (p. 10, and section 6.1.1, p. 40).
 - **Used in Perf Sentinel for:** keeping avoidable figures next to the totals, never subtracted from them, [METHODOLOGY.md, avoidable energy is an attributional share](METHODOLOGY.md#avoidable-energy-is-an-attributional-share), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not).
 - **Does not support:** a direct requirement on Perf Sentinel (the guidance targets corporate claims and applies here by analogy).
 
@@ -750,7 +750,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** D. Tsirogiannis, S. Harizopoulos, M. A. Shah, "Analyzing the energy efficiency of a database server", ACM SIGMOD 2010, pp. 231-242. doi:10.1145/1807167.1807194
 - **Status:** peer-reviewed conference
 - **Read:** full text, the [copy hosted by the University of Antwerp](https://adrem.uantwerpen.be/sites/default/files/energy_sigmod10.pdf), checked 2026-12.
-- **Establishes:** On one 8-core server of 2009 (sections 2 and 3) running analytic workloads (section 1.3), the CPU power of different database operators at the same CPU utilization can differ by as much as 60% (abstract), and idle power is about half of peak power (section 1.1). With whole-system power (section 5.1), the highest performing configuration is also the most energy-efficient in almost all cases, and the exceptions gain less than 10% (section 1).
+- **Establishes:** On one 8-core server of 2009 (sections 2 and 3) running analytic workloads (section 1.3), the CPU power of different database operators at the same CPU utilization can differ by as much as 60% (abstract), and the idle power of the whole server is about half of its peak power (section 1.1). On that server, with the power of the whole system counted (section 3), the highest performing configuration is also the most energy-efficient in almost all cases, and the exceptions gain less than 10% in energy efficiency (section 1).
 - **Used in Perf Sentinel for:** the premise that operation classes differ in cost and the caveat on count-based ratios, [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [LIMITATIONS.md, per-operation energy coefficients](LIMITATIONS.md#per-operation-energy-coefficients), [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
 - **Does not support:** the SQL verb weights (the paper runs read queries only and compares no SQL verbs), a per-query energy figure, a conclusion on OLTP workloads (the authors say their results do not directly apply).
 
@@ -760,9 +760,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Status:** peer-reviewed conference
 - **Read:** full text of the [author copy at the University of South Florida](https://cse.usf.edu/~tuy/pub/ICDE10.pdf), a file of June 2009, checked 2026-12.
 - **Not read:** the version published by IEEE.
-- **Establishes:** The paper tests how much power a relational database server can save when the query optimizer accounts for the power cost of query plans, trading power against performance (abstract).
+- **Establishes:** The paper tests how much power a relational database server can save when the query optimizer accounts for the power cost of query plans, trading power against performance (abstract). It counts active power only, the idle power of the server left out (section V). Its cost function weighs the estimated power of a plan against its estimated time, and equals energy for one setting only, n = 1 (section IV.B, equation 1).
 - **Used in Perf Sentinel for:** [LIMITATIONS.md, per-operation energy coefficients](LIMITATIONS.md#per-operation-energy-coefficients), [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
-- **Does not support:** a cost per SQL verb or per operation class.
+- **Does not support:** a cost per SQL verb, or an energy per operation (its costs per tuple, per page and per type of scan are powers, on one server, tables III and VI).
 
 ### Lella et al. 2024
 
@@ -770,7 +770,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Status:** peer-reviewed conference
 - **Read:** full text of the preprint (arXiv v1), checked 2026-12.
 - **Not read:** the EASE version.
-- **Establishes:** In the preprint, DBJoules estimates CPU energy as TDP x CPU utilization x time from psutil readings (section III, equation 1), plus RAM energy at 0.375 W/GB (section III, equation 2), and runs on Windows only (section V).
+- **Establishes:** In the preprint, DBJoules estimates CPU energy as TDP x CPU utilization x time, the utilization read with psutil (section III, equation 1), plus RAM energy at 0.375 W per GB of allocated memory (section III, equation 2), and supports Windows only (section V). On MySQL and PostgreSQL, its mean estimates for a SELECT, an INSERT, an UPDATE and a DELETE stay within a factor of 1.42, in an order that changes with the database, the dataset and the machine (table I, our ratios).
 - **Used in Perf Sentinel for:** [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
 - **Does not support:** a metered cost per SQL verb.
 
@@ -779,7 +779,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** P. Sehgal, V. Tarasov, E. Zadok, "Evaluating Performance and Energy in File System Server Workloads", USENIX FAST 2010, pp. 253-266. https://static.usenix.org/events/fast10/tech/full_papers/sehgal.pdf
 - **Status:** peer-reviewed conference
 - **Read:** full text, checked 2026-12.
-- **Establishes:** Measured with an in-line WattsUP power meter (section 3.1), on the Filebench Web workload Ext2 peaked at 8,160 operations per second at an average 239 W, while XFS peaked at 70,992 operations per second "with only 29% more power consumption" (section 5.1).
+- **Establishes:** On the Filebench Web workload, Ext2 peaked at 8,160 operations per second at an average 239 W, while XFS peaked at 70,992 operations per second "with only 29% more power consumption" (section 5.1). The power is that of the whole system, disk included (section 4), read on in-line WattsUP meters (section 3.1). The Ext2 runs scatter, with a standard deviation "as high as 80%" after 30 runs, and with reads only, without the log appends of that workload, XFS lags Ext2 by 11 % (section 5.2).
 - **Used in Perf Sentinel for:** the argument that energy per operation is dominated by fixed power and the software stack, [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
 - **Does not support:** a per-operation energy coefficient.
 
@@ -790,7 +790,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Read:** abstract only, through the HAL record hal-05512966 (public API of HAL), checked 2026-12.
 - **Parts read:** the abstract.
 - **Not read:** the paper itself (its HAL and ACM pages block automated access).
-- **Establishes:** An experimental study of Kafka and Redpanda on HDD, SATA SSD and NVMe hardware finds that storage technology is the primary determinant of throughput and that "the two brokers exhibit distinct energy proportionality properties" (abstract).
+- **Establishes:** An experimental study of Kafka and Redpanda on three hardware generations (HDD, SATA SSD, NVMe) finds that storage technology is the primary determinant of throughput and that "the two brokers exhibit distinct energy proportionality properties" (abstract).
 - **Used in Perf Sentinel for:** why the messaging coefficient asserts nothing, [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
 - **Does not support:** a per-publish energy coefficient.
 
@@ -801,7 +801,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Read:** some sections, the [thesis PDF in the OST repository](https://orix.ost.ch/bitstreams/91a83306-b70f-48d8-b77d-057eb3257b08/download), checked 2026-12.
 - **Parts read:** the abstract, chapters 1, 5 and 6, and the text of chapter 4 (measurement results).
 - **Not read:** chapters 2 and 3 (background, measurement design), the figures and tables of chapter 4, the appendices.
-- **Establishes:** Performance and energy consumption of the two Java and Spring Boot applications measured depend strongly on hardware, operating system and implementation details, while "the relative distribution of energy consumption is comparable across different test environments and enterprise applications" (abstract, p. 3).
+- **Establishes:** Performance and energy consumption of the two Java and Spring Boot applications measured depend strongly on factors such as hardware, operating system and implementation details, while "the relative distribution of energy consumption is comparable across different test environments and enterprise applications" (abstract, p. 3). The gap between the two applications still moves with the machine: the controller of one uses about 15 times the energy of the other's on Windows, and about 6.5 times on Linux (section 4.3.2, p. 80).
 - **Used in Perf Sentinel for:** ranking by relative figures rather than absolute wattage, [METHODOLOGY.md, academic grounding](METHODOLOGY.md#academic-grounding).
 - **Does not support:** generalization beyond the applications measured.
 
@@ -1074,9 +1074,12 @@ Errors in Perf Sentinel's citations or figures, found and corrected.
 | 2026-12-28 | Miller et al. 2022 cited as if monthly averages never reduced the bias of annual accounting substantially | The authors write "in most cases" (abstract). For residential buildings, monthly averages can reduce it by over 50 % on average (section 4.3) | `a3790814`, then `c1583f3d` |
 | 2026-12-28 | The ENTSO-E Transparency Platform said to publish hourly generation for the bidding zones | The page read gives generation per market time unit, without saying how long it is, for countries, control areas and bidding zones | `a3790814`, then `c1583f3d` |
 | 2026-12-28 | MAVIR's ratio said to count direct CO2 | The export speaks of greenhouse gases, per gross domestic generation, and does not say whether they are direct | `a3790814`, then `c1583f3d` |
-| 2026-12-28 | BoaviztAPI's `min` and `max` said to cover configuration uncertainty only | They also cover other default values, such as the usage location (documentation, under "Error margin from default values"). The embodied range behind `K_EMBODIED` comes from the configuration, and its value does not change | `af980042` |
-| 2026-12-28 | The SCI specification said to let a short run marginal, long run marginal or average grid intensity be used | For electricity from a grid, it says that one of the three "shall be used", market-based measures excluded | `af980042` |
-| 2026-12-28 | The reporting rule of WBCSD 2023 cited at p. 9 | It is on p. 10, and in section 6.1.1, p. 40 | `af980042` |
+| 2026-12-28 | BoaviztAPI's `min` and `max` said to cover configuration uncertainty only | They also cover other default values, such as the usage location (documentation, under "Error margin from default values"). The embodied range behind `K_EMBODIED` comes from the configuration, and its value does not change | `af980042`, then `0000000` |
+| 2026-12-28 | The SCI specification said to let a short run marginal, long run marginal or average grid intensity be used | For consumption connected to a grid, it says that one of the three "shall be used", market-based measures excluded | `af980042`, then `0000000` |
+| 2026-12-28 | The definition and the reporting rule of WBCSD 2023 cited at p. 13 and p. 9 | They are on p. 14 and p. 10, and the rule is also in section 6.1.1, p. 40 | `af980042`, then `0000000` |
+| 2026-12-28 | The sum of the bounds between terms said to follow the GHG Protocol guidance, in REPORTING.md | The guidance propagates a total by the squared shares of its inputs, assumed independent (p. 3). The sum is Perf Sentinel's own rule, and no bound changes | `0000000` |
+| 2026-12-28 | Xu et al. 2010 said to choose query plans by estimated energy | Their optimizer weighs the estimated power of a plan against its estimated time, which is its energy only for n = 1 (section IV.B) | `0000000` |
+| 2026-12-28 | Sehgal et al. 2010 cited for the gap between Ext2 and XFS without the authors' reserves, and for an energy per operation that would not depend on the content of the operation | The Ext2 runs have a standard deviation "as high as 80%" after 30 runs, and with reads only XFS lags Ext2 by 11 % (section 5.2) | `0000000` |
 | 2026-12-28 | The analytical test of Donges et al. 2016 said, here, in design 04 and in LIMITATIONS, to assume coincidence windows that do not overlap, and shared seasonality named as a cause of coincidences without reserve | The paper asks for B events typically spaced much more widely than the window (Eq. 17), and writes that seasonality "could lead" to significant coincidences (section 3, p. 15) | `ab0f2eb5`, then `8dcc54a3` |
 | 2026-12-28 | Fay 2010 cited for a reduction of two Poisson rates to a binomial without its condition, under the number of the inverse formula | It holds given the total of the two counts, and equation 1 is the inverse formula, the one that maps the interval (p. 55) | `ab0f2eb5` |
 | 2026-12-28 | Gu et al. 2008 said to simulate 1 to 60 expected events, and to recommend the test W5 without condition | 1 to 60 is the event rate γ1, equal to the expected count of its group only at equal observation times (section 4, p. 10). W5 is recommended when ρ exceeds 1, and two tests on approximate p-values otherwise (section 5.2, p. 14) | `ab0f2eb5` |
