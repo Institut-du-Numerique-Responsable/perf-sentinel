@@ -807,8 +807,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** Y. Benjamini, D. Yekutieli, "The control of the false discovery rate in multiple testing under dependency", The Annals of Statistics 29(4), pp. 1165-1188, 2001. doi:10.1214/aos/1013699998
 - **Status:** peer-reviewed journal
-- **Read:** some sections, the abstract, the step-up rule (1), the PRDS definition and Theorems 1.2 and 1.3 of section 1, and section 5 of the authors' copy, checked 2026-12.
-- **Establishes:** When the test statistics are positively regression dependent on the subset of true null hypotheses (PRDS), the Benjamini-Hochberg step-up procedure controls the false discovery rate at (m0/m)·q or less, discrete statistics included (Theorem 1.2). Run with q divided by the sum of 1/i for i from 1 to m, it controls the rate under any dependence (Theorem 1.3).
+- **Read:** some sections, the authors' copy of the published article, checked 2026-12.
+- **Parts read:** the abstract, and sections 1, 2 and 5.
+- **Not read:** sections 3 and 4 (applications, proof of Theorem 1.2) and the appendix.
+- **Establishes:** When the test statistics are positively regression dependent on the subset of true null hypotheses (PRDS, section 1.3, p. 1168), the Benjamini-Hochberg step-up procedure controls the false discovery rate at (m0/m)·q or less (Theorem 1.2, p. 1168), discrete statistics included (abstract, p. 1165). Run with q divided by the sum of 1/i for i from 1 to m, it controls the rate under any dependence (Theorem 1.3, p. 1169, and section 5, p. 1182).
 - **Used in Perf Sentinel for:** `fdr_method = "bh"` and `"by"` of the cross-trace correlator, `stats::q_values` in `detect/correlate_cross/stats.rs`, [04-DETECTION.md, significance test and publication](design/04-DETECTION.md#significance-test-and-publication), [LIMITATIONS.md, cross-trace correlation](LIMITATIONS.md#cross-trace-correlation).
 - **Does not support:** a proof that the correlator's coincidence counts are PRDS (pairs that share a source share its count), or a false discovery rate across successive snapshots.
 
@@ -816,7 +818,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** L. D. Brown, T. T. Cai, A. DasGupta, "Interval Estimation for a Binomial Proportion", Statistical Science 16(2), pp. 101-133, 2001. doi:10.1214/ss/1009213286
 - **Status:** peer-reviewed journal
-- **Read:** some sections, the abstract on JSTOR and section 5, "Concluding Remarks", p. 115 of the published PDF in an archived author copy, checked 2026-12.
+- **Read:** some sections, the published PDF in an archived author copy, checked 2026-12.
+- **Parts read:** the abstract (p. 101) and section 5, "Concluding Remarks" (p. 115).
+- **Not read:** sections 1 to 4, the appendix, the comments and the rejoinder.
 - **Establishes:** For a binomial proportion, the authors recommend the Wilson or the equal-tailed Jeffreys prior interval when n ≤ 40 and the Agresti-Coull interval when n ≥ 40, and they advise against the standard Wald interval, whose performance they find poor (section 5, p. 115).
 - **Used in Perf Sentinel for:** the interval around the Hub's observed detector precision, `Wilson.Interval` in the Hub's [`Recaps/Wilson.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/Wilson.cs), [LIMITATIONS.md, what the detector precision claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-the-detector-precision-claims), [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
 - **Does not support:** an interval for the findings nobody acknowledged: the interval treats the counted acks as binomial trials, which a voluntary, self-selected set of acks is not.
@@ -825,8 +829,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** J. F. Donges, C.-F. Schleussner, J. F. Siegmund, R. V. Donner, "Event coincidence analysis for quantifying statistical interrelationships between event time series: On the role of flood events as triggers of epidemic outbreaks", The European Physical Journal Special Topics 225(3), pp. 471-487, 2016. doi:10.1140/epjst/e2015-50233-y (preprint arXiv:1508.03534v2).
 - **Status:** peer-reviewed journal
-- **Read:** full text of arXiv v2, checked 2026-12. The journal version was not read.
-- **Establishes:** The trigger coincidence rate, the share of B events followed by at least one A event within ΔT (Eq. 4), and, when both series are independent and spread uniformly over the window, a binomial upper tail for the number of coinciding events (Eqs. 18 and 21 for the trigger direction). The analytical test assumes many events and coincidence windows that do not overlap (Eqs. 7 and 17), and the paper names shared seasonality as a cause of coincidences between unrelated events.
+- **Read:** full text of arXiv v2, checked 2026-12.
+- **Not read:** the journal version.
+- **Establishes:** The trigger coincidence rate, the share of B events followed by at least one A event within ΔT (Eq. 4, p. 4), and, when both series are independent and spread uniformly over the window (section 2.3.1, p. 6), a binomial upper tail for the number of coinciding events (Eqs. 18 and 21 for the trigger direction, p. 8). The analytical test assumes many events (Eq. 7, p. 6) and B events typically spaced much more widely than ΔT (Eq. 17, p. 8), and the paper names shared seasonality as a possible cause of significant coincidences between causally unrelated events (section 3, p. 15).
 - **Used in Perf Sentinel for:** the trigger rate `confidence` and the coincidence test `stats::eca_test` of the cross-trace correlator in `detect/correlate_cross/stats.rs`, [04-DETECTION.md, significance test and publication](design/04-DETECTION.md#significance-test-and-publication), [LIMITATIONS.md, cross-trace correlation](LIMITATIONS.md#cross-trace-correlation).
 - **Does not support:** a closed-form null for bursty streams or for a traffic peak that source and target share (the paper leaves clustered events to Monte Carlo and surrogate tests), or the per-stratum form and its edge term, which are Perf Sentinel's own.
 
@@ -835,7 +840,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** M. P. Fay, "Two-sided Exact Tests and Matching Confidence Intervals for Discrete Data", The R Journal 2(1), pp. 53-58, 2010. doi:10.32614/RJ-2010-008
 - **Status:** peer-reviewed journal
 - **Read:** full text of the article on the R Journal site, checked 2026-12.
-- **Establishes:** Three two-sided p-values for a discrete statistic, central (twice the smaller tail, capped at 1), minlike and blaker, each with its matching confidence interval. The central p-value matches the Clopper-Pearson interval, so the test and the interval never contradict each other, while R's `poisson.test` pairs a minlike p-value with a central interval and can (2 events over 17,877 against 10 over 20,000: minlike p 0.042 beside the central interval 0.024 to 1.050). Two Poisson rates reduce to a binomial through θ = m1ρ/(m0 + m1ρ) (Equation 1), which maps the binomial interval to a rate-ratio interval.
+- **Establishes:** Three two-sided p-values for a discrete statistic, central (twice the smaller tail, capped at 1), minlike and blaker, each with its matching confidence interval (under "Overview of two-sided exact tests", p. 53-54). The central p-value matches the Clopper-Pearson interval (under "Binomial: one-sample", p. 54), so the test and the interval never contradict each other (under "Overview of two-sided exact tests", p. 54), while `poisson.test` of R (stats 2.11.0, p. 53) pairs a minlike p-value with a central interval and can (2 events over 17,877 against 10 over 20,000: minlike p 0.042 beside the central interval 0.024 to 1.050, under "Poisson: two-sample", p. 55). Given their total, two Poisson counts reduce to a binomial with θ = m1ρ/(m0 + m1ρ), and the inverse relation maps the binomial interval to a rate-ratio interval (under "Poisson: two-sample", equation 1, p. 55).
 - **Used in Perf Sentinel for:** the central p-value and the matching interval of `RateRatio.Compare` in the Hub's [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs), [API.md, Recap](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/API.md#recap), [LIMITATIONS.md, what a trend claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-a-trend-claims).
 - **Does not support:** the agreement of the p-value and the interval once the Hub widens the interval by `√φ`: the match holds for the exact interval only, so a p-value under 0.05 can sit beside a `flat` trend.
 
@@ -843,8 +848,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** K. Gu, H. K. T. Ng, M. L. Tang, W. R. Schucany, "Testing the Ratio of Two Poisson Rates", Biometrical Journal 50(2), pp. 283-298, 2008. doi:10.1002/bimj.200710403
 - **Status:** peer-reviewed journal
-- **Read:** full text of the SMU technical report TR356, through its Wayback Machine copy, checked 2026-12. The journal version was not read, its wording and numbering may differ.
-- **Establishes:** A Monte Carlo comparison, at α 0.05 and 1 to 60 expected events, of asymptotic tests, tests on approximate p-values, the exact conditional test with and without mid-p, and the likelihood ratio test. The exact conditional test is conservative for every ratio studied, the tests behave differently under about 10 expected events, and the report recommends the variance-stabilizing test W5 as the most reliable asymptotic one.
+- **Read:** full text of the SMU technical report TR356, through its Wayback Machine copy, checked 2026-12.
+- **Not read:** the journal version, whose wording and numbering may differ.
+- **Establishes:** A Monte Carlo comparison, at α 0.05 and for event rates γ1 from 1 to 60 (section 4, p. 10), of one-sided tests of a rate ratio: asymptotic tests, tests on approximate p-values, the exact conditional test with and without mid-p, and the likelihood ratio test (section 2, p. 4-7). The exact conditional test is conservative for every ratio studied, and the tests behave differently when γ1 is under about 10 (section 5.1, p. 11). The report finds the variance-stabilizing test W5 the most reliable asymptotic one (section 7, p. 19), and recommends it when ρ, the tested ratio divided by t1/t0, exceeds 1 (section 5.2, p. 14).
 - **Used in Perf Sentinel for:** the conservativeness of the Hub's exact test, [LIMITATIONS.md, what a trend claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-a-trend-claims).
 - **Does not support:** a minimum count below which the test should not run: the report gives none, and the Hub's floor is derived from the test itself.
 
@@ -852,8 +858,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** W. Hämäläinen, G. I. Webb, "A tutorial on statistically sound pattern discovery", Data Mining and Knowledge Discovery 33(2), pp. 325-377, 2019. doi:10.1007/s10618-018-0590-x (preprint arXiv:1709.03904v4).
 - **Status:** peer-reviewed journal
-- **Read:** some sections, the definitions of leverage and lift (Eqs. 2 and 3), the passages on multiple testing and Table 4 of arXiv v4, checked 2026-12. The journal version was not read.
-- **Establishes:** Lift, P(A, B) / (P(A) P(B)), equals 1 under independence (Eq. 3), and it reports rules found by minimum support and minimum confidence that are in fact negative dependencies. Benjamini-Hochberg needs independence or certain kinds of positive dependence, Benjamini-Yekutieli needs none at a cost in power (Table 4).
+- **Read:** some sections, arXiv v4, checked 2026-12.
+- **Parts read:** sections 2.2.1 (leverage and lift), 6.1 and 6.2 (multiple testing) with table 4, and the passage of section 1 on minimum support (p. 3).
+- **Not read:** the other sections, and the journal version.
+- **Establishes:** Lift, P(A, B) / (P(A) P(B)), equals 1 under independence (section 2.2.1, Eq. 3, p. 6), and it reports rules found by minimum support and minimum confidence, on one benchmark dataset, that are in fact negative dependencies (section 1, p. 3). Benjamini-Hochberg needs independence or certain kinds of positive dependence, Benjamini-Yekutieli needs none (table 4, p. 41) at a cost in power (section 6.2, p. 41).
 - **Used in Perf Sentinel for:** `lift` of the cross-trace correlator, [04-DETECTION.md, significance test and publication](design/04-DETECTION.md#significance-test-and-publication).
 - **Does not support:** the correlator's lift as a contingency-table ratio: it is the coincidence analogue, observed co-occurrences over the count expected by chance.
 
@@ -861,8 +869,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** E. B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference", Journal of the American Statistical Association 22(158), pp. 209-212, 1927. doi:10.1080/01621459.1927.10502953
 - **Status:** peer-reviewed journal
-- **Read:** full text, the JSTOR scan of pp. 209-212, public domain in the US since 2023, hosted at statisticshowto.com, checked 2026-12. The Taylor & Francis version was not read. The piece runs under the journal's "NOTES" heading, and whether JASA refereed it in 1927 could not be established.
-- **Establishes:** Solving (p0 − p)² = λ²pq/n for the true rate p gives an interval centred at (p0 + t/2)/(1 + t), with t = λ²/n, pulled toward 1/2, which Wilson calls "the proper form of probable inference" in place of p0 ± λσ0 (pp. 209-210). With no successes it still gives the upper bound λ²/(n + λ²) (p. 211).
+- **Read:** full text, the JSTOR scan of pp. 209-212, public domain in the US since 2023, hosted at statisticshowto.com, checked 2026-12. The piece runs under the journal's "NOTES" heading, and whether JASA refereed it in 1927 could not be established.
+- **Not read:** the Taylor & Francis version.
+- **Establishes:** Solving (p0 − p)² = λ²pq/n for the true rate p (p. 209) gives an interval centred at (p0 + t/2)/(1 + t), with t = λ²/n, pulled toward 1/2, which Wilson calls "the proper form of probable inference" (p. 210) in place of p0 ± λσ0 (p. 209). With no successes it still gives the upper bound λ²/(n + λ²) (p. 211).
 - **Used in Perf Sentinel for:** the Wilson score interval around the Hub's observed detector precision, `Wilson.Interval` in the Hub's [`Recaps/Wilson.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/Wilson.cs), [LIMITATIONS.md, what the detector precision claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-the-detector-precision-claims), [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
 - **Does not support:** any coverage property of the interval: the note computes none. Nor binomial trials for overdispersed data: Wilson widens λ when the dispersion is supernormal (p. 212).
 
@@ -870,16 +879,18 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** J. Przyborowski, H. Wilenski, "Homogeneity of results in testing samples from Poisson series: with an application to testing clover seed for dodder", Biometrika 31(3-4), pp. 313-323, 1940. doi:10.1093/biomet/31.3-4.313
 - **Status:** peer-reviewed journal
-- **Read:** via Krishnamoorthy and Thomson 2004, [Gu et al. 2008](#gu-et-al-2008) and [Fay 2010](#fay-2010), which describe the test, checked 2026-12. The paper itself was not read, its title, volume, issue and pages were checked on Crossref, which dates it 1940 where Gu et al. write 1939.
-- **Establishes:** Through the secondary sources only: Krishnamoorthy and Thomson 2004 credit the paper with first proposing the conditional test of two Poisson means, in which one count, given the total of both, is binomial with a success probability set by the exposures and the rate ratio.
+- **Read:** via Krishnamoorthy and Thomson 2004 (author copy of the published article), [Gu et al. 2008](#gu-et-al-2008) and [Fay 2010](#fay-2010), which describe the test, checked 2026-12. The title, volume, issue and pages were checked on Crossref, which dates the paper 1940 where Gu et al. write 1939.
+- **Parts read:** Krishnamoorthy and Thomson 2004, sections 1 and 2 (p. 23-25), Gu et al. 2008, sections 1 (p. 2) and 2.3 (p. 7), and Fay 2010, under "Poisson: two-sample" (p. 55).
+- **Not read:** the paper itself, which is not open access.
+- **Establishes:** Through the secondary sources only: Krishnamoorthy and Thomson 2004 credit the paper with first proposing the conditional test of two Poisson means (Krishnamoorthy and Thomson 2004, section 1, p. 24), in which one count, given the total of both, is binomial with a success probability set by the exposures and the rate ratio (Krishnamoorthy and Thomson 2004, section 2, Eq. 2.1, p. 25).
 - **Used in Perf Sentinel for:** the exact conditional test of the Hub's trends and action confirmation, `RateRatio.Compare` in [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs), [API.md, Recap](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/API.md#recap).
 
 ### Spiegelhalter 2005
 
 - **Citation:** D. J. Spiegelhalter, "Handling over-dispersion of performance indicators", Quality and Safety in Health Care 14(5), pp. 347-351, 2005. doi:10.1136/qshc.2005.013755
 - **Status:** peer-reviewed journal
-- **Read:** abstract only, from Europe PMC and PMC (PMC1744077), checked 2026-12. The body of the paper was not read.
-- **Establishes:** Performance indicators can vary more than chance alone predicts, and ignoring that over-dispersion can classify many institutions as abnormal when they are not. Multiplicative and additive adjustments both give reasonable results, the additive random-effects one on a stronger conceptual foundation.
+- **Read:** full text, the published PDF on PMC (PMC1744077) and its web-only appendix, checked 2026-12.
+- **Establishes:** Performance indicators can vary more than chance alone predicts, and ignoring that over-dispersion can classify many institutions as abnormal when they are not (abstract, p. 347). Multiplicative and additive adjustments both give reasonable results, and the additive random-effects one appears to have a stronger conceptual foundation (abstract, p. 347).
 - **Used in Perf Sentinel for:** the `√φ` widening of the trend and confirmation interval, a multiplicative (quasi-Poisson) adjustment, `RateRatio.Dispersion` in the Hub's [`Recaps/RateRatio.cs`](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/PerfSentinelHub/Recaps/RateRatio.cs), [LIMITATIONS.md, what a trend claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-a-trend-claims).
 - **Does not support:** the Hub's estimator of φ (Pearson's chi-square of the daily counts per degree of freedom) or its widening on the log scale: the abstract gives neither formula.
 
@@ -1050,3 +1061,7 @@ Errors in Perf Sentinel's citations or figures, found and corrected.
 | 2026-12-28 | BoaviztAPI's `min` and `max` said to cover configuration uncertainty only | They also cover other default values, such as the usage location (documentation, under "Error margin from default values"). The embodied range behind `K_EMBODIED` comes from the configuration, and its value does not change | `af980042` |
 | 2026-12-28 | The SCI specification said to let a short run marginal, long run marginal or average grid intensity be used | For electricity from a grid, it says that one of the three "shall be used", market-based measures excluded | `af980042` |
 | 2026-12-28 | The reporting rule of WBCSD 2023 cited at p. 9 | It is on p. 10, and in section 6.1.1, p. 40 | `af980042` |
+| 2026-12-28 | The analytical test of Donges et al. 2016 said to assume coincidence windows that do not overlap, and shared seasonality named as a cause of coincidences without reserve | The paper asks for B events typically spaced much more widely than the window (Eq. 17), and writes that seasonality "could lead" to significant coincidences (section 3, p. 15) | this commit |
+| 2026-12-28 | Fay 2010 cited for a reduction of two Poisson rates to a binomial without its condition, under the number of the inverse formula | It holds given the total of the two counts, and equation 1 is the inverse formula, the one that maps the interval (p. 55) | this commit |
+| 2026-12-28 | Gu et al. 2008 said to simulate 1 to 60 expected events, and to recommend the test W5 without condition | 1 to 60 is the event rate γ1, equal to the expected count of its group only at equal observation times (section 4, p. 10). W5 is recommended when ρ exceeds 1, and two tests on approximate p-values otherwise (section 5.2, p. 14) | this commit |
+| 2026-12-28 | Spiegelhalter 2005 said to find the additive adjustment "on a stronger conceptual foundation" without reserve | The author writes that it "appears to have" one (abstract, p. 347) | this commit |
