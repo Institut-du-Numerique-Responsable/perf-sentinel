@@ -839,7 +839,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Not read:** the journal version.
 - **Establishes:** The trigger coincidence rate, the share of B events followed by at least one A event within ΔT (Eq. 4, p. 4), and, when both series are independent and spread uniformly over the window (section 2.3.1, p. 6), a binomial upper tail for the number of coinciding events (Eqs. 18 and 21 for the trigger direction, p. 8). The analytical test assumes many events (Eq. 7, p. 6) and B events typically spaced much more widely than ΔT (Eq. 17, p. 8), and the paper names shared seasonality as a possible cause of significant coincidences between causally unrelated events (section 3, p. 15).
 - **Used in Perf Sentinel for:** the trigger rate `confidence` and the coincidence test `stats::eca_test` of the cross-trace correlator in `detect/correlate_cross/stats.rs`, [04-DETECTION.md, significance test and publication](design/04-DETECTION.md#significance-test-and-publication), [LIMITATIONS.md, cross-trace correlation](LIMITATIONS.md#cross-trace-correlation).
-- **Does not support:** a closed-form null for bursty streams or for a traffic peak that source and target share (the paper leaves clustered events to Monte Carlo and surrogate tests), or the per-stratum form and its edge term, which are Perf Sentinel's own.
+- **Does not support:** a closed-form null for bursty streams or for a traffic peak that source and target share (the paper leaves clustered events to Monte Carlo and surrogate tests), the per-stratum form and its edge term, which are Perf Sentinel's own, or the binomial tail where Eq. 17 fails, which rests on Perf Sentinel's own argument.
 
 ### Fay 2010
 

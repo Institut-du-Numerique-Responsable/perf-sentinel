@@ -334,7 +334,8 @@ struct EndpointCounts {
 impl EndpointCounts {
     /// Count one occurrence at `event_ms` in `stratum`, and return whether
     /// it is a new source. An out-of-order occurrence is compared with the
-    /// latest counted source only, so a late burst can count more than once.
+    /// latest counted source only, so a burst can count finding by finding.
+    /// The daemon hands over each tick sorted by trace id, not by time.
     fn record(&mut self, stratum: u64, floor: u64, event_ms: u64, lag_ms: u64) -> bool {
         self.occurrences.record(stratum, floor);
         if self
