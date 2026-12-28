@@ -45,8 +45,8 @@ line per problem:
                                            or with it empty (the same for Not read, which
                                            full text may leave out but not leave empty)
   field: <key>: Parts read not allowed with full text
-  field: <key>: Parts read holds a link    a Markdown link, a URL, a DOI or an arXiv id: the page
-                                           would link it inside a clickable area
+  field: <key>: Parts read holds a link    the field must hold no Markdown link, URL, DOI (bare or
+                                           not) or arXiv id: they stay in Read
   passage: <key>: sentence <n> has none: '<text>'   a sentence of Establishes without a passage in
                                            parentheses (the sentence is quoted up to 40 characters)
   passage: <key>: whole text needs a full text reading
@@ -441,7 +441,7 @@ def passages(sentence: str, lang: str) -> list[str]:
     return [text[a + 1:b] for a, b in _parentheses(text) if _PASSAGE[lang].search(text[a + 1:b])]
 
 
-# What the page shows as a link: Markdown, a URL, a DOI (bare or not) or an arXiv id.
+# What "Parts read" must not hold: a Markdown link, a URL, a DOI (bare or not) or an arXiv id.
 _LINKED = re.compile(r"\]\(|://|\b10\.\d{4,9}/|\b(?:doi|arxiv):", re.I)
 
 

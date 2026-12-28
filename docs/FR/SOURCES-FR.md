@@ -967,7 +967,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** ADEME, Base Carbone, version V23.6 (3 juillet 2025), Licence Ouverte 2.0, lignes 43256, 43791, 20682 et 27013. https://data.ademe.fr/datasets/base-carboner
 - **Statut :** jeu de données
 - **Lecture :** via `scripts/refresh-equivalences.py`, qui valide les lignes qu'il lit, vérifié en 2026-12.
-- **Parties lues :** nom, total, unité, statut, lieu et validité des lignes 43256, 43791, 20682 et 27013, et la version du jeu.
+- **Parties lues :** nom, total, unité, statut, lieu et validité des lignes 43256, 43791, 20682 et 27013, et la version du jeu de données.
 - **Non lu :** les autres lignes et champs, et la documentation de la Base Carbone.
 - **Établit :** Des facteurs d'émission pour la France continentale, un par ligne lue : le TGV (2022), une voiture à motorisation moyenne, un repas et un smartphone de plus de 5,5 pouces (champ `Total_poste_non_décomposé`, dans l'unité du champ `Unité_français`).
 - **Utilisée dans Perf Sentinel pour :** les équivalences françaises des cartes à partager (`score/equivalence_data.rs`, `BASE_CARBONE_VINTAGE`), [SHARE-CARD-FR.md, équivalences](SHARE-CARD-FR.md#équivalences).
