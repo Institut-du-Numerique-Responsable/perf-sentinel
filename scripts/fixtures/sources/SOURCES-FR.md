@@ -112,6 +112,8 @@ L'allocation du carbone embarqué par requête n'a pas de source, et [Boavizta](
 - **Référence :** G. Raffin, D. Trystram, O. Richard, "Alumet: A Modular Framework to Standardize the Measurement of Energy Consumption", atelier PECS 2025, dans Euro-Par 2025: Parallel Processing Workshops, Lecture Notes in Computer Science, p. 161-172, paru en 2026. doi:10.1007/978-3-032-19144-1_13
 - **Statut :** atelier à comité de lecture
 - **Lecture :** résumé seulement, par les programmes de PECS 2025 et d'Euro-Par 2025 et la notice Crossref, vérifié en 2026-12.
+- **Parties lues :** le résumé.
+- **Non lu :** le corps de l'article.
 - **Établit :** Alumet est un framework modulaire conçu comme un standard extensible de mesure de l'énergie sur des piles matérielles et logicielles variées.
 - **Utilisée dans Perf Sentinel pour :** nommer le framework derrière le backend recommandé, [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité).
 - **Ne soutient pas :** une affirmation de précision sur Alumet.
@@ -120,7 +122,9 @@ L'allocation du carbone embarqué par requête n'a pas de source, et [Boavizta](
 
 - **Référence :** X. Guan, N. Bashir, D. Irwin, P. Shenoy, "WattScope: Non-intrusive Application-level Power Disaggregation in Datacenters", IFIP Performance 2023, publié dans Performance Evaluation 162, art. 102369, 2023. doi:10.1016/j.peva.2023.102369 (prépublication arXiv:2309.12612).
 - **Statut :** revue à comité de lecture
-- **Lecture :** quelques sections, section 2 et figure 1 de la v1 arXiv, vérifié en 2026-12.
+- **Lecture :** quelques sections, v1 arXiv, vérifié en 2026-12.
+- **Parties lues :** section 2 et figure 1.
+- **Non lu :** le reste de l'article.
 - **Établit :** Sur un serveur classique d'un maximum de 175 W, mesuré par un wattmètre externe, RAPL ne capte que 30 à 40 % de la puissance totale du serveur, avec des erreurs de 75 à 110 W selon l'utilisation.
 - **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, ce que couvre une attribution purement logicielle](LIMITATIONS-FR.md#ce-que-couvre-une-attribution-purement-logicielle), [ENERGY-FR.md, l'échelle de fidélité](ENERGY-FR.md#léchelle-de-fidélité).
 - **Ne soutient pas :** une part générale de la puissance à la prise captée par RAPL.
@@ -163,6 +167,8 @@ L'allocation du carbone embarqué par requête n'a pas de source, et [Boavizta](
 - **Référence :** Ember, données électriques annuelles, format long, CC BY 4.0. https://ember-energy.org/data/
 - **Statut :** jeu de données
 - **Lecture :** via `scripts/refresh-carbon-data.py`, vérifié en 2026-12.
+- **Parties lues :** la colonne `emissions_intensity_gco2_kwh_total_generation_per_country_and_year`.
+- **Non lu :** les autres colonnes.
 - **Établit :** L'intensité CO2 de l'électricité produite, par pays, dernière année disponible pour chaque pays.
 - **Utilisée dans Perf Sentinel pour :** les lignes nationales de la table annuelle (`score/carbon_data.rs`, `CARBON_TABLE_VINTAGE` = `ember-2025`) et les niveaux des profils horaires, [METHODOLOGY-FR.md, CO2 opérationnel](METHODOLOGY-FR.md#co2-opérationnel), [design 05, données d'intensité carbone](design/05-GREENOPS-AND-CARBON-FR.md#données-dintensité-carbone).
 - **Ne soutient pas :** les réseaux infranationaux, une intensité fondée sur la consommation.

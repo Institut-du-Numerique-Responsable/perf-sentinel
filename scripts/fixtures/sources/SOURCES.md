@@ -110,6 +110,8 @@ The allocation of embodied carbon per request has no source, and [Boavizta](#boa
 - **Citation:** G. Raffin, D. Trystram, O. Richard, "Alumet: A Modular Framework to Standardize the Measurement of Energy Consumption", PECS 2025 workshop, in Euro-Par 2025: Parallel Processing Workshops, Lecture Notes in Computer Science, pp. 161-172, published 2026. doi:10.1007/978-3-032-19144-1_13
 - **Status:** peer-reviewed workshop
 - **Read:** abstract only, through the PECS 2025 and Euro-Par 2025 programs and the Crossref record, checked 2026-12.
+- **Parts read:** the abstract.
+- **Not read:** the body of the paper.
 - **Establishes:** Alumet is a modular framework meant as an extensible standard for energy measurement across hardware and software stacks.
 - **Used in Perf Sentinel for:** naming the framework behind the recommended backend, [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder).
 - **Does not support:** any accuracy claim for Alumet.
@@ -118,7 +120,9 @@ The allocation of embodied carbon per request has no source, and [Boavizta](#boa
 
 - **Citation:** X. Guan, N. Bashir, D. Irwin, P. Shenoy, "WattScope: Non-intrusive Application-level Power Disaggregation in Datacenters", IFIP Performance 2023, published in Performance Evaluation 162, art. 102369, 2023. doi:10.1016/j.peva.2023.102369 (preprint arXiv:2309.12612).
 - **Status:** peer-reviewed journal
-- **Read:** some sections, section 2 and figure 1 of arXiv v1, checked 2026-12.
+- **Read:** some sections, arXiv v1, checked 2026-12.
+- **Parts read:** section 2 and figure 1.
+- **Not read:** the rest of the article.
 - **Establishes:** On one traditional server with a 175 W maximum, measured against an external power meter, RAPL captures only 30 to 40 % of the server's total power, with errors of 75 to 110 W depending on utilization.
 - **Used in Perf Sentinel for:** [LIMITATIONS.md, what software-only attribution covers](LIMITATIONS.md#what-software-only-attribution-covers), [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder).
 - **Does not support:** a general share of wall power captured by RAPL.
@@ -159,6 +163,8 @@ The allocation of embodied carbon per request has no source, and [Boavizta](#boa
 - **Citation:** Ember, yearly electricity data, long format, CC BY 4.0. https://ember-energy.org/data/
 - **Status:** dataset
 - **Read:** via `scripts/refresh-carbon-data.py`, checked 2026-12.
+- **Parts read:** the `emissions_intensity_gco2_kwh_total_generation_per_country_and_year` column.
+- **Not read:** the other columns.
 - **Establishes:** Generation-based CO2 intensity of electricity per country, latest year per country.
 - **Used in Perf Sentinel for:** the nationally gridded rows of the annual table (`score/carbon_data.rs`, `CARBON_TABLE_VINTAGE` = `ember-2025`) and the levels of the hourly profiles, [METHODOLOGY.md, operational CO2](METHODOLOGY.md#operational-co2), [design 05, carbon intensity data](design/05-GREENOPS-AND-CARBON.md#carbon-intensity-data).
 - **Does not support:** subnational grids, a consumption-based intensity.

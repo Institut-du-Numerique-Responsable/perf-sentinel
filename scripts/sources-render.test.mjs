@@ -384,3 +384,24 @@ test('the template has its caption and a labelled copy button, the figures table
     for (const ident of sql.ident.split(', ').slice(1)) assert.ok(row.includes(`<a class="idc" href="#figure-${escapeHtml(slug(ident))}" data-plain><code>${ident}</code></a>`), `${lang} ${ident}`);
   }
 });
+
+test('a folded entry says what was read under its level, unless the level already does', () => {
+  const summary = (lang, key) => new RegExp(`<details class="e" id="${key}"[\\s\\S]*?</summary>`).exec(sourcesMain(REGISTRY, lang))[0];
+  assert.match(summary('fr', 'guan-et-al-2023'), /<span class="r">[\s\S]*Quelques sections<span class="lu"><b>Lu\u00a0:<\/b> section 2 et figure 1\.<\/span>/);
+  assert.match(summary('en', 'guan-et-al-2023'), /<span class="lu"><b>Read:<\/b> section 2 and figure 1\./);
+  assert.doesNotMatch(summary('en', 'raffin-et-al-2025'), /class="lu"/); // "Abstract only" says it
+  assert.doesNotMatch(summary('en', 'hackenberg-et-al-2015'), /class="lu"/); // full text
+});
+
+test('an open entry lists the parts read and not read after its Read line', () => {
+  const html = sourcesMain(REGISTRY, 'en');
+  const entry = /<details class="e" id="guan-et-al-2023"[\s\S]*?<\/details>/.exec(html)[0];
+  assert.ok(entry.indexOf('<dt>Read</dt>') < entry.indexOf('<dt>Parts read</dt>'));
+  assert.ok(entry.indexOf('<dt>Parts read</dt>') < entry.indexOf('<dt>Not read</dt>'));
+  assert.ok(entry.indexOf('<dt>Not read</dt>') < entry.indexOf('<dt>Establishes</dt>'));
+});
+
+test('a figure panel repeats what was read of the source it rests on', () => {
+  const f = REGISTRY.en.figures.find((x) => x.ident === 'CARBON_TABLE_VINTAGE');
+  assert.match(panelOf(MAIN.en, f), /<a href="#ember-2025">[\s\S]*?<span class="lu"><b>Read:<\/b> the <code[^>]*>emissions_intensity_/);
+});

@@ -53,7 +53,8 @@ const COPY = {
     showTable: 'Show the counts as a table',
     family: 'Status group', status: 'Status', sources: 'Sources', domain: 'Domain', total: 'Total',
     read: 'How much was read',
-    readNote: 'The level each entry’s Read line opens with, as the registry states it. A full text can leave a part out: the entry says which.',
+    readShort: 'Read',
+    readNote: 'The level each entry’s Read line opens with, as the registry states it. Under a partial level, the entry says which parts were read.',
     levels: { full: 'Full text', part: 'Some sections', abs: 'Abstract only', via: 'Via a script or another source', page: 'Page checked' },
     byDomain: 'View by domain',
     byDomainNote: 'Each bar counts sources, not how strong they are.',
@@ -81,7 +82,7 @@ const COPY = {
     noneTitle: 'No source matches',
     noneText: 'Check the spelling, or search an author, a DOI or a constant such as <code>K_E_RAPL</code>. If the source you expect is missing, you can <a href="#propose">propose it</a>.',
     clear: 'Clear the search and filters',
-    fields: { citation: 'Citation', status: 'Status', read: 'Read', establishes: 'Establishes', usedFor: 'Used in Perf Sentinel for', doesNotSupport: 'Does not support' },
+    fields: { citation: 'Citation', status: 'Status', read: 'Read', partsRead: 'Parts read', notRead: 'Not read', establishes: 'Establishes', usedFor: 'Used in Perf Sentinel for', doesNotSupport: 'Does not support' },
     report: 'Report an error in this entry',
     permalink: 'Link to this entry',
     figures: 'Figures',
@@ -122,7 +123,8 @@ const COPY = {
     showTable: 'Afficher les nombres en tableau',
     family: 'Famille de statut', status: 'Statut', sources: 'Sources', domain: 'Domaine', total: 'Total',
     read: 'Quelle part a été lue',
-    readNote: 'Le niveau par lequel s’ouvre la ligne « Lecture » de chaque entrée, tel que le registre le déclare. Un texte intégral peut laisser une partie de côté : l’entrée dit laquelle.'.replace(' :', `${NB}:`).replace(/« /g, `«${NB}`).replace(/ »/g, `${NB}»`),
+    readShort: 'Lu',
+    readNote: 'Le niveau par lequel s’ouvre la ligne « Lecture » de chaque entrée, tel que le registre le déclare. Sous un niveau partiel, l’entrée dit quelles parties ont été lues.'.replace(/« /g, `«${NB}`).replace(/ »/g, `${NB}»`),
     levels: { full: 'Texte intégral', part: 'Quelques sections', abs: 'Résumé seulement', via: 'Via un script ou une autre source', page: 'Page consultée' },
     byDomain: 'Vue par domaine',
     byDomainNote: 'Chaque barre compte des sources, pas leur solidité.',
@@ -151,7 +153,7 @@ const COPY = {
     noneTitle: 'Aucune source ne correspond',
     noneText: 'Vérifiez l’orthographe, ou cherchez un auteur, un DOI ou une constante comme <code>K_E_RAPL</code>. Si la source attendue manque, vous pouvez <a href="#propose">la proposer</a>.',
     clear: 'Effacer la recherche et les filtres',
-    fields: { citation: 'Référence', status: 'Statut', read: 'Lecture', establishes: 'Établit', usedFor: 'Utilisée dans Perf Sentinel pour', doesNotSupport: 'Ne soutient pas' },
+    fields: { citation: 'Référence', status: 'Statut', read: 'Lecture', partsRead: 'Parties lues', notRead: 'Non lu', establishes: 'Établit', usedFor: 'Utilisée dans Perf Sentinel pour', doesNotSupport: 'Ne soutient pas' },
     report: 'Signaler une erreur dans cette entrée',
     permalink: 'Lien vers cette entrée',
     figures: 'Chiffres',
@@ -378,9 +380,15 @@ function notClaimed(reg, t, lang) {
       : `<p class="lead">${field(b.html, lang, 'not claimed')}</p>`)).join('')}</div><ul>${items}</ul></section>`;
 }
 
+// What was read, under the level: nothing without a Parts read line, or when the level says it.
+function readShort(e, t, lang) {
+  if (e.partsRead === null || e.readLevel === 'abstract only') return '';
+  return `<span class="lu"><b>${t.readShort}${lang === 'fr' ? NB : ''}:</b> ${field(e.html.partsRead, lang, `${e.key}: parts read`)}</span>`;
+}
+
 // A source under a figure: who, with its status and read level, then one of its fields.
 function sourceRow(e, t, lang, body, cls = '') {
-  const read = cls ? '' : `<span>${glyph(LEVEL_KEY[e.readLevel])}${t.levels[LEVEL_KEY[e.readLevel]]}</span>`;
+  const read = cls ? '' : `<span>${glyph(LEVEL_KEY[e.readLevel])}${t.levels[LEVEL_KEY[e.readLevel]]}</span>${readShort(e, t, lang)}`;
   return `<div class="src${cls}"><div class="who"><b><a href="#${esc(e.key)}">${esc(e.title)}</a></b><span>${statusMark(e.family)}${label(e.status)}</span>${read}</div><div class="est">${body}</div></div>`;
 }
 
@@ -450,13 +458,16 @@ function entryHtml(e, d, t, lang) {
     row('f-read', f.read, `<span class="lvl">${glyph(level)}${t.levels[level]}</span><span class="rd">${field(e.html.read, lang, where('read'))}</span>`),
     row('f-est', f.establishes, field(e.html.establishes, lang, where('establishes'))),
     row('', f.usedFor, field(e.html.usedFor, lang, where('used for')))];
+  // Optional, so placed by hand: after the Read line they detail.
+  const parts = ['partsRead', 'notRead'].filter((a) => e[a] !== null).map((a) => row('', f[a], field(e.html[a], lang, where(f[a]))));
+  dl.splice(3, 0, ...parts);
   if (e.doesNotSupport !== null) dl.push(row('f-dns', f.doesNotSupport, field(e.html.doesNotSupport, lang, where('does not support'))));
   // The id the heading had before "_" stayed in ids, which old links carry.
   const old = legacySlug(e.title);
   const legacy = old === e.key ? '' : `<span id="${esc(old)}" class="alias"></span>`;
   return `<details class="e" id="${esc(e.key)}" data-d="${esc(d.key)}" data-g="${e.family}" data-r="${level}" open>` +
     `<summary><b>${esc(e.title)}</b><span class="t"><span class="tt">${esc(sourceTitle(e.citation))}</span>${cs}</span>` +
-    `<span class="s">${statusMark(e.family)}${label(e.status)}</span><span class="r">${glyph(level)}${t.levels[level]}</span>${CHEVRON}</summary>` +
+    `<span class="s">${statusMark(e.family)}${label(e.status)}</span><span class="r">${glyph(level)}${t.levels[level]}${readShort(e, t, lang)}</span>${CHEVRON}</summary>` +
     `<div class="body">${legacy}<dl class="flds">${dl.join('')}</dl><p class="acts"><a class="perma" href="#${esc(e.key)}" aria-label="${t.permalink} #${esc(e.key)}">#${esc(e.key)}</a>` +
     `<a href="${issueHref(e.key)}" target="_blank" rel="noopener">${t.report}${EXT}</a></p></div></details>`;
 }

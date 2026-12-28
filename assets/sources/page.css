@@ -255,6 +255,14 @@ html:not(.js) .sp .tools{display:none}
 .sp .cs code{font-size:11.5px}
 .sp details.e>summary :is(.s,.r){display:flex;align-items:center;gap:7px;color:var(--text)}
 .sp details.e>summary svg.chev{align-self:center}
+/* what was read, right under its level; the open entry has the field instead */
+.sp .lu{display:block;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
+.sp details.e>summary .r{flex-wrap:wrap;row-gap:3px}
+.sp details.e>summary .r .lu{flex-basis:100%;padding-left:23px;font-size:13px}
+.sp details.e>summary .lu b{font-size:inherit}
+.sp details.e[open]>summary .lu{display:none}
+.sp .src .who>.lu{display:block;padding-left:22px;font-size:12.5px;color:var(--text);margin-top:2px}
+.sp .src .who>.lu b{display:inline;font-size:inherit}
 .sp details.e[open]>summary{background:color-mix(in srgb,var(--accent) 5%,transparent)}
 .sp details.e[open]>summary .tt{white-space:normal}
 .sp details.e .body{padding:4px 0 22px 216px}

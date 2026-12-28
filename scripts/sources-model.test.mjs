@@ -316,3 +316,11 @@ test('real registry loads', { skip: !ENGINE_DIR && 'ENGINE_DIR is not set' }, ()
   }
   assert.ok(en.figures.some((f) => f.restsOn.length === 0 && f.notSupportedBy.length > 0), 'a figure without grounds and with a not-supported list');
 });
+
+test('reads the parts read and not read, null when the entry has none', () => {
+  const { en, fr } = load();
+  const get = (reg, title) => reg.entries.find((e) => e.title === title);
+  assert.equal(get(en, 'Guan et al. 2023').partsRead, 'section 2 and figure 1.');
+  assert.equal(get(fr, 'Guan et al. 2023').notRead, "le reste de l'article.");
+  assert.equal(get(en, 'AWS 2024').partsRead, null);
+});

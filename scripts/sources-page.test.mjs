@@ -4,6 +4,9 @@
 // example a newer headless shell or the system Chrome.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { sourcesPage } from './build-sources.mjs';
+import { parseRegistries } from './sources-model.mjs';
 import { startServer } from './static-server.mjs';
 import { chromium, open as openPage } from './page-test-helpers.mjs';
 
@@ -19,6 +22,9 @@ after(async () => {
 });
 
 const open = (path, options) => openPage(browser, server.url + path, options);
+// The fixtures' page: the committed one only shows the fields the published registry has.
+const fixture = (name) => readFileSync(new URL(`./fixtures/sources/${name}`, import.meta.url), 'utf8');
+const fixturePage = () => sourcesPage(parseRegistries(fixture('SOURCES.md'), fixture('SOURCES-FR.md')), 'en');
 const count = (page) => page.locator('#sp-count').textContent();
 const shown = (page) => page.locator('details.e:visible').count();
 
@@ -232,6 +238,16 @@ test('at 390 px, no horizontal scroll and the figure picker is a select', async 
       assert.ok(await page.locator('#figure-k_embodied').isVisible());
     } finally { await close(); }
   }
+  // What was read shows on the folded row, a long column name included, and leaves it once open.
+  const { page, close } = await open('/sources', { viewport: { width: 390, height: 844 }, html: fixturePage() });
+  try {
+    await page.waitForFunction(() => document.documentElement.dataset.spReady === '1');
+    const mention = page.locator('#ember-2025 > summary .lu');
+    assert.ok(await mention.isVisible());
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.locator('#ember-2025 > summary > b').click();
+    assert.ok(await mention.isHidden(), 'the open entry has the field instead');
+  } finally { await close(); }
 });
 
 test('without JavaScript every entry and every panel is there, open', async () => {

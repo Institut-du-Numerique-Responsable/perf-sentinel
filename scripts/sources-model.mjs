@@ -42,13 +42,16 @@ const KINDS = closedList(['sourced', 'judgement'], ['sourcé', 'jugement']);
 const CI_MARKS = closedList(['checked', 'not checked by CI'], ['vérifié', 'non vérifié par la CI']);
 const closed = (value, list, lang) => list.find((x) => x[lang] === value)?.en ?? null;
 
-// (attribute of an entry, label in the registry), the last field being the only optional one.
+// (attribute of an entry, label in the registry), in the order an entry lists them.
 const FIELDS = {
-  en: [['citation', 'Citation'], ['status', 'Status'], ['read', 'Read'], ['establishes', 'Establishes'],
+  en: [['citation', 'Citation'], ['status', 'Status'], ['read', 'Read'], ['partsRead', 'Parts read'], ['notRead', 'Not read'],
+    ['establishes', 'Establishes'],
     ['usedFor', 'Used in Perf Sentinel for'], ['doesNotSupport', 'Does not support']],
-  fr: [['citation', 'Référence'], ['status', 'Statut'], ['read', 'Lecture'], ['establishes', 'Établit'],
+  fr: [['citation', 'Référence'], ['status', 'Statut'], ['read', 'Lecture'], ['partsRead', 'Parties lues'], ['notRead', 'Non lu'],
+    ['establishes', 'Établit'],
     ['usedFor', 'Utilisée dans Perf Sentinel pour'], ['doesNotSupport', 'Ne soutient pas']],
 };
+const OPTIONAL = new Set(['partsRead', 'notRead', 'doesNotSupport']);
 const NO_ENTRY = { en: 'No entry yet.', fr: "Aucune entrée pour l'instant." };
 const USED_FOR = { en: 'Used for', fr: 'Utilisé pour' };
 const NOT_CLAIMED = { en: 'What Perf Sentinel does not claim to know', fr: 'Ce que Perf Sentinel ne prétend pas savoir' };
@@ -169,7 +172,7 @@ export function parseRegistry(text, lang) {
       here.usedFor = m[1];
     } else if (heading) {
       const key = slug(heading[2]);
-      entry = { key, title: heading[2], domain: here.name, domainIndex: -1, citation: '', status: '', read: '', readLevel: '', establishes: '', usedFor: '', doesNotSupport: null };
+      entry = { key, title: heading[2], domain: here.name, domainIndex: -1, citation: '', status: '', read: '', readLevel: '', partsRead: null, notRead: null, establishes: '', usedFor: '', doesNotSupport: null };
       if (reg.entries.has(key)) {
         reg.problems.push(`duplicate: ${heading[2]}`); // the copy is thrown away, so it cannot overwrite the first
       } else {
@@ -209,7 +212,7 @@ function finishEntry(e, lang, problems) {
   e.readLevel = readLevel(e.read, lang);
   e.statusKey = status?.en ?? '';
   e.family = status?.family ?? '';
-  e.html = Object.fromEntries(['citation', 'read', 'establishes', 'usedFor', 'doesNotSupport']
+  e.html = Object.fromEntries(['citation', 'read', 'partsRead', 'notRead', 'establishes', 'usedFor', 'doesNotSupport']
     .map((f) => [f, e[f] === null ? null : inline(e[f], lang, problems, `${e.title}: ${label[f]}`)]));
 }
 
@@ -268,8 +271,8 @@ function registryProblems(reg) {
   const out = [...reg.problems];
   if (!reg.entries.size) out.push('registry: no entry found');
   for (const e of reg.entries.values()) {
-    for (const [attr, label] of FIELDS[reg.lang].slice(0, -1)) {
-      if (!e[attr]) out.push(`field: ${e.title}: ${label} missing`);
+    for (const [attr, label] of FIELDS[reg.lang]) {
+      if (!OPTIONAL.has(attr) && !e[attr]) out.push(`field: ${e.title}: ${label} missing`);
     }
     if (e.status && !e.statusKey) out.push(`status: ${e.title}: '${e.status}' is not in the closed list`);
     if (e.read && !e.readLevel) out.push(`read: ${e.title}: '${e.read.slice(0, 60)}' is not a read level`);
