@@ -45,14 +45,13 @@ line per problem:
                                            or with it empty (the same for Not read, which
                                            full text may leave out but not leave empty)
   field: <key>: Parts read not allowed with full text
-  field: <key>: Parts read holds a link    the page shows the field inside a clickable area
+  field: <key>: Parts read holds a link    a Markdown link, a URL, a DOI or an arXiv id: the page
+                                           would link it inside a clickable area
   passage: <key>: sentence <n> has none: '<text>'   a sentence of Establishes without a passage in
                                            parentheses (the sentence is quoted up to 40 characters)
   passage: <key>: whole text needs a full text reading
   mirror: <key>: passages differ (EN <a>, FR <b>)   not the same number of passages
   mirror: <key>: Not read only in EN|FR
-The lines on Parts read, Not read and passages come from check_reading(), which check()
-does not call yet, the registry not being filled.
 Problems found in the French registry end with ` (FR)`, and use its field names.
 Standard error: `error: <reason>` when a registry cannot be read.
 
@@ -442,6 +441,10 @@ def passages(sentence: str, lang: str) -> list[str]:
     return [text[a + 1:b] for a, b in _parentheses(text) if _PASSAGE[lang].search(text[a + 1:b])]
 
 
+# What the page shows as a link: Markdown, a URL, a DOI (bare or not) or an arXiv id.
+_LINKED = re.compile(r"\]\(|://|\b10\.\d{4,9}/|\b(?:doi|arxiv):", re.I)
+
+
 def _check_parts(e: Entry, lang: str) -> list[str]:
     labels = dict(FIELDS[lang])
     if e.read_level != "full text":
@@ -450,7 +453,7 @@ def _check_parts(e: Entry, lang: str) -> list[str]:
         out = [] if e.parts_read is None else [f"field: {e.key}: {labels['parts_read']} not allowed with full text"]
         if e.not_read == "":  # optional here, but an empty field says nothing
             out.append(f"field: {e.key}: {labels['not_read']} missing")
-    if re.search(r"\]\(|://", e.parts_read or ""):
+    if _LINKED.search(e.parts_read or ""):
         out.append(f"field: {e.key}: {labels['parts_read']} holds a link")
     return out
 
@@ -464,7 +467,7 @@ def _check_passages(e: Entry, lang: str) -> list[str]:
 
 
 def check_reading(en: Registry, fr: Registry) -> list[str]:
-    """The parts read and the passage of each claim. check() will call it once the registry is filled."""
+    """The parts read and the passage of each claim."""
     out = []
     for reg, tag in ((en, ""), (fr, " (FR)")):
         for e in reg.entries.values():
@@ -555,7 +558,7 @@ def check(en: Registry, fr: Registry, root: str | Path | None = None) -> list[st
         out.append("mirror: not-claimed: links differ")
     if en.corrections != fr.corrections:
         out.append("mirror: corrections: row count differs")
-    return out + _mirror_figures(en, fr)
+    return out + _mirror_figures(en, fr) + check_reading(en, fr)
 
 
 def main(root: str | Path) -> int:

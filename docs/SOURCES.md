@@ -49,6 +49,8 @@ In "Establishes", each claim is followed by its passage, the place in the source
 | source out of reach, or passage not found | (passage not located, checked 2026-12) |
 | doubt that may affect a figure | (under review, 2026-12) |
 
+The parser also takes chapter, appendix, annex, part, equation and definition with their number, as in (chapter 3).
+
 Apart from that aggregate row, our own documentation and code comments are no passage: they do not show what the source says.
 
 An entry follows this template. The heading is the author-year key, identical in the English and the French registry, so that the anchors are the same in both languages.
@@ -88,6 +90,10 @@ An entry follows this template. The heading is the author-year key, identical in
 - a domain with entries has no "Used for" line
 - an item of [What Perf Sentinel does not claim to know](#what-perf-sentinel-does-not-claim-to-know) links to no entry
 - a French domain heading lacks the English anchor
+- an entry read at any level but full text lacks "Parts read" or "Not read", or a full text entry carries "Parts read"
+- a "Parts read" line holds a link, a URL, a DOI or an arXiv id
+- a sentence of "Establishes" has no passage, or an entry not read in full text cites its whole text
+- an entry differs from its French twin in its number of passages or in having a "Not read" line
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_dark.svg">

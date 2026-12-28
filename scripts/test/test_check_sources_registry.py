@@ -63,6 +63,26 @@ class CheckTest(unittest.TestCase):
     def test_valid_fixture_passes(self):
         self.assertEqual(problems(), [])
 
+    def test_each_broken_fixture_has_one_defect(self):
+        for name, expected in {
+            "unknown-status.en.md": ["status: Alpha et al. 2020: 'peer reviewed' is not in the closed list"],
+            "unknown-read-level.en.md": ["read: Dão, Zeta 2021: 'skimmed' is not a read level"],
+            "duplicate-heading.en.md": ["duplicate: Alpha et al. 2020"],
+            "missing-establishes.en.md": ["field: Alpha et al. 2020: Establishes missing",
+                                          "mirror: Alpha et al. 2020: passages differ (EN 0, FR 1)"],
+        }.items():
+            with self.subTest(name=name):
+                self.assertEqual(problems(en=name), expected)
+        self.assertEqual(sorted(problems(fr="missing-key.fr.md")),
+                         ["mirror: Dão, Zeta 2021: missing in FR", "mirror: Dão, Zeta 2022: missing in EN"])
+
+    def test_parts_read_is_required(self):
+        en = (FIXTURES / "valid.en.md").read_text(encoding="utf-8")
+        line = "- **Parts read:** the `value` column.\n"
+        self.assertEqual(en.count(line), 1)
+        self.assertIn("field: Dão, Zeta 2021: Parts read missing",
+                      csr.check(csr.parse_registry(en.replace(line, ""), "en"), load("valid.fr.md")))
+
     def test_unknown_status_is_reported(self):
         self.assertIn("status: Alpha et al. 2020: 'peer reviewed' is not in the closed list",
                       problems(en="unknown-status.en.md"))
@@ -75,7 +95,7 @@ class CheckTest(unittest.TestCase):
         self.assertIn("duplicate: Alpha et al. 2020", problems(en="duplicate-heading.en.md"))
 
     def test_read_level_must_be_closed(self):
-        self.assertIn("read: Alpha et al. 2020: 'skimmed' is not a read level",
+        self.assertIn("read: Dão, Zeta 2021: 'skimmed' is not a read level",
                       problems(en="unknown-read-level.en.md"))
 
     def test_read_error_quotes_the_line_up_to_60_characters(self):
@@ -289,10 +309,16 @@ class ReadingTest(unittest.TestCase):
                          ["field: Alpha et al. 2020: Non lu missing (FR)", "mirror: Alpha et al. 2020: Not read only in FR"])
 
     def test_parts_read_holds_no_link(self):
-        for link in ["[the column](#x)", "https://example.org/data"]:
+        for link in ["[the column](#x)", "https://example.org/data", "section 2 of 10.1145/3177754",
+                     "doi:10.1145/3177754", "see DOI: 10.1145/3177754", "arXiv:2401.15985v2"]:
             with self.subTest(link=link):
                 self.assertEqual(reading("en", "the `value` column.", link),
                                  ["field: Dão, Zeta 2021: Parts read holds a link"])
+
+    def test_pages_and_versions_are_no_link(self):
+        for text in ["pp. 10-14, section 10.1234.", "the arXiv v2 preprint.", "tables 1000/2000."]:
+            with self.subTest(text=text):
+                self.assertEqual(reading("en", "the `value` column.", text), [])
 
     def test_every_sentence_needs_a_passage(self):
         self.assertEqual(

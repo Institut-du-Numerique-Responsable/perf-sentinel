@@ -49,6 +49,8 @@ Dans « Établit », chaque affirmation est suivie, entre parenthèses, de son
 | source inaccessible ou passage introuvable | (passage non retrouvé, vérifié en 2026-12) |
 | doute qui peut toucher un chiffre | (en cours de vérification, 2026-12) |
 
+Le contrôle admet aussi chapitre, annexe, partie, équation et définition avec leur numéro, comme (chapitre 3).
+
 Hormis cette ligne sur l'agrégat, notre propre documentation et nos commentaires de code ne sont jamais un passage : ils ne montrent pas ce que dit la source.
 
 Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans le registre anglais et le registre français, pour que les ancres soient les mêmes dans les deux langues.
@@ -88,6 +90,10 @@ Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans 
 - un domaine qui a des entrées n'a pas de ligne « Utilisé pour »
 - un point de [Ce que Perf Sentinel ne prétend pas savoir](#ce-que-perf-sentinel-ne-prétend-pas-savoir) ne renvoie à aucune entrée
 - un titre de domaine français n'a pas l'ancre anglaise
+- une entrée lue à un autre niveau que « texte intégral » n'a pas « Parties lues » ou « Non lu », ou une entrée en texte intégral porte « Parties lues »
+- une ligne « Parties lues » contient un lien, une URL, un DOI ou un identifiant arXiv
+- une phrase d'« Établit » n'a pas de passage, ou une entrée qui n'est pas lue en texte intégral cite son texte entier
+- une entrée diffère de son pendant anglais par son nombre de passages ou par la présence d'une ligne « Non lu »
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/sources-map_fr_dark.svg">
