@@ -210,9 +210,9 @@ impl Factor {
 
 /// Factor of a host figure measured by Alumet, a RAPL reading like the
 /// operational groups, so it takes [`K_E_RAPL`]. The high side covers the wall
-/// energy RAPL misses. The low side covers the error of the reading, which can
-/// sit above its reference (one EPYC 7H12 in Pasianotto 2026), so the reading
-/// is no strict lower bound.
+/// energy RAPL misses, up to a gap of x3.3. The low side covers the error of the
+/// reading, which can sit above its reference (one EPYC 7H12 in Pasianotto
+/// 2026), so the reading is no strict lower bound.
 pub const HOST_MEASURED: Factor = K_E_RAPL;
 
 /// Factor of a host figure built from a declared `SPECpower` ceiling. The
