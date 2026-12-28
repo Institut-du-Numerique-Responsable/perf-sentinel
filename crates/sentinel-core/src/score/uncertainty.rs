@@ -103,9 +103,9 @@ pub const K_E_IO_PROXY_CALIBRATED: f64 = 2.0;
 /// Low side `/1.5`, the error of RAPL within its own scope. Judgement informed
 /// by Hackenberg 2015 (near perfect correlation, absolute calibration not
 /// confirmed), Jay 2023 (offset not constant, slope 1.17) and `McCullough`
-/// 2011 (subsystems at 10 to 14 percent). AMD caveat: Schöne 2021, the values
-/// are modeled, and one EPYC 7H12 in Pasianotto 2026 reads RAPL at 112 to 144
-/// percent of its BMC.
+/// 2011 (CPU models at 10 to 14 percent on multicore benchmarks). AMD caveat:
+/// Schöne 2021, the values are modeled, and one EPYC 7H12 in Pasianotto 2026
+/// reads RAPL at 112 to 144 percent of its BMC.
 ///
 /// High side `x3.5`, that error combined as a log-normal with the scope gap:
 /// the PUE applies to IT energy at the wall, and RAPL sees the CPU packages,
@@ -113,7 +113,9 @@ pub const K_E_IO_PROXY_CALIBRATED: f64 = 2.0;
 /// default). The wall or node power sits 2.5 to 3.3 times above RAPL in
 /// Guan 2023, 1.5 to 1.9 times in the HM Green IT Lab data (jss2025) and 1.27
 /// to 2.44 times on 18 of 19 nodes in Pasianotto 2026. `x3.5` is
-/// `exp(sqrt(ln(1.5)^2 + ln(3.3)^2))`, rounded. Judgement.
+/// `exp(sqrt(ln(1.5)^2 + ln(3.3)^2))`, rounded. It leaves out two unusual nodes
+/// with larger gaps, up to 8.0 times with the fans at full speed (Hackenberg
+/// 2015) and 7.0 times with eight idle GPUs (Jay 2023). Judgement.
 pub const K_E_RAPL: Factor = Factor {
     low: 1.5,
     high: 3.5,
@@ -699,7 +701,7 @@ mod tests {
     }
 
     /// The high side of the RAPL factor is the in-scope error combined with the
-    /// largest wall-to-RAPL gap observed (Guan 2023, x3.3), rounded.
+    /// wall-to-RAPL gap of Guan 2023 (x3.3), rounded.
     #[test]
     fn the_rapl_high_side_combines_its_own_error_with_the_scope_gap() {
         assert!((k(&[1.5, 3.3]).high - K_E_RAPL.high).abs() < 0.05);

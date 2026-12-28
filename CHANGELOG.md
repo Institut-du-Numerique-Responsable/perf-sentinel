@@ -8,6 +8,10 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 - The official public example disclosure, `docs/schemas/examples/example-official-public-G2.json`, moves to perf-sentinel 0.58.2, with the `binary_hash` of the published 0.58.2 `perf-sentinel-linux-amd64` binary and a rebaked `content_hash`. Its figures and bounds do not move.
 
+### Fixed
+
+- The docs no longer call ×3.3 (Guan et al. 2023) the largest RAPL-to-wall gap observed. Two sources already cited give more, on two unusual nodes: up to ×8.0 with the fans at full speed (Hackenberg et al. 2015) and ×7.0 with eight idle GPUs (Jay et al. 2023). The RAPL factor leaves them out and keeps its value, ÷1.5 and ×3.5.
+
 ## [0.58.2] - 2026-12-26
 
 ### Changed
