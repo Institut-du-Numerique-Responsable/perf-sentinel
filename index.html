@@ -126,7 +126,7 @@
     </section>
 
     
-    <section data-dc-tpl="254" data-depth="det" data-ess-off="">
+    <section data-dc-tpl="254">
       <div data-dc-tpl="255" style="font-family: &quot;JetBrains Mono&quot;, monospace; font-size: 13px; color: var(--accent); letter-spacing: 0.04em;"><span class="sc-interp">// the problem</span></div>
       <h2 data-dc-tpl="256" style="margin: 12px 0px 0px; font-size: clamp(28px, 3.4vw, 38px); font-weight: 700; letter-spacing: -0.018em; color: var(--text); max-width: 760px;"><span class="sc-interp">Why </span><span data-dc-tpl="257" data-why-accent="" style="color: var(--accent);"><span class="sc-interp">Perf Sentinel</span></span><span class="sc-interp">?</span></h2>
       <div data-dc-tpl="258" style="margin-top: 26px; display: flex; flex-direction: column; gap: 18px;">
@@ -1728,7 +1728,7 @@ shop/src/main/java/acme/cart/CartItemRepository.java:31</pre>
     </section>
 
     <!-- WHY -->
-    <section id="why" data-depth="{{ depthWhy }}" data-ess-off="">
+    <section id="why">
       <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent);letter-spacing:.04em">{{ whyEyebrow }}</div>
       <h2 style="margin:12px 0 0;font-size:clamp(28px,3.4vw,38px);font-weight:700;letter-spacing:-.018em;color:var(--text);max-width:760px">{{ whyT1 }}<span data-why-accent="{{ whyAccent }}" style="color:var(--accent)">{{ whyTName }}</span>{{ whyT2 }}</h2>
       <div style="margin-top:26px;display:flex;flex-direction:column;gap:18px">
@@ -3570,7 +3570,7 @@ class Component extends DCLogic {
   essContent() {
     return {
       fr: {
-        names: { why: 'Pourquoi', perf: 'Performance', modes: 'Déploiement', revue: 'Revue d’équipe', detection: 'Détection', hub: 'Hub', greenops: 'GreenOps', mesure: 'Sources de mesure', comparatif: 'Comparatif', publier: 'Publication', license: 'Licence', security: 'Sécurité' },
+        names: { perf: 'Performance', modes: 'Déploiement', revue: 'Revue d’équipe', detection: 'Détection', hub: 'Hub', greenops: 'GreenOps', mesure: 'Sources de mesure', comparatif: 'Comparatif', publier: 'Publication', license: 'Licence', security: 'Sécurité' },
         ui: { lead: 'Lecture :', ess: 'Essentiel', det: 'Détaillé', hint: 'pour toute la page, ajustable zone par zone', rest: 'Vous lisez l’essentiel.', globalAria: 'Niveau de détail de toute la page', zoneAria: 'Niveau de détail, zone ' },
         more: {
           detection: 'Voir la définition complète de chaque pattern', hub: 'Voir le détail du daemon et des mesures', greenops: 'Voir la méthode en détail',
@@ -3600,7 +3600,7 @@ class Component extends DCLogic {
         },
       },
       en: {
-        names: { why: 'Why', perf: 'Performance', modes: 'Deployment', revue: 'Team review', detection: 'Detection', hub: 'Hub', greenops: 'GreenOps', mesure: 'Measurement sources', comparatif: 'Comparison', publier: 'Publication', license: 'License', security: 'Security' },
+        names: { perf: 'Performance', modes: 'Deployment', revue: 'Team review', detection: 'Detection', hub: 'Hub', greenops: 'GreenOps', mesure: 'Measurement sources', comparatif: 'Comparison', publier: 'Publication', license: 'License', security: 'Security' },
         ui: { lead: 'Reading:', ess: 'Essentials', det: 'Detailed', hint: 'for the whole page, adjustable section by section', rest: 'You are reading the essentials.', globalAria: 'Level of detail for the whole page', zoneAria: 'Level of detail, section ' },
         more: {
           detection: 'Show the full definition of each pattern', hub: 'Show the daemon detail and the measurements', greenops: 'Show the method in detail',
@@ -3643,9 +3643,9 @@ class Component extends DCLogic {
       ...E.text,
       // Set only while Essentials is the page-wide view: the zones it leaves out, each link opens its zone.
       dRestLead: tech && g === 'ess' ? E.ui.rest : '',
-      dRestList: ['why', 'perf', 'hub', 'mesure', 'publier', 'license', 'security'].map(id => ({ href: '#' + id, t: E.names[id] })),
+      dRestList: ['perf', 'hub', 'mesure', 'publier', 'license', 'security'].map(id => ({ href: '#' + id, t: E.names[id] })),
     };
-    const zones = { Why: 'why', Modes: 'modes', Perf: 'perf', Revue: 'revue', Detection: 'detection', Hub: 'hub', Greenops: 'greenops', Mesure: 'mesure', Comparatif: 'comparatif', Publier: 'publier', License: 'license', Security: 'security' };
+    const zones = { Modes: 'modes', Perf: 'perf', Revue: 'revue', Detection: 'detection', Hub: 'hub', Greenops: 'greenops', Mesure: 'mesure', Comparatif: 'comparatif', Publier: 'publier', License: 'license', Security: 'security' };
     Object.entries(zones).forEach(([Z, id]) => {
       const d = tech ? ((this.state.depthZ || {})[id] || g) : 'det';
       const set = (x) => () => this.setState({ depthZ: Object.assign({}, this.state.depthZ, { [id]: x }) });

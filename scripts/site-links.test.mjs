@@ -179,10 +179,9 @@ test('home, guide and menu link to the sources page', async () => {
 });
 
 // The « Why » line backs a claim about figures: shown where the claim is one (tech, RSE), hidden elsewhere.
-// Tech reads Essentials by default, which leaves the whole section out.
 test('the sources line of the Why section follows the profile', async () => {
   for (const [, t] of LANGS) {
-    for (const [profile, depth, shown] of [['tech', 'det', true], ['tech', 'ess', false], ['rse', 'ess', true], ['exec', 'ess', false], ['legal', 'ess', false], ['proc', 'ess', false]]) {
+    for (const [profile, depth, shown] of [['tech', 'det', true], ['tech', 'ess', true], ['rse', 'ess', true], ['exec', 'ess', false], ['legal', 'ess', false], ['proc', 'ess', false]]) {
       const { page, close } = await open(`${t.home}?profile=${profile}`, { depth });
       try {
         assert.equal(await page.locator(`#dc-root #why a[href="${t.src}"]`).isVisible(), shown, `${t.home}?profile=${profile} ${depth}`);
@@ -191,7 +190,7 @@ test('the sources line of the Why section follows the profile', async () => {
   }
 });
 
-// Essentials leaves the Why section out, so GreenOps carries its link to the sources.
+// Essentials keeps only the sources link of the GreenOps row.
 test('the GreenOps section links to the sources in both reading depths', async () => {
   for (const [, t] of LANGS) {
     for (const [depth, shown] of [['ess', 1], ['det', 6]]) {
