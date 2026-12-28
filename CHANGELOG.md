@@ -4,6 +4,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.58.3] - 2026-12-28
+
 ### Changed
 
 - The sources registry now says which parts of each partly read source were read and where each claim stands, and CI requires both. Claims are corrected for Hackenberg et al. 2015, Khan et al. 2018, Raffin and Trystram 2025, Pijnacker et al. 2025, the CNCF post on Kepler, McCullough et al. 2011, Moawad et al. 2026, Guan et al. 2023, Fieni et al. 2020, Shen et al. 2013, Davy 2021, Miller et al. 2022, the ENTSO-E Transparency Platform, MAVIR, BoaviztAPI, the SCI specification, GHG Protocol 2011, WBCSD 2023, Xu et al. 2010, Sehgal et al. 2010, Donges et al. 2016, Fay 2010, Gu et al. 2008, Spiegelhalter 2005, Imtiaz et al. 2019 and the EPA factor per mile. No figure moves.
