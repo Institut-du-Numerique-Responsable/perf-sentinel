@@ -179,12 +179,13 @@ test('home, guide and menu link to the sources page', async () => {
 });
 
 // The « Why » line backs a claim about figures: shown where the claim is one (tech, RSE), hidden elsewhere.
+// Tech reads Essentials by default, which leaves the whole section out.
 test('the sources line of the Why section follows the profile', async () => {
   for (const [, t] of LANGS) {
-    for (const [profile, shown] of [['tech', true], ['rse', true], ['exec', false], ['legal', false], ['proc', false]]) {
-      const { page, close } = await open(`${t.home}?profile=${profile}`);
+    for (const [profile, depth, shown] of [['tech', 'det', true], ['tech', 'ess', false], ['rse', 'ess', true], ['exec', 'ess', false], ['legal', 'ess', false], ['proc', 'ess', false]]) {
+      const { page, close } = await open(`${t.home}?profile=${profile}`, { depth });
       try {
-        assert.equal(await page.locator(`#dc-root #why a[href="${t.src}"]`).isVisible(), shown, `${t.home}?profile=${profile}`);
+        assert.equal(await page.locator(`#dc-root #why a[href="${t.src}"]`).isVisible(), shown, `${t.home}?profile=${profile} ${depth}`);
       } finally { await close(); }
     }
   }
@@ -237,10 +238,26 @@ test('the home page links to the two pages from its sections', async () => {
         assert.deepEqual(got.mat?.link, { text: t.mat, href: t.refs }, `${where}: maturity link`);
         assert.equal(got.mat.end, t.mat + '.', `${where}: maturity line ends with the link and a full stop`);
         assert.deepEqual(got.pub, { text: t.pub, href: t.refs + '#figurer' }, `${where}: #publier link`);
-        assert.ok(got.pubShown, `${where}: #publier link shown`);
+        assert.equal(got.pubShown, depth === 'det', `${where}: #publier link shown in Detailed only`);
         assert.deepEqual(got.gov, { text: t.gov, href: t.refs }, `${where}: #governance first link`);
       } finally { await close(); }
     }
+  }
+});
+
+// Essentials leaves zones out: a link to one, or landing on its hash, has to open it.
+test('a link to a zone Essentials leaves out opens that zone', async () => {
+  for (const [, t] of LANGS) {
+    const { page, close } = await open(t.home, { depth: 'ess' });
+    try {
+      const zone = page.locator('#dc-root #security');
+      assert.equal(await zone.isVisible(), false, `${t.home}: #security left out`);
+      await page.click('#dc-root [data-drest] a[href="#security"]');
+      await zone.waitFor({ state: 'visible', timeout: 5000 });
+      assert.equal(await page.locator('#dc-root #license').isVisible(), false, `${t.home}: the other zones stay out`);
+    } finally { await close(); }
+    const d = await open(t.home + '#license', { depth: 'ess' });
+    try { await d.page.locator('#dc-root #license').waitFor({ state: 'visible', timeout: 5000 }); } finally { await d.close(); }
   }
 });
 
