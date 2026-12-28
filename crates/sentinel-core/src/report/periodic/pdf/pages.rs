@@ -1494,9 +1494,9 @@ fn carbon_breakdown(breakdown: &CarbonBreakdown) -> Option<String> {
             breakdown.transport_kgco2eq_high,
         ) {
             (Some(low), Some(high)) => {
-                format!("network transport {mid:.2} kg, a ceiling between {low:.2} and {high:.2}")
+                format!("network transport {mid:.2} kg, between {low:.2} and {high:.2}")
             }
-            _ => format!("network transport {mid:.2} kg, a ceiling"),
+            _ => format!("network transport {mid:.2} kg"),
         }
     });
     let inside: Vec<String> = [

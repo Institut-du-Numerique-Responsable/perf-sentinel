@@ -1478,4 +1478,17 @@ fn grid_feed_regions_are_labelled_and_announced() {
             "  Carbon scoring: grid operator open data (RTE éCO2mix, NESO Carbon Intensity), direct emissions"
         )
     );
+    gs.regions.push(row(r#","intensity_provider":"mavir""#));
+    let line = grid_scoring_line(&gs).expect("feeds used");
+    assert!(
+        line.ends_with("MAVIR), direct emissions (MAVIR: not stated)"),
+        "{line}"
+    );
+    gs.regions.drain(..3);
+    assert_eq!(
+        grid_scoring_line(&gs).as_deref(),
+        Some(
+            "  Carbon scoring: grid operator open data (MAVIR), basis of the emissions not stated"
+        )
+    );
 }

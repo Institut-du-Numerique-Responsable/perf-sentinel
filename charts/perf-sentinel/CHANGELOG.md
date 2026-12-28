@@ -10,6 +10,18 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.58.3]
+
+### Changed
+
+- **`appVersion` moves to `0.58.3`.** The cross-trace correlator, off by
+  default, counts a burst or a steady flow of findings of one endpoint once
+  per lag, whatever order they arrive in. It could publish pairs with no
+  link before. With `[daemon.correlation]` on, `source_total_occurrences`
+  and `co_occurrence_count` go down for such endpoints. The disclosure PDF
+  no longer calls the network coefficient a ceiling. No carbon figure
+  changes. No chart value or template changes.
+
 ## [0.58.2]
 
 ### Changed

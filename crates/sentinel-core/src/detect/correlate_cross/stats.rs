@@ -54,8 +54,8 @@ pub struct EcaOutcome {
 }
 
 /// How the false discovery rate is controlled across the tested pairs. Both
-/// methods need p-values that do not err low, which close sources counted
-/// out of order break.
+/// methods need p-values that do not err low, see design 04 for the cases
+/// that break it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum FdrMethod {

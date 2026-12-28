@@ -1062,3 +1062,13 @@ v0.58.1	361fe9b	2026-12-25	PASS
 # database-host-groups. output-formats-coverage not run, its traces come from a
 # cluster. The grouped top findings rest on the browser and TUI tests.
 v0.58.2	a41dcc2	2026-12-26	PASS
+# v0.58.3 (2026-12-28), lab 1fa2267. Targeted pass, not verify-all-scenarios:
+# the correlator's source de-clustering and two printed texts, no figure and no
+# detector change. Against 5cc24794, as a release binary and as a daemon image
+# built from it (tools/daemon-image), --version 0.58.3. No cluster.
+# correlation-significance 9/9 legs, its new Q6 sends trace ids out of time
+# order and fails on a local build of v0.58.2 (61 and 95 sources counted instead
+# of 16 and 48). correlation-event-time, detection-carbon, disclose,
+# disclose-temporal, intent-validator, verify-hash-roundtrip,
+# verify-hash-fail-closed. correlation-finding not run, it needs the cluster.
+v0.58.3	1fa2267	2026-12-28	PASS

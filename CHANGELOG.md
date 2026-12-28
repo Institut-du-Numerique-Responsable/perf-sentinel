@@ -4,6 +4,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.58.3] - 2026-12-28
+
 ### Changed
 
 - The sources registry now says which parts of each partly read source were read and where each claim stands, and CI requires both. Claims are corrected for Hackenberg et al. 2015, Khan et al. 2018, Raffin and Trystram 2025, Pijnacker et al. 2025, the CNCF post on Kepler, McCullough et al. 2011, Moawad et al. 2026, Guan et al. 2023, Fieni et al. 2020, Shen et al. 2013, Davy 2021, Miller et al. 2022, the ENTSO-E Transparency Platform, MAVIR, BoaviztAPI, the SCI specification, GHG Protocol 2011, WBCSD 2023, Xu et al. 2010, Sehgal et al. 2010, Donges et al. 2016, Fay 2010, Gu et al. 2008, Spiegelhalter 2005, Imtiaz et al. 2019 and the EPA factor per mile. No figure moves.
@@ -14,9 +16,10 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ### Fixed
 
-- The docs promised more than the cross-trace correlation test delivers. When an endpoint fires in bursts, or steadily with less than `lag_threshold_ms` between findings, the daemon can count each finding as a source, because it hands over each eviction tick sorted by trace id. The p-value can then be too small and `fdr_alpha` no longer bounds the rate of false pairs, whatever `fdr_method`. LIMITATIONS and design 04 now say so, with three other cases: a source locked on the end of its 30 s strata, more than 200 counted sources, and periodic findings. The code does not change, and correlation stays off by default.
+- The cross-trace correlator could publish pairs with no link when an endpoint fired in bursts, or steadily with less than `lag_threshold_ms` between findings. It compared a finding with the last counted source only, while the daemon hands over each eviction tick sorted by trace id, not by time, so close findings each counted as a source and the p-value came out too small. A finding is now compared with every source of its endpoint counted within the pairing horizon, and two counted sources lie at least one lag apart whatever the arrival order. For such endpoints `source_total_occurrences` and `co_occurrence_count` go down, `confidence` can move, and pairs published by mistake disappear. A finding that arrives too late to be compared no longer counts as a source. Correlation stays off by default. LIMITATIONS and design 04 also name the cases that remain: a source locked on the end of its 30 s strata, more than 200 counted sources, findings stamped in the future and periodic findings.
 - The docs no longer call ×3.3 (Guan et al. 2023) the largest RAPL-to-wall gap observed. Three sources already cited give more: up to ×8.0 with the fans at full speed (Hackenberg et al. 2015), ×7.0 with eight idle GPUs (Jay et al. 2023), and about ×5 for the package alone on a workstation near rest (Khan et al. 2018). The RAPL factor leaves them out and keeps its value, ÷1.5 and ×3.5, so on such machines the wall energy can sit above the high bound.
-- The docs, the JSON schema and the code comments no longer call the 0.059 kWh/GB transport bound a ceiling, nor the 0.04 kWh/GB default an upper bound. The first is a world average over whole networks, and two operators reported more, 0.07 kWh/GB at Telefónica in 2020 and 0.3 at Sprint in 2019 (Mytton et al. 2024), so a call between regions that crosses a mobile network can sit above it. The second is a judgement. Both keep their values.
+- The docs, the JSON schema, the code comments and the disclosure PDF no longer call the 0.059 kWh/GB transport bound a ceiling, nor the 0.04 kWh/GB default an upper bound. The first is a world average over whole networks, and two operators reported more, 0.07 kWh/GB at Telefónica in 2020 and 0.3 at Sprint in 2019 (Mytton et al. 2024), so a call between regions that crosses a mobile network can sit above it. The second is a judgement. Both keep their values.
+- The terminal report no longer says that the MAVIR figure (Hungary) counts direct emissions. MAVIR's export does not state it, and the `Carbon scoring` line now says so, whether that feed is used alone or with others.
 
 ## [0.58.2] - 2026-12-26
 
