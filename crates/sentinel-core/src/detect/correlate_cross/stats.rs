@@ -120,9 +120,10 @@ pub fn eca_test(strata: &[Stratum], lag_ms: u64, observed: u32) -> EcaOutcome {
         .zip(&probs)
         .map(|(s, p)| f64::from(s.sources) * p)
         .sum();
-    // Donges Eq. 17 stratum by stratum: more sources than fit `lag_ms` apart,
-    // so two windows overlap. The correlator counts sources at least `lag_ms`
-    // apart, so only out-of-order or future-stamped findings get here.
+    // More sources than fit `lag_ms` apart, so two windows overlap. Weaker than
+    // Donges Eq. 17, which asks for sources spaced much more widely. The
+    // correlator counts sources at least `lag_ms` apart, so only out-of-order
+    // or future-stamped findings get here.
     let overlap = strata
         .iter()
         .any(|s| s.sources >= 2 && u64::from(s.sources - 1).saturating_mul(lag_ms) >= s.width_ms);
