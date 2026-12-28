@@ -670,8 +670,8 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** Boavizta, BoaviztAPI documentation (pages "Error margin" and "Consumption profiles") and issue Boavizta/boaviztapi#214. https://doc.api.boavizta.org/, https://github.com/Boavizta/boaviztapi/issues/214
 - **Status:** tool documentation
-- **Read:** full text of the two documentation pages and of issue #214, checked 2026-12.
-- **Establishes:** BoaviztAPI's `min` and `max` cover configuration uncertainty only, evaluated as extreme scenarios: "We do not take into account the error margin from the impact factors in the API", and error margins are "not yet implemented" for consumption profiles. An embodied GWP response quoted in #214 spans x0.40 to x3.16 around its central value.
+- **Read:** full text of the two documentation pages and of issue #214 with its comments, checked 2026-12.
+- **Establishes:** BoaviztAPI's `min` and `max` cover the uncertainty of incomplete input only: the configuration of the equipment (issue #214, under "Problem"), and defaults such as the usage location (under "Error margin from default values"). They are evaluated as extreme scenarios, for example a high and a low amount of RAM (issue #214, under "Problem"). "We do not take into account the error margin from the impact factors in the API" (under "Error margin from the impact factors"), and error margins are "not yet implemented" for consumption profiles (under "Consumption profile"). An embodied GWP response quoted in #214 spans x0.40 to x3.16 around its central value (252.48 to 2010.6 around 636.11, issue #214, under "Problem").
 - **Used in Perf Sentinel for:** `K_EMBODIED` in `score/uncertainty.rs`, [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds), the embodied term, [design 05, embodied carbon](design/05-GREENOPS-AND-CARBON.md#embodied-carbon-m-term).
 - **Does not support:** the allocation of embodied carbon per request (no source exists, as the code says), a statistical confidence interval.
 
@@ -679,8 +679,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** Green Software Foundation, *Software Carbon Intensity (SCI) Specification*, text version 1.1.0, https://sci.greensoftware.foundation/. Version 1.0 was published as ISO/IEC 21031:2024, *Information technology, Software Carbon Intensity (SCI) specification* (ISO/IEC JTC 1, March 2024).
 - **Status:** standard or specification
-- **Read:** full text of version 1.1.0 on the GSF site, checked 2026-12. The ISO text was not read (paywall).
-- **Establishes:** SCI = (O + M) per R. For the grid intensity of the operational emissions O, "the short run marginal, long run marginal, or average emissions grid intensity" may be used. Embodied emissions are M = TE x TS x RS. Modelled data is allowed when real data is lacking ("the SCI allows for data generated through modeling, using best estimates instead").
+- **Read:** full text of version 1.1.0 on the GSF site, checked 2026-12.
+- **Not read:** the ISO text (paywall).
+- **Establishes:** SCI = (O + M) per R (under "Methodology summary"). For the grid intensity of the operational emissions O, when the electricity comes from a grid, "the short run marginal, long run marginal, or average emissions grid intensity of that grid shall be used, which excludes any market-based measures" (under "Region-specific carbon intensity"). Embodied emissions are M = TE x TS x RS (under "Embodied emissions"). Modelled data is allowed when real data is lacking ("the SCI allows for data generated through modeling, using best estimates instead", under "Introduction").
 - **Used in Perf Sentinel for:** the SCI frame `carbon = E x I + M`, applied as `E x PUE x I + M`, the embodied allocation, [METHODOLOGY.md](METHODOLOGY.md#background-energy-and-sci-primer), [ENERGY.md, where each number comes from](ENERGY.md#where-each-number-comes-from), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [LIMITATIONS.md, SCI semantics](LIMITATIONS.md#sci-v10-semantics-numerator-vs-intensity), [design 05](design/05-GREENOPS-AND-CARBON.md#sci-v10-alignment).
 - **Does not support:** any coefficient, an uncertainty model or bounds.
 
@@ -688,8 +689,8 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** GHG Protocol, *Quantitative Inventory Uncertainty*, guidance to the Product Standard and the Corporate Value Chain (Scope 3) Standard, undated PDF (file created October 2011). https://ghgprotocol.org/sites/default/files/Quantitative%20Uncertainty%20Guidance.pdf
 - **Status:** standard or specification
-- **Read:** full text except the propagation equation, which is an image, checked 2026-12.
-- **Establishes:** For activity data and emission factors, the log-normal distribution "is often determined to be a reasonable fit". The approximate 95 % geometric interval runs from mean / GSD² to mean x GSD². Pedigree factors combine by summing squared logarithms and "are ultimately based on expert judgment". Its table 2 suggests basic uncertainty factors per category, 3.00 for infrastructure, which it calls a minimal rating.
+- **Read:** full text, the two equations and the figures read on the page images, checked 2026-12.
+- **Establishes:** For activity data and emission factors, the log-normal distribution "is often determined to be a reasonable fit" (p. 1). The approximate 95 % geometric interval runs from mean / GSD² to mean x GSD² (note 21, p. 10). Pedigree factors combine by summing squared logarithms (p. 2) and "are ultimately based on expert judgment" (p. 1). Its table 2 suggests basic uncertainty factors per category, 3.00 for infrastructure (table 2, p. 3), which it calls a minimal rating (p. 2).
 - **Used in Perf Sentinel for:** the `ghg_lognormal_bounds_v3` model in `score/uncertainty.rs`, [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds), [LIMITATIONS.md, uncertainty](LIMITATIONS.md#uncertainty-bounds-derived-term-by-term), [REPORTING.md](REPORTING.md).
 - **Does not support:** the factors of the other terms, the allocation of embodied carbon per request, the sum of bounds between terms (Perf Sentinel's own conservative rule).
 
@@ -697,16 +698,20 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** M. Sotos (WRI), *GHG Protocol Scope 2 Guidance: An amendment to the GHG Protocol Corporate Standard*, WRI and WBCSD, 2015. https://ghgprotocol.org/scope-2-guidance
 - **Status:** standard or specification
-- **Read:** some sections, chapters on boundaries and the location-based method (table 6.2), checked 2026-12.
-- **Establishes:** Scope 2 includes indirect emissions from generation only, upstream emissions going to scope 3 category 3, and location-based emission factors "should convey combustion-only (direct) GHG emission rates" (table 6.2).
+- **Read:** some sections, PDF of the GHG Protocol site with its corrections up to April 2025, checked 2026-12.
+- **Parts read:** section 5.3 of chapter 5 (scope 2 boundary), section 6.5 and table 6.2 of chapter 6 (location-based emission factors).
+- **Not read:** the other sections and chapters, and the appendices.
+- **Establishes:** Scope 2 includes indirect emissions from generation only, upstream emissions going to scope 3 category 3 (section 5.3, p. 34), and location-based emission factors "should convey combustion-only (direct) GHG emission rates" (table 6.2, p. 47).
 - **Used in Perf Sentinel for:** the comment on `EmissionFactorType::Direct` in `score/electricity_maps/config.rs`.
 
 ### Published request rates 2010-2026
 
 - **Citation:** Public figures of 28 operators on their production traffic and server counts, 2010 to 2026: engineering blogs, High Scalability case studies, vendor deployment pages, one annual report, one conference paper (doi:10.1109/iiswc.2010.5649408) and one public metrics dashboard. Each operator and its link: [design 05, request rate behind the default](design/05-GREENOPS-AND-CARBON.md#request-rate-behind-the-default).
 - **Status:** industry report
-- **Read:** some sections, the passages of each source that give the traffic and the server count, checked 2026-12. The Travelport annual report was read through a summarizing tool.
-- **Establishes:** The average rate per physical server, once converted, spans 0.81 to 85 requests per second across the 28 operators, with a geometric mean of 7.3.
+- **Read:** some sections, the sources listed in [the table of design 05](design/05-GREENOPS-AND-CARBON.md#request-rate-behind-the-default), checked 2026-12. The Travelport annual report was read through a summarizing tool.
+- **Parts read:** for each of the 28 operators, the traffic and the server count.
+- **Not read:** the rest of each source.
+- **Establishes:** The average rate per physical server, once converted, spans 0.81 to 85 requests per second across the 28 operators, with a geometric mean of 7.3 (computed from [the table of design 05](design/05-GREENOPS-AND-CARBON.md#request-rate-behind-the-default)).
 - **Used in Perf Sentinel for:** `K_EMBODIED_DEFAULT_RATE` in `score/uncertainty.rs`, the bounds of the default embodied value, [LIMITATIONS.md, uncertainty](LIMITATIONS.md#uncertainty-bounds-derived-term-by-term).
 - **Does not support:** a measured 95 % interval (a convenience sample of operators who publish, their figures unaudited), a rate for lightly used internal applications.
 
@@ -714,7 +719,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** UNEP/SETAC Life Cycle Initiative, *Global Guidance Principles for Life Cycle Assessment Databases: A Basis for Greener Processes and Products* ("Shonan Guidance Principles"), eds. G. Sonnemann and B. Vigon, UNEP, Paris, 2011.
 - **Status:** institutional guidance
-- **Read:** full text, definitions verified word for word, checked 2026-12.
+- **Read:** full text, definitions verified word for word on the PDF hosted by the IBICT repository, checked 2026-12.
 - **Establishes:** The glossary definitions of the attributional approach (p. 132) and the consequential approach (p. 133).
 - **Used in Perf Sentinel for:** [METHODOLOGY.md, avoidable energy is an attributional share](METHODOLOGY.md#avoidable-energy-is-an-attributional-share), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [LIMITATIONS.md](LIMITATIONS.md#avoidable-is-an-attributional-share-not-a-saving).
 - **Does not support:** a figure for what a fix saves.
@@ -723,8 +728,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** World Business Council for Sustainable Development, *Guidance on Avoided Emissions*, March 2023.
 - **Status:** institutional guidance
-- **Read:** some sections, key passages (p. 9, 13 and 17) through the WBCSD archive copy, checked 2026-12. Version 2.0 (July 2025) was not read (download behind a registration form).
-- **Establishes:** Avoided emissions are "the result of a comparative assessment between a scenario including the use of a given solution, and a hypothetical scenario where the solution is not present" (p. 13), and they "shall always be reported separately from" GHG inventory footprints (p. 9).
+- **Read:** some sections, the [Internet Archive copy of 23 March 2023](https://web.archive.org/web/20230323180039/https://www.wbcsd.org/contentwbc/download/15909/229494/1), checked 2026-12. The WBCSD archive site did not answer.
+- **Parts read:** the definition of avoided emissions (p. 13 and 17) and the reporting principles (p. 10 and section 6.1.1, p. 40).
+- **Not read:** the rest of the guidance, and its version 2.0 of July 2025 (download behind a registration form).
+- **Establishes:** Avoided emissions are "the result of a comparative assessment between a scenario including the use of a given solution, and a hypothetical scenario where the solution is not present" (p. 13), and they "shall always be reported separately from" GHG inventory footprints (p. 10, and section 6.1.1, p. 40).
 - **Used in Perf Sentinel for:** keeping avoidable figures next to the totals, never subtracted from them, [METHODOLOGY.md, avoidable energy is an attributional share](METHODOLOGY.md#avoidable-energy-is-an-attributional-share), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not).
 - **Does not support:** a direct requirement on Perf Sentinel (the guidance targets corporate claims and applies here by analogy).
 
@@ -1034,3 +1041,6 @@ Errors in Perf Sentinel's citations or figures, found and corrected.
 | 2026-12-28 | Miller et al. 2022 cited as if monthly averages never reduced the bias of annual accounting substantially | The authors write "in most cases" (abstract). For residential buildings, monthly averages reduce it by over 50 % on average (section 4.3) | `a3790814` |
 | 2026-12-28 | The ENTSO-E Transparency Platform said to publish hourly generation for the bidding zones | It publishes generation per market time unit, and the page read names the bidding zone for wind and solar power only | `a3790814` |
 | 2026-12-28 | MAVIR's ratio said to count direct CO2, imports excluded | The export speaks of greenhouse gases, and does not say whether they are direct nor how imports count | `a3790814` |
+| 2026-12-28 | BoaviztAPI's `min` and `max` said to cover configuration uncertainty only | They also cover other default values, such as the usage location (documentation, under "Error margin from default values"). The embodied range behind `K_EMBODIED` comes from the configuration, and its value does not change | this commit |
+| 2026-12-28 | The SCI specification said to let a short run marginal, long run marginal or average grid intensity be used | For electricity from a grid, it says that one of the three "shall be used", market-based measures excluded | this commit |
+| 2026-12-28 | The reporting rule of WBCSD 2023 cited at p. 9 | It is on p. 10, and in section 6.1.1, p. 40 | this commit |

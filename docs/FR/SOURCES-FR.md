@@ -676,8 +676,8 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** Boavizta, documentation de BoaviztAPI (pages "Error margin" et "Consumption profiles") et ticket Boavizta/boaviztapi#214. https://doc.api.boavizta.org/, https://github.com/Boavizta/boaviztapi/issues/214
 - **Statut :** documentation d'outil
-- **Lecture :** texte intégral des deux pages de documentation et du ticket #214, vérifié en 2026-12.
-- **Établit :** Le `min` et le `max` de BoaviztAPI ne couvrent que l'incertitude de configuration, évaluée par des scénarios extrêmes : « We do not take into account the error margin from the impact factors in the API », et les marges d'erreur des profils de consommation ne sont « not yet implemented ». Une réponse de GWP embarqué citée dans le ticket #214 s'étend de x0,40 à x3,16 autour de sa valeur centrale.
+- **Lecture :** texte intégral des deux pages de documentation et du ticket #214 avec ses commentaires, vérifié en 2026-12.
+- **Établit :** Le `min` et le `max` de BoaviztAPI ne couvrent que l'incertitude des entrées incomplètes : la configuration de l'équipement (ticket #214, sous « Problem ») et des valeurs par défaut comme le lieu d'usage (sous « Error margin from default values »). Ils sont évalués par des scénarios extrêmes, par exemple une quantité de RAM haute et une basse (ticket #214, sous « Problem »). « We do not take into account the error margin from the impact factors in the API » (sous « Error margin from the impact factors »), et les marges d'erreur des profils de consommation ne sont « not yet implemented » (sous « Consumption profile »). Une réponse de GWP embarqué citée dans le ticket #214 s'étend de x0,40 à x3,16 autour de sa valeur centrale (252,48 à 2010,6 autour de 636,11, ticket #214, sous « Problem »).
 - **Utilisée dans Perf Sentinel pour :** `K_EMBODIED` dans `score/uncertainty.rs`, [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone), le terme embarqué, [design 05, carbone embarqué](design/05-GREENOPS-AND-CARBON-FR.md#carbone-embarqué-terme-m).
 - **Ne soutient pas :** l'allocation du carbone embarqué par requête (aucune source n'existe, comme le dit le code), un intervalle de confiance statistique.
 
@@ -685,8 +685,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** Green Software Foundation, *Software Carbon Intensity (SCI) Specification*, texte en version 1.1.0, https://sci.greensoftware.foundation/. La version 1.0 a été publiée comme ISO/IEC 21031:2024, *Information technology, Software Carbon Intensity (SCI) specification* (ISO/IEC JTC 1, mars 2024).
 - **Statut :** norme ou spécification
-- **Lecture :** texte intégral de la version 1.1.0 sur le site de la GSF, vérifié en 2026-12. Le texte ISO n'a pas été lu (payant).
-- **Établit :** SCI = (O + M) par R. Pour l'intensité du réseau des émissions opérationnelles O, « the short run marginal, long run marginal, or average emissions grid intensity » peut servir. Les émissions embarquées valent M = TE x TS x RS. Des données modélisées sont admises quand les données réelles manquent (« the SCI allows for data generated through modeling, using best estimates instead »).
+- **Lecture :** texte intégral de la version 1.1.0 sur le site de la GSF, vérifié en 2026-12.
+- **Non lu :** le texte ISO (payant).
+- **Établit :** SCI = (O + M) par R (sous « Methodology summary »). Pour l'intensité du réseau des émissions opérationnelles O, quand l'électricité vient d'un réseau, « the short run marginal, long run marginal, or average emissions grid intensity of that grid shall be used, which excludes any market-based measures » (sous « Region-specific carbon intensity »). Les émissions embarquées valent M = TE x TS x RS (sous « Embodied emissions »). Des données modélisées sont admises quand les données réelles manquent (« the SCI allows for data generated through modeling, using best estimates instead », sous « Introduction »).
 - **Utilisée dans Perf Sentinel pour :** le cadre SCI `carbon = E x I + M`, appliqué sous la forme `E x PUE x I + M`, l'allocation du carbone embarqué, [METHODOLOGY-FR.md](METHODOLOGY-FR.md#introduction--énergie-et-sci-v10), [ENERGY-FR.md, d'où vient chaque chiffre](ENERGY-FR.md#doù-vient-chaque-chiffre), [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas), [LIMITATIONS-FR.md, sémantique SCI](LIMITATIONS-FR.md#sémantique-sci-v10--numérateur-vs-intensité), [design 05](design/05-GREENOPS-AND-CARBON-FR.md#alignement-sci-v10).
 - **Ne soutient pas :** un coefficient, un modèle d'incertitude ou des bornes.
 
@@ -694,8 +695,8 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** GHG Protocol, *Quantitative Inventory Uncertainty*, guide associé au Product Standard et au Corporate Value Chain (Scope 3) Standard, PDF non daté (fichier créé en octobre 2011). https://ghgprotocol.org/sites/default/files/Quantitative%20Uncertainty%20Guidance.pdf
 - **Statut :** norme ou spécification
-- **Lecture :** texte intégral, sauf l'équation de propagation qui est une image, vérifié en 2026-12.
-- **Établit :** Pour les données d'activité et les facteurs d'émission, la loi log-normale « is often determined to be a reasonable fit ». L'intervalle géométrique à 95 % approché va de moyenne / GSD² à moyenne x GSD². Les facteurs de la matrice de pedigree se combinent en sommant les carrés des logarithmes et « are ultimately based on expert judgment ». Son tableau 2 suggère des facteurs d'incertitude de base par catégorie, 3,00 pour l'infrastructure, qu'il présente comme un minimum.
+- **Lecture :** texte intégral, les deux équations et les figures lues sur les images des pages, vérifié en 2026-12.
+- **Établit :** Pour les données d'activité et les facteurs d'émission, la loi log-normale « is often determined to be a reasonable fit » (p. 1). L'intervalle géométrique à 95 % approché va de moyenne / GSD² à moyenne x GSD² (note 21, p. 10). Les facteurs de la matrice de pedigree se combinent en sommant les carrés des logarithmes (p. 2) et « are ultimately based on expert judgment » (p. 1). Son tableau 2 suggère des facteurs d'incertitude de base par catégorie, 3,00 pour l'infrastructure (tableau 2, p. 3), qu'il présente comme un minimum (p. 2).
 - **Utilisée dans Perf Sentinel pour :** le modèle `ghg_lognormal_bounds_v3` de `score/uncertainty.rs`, [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone), [LIMITATIONS-FR.md, incertitude](LIMITATIONS-FR.md#incertitude--bornes-dérivées-terme-à-terme), [REPORTING-FR.md](REPORTING-FR.md).
 - **Ne soutient pas :** les facteurs des autres termes, l'allocation du carbone embarqué par requête, la somme des bornes entre termes (règle prudente propre à Perf Sentinel).
 
@@ -703,16 +704,20 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** M. Sotos (WRI), *GHG Protocol Scope 2 Guidance: An amendment to the GHG Protocol Corporate Standard*, WRI et WBCSD, 2015. https://ghgprotocol.org/scope-2-guidance
 - **Statut :** norme ou spécification
-- **Lecture :** quelques sections, chapitres sur le périmètre et la méthode location-based (tableau 6.2), vérifié en 2026-12.
-- **Établit :** Le scope 2 ne comprend que les émissions indirectes de la production, les émissions amont relevant du scope 3, catégorie 3, et les facteurs d'émission location-based « should convey combustion-only (direct) GHG emission rates » (tableau 6.2).
+- **Lecture :** quelques sections, PDF du site du GHG Protocol avec ses corrections jusqu'à avril 2025, vérifié en 2026-12.
+- **Parties lues :** section 5.3 du chapitre 5 (périmètre du scope 2), section 6.5 et tableau 6.2 du chapitre 6 (facteurs d'émission location-based).
+- **Non lu :** les autres sections et chapitres, et les annexes.
+- **Établit :** Le scope 2 ne comprend que les émissions indirectes de la production, les émissions amont relevant du scope 3, catégorie 3 (section 5.3, p. 34), et les facteurs d'émission location-based « should convey combustion-only (direct) GHG emission rates » (tableau 6.2, p. 47).
 - **Utilisée dans Perf Sentinel pour :** le commentaire sur `EmissionFactorType::Direct` dans `score/electricity_maps/config.rs`.
 
 ### Published request rates 2010-2026
 
 - **Référence :** Chiffres publics de 28 opérateurs sur leur trafic de production et leur nombre de serveurs, 2010 à 2026 : blogs techniques, études de cas de High Scalability, pages de déploiement d'éditeurs, un rapport annuel, un article de conférence (doi:10.1109/iiswc.2010.5649408) et un tableau de bord public de métriques. Chaque opérateur et son lien : [design 05, débit de requêtes derrière le défaut](design/05-GREENOPS-AND-CARBON-FR.md#débit-de-requêtes-derrière-le-défaut).
 - **Statut :** rapport d'industrie
-- **Lecture :** quelques sections, les passages de chaque source qui donnent le trafic et le nombre de serveurs, vérifié en 2026-12. Le rapport annuel de Travelport a été lu par un outil de résumé.
-- **Établit :** Le débit moyen par serveur physique, une fois converti, va de 0,81 à 85 requêtes par seconde chez les 28 opérateurs, avec une moyenne géométrique de 7,3.
+- **Lecture :** quelques sections, les sources listées dans [le tableau du design 05](design/05-GREENOPS-AND-CARBON-FR.md#débit-de-requêtes-derrière-le-défaut), vérifié en 2026-12. Le rapport annuel de Travelport a été lu par un outil de résumé.
+- **Parties lues :** pour chacun des 28 opérateurs, le trafic et le nombre de serveurs.
+- **Non lu :** le reste de chaque source.
+- **Établit :** Le débit moyen par serveur physique, une fois converti, va de 0,81 à 85 requêtes par seconde chez les 28 opérateurs, avec une moyenne géométrique de 7,3 (calculé à partir de [le tableau du design 05](design/05-GREENOPS-AND-CARBON-FR.md#débit-de-requêtes-derrière-le-défaut)).
 - **Utilisée dans Perf Sentinel pour :** `K_EMBODIED_DEFAULT_RATE` dans `score/uncertainty.rs`, les bornes de la valeur embarquée par défaut, [LIMITATIONS-FR.md, incertitude](LIMITATIONS-FR.md#incertitude--bornes-dérivées-terme-à-terme).
 - **Ne soutient pas :** un intervalle à 95 % mesuré (un échantillon de commodité d'opérateurs qui publient, leurs chiffres non audités), un débit pour des applications internes peu utilisées.
 
@@ -720,7 +725,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** UNEP/SETAC Life Cycle Initiative, *Global Guidance Principles for Life Cycle Assessment Databases: A Basis for Greener Processes and Products* (« Shonan Guidance Principles »), dir. G. Sonnemann et B. Vigon, UNEP, Paris, 2011.
 - **Statut :** guide institutionnel
-- **Lecture :** texte intégral, définitions vérifiées mot pour mot, vérifié en 2026-12.
+- **Lecture :** texte intégral, définitions vérifiées mot pour mot sur le PDF hébergé par le dépôt de l'IBICT, vérifié en 2026-12.
 - **Établit :** Les définitions du glossaire de l'approche attributionnelle (p. 132) et de l'approche conséquentielle (p. 133).
 - **Utilisée dans Perf Sentinel pour :** [METHODOLOGY-FR.md, l'énergie évitable est une part attributionnelle](METHODOLOGY-FR.md#lénergie-évitable-est-une-part-attributionnelle), [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas), [LIMITATIONS-FR.md](LIMITATIONS-FR.md#lévitable-est-une-part-attributionnelle-pas-une-économie).
 - **Ne soutient pas :** un chiffre de ce que fait gagner une correction.
@@ -729,8 +734,10 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** World Business Council for Sustainable Development, *Guidance on Avoided Emissions*, mars 2023.
 - **Statut :** guide institutionnel
-- **Lecture :** quelques sections, passages clés (p. 9, 13 et 17) dans la copie archivée du WBCSD, vérifié en 2026-12. La version 2.0 (juillet 2025) n'a pas été lue (téléchargement derrière un formulaire d'inscription).
-- **Établit :** Les émissions évitées sont « the result of a comparative assessment between a scenario including the use of a given solution, and a hypothetical scenario where the solution is not present » (p. 13), et elles « shall always be reported separately from » les inventaires d'émissions (p. 9).
+- **Lecture :** quelques sections, la [copie d'Internet Archive du 23 mars 2023](https://web.archive.org/web/20230323180039/https://www.wbcsd.org/contentwbc/download/15909/229494/1), vérifié en 2026-12. Le site d'archive du WBCSD n'a pas répondu.
+- **Parties lues :** la définition des émissions évitées (p. 13 et 17) et les principes de déclaration (p. 10 et section 6.1.1, p. 40).
+- **Non lu :** le reste du guide, et sa version 2.0 de juillet 2025 (téléchargement derrière un formulaire d'inscription).
+- **Établit :** Les émissions évitées sont « the result of a comparative assessment between a scenario including the use of a given solution, and a hypothetical scenario where the solution is not present » (p. 13), et elles « shall always be reported separately from » les inventaires d'émissions (p. 10, et section 6.1.1, p. 40).
 - **Utilisée dans Perf Sentinel pour :** garder les chiffres évitables à côté des totaux, jamais soustraits, [METHODOLOGY-FR.md, l'énergie évitable est une part attributionnelle](METHODOLOGY-FR.md#lénergie-évitable-est-une-part-attributionnelle), [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas).
 - **Ne soutient pas :** une exigence directe sur Perf Sentinel (le guide vise les déclarations d'entreprise et ne vaut ici que par analogie).
 
@@ -1048,3 +1055,6 @@ Erreurs dans les citations ou les chiffres de Perf Sentinel, trouvées puis corr
 | 2026-12-28 | Miller et al. 2022 cités comme si des moyennes mensuelles ne réduisaient jamais sensiblement le biais d'une comptabilité annuelle | Les auteurs écrivent « in most cases » (résumé). Pour les bâtiments résidentiels, les moyennes mensuelles le réduisent de plus de 50 % en moyenne (section 4.3) | `a3790814` |
 | 2026-12-28 | La plateforme ENTSO-E Transparency présentée comme publiant une production horaire pour les zones de dépôt des offres | Elle publie la production par unité de temps du marché, et la page lue ne nomme la zone de dépôt des offres que pour l'éolien et le solaire | `a3790814` |
 | 2026-12-28 | Le ratio de MAVIR présenté comme comptant le CO2 direct, importations exclues | L'export parle de gaz à effet de serre, et ne dit ni s'ils sont directs ni comment comptent les importations | `a3790814` |
+| 2026-12-28 | Le `min` et le `max` de BoaviztAPI présentés comme ne couvrant que l'incertitude de configuration | Ils couvrent aussi d'autres valeurs par défaut, comme le lieu d'usage (documentation, sous « Error margin from default values »). L'étendue du carbone embarqué derrière `K_EMBODIED` vient de la configuration, et sa valeur ne change pas | ce commit |
+| 2026-12-28 | La spécification SCI présentée comme permettant une intensité de réseau marginale à court terme, marginale à long terme ou moyenne | Pour l'électricité d'un réseau, elle dit que l'une des trois « shall be used », mesures fondées sur le marché exclues | ce commit |
+| 2026-12-28 | La règle de déclaration de WBCSD 2023 citée p. 9 | Elle est p. 10, et section 6.1.1, p. 40 | ce commit |
