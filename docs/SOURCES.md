@@ -127,7 +127,7 @@ The allocation of embodied carbon per request has no source, and [Boavizta](#boa
 
 ### The accuracy of SPECpower curves on a cloud host
 
-No accuracy figure exists for cloud SPECpower, so its ×/÷2 bound is a judgement: [SPECpower_ssj2008 results](#specpower_ssj2008-results) gives no accuracy for the curve on a given cloud host.
+No accuracy figure exists for cloud SPECpower, so its ×/÷2 bound is a judgement: [SPECpower_ssj2008 results](#specpower_ssj2008-results) gives no accuracy for the curve on a given cloud host. One comparison goes past that bound: on the c5 of [Davy 2021](#davy-2021), CPU and memory alone drew ×2.8 the table's figure at rest.
 
 ### What a fix saves
 

@@ -130,7 +130,8 @@ pub const K_E_REDFISH_BMC: f64 = 1.5;
 /// Energy factor of the cloud `SPECpower` table.
 /// Judgement informed by a utilisation model that is not calibrated per
 /// machine, the CCF memory coefficient (up to +55 percent, Moawad 2026
-/// (preprint)) and `McCullough` 2011.
+/// (preprint)) and `McCullough` 2011. It does not cover an AWS c5 at rest,
+/// 2.8 times the table for CPU and memory alone (Davy 2021).
 pub const K_E_CLOUD_SPECPOWER: f64 = 2.0;
 
 /// PUE factor of a provider value.

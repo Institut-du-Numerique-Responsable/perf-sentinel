@@ -127,7 +127,7 @@ L'allocation du carbone embarqué par requête n'a pas de source, et [Boavizta](
 
 ### La précision des courbes SPECpower sur un hôte cloud
 
-Aucun chiffre de précision n'existe pour le cloud SPECpower, si bien que sa borne ×/÷2 est un jugement : [SPECpower_ssj2008 results](#specpower_ssj2008-results) ne donne aucune précision pour la courbe sur un hôte cloud donné.
+Aucun chiffre de précision n'existe pour le cloud SPECpower, si bien que sa borne ×/÷2 est un jugement : [SPECpower_ssj2008 results](#specpower_ssj2008-results) ne donne aucune précision pour la courbe sur un hôte cloud donné. Une comparaison dépasse cette borne : sur la c5 de [Davy 2021](#davy-2021), le CPU et la mémoire seuls tiraient ×2,8 le chiffre de la table au repos.
 
 ### Ce que fait gagner une correction
 
