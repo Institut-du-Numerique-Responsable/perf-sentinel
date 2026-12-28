@@ -63,6 +63,13 @@ impl Default for CorrelationConfig {
     }
 }
 
+impl CorrelationConfig {
+    /// Ingest time a finding stays on the pairing horizon.
+    fn reach_ms(&self) -> u64 {
+        self.lag_threshold_ms.saturating_add(self.ingest_skew_ms)
+    }
+}
+
 /// Counts pairs refused at the `max_tracked_pairs` cap within one batch.
 ///
 /// Each refused pair counts once per batch, however many horizon
@@ -135,7 +142,7 @@ pub struct CrossTraceCorrelation {
     /// Ratio `co_occurrence_count / source_total_occurrences`, in `[0, 1]`:
     /// the trigger rate, Donges et al. 2016 Eq. 4. Since 0.52.0 both counts
     /// are of de-clustered sources: occurrences of the source endpoint less
-    /// than `lag_threshold_ms` after its last counted source count once.
+    /// than `lag_threshold_ms` from one of its counted sources count once.
     pub confidence: f64,
     /// Co-occurrences expected if source and target were independent,
     /// summed over the event-time strata. Always set by a 0.52.0 or later
@@ -160,8 +167,8 @@ pub struct CrossTraceCorrelation {
     /// effects of the strata: the normal tail (over 200 sources), a lag over
     /// half a stratum, a null that expects no coincidence although the pair
     /// co-occurred (`expected_co_occurrences` of 0), or a stratum holding more
-    /// sources than fit `lag_threshold_ms` apart (findings out of order or
-    /// stamped in the future). Absent from a producer older than 0.52.0.
+    /// sources than fit `lag_threshold_ms` apart (findings stamped in the
+    /// future). Absent from a producer older than 0.52.0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approximate: Option<bool>,
     /// Median event-time lag, in milliseconds, between source and target.
@@ -317,8 +324,8 @@ impl StrataCounts {
 }
 
 /// What the correlator counts of one endpoint. An occurrence less than
-/// `lag_threshold_ms` after the endpoint's last counted source is part of
-/// the same burst: it stays a target for other endpoints but is not a new
+/// `lag_threshold_ms` from a counted source of the endpoint is part of the
+/// same burst: it stays a target for other endpoints but is not a new
 /// source. Without this a burst of sources would share its targets and
 /// make the p-value too small.
 #[derive(Debug, Default)]
@@ -327,26 +334,60 @@ struct EndpointCounts {
     occurrences: StrataCounts,
     /// De-clustered occurrences, the source side and the source total.
     sources: StrataCounts,
-    /// Latest event time of a counted source.
-    last_source_ms: Option<u64>,
+    /// `(event, ingest)` times of the sources counted within the pairing
+    /// horizon, in arrival order. The daemon hands over each tick sorted by
+    /// trace id, so the latest source alone would let a burst count twice.
+    /// Never more than the endpoint's findings on that horizon, about 26 at
+    /// the default lag and skew.
+    recent_sources: VecDeque<(u64, u64)>,
+    /// Event times before this may be under one lag from a source that left
+    /// `recent_sources`.
+    comparable_from_ms: u64,
 }
 
 impl EndpointCounts {
     /// Count one occurrence at `event_ms` in `stratum`, and return whether
-    /// it is a new source. An out-of-order occurrence is compared with the
-    /// latest counted source only, so close findings can each count.
-    /// The daemon hands over each tick sorted by trace id, not by time.
-    fn record(&mut self, stratum: u64, floor: u64, event_ms: u64, lag_ms: u64) -> bool {
+    /// it is a new source, at least one lag from every other in any arrival
+    /// order.
+    fn record(
+        &mut self,
+        stratum: u64,
+        floor: u64,
+        event_ms: u64,
+        now_ms: u64,
+        config: &CorrelationConfig,
+    ) -> bool {
         self.occurrences.record(stratum, floor);
-        if self
-            .last_source_ms
-            .is_some_and(|last| event_ms.abs_diff(last) < lag_ms)
+        self.forget_sources(now_ms, config);
+        let lag_ms = config.lag_threshold_ms;
+        // Too old to be compared with every source: not counted as one.
+        if event_ms < self.comparable_from_ms
+            || self
+                .recent_sources
+                .iter()
+                .any(|&(source_ms, _)| source_ms.abs_diff(event_ms) < lag_ms)
         {
             return false;
         }
-        self.last_source_ms = Some(self.last_source_ms.unwrap_or(0).max(event_ms));
+        self.recent_sources.push_back((event_ms, now_ms));
         self.sources.record(stratum, floor);
         true
+    }
+
+    /// Drop the sources that left the pairing horizon. `abs_diff` also drops
+    /// them after the daemon clock steps back.
+    fn forget_sources(&mut self, now_ms: u64, config: &CorrelationConfig) {
+        while let Some(&(source_ms, ingest_ms)) = self.recent_sources.front()
+            && now_ms.abs_diff(ingest_ms) > config.reach_ms()
+        {
+            self.recent_sources.pop_front();
+            // A stamp from the future would refuse every on-time finding.
+            if source_ms <= ingest_ms {
+                self.comparable_from_ms = self
+                    .comparable_from_ms
+                    .max(source_ms.saturating_add(config.lag_threshold_ms));
+            }
+        }
     }
 }
 
@@ -525,7 +566,7 @@ pub struct CrossTraceCorrelator {
     pair_counts: HashMap<PairKey, PairState>,
     // Uncapped, bounded by distinct endpoints seen per window; cap like pairs if it ever dominates RSS.
     // Each holds two counts of up to window / 30 s strata of 16 B (occurrences and de-clustered
-    // sources), about 90 KiB a day of window and 630 KiB at the 7-day maximum.
+    // sources), about 90 KiB a day of window and 630 KiB at the 7-day maximum, plus its recent sources.
     endpoints: HashMap<Arc<CorrelationEndpoint>, EndpointCounts>,
     /// Latest counting time seen, never decreasing nor past ingest time.
     event_now_ms: u64,
@@ -604,7 +645,7 @@ impl CrossTraceCorrelator {
             // ingest time: a clock let past it would start the span after on-time findings.
             let count_ms = event_ms.min(now_ms);
             self.advance_event_clock(count_ms);
-            let (endpoint, is_source) = self.intern(finding, event_ms, count_ms);
+            let (endpoint, is_source) = self.intern(finding, event_ms, count_ms, now_ms);
             let mut incoming = FindingOccurrence {
                 endpoint,
                 is_source,
@@ -666,6 +707,7 @@ impl CrossTraceCorrelator {
         finding: &Finding,
         event_ms: u64,
         count_ms: u64,
+        now_ms: u64,
     ) -> (Arc<CorrelationEndpoint>, bool) {
         let grouping = finding.effective_grouping();
         let ep = CorrelationEndpoint {
@@ -688,7 +730,8 @@ impl CrossTraceCorrelator {
                 count_ms / self.stratum_ms,
                 first,
                 event_ms,
-                self.config.lag_threshold_ms,
+                now_ms,
+                &self.config,
             );
         (endpoint, is_source)
     }
@@ -711,10 +754,7 @@ impl CrossTraceCorrelator {
 
     /// Drop occurrences past the pairing horizon, in ingest order.
     fn evict_stale(&mut self, now_ms: u64) {
-        let reach = self
-            .config
-            .lag_threshold_ms
-            .saturating_add(self.config.ingest_skew_ms);
+        let reach = self.config.reach_ms();
         while self
             .occurrences
             .front()

@@ -3019,6 +3019,63 @@ async fn correlator_pair_evictions_recorded_in_metrics() {
     );
 }
 
+#[tokio::test]
+async fn one_tick_of_an_endpoint_counts_sources_a_lag_apart() {
+    // One finding a second for 12 s, in one batch: detection sorts it by
+    // trace id, so the correlator sees these seconds in this order.
+    let base = current_time_ms() - 45_000;
+    let trace = |id: String, service: &str, at: u64| {
+        let events: Vec<_> = (0..6_u64)
+            .map(|p| {
+                let mut event = crate::test_helpers::make_sql_event_with_duration(
+                    &id,
+                    &format!("s{p}"),
+                    &format!("SELECT * FROM order_item WHERE order_id = {p}"),
+                    &crate::time::millis_to_iso8601(base + at + p * 10),
+                    900,
+                );
+                event.service = Arc::from(service);
+                normalize::normalize(event)
+            })
+            .collect();
+        (id, events)
+    };
+    let traces: Vec<_> = [11, 5, 0, 3, 8, 1, 10, 6, 2, 9, 4, 7]
+        .iter()
+        .enumerate()
+        .map(|(i, second)| trace(format!("t{i:02}"), "svc-a", second * 1_000))
+        .chain([trace("t99".to_string(), "svc-b", 11_500)])
+        .collect();
+
+    let metrics = MetricsState::new();
+    let carbon = empty_carbon_ctx();
+    let store = findings_store::FindingsStore::new(100);
+    let detect_config = default_detect_config();
+    let cell = fresh_green_cell();
+    let correlator = Mutex::new(detect::correlate_cross::CrossTraceCorrelator::new(
+        detect::correlate_cross::CorrelationConfig {
+            enabled: true,
+            min_co_occurrences: 1,
+            fdr_alpha: 1.0,
+            ..Default::default()
+        },
+    ));
+    let mut ctx = test_ctx(&detect_config, &carbon, &metrics, &store, true, &cell);
+    ctx.correlator = Some(&correlator);
+    process_traces(traces, ctx).await;
+
+    let correlations = correlator
+        .lock()
+        .await
+        .active_correlations(current_time_ms());
+    let pair = correlations
+        .iter()
+        .find(|c| c.source.service == "svc-a")
+        .expect("A -> B");
+    assert_eq!(pair.source_total_occurrences, 3, "+11, +5 and +0 s");
+    assert_eq!(pair.co_occurrence_count, 1);
+}
+
 #[test]
 fn service_meter_overflow_counts_unattributed_ops() {
     let metrics = MetricsState::new();

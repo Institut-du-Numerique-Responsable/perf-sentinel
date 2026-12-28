@@ -1710,20 +1710,141 @@ fn a_clustered_occurrence_still_counts_as_a_target() {
     assert_eq!(ba.source_total_occurrences, 1);
 }
 
-#[test]
-fn out_of_order_occurrences_compare_with_the_last_counted_source() {
+/// Seconds of a 12 s stream in the order random trace ids give it.
+const TRACE_ID_ORDER: [u64; 12] = [11, 5, 0, 3, 8, 1, 10, 6, 2, 9, 4, 7];
+
+/// `(sources, co-occurrences)` of A -> B for one batch of A findings at
+/// `seconds`, in that order, then B at +11.5 s.
+fn counts_of_batch(seconds: &[u64]) -> (u32, u32) {
     let mut correlator = declustering_correlator();
     let a = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
     let b = make_finding("svc-b", FindingType::RedundantSql, "tpl");
-    // (event, ingest): +16 s lies 4 s before the counted +20 s, +10 s 10 s before it.
-    for (event, ingest) in [(20_000, 20_000), (16_000, 21_000), (10_000, 22_000)] {
-        let _ = correlator.ingest(&[at(a.clone(), T0 + event)], T0 + ingest);
-    }
-    let _ = correlator.ingest(&[at(b, T0 + 10_500)], T0 + 23_000);
+    let batch: Vec<Finding> = seconds
+        .iter()
+        .map(|s| at(a.clone(), T0 + s * 1_000))
+        .chain([at(b, T0 + 11_500)])
+        .collect();
+    let _ = correlator.ingest(&batch, T0 + 45_000);
     let correlations = read_now(&mut correlator);
     let pair = find_pair(&correlations, "svc-a", "svc-b").expect("A -> B");
-    assert_eq!(pair.source_total_occurrences, 2, "+20 s and +10 s");
-    assert_eq!(pair.co_occurrence_count, 1);
+    (pair.source_total_occurrences, pair.co_occurrence_count)
+}
+
+#[test]
+fn a_tick_sorted_by_trace_id_counts_the_sources_of_time_order() {
+    let in_time: Vec<u64> = (0..12).collect();
+    assert_eq!(counts_of_batch(&in_time), (3, 1), "+0, +5 and +10 s");
+    assert_eq!(counts_of_batch(&TRACE_ID_ORDER), (3, 1), "+11, +5 and +0 s");
+}
+
+/// Ingest one svc-a finding at `event`, received at `ingest`, and return
+/// whether it counted as a source.
+fn counts_as_source(correlator: &mut CrossTraceCorrelator, event: u64, ingest: u64) -> bool {
+    let a = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
+    let _ = correlator.ingest(&[at(a, event)], ingest);
+    correlator
+        .occurrences
+        .back()
+        .expect("just pushed")
+        .is_source
+}
+
+#[test]
+fn counted_sources_stay_a_lag_apart_in_any_arrival_order() {
+    let mut rng = 20_261_228_u64;
+    let mut below = |n: u64| splitmix64(&mut rng) % n;
+    for lag in [1_000, 5_000, 20_000].repeat(60) {
+        let config = CorrelationConfig {
+            lag_threshold_ms: lag,
+            ..Default::default()
+        };
+        let skew = config.ingest_skew_ms;
+        let mut correlator = CrossTraceCorrelator::new(config);
+        // 1 finding/s on average over 2 min, each up to the skew late.
+        let mut arrivals: Vec<(u64, u64)> = (0..120)
+            .map(|_| {
+                let event = T0 + below(120) * 1_000 + below(2) * 500;
+                (event + below(skew + 1), event)
+            })
+            .collect();
+        arrivals.sort_unstable();
+        let mut sources: Vec<u64> = arrivals
+            .iter()
+            .filter(|&&(ingest, event)| counts_as_source(&mut correlator, event, ingest))
+            .map(|&(_, event)| event)
+            .collect();
+        sources.sort_unstable();
+        assert!(
+            sources.windows(2).all(|w| w[1] - w[0] >= lag),
+            "sources under one lag apart: {sources:?}"
+        );
+        // Nor is a finding dropped that no counted source covers.
+        for (_, event) in arrivals {
+            assert!(
+                sources.iter().any(|s| s.abs_diff(event) < lag),
+                "+{} ms is covered by no source",
+                event - T0
+            );
+        }
+    }
+}
+
+#[test]
+fn a_finding_too_late_to_be_compared_is_not_a_source() {
+    let mut correlator = declustering_correlator();
+    // Default horizon: 5 s of lag + 60 s of skew.
+    assert!(counts_as_source(
+        &mut correlator,
+        T0 + 100_000,
+        T0 + 100_000
+    ));
+    // The horizon's last millisecond: +90 s is 10 s before the source.
+    assert!(counts_as_source(&mut correlator, T0 + 90_000, T0 + 165_000));
+    // The +100 s source is forgotten: nothing before +105 s can be compared.
+    let gone = T0 + 165_001;
+    assert!(!counts_as_source(&mut correlator, T0 + 104_999, gone));
+    assert!(!counts_as_source(&mut correlator, T0 + 80_000, gone));
+    assert!(counts_as_source(&mut correlator, T0 + 105_000, gone));
+}
+
+#[test]
+fn recent_sources_stay_bounded_per_endpoint() {
+    let mut rng = 20_261_228_u64;
+    let mut correlator = declustering_correlator();
+    let mut longest = |max_late: u64, max_ahead: u64| {
+        let start = correlator.event_now_ms.max(T0) + 200_000;
+        let mut longest = 0;
+        for i in 0..5_000 {
+            let now = start + i * 100;
+            let event = now - splitmix64(&mut rng) % (max_late + 1)
+                + splitmix64(&mut rng) % (max_ahead + 1);
+            let _ = counts_as_source(&mut correlator, event, now);
+            let counts = correlator.endpoints.values().next().expect("svc-a");
+            assert!(counts.recent_sources.len() <= correlator.occurrences.len());
+            longest = longest.max(counts.recent_sources.len());
+        }
+        longest
+    };
+    // 10 findings/s, up to the skew late: at most 2 x 60 / 5 + 2 sources.
+    assert!((14..=26).contains(&longest(60_000, 0)));
+    // Stamps all over the next year: every finding of the 65 s horizon.
+    assert!((600..=651).contains(&longest(0, 365 * 86_400_000)));
+}
+
+#[test]
+fn a_clock_ahead_does_not_silence_the_other_sources() {
+    let mut correlator = declustering_correlator();
+    let mut on_time = 0;
+    // One pod stamps ten days ahead, the other is on time, for 5 min.
+    for i in 0..30 {
+        let now = T0 + i * 10_000;
+        let ahead = now + 10 * 86_400_000;
+        assert!(counts_as_source(&mut correlator, ahead, now));
+        assert!(!counts_as_source(&mut correlator, ahead + 1_000, now));
+        on_time += u32::from(counts_as_source(&mut correlator, now, now));
+        assert!(!counts_as_source(&mut correlator, now - 1_000, now));
+    }
+    assert_eq!(on_time, 30);
 }
 
 /// Seeded runs of the whole correlator on synthetic streams, so the
@@ -1766,9 +1887,8 @@ mod simulation {
         times
     }
 
-    /// The A -> B p-value the correlator publishes for one draw, 1 when
-    /// no source co-occurred.
-    fn p_value(sources: &[u64], targets: &[u64]) -> f64 {
+    /// The findings of one draw with their event times, in time order.
+    fn stream(sources: &[u64], targets: &[u64]) -> Vec<(u64, Finding)> {
         let a = make_finding("svc-a", FindingType::NPlusOneSql, "tpl");
         let b = make_finding("svc-b", FindingType::RedundantSql, "tpl");
         let mut stream: Vec<(u64, &Finding)> = sources
@@ -1777,11 +1897,46 @@ mod simulation {
             .chain(targets.iter().map(|&t| (t, &b)))
             .collect();
         stream.sort_by_key(|&(t, _)| t);
-        let batch: Vec<Finding> = stream.iter().map(|&(t, f)| at(f.clone(), T0 + t)).collect();
+        stream
+            .iter()
+            .map(|&(t, f)| (t, at(f.clone(), T0 + t)))
+            .collect()
+    }
+
+    /// The A -> B p-value the correlator publishes, 1 when no source
+    /// co-occurred.
+    fn published_p(correlator: &mut CrossTraceCorrelator) -> f64 {
+        find_pair(&read_now(correlator), "svc-a", "svc-b")
+            .map_or(1.0, |c| c.p_value.expect("p-value"))
+    }
+
+    /// One draw, delivered as one batch in time order.
+    fn p_value(sources: &[u64], targets: &[u64]) -> f64 {
+        let batch: Vec<Finding> = stream(sources, targets)
+            .into_iter()
+            .map(|(_, f)| f)
+            .collect();
         let mut correlator = declustering_correlator();
         let _ = correlator.ingest(&batch, T0 + WINDOW_MS);
-        find_pair(&read_now(&mut correlator), "svc-a", "svc-b")
-            .map_or(1.0, |c| c.p_value.expect("p-value"))
+        published_p(&mut correlator)
+    }
+
+    /// One draw, delivered as the daemon does: a batch per 15 s eviction
+    /// tick, one 30 s TTL late, in an order unrelated to time.
+    fn p_value_by_tick(rng: &mut Rng, sources: &[u64], targets: &[u64]) -> f64 {
+        const TICK_MS: u64 = 15_000;
+        let mut correlator = declustering_correlator();
+        for tick in stream(sources, targets).chunk_by(|a, b| a.0 / TICK_MS == b.0 / TICK_MS) {
+            let mut batch: Vec<(u64, Finding)> = tick
+                .iter()
+                .map(|(_, f)| (splitmix64(&mut rng.0), f.clone()))
+                .collect();
+            batch.sort_unstable_by_key(|&(id, _)| id);
+            let batch: Vec<Finding> = batch.into_iter().map(|(_, f)| f).collect();
+            let end = (tick[0].0 / TICK_MS + 1) * TICK_MS;
+            let _ = correlator.ingest(&batch, T0 + end + 30_000);
+        }
+        published_p(&mut correlator)
     }
 
     fn p_values(reps: usize, mut draw: impl FnMut(&mut Rng) -> (Vec<u64>, Vec<u64>)) -> Vec<f64> {
@@ -1794,22 +1949,45 @@ mod simulation {
             .collect()
     }
 
-    #[test]
-    fn clustered_sources_stay_calibrated() {
-        // 10 bursts of 2 or 3 sources against 30 independent uniform targets.
-        let p = p_values(2_000, |r| (bursty(r, 10), uniform(r, 30)));
-        // alpha + 3 standard errors of 2000 draws, as for the H0 test.
-        // Without de-clustering 0.05 passes (0.0635) and the tail fails:
-        // 0.026 at 1e-2, 0.0075 at 1e-3, 0.0025 at 1e-4.
+    /// alpha + 3 standard errors of 2000 draws, as for the H0 test.
+    fn assert_calibrated(p: &[f64]) {
         for (alpha, bound) in [
             (1e-4, 0.00077),
             (1e-3, 0.0031),
             (0.01, 0.0167),
             (0.05, 0.065),
         ] {
-            let fpr = rate(&p, alpha);
+            let fpr = rate(p, alpha);
             assert!(fpr <= bound, "FPR {fpr} at {alpha} above {bound}");
         }
+    }
+
+    #[test]
+    fn clustered_sources_stay_calibrated() {
+        // 10 bursts of 2 or 3 sources against 30 independent uniform targets.
+        let p = p_values(2_000, |r| (bursty(r, 10), uniform(r, 30)));
+        // Without de-clustering 0.05 passes (0.0635) and the tail fails:
+        // 0.026 at 1e-2, 0.0075 at 1e-3, 0.0025 at 1e-4.
+        assert_calibrated(&p);
+    }
+
+    #[test]
+    fn clustered_sources_stay_calibrated_in_the_daemon_order() {
+        // 20 bursts of 8 sources in 1 s against 30 independent uniform targets.
+        let mut rng = Rng(SEED);
+        let p: Vec<f64> = (0..2_000)
+            .map(|_| {
+                let sources: Vec<u64> = (0..20)
+                    .flat_map(|_| {
+                        let start = rng.below(WINDOW_MS - 1_000);
+                        [(); 8].map(|()| start + rng.below(1_000))
+                    })
+                    .collect();
+                let targets = uniform(&mut rng, 30);
+                p_value_by_tick(&mut rng, &sources, &targets)
+            })
+            .collect();
+        assert_calibrated(&p);
     }
 
     #[test]
