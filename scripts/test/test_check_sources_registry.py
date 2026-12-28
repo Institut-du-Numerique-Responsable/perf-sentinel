@@ -238,11 +238,13 @@ class PassageTest(unittest.TestCase):
                    "all parts read", "passage not located, checked 2026-12", "under review, 2026-12",
                    "relative overhead 0.591, section V-F",
                    "section V.A.2", "section V-F", "Appendix B", "table S4",
-                   "section 4, abstract", "abstract; section 4", "computed from [the table](#x)"],
+                   "section 4, abstract", "abstract; section 4", "computed from [the table](#x)",
+                   "page 3", "pages 3-4", "Fig. 2", "fig. 2", "figs. 2 and 3", "under “Results”", "row “Total generation”"],
             "fr": ["section 5.1, p.\u00a09:8", "tableau 3", "résumé", "théorème 1.2", "sous «\u00a0Fleet-wide PUE\u00a0»",
                    "colonne `value`", "ligne «\u00a0Total generation\u00a0»", "calculé par `scripts/x.py`", "texte entier",
                    "toutes les parties lues", "passage non retrouvé, vérifié en 2026-12", "en cours de vérification, 2026-12",
-                   "section 4, résumé", "calculé à partir de [ce tableau](#x)"],
+                   "section 4, résumé", "calculé à partir de [ce tableau](#x)",
+                   "page 3", "pages 3-4", "fig. 2", "pp.\u00a03-4"],
         }.items():
             for form in forms:
                 with self.subTest(form=form):
@@ -253,7 +255,7 @@ class PassageTest(unittest.TestCase):
             "en": ["Lift is P(A, B) / (P(A) P(B)).", "The mean is 1.56 (n = 526).", "No fit (R² 0.05).",
                    "Said early (Introduction).", "A claim (part of the total).", "A claim (table of contents).",
                    "A claim (rows of data).", "A claim (section heading).", "A claim (abstract syntax tree).",
-                   "A claim (computed from n = 526)."],
+                   "A claim (computed from n = 526).", "A claim (pages of results)."],
             "fr": ["Une affirmation (partie du total).", "Une affirmation (en résumé, rien).",
                    "Une affirmation (résumé des résultats).", "Une affirmation (calculé à partir de n = 526).",
                    "Une affirmation (calculé par nos soins)."],
@@ -323,9 +325,11 @@ class ReadingTest(unittest.TestCase):
     def test_every_sentence_needs_a_passage(self):
         self.assertEqual(
             reading("en", "(section 2, p. 4).", "(section 2, p. 4). A second sentence that nobody can locate in it."),
-            ["passage: Alpha et al. 2020: sentence 2 has none: 'A second sentence that nobody can locate'"])
+            ["passage: Alpha et al. 2020: sentence 2 has no passage in an admitted form "
+             "(see \"How to read an entry\"): 'A second sentence that nobody can locate'"])
         self.assertEqual(reading("fr", "à la source (section 2, p. 4).", "à la source."),
-                         ["passage: Alpha et al. 2020: sentence 1 has none: 'Une phrase fidèle à la source.' (FR)",
+                         ["passage: Alpha et al. 2020: sentence 1 has no passage in an admitted form "
+                          "(see \"How to read an entry\"): 'Une phrase fidèle à la source.' (FR)",
                           "mirror: Alpha et al. 2020: passages differ (EN 1, FR 0)"])
 
     def test_whole_text_needs_a_full_text_reading(self):

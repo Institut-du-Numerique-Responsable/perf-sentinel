@@ -51,7 +51,7 @@ In "Establishes", each claim is followed by its passage, the place in the source
 | source out of reach, or passage not found | (passage not located, checked 2026-12) |
 | doubt that may affect a figure | (under review, 2026-12) |
 
-The check also takes chapter, appendix, annex, part, equation and definition with their number, as in (chapter 3).
+The check also takes page, chapter, appendix, annex, part, equation and definition with their number, as in (chapter 3), and the short forms pp., fig. and eq.
 
 Apart from that aggregate row, our own documentation and code comments are no passage: they do not show what the source says.
 

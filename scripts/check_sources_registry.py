@@ -47,8 +47,9 @@ line per problem:
   field: <key>: Parts read not allowed with full text
   field: <key>: Parts read holds a link    the field must hold no Markdown link, URL, DOI (bare or
                                            not) or arXiv id: they stay in Read
-  passage: <key>: sentence <n> has none: '<text>'   a sentence of Establishes without a passage in
-                                           parentheses (the sentence is quoted up to 40 characters)
+  passage: <key>: sentence <n> has no passage in an admitted form (see "How to read an entry"): '<text>'
+                                           a sentence of Establishes whose parentheses hold no admitted
+                                           form, or none at all (it is quoted up to 40 characters)
   passage: <key>: whole text needs a full text reading
   mirror: <key>: passages differ (EN <a>, FR <b>)   not the same number of passages
   mirror: <key>: Not read only in EN|FR
@@ -107,12 +108,13 @@ OPTIONAL = {"parts_read", "not_read", "does_not_support"}
 _NUM = r"(?:\d[\w.:-]*|[IVXLC]+(?:[.-]\w+)*(?!\w)|[A-Z]\d*(?:\.\w+)*(?!\w))"
 PASSAGES = {
     "en": [rf"(?i:sections?|chapters?|appendix|annex|part|practice sheets?|criteri(?:on|a)|tables?|figures?|theorems?"
-           rf"|definition|equations?|Eqs?\.|pp?\.) {_NUM}", r"(?:^|(?<=, ))(?i:abstract)(?=[,;]|$)", r'(?i:under) "[^"]+"',
-           r"(?i:columns?|fields?|rows?|files?) [`\"]", r"(?i:computed (?:by|from)) [`\[]", r"(?i:whole text)$",
+           rf"|definition|equations?|Eqs?\.|figs?\.|pages?|pp?\.) {_NUM}", r"(?:^|(?<=, ))(?i:abstract)(?=[,;]|$)",
+           r'(?i:under) ["“][^"“”]+["”]', r"(?i:columns?|fields?|rows?|files?) [`\"“]",
+           r"(?i:computed (?:by|from)) [`\[]", r"(?i:whole text)$",
            r"(?i:all parts read)$", r"(?i:passage not located, checked) \d{4}-\d{2}$",
            r"(?i:under review), \d{4}-\d{2}$"],
     "fr": [rf"(?i:sections?|chapitres?|annexe|partie|fiches?|critères?|tableaux?|figures?|théorèmes?|définition"
-           rf"|équations?|éq\.|p\.) {_NUM}", r"(?:^|(?<=, ))(?i:résumé)(?=[,;]|$)", r"(?i:sous) « [^»]+ »",
+           rf"|équations?|éq\.|fig\.|pages?|pp?\.) {_NUM}", r"(?:^|(?<=, ))(?i:résumé)(?=[,;]|$)", r"(?i:sous) « [^»]+ »",
            r"(?i:colonnes?|champs?|lignes?|fichiers?) [`«]", r"(?i:calculé (?:par|à partir de)) [`\[]",
            r"(?i:texte entier)$", r"(?i:toutes les parties lues)$",
            r"(?i:passage non retrouvé, vérifié en) \d{4}-\d{2}$", r"(?i:en cours de vérification), \d{4}-\d{2}$"],
@@ -459,7 +461,8 @@ def _check_parts(e: Entry, lang: str) -> list[str]:
 
 
 def _check_passages(e: Entry, lang: str) -> list[str]:
-    out = [f"passage: {e.key}: sentence {n} has none: '{s[:40]}'"
+    out = [f"passage: {e.key}: sentence {n} has no passage in an admitted form "
+           f"(see \"How to read an entry\"): '{s[:40]}'"
            for n, s in enumerate(sentences(e.establishes), 1) if not passages(s, lang)]
     if e.read_level != "full text" and any(_WHOLE_TEXT.search(p) for p in passages(e.establishes, lang)):
         out.append(f"passage: {e.key}: whole text needs a full text reading")

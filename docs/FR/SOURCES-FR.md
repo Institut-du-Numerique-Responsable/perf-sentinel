@@ -51,7 +51,7 @@ Dans « Établit », chaque affirmation est suivie, entre parenthèses, de son
 | source inaccessible ou passage introuvable | (passage non retrouvé, vérifié en 2026-12) |
 | doute qui peut toucher un chiffre | (en cours de vérification, 2026-12) |
 
-Le contrôle admet aussi chapitre, annexe, partie, équation et définition avec leur numéro, comme (chapitre 3).
+Le contrôle admet aussi page, chapitre, annexe, partie, équation et définition avec leur numéro, comme (chapitre 3), et les formes courtes pp., fig. et éq.
 
 Hormis cette ligne sur l'agrégat, notre propre documentation et nos commentaires de code ne sont jamais un passage : ils ne montrent pas ce que dit la source.
 
