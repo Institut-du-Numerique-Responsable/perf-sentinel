@@ -902,8 +902,8 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** A. Bessey, K. Block, B. Chelf, A. Chou, B. Fulton, S. Hallem, C. Henri-Gros, A. Kamsky, S. McPeak, D. Engler, "A Few Billion Lines of Code Later: Using Static Analysis to Find Bugs in the Real World", Communications of the ACM 53(2), pp. 66-75, 2010. doi:10.1145/1646353.1646374
 - **Status:** peer-reviewed journal
-- **Read:** full text, the web version on cacm.acm.org, without the code images, Figures 1-2 and the table, checked 2026-12. It runs as a CACM "Contributed Article". CACM's March 2009 editor's letter ([Vardi 2009](https://cacm.acm.org/opinion/yes-it-can-be-done/)) says each submission goes to an associate editor who oversees a scholarly review process, and no review record of this article was seen.
-- **Establishes:** Coverity's users label stored error reports as true errors or false positives, and the labels are reapplied when the same report comes back on a later run (Introduction). By the authors' account, users label an error they do not understand as false, so a false-positive label can hide a true error (False Positives). They aim for below 20% false positives on stable checkers (False Positives). The article is a vendor experience report: anecdotes and targets, no measured false-positive rate.
+- **Read:** full text, the web version on cacm.acm.org for the headings and the published PDF on a coauthor's Stanford page for the page numbers, the code, figures 1 and 2 and the table, checked 2026-12. It runs as a CACM "Contributed Article". CACM's March 2009 editor's letter ([Vardi 2009](https://cacm.acm.org/opinion/yes-it-can-be-done/)) says each submission goes to an associate editor who oversees a scholarly review process, and no review record of this article was seen.
+- **Establishes:** Coverity's users label stored error reports as true errors or false positives, and the labels are reapplied when the same report comes back on a later run (under "Introduction", p. 69). By the authors' account, users label an error they do not understand as false, so a false-positive label can hide a true error (under "False Positives", p. 75). They aim for below 20% false positives on stable checkers (under "False Positives", p. 75). The article is a vendor experience report: anecdotes and targets, no measured false-positive rate (whole text).
 - **Used in Perf Sentinel for:** the reading of the `false_positive` kind and of the Hub's observed detector precision, with the labelling bias it names, [LIMITATIONS.md, what the detector precision claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-the-detector-precision-claims), [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
 - **Does not support:** the `false_positive` kind as a measure of technical error: by the authors' own account, misunderstood true errors get labeled false positives (Bugs, False Positives). Nor a measured false-positive rate: the article reports none.
 
@@ -911,8 +911,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** N. Imtiaz, B. Murphy, L. Williams, "How Do Developers Act on Static Analysis Alerts? An Empirical Study of Coverity Usage", IEEE ISSRE 2019, pp. 323-333. doi:10.1109/ISSRE.2019.00040
 - **Status:** peer-reviewed conference
-- **Read:** full text, camera-ready author copy, checked 2026-12. The IEEE version was not read.
-- **Establishes:** Coverity's triage labels separate "False Positive", an alert wrong through a tool limitation, from "Intentional", a correct alert on code written that way on purpose (section III.A). Across five open-source projects, 15.2% to 56.5% of alerts were triaged at all (section III.C).
+- **Read:** full text, camera-ready author copy, checked 2026-12.
+- **Not read:** the IEEE version.
+- **Establishes:** Coverity's triage labels separate "False Positive", an alert wrong through a tool limitation, from "Intentional", a correct alert on code written that way on purpose (section III.A). Across five open-source projects, 15.2% to 56.5% of alerts were triaged at all (section III.C and table II).
 - **Used in Perf Sentinel for:** the three ack kinds and the split between `false_positive` and `intentional` in the Hub's observed detector precision, [LIMITATIONS.md, what the detector precision claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-the-detector-precision-claims), [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
 - **Does not support:** a precision over all findings: developers triage only part of the alerts, and an alert that disappears is not a fixed one (section III.B).
 
@@ -920,7 +921,8 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** C. Sadowski, J. van Gogh, C. Jaspan, E. Söderberg, C. Winter, "Tricorder: Building a Program Analysis Ecosystem", IEEE/ACM ICSE 2015, pp. 598-608. doi:10.1109/ICSE.2015.76
 - **Status:** peer-reviewed conference
-- **Read:** full text, the copy hosted by Google Research, checked 2026-12. The IEEE version was not read.
+- **Read:** full text, the copy hosted by Google Research, checked 2026-12.
+- **Not read:** the IEEE version.
 - **Establishes:** Tricorder calls an effective false positive any report a developer chooses not to act on, whatever its technical correctness (section III.A). Its not-useful rate per analyzer divides NOT USEFUL clicks by NOT USEFUL, PLEASE FIX and APPLY FIX clicks, so the denominator counts only clicked findings, and a rate of 10% or more puts the analyzer on probation (section IV.E).
 - **Used in Perf Sentinel for:** the Hub's observed detector precision, a share among the findings that got a typed ack, `effective_rate` in [API.md, detector precision](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/API.md#detector-precision), [LIMITATIONS.md, what the detector precision claims](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/LIMITATIONS.md#what-the-detector-precision-claims), [ACKNOWLEDGMENTS.md, ack kinds](ACKNOWLEDGMENTS.md#ack-kinds).
 - **Does not support:** an interval for the click-based rate: the paper gives none, and the statistically sound sample it mentions concerns the manual check before launch (section IV.C).
@@ -933,8 +935,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** Arcep, Arcom, ADEME, *Référentiel général de l'écoconception des services numériques* (RGESN), version 2024. https://www.arcep.fr/uploads/tx_gspublication/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf
 - **Status:** institutional guidance
-- **Read:** some sections, the introduction (p. 2 to 8), the criteria listed by priority (p. 9 to 13) and the practice sheets of 2.6, 3.2, 4.9, 4.10, 6.1, 6.5, 7.1 and 8.10, checked 2026-12.
-- **Establishes:** 78 eco-design criteria in 9 families, in a document that calls itself non-binding and makes a published eco-design declaration a prerequisite for claiming its application. Among them are 2.6 (a design review and a code review that aim to reduce environmental impact), 3.2 (an architecture that adapts resources to demand), 4.9 (limit server requests during user input), 4.10 (validate form input on the user's device), 6.1 (weight and request budget per screen), 6.5 (avoid loading unused resources), 7.1 (server cache for most-used data) and 8.10 (move asynchronous computation and transfers away from electricity and infrastructure peaks).
+- **Read:** some sections, the French PDF on arcep.fr, checked 2026-12.
+- **Parts read:** the introduction and the criteria by priority (p. 2 to 14), and the practice sheets of 2.6, 3.2, 4.9, 4.10, 6.1, 6.5, 7.1 and 8.10.
+- **Not read:** the practice sheets of the other 70 criteria.
+- **Establishes:** 78 eco-design criteria (p. 5) in 9 families (p. 14), in a document that calls itself non-binding (p. 2) and makes a published eco-design declaration a prerequisite for claiming its application (p. 7). Among them are a design review and a code review that aim to reduce environmental impact (practice sheet 2.6, p. 44), an architecture that adapts resources to demand (practice sheet 3.2, p. 52), limited server requests during user input (practice sheet 4.9, p. 71), form input validated on the user's device (practice sheet 4.10, p. 72), a weight and request budget per screen (practice sheet 6.1, p. 93), no loading of unused resources (practice sheet 6.5, p. 98), a server cache for the most-used data (practice sheet 7.1, p. 102), and asynchronous computation and transfers moved away from electricity and infrastructure peaks (practice sheet 8.10, p. 120).
 - **Used in Perf Sentinel for:** the detector-to-criteria crosswalk `FindingType::rgesn_criteria()` in `detect/mod.rs`, [METHODOLOGY.md, RGESN 2024 crosswalk](METHODOLOGY.md#rgesn-2024-crosswalk), [SCHEMA.md](SCHEMA.md).
 - **Does not support:** a compliance claim (the crosswalk is interpretive, as the docs say).
 
@@ -943,23 +947,29 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** ADEME, Base Carbone, version V23.6 (3 July 2025), Licence Ouverte 2.0, rows 43256, 43791, 20682 and 27013. https://data.ademe.fr/datasets/base-carboner
 - **Status:** dataset
 - **Read:** via `scripts/refresh-equivalences.py`, which validates the rows it reads, checked 2026-12.
-- **Establishes:** French emission factors for the rows read (train, car, meal, smartphone).
+- **Parts read:** the name, status, location, unit, total and validity of rows 43256, 43791, 20682 and 27013, and the version and date of the dataset.
+- **Not read:** the other rows and fields, and the documentation of the Base Carbone.
+- **Establishes:** French emission factors for the rows read, train, car, meal and smartphone (field `Total_poste_non_décomposé`, in the unit of field `Unité_français`).
 - **Used in Perf Sentinel for:** the French equivalences of share cards (`score/equivalence_data.rs`, `BASE_CARBONE_VINTAGE`), [SHARE-CARD.md, equivalences](SHARE-CARD.md#equivalences).
 
 ### DESNZ 2026
 
 - **Citation:** UK Department for Energy Security and Net Zero, *Greenhouse gas conversion factors for company reporting*, 2026, version 1.2, Open Government Licence v3.0. https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting
 - **Status:** dataset
-- **Read:** via `scripts/refresh-equivalences.py`, checked 2026-12.
-- **Establishes:** UK conversion factors for rail and car travel.
+- **Read:** via `scripts/refresh-equivalences.py`, on the flat-format XLSX file, checked 2026-12.
+- **Parts read:** in the sheet "Factors by Category", the name, unit and 2026 factor of four rows: national rail and average car, each at the tailpipe and well-to-tank.
+- **Not read:** the other rows of the file, and the other documents of the publication.
+- **Establishes:** UK conversion factors for rail travel (column `GHG Conversion Factor 2026`, rows `25_315_3147_11_1` and `26_911_3147_11_1`) and car travel (same column, rows `4_301_3074_4_1` and `26_904_3074_4_1`).
 - **Used in Perf Sentinel for:** the UK equivalences of share cards (`score/equivalence_data.rs`, `DESNZ_VINTAGE`), [SHARE-CARD.md, equivalences](SHARE-CARD.md#equivalences).
 
 ### EPA 2024
 
 - **Citation:** U.S. Environmental Protection Agency, *Greenhouse Gas Equivalencies Calculator*, calculations and references, October 2024, public domain. https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references
 - **Status:** dataset
-- **Read:** via `scripts/refresh-equivalences.py`, checked 2026-12.
-- **Establishes:** The CO2e per mile driven by an average U.S. passenger vehicle.
+- **Read:** via `scripts/refresh-equivalences.py`, on the calculations and references page, checked 2026-12.
+- **Parts read:** the section "Miles driven by the average gasoline-powered passenger vehicle", its method and its per-mile factor.
+- **Not read:** the other equivalencies of the page.
+- **Establishes:** The CO2e per mile driven by an average U.S. gasoline-powered passenger vehicle (under "Miles driven by the average gasoline-powered passenger vehicle").
 - **Used in Perf Sentinel for:** the U.S. equivalences of share cards (`score/equivalence_data.rs`, `EPA_VINTAGE`), [SHARE-CARD.md, equivalences](SHARE-CARD.md#equivalences).
 
 <a id="judgement-factors"></a>
@@ -1065,3 +1075,4 @@ Errors in Perf Sentinel's citations or figures, found and corrected.
 | 2026-12-28 | Fay 2010 cited for a reduction of two Poisson rates to a binomial without its condition, under the number of the inverse formula | It holds given the total of the two counts, and equation 1 is the inverse formula, the one that maps the interval (p. 55) | this commit |
 | 2026-12-28 | Gu et al. 2008 said to simulate 1 to 60 expected events, and to recommend the test W5 without condition | 1 to 60 is the event rate γ1, equal to the expected count of its group only at equal observation times (section 4, p. 10). W5 is recommended when ρ exceeds 1, and two tests on approximate p-values otherwise (section 5.2, p. 14) | this commit |
 | 2026-12-28 | Spiegelhalter 2005 said to find the additive adjustment "on a stronger conceptual foundation" without reserve | The author writes that it "appears to have" one (abstract, p. 347) | this commit |
+| 2026-12-28 | The EPA factor per mile said to be that of an average U.S. passenger vehicle | It is that of the average gasoline-powered one (under "Miles driven by the average gasoline-powered passenger vehicle"). The embedded value does not change | this commit |

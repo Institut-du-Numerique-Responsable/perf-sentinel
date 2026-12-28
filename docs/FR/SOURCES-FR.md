@@ -914,8 +914,8 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** A. Bessey, K. Block, B. Chelf, A. Chou, B. Fulton, S. Hallem, C. Henri-Gros, A. Kamsky, S. McPeak, D. Engler, "A Few Billion Lines of Code Later: Using Static Analysis to Find Bugs in the Real World", Communications of the ACM 53(2), p. 66-75, 2010. doi:10.1145/1646353.1646374
 - **Statut :** revue à comité de lecture
-- **Lecture :** texte intégral, la version web sur cacm.acm.org, sans les images de code, les figures 1-2 et le tableau, vérifié en 2026-12. L'article paraît comme « Contributed Article » de CACM. La lettre de l'éditeur de CACM de mars 2009 ([Vardi 2009](https://cacm.acm.org/opinion/yes-it-can-be-done/)) dit que chaque soumission va à un éditeur associé qui supervise une relecture savante, et aucune trace de la relecture de cet article n'a été vue.
-- **Établit :** Les utilisateurs de Coverity étiquettent les rapports d'erreur stockés comme vraies erreurs ou comme faux positifs, et les étiquettes sont réappliquées quand le même rapport revient à une analyse suivante (Introduction). Selon les auteurs, un utilisateur étiquette fausse une erreur qu'il ne comprend pas, si bien qu'une étiquette de faux positif peut cacher une vraie erreur (False Positives). Ils visent moins de 20 % de faux positifs pour les vérificateurs stables (False Positives). L'article est un retour d'expérience d'un éditeur de logiciel : des anecdotes et des objectifs, aucun taux de faux positifs mesuré.
+- **Lecture :** texte intégral, la version web sur cacm.acm.org pour les rubriques et le PDF publié, sur la page d'un coauteur à Stanford, pour les numéros de page, le code, les figures 1 et 2 et le tableau, vérifié en 2026-12. L'article paraît comme « Contributed Article » de CACM. La lettre de l'éditeur de CACM de mars 2009 ([Vardi 2009](https://cacm.acm.org/opinion/yes-it-can-be-done/)) dit que chaque soumission va à un éditeur associé qui supervise une relecture savante, et aucune trace de la relecture de cet article n'a été vue.
+- **Établit :** Les utilisateurs de Coverity étiquettent les rapports d'erreur stockés comme vraies erreurs ou comme faux positifs, et les étiquettes sont réappliquées quand le même rapport revient à une analyse suivante (sous « Introduction », p. 69). Selon les auteurs, un utilisateur étiquette fausse une erreur qu'il ne comprend pas, si bien qu'une étiquette de faux positif peut cacher une vraie erreur (sous « False Positives », p. 75). Ils visent moins de 20 % de faux positifs pour les vérificateurs stables (sous « False Positives », p. 75). L'article est un retour d'expérience d'un éditeur de logiciel : des anecdotes et des objectifs, aucun taux de faux positifs mesuré (texte entier).
 - **Utilisée dans Perf Sentinel pour :** la lecture du type `false_positive` et de la précision observée des détecteurs dans le Hub, avec le biais d'étiquetage qu'elle nomme, [LIMITATIONS-FR.md, ce qu'affirme la précision des détecteurs](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/FR/LIMITATIONS-FR.md#ce-quaffirme-la-précision-des-détecteurs), [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
 - **Ne soutient pas :** le type `false_positive` comme mesure d'une erreur technique : de l'aveu même des auteurs, de vraies erreurs mal comprises sont étiquetées faux positifs (Bugs, False Positives). Ni un taux de faux positifs mesuré : l'article n'en donne aucun.
 
@@ -923,8 +923,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** N. Imtiaz, B. Murphy, L. Williams, "How Do Developers Act on Static Analysis Alerts? An Empirical Study of Coverity Usage", IEEE ISSRE 2019, p. 323-333. doi:10.1109/ISSRE.2019.00040
 - **Statut :** conférence à comité de lecture
-- **Lecture :** texte intégral, copie camera-ready des auteurs, vérifié en 2026-12. La version IEEE n'a pas été lue.
-- **Établit :** Les étiquettes de tri de Coverity séparent « False Positive », une alerte fausse par une limite de l'outil, et « Intentional », une alerte juste sur du code écrit ainsi exprès (section III.A). Sur cinq projets open source, 15,2 % à 56,5 % des alertes étaient triées (section III.C).
+- **Lecture :** texte intégral, copie camera-ready des auteurs, vérifié en 2026-12.
+- **Non lu :** la version IEEE.
+- **Établit :** Les étiquettes de tri de Coverity séparent « False Positive », une alerte fausse par une limite de l'outil, et « Intentional », une alerte juste sur du code écrit ainsi exprès (section III.A). Sur cinq projets open source, 15,2 % à 56,5 % des alertes étaient triées (section III.C et tableau II).
 - **Utilisée dans Perf Sentinel pour :** les trois types d'acquittement et la séparation entre `false_positive` et `intentional` dans la précision observée des détecteurs du Hub, [LIMITATIONS-FR.md, ce qu'affirme la précision des détecteurs](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/FR/LIMITATIONS-FR.md#ce-quaffirme-la-précision-des-détecteurs), [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
 - **Ne soutient pas :** une précision sur l'ensemble des findings : les développeurs ne trient qu'une partie des alertes, et une alerte disparue n'est pas une alerte corrigée (section III.B).
 
@@ -932,7 +933,8 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** C. Sadowski, J. van Gogh, C. Jaspan, E. Söderberg, C. Winter, "Tricorder: Building a Program Analysis Ecosystem", IEEE/ACM ICSE 2015, p. 598-608. doi:10.1109/ICSE.2015.76
 - **Statut :** conférence à comité de lecture
-- **Lecture :** texte intégral, la copie hébergée par Google Research, vérifié en 2026-12. La version IEEE n'a pas été lue.
+- **Lecture :** texte intégral, la copie hébergée par Google Research, vérifié en 2026-12.
+- **Non lu :** la version IEEE.
 - **Établit :** Tricorder appelle faux positif effectif tout rapport sur lequel un développeur choisit de ne pas agir, quelle que soit sa justesse technique (section III.A). Son taux « not useful » par analyseur divise les clics NOT USEFUL par les clics NOT USEFUL, PLEASE FIX et APPLY FIX, si bien que le dénominateur ne compte que les findings cliqués, et un taux de 10 % ou plus met l'analyseur sous surveillance (section IV.E).
 - **Utilisée dans Perf Sentinel pour :** la précision observée des détecteurs dans le Hub, une part parmi les findings qui ont reçu un acquittement typé, `effective_rate` dans [API-FR.md, précision des détecteurs](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/FR/API-FR.md#précision-des-détecteurs), [LIMITATIONS-FR.md, ce qu'affirme la précision des détecteurs](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/blob/main/docs/FR/LIMITATIONS-FR.md#ce-quaffirme-la-précision-des-détecteurs), [ACKNOWLEDGMENTS-FR.md, types d'acquittement](ACKNOWLEDGMENTS-FR.md#types-dacquittement).
 - **Ne soutient pas :** un intervalle pour le taux tiré des clics : l'article n'en donne aucun, et l'échantillon statistiquement fondé qu'il mentionne concerne la vérification manuelle avant le lancement (section IV.C).
@@ -947,8 +949,10 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** Arcep, Arcom, ADEME, *Référentiel général de l'écoconception des services numériques* (RGESN), version 2024. https://www.arcep.fr/uploads/tx_gspublication/referentiel_general_ecoconception_des_services_numeriques_version_2024.pdf
 - **Statut :** guide institutionnel
-- **Lecture :** quelques sections, l'introduction (p. 2 à 8), les critères classés par priorité (p. 9 à 13) et les fiches pratiques 2.6, 3.2, 4.9, 4.10, 6.1, 6.5, 7.1 et 8.10, vérifié en 2026-12.
-- **Établit :** 78 critères d'écoconception répartis en 9 familles, dans un document qui se dit non contraignant et fait de la publication d'une déclaration d'écoconception un prérequis pour se prévaloir de son application. Parmi eux, 2.6 (une revue de conception et une revue de code qui visent à réduire l'impact environnemental), 3.2 (une architecture qui adapte les ressources à la demande), 4.9 (limiter les requêtes serveur pendant la saisie), 4.10 (valider la saisie d'un formulaire sur le terminal de l'utilisateur), 6.1 (poids et nombre de requêtes maximum par écran), 6.5 (éviter de charger des ressources inutilisées), 7.1 (cache serveur pour les données les plus utilisées) et 8.10 (décaler les calculs et transferts asynchrones hors des pics d'électricité et d'infrastructure).
+- **Lecture :** quelques sections, le PDF français sur arcep.fr, vérifié en 2026-12.
+- **Parties lues :** l'introduction et les critères classés par priorité (p. 2 à 14), et les fiches pratiques 2.6, 3.2, 4.9, 4.10, 6.1, 6.5, 7.1 et 8.10.
+- **Non lu :** les fiches pratiques des 70 autres critères.
+- **Établit :** 78 critères d'écoconception (p. 5) répartis en 9 familles (p. 14), dans un document qui se dit non contraignant (p. 2) et fait de la publication d'une déclaration d'écoconception un prérequis pour se prévaloir de son application (p. 7). Parmi eux, une revue de conception et une revue de code qui visent à réduire l'impact environnemental (fiche 2.6, p. 44), une architecture qui adapte les ressources à la demande (fiche 3.2, p. 52), des requêtes serveur limitées pendant la saisie (fiche 4.9, p. 71), la saisie d'un formulaire validée sur le terminal de l'utilisateur (fiche 4.10, p. 72), un poids et un nombre de requêtes maximum par écran (fiche 6.1, p. 93), aucun chargement de ressources inutilisées (fiche 6.5, p. 98), un cache serveur pour les données les plus utilisées (fiche 7.1, p. 102), et des calculs et transferts asynchrones décalés hors des pics d'électricité et d'infrastructure (fiche 8.10, p. 120).
 - **Utilisée dans Perf Sentinel pour :** la correspondance entre détecteurs et critères `FindingType::rgesn_criteria()` dans `detect/mod.rs`, [METHODOLOGY-FR.md, correspondance RGESN 2024](METHODOLOGY-FR.md#correspondance-rgesn-2024), [SCHEMA-FR.md](SCHEMA-FR.md).
 - **Ne soutient pas :** une affirmation de conformité (la correspondance est interprétative, comme le disent les docs).
 
@@ -957,23 +961,29 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** ADEME, Base Carbone, version V23.6 (3 juillet 2025), Licence Ouverte 2.0, lignes 43256, 43791, 20682 et 27013. https://data.ademe.fr/datasets/base-carboner
 - **Statut :** jeu de données
 - **Lecture :** via `scripts/refresh-equivalences.py`, qui valide les lignes qu'il lit, vérifié en 2026-12.
-- **Établit :** Les facteurs d'émission français des lignes lues (train, voiture, repas, smartphone).
+- **Parties lues :** le nom, le statut, la localisation, l'unité, le total et la validité des lignes 43256, 43791, 20682 et 27013, et la version et la date du jeu de données.
+- **Non lu :** les autres lignes et champs, et la documentation de la Base Carbone.
+- **Établit :** Les facteurs d'émission français des lignes lues, train, voiture, repas et smartphone (champ `Total_poste_non_décomposé`, dans l'unité du champ `Unité_français`).
 - **Utilisée dans Perf Sentinel pour :** les équivalences françaises des cartes à partager (`score/equivalence_data.rs`, `BASE_CARBONE_VINTAGE`), [SHARE-CARD-FR.md, équivalences](SHARE-CARD-FR.md#équivalences).
 
 ### DESNZ 2026
 
 - **Référence :** UK Department for Energy Security and Net Zero, *Greenhouse gas conversion factors for company reporting*, 2026, version 1.2, Open Government Licence v3.0. https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting
 - **Statut :** jeu de données
-- **Lecture :** via `scripts/refresh-equivalences.py`, vérifié en 2026-12.
-- **Établit :** Les facteurs de conversion britanniques pour les trajets en train et en voiture.
+- **Lecture :** via `scripts/refresh-equivalences.py`, sur le fichier XLSX au format « flat », vérifié en 2026-12.
+- **Parties lues :** dans la feuille « Factors by Category », le nom, l'unité et le facteur 2026 de quatre lignes : train national et voiture moyenne, chacun à l'échappement et du puits au réservoir.
+- **Non lu :** les autres lignes du fichier, et les autres documents de la publication.
+- **Établit :** Les facteurs de conversion britanniques pour les trajets en train (colonne `GHG Conversion Factor 2026`, lignes `25_315_3147_11_1` et `26_911_3147_11_1`) et en voiture (même colonne, lignes `4_301_3074_4_1` et `26_904_3074_4_1`).
 - **Utilisée dans Perf Sentinel pour :** les équivalences britanniques des cartes à partager (`score/equivalence_data.rs`, `DESNZ_VINTAGE`), [SHARE-CARD-FR.md, équivalences](SHARE-CARD-FR.md#équivalences).
 
 ### EPA 2024
 
 - **Référence :** U.S. Environmental Protection Agency, *Greenhouse Gas Equivalencies Calculator*, calculs et références, octobre 2024, domaine public. https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references
 - **Statut :** jeu de données
-- **Lecture :** via `scripts/refresh-equivalences.py`, vérifié en 2026-12.
-- **Établit :** Le CO2e par mile parcouru par un véhicule particulier américain moyen.
+- **Lecture :** via `scripts/refresh-equivalences.py`, sur la page des calculs et références, vérifié en 2026-12.
+- **Parties lues :** la section « Miles driven by the average gasoline-powered passenger vehicle », sa méthode et son facteur par mile.
+- **Non lu :** les autres équivalences de la page.
+- **Établit :** Le CO2e par mile parcouru par un véhicule particulier américain moyen à essence (sous « Miles driven by the average gasoline-powered passenger vehicle »).
 - **Utilisée dans Perf Sentinel pour :** les équivalences américaines des cartes à partager (`score/equivalence_data.rs`, `EPA_VINTAGE`), [SHARE-CARD-FR.md, équivalences](SHARE-CARD-FR.md#équivalences).
 
 <a id="facteurs-de-jugement"></a>
@@ -1079,3 +1089,4 @@ Erreurs dans les citations ou les chiffres de Perf Sentinel, trouvées puis corr
 | 2026-12-28 | Fay 2010 cité pour une réduction de deux taux de Poisson à une binomiale sans sa condition, sous le numéro de la formule inverse | Elle vaut sachant le total des deux comptes, et l'équation 1 est la formule inverse, celle qui transpose l'intervalle (p. 55) | ce commit |
 | 2026-12-28 | Gu et al. 2008 présenté comme simulant de 1 à 60 événements attendus, et comme recommandant le test W5 sans condition | De 1 à 60 est le taux d'événements γ1, égal au compte attendu de son groupe seulement à durées d'observation égales (section 4, p. 10). W5 est recommandé quand ρ dépasse 1, et deux tests sur des p-values approchées sinon (section 5.2, p. 14) | ce commit |
 | 2026-12-28 | Spiegelhalter 2005 présenté sans réserve comme donnant à l'ajustement additif « un fondement conceptuel plus solide » | L'auteur écrit qu'il « appears to have » ce fondement (résumé, p. 347) | ce commit |
+| 2026-12-28 | Le facteur EPA par mile présenté comme celui d'un véhicule particulier américain moyen | C'est celui du véhicule moyen à essence (sous « Miles driven by the average gasoline-powered passenger vehicle »). La valeur embarquée ne change pas | ce commit |
