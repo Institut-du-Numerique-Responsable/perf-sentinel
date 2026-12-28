@@ -1,7 +1,7 @@
 # Sources scientifiques
 
 Ce registre recense chaque source derrière un chiffre, un facteur ou une affirmation de Perf Sentinel, avec son statut, la façon dont elle a été lue, ce qu'elle établit et l'usage qu'en fait Perf Sentinel.
-Le statut dit quelle relecture la source a reçue, pas si elle a raison. La ligne « Lecture » dit quelle part du texte a été vue : une entrée lue par son résumé n'affirme que ce que dit le résumé.
+Le statut dit quelle relecture la source a reçue, pas si elle a raison. La ligne « Lecture » dit quelle part du texte a été vue, et la ligne « Parties lues » lesquelles : une entrée lue par son résumé n'affirme que ce que dit le résumé.
 Chaque entrée a été vérifiée en décembre 2026, sauf mention contraire dans sa ligne « Lecture ».
 
 ## Lire une entrée
@@ -21,15 +21,34 @@ Chaque entrée porte un statut pris dans cette liste fermée. La liste ne s'éte
 | rapport d'industrie | une enquête ou un rapport d'entreprise, de fournisseur ou de constructeur, une page de méthodologie d'un fournisseur |
 | documentation d'outil | la documentation, la page de méthodologie ou le blog d'un outil ou d'un modèle |
 
-Chaque ligne « Lecture » commence par un niveau de lecture pris dans cette liste fermée, jamais plus fort que ce qui a été lu, puis dit ce qui a été lu, où, et quand la vérification a eu lieu, sous la forme `vérifié en <AAAA-MM>`.
+Chaque ligne « Lecture » commence par un niveau de lecture pris dans cette liste fermée, jamais plus fort que ce qui a été lu, puis dit quelle version ou quel accès a servi et quand la vérification a eu lieu, sous la forme `vérifié en <AAAA-MM>`.
 
 | Niveau de lecture | Couvre |
 |---|---|
-| texte intégral | le texte entier de la version ou de la page nommée après le niveau, avec la mention de toute partie laissée de côté |
-| quelques sections | les sections, chapitres, pages ou figures nommés après le niveau, pas le texte entier |
+| texte intégral | le texte entier de la version ou de la page nommée après le niveau, avec la mention de toute partie laissée de côté dans « Non lu » |
+| quelques sections | les sections, chapitres, pages ou figures indiqués dans « Parties lues », pas le texte entier |
 | résumé seulement | le résumé seul, tiré de la notice ou de l'index nommé après le niveau |
 | `via <source>` | la source lue au travers de ce qui est nommé (script, client ou autre publication), pas en elle-même |
 | page consultée | un portail, une plateforme ou une page atteints et vérifiés, sans que leur contenu soit redérivé, sous la forme `page consultée en <AAAA-MM>` |
+
+Deux champs suivent « Lecture ». « Parties lues » dit ce qui a été lu et « Non lu » ce qui ne l'a pas été. Les deux sont obligatoires à tous les niveaux de lecture sauf « texte intégral », où « Parties lues » est interdit et « Non lu » facultatif, pour une annexe ou la version de l'éditeur. « Parties lues » reste court, se comprend seul et ne contient aucun lien : les liens restent dans « Lecture ».
+
+Dans « Établit », chaque affirmation est suivie, entre parenthèses, de son passage, l'endroit de la source qui la porte. Une phrase dont deux affirmations viennent de deux endroits a deux passages. Les numéros de page sont ceux de la version nommée dans « Lecture ». Un passage prend l'une de ces formes :
+
+| Origine de l'affirmation | Forme, avec un exemple |
+|---|---|
+| article ou rapport | (section 5.1, p. 9:8), (tableau 3), (résumé), (Théorème 1.2) |
+| page web sans pagination, par son titre de rubrique exact | (sous « Fleet-wide PUE ») |
+| jeu de données | (colonne `PUE`), (champ `carbonIntensity`), (ligne « Total generation ») |
+| résultat calculé par nous | (calculé par `scripts/x.py` à partir des colonnes `X` et `Y`) |
+| source secondaire, nommée, avec son passage | (Khan et al. 2018, section 8) |
+| affirmation d'absence ou sur tout le document, au seul niveau « texte intégral » | (texte entier) |
+| la même affirmation à un autre niveau | (toutes les parties lues) |
+| agrégat calculé depuis un tableau que nous publions | (calculé à partir de [design 05](design/05-GREENOPS-AND-CARBON-FR.md#débit-de-requêtes-derrière-le-défaut)) |
+| source inaccessible ou passage introuvable | (passage non retrouvé, vérifié en 2026-12) |
+| doute qui peut toucher un chiffre | (en cours de vérification, 2026-12) |
+
+Notre propre documentation et nos commentaires de code ne sont jamais un passage : ils ne montrent pas ce que dit la source.
 
 Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans le registre anglais et le registre français, pour que les ancres soient les mêmes dans les deux langues.
 
@@ -37,18 +56,22 @@ Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans 
 
     - **Référence :** <auteurs>, "<titre>", <venue> <volume(numéro)>, <année>. doi:<DOI> (prépublication arXiv:<id> si pertinent).
     - **Statut :** <statut de la liste ci-dessus>
-    - **Lecture :** <niveau de lecture de la liste ci-dessus>, <ce qui a été lu et où>, vérifié en <AAAA-MM>.
-    - **Établit :** <une ou deux phrases fidèles à la source>
+    - **Lecture :** <niveau de lecture de la liste ci-dessus>, <version ou accès utilisé>, vérifié en <AAAA-MM>.
+    - **Parties lues :** <ce qui a été lu, absent au niveau « texte intégral »>
+    - **Non lu :** <ce qui ne l'a pas été, facultatif au niveau « texte intégral »>
+    - **Établit :** <une ou deux phrases fidèles à la source, chaque affirmation suivie de son passage, comme (section 5.1, p. 9:8)>
     - **Utilisée dans Perf Sentinel pour :** <lien vers la section de doc ou la constante>
     - **Ne soutient pas :** <seulement quand un usage abusif est tentant>
 
 ## Ajouter une source
 
 1. Ajoutez l'entrée sous son domaine, avec le gabarit ci-dessus et un statut pris dans la liste.
-2. Commencez la ligne « Lecture » par un niveau de lecture de la liste, puis dites ce qui a réellement été lu et quand. Un jeu de données lu par un script de rafraîchissement ou une API s'écrit « via <script ou API>, vérifié en <AAAA-MM> ».
-3. N'écrivez dans la ligne « Établit » rien que le lecteur n'ait vu dans la source.
-4. Ajoutez la même entrée, avec le même titre et les mêmes identifiants, au [registre anglais](../SOURCES.md).
-5. Donnez à un nouveau chiffre du moteur sa ligne dans les deux tableaux.
+2. Commencez la ligne « Lecture » par un niveau de lecture de la liste, puis dites quelle version ou quel accès a servi et quand. Un jeu de données lu par un script de rafraîchissement ou une API s'écrit « via <script ou API>, vérifié en <AAAA-MM> ».
+3. Sauf au niveau « texte intégral », remplissez « Parties lues » et « Non lu ». « Parties lues » nomme ce qui a réellement été vu : des sections ou des pages, le résumé, les colonnes ou les champs que lit le code, les passages de la source secondaire, ou la rubrique vérifiée sur une page.
+4. N'écrivez dans la ligne « Établit » rien que le lecteur n'ait vu dans la source.
+5. Faites suivre chaque affirmation de « Établit » de son passage, sous l'une des formes ci-dessus. La CI vérifie que chaque phrase porte un passage bien formé. Elle ne vérifie jamais que le passage est exact, ni qu'une phrase à deux affirmations en a deux.
+6. Ajoutez la même entrée, avec le même titre et les mêmes identifiants, au [registre anglais](../SOURCES.md).
+7. Donnez à un nouveau chiffre du moteur sa ligne dans les deux tableaux.
 
 `scripts/check-sources.sh` échoue quand :
 

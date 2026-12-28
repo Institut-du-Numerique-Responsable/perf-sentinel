@@ -1,7 +1,7 @@
 # Scientific sources
 
 This registry lists every source behind a figure, a factor or a claim of Perf Sentinel, with its standing, how it was read, what it establishes and what Perf Sentinel uses it for.
-The status says what kind of review the source went through, not whether it is right. The "Read" line says how much of the text was seen: an entry read through its abstract states only what the abstract says.
+The status says what kind of review the source went through, not whether it is right. The "Read" line says how much of the text was seen, and the "Parts read" line which parts: an entry read through its abstract states only what the abstract says.
 Every entry was checked in December 2026 unless its "Read" line says otherwise.
 
 ## How to read an entry
@@ -21,15 +21,34 @@ Each entry carries one status from this closed list. The list grows only through
 | industry report | a survey or report by a company, a provider or a vendor, a provider methodology page |
 | tool documentation | the documentation, methodology page or project blog of a tool or model |
 
-Each "Read" line opens with one read level from this closed list, never stronger than what was read, then says what was read, where, and when it was checked, written `checked <YYYY-MM>`.
+Each "Read" line opens with one read level from this closed list, never stronger than what was read, then says which version or access was used and when it was checked, written `checked <YYYY-MM>`.
 
 | Read level | Covers |
 |---|---|
-| full text | the whole text of the version or page named after the level, with any part left out stated |
-| some sections | the sections, chapters, pages or figures named after the level, not the whole text |
+| full text | the whole text of the version or page named after the level, with any part left out stated in "Not read" |
+| some sections | the sections, chapters, pages or figures listed in "Parts read", not the whole text |
 | abstract only | the abstract alone, from the record or index named after the level |
 | `via <source>` | the source read through the named script, client or secondary source, not itself |
 | page checked | a portal, platform or page reached and checked, its content not re-derived, written `page checked <YYYY-MM>` |
+
+Two fields follow "Read". "Parts read" says what was read and "Not read" what was not. Both are required at every read level except full text, where "Parts read" is left out and "Not read" is optional, for an annex or the publisher's version. "Parts read" is short, stands on its own and holds no link: links stay in "Read".
+
+In "Establishes", each claim is followed by its passage, the place in the source that carries it, in parentheses. A sentence with two claims from two places has two passages. Page numbers are those of the version named in "Read". A passage takes one of these forms:
+
+| Source of the claim | Form, with an example |
+|---|---|
+| article or report | (section 5.1, p. 9:8), (table 3), (abstract), (Theorem 1.2) |
+| web page without page numbers, by its exact heading | (under "Fleet-wide PUE") |
+| dataset | (column `PUE`), (field `carbonIntensity`), (row "Total generation") |
+| result computed by us | (computed by `scripts/x.py` from columns `X` and `Y`) |
+| secondary source, named, with its passage | (Khan et al. 2018, section 8) |
+| claim of absence, or about the whole document, at the full text level only | (whole text) |
+| the same claim at any other level | (all parts read) |
+| aggregate computed from a table we publish | (computed from [design 05](design/05-GREENOPS-AND-CARBON.md#request-rate-behind-the-default)) |
+| source out of reach, or passage not found | (passage not located, checked 2026-12) |
+| doubt that may affect a figure | (under review, 2026-12) |
+
+Our own documentation and code comments are no passage: they do not show what the source says.
 
 An entry follows this template. The heading is the author-year key, identical in the English and the French registry, so that the anchors are the same in both languages.
 
@@ -37,18 +56,22 @@ An entry follows this template. The heading is the author-year key, identical in
 
     - **Citation:** <authors>, "<title>", <venue> <volume(issue)>, <year>. doi:<DOI> (preprint arXiv:<id> where relevant).
     - **Status:** <status from the list above>
-    - **Read:** <read level from the list above>, <what was read and where>, checked <YYYY-MM>.
-    - **Establishes:** <one or two sentences true to the source>
+    - **Read:** <read level from the list above>, <version or access used>, checked <YYYY-MM>.
+    - **Parts read:** <what was read, left out at the full text level>
+    - **Not read:** <what was not read, optional at the full text level>
+    - **Establishes:** <one or two sentences true to the source, each claim followed by its passage, as in (section 5.1, p. 9:8)>
     - **Used in Perf Sentinel for:** <link to the doc section or the constant>
     - **Does not support:** <only when a misuse is tempting>
 
 ## How to add a source
 
 1. Add the entry under its domain with the template above and a status from the list.
-2. Open the "Read" line with a read level from the list, then say what was actually read and when. A dataset read through a refresh script or an API reads "via <script or API>, checked <YYYY-MM>".
-3. Write nothing in the "Establishes" line that the reader did not see in the source.
-4. Add the same entry, with the same heading and the same identifiers, to the [French registry](FR/SOURCES-FR.md).
-5. Give a new engine figure its row in both tables.
+2. Open the "Read" line with a read level from the list, then say which version or access was used and when. A dataset read through a refresh script or an API reads "via <script or API>, checked <YYYY-MM>".
+3. Unless the level is full text, fill "Parts read" and "Not read". "Parts read" names what was really seen: sections or pages, the abstract, the columns or fields the code reads, the passages of the secondary source, or the heading checked on a page.
+4. Write nothing in the "Establishes" line that the reader did not see in the source.
+5. Follow each claim of "Establishes" with its passage, in one of the forms above. CI checks that each sentence carries a well-formed passage. It never checks that the passage is right, nor that a sentence with two claims has two.
+6. Add the same entry, with the same heading and the same identifiers, to the [French registry](FR/SOURCES-FR.md).
+7. Give a new engine figure its row in both tables.
 
 `scripts/check-sources.sh` fails when:
 
