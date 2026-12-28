@@ -41,6 +41,17 @@ line per problem:
   value: <ident>: machine '<cell>' gives N value for M constants
   mirror: <ident>: missing in FR|EN
   mirror: <ident>: machine|file|kind|term|CI|rests on|not supported by differs
+  field: <key>: Parts read missing         a read level other than full text without the field,
+                                           or with it empty (the same for Not read)
+  field: <key>: Parts read not allowed with full text
+  field: <key>: Parts read holds a link    the page shows the field inside a clickable area
+  passage: <key>: sentence <n> has none: '<text>'   a sentence of Establishes without a passage in
+                                           parentheses (the sentence is quoted up to 40 characters)
+  passage: <key>: whole text needs a full text reading
+  mirror: <key>: passages differ (EN <a>, FR <b>)   not the same number of passages
+  mirror: <key>: Not read only in EN|FR
+The lines on Parts read, Not read and passages come from check_reading(), which check()
+does not call yet, the registry not being filled.
 Problems found in the French registry end with ` (FR)`, and use its field names.
 Standard error: `error: <reason>` when a registry cannot be read.
 
@@ -79,13 +90,37 @@ READ_LEVELS = {
     "fr": ["texte intégral", "quelques sections", "résumé seulement", "via", "page consultée"],
 }
 # (attribute of Entry, label in the registry). The French registry is the
-# authority on its own labels. The last field is the only optional one.
+# authority on its own labels.
 FIELDS = {
-    "en": [("citation", "Citation"), ("status", "Status"), ("read", "Read"), ("establishes", "Establishes"),
-           ("used_for", "Used in Perf Sentinel for"), ("does_not_support", "Does not support")],
-    "fr": [("citation", "Référence"), ("status", "Statut"), ("read", "Lecture"), ("establishes", "Établit"),
-           ("used_for", "Utilisée dans Perf Sentinel pour"), ("does_not_support", "Ne soutient pas")],
+    "en": [("citation", "Citation"), ("status", "Status"), ("read", "Read"), ("parts_read", "Parts read"),
+           ("not_read", "Not read"), ("establishes", "Establishes"), ("used_for", "Used in Perf Sentinel for"),
+           ("does_not_support", "Does not support")],
+    "fr": [("citation", "Référence"), ("status", "Statut"), ("read", "Lecture"), ("parts_read", "Parties lues"),
+           ("not_read", "Non lu"), ("establishes", "Établit"), ("used_for", "Utilisée dans Perf Sentinel pour"),
+           ("does_not_support", "Ne soutient pas")],
 }
+# Not required of every entry. check_reading() says when the first two are.
+OPTIONAL = {"parts_read", "not_read", "does_not_support"}
+# The passage forms admitted in parentheses after a claim of "Establishes".
+_NUM = r"[\dA-Z][\w.:-]*"
+PASSAGES = {
+    "en": [rf"(?:sections?|chapters?|appendix|annex|part|practice sheets?|criteri(?:on|a)|tables?|figures?|theorems?"
+           rf"|definition|equations?|Eqs?\.|pp?\.) {_NUM}", r"abstract\b", r'under "[^"]+"',
+           r"(?:columns?|fields?|rows?|files?) [`\"\w]", r"computed (?:by|from) ", r"whole text$", r"all parts read$",
+           r"passage not located, checked \d{4}-\d{2}$", r"under review, \d{4}-\d{2}$"],
+    "fr": [rf"(?:sections?|chapitres?|annexe|partie|fiches?|critères?|tableaux?|figures?|théorèmes?|définition"
+           rf"|équations?|éq\.|p\.) {_NUM}", r"résumé\b", r"sous « [^»]+ »",
+           r"(?:colonnes?|champs?|lignes?|fichiers?) [`«\w]", r"calculé (?:par|à partir de) ", r"texte entier$",
+           r"toutes les parties lues$", r"passage non retrouvé, vérifié en \d{4}-\d{2}$",
+           r"en cours de vérification, \d{4}-\d{2}$"],
+}
+_PASSAGE = {lang: re.compile(r"(?<![\w-])(?:" + "|".join(forms) + ")", re.I) for lang, forms in PASSAGES.items()}
+_WHOLE_TEXT = re.compile(r"(?<![\w-])(?:whole text|texte entier)$", re.I)
+# A full stop after one of these ends no sentence.
+# shortcut: a sentence ending in a lone capital ("per R.") joins the next one, extend if the registry writes one.
+_ABBREVIATION = re.compile(r"(?:\bet al|\b[Ee]qs?|\b[Éé]q|\bpp?|\b[Ff]igs?|\bvs|\be\.g|\bi\.e|\bNo|\b[A-Z])\.$")
+_SENTENCE_END = re.compile(r"[.!?](?:\s?[»\"”])?(?=\s+[\"«(]?\s?[A-ZÀ-ÖØ-Þ0-9`])")
+_NO_BREAK = str.maketrans("\u00a0\u202f", "  ")  # the French registry's spaces read as plain ones
 NO_ENTRY = {"en": "No entry yet.", "fr": "Aucune entrée pour l'instant."}
 # The line under a domain heading, and the section of claims, which holds no entry.
 USED_FOR = {"en": "Used for", "fr": "Utilisé pour"}
@@ -122,6 +157,8 @@ class Entry:
     status: str = ""
     read_level: str = ""  # canonical, one of READ_LEVELS["en"], "" when `read` opens with none
     read: str = ""  # the whole line
+    parts_read: str | None = None
+    not_read: str | None = None
     establishes: str = ""
     used_for: str = ""
     does_not_support: str | None = None
@@ -352,8 +389,8 @@ def _check_registry(reg: Registry) -> list[str]:
     if not reg.entries:
         out.append("registry: no entry found")
     for e in reg.entries.values():
-        for attr, label in FIELDS[reg.lang][:-1]:
-            if not getattr(e, attr):
+        for attr, label in FIELDS[reg.lang]:
+            if attr not in OPTIONAL and not getattr(e, attr):
                 out.append(f"field: {e.key}: {label} missing")
         if e.status and _index(e.status, STATUS_PATTERNS[reg.lang]) is None:
             out.append(f"status: {e.key}: '{e.status}' is not in the closed list")
@@ -366,6 +403,77 @@ def _check_registry(reg: Registry) -> list[str]:
         out += [f"claim-key: {a}" for a in links if a not in slugs]
         if not links:
             out.append(f"claim: {c.title}: no entry link")
+    return out
+
+
+def _parentheses(text: str) -> list[tuple[int, int]]:
+    """The (opening, closing) positions of the top-level parentheses."""
+    spans, depth, start = [], 0, 0
+    for m in re.finditer(r"[()]", text):
+        if m[0] == "(":
+            if not depth:
+                start = m.start()
+            depth += 1
+        elif depth:
+            depth -= 1
+            if not depth:
+                spans.append((start, m.start()))
+    return spans
+
+
+def sentences(text: str) -> list[str]:
+    text = text.translate(_NO_BREAK).strip()
+    spans = _parentheses(text)
+    out, start = [], 0
+    for m in _SENTENCE_END.finditer(text):
+        if any(a < m.start() < b for a, b in spans) or _ABBREVIATION.search(text[:m.start() + 1]):
+            continue
+        out.append(text[start:m.end()].strip())
+        start = m.end()
+    return out + [text[start:].strip()] if text[start:].strip() else out
+
+
+def passages(sentence: str, lang: str) -> list[str]:
+    """The content of each top-level parenthesis that carries an admitted passage."""
+    text = sentence.translate(_NO_BREAK)
+    return [text[a + 1:b] for a, b in _parentheses(text) if _PASSAGE[lang].search(text[a + 1:b])]
+
+
+def _check_parts(e: Entry, lang: str) -> list[str]:
+    labels = dict(FIELDS[lang])
+    if e.read_level != "full text":
+        out = [f"field: {e.key}: {labels[a]} missing" for a in ("parts_read", "not_read") if not getattr(e, a)]
+    elif e.parts_read is not None:
+        out = [f"field: {e.key}: {labels['parts_read']} not allowed with full text"]
+    else:
+        out = []
+    if re.search(r"\]\(|://", e.parts_read or ""):
+        out.append(f"field: {e.key}: {labels['parts_read']} holds a link")
+    return out
+
+
+def _check_passages(e: Entry, lang: str) -> list[str]:
+    out = [f"passage: {e.key}: sentence {n} has none: '{s[:40]}'"
+           for n, s in enumerate(sentences(e.establishes), 1) if not passages(s, lang)]
+    if e.read_level != "full text" and any(_WHOLE_TEXT.search(p) for p in passages(e.establishes, lang)):
+        out.append(f"passage: {e.key}: whole text needs a full text reading")
+    return out
+
+
+def check_reading(en: Registry, fr: Registry) -> list[str]:
+    """The parts read and the passage of each claim. check() will call it once the registry is filled."""
+    out = []
+    for reg, tag in ((en, ""), (fr, " (FR)")):
+        for e in reg.entries.values():
+            out += [p + tag for p in _check_parts(e, reg.lang) + _check_passages(e, reg.lang)]
+    for k, a in en.entries.items():
+        if not (b := fr.entries.get(k)):
+            continue  # check() reports the missing side
+        n_en, n_fr = len(passages(a.establishes, "en")), len(passages(b.establishes, "fr"))
+        if n_en != n_fr:
+            out.append(f"mirror: {k}: passages differ (EN {n_en}, FR {n_fr})")
+        if (a.not_read is None) != (b.not_read is None):
+            out.append(f"mirror: {k}: Not read only in {'FR' if a.not_read is None else 'EN'}")
     return out
 
 

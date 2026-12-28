@@ -44,6 +44,9 @@ class ParseTest(unittest.TestCase):
         self.assertIsNone(en.entries["Dão, Zeta 2021"].does_not_support)
         self.assertEqual(en.entries["Dão, Zeta 2021"].read_level, "via")
         self.assertEqual(en.figures, [])
+        self.assertIsNone(alpha.parts_read)
+        dao = en.entries["Dão, Zeta 2021"]
+        self.assertEqual((dao.parts_read, dao.not_read), ("the `value` column.", "the other columns."))
 
     def test_french_field_names(self):
         alpha = load("valid.fr.md").entries["Alpha et al. 2020"]
@@ -52,6 +55,8 @@ class ParseTest(unittest.TestCase):
         self.assertTrue(alpha.establishes.startswith("Une phrase"))
         self.assertTrue(alpha.used_for.startswith("`K_E_FIXTURE`"))
         self.assertEqual(alpha.does_not_support, "une affirmation générale.")
+        dao = load("valid.fr.md").entries["Dão, Zeta 2021"]
+        self.assertEqual((dao.parts_read, dao.not_read), ("la colonne `value`.", "les autres colonnes."))
 
 
 class CheckTest(unittest.TestCase):
@@ -87,7 +92,7 @@ class CheckTest(unittest.TestCase):
 
     def test_french_problems_are_tagged_and_use_french_names(self):
         fr = (FIXTURES / "valid.fr.md").read_text(encoding="utf-8")
-        broken = csr.parse_registry(fr.replace("- **Établit :** Une phrase fidèle à la source.\n", "")
+        broken = csr.parse_registry(fr.replace("- **Établit :** Une phrase fidèle à la source (section 2, p. 4).\n", "")
                                     .replace("revue à comité de lecture\n- **Lecture", "peer-reviewed journal\n- **Lecture"),
                                     "fr")
         found = csr.check(load("valid.en.md"), broken)
@@ -189,6 +194,101 @@ class CheckTest(unittest.TestCase):
         # The same heading twice stays reported by its text, once.
         self.assertEqual([p for p in problems(en="duplicate-heading.en.md") if p.startswith("duplicate")],
                          ["duplicate: Alpha et al. 2020"])
+
+
+class PassageTest(unittest.TestCase):
+    def test_splits_on_sentence_ends_only(self):
+        for text, n in [
+            ("Power follows load (Eq. 3). It is linear (p. 9:8).", 2),
+            ("Gu et al. 2008 find 1.5 W (table 2).", 1),
+            ('It "cannot be confirmed" (section 4). "Another quote" (section 5).', 2),
+            ("Une phrase (p.\u00a09). « Une citation\u00a0» (résumé).", 2),
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(len(csr.sentences(text)), n)
+
+    def test_reads_every_admitted_form(self):
+        for lang, forms in {
+            "en": ["section 5.1, p. 9:8", "table 3", "abstract", "Theorem 1.2", 'under "Fleet-wide PUE"', "column `value`",
+                   'row "Total generation"', "computed by `scripts/x.py` from columns `a` and `b`", "whole text",
+                   "all parts read", "passage not located, checked 2026-12", "under review, 2026-12",
+                   "relative overhead 0.591, section V-F"],
+            "fr": ["section 5.1, p.\u00a09:8", "tableau 3", "résumé", "théorème 1.2", "sous «\u00a0Fleet-wide PUE\u00a0»",
+                   "colonne `value`", "ligne «\u00a0Total generation\u00a0»", "calculé par `scripts/x.py`", "texte entier",
+                   "toutes les parties lues", "passage non retrouvé, vérifié en 2026-12", "en cours de vérification, 2026-12"],
+        }.items():
+            for form in forms:
+                with self.subTest(form=form):
+                    self.assertEqual(len(csr.passages(f"A claim ({form}).", lang)), 1)
+
+    def test_a_calculation_is_no_passage(self):
+        for text in ["Lift is P(A, B) / (P(A) P(B)).", "The mean is 1.56 (n = 526).", "No fit (R² 0.05).",
+                     "Said early (Introduction)."]:
+            with self.subTest(text=text):
+                self.assertEqual(csr.passages(text, "en"), [])
+
+
+def reading(lang: str, old: str, new: str) -> list[str]:
+    """check_reading on the valid fixtures, one replacement made in the `lang` one."""
+    texts = {side: (FIXTURES / f"valid.{side}.md").read_text(encoding="utf-8") for side in ("en", "fr")}
+    assert texts[lang].count(old) == 1, old  # a replacement that matches nothing would test nothing
+    texts[lang] = texts[lang].replace(old, new)
+    return csr.check_reading(csr.parse_registry(texts["en"], "en"), csr.parse_registry(texts["fr"], "fr"))
+
+
+class ReadingTest(unittest.TestCase):
+    def test_valid_fixtures_pass(self):
+        self.assertEqual(csr.check_reading(load("valid.en.md"), load("valid.fr.md")), [])
+
+    def test_partial_reading_needs_parts_read(self):
+        self.assertEqual(reading("en", "- **Parts read:** the `value` column.\n", ""),
+                         ["field: Dão, Zeta 2021: Parts read missing"])
+
+    def test_empty_not_read_is_missing(self):
+        self.assertEqual(reading("en", "- **Not read:** the other columns.", "- **Not read:**"),
+                         ["field: Dão, Zeta 2021: Not read missing"])
+
+    def test_french_problems_are_tagged_and_use_french_names(self):
+        self.assertEqual(reading("fr", "- **Parties lues :** la colonne `value`.\n", ""),
+                         ["field: Dão, Zeta 2021: Parties lues missing (FR)"])
+
+    def test_full_text_forbids_parts_read(self):
+        self.assertEqual(reading("en", "author copy, checked 2026-12.\n",
+                                 "author copy, checked 2026-12.\n- **Parts read:** all of it.\n"),
+                         ["field: Alpha et al. 2020: Parts read not allowed with full text"])
+
+    def test_full_text_allows_not_read_in_both_languages(self):
+        self.assertEqual(reading("en", "author copy, checked 2026-12.\n",
+                                 "author copy, checked 2026-12.\n- **Not read:** the publisher version.\n"),
+                         ["mirror: Alpha et al. 2020: Not read only in EN"])
+        self.assertEqual(reading("fr", "copie des auteurs, vérifié en 2026-12.\n",
+                                 "copie des auteurs, vérifié en 2026-12.\n- **Non lu :** la version de l'éditeur.\n"),
+                         ["mirror: Alpha et al. 2020: Not read only in FR"])
+
+    def test_parts_read_holds_no_link(self):
+        for link in ["[the column](#x)", "https://example.org/data"]:
+            with self.subTest(link=link):
+                self.assertEqual(reading("en", "the `value` column.", link),
+                                 ["field: Dão, Zeta 2021: Parts read holds a link"])
+
+    def test_every_sentence_needs_a_passage(self):
+        self.assertEqual(
+            reading("en", "(section 2, p. 4).", "(section 2, p. 4). A second sentence that nobody can locate in it."),
+            ["passage: Alpha et al. 2020: sentence 2 has none: 'A second sentence that nobody can locate'"])
+        self.assertEqual(reading("fr", "à la source (section 2, p. 4).", "à la source."),
+                         ["passage: Alpha et al. 2020: sentence 1 has none: 'Une phrase fidèle à la source.' (FR)",
+                          "mirror: Alpha et al. 2020: passages differ (EN 1, FR 0)"])
+
+    def test_whole_text_needs_a_full_text_reading(self):
+        self.assertEqual(reading("en", "(column `value`)", "(whole text)"),
+                         ["passage: Dão, Zeta 2021: whole text needs a full text reading"])
+        self.assertEqual(reading("fr", "(colonne `value`)", "(texte entier)"),
+                         ["passage: Dão, Zeta 2021: whole text needs a full text reading (FR)"])
+        self.assertEqual(reading("en", "(section 2, p. 4)", "(whole text)"), [])
+
+    def test_both_languages_carry_the_same_number_of_passages(self):
+        self.assertEqual(reading("en", "(column `value`)", "(column `value`) (table 1)"),
+                         ["mirror: Dão, Zeta 2021: passages differ (EN 2, FR 1)"])
 
 
 COR_HEAD_EN = ("\n## Corrections\n\nErrors found and corrected.\n\n"
