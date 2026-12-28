@@ -31,13 +31,14 @@ Chaque ligne « Lecture » commence par un niveau de lecture pris dans cette l
 | `via <source>` | la source lue au travers de ce qui est nommé (script, client ou autre publication), pas en elle-même |
 | page consultée | un portail, une plateforme ou une page atteints et vérifiés, sans que leur contenu soit redérivé, sous la forme `page consultée en <AAAA-MM>` |
 
-Deux champs suivent « Lecture ». « Parties lues » dit ce qui a été lu et « Non lu » ce qui ne l'a pas été. Les deux sont obligatoires à tous les niveaux de lecture sauf « texte intégral », où « Parties lues » est interdit et « Non lu » facultatif, pour une annexe ou la version de l'éditeur. « Parties lues » reste court, se comprend seul et ne contient aucun lien : les liens restent dans « Lecture ».
+Deux champs suivent « Lecture ». « Parties lues » dit ce qui a été lu et « Non lu » ce qui ne l'a pas été. Les deux sont obligatoires à tous les niveaux de lecture sauf « texte intégral », où « Parties lues » est interdit et « Non lu » facultatif, sauf si une partie du texte a été laissée de côté, auquel cas il le dit. « Parties lues » reste court, se comprend seul et ne contient aucun lien : les liens restent dans « Lecture ».
 
 Dans « Établit », chaque affirmation est suivie, entre parenthèses, de son passage, l'endroit de la source qui la porte. Une phrase dont deux affirmations viennent de deux endroits a deux passages. Les numéros de page sont ceux de la version nommée dans « Lecture ». Un passage prend l'une de ces formes :
 
 | Origine de l'affirmation | Forme, avec un exemple |
 |---|---|
-| article ou rapport | (section 5.1, p. 9:8), (tableau 3), (résumé), (Théorème 1.2) |
+| article ou rapport | (section 5.1, p. 9:8), (tableau 3), (figure 2), (résumé), (Théorème 1.2) |
+| référentiel, par son critère ou sa fiche | (critère 6.1), (fiche 6.1) |
 | page web sans pagination, par son titre de rubrique exact | (sous « Fleet-wide PUE ») |
 | jeu de données | (colonne `PUE`), (champ `carbonIntensity`), (ligne « Total generation ») |
 | résultat calculé par nous | (calculé par `scripts/x.py` à partir des colonnes `X` et `Y`) |
@@ -48,7 +49,7 @@ Dans « Établit », chaque affirmation est suivie, entre parenthèses, de son
 | source inaccessible ou passage introuvable | (passage non retrouvé, vérifié en 2026-12) |
 | doute qui peut toucher un chiffre | (en cours de vérification, 2026-12) |
 
-Notre propre documentation et nos commentaires de code ne sont jamais un passage : ils ne montrent pas ce que dit la source.
+Hormis cette ligne sur l'agrégat, notre propre documentation et nos commentaires de code ne sont jamais un passage : ils ne montrent pas ce que dit la source.
 
 Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans le registre anglais et le registre français, pour que les ancres soient les mêmes dans les deux langues.
 
@@ -57,8 +58,8 @@ Une entrée suit ce gabarit. Le titre est la clé auteur-année, identique dans 
     - **Référence :** <auteurs>, "<titre>", <venue> <volume(numéro)>, <année>. doi:<DOI> (prépublication arXiv:<id> si pertinent).
     - **Statut :** <statut de la liste ci-dessus>
     - **Lecture :** <niveau de lecture de la liste ci-dessus>, <version ou accès utilisé>, vérifié en <AAAA-MM>.
-    - **Parties lues :** <ce qui a été lu, absent au niveau « texte intégral »>
-    - **Non lu :** <ce qui ne l'a pas été, facultatif au niveau « texte intégral »>
+    - **Parties lues :** <ce qui a été lu ; ce champ est interdit au niveau « texte intégral »>
+    - **Non lu :** <ce qui ne l'a pas été ; au niveau « texte intégral », seulement si une partie a été laissée de côté>
     - **Établit :** <une ou deux phrases fidèles à la source, chaque affirmation suivie de son passage, comme (section 5.1, p. 9:8)>
     - **Utilisée dans Perf Sentinel pour :** <lien vers la section de doc ou la constante>
     - **Ne soutient pas :** <seulement quand un usage abusif est tentant>

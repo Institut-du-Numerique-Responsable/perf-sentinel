@@ -31,13 +31,14 @@ Each "Read" line opens with one read level from this closed list, never stronger
 | `via <source>` | the source read through the named script, client or secondary source, not itself |
 | page checked | a portal, platform or page reached and checked, its content not re-derived, written `page checked <YYYY-MM>` |
 
-Two fields follow "Read". "Parts read" says what was read and "Not read" what was not. Both are required at every read level except full text, where "Parts read" is left out and "Not read" is optional, for an annex or the publisher's version. "Parts read" is short, stands on its own and holds no link: links stay in "Read".
+Two fields follow "Read". "Parts read" says what was read and "Not read" what was not. Both are required at every read level except full text, where "Parts read" is not allowed and "Not read" is optional unless a part of the text was left out, in which case it says so. "Parts read" is short, stands on its own and holds no link: links stay in "Read".
 
 In "Establishes", each claim is followed by its passage, the place in the source that carries it, in parentheses. A sentence with two claims from two places has two passages. Page numbers are those of the version named in "Read". A passage takes one of these forms:
 
 | Source of the claim | Form, with an example |
 |---|---|
-| article or report | (section 5.1, p. 9:8), (table 3), (abstract), (Theorem 1.2) |
+| article or report | (section 5.1, p. 9:8), (table 3), (figure 2), (abstract), (Theorem 1.2) |
+| reference framework, by its criterion or practice sheet | (criterion 6.1), (practice sheet 6.1) |
 | web page without page numbers, by its exact heading | (under "Fleet-wide PUE") |
 | dataset | (column `PUE`), (field `carbonIntensity`), (row "Total generation") |
 | result computed by us | (computed by `scripts/x.py` from columns `X` and `Y`) |
@@ -48,7 +49,7 @@ In "Establishes", each claim is followed by its passage, the place in the source
 | source out of reach, or passage not found | (passage not located, checked 2026-12) |
 | doubt that may affect a figure | (under review, 2026-12) |
 
-Our own documentation and code comments are no passage: they do not show what the source says.
+Apart from that aggregate row, our own documentation and code comments are no passage: they do not show what the source says.
 
 An entry follows this template. The heading is the author-year key, identical in the English and the French registry, so that the anchors are the same in both languages.
 
@@ -57,8 +58,8 @@ An entry follows this template. The heading is the author-year key, identical in
     - **Citation:** <authors>, "<title>", <venue> <volume(issue)>, <year>. doi:<DOI> (preprint arXiv:<id> where relevant).
     - **Status:** <status from the list above>
     - **Read:** <read level from the list above>, <version or access used>, checked <YYYY-MM>.
-    - **Parts read:** <what was read, left out at the full text level>
-    - **Not read:** <what was not read, optional at the full text level>
+    - **Parts read:** <what was read; this field is not allowed at the full text level>
+    - **Not read:** <what was not read; at the full text level, only needed when a part was left out>
     - **Establishes:** <one or two sentences true to the source, each claim followed by its passage, as in (section 5.1, p. 9:8)>
     - **Used in Perf Sentinel for:** <link to the doc section or the constant>
     - **Does not support:** <only when a misuse is tempting>
