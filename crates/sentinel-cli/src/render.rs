@@ -1093,9 +1093,15 @@ fn grid_scoring_line(summary: &sentinel_core::report::GreenSummary) -> Option<St
             _ => p.display_name(),
         })
         .collect();
+    // MAVIR's export does not say whether its figure is direct.
+    let mavir = if used.contains(&RealTimeProvider::Mavir.display_name()) {
+        " (MAVIR: not stated)"
+    } else {
+        ""
+    };
     (!used.is_empty()).then(|| {
         format!(
-            "  Carbon scoring: grid operator open data ({}), direct emissions",
+            "  Carbon scoring: grid operator open data ({}), direct emissions{mavir}",
             used.join(", ")
         )
     })
