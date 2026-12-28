@@ -439,7 +439,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** G. J. Miller, K. Novan, A. Jenn, "Hourly accounting of carbon emissions from electricity consumption", Environmental Research Letters 17(4), art. 044073, 2022. doi:10.1088/1748-9326/ac6147
 - **Statut :** revue à comité de lecture
 - **Lecture :** texte intégral de la page de l'éditeur (CC BY 4.0), vérifié en 2026-12.
-- **Non lu :** les informations complémentaires, et les figures au-delà de leurs légendes.
+- **Non lu :** les informations complémentaires, les équations, affichées en images, et les figures au-delà de leurs légendes.
 - **Établit :** Face à une comptabilité horaire, une comptabilité en moyenne annuelle « can over- or under-estimate carbon inventories as much as 35% » dans certains contextes, sans biais notable dans d'autres (résumé). Dans la plupart des cas, des moyennes mensuelles ne réduisent pas sensiblement ce biais (résumé).
 - **Utilisée dans Perf Sentinel pour :** `K_I_REAL_TIME`, `K_I_HOURLY_PROFILE` et `K_I_ANNUAL_TABLE` dans `score/uncertainty.rs`, [LIMITATIONS-FR.md, profils carbone horaires](LIMITATIONS-FR.md#profils-carbone-horaires), [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19).
 - **Ne soutient pas :** le gain des profils journaliers moyens embarqués (une analogie, comme le disent les docs), la région derrière les 35 %.
@@ -450,7 +450,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Statut :** revue à comité de lecture
 - **Lecture :** texte intégral de la prépublication (arXiv v3) et de ses annexes, vérifié en 2026-12.
 - **Non lu :** la version publiée dans Energy Strategy Reviews.
-- **Établit :** Un traçage horaire des flux sur des zones européennes en 2017 trouve des écarts importants entre intensités de production et de consommation (résumé), jusqu'à environ x1,8 pour un pays (Autriche, 136 contre 248 kgCO2eq/MWh, tableau 4 des annexes, p. 14). Dans le même tableau, les deux moyennes annuelles restent à 10 % près en Espagne (340 contre 327), en Finlande (191 contre 174), en France (76 contre 82) et en Hongrie (439 contre 447) (tableau 4 des annexes, p. 14).
+- **Établit :** Un traçage horaire des flux sur des zones européennes en 2017 trouve des écarts importants entre intensités de production et de consommation (résumé). Entre moyennes annuelles, l'écart va jusqu'à environ x1,8, en Autriche, avec 136 kgCO2eq/MWh pour la production contre 248 pour la consommation (tableau 4 des annexes, p. 14). Dans le même tableau (tableau 4 des annexes, p. 14), les deux moyennes annuelles restent à 10 % près en Espagne (340 contre 327), en Finlande (191 contre 174), en France (76 contre 82) et en Hongrie (439 contre 447).
 - **Utilisée dans Perf Sentinel pour :** `K_I_REAL_TIME` et `K_I_ANNUAL_TABLE` dans `score/uncertainty.rs`, et l'écart que ce dernier dit ne pas couvrir, [METHODOLOGY-FR.md, CO2 opérationnel](METHODOLOGY-FR.md#co2-opérationnel), [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19).
 - **Ne soutient pas :** une borne sur l'écart entre les valeurs d'Ember et d'Electricity Maps.
 
@@ -459,9 +459,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** Ember, données électriques annuelles, publication mondiale de la production (une ligne par pays, année et source), CC BY 4.0. https://ember-energy.org/data/
 - **Statut :** jeu de données
 - **Lecture :** via `scripts/refresh-carbon-data.py`, rafraîchi le 2026-12-09, avec la [méthodologie](https://files.ember-energy.org/public-downloads/ember_electricity_data_methodology.pdf) d'Ember, vérifié en 2026-12.
-- **Parties lues :** les colonnes `ISO 3 code`, `Year`, `Electricity source` et `Emissions intensity (gCO2e/kWh)`, et la méthodologie des émissions (p. 15 et 16).
+- **Parties lues :** colonnes `ISO 3 code`, `Year`, `Electricity source`, `Emissions intensity (gCO2e/kWh)`, méthodologie p. 15 et 16.
 - **Non lu :** les autres colonnes, et le reste de la méthodologie, notes par pays comprises.
-- **Établit :** L'intensité d'émissions de l'électricité (gCO2e/kWh), par pays, dernière année disponible pour chaque pays (colonnes `Emissions intensity (gCO2e/kWh)` et `Year`, ligne « Total generation »), fondée sur la production : la production multipliée par des facteurs d'émission (méthodologie, p. 15). Les chiffres « aim to include full lifecycle emissions » (méthodologie, p. 15).
+- **Établit :** L'intensité d'émissions de l'électricité par pays, en gCO2e/kWh, dernière année disponible pour chaque pays (colonnes `Emissions intensity (gCO2e/kWh)` et `Year`, ligne « Total generation »). Elle est fondée sur la production : les émissions sont la production multipliée par des facteurs d'émission (méthodologie, p. 15). Les chiffres « aim to include full lifecycle emissions » (méthodologie, p. 15).
 - **Utilisée dans Perf Sentinel pour :** les lignes nationales de la table annuelle (`score/carbon_data.rs`, `CARBON_TABLE_VINTAGE` = `ember-2025`) et les niveaux des profils horaires, [METHODOLOGY-FR.md, CO2 opérationnel](METHODOLOGY-FR.md#co2-opérationnel), [design 05, données d'intensité carbone](design/05-GREENOPS-AND-CARBON-FR.md#données-dintensité-carbone).
 - **Ne soutient pas :** les réseaux infranationaux, une intensité fondée sur la consommation.
 
@@ -472,7 +472,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Lecture :** page consultée en 2026-12, par une [copie archivée](https://web.archive.org/web/20251013155038/https://portal.electricitymaps.com/datasets?zone=US) du portail des jeux de données (13 octobre 2025), l'[article du centre d'aide](https://help.electricitymaps.com/en/articles/13169264-datasets-and-csv-downloads) sur ces jeux et la [méthodologie](https://www.electricitymaps.com/data/methodology). L'adresse du portail mène désormais à la carte en direct, et les fichiers sont réservés aux usages académiques et à la comptabilité Scope 2.
 - **Parties lues :** la liste des fichiers de la page archivée du portail, l'article du centre d'aide et la partie I de la méthodologie.
 - **Non lu :** les fichiers eux-mêmes, qui demandent un compte. Les niveaux embarqués dans Perf Sentinel n'en ont pas été redérivés.
-- **Établit :** L'intensité carbone fondée sur la consommation (méthodologie, sous « I. Foundational Methodological Choices ») par zone du réseau (article du centre d'aide, sous « What CSV datasets include »), annuelle et horaire (page archivée du portail, sous « Datasets »).
+- **Établit :** L'intensité carbone par zone du réseau (article du centre d'aide, sous « What CSV datasets include »), annuelle et horaire (page archivée du portail, sous « Datasets »). Elle est fondée sur la consommation (méthodologie, sous « I. Foundational Methodological Choices »).
 - **Utilisée dans Perf Sentinel pour :** les lignes infranationales de `MANUAL_CARBON_ROWS` dans `score/carbon.rs` et les niveaux auxquels certains profils horaires sont recalés (`score/carbon_profiles.rs` : France, Allemagne, Brésil), [LIMITATIONS-FR.md, profils carbone horaires](LIMITATIONS-FR.md#profils-carbone-horaires).
 
 ### Electricity Maps API
@@ -480,19 +480,19 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** API Electricity Maps, intensité carbone en direct par zone, facteur d'émission `lifecycle` ou `direct`. https://app.electricitymaps.com/developer-hub/api/reference
 - **Statut :** jeu de données
 - **Lecture :** via le client de `score/electricity_maps/`, avec la [documentation de l'API](https://app.electricitymaps.com/docs), ouverte dans un navigateur, vérifié en 2026-12. Le client appelle la version 4 de l'API, et la documentation décrit la version 5.
-- **Parties lues :** les champs `carbonIntensity`, `isEstimated` et `estimationMethod`, et les pages de la documentation sur les facteurs d'émission et la migration depuis la v4.
+- **Parties lues :** champs `carbonIntensity`, `isEstimated`, `estimationMethod`, pages facteurs d'émission et migration depuis v4.
 - **Non lu :** les autres points d'accès de l'API.
 - **Établit :** L'intensité carbone en direct par zone (champ `carbonIntensity`), avec un facteur en cycle de vie ou un facteur direct, qui ne compte que les émissions « released directly from the operation of the power plant (like burning fuel) » (sous « Emission factors »).
 - **Utilisée dans Perf Sentinel pour :** la source d'intensité `real_time` quand `[green.electricity_maps]` est configuré, [CONFIGURATION-FR.md](CONFIGURATION-FR.md), [design 05](design/05-GREENOPS-AND-CARBON-FR.md#intégration-intensité-temps-réel-electricity-maps), [METHODOLOGY-FR.md](METHODOLOGY-FR.md#introduction--énergie-et-sci-v10).
 
 ### ENTSO-E Transparency Platform
 
-- **Référence :** ENTSO-E Transparency Platform, production horaire par zone de dépôt des offres européenne, alimentée par les gestionnaires de réseau de transport (EirGrid, TenneT, Svenska kraftnät, Elia, Fingrid, Terna, REE, PSE, Statnett et d'autres). https://transparency.entsoe.eu/
+- **Référence :** ENTSO-E Transparency Platform, production par filière en Europe, alimentée par les gestionnaires de réseau de transport (EirGrid, TenneT, Svenska kraftnät, Elia, Fingrid, Terna, REE, PSE, Statnett et d'autres). https://transparency.entsoe.eu/
 - **Statut :** jeu de données
 - **Lecture :** page consultée en 2026-12, la [description de la production par filière](https://transparencyplatform.zendesk.com/hc/en-us/articles/16648290299284-Actual-Generation-per-Production-Type-16-1-B-C) de la plateforme, ouverte dans un navigateur.
-- **Parties lues :** les descriptions de la production publiée au titre des articles 16.1.b et 16.1.c.
+- **Parties lues :** les descriptions de la production publiée au titre des articles 16.1.b et 16.1.c, et leurs notes par zone.
 - **Non lu :** les données elles-mêmes. Les formes de profils embarquées dans Perf Sentinel n'en ont pas été redérivées.
-- **Établit :** La production nette par filière et par unité de temps du marché, estimée quand elle n'est pas connue (sous « Aggregated generation per type »), donnée pour chaque zone de dépôt des offres dans le cas de l'éolien et du solaire (sous « Actual wind and solar power generation »).
+- **Établit :** La production nette par filière et par unité de temps du marché, estimée quand elle n'est pas connue (sous « Aggregated generation per type »). Elle couvre des pays, des zones de contrôle et des zones de dépôt des offres (colonne « Area » des notes par zone).
 - **Utilisée dans Perf Sentinel pour :** les formes des profils horaires européens, 2022 à 2024 (`score/carbon_profiles.rs`, y compris les crédits par gestionnaire des profils européens sur année plate), [LIMITATIONS-FR.md, profils carbone horaires](LIMITATIONS-FR.md#profils-carbone-horaires), [design 05, profils horaires](design/05-GREENOPS-AND-CARBON-FR.md#profils-horaires-dintensité-carbone).
 - **Ne soutient pas :** des formes mesurées sur l'année en cours (les profils sont des moyennes statiques).
 
@@ -503,7 +503,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Lecture :** page consultée en 2026-12, le portail Open Data et sa page [About the EIA-930 data](https://www.eia.gov/electricity/930-content/about.html), ouverts dans un navigateur.
 - **Parties lues :** les données publiées, leurs descriptions, le pas de temps et la description des fichiers de la page EIA-930.
 - **Non lu :** l'API elle-même, qui demande une clé. Les formes de profils embarquées dans Perf Sentinel n'en ont pas été redérivées.
-- **Établit :** La production horaire par combustible pour les balancing authorities américaines (sous « Downloadable .csv files »), limitée aux unités de production qu'une autorité gère ou voit (sous « Net generation and net generation by energy source »).
+- **Établit :** La production nette horaire par source d'énergie pour chaque balancing authority des 48 États contigus (sous « Downloadable .csv files »), limitée aux unités de production qu'une autorité gère ou voit (sous « Net generation and net generation by energy source »).
 - **Utilisée dans Perf Sentinel pour :** les profils horaires américains (`us-east-1`, `us-east-2`, `us-west-1`, `us-west-2` dans `score/carbon_profiles.rs`), [LIMITATIONS-FR.md, profils carbone horaires](LIMITATIONS-FR.md#profils-carbone-horaires).
 
 ### AEMO and OpenNEM
@@ -511,9 +511,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** Australian Energy Market Operator, données de production à 5 minutes du National Electricity Market, lues par OpenNEM (devenu Open Electricity). https://openelectricity.org.au/
 - **Statut :** jeu de données
 - **Lecture :** page consultée en 2026-12, la page de présentation du site et le [guide des réseaux](https://docs.openelectricity.org.au/guides/networks) de sa documentation.
-- **Parties lues :** la description du National Electricity Market dans le guide des réseaux, et le texte de mission de la page de présentation.
+- **Parties lues :** la description du National Electricity Market (guide des réseaux) et le texte de mission (page de présentation).
 - **Non lu :** les données elles-mêmes. La forme du profil embarquée dans Perf Sentinel n'en a pas été redérivée.
-- **Établit :** Les données de production du National Electricity Market au pas de 5 minutes (sous « Primary Networks »).
+- **Établit :** Les données de production du National Electricity Market au pas de 5 minutes (guide des réseaux, sous « Primary Networks »).
 - **Utilisée dans Perf Sentinel pour :** le profil horaire de Sydney (`ap-southeast-2`) dans `score/carbon_profiles.rs`, [RELEASE-PROCEDURE-FR.md](RELEASE-PROCEDURE-FR.md).
 
 ### NESO Carbon Intensity API
@@ -523,7 +523,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Lecture :** via le client du flux `score/grid_feed/neso.rs`, avec la [méthodologie de prévision](https://www.neso.energy/data-portal/national-carbon-intensity-forecast/national_carbon_intensity_forecast_methodology) de NESO (édition de mai 2024), vérifié en 2026-12.
 - **Parties lues :** les champs `from`, `intensity.actual` et `intensity.forecast`, et toute la méthodologie (3 pages).
 - **Non lu :** les points d'accès régionaux et statistiques de l'API.
-- **Établit :** L'intensité CO2 directe de l'électricité consommée en Grande-Bretagne, à la demi-heure, importations comprises, émissions amont laissées de côté (méthodologie, p. 1). La biomasse compte pour 120 gCO2/kWh (méthodologie, tableau 1, p. 2), une valeur donnée comme 120 ± 120 dans une comptabilité « consumption-based » (méthodologie, note i, p. 3).
+- **Établit :** L'intensité CO2 directe de l'électricité consommée en Grande-Bretagne, à la demi-heure, importations comprises, émissions amont laissées de côté (méthodologie, p. 1 et 2). La biomasse compte pour 120 gCO2/kWh (méthodologie, tableau 1, p. 2), une valeur donnée comme 120 ± 120 dans une comptabilité « consumption-based » (méthodologie, note i, p. 3).
 - **Utilisée dans Perf Sentinel pour :** la forme du profil horaire du Royaume-Uni (`eu-west-2`) et les lignes `real_time` en direct étiquetées `neso`, [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [CONFIGURATION-FR.md](CONFIGURATION-FR.md), [design 05, profils horaires](design/05-GREENOPS-AND-CARBON-FR.md#profils-horaires-dintensité-carbone).
 
 ### Fraunhofer ISE Energy-Charts
@@ -533,7 +533,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Lecture :** page consultée en 2026-12, la [documentation de l'API](https://api.energy-charts.info/) et le [graphique des émissions de CO2](https://www.energy-charts.info/charts/co2_emissions/chart.htm?l=en&c=DE), ouvert dans un navigateur.
 - **Parties lues :** la description du point d'accès de la production publique, et le titre, la source et les valeurs annuelles du graphique.
 - **Non lu :** les autres graphiques et points d'accès. La forme du profil embarquée dans Perf Sentinel n'en a pas été redérivée.
-- **Établit :** Des données publiques de production électrique par filière (documentation de l'API, sous « Public Power ») et d'émissions pour l'Allemagne, celles-ci de l'Umweltbundesamt (sous « Carbon dioxide emissions from electricity generation in Germany »).
+- **Établit :** La production nette d'électricité destinée au réseau public, par filière (documentation de l'API, sous « Public Power »), et les émissions annuelles de CO2 de la production d'électricité en Allemagne, d'après l'Umweltbundesamt (sous « Carbon dioxide emissions from electricity generation in Germany »).
 - **Utilisée dans Perf Sentinel pour :** la forme du profil horaire de l'Allemagne (`eu-central-1`), [design 05, profils horaires](design/05-GREENOPS-AND-CARBON-FR.md#profils-horaires-dintensité-carbone).
 
 ### RTE éCO2mix
@@ -543,7 +543,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Lecture :** via le client du flux `score/grid_feed/rte.rs`, avec la description du jeu sur ODRÉ et la [page de RTE sur le CO2 par kWh](https://www.rte-france.com/donnees-publications/eco2mix-donnees-temps-reel/emissions-co2-par-kwh-produit-france), vérifié en 2026-12.
 - **Parties lues :** les champs `taux_co2` et `date_heure`, la description du jeu, et le texte de méthode de la page de RTE.
 - **Non lu :** les autres champs du jeu de données.
-- **Établit :** Les émissions directes de la production électrique française au pas de 15 minutes (champ `taux_co2`, et description du jeu), limitées à la combustion dans les centrales thermiques, importations exclues (page de RTE, sous « Emissions de gaz à effet de serre liées à la production d'électricité en France »).
+- **Établit :** Les émissions directes par kWh de la production électrique française, estimées au pas de 15 minutes (champ `taux_co2`, et description du jeu). Elles viennent de la seule combustion dans les centrales thermiques, importations exclues (page de RTE, sous « Emissions de gaz à effet de serre liées à la production d'électricité en France »).
 - **Utilisée dans Perf Sentinel pour :** la forme du profil horaire de la France (`eu-west-3`) et les lignes `real_time` en direct étiquetées `rte_eco2mix`, [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [CONFIGURATION-FR.md](CONFIGURATION-FR.md).
 
 ### Fingrid open data
@@ -553,7 +553,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Lecture :** via le client du flux `score/grid_feed/fingrid.rs`, avec les pages des jeux 265 et 266 et la [page de méthode](https://www.fingrid.fi/en/electricity-market-information/real-time-co2-emissions-estimate/) de Fingrid, vérifié en 2026-12.
 - **Parties lues :** les champs `startTime` et `value`, les pages des jeux 265 et 266, et le texte et le tableau 2 de la page de méthode.
 - **Non lu :** les autres jeux de données, et l'historique des coefficients au tableau 1 de la page de méthode.
-- **Établit :** Les facteurs d'émission directs de la production ou de la consommation électrique finlandaise au pas de 3 minutes (ligne « Data period » des deux pages), le cycle de vie des centrales et des infrastructures étant laissé de côté (page de méthode, sous « Real-time CO2 emissions estimate »). En consommation, les importations comptent avec des coefficients par pays mis à jour une fois par an (page de méthode, sous « Real-time CO2 emissions estimate »).
+- **Établit :** Les facteurs d'émission de la production ou de la consommation électrique finlandaise au pas de 3 minutes (ligne « Data period » des deux pages). Ils sont directs : l'hydraulique, le nucléaire, l'éolien et le solaire comptent comme sans émission, et le cycle de vie des centrales et des infrastructures est laissé de côté (page de méthode, sous « Real-time CO2 emissions estimate »). En consommation, les importations comptent avec des coefficients par pays mis à jour une fois par an (page de méthode, sous « Real-time CO2 emissions estimate »).
 - **Utilisée dans Perf Sentinel pour :** les lignes `real_time` en direct étiquetées `fingrid`, [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [CONFIGURATION-FR.md](CONFIGURATION-FR.md).
 
 ### Energinet Energi Data Service
@@ -571,9 +571,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** Red Eléctrica (REE), e·sios, indicateur 10355, Espagne péninsulaire, sous les mentions légales d'e·sios. https://api.esios.ree.es
 - **Statut :** jeu de données
 - **Lecture :** via le client du flux `score/grid_feed/esios.rs`, avec la page de l'indicateur sur e·sios, ouverte dans un navigateur, et la [note de REE sur les émissions de CO2](https://api.esios.ree.es/documents/580/download?locale=es) (mars 2021, en espagnol), vérifié en 2026-12.
-- **Parties lues :** les champs `value`, `datetime_utc` et `geo_id`, l'encadré d'information de l'indicateur, et la note de REE, qui ne nomme pas l'indicateur.
+- **Parties lues :** champs `value`, `datetime_utc`, `geo_id`, l'encadré de l'indicateur, et la note de REE, qui ne le nomme pas.
 - **Non lu :** les autres indicateurs.
-- **Établit :** Le CO2 de la production espagnole péninsulaire (champ `geo_id`) au pas de 5 minutes (sous « CO2 ASOCIADO GENERACIÓN T.REAL »). Les facteurs d'émission de REE ne comptent que les émissions directes (note, annexe I, p. 5), et laissent de côté celles de l'énergie importée (note, annexe I, p. 8).
+- **Établit :** Le CO2 de la production espagnole péninsulaire (champ `geo_id`, 8741 pour la péninsule) au pas de 5 minutes (sous « CO2 ASOCIADO GENERACIÓN T.REAL »). La méthode de REE ne compte que les émissions directes (note, annexe I, p. 5), et laisse de côté celles de l'énergie importée (note, annexe I, p. 8).
 - **Utilisée dans Perf Sentinel pour :** les lignes `real_time` en direct étiquetées `ree_esios`, [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [CONFIGURATION-FR.md](CONFIGURATION-FR.md).
 
 ### Open Electricity
@@ -583,7 +583,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Lecture :** via le client du flux `score/grid_feed/open_electricity.rs`, avec les guides des [émissions](https://docs.openelectricity.org.au/guides/emissions) et des [réseaux](https://docs.openelectricity.org.au/guides/networks), vérifié en 2026-12.
 - **Parties lues :** les mesures `energy` et `emissions` par `region` et `fueltech`, et les guides des émissions et des réseaux.
 - **Non lu :** les points d'accès du marché et des centrales.
-- **Établit :** Les émissions directes, « Scope 1 », sans cycle de vie ni extraction du combustible (guide des émissions, sous « Scope Limitations »), rapportées à la production régionale en Australie, importations exclues (guide des émissions, sous « Interconnector Flows »), au pas de 5 minutes (guide des réseaux, sous « Primary Networks »). Le solaire en toiture est compris (champ `solar_rooftop`), depuis une source au pas de 30 minutes (guide des réseaux, sous « Secondary Networks »).
+- **Établit :** Les émissions directes, « Scope 1 », sans cycle de vie ni extraction du combustible (guide des émissions, sous « Scope Limitations »). Elles ne couvrent que la production locale de chaque région, donc sans les importations (guide des émissions, sous « Interconnector Flows »), au pas de 5 minutes dans le NEM et le WEM (guide des réseaux, sous « Primary Networks »). Le solaire en toiture est compris (champ `solar_rooftop`), depuis une source au pas de 30 minutes (guide des réseaux, sous « Secondary Networks »).
 - **Utilisée dans Perf Sentinel pour :** les lignes `real_time` en direct étiquetées `open_electricity`, [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [CONFIGURATION-FR.md](CONFIGURATION-FR.md).
 
 ### MAVIR
@@ -591,9 +591,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** MAVIR (gestionnaire du réseau de transport hongrois), export du graphique 1000687, sans licence ouverte. https://rtdwweb.mavir.hu/
 - **Statut :** jeu de données
 - **Lecture :** via le client du flux `score/grid_feed/mavir.rs`, avec les exports hongrois et anglais du graphique, vérifié en 2026-12. Le site de l'opérateur demande aux robots de ne pas le lire, ses pages n'ont donc pas été ouvertes.
-- **Parties lues :** les titres de colonnes des deux exports, et les colonnes de l'heure et du ratio mesuré que lit le client.
+- **Parties lues :** les titres de colonnes des exports hongrois et anglais, et les colonnes de l'heure et du ratio mesuré que lit le client.
 - **Non lu :** le site de l'opérateur, et sa méthode, que l'export ne donne pas.
-- **Établit :** Les gaz à effet de serre émis par les producteurs d'électricité hongrois, rapportés à la production intérieure brute au pas de 15 minutes, sans le solaire des ménages et des autoconsommateurs (colonne « Measured ratio of greenhouse gas emission in gross domestic production - w/o HSPP and Prosumer PV generation »). Que ces émissions soient directes, importations exclues, n'est pas documenté dans l'export (passage non retrouvé, vérifié en 2026-12).
+- **Établit :** Les émissions de gaz à effet de serre rapportées à la production nationale brute, donc sans les importations, et sans le solaire des ménages et des autoconsommateurs (colonne « Measured ratio of greenhouse gas emission in gross domestic production - w/o HSPP and Prosumer PV generation »). Le pas est de 15 minutes (colonne « Date »). L'export ne dit pas si ces émissions sont directes (passage non retrouvé, vérifié en 2026-12).
 - **Utilisée dans Perf Sentinel pour :** les lignes `real_time` en direct étiquetées `mavir`, [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [CONFIGURATION-FR.md](CONFIGURATION-FR.md).
 
 ### em6
@@ -602,8 +602,8 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Statut :** jeu de données
 - **Lecture :** via le client du flux `score/grid_feed/em6.rs`, avec la [méthodologie carbone](https://web.archive.org/web/20260208071130/https://www.ems.co.nz/documents/817/em6_carbon_intensity_1.6.pdf) de l'opérateur (version 1.6, novembre 2025, copie archivée le 8 février 2026), vérifié en 2026-12. Le site de l'opérateur répond HTTP 403.
 - **Parties lues :** les champs `timestamp` et `nz_carbon_gkwh`, et la méthodologie jusqu'à ses exemples d'API.
-- **Non lu :** les autres flux d'em6.
-- **Établit :** Le CO2 direct de la production d'électricité en Nouvelle-Zélande, avec des facteurs d'émission donnés aux seules unités qui produisent du CO2 (méthodologie, sous « Methodology »), au pas de 30 minutes (champ `timestamp`). Il couvre la production raccordée au réseau, la production raccordée en aval (« embedded generation ») n'étant pas visible (méthodologie, sous « Limitations »), sans la décharge des batteries (méthodologie, sous « Batteries »).
+- **Non lu :** les exemples d'API de la méthodologie, et les autres flux d'em6.
+- **Établit :** Le CO2 de la production d'électricité en Nouvelle-Zélande, avec des facteurs d'émission donnés aux seules unités qui produisent du CO2, donc direct (méthodologie, sous « Methodology »), au pas de 30 minutes (champ `timestamp`). Il couvre la production raccordée au réseau, la production raccordée en aval (« embedded generation ») n'étant pas visible (méthodologie, sous « Limitations »), sans la décharge des batteries (méthodologie, sous « Batteries »).
 - **Utilisée dans Perf Sentinel pour :** les lignes `real_time` en direct étiquetées `em6`, [ENERGY-FR.md, sources](ENERGY-FR.md#sources), [CONFIGURATION-FR.md](CONFIGURATION-FR.md).
 
 ### Uptime Institute 2024
@@ -624,7 +624,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Lecture :** quelques sections, PDF paginé de l'enquête, vérifié en 2026-12.
 - **Parties lues :** la section PUE, p. 7 et 8, avec la figure 2.
 - **Non lu :** le reste de l'enquête.
-- **Établit :** Le PUE annuel des répondants avait une moyenne pondérée de 1,54 en 2025 (p. 7, et n = 681, figure 2), après 1,58 en 2023 et 1,56 en 2024 (figure 2), la sixième année où ce chiffre a à peine bougé (p. 7).
+- **Établit :** Le PUE annuel des répondants avait une moyenne pondérée de 1,54 en 2025 (p. 7), sur 681 répondants, après 1,58 en 2023 et 1,56 en 2024 (figure 2). C'était la sixième année consécutive où ce chiffre a à peine bougé (p. 7).
 - **Utilisée dans Perf Sentinel pour :** `GENERIC_PUE` = 1,5 dans `score/carbon.rs`, [design 05, valeurs PUE](design/05-GREENOPS-AND-CARBON-FR.md#valeurs-pue).
 
 ### Google 2026
@@ -641,7 +641,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** Amazon, page de durabilité "AWS Cloud". https://sustainability.aboutamazon.com/products-services/aws-cloud
 - **Statut :** rapport d'industrie
 - **Lecture :** page consultée en 2026-12.
-- **Parties lues :** le texte sous « Power usage effectiveness », et les lignes mondiale et par zone géographique du tableau « AWS PUE and WUE ».
+- **Parties lues :** le texte sous « Power usage effectiveness », et le tableau « AWS PUE and WUE » (monde et zones géographiques).
 - **Non lu :** le reste de la page, et la méthodologie du PUE à laquelle elle renvoie.
 - **Établit :** Un PUE moyen mondial de 1,15 pour 2024 et de 1,14 pour 2025 (sous « Power usage effectiveness », et ligne « Global » du tableau).
 - **Utilisée dans Perf Sentinel pour :** le PUE AWS de 1,15 dans `Provider::pue` (`score/carbon.rs`), [design 05, valeurs PUE](design/05-GREENOPS-AND-CARBON-FR.md#valeurs-pue).
@@ -651,7 +651,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** Microsoft, "Datacenter efficiency". https://datacenters.microsoft.com/sustainability/efficiency/
 - **Statut :** rapport d'industrie
 - **Lecture :** texte intégral de la page, ouverte dans un navigateur, vérifié en 2026-12. Le site répond HTTP 403 aux récupérations automatisées.
-- **Établit :** Un PUE mondial de 1,17 pour l'exercice FY25 (juillet 2024 à juin 2025) et de 1,16 pour FY24 (ligne « Global »), sur les centres de données que Microsoft possède et contrôle entièrement et qui étaient en service depuis 12 mois (sous « What is WUE? », dans les notes du tableau).
+- **Établit :** Un PUE mondial de 1,17 pour l'exercice FY25 (juillet 2024 à juin 2025) et de 1,16 pour FY24 (ligne « Global »), sur les centres de données que Microsoft possède et contrôle entièrement et qui étaient en service depuis 12 mois au moment du calcul (sous « What is WUE? », dans les notes du tableau).
 - **Utilisée dans Perf Sentinel pour :** le PUE Azure de 1,17 dans `Provider::pue` (`score/carbon.rs`), [design 05, valeurs PUE](design/05-GREENOPS-AND-CARBON-FR.md#valeurs-pue).
 
 ### OVHcloud 2025
@@ -659,7 +659,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** OVHcloud, "PUE, WUE, REF values, Fiscal Year 2025". https://www.ovhcloud.com/sites/default/files/external_files/kpis_fy25.pdf
 - **Statut :** rapport d'industrie
 - **Lecture :** texte intégral, vérifié en 2026-12.
-- **Établit :** Un PUE du groupe de 1,24 pour l'exercice 2025 (ligne « OVH Group »), avec des centres de données de 1,19 (Strasbourg, Erith, Limburg) à 1,36 (Vint Hill) (colonne « PUE »).
+- **Établit :** Un PUE du groupe de 1,24 pour l'exercice 2025 (ligne « OVH Group »), avec des centres de données de 1,19 (Strasbourg, Erith, Limburg) à 1,36 (Vint Hill, colonne « PUE »).
 - **Utilisée dans Perf Sentinel pour :** le PUE OVHcloud de 1,24 dans `Provider::pue` (`score/carbon.rs`), [design 05, valeurs PUE](design/05-GREENOPS-AND-CARBON-FR.md#valeurs-pue).
 
 ### Scaleway 2025
@@ -669,7 +669,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Lecture :** quelques sections, PDF paginé, vérifié en 2026-12.
 - **Parties lues :** les pages 23 à 28, 31 et 32 (indicateurs clés, tableau des centres de données, PUE et WUE, centres français).
 - **Non lu :** le reste du rapport.
-- **Établit :** Un PUE moyen de 1,375 en 2024 (p. 25) sur dix centres de données, quatre en France, trois aux Pays-Bas, trois en Pologne (p. 23), de 1,24 (WAW2) à 1,50 (WAW1, WAW3) (tableau de la p. 25).
+- **Établit :** Un PUE moyen de 1,375 en 2024 (p. 25) sur dix centres de données, quatre en France, trois aux Pays-Bas, trois en Pologne (p. 23), de 1,24 (WAW2) à 1,50 (WAW1 et WAW3, tableau de la p. 25).
 - **Utilisée dans Perf Sentinel pour :** le PUE Scaleway de 1,375 dans `Provider::pue` (`score/carbon.rs`), [design 05, valeurs PUE](design/05-GREENOPS-AND-CARBON-FR.md#valeurs-pue).
 
 <a id="life-cycle-embodied-carbon-and-accounting-frameworks"></a>
@@ -1085,9 +1085,9 @@ Erreurs dans les citations ou les chiffres de Perf Sentinel, trouvées puis corr
 | 2026-12-28 | Fieni et al. 2020 cités comme si SmartWatts estimait la puissance avec « less than 3.5 % of error on average » sans réserve | Les auteurs écrivent qu'il « can ensure » de telles estimations (section I, p. 1) | `7497ed19` |
 | 2026-12-28 | Shen et al. 2013 présentés comme comptant la puissance des requêtes avec des erreurs d'au plus 11 % face à un wattmètre sur les machines mesurées | Aucune requête n'est mesurée directement. Le résumé annonce « no more than 11% errors », l'erreur d'une prédiction de la puissance du système pour de nouveaux mélanges de requêtes, sur une machine. La somme des énergies des requêtes se trompe d'au plus 9 % avec réétalonnage en ligne, et jusqu'à 35 ou 41 % sans, selon le modèle (section 4.2) | `7497ed19`, puis `de1a5194` |
 | 2026-12-28 | Davy 2021 présenté comme concluant que les données SPECpower « would greatly underestimate » la puissance des instances c5 | L'auteur l'écrit sous la condition « if our measurements are not too wrong », et cite des processeurs qui ne correspondent pas exactement parmi les raisons possibles de l'écart (section 4.4) | `7497ed19`, puis `de1a5194` |
-| 2026-12-28 | Miller et al. 2022 cités comme si des moyennes mensuelles ne réduisaient jamais sensiblement le biais d'une comptabilité annuelle | Les auteurs écrivent « in most cases » (résumé). Pour les bâtiments résidentiels, les moyennes mensuelles le réduisent de plus de 50 % en moyenne (section 4.3) | `a3790814` |
-| 2026-12-28 | La plateforme ENTSO-E Transparency présentée comme publiant une production horaire pour les zones de dépôt des offres | Elle publie la production par unité de temps du marché, et la page lue ne nomme la zone de dépôt des offres que pour l'éolien et le solaire | `a3790814` |
-| 2026-12-28 | Le ratio de MAVIR présenté comme comptant le CO2 direct, importations exclues | L'export parle de gaz à effet de serre, et ne dit ni s'ils sont directs ni comment comptent les importations | `a3790814` |
+| 2026-12-28 | Miller et al. 2022 cités comme si des moyennes mensuelles ne réduisaient jamais sensiblement le biais d'une comptabilité annuelle | Les auteurs écrivent « in most cases » (résumé). Pour les bâtiments résidentiels, les moyennes mensuelles peuvent le réduire de plus de 50 % en moyenne (section 4.3) | `a3790814`, puis ce commit |
+| 2026-12-28 | La plateforme ENTSO-E Transparency présentée comme publiant une production horaire pour les zones de dépôt des offres | La page lue donne la production par unité de temps du marché, sans en dire la durée, pour des pays, des zones de contrôle et des zones de dépôt des offres | `a3790814`, puis ce commit |
+| 2026-12-28 | Le ratio de MAVIR présenté comme comptant du CO2 direct | L'export parle de gaz à effet de serre, rapportés à la production nationale brute, et ne dit pas s'ils sont directs | `a3790814`, puis ce commit |
 | 2026-12-28 | Le `min` et le `max` de BoaviztAPI présentés comme ne couvrant que l'incertitude de configuration | Ils couvrent aussi d'autres valeurs par défaut, comme le lieu d'usage (documentation, sous « Error margin from default values »). L'étendue du carbone embarqué derrière `K_EMBODIED` vient de la configuration, et sa valeur ne change pas | `af980042` |
 | 2026-12-28 | La spécification SCI présentée comme permettant une intensité de réseau marginale à court terme, marginale à long terme ou moyenne | Pour l'électricité d'un réseau, elle dit que l'une des trois « shall be used », mesures fondées sur le marché exclues | `af980042` |
 | 2026-12-28 | La règle de déclaration de WBCSD 2023 citée p. 9 | Elle est p. 10, et section 6.1.1, p. 40 | `af980042` |

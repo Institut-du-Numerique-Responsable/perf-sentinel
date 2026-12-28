@@ -752,7 +752,7 @@ Intensité carbone en temps réel via l'API Electricity Maps. Mode daemon unique
 | `api_key`              | chaîne | aucun                                | Token d'authentification de l'API. Préférez la variable d'environnement `PERF_SENTINEL_EMAPS_TOKEN` par sécurité                                                                                                                      |
 | `endpoint`             | chaîne | `https://api.electricitymaps.com/v4` | URL de base (`http://` ou `https://`). v3 reste accepté mais émet un avertissement de dépréciation au démarrage                                                                                                                       |
 | `poll_interval_secs`   | entier | `300`                                | Intervalle de sondage en secondes (plage : 60-86400). À dimensionner selon le quota de votre offre                                                                                                                                                 |
-| `emission_factor_type` | chaîne | `lifecycle`                          | Modèle de facteur d'émission. `lifecycle` (défaut) inclut les émissions amont (fabrication, transport). `direct` inclut uniquement la combustion. Certains référentiels Scope 2 préfèrent `direct` pour une comptabilité plus stricte |
+| `emission_factor_type` | chaîne | `lifecycle`                          | Modèle de facteur d'émission. `lifecycle` (défaut) inclut les émissions amont (fabrication, transport). `direct` ne compte que les émissions du fonctionnement de la centrale, comme la combustion. Certains référentiels Scope 2 préfèrent `direct` pour une comptabilité plus stricte |
 | `temporal_granularity` | chaîne | `hourly`                             | Agrégation temporelle de la réponse API. `hourly` (défaut), `5_minutes` ou `15_minutes`. Les valeurs sub-horaires nécessitent un plan payant qui les expose, sinon l'API agrège silencieusement en horaire                            |
 
 La sous-table `region_map` associe les régions cloud aux zones Electricity Maps. Les régions se comparent sans tenir compte de la casse, donc quand un jeton active la section, deux clés qui ne diffèrent que par la casse et pointent vers des zones différentes sont refusées au chargement :
@@ -786,7 +786,7 @@ Les chips et la ligne du terminal d'Electricity Maps sont masqués quand `[green
 
 #### Flux des gestionnaires de réseau : `[green.rte_eco2mix]`, `[green.neso]`, `[green.fingrid]`, `[green.energinet]`, `[green.ree_esios]`, `[green.open_electricity]`, `[green.mavir]`, `[green.em6]` (optionnel, opt-in)
 
-Intensité carbone en temps réel publiée gratuitement par les gestionnaires de réseau eux-mêmes, pour les régions cloud de leur réseau. Mode daemon uniquement. La présence d'une section active son flux. Tous comptent les émissions directes, cycle de vie exclu, ils sont donc plus bas qu'un chiffre Electricity Maps `lifecycle` pour la même heure, et ils ne mesurent pas exactement la même chose :
+Intensité carbone en temps réel publiée gratuitement par les gestionnaires de réseau eux-mêmes, pour les régions cloud de leur réseau. Mode daemon uniquement. La présence d'une section active son flux. Tous comptent les émissions directes, cycle de vie exclu, sauf que l'export de MAVIR ne le dit pas. Les chiffres directs sont plus bas qu'un chiffre Electricity Maps `lifecycle` pour la même heure, et les flux ne mesurent pas exactement la même chose :
 
 | Section | Gestionnaire, zone | Ce que mesure le chiffre | Pas | Clé | Licence |
 |---|---|---|---|---|---|
@@ -796,7 +796,7 @@ Intensité carbone en temps réel publiée gratuitement par les gestionnaires de
 | `[green.energinet]` | Energinet Energi Data Service, Danemark `DK1` et `DK2` | CO2 direct par kWh consommé, imports compris | 5 min | aucune | CC BY 4.0 |
 | `[green.ree_esios]` | REE e·sios, Espagne péninsulaire (hors Baléares et Canaries) | CO2 direct de la production péninsulaire, imports exclus | 5 min | jeton gratuit | avis légal e·sios : pas d'usage commercial, crédit à Red Eléctrica |
 | `[green.open_electricity]` | Open Electricity (The Superpower Institute), Australie : régions du NEM `AU-NSW`, `AU-QLD`, `AU-SA`, `AU-TAS`, `AU-VIC` et WEM `AU-WA` | Émissions directes rapportées à la production régionale, solaire en toiture compris, imports exclus | 5 min | facultative, gratuite | CC BY-NC 4.0 |
-| `[green.mavir]` | MAVIR, Hongrie | CO2 direct des centrales nationales par production nationale brute, imports exclus | 15 min | aucune | pas de licence ouverte |
+| `[green.mavir]` | MAVIR, Hongrie | Émissions de gaz à effet de serre par production nationale brute, donc sans les imports. L'export ne dit pas si elles sont directes | 15 min | aucune | pas de licence ouverte |
 | `[green.em6]` | em6 (Energy Market Services, Transpower), Nouvelle-Zélande | CO2 direct de la production raccordée au réseau | 30 min | aucune | tous droits réservés |
 
 Champs communs :

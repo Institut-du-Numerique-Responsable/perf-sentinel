@@ -736,7 +736,7 @@ Real-time carbon intensity from the Electricity Maps API. Daemon-only.
 | `api_key`              | string  | none                                 | API auth token. Prefer `PERF_SENTINEL_EMAPS_TOKEN` env var for security                                                                                                                                     |
 | `endpoint`             | string  | `https://api.electricitymaps.com/v4` | API base URL (`http://` or `https://`). v3 still works but emits a deprecation warning at startup                                                                                                           |
 | `poll_interval_secs`   | integer | `300`                                | Poll interval in seconds (range: 60-86400). Size it to your plan's quota                                                                                                                                            |
-| `emission_factor_type` | string  | `lifecycle`                          | Emission factor model. `lifecycle` (default) includes upstream emissions (manufacturing, transport). `direct` includes only combustion. Some Scope 2 frameworks prefer `direct` for stricter accountability |
+| `emission_factor_type` | string  | `lifecycle`                          | Emission factor model. `lifecycle` (default) includes upstream emissions (manufacturing, transport). `direct` counts only the emissions of running the plant, like burning fuel. Some Scope 2 frameworks prefer `direct` for stricter accountability |
 | `temporal_granularity` | string  | `hourly`                             | API response aggregation. `hourly` (default), `5_minutes`, or `15_minutes`. Sub-hour values require a paid plan that exposes them, otherwise the API silently coarsens to hourly                            |
 
 The `region_map` sub-table maps cloud regions to Electricity Maps zone codes. Regions match case-insensitively, so when a token enables the section, two keys that differ only in case and map to different zones are rejected at load:
@@ -771,7 +771,7 @@ The Electricity Maps chips and terminal line are hidden when `[green.electricity
 
 #### Grid operator feeds: `[green.rte_eco2mix]`, `[green.neso]`, `[green.fingrid]`, `[green.energinet]`, `[green.ree_esios]`, `[green.open_electricity]`, `[green.mavir]`, `[green.em6]` (optional, opt-in)
 
-Real-time carbon intensity published for free by grid operators themselves, for the cloud regions on their grid. Daemon mode only. A section being present enables its feed. All of them count direct emissions, lifecycle excluded, so they read lower than an Electricity Maps `lifecycle` figure for the same hour, and they do not measure exactly the same thing:
+Real-time carbon intensity published for free by grid operators themselves, for the cloud regions on their grid. Daemon mode only. A section being present enables its feed. All of them count direct emissions, lifecycle excluded, except that MAVIR's export does not say so. Direct figures read lower than an Electricity Maps `lifecycle` figure for the same hour, and the feeds do not measure exactly the same thing:
 
 | Section | Operator, zone | What the number is | Step | Key | Licence |
 |---|---|---|---|---|---|
@@ -781,7 +781,7 @@ Real-time carbon intensity published for free by grid operators themselves, for 
 | `[green.energinet]` | Energinet Energi Data Service, Denmark `DK1` and `DK2` | Direct CO2 per kWh consumed, imports included | 5 min | none | CC BY 4.0 |
 | `[green.ree_esios]` | REE e·sios, mainland Spain (not the Balearic or Canary Islands) | Direct CO2 of peninsular generation, imports excluded | 5 min | free token | e·sios legal notice: no commercial use, credit to Red Eléctrica |
 | `[green.open_electricity]` | Open Electricity (The Superpower Institute), Australia: NEM regions `AU-NSW`, `AU-QLD`, `AU-SA`, `AU-TAS`, `AU-VIC` and the WEM `AU-WA` | Direct emissions over regional generation, rooftop solar included, imports excluded | 5 min | optional, free | CC BY-NC 4.0 |
-| `[green.mavir]` | MAVIR, Hungary | Direct CO2 of domestic power plants per gross domestic generation, imports excluded | 15 min | none | no open licence |
+| `[green.mavir]` | MAVIR, Hungary | Greenhouse gas emissions per gross domestic generation, so without imports. The export does not say whether they are direct | 15 min | none | no open licence |
 | `[green.em6]` | em6 (Energy Market Services, Transpower), New Zealand | Direct CO2 of grid-connected generation | 30 min | none | all rights reserved |
 
 Shared fields:
