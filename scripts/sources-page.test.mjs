@@ -24,7 +24,13 @@ after(async () => {
 const open = (path, options) => openPage(browser, server.url + path, options);
 // The fixtures' page: the committed one only shows the fields the published registry has.
 const fixture = (name) => readFileSync(new URL(`./fixtures/sources/${name}`, import.meta.url), 'utf8');
-const fixturePage = () => sourcesPage(parseRegistries(fixture('SOURCES.md'), fixture('SOURCES-FR.md')), 'en');
+const fixturePage = (lang = 'en', edit = (text) => text) => sourcesPage(parseRegistries(edit(fixture('SOURCES.md')), edit(fixture('SOURCES-FR.md'))), lang);
+// The passage forms table of the registry, whose first column holds sentences: the fixtures predate it.
+const PASSAGE_FORMS = {
+  'An entry follows': '| Source of the claim | Form, with an example |\n|---|---|\n| claim of absence, or about the whole document, at the full text level only | (whole text) |\n| result computed by us | (computed by `scripts/x.py` from columns `X` and `Y`) |',
+  'Une entrée suit': "| Origine de l'affirmation | Forme, avec un exemple |\n|---|---|\n| affirmation d'absence ou sur tout le document, au seul niveau « texte intégral » | (texte entier) |\n| résultat calculé par nous | (calculé par `scripts/x.py` à partir des colonnes `X` et `Y`) |",
+};
+const withPassageForms = (text) => Object.entries(PASSAGE_FORMS).reduce((out, [next, table]) => out.replace(`\n${next}`, `\n${table}\n\n${next}`), text);
 const count = (page) => page.locator('#sp-count').textContent();
 const shown = (page) => page.locator('details.e:visible').count();
 
@@ -248,6 +254,19 @@ test('at 390 px, no horizontal scroll and the figure picker is a select', async 
     await page.locator('#ember-2025 > summary > b').click();
     assert.ok(await mention.isHidden(), 'the open entry has the field instead');
   } finally { await close(); }
+});
+
+test('no table of how to read an entry is cut in its wrapper at 390 px', async () => {
+  for (const [path, lang] of [['/sources', 'en'], ['/fr/sources', 'fr']]) {
+    for (const html of [undefined, fixturePage(lang, withPassageForms)]) {
+      const { page, close } = await open(path, { viewport: { width: 390, height: 844 }, html });
+      try {
+        const cut = await page.evaluate(() => [...document.querySelectorAll('#propose .tw')].map((w) => w.scrollWidth - w.clientWidth));
+        assert.equal(cut.length, html ? 3 : 2, `${path}: every table is there`);
+        assert.deepEqual(cut.filter((px) => px > 0), [], `${path}: ${cut}`);
+      } finally { await close(); }
+    }
+  }
 });
 
 test('without JavaScript every entry and every panel is there, open', async () => {

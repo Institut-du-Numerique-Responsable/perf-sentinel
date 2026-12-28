@@ -339,7 +339,7 @@ html:not(.js) .sp .tools{display:none}
 .sp .copy svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5}
 .sp .copy[data-state="done"]{color:var(--accent-strong);border-color:var(--accent)}
 .sp table.rt{margin-top:12px;max-width:900px}
-.sp table.rt td:first-child{white-space:nowrap;font-weight:500;padding-right:24px}
+.sp table.rt td:first-child{white-space:normal;min-width:120px;font-weight:500;padding-right:24px}
 .sp pre.tpl{margin:14px 0 0;padding:14px 16px;max-width:900px;overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:8px;font:12.5px/1.6 'JetBrains Mono',ui-monospace,Consolas,monospace;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
 .sp pre.tpl code{all:unset}
 .sp .btns{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 0}
