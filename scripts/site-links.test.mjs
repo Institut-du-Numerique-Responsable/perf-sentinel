@@ -191,6 +191,19 @@ test('the sources line of the Why section follows the profile', async () => {
   }
 });
 
+// Essentials leaves the Why section out, so GreenOps carries its link to the sources.
+test('the GreenOps section links to the sources in both reading depths', async () => {
+  for (const [, t] of LANGS) {
+    for (const [depth, shown] of [['ess', 1], ['det', 6]]) {
+      const { page, close } = await open(`${t.home}?profile=tech`, { depth });
+      try {
+        assert.ok(await page.locator(`#dc-root #greenops [data-links] a[href="${t.src}"]`).isVisible(), `${t.home} ${depth}: sources link`);
+        assert.equal(await page.locator('#dc-root #greenops [data-links] a:visible').count(), shown, `${t.home} ${depth}: links shown`);
+      } finally { await close(); }
+    }
+  }
+});
+
 test('the contribution entry is for the technical audience only', async () => {
   for (const [, t] of LANGS) {
     const { page, close } = await open(t.home + '?profile=exec');
