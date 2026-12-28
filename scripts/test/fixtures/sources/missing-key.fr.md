@@ -13,14 +13,24 @@ Une entrée suit ce gabarit.
 
     - **Référence :** <auteurs>, "<titre>", <venue>, <année>.
 
+## Ce que Perf Sentinel ne prétend pas savoir
+
+### Une affirmation générale
+
+[Alpha et al. 2020](#alpha-et-al-2020) ne soutient pas une affirmation générale.
+
+<a id="energy-measurement"></a>
+
 ## Mesure de l'énergie
+
+*Utilisé pour :* l'énergie E
 
 ### Alpha et al. 2020
 
 - **Référence :** A. Alpha, B. Beta, "A title", Journal of Fixtures 1(2), 2020. doi:10.0000/fixture.1
 - **Statut :** revue à comité de lecture
 - **Lecture :** texte intégral, copie des auteurs, vérifié en 2026-12.
-- **Établit :** Une phrase fidèle à la source.
+- **Établit :** Une phrase fidèle à la source (section 2, p. 4).
 - **Utilisée dans Perf Sentinel pour :** `K_E_FIXTURE` dans `score/uncertainty.rs`, [ENERGY-FR.md](ENERGY-FR.md#sources).
 - **Ne soutient pas :** une affirmation générale.
 
@@ -29,8 +39,12 @@ Une entrée suit ce gabarit.
 - **Référence :** Dão et Zeta, une page de jeu de données. https://example.org/data
 - **Statut :** jeu de données
 - **Lecture :** via `scripts/refresh-fixture.py`, vérifié en 2026-12.
-- **Établit :** Un tableau de valeurs.
+- **Parties lues :** la colonne `value`.
+- **Non lu :** les autres colonnes.
+- **Établit :** Un tableau de valeurs (colonne `value`).
 - **Utilisée dans Perf Sentinel pour :** la constante `FIXTURE_TABLE`.
+
+<a id="statistics"></a>
 
 ## Statistiques
 

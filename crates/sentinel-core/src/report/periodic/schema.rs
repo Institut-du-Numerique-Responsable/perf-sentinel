@@ -688,10 +688,10 @@ pub struct CarbonBreakdown {
     /// `carbon_methodologies` still records that transport belongs to the
     /// current numerator.
     ///
-    /// The least certain of the three when present. Its coefficient
-    /// defaults to an upper bound (0.04 kWh/GB) and published figures span
-    /// two orders of magnitude, so its bounds are far wider than those of
-    /// the operational term. Read it as a ceiling.
+    /// The least certain of the three when present. Its coefficient is
+    /// fixed at 0.04 kWh/GB, by judgement a high value for server traffic
+    /// between regions. Published figures span two orders of magnitude, so
+    /// the low bound sits 40 times lower.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transport_kgco2eq: Option<f64>,
     /// Transport under the low and high bounds of the fixed coefficient

@@ -87,8 +87,11 @@ pub fn bounds_note(uncertainty_model: &str) -> &'static str {
 /// Energy factor of the I/O proxy, a bracket of `/10` and `x10`.
 /// Judgement: the docs already call the coefficient an order of magnitude and
 /// no study validates a per-operation coefficient. Moawad 2026 (preprint) and
-/// Perdigão Batista 2026 (Spanergy, IEEE `CCGrid` 2026) show wide gaps. The
-/// `FACTOR_TABLE` row labelled Spanergy a preprint up to
+/// Perdigão Batista 2026 (Spanergy, IEEE `CCGrid` 2026) show wide gaps. The low
+/// side does not cover light operations: in its runs of the `OpenTelemetry` Demo,
+/// CPU energy comes to about 27 mJ per user request, under a tenth of the 0.36 J
+/// of one operation.
+/// The `FACTOR_TABLE` row labelled Spanergy a preprint up to
 /// `ghg_lognormal_bounds_v1`.
 pub const K_E_IO_PROXY: f64 = 10.0;
 
@@ -103,9 +106,9 @@ pub const K_E_IO_PROXY_CALIBRATED: f64 = 2.0;
 /// Low side `/1.5`, the error of RAPL within its own scope. Judgement informed
 /// by Hackenberg 2015 (near perfect correlation, absolute calibration not
 /// confirmed), Jay 2023 (offset not constant, slope 1.17) and `McCullough`
-/// 2011 (subsystems at 10 to 14 percent). AMD caveat: Schöne 2021, the values
-/// are modeled, and one EPYC 7H12 in Pasianotto 2026 reads RAPL at 112 to 144
-/// percent of its BMC.
+/// 2011 (CPU models at 10 to 14 percent on multicore benchmarks). AMD caveat:
+/// Schöne 2021, the values are modeled, and one EPYC 7H12 in Pasianotto 2026
+/// reads RAPL at 112 to 144 percent of its BMC.
 ///
 /// High side `x3.5`, that error combined as a log-normal with the scope gap:
 /// the PUE applies to IT energy at the wall, and RAPL sees the CPU packages,
@@ -113,7 +116,10 @@ pub const K_E_IO_PROXY_CALIBRATED: f64 = 2.0;
 /// default). The wall or node power sits 2.5 to 3.3 times above RAPL in
 /// Guan 2023, 1.5 to 1.9 times in the HM Green IT Lab data (jss2025) and 1.27
 /// to 2.44 times on 18 of 19 nodes in Pasianotto 2026. `x3.5` is
-/// `exp(sqrt(ln(1.5)^2 + ln(3.3)^2))`, rounded. Judgement.
+/// `exp(sqrt(ln(1.5)^2 + ln(3.3)^2))`, rounded. It leaves out two unusual nodes
+/// with larger gaps, up to 8.0 times with the fans at full speed (Hackenberg
+/// 2015) and 7.0 times with eight idle GPUs (Jay 2023), and a workstation near
+/// rest, about 5 times for the package alone (Khan 2018). Judgement.
 pub const K_E_RAPL: Factor = Factor {
     low: 1.5,
     high: 3.5,
@@ -127,26 +133,30 @@ pub const K_E_REDFISH_BMC: f64 = 1.5;
 /// Energy factor of the cloud `SPECpower` table.
 /// Judgement informed by a utilisation model that is not calibrated per
 /// machine, the CCF memory coefficient (up to +55 percent, Moawad 2026
-/// (preprint)) and `McCullough` 2011.
+/// (preprint)) and `McCullough` 2011. It does not cover an AWS c5 at rest,
+/// 2.8 times the table for CPU and memory alone (Davy 2021).
 pub const K_E_CLOUD_SPECPOWER: f64 = 2.0;
 
 /// PUE factor of a provider value.
 /// Judgement informed by Google, which reports campuses from 1.04 to 1.15
 /// around a fleet at 1.09. That spread is extended by analogy to every
-/// provider PUE.
+/// provider PUE. The figures the others publish per region or site spread more,
+/// up to 1.27 times the fleet for one AWS Region in 2024.
 pub const K_PUE_PROVIDER: f64 = 1.05;
 
 /// PUE factor of the generic value.
 /// Judgement. The Uptime 2024 survey gives a mean of 1.56, and an Uptime Journal
 /// post of February 2024 gives 1.47 weighted by capacity on 2023 data. Neither
-/// publishes a dispersion.
+/// publishes a dispersion. The 2025 survey gives one point of it, 15 percent of
+/// respondents at 1.3 or better.
 pub const K_PUE_GENERIC: f64 = 1.3;
 
 /// Intensity factor of a live feed (Electricity Maps and grid operator feeds).
 /// Judgement informed by Tranberg 2019, where annual production and consumption
-/// averages differ by 10 percent or less in the four European grids whose feed
-/// can count production only (ES, FI, FR, HU). It does not cover hourly gaps,
-/// nor the life cycle that the operator feeds leave out.
+/// averages differ by 10 percent or less in 2017 in the four European grids
+/// whose feed can count production only (ES, FI, FR, HU). It does not cover
+/// Finland in 2021 (1.25 times, Fingrid), hourly gaps, nor the life cycle that
+/// the operator feeds leave out.
 pub const K_I_REAL_TIME: f64 = 1.2;
 
 /// Intensity factor of an hourly profile.
@@ -160,7 +170,8 @@ pub const K_I_HOURLY_PROFILE: f64 = 1.35;
 /// Judgement informed by Miller 2022 and Tranberg 2019. It does not cover
 /// the gap of up to x1.8 that Tranberg 2019 finds between production and
 /// consumption intensity for one country (Austria, 136 against 248
-/// kgCO2eq/MWh).
+/// kgCO2eq/MWh), nor two hydro-only grids of Miller 2022, where the annual
+/// average gives up to 2.8 times the hourly inventory.
 pub const K_I_ANNUAL_TABLE: f64 = 1.5;
 
 /// Factor of the embodied carbon term: the server footprint and its lifetime.
@@ -207,9 +218,9 @@ impl Factor {
 
 /// Factor of a host figure measured by Alumet, a RAPL reading like the
 /// operational groups, so it takes [`K_E_RAPL`]. The high side covers the wall
-/// energy RAPL misses. The low side covers the error of the reading, which can
-/// sit above its reference (one EPYC 7H12 in Pasianotto 2026), so the reading
-/// is no strict lower bound.
+/// energy RAPL misses, up to a gap of x3.3. The low side covers the error of the
+/// reading, which can sit above its reference (one EPYC 7H12 in Pasianotto
+/// 2026), so the reading is no strict lower bound.
 pub const HOST_MEASURED: Factor = K_E_RAPL;
 
 /// Factor of a host figure built from a declared `SPECpower` ceiling. The
@@ -699,7 +710,7 @@ mod tests {
     }
 
     /// The high side of the RAPL factor is the in-scope error combined with the
-    /// largest wall-to-RAPL gap observed (Guan 2023, x3.3), rounded.
+    /// wall-to-RAPL gap of Guan 2023 (x3.3), rounded.
     #[test]
     fn the_rapl_high_side_combines_its_own_error_with_the_scope_gap() {
         assert!((k(&[1.5, 3.3]).high - K_E_RAPL.high).abs() < 0.05);

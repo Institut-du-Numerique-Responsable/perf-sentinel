@@ -3,9 +3,10 @@ name: Sources CI
 # Keeps the scientific sources registry (docs/SOURCES.md and its French
 # mirror) honest: every DOI and arXiv id cited in the docs or in the Rust
 # sources must be listed there, in both languages, and every entry must carry
-# its fields, a status and a read level from the closed lists, and its French
-# twin. ci.yml skips changes under docs/, so a prose-only edit would never
-# reach these checks without a workflow of its own.
+# its fields, a status and a read level from the closed lists, the parts read,
+# a passage for each claim, and its French twin. ci.yml skips changes under
+# docs/, so a prose-only edit would never reach these checks without a workflow
+# of its own.
 #
 # Reads the repository only: no secret, no network call.
 on:

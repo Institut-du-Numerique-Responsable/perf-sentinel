@@ -13,7 +13,15 @@ An entry follows this template.
 
     - **Citation:** <authors>, "<title>", <venue>, <year>.
 
+## What Perf Sentinel does not claim to know
+
+### A general claim
+
+[Alpha et al. 2020](#alpha-et-al-2020) does not support a general claim.
+
 ## Energy measurement
+
+*Used for:* Energy E
 
 ### Alpha et al. 2020
 
@@ -28,7 +36,9 @@ An entry follows this template.
 - **Citation:** Dão and Zeta, a dataset page. https://example.org/data
 - **Status:** dataset
 - **Read:** via `scripts/refresh-fixture.py`, checked 2026-12.
-- **Establishes:** A table of values.
+- **Parts read:** the `value` column.
+- **Not read:** the other columns.
+- **Establishes:** A table of values (column `value`).
 - **Used in Perf Sentinel for:** the `FIXTURE_TABLE` constant.
 
 ## Statistics

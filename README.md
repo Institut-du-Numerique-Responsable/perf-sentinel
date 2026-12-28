@@ -510,7 +510,7 @@ No infrastructure prerequisite: the I/O proxy model and the embedded grid tables
 | Physical servers with a reachable BMC                               | Redfish (chassis power read from the BMC)                                            | energy bounds ×/÷1.5, node-level, periphery included    |
 | Databases and brokers, self-hosted or managed (RDS, Aurora, MSK...) | Alumet on their host, or the declared cluster priced from SPECpower (ceiling or CPU) | host energy, counted in the totals                      |
 | Anywhere, on top of any row above                                   | Electricity Maps (real-time grid intensity)                                          | refines the I axis, not E                               |
-| FR, GB, FI, DK, ES, AU, HU, NZ, on top of any row above             | Grid operator feeds, free                                                            | refines the I axis, direct emissions                    |
+| FR, GB, FI, DK, ES, AU, HU, NZ, on top of any row above             | Grid operator feeds, free                                                            | refines the I axis, direct emissions (HU: not stated)   |
 
 > The carbon side of Perf Sentinel prices the detected I/O with an activity-based methodology: region-hourly grid intensity (embedded profiles from ENTSO-E, EIA and more, or live from Electricity Maps or a grid operator), embodied carbon per request (a judgement default bounded at about ×/÷36, or ×/÷3 on a value you declare, see the [calculator](https://perf-sentinel.dev/calculator)) and Sigstore-signed, hash-verifiable disclosures.
 >
