@@ -136,20 +136,23 @@ pub const K_E_CLOUD_SPECPOWER: f64 = 2.0;
 /// PUE factor of a provider value.
 /// Judgement informed by Google, which reports campuses from 1.04 to 1.15
 /// around a fleet at 1.09. That spread is extended by analogy to every
-/// provider PUE.
+/// provider PUE. The figures the others publish per region or site spread more,
+/// up to 1.27 times the fleet for one AWS Region in 2024.
 pub const K_PUE_PROVIDER: f64 = 1.05;
 
 /// PUE factor of the generic value.
 /// Judgement. The Uptime 2024 survey gives a mean of 1.56, and an Uptime Journal
 /// post of February 2024 gives 1.47 weighted by capacity on 2023 data. Neither
-/// publishes a dispersion.
+/// publishes a dispersion. The 2025 survey gives one point of it, 15 percent of
+/// respondents at 1.3 or better.
 pub const K_PUE_GENERIC: f64 = 1.3;
 
 /// Intensity factor of a live feed (Electricity Maps and grid operator feeds).
 /// Judgement informed by Tranberg 2019, where annual production and consumption
-/// averages differ by 10 percent or less in the four European grids whose feed
-/// can count production only (ES, FI, FR, HU). It does not cover hourly gaps,
-/// nor the life cycle that the operator feeds leave out.
+/// averages differ by 10 percent or less in 2017 in the four European grids
+/// whose feed can count production only (ES, FI, FR, HU). It does not cover
+/// Finland in 2021 (1.25 times, Fingrid), hourly gaps, nor the life cycle that
+/// the operator feeds leave out.
 pub const K_I_REAL_TIME: f64 = 1.2;
 
 /// Intensity factor of an hourly profile.
@@ -163,7 +166,8 @@ pub const K_I_HOURLY_PROFILE: f64 = 1.35;
 /// Judgement informed by Miller 2022 and Tranberg 2019. It does not cover
 /// the gap of up to x1.8 that Tranberg 2019 finds between production and
 /// consumption intensity for one country (Austria, 136 against 248
-/// kgCO2eq/MWh).
+/// kgCO2eq/MWh), nor two hydro-only grids of Miller 2022, where the annual
+/// average gives up to 2.8 times the hourly inventory.
 pub const K_I_ANNUAL_TABLE: f64 = 1.5;
 
 /// Factor of the embodied carbon term: the server footprint and its lifetime.
