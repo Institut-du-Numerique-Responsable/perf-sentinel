@@ -142,7 +142,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** D. Hackenberg, R. Schöne, T. Ilsche, D. Molka, J. Schuchart, R. Geyer, "An Energy Efficiency Feature Survey of the Intel Haswell Processor", IEEE IPDPS Workshops (IPDPSW) 2015, pp. 896-904. doi:10.1109/IPDPSW.2015.70
 - **Status:** peer-reviewed workshop
 - **Read:** full text, author copy, checked 2026-12.
-- **Establishes:** On one Haswell server (2x Xeon E5-2680 v3) measured against a calibrated AC power analyzer, RAPL package and DRAM power tracks AC power almost perfectly (quadratic fit, R > 0.9998, residuals below 3 W). The remainder includes fans, power supply losses and board regulators, so "the absolute calibration of RAPL cannot be confirmed".
+- **Establishes:** On one Haswell server (2x Xeon E5-2680 v3) measured against a calibrated AC power analyzer (section III), RAPL package and DRAM power tracks AC power almost perfectly (quadratic fit, R² > 0.9998, residuals below 3 W, section IV and its footnote 2). The remainder includes fans, power supply losses and board regulators, so "the absolute calibration of RAPL cannot be confirmed" (section IV).
 - **Used in Perf Sentinel for:** `K_E_RAPL` in `score/uncertainty.rs`, [ENERGY.md, sources](ENERGY.md#sources), [METHODOLOGY.md, academic grounding](METHODOLOGY.md#academic-grounding), [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19).
 - **Does not support:** an absolute RAPL calibration, AMD parts, an accuracy per service or per request.
 
@@ -151,7 +151,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** K. N. Khan, M. Hirki, T. Niemi, J. K. Nurminen, Z. Ou, "RAPL in Action: Experiences in Using RAPL for Power Measurements", ACM TOMPECS 3(2), art. 9, 26 p., 2018. doi:10.1145/3177754
 - **Status:** peer-reviewed journal
 - **Read:** full text, ACM publisher PDF with page numbers, checked 2026-12.
-- **Establishes:** A correlation of 0.99 between RAPL package power and wall power on one Haswell workstation running Stream at several frequencies (section 5.1, p. 9:8). Regressions on RAPL predict the IPMI power of about 1,000 cluster nodes with a mean absolute percentage error of 1.7 to 1.8 % on Haswell and 4.0 to 4.3 % on Sandy Bridge (table 3, p. 9:11), against 5 to 15 % for models on OS counters. RAPL gives "accurate enough results for the power consumption of a CPU or attached DRAMs" (section 8).
+- **Establishes:** A correlation of 0.99 between RAPL package power and wall power on one Haswell workstation (section 4, p. 9:7) running Stream at several frequencies (section 5.1, p. 9:8). Regressions on RAPL predict the IPMI power of about 1,000 cluster nodes (section 5.1, p. 9:8) with a mean absolute percentage error of 1.7 to 1.8 % on Haswell and 4.0 to 4.3 % on Sandy Bridge (table 3, p. 9:11), against 5 to 15 % for models on OS counters (section 5.1, p. 9:10). RAPL gives "accurate enough results for the power consumption of a CPU or attached DRAMs" (section 8, p. 9:22).
 - **Used in Perf Sentinel for:** `K_E_REDFISH_BMC` in `score/uncertainty.rs` (IPMI readings are imprecise machine by machine), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [METHODOLOGY.md, academic grounding](METHODOLOGY.md#academic-grounding), [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19).
 - **Does not support:** RAPL equal to wall power (the fit needs an offset of about 54 W and a lag of 10 to 24 s), AMD parts, the value of the Redfish factor itself.
 
@@ -160,7 +160,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** M. Jay, V. Ostapenco, L. Lefèvre, D. Trystram, A.-C. Orgerie, B. Fichel, "An experimental comparison of software-based power meters: focus on CPU and GPU", IEEE/ACM CCGrid 2023, pp. 106-118. doi:10.1109/CCGrid57682.2023.00020
 - **Status:** peer-reviewed conference
 - **Read:** full text, author copy, checked 2026-12.
-- **Establishes:** On one DGX-1 node against a wattmeter, software power meters correlate at a Pearson coefficient of about 0.95 (0.947 for Scaphandre 0.4.1), with a regression slope of 1.17 to 1.18, so the gap to wall power is not a constant offset and must be studied per node type (section V.A.2).
+- **Establishes:** On one DGX-1 node against a wattmeter (section IV.A.1), software power meters correlate at a Pearson coefficient of about 0.95 (0.947 for Scaphandre, version 0.4.1 as given in section III.A.3), with a regression slope of 1.17 to 1.18, so the gap to wall power is not a constant offset and must be studied per node type (section V.A.2).
 - **Used in Perf Sentinel for:** `K_E_RAPL` in `score/uncertainty.rs`, [ENERGY.md, sources](ENERGY.md#sources), [METHODOLOGY.md, academic grounding](METHODOLOGY.md#academic-grounding), [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19).
 - **Does not support:** an error figure across architectures, any claim about Alumet.
 
@@ -168,8 +168,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** R. Schöne, T. Ilsche, M. Bielert, M. Velten, M. Schmidl, D. Hackenberg, "Energy Efficiency Aspects of the AMD Zen 2 Architecture", IEEE Cluster 2021, pp. 562-571. doi:10.1109/Cluster48925.2021.00087 (preprint arXiv:2108.00808v2).
 - **Status:** peer-reviewed conference
-- **Read:** full text of arXiv v2, checked 2026-12. The IEEE version was not read (sign-in required).
-- **Establishes:** On a Zen 2 EPYC 7502 server against an external power analyzer, AMD RAPL values are modeled rather than measured, there is no DRAM domain, memory-access energy is not fully captured, and the readings "should be considered inaccurate".
+- **Read:** full text of arXiv v2, checked 2026-12.
+- **Not read:** the IEEE version (sign-in required).
+- **Establishes:** On a Zen 2 EPYC 7502 server against an external power analyzer (section IV), AMD RAPL values are modeled rather than measured, there is no DRAM domain, memory-access energy is not fully captured (section VII.A), and the readings "should be considered inaccurate" (section VIII).
 - **Used in Perf Sentinel for:** the AMD caveat on `K_E_RAPL` in `score/uncertainty.rs`, [ENERGY.md, sources](ENERGY.md#sources), [METHODOLOGY.md, academic grounding](METHODOLOGY.md#academic-grounding).
 - **Does not support:** an error percentage (the paper publishes none), Zen 3 or Zen 4.
 
@@ -178,7 +179,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** G. Raffin, D. Trystram, "Dissecting the Software-Based Measurement of CPU Energy Consumption: A Comparative Analysis", IEEE TPDS 36(1), pp. 96-107, 2025. doi:10.1109/TPDS.2024.3492336 (preprint arXiv:2401.15985).
 - **Status:** peer-reviewed journal
 - **Read:** full text of arXiv v2, checked 2026-12.
-- **Establishes:** The pitfalls of software RAPL readers: counter overflows, sleep loops that miss their target rate, a domain mismatch between powercap and perf-events on AMD fixed in Linux 6.6. AMD Zen 1 to Zen 4 expose only the package and core domains. The authors do not re-measure RAPL against a wattmeter.
+- **Establishes:** The pitfalls of software RAPL readers: counter overflows (section III.B, p. 3), sleep loops that miss their target rate (section III.C, p. 3), a domain mismatch between powercap and perf-events on AMD fixed in Linux 6.6 (section III.D, p. 4). AMD Zen 1 to Zen 4 expose only the package and core domains (section III.A, p. 3). The authors choose not to assess RAPL against external measurements again (section II, p. 2), and use an external wattmeter only on laptops, to find what the psys domain covers (section III.A, p. 3).
 - **Used in Perf Sentinel for:** [ENERGY.md, sources](ENERGY.md#sources), [METHODOLOGY.md, academic grounding](METHODOLOGY.md#academic-grounding), [LIMITATIONS.md, Alumet precision bounds](LIMITATIONS.md#alumet-precision-bounds), [CONFIGURATION.md](CONFIGURATION.md), [design 05](design/05-GREENOPS-AND-CARBON.md).
 - **Does not support:** ranking `alumet_rapl` above `scaphandre_rapl` (the paper does not evaluate Alumet), a new RAPL-to-wall comparison.
 
@@ -187,7 +188,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** G. Raffin, D. Trystram, O. Richard, "Alumet: A Modular Framework to Standardize the Measurement of Energy Consumption", PECS 2025 workshop, in Euro-Par 2025: Parallel Processing Workshops, Lecture Notes in Computer Science, pp. 161-172, published 2026. doi:10.1007/978-3-032-19144-1_13
 - **Status:** peer-reviewed workshop
 - **Read:** abstract only, through the PECS 2025 and Euro-Par 2025 programs and the Crossref record, checked 2026-12.
-- **Establishes:** Alumet is a modular framework meant as an extensible standard for energy measurement across hardware and software stacks.
+- **Parts read:** the abstract.
+- **Not read:** the paper itself.
+- **Establishes:** Alumet is a modular framework meant as an extensible standard for energy measurement across hardware and software stacks (abstract).
 - **Used in Perf Sentinel for:** naming the framework behind the recommended backend, [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder).
 - **Does not support:** any accuracy claim for Alumet.
 
@@ -196,7 +199,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** B. Pijnacker, B. Setz, V. Andrikopoulos, "Container-level Energy Observability in Kubernetes Clusters", ICT4S 2025, pp. 69-79. doi:10.1109/ICT4S68164.2025.00016 (preprint arXiv:2504.10702).
 - **Status:** peer-reviewed conference
 - **Read:** full text of arXiv v1, checked 2026-12.
-- **Establishes:** Kepler 0.7.2, configured with the server's iDRAC power supply readings as ground truth, was accurate at cluster level but not per container, and the authors judge the inaccuracies "fundamental to the power allocation model used by Kepler". They chose 0.7.2 because newer versions then reported incorrect values at random, and they note that a custom Kepler power model, which they could not build, might have fared better.
+- **Establishes:** Kepler 0.7.2, configured with the server's iDRAC power supply readings as ground truth (section III.A), was accurate at cluster level but not per container, and the authors write that the inaccuracies "appear to be fundamental to the power allocation model used by Kepler" (section VII). They chose 0.7.2 because newer versions then reported incorrect values at random (section III.A), and they note that a custom Kepler power model, which they could not build, might have fared better (section V.C).
 - **Used in Perf Sentinel for:** placing `kepler_ebpf` below the RAPL backends, [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder).
 - **Does not support:** a per-container error figure, Kepler 0.10 and later (the versions Perf Sentinel reads).
 
@@ -205,7 +208,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** N. Manoledaki, S. Choochotkaew, "Kepler, re-architected: Improved power accuracy and a community call to action!", CNCF blog, 30 June 2026. https://www.cncf.io/blog/2026/06/30/kepler-re-architected-improved-power-accuracy-and-a-community-call-to-action/
 - **Status:** tool documentation
 - **Read:** full text, checked 2026-12.
-- **Establishes:** After the rewrite, Kepler attributes only active CPU usage per workload, idle attribution being future work. The two experiments it reports were run by contributors from organizations involved in the project: one compares old and new versions using IPMI as a load-shape reference, the other checks that process power adds up to node power.
+- **Establishes:** After the rewrite, Kepler attributes only active CPU usage per workload, idle attribution being future work (under "What's Next? A Call to Action"). The two experiments it reports were led by contributors to the project (under "Kepler, re-architected: Improved power accuracy and a community call to action!"), from CERN and Red Hat: one compares old and new versions using IPMI as a load-shape reference (under "Experiment 1: Comparing pre- and post-rewrite versions"), the other checks that process power adds up to node power (under "Experiment 2: Negligible attribution gap").
 - **Used in Perf Sentinel for:** the current grounds for placing `kepler_ebpf` below the RAPL backends, [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder), [LIMITATIONS.md, Kepler precision bounds](LIMITATIONS.md#kepler-precision-bounds).
 - **Does not support:** an independent validation of Kepler 0.10 and later, an absolute accuracy figure.
 
@@ -214,15 +217,17 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** Kepler project (CNCF sandbox), README and user configuration reference at release v0.12.0 (22 September 2026). https://github.com/sustainable-computing-io/kepler/blob/v0.12.0/README.md, https://github.com/sustainable-computing-io/kepler/blob/v0.12.0/docs/user/configuration.md
 - **Status:** tool documentation
 - **Read:** full text of both pages, checked 2026-12.
-- **Establishes:** Kepler 0.10 and later is a rewrite that supports the RAPL/powercap framework, with experimental support for hwmon, needs only read access to the host `/proc` and `/sys`, and attributes power "based on active CPU usage". `cpu.preferredMeters` defaults to `rapl` then `hwmon`, Kepler exits when every backend fails, and `--kube.enable` defaults to `false`.
+- **Establishes:** Kepler 0.10 and later is a rewrite (README, under "Major Rewrite: Kepler (0.10.0 and above)") that supports the RAPL/powercap framework, with experimental support for hwmon, needs only read access to the host `/proc` and `/sys`, and attributes power "based on active CPU usage" (README, under "What's New in the Rewrite"). `cpu.preferredMeters` defaults to `rapl` then `hwmon`, Kepler exits when every backend fails (configuration reference, under "CPU Power Meter Selection"), and `--kube.enable` defaults to `false` (configuration reference, under "Command-line Flags").
 - **Used in Perf Sentinel for:** [LIMITATIONS.md, Kepler precision bounds](LIMITATIONS.md#kepler-precision-bounds), the `[green.kepler]` section of [CONFIGURATION.md](CONFIGURATION.md).
 
 ### Guan et al. 2023
 
 - **Citation:** X. Guan, N. Bashir, D. Irwin, P. Shenoy, "WattScope: Non-intrusive Application-level Power Disaggregation in Datacenters", IFIP Performance 2023, published in Performance Evaluation 162, art. 102369, 2023. doi:10.1016/j.peva.2023.102369 (preprint arXiv:2309.12612).
 - **Status:** peer-reviewed journal
-- **Read:** some sections, section 2 and figure 1 of arXiv v1, checked 2026-12.
-- **Establishes:** On one traditional server with a 175 W maximum, measured against an external power meter, RAPL captures only 30 to 40 % of the server's total power, with errors of 75 to 110 W depending on utilization.
+- **Read:** some sections, arXiv v1, checked 2026-12.
+- **Parts read:** sections 2 and 3.1, with figure 1.
+- **Not read:** the rest of the paper, and the version published in Performance Evaluation.
+- **Establishes:** On one traditional server with a 175 W maximum, measured against an external power meter, RAPL captures only 30 to 40 % of the server's total power, with errors of 75 to 110 W depending on utilization (section 2, p. 3, figure 1).
 - **Used in Perf Sentinel for:** [LIMITATIONS.md, what software-only attribution covers](LIMITATIONS.md#what-software-only-attribution-covers), [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds), `K_E_RAPL` and `HOST_MEASURED` in `score/uncertainty.rs`.
 - **Does not support:** a general share of wall power captured by RAPL.
 
@@ -230,8 +235,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** Hochschule München Green IT Lab, replication package of "Evaluating attribution models and tools for software energy consumption at container, process, and transaction levels" (A. Brunnert), raw results of runs from September and October 2025. https://github.com/hm-green-it-lab/jss2025
 - **Status:** dataset
-- **Read:** via `scripts/analyze-rapl-vs-wall.py` on the 15 result archives (78 runs), checked 2026-12. The server is named in the authors' SC4RC 2026 slides, not in the package.
-- **Establishes:** Wall power from a Rittal PDU on both power supplies and RAPL package energy, logged together on one HPE ProLiant DL380 Gen10 with two Xeon Gold 6138, at rest and at four JMeter load levels. Averaged per level, RAPL reads 53 % of the wall power at rest and 63 to 66 % under load. A change at the wall is 1.28 times the change RAPL reads (wall = 60.2 W + 1.279 × RAPL, 95 % interval of the slope 1.270 to 1.287), so RAPL reads about 78 % of it.
+- **Read:** via `scripts/analyze-rapl-vs-wall.py` on the 15 result archives (78 runs), checked 2026-12. The server is named in the authors' [SC4RC 2026 slides](https://indico.cern.ch/event/1526482/contributions/7027733/attachments/3268614/5838422/2026-05-06_SC4RC_How_accurate_are_current_tools_and_models_for_software_energy_estimation.pdf), not in the package.
+- **Parts read:** the `rittal_*.csv` and `powercap_*.csv` logs and JMeter timestamps of each run, the package README, the authors' slides.
+- **Not read:** the logs of the attribution tools and of the process metrics, and the paper the package comes with.
+- **Establishes:** Wall power from a Rittal PDU on both power supplies (column `Power (Watts)` of `rittal_*.csv`) and RAPL package energy (column `Energy (micro joules)` of `powercap_*.csv`), logged together on one HPE ProLiant DL380 Gen10 with two Xeon Gold 6138 (SC4RC 2026 slides, p. 6), at rest and at four JMeter load levels (SC4RC 2026 slides, p. 7). Averaged per level, RAPL reads 53 % of the wall power at rest and 63 to 66 % under load (computed by `scripts/analyze-rapl-vs-wall.py` from these two columns). A change at the wall is 1.28 times the change RAPL reads (wall = 60.2 W + 1.279 × RAPL, 95 % interval of the slope 1.270 to 1.287), so RAPL reads about 78 % of it (computed by `scripts/analyze-rapl-vs-wall.py` from the same two columns).
 - **Used in Perf Sentinel for:** [LIMITATIONS.md, what software-only attribution covers](LIMITATIONS.md#what-software-only-attribution-covers), [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder), [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds), `K_E_RAPL` and `HOST_MEASURED` in `score/uncertainty.rs`.
 - **Does not support:** a RAPL-to-wall factor for another server, AMD or ARM, a DRAM domain (none was logged), a change at equal work (the load levels vary the request rate).
 
@@ -240,7 +247,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** I. Pasianotto, S. Cozzini, N. Tosato, "HPC infrastructure measures dataset", Zenodo, 2026, CC BY 4.0. doi:10.5281/zenodo.19468082. Described in "Collecting Infrastructure-Level Measures for Energy Analysis in Modern Computing Infrastructures", SC26-W, pp. 1588-1599, doi:10.1109/SCW72768.2026.00200 (preprint arXiv:2611.22160).
 - **Status:** dataset
 - **Read:** via `scripts/analyze-rapl-vs-bmc.py` on one day, 2026-03-03, of the `turbostat` and `ipmi_power` tables, checked 2026-12. The node hardware comes from Table VII of arXiv v1.
-- **Establishes:** One second RAPL readings from `turbostat` and BMC node power over IPMI (the sum of the power supplies) in the ORFEO production data center, on Dell servers with Intel Xeon Gold 6126 and 6154 and AMD EPYC 7H12 and 9374F. Averaged per minute, on the 19 nodes whose RAPL power moved by 50 W or more over the day, a change in BMC power is 1.09 to 1.25 times the change in RAPL power on 16 nodes (R² 0.98 or more), 1.33 on one EPYC 9374F (R² 0.77) and 0.54 on one EPYC 7H12, and another EPYC 9374F shows no fit (R² 0.05). RAPL reads 41 to 75 % of the BMC power on the EPYC 9374F nodes, 60 to 79 % on six EPYC 7H12 nodes and 51 to 64 % on the Xeon Gold nodes (5th to 95th percentile of the minutes of each node). On the seventh EPYC 7H12, RAPL reads 112 to 144 % of the BMC power.
+- **Parts read:** RAPL power in `turbostat` and node power in `ipmi_power` on 2026-03-03, their column descriptions, section IV and table VII of the paper.
+- **Not read:** the other days and the other tables of the dataset, and the rest of the paper.
+- **Establishes:** One second RAPL readings from `turbostat` and BMC node power over IPMI in the ORFEO production data center (section IV of the paper), the node power being the sum of the power supplies (column `psu_id` of `ipmi_power`), on Dell servers with Intel Xeon Gold 6126 and 6154 and AMD EPYC 7H12 and 9374F (table VII of the paper). Averaged per minute, on the 19 nodes whose RAPL power moved by 50 W or more over the day, a change in BMC power is 1.09 to 1.25 times the change in RAPL power on 16 nodes (R² 0.98 or more), 1.33 on one EPYC 9374F (R² 0.77) and 0.54 on one EPYC 7H12, and another EPYC 9374F shows no fit (R² 0.05) (computed by `scripts/analyze-rapl-vs-bmc.py` from columns `package_power_watt` and `ram_power_watt` of `turbostat` and `value` of `ipmi_power`). RAPL reads 41 to 75 % of the BMC power on the EPYC 9374F nodes, 60 to 79 % on six EPYC 7H12 nodes and 51 to 64 % on the Xeon Gold nodes (5th to 95th percentile of the minutes of each node, computed by `scripts/analyze-rapl-vs-bmc.py` from the same columns). On the seventh EPYC 7H12, RAPL reads 112 to 144 % of the BMC power (computed by `scripts/analyze-rapl-vs-bmc.py` from the same columns).
 - **Used in Perf Sentinel for:** [LIMITATIONS.md, what software-only attribution covers](LIMITATIONS.md#what-software-only-attribution-covers), [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds), `K_E_RAPL` and `HOST_MEASURED` in `score/uncertainty.rs`.
 - **Does not support:** a wall-meter reference (the BMC is the reference), a measured RAPL on AMD (it is modeled), ARM, the GPU nodes, more than one day.
 
@@ -248,8 +257,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** J. C. McCullough, Y. Agarwal, J. Chandrashekar, S. Kuppuswamy, A. C. Snoeren, R. K. Gupta, "Evaluating the Effectiveness of Model-Based Power Characterization", USENIX ATC 2011. https://www.usenix.org/legacy/event/atc11/tech/final_files/McCullough.pdf
 - **Status:** peer-reviewed conference
-- **Read:** some sections, abstract, introduction, section 6 and figure 9, checked 2026-12.
-- **Establishes:** Calibrated full-system power models reach 1 to 3 % mean relative error on a single core and 2 to 6 % on multicore benchmarks. Subsystem models err by 10 to 14 % on average and up to 150 %. Two identical Core i5-540M parts differ by about 11 %, which "fundamentally bounds" model accuracy.
+- **Read:** some sections, final PDF on the USENIX site, checked 2026-12.
+- **Parts read:** the abstract, sections 1, 6, 7 and 8, and figures 3 to 9.
+- **Not read:** sections 2 to 5 (related work, power characterization, power modeling, evaluation setup).
+- **Establishes:** Calibrated full-system power models reach 1 to 3 % mean relative error on a single core and 2 to 6 % on multicore benchmarks (section 1, p. 2, figures 3 and 6). On multicore benchmarks, models of a subsystem such as the CPU err by 10 to 14 % on average and up to 150 % (section 1, p. 2, figure 7, p. 11). Two identical Core i5-540M parts differ by about 11 % in CPU power (section 7.1, p. 12, figure 9), which "fundamentally bounds" model accuracy (section 1, p. 2).
 - **Used in Perf Sentinel for:** `K_E_RAPL`, `K_E_CLOUD_SPECPOWER` and `HOST_MODELED` in `score/uncertainty.rs`, [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19).
 - **Does not support:** a factor for uncalibrated SPECpower curves on cloud hosts, a per-request figure.
 
@@ -258,7 +269,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** Y. Moawad, K. West, V. Bountris, P. Thamm, Y. Elkhatib, L. Thamsen, "How Accurately Can the Energy Use of Spark Applications Be Estimated Based on Resource Utilisation?", 2026. arXiv:2608.09359
 - **Status:** preprint, not peer-reviewed
 - **Read:** full text of arXiv v1, checked 2026-12.
-- **Establishes:** Against RAPL package and DRAM energy for Spark on Kubernetes, linear utilisation models underestimate package energy by 16 to 30 % with standard deviations of 10 to 16 points. The Cloud Carbon Footprint memory coefficient errs by about -1.5 % on AWS bare metal and +55 % on an on-premises cluster.
+- **Establishes:** Against RAPL package and DRAM energy for Spark on Kubernetes (section 3.5, p. 4), linear utilisation models calibrated with the Kubernetes services running underestimate package energy by 16 to 30 % with standard deviations of 11 to 16 points (table 2, p. 6). The Cloud Carbon Footprint memory coefficient errs by about -1.5 % on AWS bare metal and +55 % on an on-premises cluster (table 3, p. 7).
 - **Used in Perf Sentinel for:** `K_E_IO_PROXY`, `K_E_CLOUD_SPECPOWER` and `HOST_MODELED` in `score/uncertainty.rs`, [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds).
 - **Does not support:** an error against wall power (the reference is RAPL), a coefficient per I/O operation.
 
@@ -957,3 +968,9 @@ Errors in Perf Sentinel's citations or figures, found and corrected.
 | v0.50.2 (2026-12-03), then 0.51.0 | Khan et al. 2018 cited for a "reliable energy source", its 1.7 to 4.3 % read as the accuracy of RAPL | Scope stated: the figure is the error of a regression against IPMI power, and r = 0.99 comes from one workstation | `48442eda`, then `6ca35c92` |
 | 0.51.0 (2026-12-06) | A fixed x2 bracket around every carbon figure | Bounds derived term by term | `5054561b` |
 | 2026-12-16 | Package-only RAPL readers (Kepler active power, Alumet, Scaphandre) said to leave the node's idle power out, their avoidable share close to the marginal one | They leave out the package energy of idle CPU time, each busy second carries a slice of the package's idle power, and the share sits below the marginal saving at low load and above it at high load | `09d17365` |
+| 2026-12-28 | Hackenberg et al. 2015 said to fit AC power with R > 0.9998 | The paper gives R² > 0.9998 (section IV, footnote 2) | after v0.58.2 |
+| 2026-12-28 | Raffin and Trystram 2025 said not to re-measure RAPL against a wattmeter | They do not assess its accuracy again, but they use a wattmeter on laptops to find what the psys domain covers | after v0.58.2 |
+| 2026-12-28 | Pijnacker et al. 2025 said to judge Kepler's per-container errors "fundamental" | They write that the errors "appear to be fundamental" | after v0.58.2 |
+| 2026-12-28 | The two experiments of the CNCF post on Kepler said to be run by contributors from organizations involved in the project | The post says that contributors to the project led them, from CERN and Red Hat, and nothing on the role of these organizations | after v0.58.2 |
+| 2026-12-28 | The 10 to 14 % error of McCullough et al. 2011 given for subsystem models in general | It is the error on multicore benchmarks. On a single core, the CPU models err by 2 to 6 % | after v0.58.2 |
+| 2026-12-28 | Standard deviations of 10 to 16 points for the package error in Moawad et al. 2026, with no word on the calibration | 11 to 16 points (10.56 to 16.12 in table 2), for models calibrated with the Kubernetes services running | after v0.58.2 |
