@@ -1753,18 +1753,20 @@ fn counts_as_source(correlator: &mut CrossTraceCorrelator, event: u64, ingest: u
 fn counted_sources_stay_a_lag_apart_in_any_arrival_order() {
     let mut rng = 20_261_228_u64;
     let mut below = |n: u64| splitmix64(&mut rng) % n;
-    for lag in [1_000, 5_000, 20_000].repeat(60) {
+    // Lateness up to the skew, then up to three times the skew.
+    let cases = [1, 3].map(|late| [1_000, 5_000, 20_000].map(|lag| (lag, late)));
+    for (lag, late) in cases.concat().repeat(60) {
         let config = CorrelationConfig {
             lag_threshold_ms: lag,
             ..Default::default()
         };
         let skew = config.ingest_skew_ms;
         let mut correlator = CrossTraceCorrelator::new(config);
-        // 1 finding/s on average over 2 min, each up to the skew late.
+        // 1 finding/s on average over 2 min.
         let mut arrivals: Vec<(u64, u64)> = (0..120)
             .map(|_| {
                 let event = T0 + below(120) * 1_000 + below(2) * 500;
-                (event + below(skew + 1), event)
+                (event + below(late * skew + 1), event)
             })
             .collect();
         arrivals.sort_unstable();
@@ -1778,8 +1780,8 @@ fn counted_sources_stay_a_lag_apart_in_any_arrival_order() {
             sources.windows(2).all(|w| w[1] - w[0] >= lag),
             "sources under one lag apart: {sources:?}"
         );
-        // Nor is a finding dropped that no counted source covers.
-        for (_, event) in arrivals {
+        // Within the skew, no finding is dropped that no source covers.
+        for (_, event) in arrivals.into_iter().filter(|_| late == 1) {
             assert!(
                 sources.iter().any(|s| s.abs_diff(event) < lag),
                 "+{} ms is covered by no source",
@@ -1805,6 +1807,65 @@ fn a_finding_too_late_to_be_compared_is_not_a_source() {
     assert!(!counts_as_source(&mut correlator, T0 + 104_999, gone));
     assert!(!counts_as_source(&mut correlator, T0 + 80_000, gone));
     assert!(counts_as_source(&mut correlator, T0 + 105_000, gone));
+}
+
+#[test]
+fn one_stamp_ahead_of_the_clock_escapes_the_comparison_after_the_horizon() {
+    let mut correlator = declustering_correlator();
+    let ahead = T0 + 40_000;
+    assert!(counts_as_source(&mut correlator, ahead, T0));
+    // Still on the horizon: compared.
+    assert!(!counts_as_source(
+        &mut correlator,
+        ahead + 1_000,
+        T0 + 65_000
+    ));
+    // Forgotten without a trace, so an on-time finding 1 s away counts too.
+    assert!(counts_as_source(
+        &mut correlator,
+        ahead + 1_000,
+        T0 + 81_000
+    ));
+}
+
+#[test]
+fn a_clock_stepping_back_keeps_known_endpoints_counting() {
+    let mut correlator = declustering_correlator();
+    for t in [190_000, 200_000] {
+        assert!(counts_as_source(&mut correlator, T0 + t, T0 + t));
+    }
+    // Daemon and emitters step back 100 s, over the 65 s horizon, and time
+    // runs again over the counted sources.
+    let counted: Vec<u64> = (100..=300)
+        .step_by(5)
+        .map(|s| s * 1_000)
+        .filter(|&t| counts_as_source(&mut correlator, T0 + t, T0 + t))
+        .collect();
+    let expected: Vec<u64> = (100..=300)
+        .step_by(5)
+        .map(|s| s * 1_000)
+        .filter(|t| ![190_000, 200_000].contains(t))
+        .collect();
+    assert_eq!(counted, expected);
+}
+
+#[test]
+fn an_idle_endpoint_drops_its_recent_sources_on_a_grid_step() {
+    let mut correlator = declustering_correlator();
+    for i in 0..100 {
+        // Stamps far apart in the future: each finding is a source.
+        let ahead = T0 + 86_400_000 + i * 10_000;
+        assert!(counts_as_source(&mut correlator, ahead, T0 + i));
+    }
+    let b = make_finding("svc-b", FindingType::RedundantSql, "tpl");
+    let half_window = correlator.half_window_ms;
+    let _ = ingest_at(&mut correlator, &[b], T0 + half_window);
+    let (_, idle) = correlator
+        .endpoints
+        .iter()
+        .find(|(ep, _)| ep.service == "svc-a")
+        .expect("svc-a still counts in the span");
+    assert_eq!(idle.recent_sources.capacity(), 0);
 }
 
 #[test]

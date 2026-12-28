@@ -337,8 +337,8 @@ struct EndpointCounts {
     /// `(event, ingest)` times of the sources counted within the pairing
     /// horizon, in arrival order. The daemon hands over each tick sorted by
     /// trace id, so the latest source alone would let a burst count twice.
-    /// Never more than the endpoint's findings on that horizon, about 26 at
-    /// the default lag and skew.
+    /// About 26 at the default lag and skew. An idle endpoint keeps them
+    /// until the next grid step.
     recent_sources: VecDeque<(u64, u64)>,
     /// Event times before this may be under one lag from a source that left
     /// `recent_sources`.
@@ -348,7 +348,7 @@ struct EndpointCounts {
 impl EndpointCounts {
     /// Count one occurrence at `event_ms` in `stratum`, and return whether
     /// it is a new source, at least one lag from every other in any arrival
-    /// order.
+    /// order. A stamp ahead of the clock is only compared on the horizon.
     fn record(
         &mut self,
         stratum: u64,
@@ -374,11 +374,10 @@ impl EndpointCounts {
         true
     }
 
-    /// Drop the sources that left the pairing horizon. `abs_diff` also drops
-    /// them after the daemon clock steps back.
+    /// Drop the sources that left the pairing horizon.
     fn forget_sources(&mut self, now_ms: u64, config: &CorrelationConfig) {
         while let Some(&(source_ms, ingest_ms)) = self.recent_sources.front()
-            && now_ms.abs_diff(ingest_ms) > config.reach_ms()
+            && ingest_ms.saturating_add(config.reach_ms()) < now_ms
         {
             self.recent_sources.pop_front();
             // A stamp from the future would refuse every on-time finding.
@@ -644,7 +643,7 @@ impl CrossTraceCorrelator {
             // Pairing keeps the raw event time. Counting clamps a future stamp to
             // ingest time: a clock let past it would start the span after on-time findings.
             let count_ms = event_ms.min(now_ms);
-            self.advance_event_clock(count_ms);
+            self.advance_event_clock(count_ms, now_ms);
             let (endpoint, is_source) = self.intern(finding, event_ms, count_ms, now_ms);
             let mut incoming = FindingOccurrence {
                 endpoint,
@@ -673,10 +672,10 @@ impl CrossTraceCorrelator {
     }
 
     /// Move the event clock to `count_ms` if later, and prune on a grid step.
-    fn advance_event_clock(&mut self, count_ms: u64) {
+    fn advance_event_clock(&mut self, count_ms: u64, now_ms: u64) {
         self.event_now_ms = self.event_now_ms.max(count_ms);
         self.now_idx = self.event_now_ms / self.half_window_ms;
-        self.prune_endpoints();
+        self.prune_endpoints(now_ms);
     }
 
     /// First stratum of K's span, the two half-window buckets ending at `now_idx`.
@@ -738,7 +737,7 @@ impl CrossTraceCorrelator {
 
     /// Drop strata before K's span, then endpoints with none left and no
     /// pair or horizon occurrence pinning them. Runs once per grid step.
-    fn prune_endpoints(&mut self) {
+    fn prune_endpoints(&mut self, now_ms: u64) {
         if self.now_idx == self.pruned_idx {
             return;
         }
@@ -747,6 +746,8 @@ impl CrossTraceCorrelator {
         self.endpoints.retain(|ep, counts| {
             counts.occurrences.drop_before(first);
             counts.sources.drop_before(first);
+            counts.forget_sources(now_ms, &self.config);
+            counts.recent_sources.shrink_to_fit();
             // Every source is also an occurrence of its stratum.
             !counts.occurrences.is_empty() || Arc::strong_count(ep) > 1
         });
