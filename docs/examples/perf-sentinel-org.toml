@@ -66,7 +66,8 @@ cloud_regions = ["eu-west-3"]
 # `electricity_maps` (real-time API), `rte_eco2mix`, `neso`, `fingrid`,
 # `energinet`, `ree_esios`, `open_electricity`, `mavir` or `em6` (free
 # real-time feeds of the French, British, Finnish, Danish, Spanish,
-# Australian, Hungarian and New Zealand grid operators, direct emissions),
+# Australian, Hungarian and New Zealand grid operators, direct emissions,
+# except that MAVIR's export does not say whether its figure is direct),
 # `static_tables` (embedded annual averages), or `mixed`.
 carbon_intensity_source = "electricity_maps"
 # Version of the embedded SPECpower table that produced the cloud CPU%

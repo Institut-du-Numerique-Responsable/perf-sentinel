@@ -431,8 +431,8 @@ pub enum RealTimeProvider {
     /// Open Electricity (Australia, NEM regions and WEM): direct emissions
     /// of regional generation, from per-technology emissions and energy.
     OpenElectricity,
-    /// MAVIR (Hungary): direct emissions of domestic power plants per
-    /// gross domestic generation.
+    /// MAVIR (Hungary): greenhouse gas emissions per gross domestic
+    /// generation. The export does not say whether they are direct.
     Mavir,
     /// em6 (New Zealand): direct emissions of grid-connected generation.
     Em6,

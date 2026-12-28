@@ -698,7 +698,8 @@ max_tracked_pairs = 10000  # default 10000, memory ceiling for the table
 # --- Carbon: grid operator open data (opt-in, free, daemon only) ------------
 # Real-time intensity published by grid operators themselves, for the regions
 # on their grid. All of them count direct emissions, lifecycle excluded, so they
-# read lower than an Electricity Maps lifecycle figure. Electricity Maps wins
+# read lower than an Electricity Maps lifecycle figure, except that MAVIR's
+# export does not say whether its figure is direct. Electricity Maps wins
 # for any region both cover, and a region belongs to one feed only. Model tag
 # `grid_operator_api` when no region uses Electricity Maps; each region row
 # names its feed in `intensity_provider`.
@@ -766,8 +767,9 @@ max_tracked_pairs = 10000  # default 10000, memory ceiling for the table
 # region_map = { "ap-southeast-2" = "AU-NSW", "ap-southeast-4" = "AU-VIC" }   # no default, AU-NSW, AU-QLD, AU-SA, AU-TAS, AU-VIC or AU-WA
 # api_key = "your-open-electricity-key"            # no default, optional, prefer PERF_SENTINEL_OPEN_ELECTRICITY_API_KEY
 #
-# MAVIR, Hungary: CO2 of domestic power plants per gross domestic generation,
-# every quarter hour, from the export of its public real-time data (no key).
+# MAVIR, Hungary: greenhouse gas emissions per gross domestic generation, every
+# quarter hour, from the export of its public real-time data (no key). The
+# export does not say whether they are direct.
 # The legal notice lets its information be used within the law and reserves
 # other uses.
 # [green.mavir]

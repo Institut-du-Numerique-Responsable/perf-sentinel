@@ -1,7 +1,8 @@
-//! MAVIR (Hungary): ratio of CO2 emitted by domestic power plants to gross
-//! domestic generation, per quarter hour, from the export of chart 1000687
-//! on the public real-time data warehouse. No key. The export only exists
-//! as XLSX, read here with a minimal ZIP reader.
+//! MAVIR (Hungary): ratio of greenhouse gas emissions to gross domestic
+//! generation, per quarter hour, from the export of chart 1000687 on the
+//! public real-time data warehouse, which does not say whether they are
+//! direct. No key. The export only exists as XLSX, read here with a minimal
+//! ZIP reader.
 
 use std::io::Read;
 
