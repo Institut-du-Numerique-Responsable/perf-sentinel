@@ -744,7 +744,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** D. Tsirogiannis, S. Harizopoulos, M. A. Shah, "Analyzing the energy efficiency of a database server", ACM SIGMOD 2010, pp. 231-242. doi:10.1145/1807167.1807194
 - **Status:** peer-reviewed conference
 - **Read:** full text, the [copy hosted by the University of Antwerp](https://adrem.uantwerpen.be/sites/default/files/energy_sigmod10.pdf), checked 2026-12.
-- **Establishes:** On one 8-core server of 2009 running analytic workloads, the CPU power of different database operators at the same CPU utilization differs by as much as 60%, and idle power is about half of peak power. With whole-system power, the highest performing configuration is also the most energy-efficient in almost all cases, and the exceptions gain less than 10%.
+- **Establishes:** On one 8-core server of 2009 (sections 2 and 3) running analytic workloads (section 1.3), the CPU power of different database operators at the same CPU utilization can differ by as much as 60% (abstract), and idle power is about half of peak power (section 1.1). With whole-system power (section 5.1), the highest performing configuration is also the most energy-efficient in almost all cases, and the exceptions gain less than 10% (section 1).
 - **Used in Perf Sentinel for:** the premise that operation classes differ in cost and the caveat on count-based ratios, [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [LIMITATIONS.md, per-operation energy coefficients](LIMITATIONS.md#per-operation-energy-coefficients), [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
 - **Does not support:** the SQL verb weights (the paper runs read queries only and compares no SQL verbs), a per-query energy figure, a conclusion on OLTP workloads (the authors say their results do not directly apply).
 
@@ -752,8 +752,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** Z. Xu, Y.-C. Tu, X. Wang, "Exploring power-performance tradeoffs in database systems", IEEE ICDE 2010, pp. 485-496. doi:10.1109/ICDE.2010.5447840
 - **Status:** peer-reviewed conference
-- **Read:** abstract only, through the IEEE Xplore record as indexed by a search engine (the Xplore page did not render), checked 2026-12.
-- **Establishes:** The paper tests how much power a relational database server can save when the query optimizer accounts for the power cost of query plans, trading power against performance.
+- **Read:** full text of the [author copy at the University of South Florida](https://cse.usf.edu/~tuy/pub/ICDE10.pdf), a file of June 2009, checked 2026-12.
+- **Not read:** the version published by IEEE.
+- **Establishes:** The paper tests how much power a relational database server can save when the query optimizer accounts for the power cost of query plans, trading power against performance (abstract).
 - **Used in Perf Sentinel for:** [LIMITATIONS.md, per-operation energy coefficients](LIMITATIONS.md#per-operation-energy-coefficients), [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
 - **Does not support:** a cost per SQL verb or per operation class.
 
@@ -761,8 +762,9 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** H. S. Lella, R. Chattaraj, S. Chimalakonda, M. Kurra, "Towards Comprehending Energy Consumption of Database Management Systems - A Tool and Empirical Study", EASE 2024, pp. 272-281. doi:10.1145/3661167.3661174 (preprint arXiv:2311.08961, "DBJoules").
 - **Status:** peer-reviewed conference
-- **Read:** full text of the preprint (arXiv v1), checked 2026-12. The EASE version was not read.
-- **Establishes:** In the preprint, DBJoules estimates CPU energy as TDP x CPU utilization x time from psutil readings, plus RAM energy at 0.375 W/GB, and runs on Windows only.
+- **Read:** full text of the preprint (arXiv v1), checked 2026-12.
+- **Not read:** the EASE version.
+- **Establishes:** In the preprint, DBJoules estimates CPU energy as TDP x CPU utilization x time from psutil readings (section III, equation 1), plus RAM energy at 0.375 W/GB (section III, equation 2), and runs on Windows only (section V).
 - **Used in Perf Sentinel for:** [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
 - **Does not support:** a metered cost per SQL verb.
 
@@ -771,7 +773,7 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 - **Citation:** P. Sehgal, V. Tarasov, E. Zadok, "Evaluating Performance and Energy in File System Server Workloads", USENIX FAST 2010, pp. 253-266. https://static.usenix.org/events/fast10/tech/full_papers/sehgal.pdf
 - **Status:** peer-reviewed conference
 - **Read:** full text, checked 2026-12.
-- **Establishes:** Measured with an in-line WattsUP power meter, on the Filebench Web workload Ext2 peaked at 8,160 operations per second at an average 239 W, while XFS peaked at 70,992 operations per second "with only 29% more power consumption" (section 5.1).
+- **Establishes:** Measured with an in-line WattsUP power meter (section 3.1), on the Filebench Web workload Ext2 peaked at 8,160 operations per second at an average 239 W, while XFS peaked at 70,992 operations per second "with only 29% more power consumption" (section 5.1).
 - **Used in Perf Sentinel for:** the argument that energy per operation is dominated by fixed power and the software stack, [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
 - **Does not support:** a per-operation energy coefficient.
 
@@ -779,8 +781,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** G. Kp, G. Pierre, R. Rouvoy, "Energy-Efficient Right-Sizing of Kafka-like Message Brokers for IoT Workloads", ACM/SPEC ICPE 2026, pp. 208-217. doi:10.1145/3777884.3797015
 - **Status:** peer-reviewed conference
-- **Read:** abstract only, through the HAL record, checked 2026-12. The full text could not be read (HAL access check).
-- **Establishes:** An experimental study of Kafka and Redpanda on HDD, SATA SSD and NVMe hardware finds that storage technology is the primary determinant of throughput and that "the two brokers exhibit distinct energy proportionality properties".
+- **Read:** abstract only, through the HAL record hal-05512966 (public API of HAL), checked 2026-12.
+- **Parts read:** the abstract.
+- **Not read:** the paper itself (its HAL and ACM pages block automated access).
+- **Establishes:** An experimental study of Kafka and Redpanda on HDD, SATA SSD and NVMe hardware finds that storage technology is the primary determinant of throughput and that "the two brokers exhibit distinct energy proportionality properties" (abstract).
 - **Used in Perf Sentinel for:** why the messaging coefficient asserts nothing, [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
 - **Does not support:** a per-publish energy coefficient.
 
@@ -788,8 +792,10 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** J. Ruch, *Towards Greener Software: Measuring Performance and Energy Efficiency of Enterprise Applications*, MSE project thesis, OST Eastern Switzerland University of Applied Sciences, 2025, advisor O. Zimmermann.
 - **Status:** thesis
-- **Read:** abstract only, through the OST project thesis summary, checked 2026-12.
-- **Establishes:** Performance and energy consumption of the two Java and Spring Boot applications measured depend strongly on hardware, operating system and implementation details, while "the relative distribution of energy consumption is comparable across different test environments and enterprise applications".
+- **Read:** some sections, the [thesis PDF in the OST repository](https://orix.ost.ch/bitstreams/91a83306-b70f-48d8-b77d-057eb3257b08/download), checked 2026-12.
+- **Parts read:** the abstract, chapters 1, 5 and 6, and the text of chapter 4 (measurement results).
+- **Not read:** chapters 2 and 3 (background, measurement design), the figures and tables of chapter 4, the appendices.
+- **Establishes:** Performance and energy consumption of the two Java and Spring Boot applications measured depend strongly on hardware, operating system and implementation details, while "the relative distribution of energy consumption is comparable across different test environments and enterprise applications" (abstract, p. 3).
 - **Used in Perf Sentinel for:** ranking by relative figures rather than absolute wattage, [METHODOLOGY.md, academic grounding](METHODOLOGY.md#academic-grounding).
 - **Does not support:** generalization beyond the applications measured.
 

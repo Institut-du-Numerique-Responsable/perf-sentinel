@@ -752,7 +752,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** D. Tsirogiannis, S. Harizopoulos, M. A. Shah, "Analyzing the energy efficiency of a database server", ACM SIGMOD 2010, p. 231-242. doi:10.1145/1807167.1807194
 - **Statut :** conférence à comité de lecture
 - **Lecture :** texte intégral, la [copie hébergée par l'université d'Anvers](https://adrem.uantwerpen.be/sites/default/files/energy_sigmod10.pdf), vérifié en 2026-12.
-- **Établit :** Sur un serveur de 2009 à 8 cœurs exécutant des charges analytiques, la puissance CPU de différents opérateurs de base de données à utilisation CPU égale varie jusqu'à 60 %, et la puissance au repos représente environ la moitié de la puissance de pointe. En puissance du système entier, la configuration la plus performante est aussi la plus efficace en énergie dans presque tous les cas, et les exceptions gagnent moins de 10 %.
+- **Établit :** Sur un serveur de 2009 à 8 cœurs (sections 2 et 3) exécutant des charges analytiques (section 1.3), la puissance CPU de différents opérateurs de base de données à utilisation CPU égale peut varier jusqu'à 60 % (résumé), et la puissance au repos représente environ la moitié de la puissance de pointe (section 1.1). En puissance du système entier (section 5.1), la configuration la plus performante est aussi la plus efficace en énergie dans presque tous les cas, et les exceptions gagnent moins de 10 % (section 1).
 - **Utilisée dans Perf Sentinel pour :** l'idée que les familles d'opérations n'ont pas le même coût et la réserve sur les ratios par comptage, [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas), [LIMITATIONS-FR.md, coefficients énergétiques par opération](LIMITATIONS-FR.md#coefficients-énergétiques-par-opération), [design 05, coefficients énergétiques par opération](design/05-GREENOPS-AND-CARBON-FR.md#coefficients-énergétiques-par-opération).
 - **Ne soutient pas :** les poids par verbe SQL (l'article n'exécute que des requêtes de lecture et ne compare aucun verbe SQL), un chiffre d'énergie par requête, une conclusion sur les charges OLTP (les auteurs disent que leurs résultats ne s'y appliquent pas directement).
 
@@ -760,8 +760,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** Z. Xu, Y.-C. Tu, X. Wang, "Exploring power-performance tradeoffs in database systems", IEEE ICDE 2010, p. 485-496. doi:10.1109/ICDE.2010.5447840
 - **Statut :** conférence à comité de lecture
-- **Lecture :** résumé seulement, par la notice IEEE Xplore telle qu'indexée par un moteur de recherche (la page Xplore ne s'est pas affichée), vérifié en 2026-12.
-- **Établit :** L'article teste la puissance qu'un serveur de base de données relationnelle peut économiser quand l'optimiseur de requêtes tient compte du coût en puissance des plans, en arbitrant entre puissance et performance.
+- **Lecture :** texte intégral de la [copie d'auteur à l'université de Floride du Sud](https://cse.usf.edu/~tuy/pub/ICDE10.pdf), un fichier de juin 2009, vérifié en 2026-12.
+- **Non lu :** la version publiée par l'IEEE.
+- **Établit :** L'article teste la puissance qu'un serveur de base de données relationnelle peut économiser quand l'optimiseur de requêtes tient compte du coût en puissance des plans, en arbitrant entre puissance et performance (résumé).
 - **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, coefficients énergétiques par opération](LIMITATIONS-FR.md#coefficients-énergétiques-par-opération), [design 05, coefficients énergétiques par opération](design/05-GREENOPS-AND-CARBON-FR.md#coefficients-énergétiques-par-opération).
 - **Ne soutient pas :** un coût par verbe SQL ou par famille d'opérations.
 
@@ -769,8 +770,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** H. S. Lella, R. Chattaraj, S. Chimalakonda, M. Kurra, "Towards Comprehending Energy Consumption of Database Management Systems - A Tool and Empirical Study", EASE 2024, p. 272-281. doi:10.1145/3661167.3661174 (prépublication arXiv:2311.08961, « DBJoules »).
 - **Statut :** conférence à comité de lecture
-- **Lecture :** texte intégral de la prépublication (v1 arXiv), vérifié en 2026-12. La version EASE n'a pas été lue.
-- **Établit :** Dans la prépublication, DBJoules estime l'énergie CPU comme TDP x utilisation CPU x durée à partir des lectures de psutil, plus une énergie de la RAM à 0,375 W/Go, et ne fonctionne que sous Windows.
+- **Lecture :** texte intégral de la prépublication (v1 arXiv), vérifié en 2026-12.
+- **Non lu :** la version EASE.
+- **Établit :** Dans la prépublication, DBJoules estime l'énergie CPU comme TDP x utilisation CPU x durée à partir des lectures de psutil (section III, équation 1), plus une énergie de la RAM à 0,375 W/Go (section III, équation 2), et ne fonctionne que sous Windows (section V).
 - **Utilisée dans Perf Sentinel pour :** [design 05, coefficients énergétiques par opération](design/05-GREENOPS-AND-CARBON-FR.md#coefficients-énergétiques-par-opération).
 - **Ne soutient pas :** un coût mesuré par verbe SQL.
 
@@ -779,7 +781,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** P. Sehgal, V. Tarasov, E. Zadok, "Evaluating Performance and Energy in File System Server Workloads", USENIX FAST 2010, p. 253-266. https://static.usenix.org/events/fast10/tech/full_papers/sehgal.pdf
 - **Statut :** conférence à comité de lecture
 - **Lecture :** texte intégral, vérifié en 2026-12.
-- **Établit :** Mesuré avec un wattmètre WattsUP en ligne, sur la charge Filebench Web, Ext2 plafonnait à 8 160 opérations par seconde pour 239 W en moyenne, tandis que XFS atteignait 70 992 opérations par seconde « with only 29% more power consumption » (section 5.1).
+- **Établit :** Mesuré avec un wattmètre WattsUP en ligne (section 3.1), sur la charge Filebench Web, Ext2 plafonnait à 8 160 opérations par seconde pour 239 W en moyenne, tandis que XFS atteignait 70 992 opérations par seconde « with only 29% more power consumption » (section 5.1).
 - **Utilisée dans Perf Sentinel pour :** l'argument selon lequel l'énergie par opération est dominée par la puissance fixe et la pile logicielle, [design 05, coefficients énergétiques par opération](design/05-GREENOPS-AND-CARBON-FR.md#coefficients-énergétiques-par-opération).
 - **Ne soutient pas :** un coefficient d'énergie par opération.
 
@@ -787,8 +789,10 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** G. Kp, G. Pierre, R. Rouvoy, "Energy-Efficient Right-Sizing of Kafka-like Message Brokers for IoT Workloads", ACM/SPEC ICPE 2026, p. 208-217. doi:10.1145/3777884.3797015
 - **Statut :** conférence à comité de lecture
-- **Lecture :** résumé seulement, par la notice HAL, vérifié en 2026-12. Le texte intégral n'a pas pu être lu (contrôle d'accès de HAL).
-- **Établit :** Une étude expérimentale de Kafka et Redpanda sur HDD, SSD SATA et NVMe trouve que la technologie de stockage détermine d'abord le débit et que « the two brokers exhibit distinct energy proportionality properties ».
+- **Lecture :** résumé seulement, par la notice HAL hal-05512966 (API publique de HAL), vérifié en 2026-12.
+- **Parties lues :** le résumé.
+- **Non lu :** l'article lui-même (ses pages HAL et ACM bloquent les accès automatisés).
+- **Établit :** Une étude expérimentale de Kafka et Redpanda sur HDD, SSD SATA et NVMe trouve que la technologie de stockage détermine d'abord le débit et que « the two brokers exhibit distinct energy proportionality properties » (résumé).
 - **Utilisée dans Perf Sentinel pour :** la raison pour laquelle le coefficient de la messagerie n'affirme rien, [design 05, coefficients énergétiques par opération](design/05-GREENOPS-AND-CARBON-FR.md#coefficients-énergétiques-par-opération).
 - **Ne soutient pas :** un coefficient d'énergie par publication.
 
@@ -796,8 +800,10 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** J. Ruch, *Towards Greener Software: Measuring Performance and Energy Efficiency of Enterprise Applications*, projet de master MSE, OST Eastern Switzerland University of Applied Sciences, 2025, encadré par O. Zimmermann.
 - **Statut :** mémoire ou thèse
-- **Lecture :** résumé seulement, par la fiche de projet de l'OST, vérifié en 2026-12.
-- **Établit :** La performance et la consommation des deux applications Java et Spring Boot mesurées dépendent fortement du matériel, du système d'exploitation et des détails d'implémentation, tandis que « the relative distribution of energy consumption is comparable across different test environments and enterprise applications ».
+- **Lecture :** quelques sections, le [PDF du mémoire dans le dépôt de l'OST](https://orix.ost.ch/bitstreams/91a83306-b70f-48d8-b77d-057eb3257b08/download), vérifié en 2026-12.
+- **Parties lues :** le résumé, les chapitres 1, 5 et 6, et le texte du chapitre 4 (résultats des mesures).
+- **Non lu :** les chapitres 2 et 3 (contexte, conception des mesures), les figures et tableaux du chapitre 4, les annexes.
+- **Établit :** La performance et la consommation des deux applications Java et Spring Boot mesurées dépendent fortement du matériel, du système d'exploitation et des détails d'implémentation, tandis que « the relative distribution of energy consumption is comparable across different test environments and enterprise applications » (résumé, p. 3).
 - **Utilisée dans Perf Sentinel pour :** classer par chiffres relatifs plutôt que par puissance absolue, [METHODOLOGY-FR.md, ancrage dans la littérature](METHODOLOGY-FR.md#ancrage-dans-la-littérature).
 - **Ne soutient pas :** une généralisation au-delà des applications mesurées.
 
