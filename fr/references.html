@@ -7,7 +7,8 @@
   [data-ps-root] :is(a,button,summary,[tabindex],input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   [data-skip]{position:absolute;left:12px;top:-60px;z-index:60;padding:10px 16px;border-radius:8px;background:var(--surface);color:var(--text);font-size:15px;font-weight:600;text-decoration:none;border:1px solid var(--border)}
   [data-skip]:focus{top:12px}
-  [data-ps-root][data-persona="tech"] [data-band~="tech"],[data-ps-root][data-persona="rse"] [data-band~="rse"],[data-ps-root][data-persona="exec"] [data-band~="biz"],[data-ps-root][data-persona="legal"] [data-band~="biz"],[data-ps-root][data-persona="proc"] [data-band~="biz"]{background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax);padding-block:var(--rh-band)}
+  /* Tech: the comparison takes the band over while the measurement zone, its banded neighbour, is left out. */
+  [data-ps-root][data-persona="tech"] [data-band~="tech"],[data-ps-root][data-persona="rse"] [data-band~="rse"],[data-ps-root][data-persona="exec"] [data-band~="biz"],[data-ps-root][data-persona="legal"] [data-band~="biz"],[data-ps-root][data-persona="proc"] [data-band~="biz"],[data-ps-root][data-persona="tech"] #mesure[data-depth="ess"] + #comparatif{background:var(--band);box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax);padding-block:var(--rh-band)}
   /* Vertical rhythm by role: tight inside the evaluation chapter, default between sections, a large break before GreenOps and the CTA */
   [data-ps-root]{--rh-1:clamp(32px,3vw,40px);--rh-2:clamp(48px,5vw,64px);--rh-3:clamp(80px,8vw,112px);--rh-band:clamp(40px,4vw,56px)}
   main>section:not([data-screen-label="Hero"]){margin-top:var(--rh-gap,var(--rh-2))}
