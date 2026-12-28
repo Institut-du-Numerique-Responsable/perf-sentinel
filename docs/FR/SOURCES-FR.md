@@ -279,8 +279,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** C. Perdigão Batista, D. Conan, S. Chabridon, "Spanergy: Energy-Aware Distributed Tracing for Microservices", IEEE CCGrid 2026, p. 276-286. doi:10.1109/CCGrid68966.2026.00036 (prépublication arXiv:2607.24902).
 - **Statut :** conférence à comité de lecture
-- **Lecture :** texte intégral de la v1 arXiv, vérifié en 2026-12. La version CCGrid n'a pas été lue.
-- **Établit :** Spanergy attribue aux spans d'une trace la puissance mesurée de chaque microservice. Sa validation vérifie la conservation de l'énergie, pas un compteur indépendant par requête, et les signaux de sa matrice de corrélation corrèlent avec le wattmètre à r = 0,32 à 0,61 (section V-F). L'activation du tracing OpenTelemetry a « increased total experiment energy by 59.1% » (surcoût relatif de 0,591, IC à 95 % de 0,567 à 0,616, section V-F), sur l'OpenTelemetry Demo sous une charge Locust fixe de 6 410 requêtes, chaque trace étant gardée (« this study does not apply any sampling », section V-G), et l'énergie prise comme la puissance CPU par processus issue de RAPL via Scaphandre.
+- **Lecture :** texte intégral de la v1 arXiv, vérifié en 2026-12.
+- **Non lu :** la version CCGrid.
+- **Établit :** Spanergy attribue aux spans d'une trace la puissance mesurée de chaque microservice (section IV-B). Sa validation vérifie la conservation de l'énergie (section V-D), pas un compteur indépendant par requête (texte entier), et sur une exécution représentative les signaux de sa matrice de corrélation corrèlent avec le wattmètre à r = 0,32 à 0,61 (section V-F, figure 7). L'activation du tracing OpenTelemetry a « increased total experiment energy by 59.1% » (résumé), soit un surcoût relatif de 0,591 (IC à 95 % de 0,567 à 0,616, section V-F), sur l'OpenTelemetry Demo sous une charge Locust fixe de 6 410 requêtes (section V-A), chaque trace étant gardée (« this study does not apply any sampling », section V-G) et l'énergie prise comme la puissance CPU par processus issue de RAPL via Scaphandre (section V-C).
 - **Utilisée dans Perf Sentinel pour :** `K_E_IO_PROXY` dans `score/uncertainty.rs`, [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone), [LIMITATIONS-FR.md, surcoût du traçage](LIMITATIONS-FR.md#surcoût-du-traçage).
 - **Ne soutient pas :** un coefficient d'énergie par opération ni son erreur, un surcoût du traçage avec échantillonnage ou pour un hôte entier.
 
@@ -288,8 +289,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** G. Fieni, R. Rouvoy, L. Seinturier, "SmartWatts: Self-Calibrating Software-Defined Power Meter for Containers", IEEE/ACM CCGrid 2020, p. 479-488. doi:10.1109/CCGrid49817.2020.00-45 (prépublication arXiv:2001.02505).
 - **Statut :** conférence à comité de lecture
-- **Lecture :** texte intégral de la v1 arXiv, vérifié en 2026-12. La version CCGrid n'a pas été lue.
-- **Établit :** SmartWatts estime la puissance « at the granularity of processes, containers and virtual machines » avec « less than 3.5 % of error on average, at a frequency of 2 Hz ». La référence est RAPL : « The first line (rapl) refers to the ground truth power measurements we sample for the PKG and the DRAM ». La confiance de chaque conteneur s'obtient « by scaling down the observed global error ».
+- **Lecture :** texte intégral de la v1 arXiv, vérifié en 2026-12.
+- **Non lu :** la version CCGrid.
+- **Établit :** Les auteurs écrivent que SmartWatts « can ensure accurate real-time power estimations » avec « less than 3.5 % of error on average, at a frequency of 2 Hz », « at the granularity of processes, containers and virtual machines » (section I, p. 1). La référence est RAPL : « The first line (rapl) refers to the ground truth power measurements we sample for the PKG and the DRAM » (section V-B, p. 6). L'intervalle de confiance de chaque conteneur s'obtient « by scaling down the observed global error » (section III-F, p. 4).
 - **Utilisée dans Perf Sentinel pour :** [Ce que Perf Sentinel ne prétend pas savoir, la précision du partage d'une mesure d'hôte](#la-précision-du-partage-dune-mesure-dhôte).
 - **Ne soutient pas :** une erreur par conteneur mesurée contre un compteur indépendant, une erreur par rapport à la puissance à la prise.
 
@@ -298,7 +300,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** A. Kansal, F. Zhao, J. Liu, N. Kothari, A. A. Bhattacharya, "Virtual Machine Power Metering and Provisioning", ACM SoCC 2010, p. 39-50. doi:10.1145/1807128.1807136
 - **Statut :** conférence à comité de lecture
 - **Lecture :** texte intégral de la copie d'auteur hébergée par Microsoft Research, vérifié en 2026-12.
-- **Établit :** Pour Joulemeter, « no physical power meter can be connected to a VM » : « Only the total physical server power can be measured. » L'erreur par VM de 0,4 W à 2,4 W est déduite, pas mesurée, en « equally dividing the total error by the number of VMs » à partir d'une erreur du serveur entier de 1,6 W à 4,8 W (section 6.3).
+- **Établit :** Pour Joulemeter, « no physical power meter can be connected to a VM » : « Only the total physical server power can be measured » (section 6.3). L'erreur par VM de 0,4 W à 2,4 W est déduite, pas mesurée, en « equally dividing the total error by the number of VMs » à partir de l'erreur de ses modèles affinés sur le serveur entier, 1,6 W à 4,8 W (section 6.3).
 - **Utilisée dans Perf Sentinel pour :** [Ce que Perf Sentinel ne prétend pas savoir, la précision du partage d'une mesure d'hôte](#la-précision-du-partage-dune-mesure-dhôte).
 - **Ne soutient pas :** une erreur mesurée par VM ou par service.
 
@@ -306,8 +308,10 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** X. Fan, W.-D. Weber, L. A. Barroso, "Power provisioning for a warehouse-sized computer", ISCA 2007, p. 13-23. doi:10.1145/1250662.1250665
 - **Statut :** conférence à comité de lecture
-- **Lecture :** quelques sections, sections 2, 3 et 5, copie hébergée par Google, vérifié en 2026-12.
-- **Établit :** Le modèle de puissance par l'utilisation P = P_idle + (P_busy - P_idle)(2u - u^r). Au niveau d'une unité de distribution de quelques centaines de serveurs, une fois un décalage fixe retiré, l'erreur du modèle reste sous 1 %.
+- **Lecture :** quelques sections, copie hébergée par Google, vérifié en 2026-12.
+- **Parties lues :** sections 2, 3 et 5, avec les figures 2 et 3.
+- **Non lu :** sections 1, 4, 6, 7 et 8 (introduction, caractérisation de la puissance consommée, stratégies de provisionnement, travaux connexes, conclusions).
+- **Établit :** Le modèle de puissance par l'utilisation P = P_idle + (P_busy - P_idle)(2u - u^r) (section 3.2 et figure 2). Au niveau d'une unité de distribution de quelques centaines de serveurs, une fois un décalage fixe retiré, l'erreur du modèle reste sous 1 % (section 3.2).
 - **Utilisée dans Perf Sentinel pour :** la courbe de puissance du schéma `attributed-vs-saved` (`docs/diagrams/src/build/d_attributed.py`), montré dans [ENERGY-FR.md](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas) et [METHODOLOGY-FR.md](METHODOLOGY-FR.md#lénergie-évitable-est-une-part-attributionnelle).
 - **Ne soutient pas :** une précision par machine ou par requête (le 1 % est un agrégat, décalage retiré).
 
@@ -316,7 +320,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** L. A. Barroso, U. Hölzle, "The Case for Energy-Proportional Computing", IEEE Computer 40(12), p. 33-37, 2007. doi:10.1109/MC.2007.443
 - **Statut :** rapport d'industrie
 - **Lecture :** texte intégral, copie hébergée par Google, vérifié en 2026-12. L'article est un dossier de couverture du magazine, écrit par deux ingénieurs de Google, et la relecture qu'il a reçue n'a pas pu être confirmée.
-- **Établit :** Les serveurs tournent la plupart du temps entre 10 et 50 % de leur utilisation maximale, et un serveur efficace de 2007 « still consumes about half its full power when doing virtually no work ».
+- **Établit :** Les serveurs tournent la plupart du temps entre 10 et 50 % de leur utilisation maximale (p. 34, et figure 1), et un serveur efficace de 2007 « still consumes about half its full power when doing virtually no work » (p. 35, et figure 2).
 - **Utilisée dans Perf Sentinel pour :** [METHODOLOGY-FR.md, l'énergie évitable est une part attributionnelle](METHODOLOGY-FR.md#lénergie-évitable-est-une-part-attributionnelle), [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas), [LIMITATIONS-FR.md](LIMITATIONS-FR.md#lévitable-est-une-part-attributionnelle-pas-une-économie).
 - **Ne soutient pas :** la part du repos sur les serveurs actuels.
 
@@ -325,7 +329,8 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** H. Tröpgen, R. Schöne, T. Ilsche, D. Hackenberg, "16 Years of SPEC Power: An Analysis of x86 Energy Efficiency Trends", IEEE CLUSTER Workshops 2024, p. 76-80. doi:10.1109/CLUSTERWorkshops61563.2024.00020 (prépublication arXiv:2411.07062).
 - **Statut :** atelier à comité de lecture
 - **Lecture :** texte intégral de la v1 arXiv, vérifié en 2026-12.
-- **Établit :** Sur 676 résultats SPECpower_ssj2008, la consommation moyenne annuelle au repos actif est passée de 70,1 % de la puissance à pleine charge en 2006 à 15,7 % en 2017, puis est remontée à 25,7 % en 2024.
+- **Non lu :** la version IEEE.
+- **Établit :** Sur les 676 résultats SPECpower_ssj2008 gardés après filtrage, datés par la disponibilité du matériel (section II), la consommation moyenne annuelle au repos actif est passée de 70,1 % de la puissance à pleine charge en 2006 à 15,7 % en 2017, puis est remontée à 25,7 % en 2024 (section IV).
 - **Utilisée dans Perf Sentinel pour :** [METHODOLOGY-FR.md, l'énergie évitable est une part attributionnelle](METHODOLOGY-FR.md#lénergie-évitable-est-une-part-attributionnelle), [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas), le schéma `attributed-vs-saved`.
 - **Ne soutient pas :** le parc installé (les soumissions SPEC sont autosélectionnées).
 
@@ -333,8 +338,8 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** K. Shen, A. Shriraman, S. Dwarkadas, X. Zhang, Z. Chen, "Power Containers: An OS Facility for Fine-Grained Power and Energy Management on Multicore Servers", ASPLOS 2013, p. 65-76. doi:10.1145/2451116.2451124
 - **Statut :** conférence à comité de lecture
-- **Lecture :** texte intégral, vérifié en 2026-12.
-- **Établit :** La comptabilité de puissance par requête n'attribue aux requêtes que la puissance active et traite la puissance au repos comme une constante, avec des erreurs d'au plus 11 % face à un wattmètre sur les machines mesurées.
+- **Lecture :** texte intégral, copie d'auteur hébergée par l'université de Rochester, vérifié en 2026-12.
+- **Établit :** La comptabilité de puissance par requête n'attribue aux requêtes que la puissance active, soit la totale moins le repos (section 3.1), et traite la puissance au repos comme une constante (section 4). Une validation directe par requête n'était pas faisable, si bien que les auteurs valident indirectement (section 4.2). La somme des énergies des requêtes retrouve la puissance active mesurée du système avec une erreur maximale de 6 à 9 % sur les trois machines quand des mesures en ligne réétalonnent le modèle, et de 13 à 35 % sinon (section 4.2). La puissance prédite pour de nouveaux mélanges de requêtes se trompe d'au plus 11 % (section 4.2), sur une seule de ces machines (figure 10).
 - **Utilisée dans Perf Sentinel pour :** [METHODOLOGY-FR.md, l'énergie évitable est une part attributionnelle](METHODOLOGY-FR.md#lénergie-évitable-est-une-part-attributionnelle).
 - **Ne soutient pas :** la taille de la puissance au repos sur d'autres matériels.
 
@@ -342,8 +347,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** D. Mytton, D. Lundén, J. Malmodin, "Network energy use not directly proportional to data volume: The power model approach for more reliable network energy consumption calculations", Journal of Industrial Ecology 28(4), p. 966-980, 2024. doi:10.1111/jiec.13512
 - **Statut :** revue à comité de lecture
-- **Lecture :** texte intégral de la version publiée (CC BY), depuis la copie du dépôt de l'université d'Oxford, vérifié en 2026-12. Le site de l'éditeur répond HTTP 403 aux récupérations automatisées.
-- **Établit :** L'énergie du réseau n'est pas directement proportionnelle au volume de données, si bien que de simples calculs d'intensité énergétique en kWh par gigaoctet « are insufficient », et les auteurs proposent à la place une approche par modèle de puissance. « Network data volumes can easily increase by 10 or 100 times without the power going up more than 10% », et une moyenne en kWh/Go « implies a simple linear power model which starts at zero power for zero data » (section 4) : de tels chiffres ne sont « useful only for retrospective analysis where total data transfer and total energy consumption are known » (section 7). Le cœur de réseau est modélisé comme « a fixed, baseline power of 1.5 W plus a variable 0.03 W per megabit per second of installed capacity » (section 5.1), d'après des équipements de 2010-2015. Dans son exemple chiffré, une heure de vidéo à 4 Mbps sur une ligne fixe tire 18,2 W, dont 18 W tirés « regardless of usage », et la session « caused an additional 0.2 W (the marginal impact) » (section 5.5.1). L'article n'est « not proposing anything related to data centers » (section 5.5.2).
+- **Lecture :** texte intégral de la version publiée (CC BY), depuis la copie du dépôt de l'université d'Oxford, numérotée de 1 à 15, vérifié en 2026-12. Le site de l'éditeur répond HTTP 403 aux récupérations automatisées.
+- **Non lu :** les informations complémentaires.
+- **Établit :** L'énergie du réseau n'est pas directement proportionnelle au volume de données (section 7, p. 13), si bien que de simples calculs d'intensité énergétique en kWh par gigaoctet sont « insufficient for accurately estimating real-world network energy consumption », et les auteurs proposent à la place une approche par modèle de puissance (résumé). « Network data volumes can easily increase by 10 or 100 times without the power going up more than 10% » (section 4, p. 5), et une moyenne en kWh/Go « implies a simple linear power model which starts at zero power for zero data » (section 4, p. 6) : de tels chiffres ne sont « useful only for retrospective analysis where total data transfer and total energy consumption are known » (section 7, p. 12). Le cœur de réseau des lignes fixes est modélisé comme « a fixed, baseline power of 1.5 W plus a variable 0.03 W per megabit per second of installed capacity » (section 5.1, p. 9), d'après des équipements de 2010-2015 (section 6.1, p. 12). Dans son exemple chiffré, une heure de vidéo à 4 Mbps sur une ligne fixe tire 18,2 W (section 5.5.1, p. 10), dont 18 W tirés « regardless of usage », et la session « caused an additional 0.2 W (the marginal impact) » (section 5.5.1, p. 11). L'article n'est « not proposing anything related to data centers » (section 5.5.2, p. 11).
 - **Utilisée dans Perf Sentinel pour :** le statut directionnel du terme de transport, [LIMITATIONS-FR.md, énergie de transport réseau](LIMITATIONS-FR.md#énergie-de-transport-réseau), [design 05, énergie de transport réseau](design/05-GREENOPS-AND-CARBON-FR.md#énergie-de-transport-réseau).
 - **Ne soutient pas :** une valeur en kWh/Go pour le terme de transport.
 
@@ -351,8 +357,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** J. Aslan, K. Mayers, J. G. Koomey, C. France, "Electricity Intensity of Internet Data Transmission: Untangling the Estimates", Journal of Industrial Ecology 22(4), p. 785-798, 2018. doi:10.1111/jiec.12630
 - **Statut :** revue à comité de lecture
-- **Lecture :** quelques sections, le texte intégral du corps de l'article (CC BY 4.0) depuis la notice plein texte Europe PMC PMC13070060, vérifié en 2026-12. Les tableaux et les informations complémentaires n'ont pas été lus.
-- **Établit :** Les estimations publiées pour 2000 à 2015 « vary up to 5 orders of magnitude ». « Differences in system boundary, assumptions used, and year to which the data apply significantly affect such estimates », tandis que la « methodology used is not a major source of error » (résumé). Sur un périmètre commun, cœur IP et réseaux d'accès fixes, « excluding data centers and edge devices », l'article estime 0,06 kWh/Go pour 2015, une intensité qui a « decreased by half approximately every 2 years since 2000 » dans les pays développés. Ce sont des moyennes, « rather than specific or marginal estimates ».
+- **Lecture :** texte intégral (CC BY 4.0), notice plein texte Europe PMC PMC13070060, vérifié en 2026-12.
+- **Non lu :** les informations complémentaires.
+- **Établit :** Les estimations publiées pour 2000 à 2015 « vary up to 5 orders of magnitude » (sous « Introduction »). « Differences in system boundary, assumptions used, and year to which the data apply significantly affect such estimates », tandis que la « methodology used is not a major source of error » (résumé). Sur un périmètre commun, cœur IP et réseaux d'accès (sous « Methodology »), « excluding data centers and edge devices » (sous « Number of Hops »), l'article estime 0,06 kWh/Go pour 2015 pour les réseaux fixes (résumé), d'après le réseau de BT au Royaume-Uni (sous « Discussion »). Dans les pays développés, l'intensité de ces réseaux a « decreased by half approximately every 2 years since 2000 » (résumé). Ce sont des moyennes, « rather than specific or marginal estimates » (sous « Introduction »).
 - **Utilisée dans Perf Sentinel pour :** la largeur de la fourchette du transport, [LIMITATIONS-FR.md, énergie de transport réseau](LIMITATIONS-FR.md#énergie-de-transport-réseau).
 - **Ne soutient pas :** une valeur par Go pour le trafic entre datacenters ou dans un datacenter, une valeur marginale, une valeur postérieure à 2015.
 
@@ -361,7 +368,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** Sustainable Web Design, "Estimating Digital Emissions", Sustainable Web Design Model version 4, par Wholegrain Digital, Mightybytes, Footsprint, EcoPing et la Green Web Foundation. https://sustainablewebdesign.org/estimating-digital-emissions/
 - **Statut :** documentation d'outil
 - **Lecture :** texte intégral de la page de méthodologie, vérifié en 2026-12.
-- **Établit :** La version 4 attribue aux réseaux une intensité énergétique opérationnelle de 0,059 kWh/Go et une intensité embarquée de 0,013 kWh/Go (centres de données 0,055 et 0,012, terminaux 0,080 et 0,081).
+- **Établit :** La version 4 attribue aux réseaux une intensité énergétique opérationnelle de 0,059 kWh/Go, contre 0,055 pour les centres de données et 0,080 pour les terminaux (sous « Operational emissions »), et une intensité embarquée de 0,013 kWh/Go, contre 0,012 et 0,081 (sous « Embodied emissions »).
 - **Utilisée dans Perf Sentinel pour :** `NETWORK_ENERGY_PER_BYTE_KWH_HIGH` dans `score/carbon.rs`, le côté haut de la ligne `transport` de `FACTOR_TABLE` (`sourced`), [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19), [LIMITATIONS-FR.md, énergie de transport réseau](LIMITATIONS-FR.md#énergie-de-transport-réseau).
 - **Ne soutient pas :** le seul trafic serveur entre régions (le chiffre couvre les réseaux entiers, réseaux d'accès compris).
 
@@ -370,7 +377,7 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** Cloud Carbon Footprint, "Methodology", projet open source soutenu par Thoughtworks Inc. https://www.cloudcarbonfootprint.org/docs/methodology
 - **Statut :** documentation d'outil
 - **Lecture :** texte intégral, vérifié en 2026-12.
-- **Établit :** CCF s'appuie sur Cloud Jewels d'Etsy et estime l'énergie de calcul à partir de l'utilisation, entre des puissances minimale et maximale par vCPU tirées de SPECpower. Il emploie des « point estimates without confidence intervals » et dit ne pas pouvoir garantir (« cannot guarantee ») la précision de ses coefficients. Son coefficient réseau vaut 0,001 kWh/Gb dans le corps du texte et figure en kilowattheures par gigaoctet dans son annexe.
+- **Établit :** CCF s'appuie sur Cloud Jewels d'Etsy (sous « Summary ») et estime l'énergie de calcul à partir de l'utilisation, entre des puissances minimale et maximale par vCPU tirées de SPECpower (sous « Compute »). Il emploie des « point estimates without confidence intervals » et ajoute « we cannot guarantee their accuracy » (sous « Summary »). Son coefficient réseau vaut 0,001 kWh/Gb dans le corps du texte (sous « Chosen coefficient », dans la partie réseau) et figure en kilowattheures par gigaoctet dans son annexe (sous « Appendix I: Energy Coefficients: »).
 - **Utilisée dans Perf Sentinel pour :** `NETWORK_ENERGY_PER_BYTE_KWH_LOW` dans `score/carbon.rs` (appliqué par gigaoctet), le côté bas de la ligne `transport` de `FACTOR_TABLE`, la méthode `cloud_specpower`, [LIMITATIONS-FR.md, limites de précision du cloud SPECpower](LIMITATIONS-FR.md#limites-de-précision-du-cloud-specpower), [METHODOLOGY-FR.md](METHODOLOGY-FR.md#introduction--énergie-et-sci-v10), [design 05](design/05-GREENOPS-AND-CARBON-FR.md#énergie-de-transport-réseau).
 - **Ne soutient pas :** un chiffre de précision.
 
@@ -379,7 +386,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 - **Référence :** `cloud-carbon-footprint/ccf-coefficients`, `coefficients-{aws,gcp,azure}-use.csv`, instantané du 24 avril 2026. https://github.com/cloud-carbon-footprint/ccf-coefficients
 - **Statut :** jeu de données
 - **Lecture :** via `scripts/refresh-instance-power.py`, vérifié en 2026-12.
-- **Établit :** Les puissances au repos et maximale par vCPU, par microarchitecture de processeur et par fournisseur cloud.
+- **Parties lues :** les colonnes `Architecture`, `Min Watts` et `Max Watts` des trois fichiers, et le code qui les calcule depuis SPECpower.
+- **Non lu :** la colonne `GB/Chip`, les listes d'instances, les fichiers d'émissions embarquées.
+- **Établit :** Les puissances au repos et maximale par microarchitecture de processeur et par fournisseur cloud (colonnes `Architecture`, `Min Watts` et `Max Watts`), moyennes de la puissance de serveurs SPECpower divisée par leur nombre de threads matériels (fichier `ccfcoef/specpower.py`), et appliquées par vCPU (Cloud Carbon Footprint 2026, sous « Compute »).
 - **Utilisée dans Perf Sentinel pour :** la table cloud SPECpower embarquée (`score/cloud_energy/table_data.rs`, `SPECPOWER_VINTAGE`), [INSTANCE-TYPES-FR.md](INSTANCE-TYPES-FR.md), [LIMITATIONS-FR.md, limites de précision du cloud SPECpower](LIMITATIONS-FR.md#limites-de-précision-du-cloud-specpower).
 - **Ne soutient pas :** les instances burstables, une majoration mémoire (CCF n'en publie aucune).
 
@@ -387,8 +396,10 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** Standard Performance Evaluation Corporation (SPEC), résultats publiés de SPECpower_ssj2008. https://www.spec.org/power_ssj2008/results/
 - **Statut :** jeu de données
-- **Lecture :** via les coefficients de Cloud Carbon Footprint, qui en dérivent, index des résultats vérifié en 2026-12.
-- **Établit :** La puissance mesurée des serveurs à des niveaux de charge allant du repos actif à la pleine charge, pour chaque système soumis.
+- **Lecture :** via les coefficients de Cloud Carbon Footprint, qui en dérivent, tableau de tous les résultats et un rapport ouverts, vérifié en 2026-12.
+- **Parties lues :** les en-têtes et les premières lignes du tableau de tous les résultats, et le résumé des résultats et les appareils de mesure d'un rapport (xFusion FusionServer 2288 V8, janvier 2026).
+- **Non lu :** le reste de ce rapport, les autres rapports et la documentation du banc de mesure.
+- **Établit :** La puissance mesurée des serveurs à des niveaux de charge allant du repos actif à la pleine charge (colonnes `Target Load` et `Average Active Power (W)` d'un rapport), pour chaque système soumis (colonnes `avg. watts @ 100%` et `avg. watts @ active idle` du tableau de tous les résultats).
 - **Utilisée dans Perf Sentinel pour :** les courbes de puissance des serveurs derrière les coefficients de Cloud Carbon Footprint et la méthode `cloud_specpower`, [METHODOLOGY-FR.md](METHODOLOGY-FR.md#introduction--énergie-et-sci-v10), [ENERGY-FR.md, sources](ENERGY-FR.md#sources).
 - **Ne soutient pas :** la précision de la courbe sur un hôte cloud donné (aucune source n'en donne).
 
@@ -396,8 +407,8 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** Etsy, "Cloud Jewels: Estimating kWh in the Cloud", blog Code as Craft, 23 avril 2020. https://codeascraft.com/2020/04/23/cloud-jewels-estimating-kwh-in-the-cloud/
 - **Statut :** rapport d'industrie
-- **Lecture :** via la méthodologie de Cloud Carbon Footprint, vérifié en 2026-12. Le billet lui-même n'a pas pu être récupéré (HTTP 403).
-- **Établit :** Cloud Jewels est la méthode de facteurs de conversion énergétique du cloud sur laquelle s'appuie Cloud Carbon Footprint, qui en suit la formule.
+- **Lecture :** texte intégral du billet, ouvert dans un navigateur à son adresse actuelle sur etsy.com, vérifié en 2026-12. Le site répond HTTP 403 aux récupérations automatisées.
+- **Établit :** Cloud Jewels est un jeu de facteurs de conversion qu'Etsy a créé pour traduire l'usage du cloud en énergie approximative (sous « Cloud Jewels: Estimating kWh in the Cloud »). Son estimation d'un serveur va d'une puissance minimale à une puissance maximale en proportion de l'utilisation moyenne du CPU (sous « Server wattage estimate »). Cloud Carbon Footprint s'appuie dessus (Cloud Carbon Footprint 2026, sous « Summary ») et suit sa formule de calcul (Cloud Carbon Footprint 2026, sous « Compute »).
 - **Utilisée dans Perf Sentinel pour :** l'origine de l'interpolation `cloud_specpower`, [LIMITATIONS-FR.md, limites de précision du cloud SPECpower](LIMITATIONS-FR.md#limites-de-précision-du-cloud-specpower).
 - **Ne soutient pas :** un chiffre de précision.
 
@@ -405,8 +416,9 @@ La correspondance entre détecteurs et critères est interprétative, et [Arcep,
 
 - **Référence :** B. Davy (Teads), "Estimating AWS EC2 Instances Power Consumption", 30 mars 2021, blog Teads Engineering, republié par l'auteur sur The Stack. https://thestack.technology/power-consumption-of-aws-ec2-instances/
 - **Statut :** rapport d'industrie
-- **Lecture :** texte intégral de la republication sur The Stack (mise à jour du 4 avril 2025), vérifié en 2026-12. L'original sur Medium n'a pas pu être récupéré (HTTP 403).
-- **Établit :** En mesurant des instances bare metal d'AWS avec RAPL, que l'auteur dit « not as accurate as a power analyzer », Teads conclut que « using SPECpower data for the c5 would greatly underestimate actual power consumption ».
+- **Lecture :** texte intégral de la republication sur The Stack (mise à jour du 4 avril 2025), vérifié en 2026-12.
+- **Non lu :** l'original sur Medium, qui répond HTTP 403 aux récupérations automatisées.
+- **Établit :** À partir d'instances bare metal d'AWS mesurées avec RAPL (section 3.1), que l'auteur dit « not as accurate as a power analyzer » (section 4.4), Teads écrit que « if our measurements are not too wrong it means that using SPECpower data for the c5 would greatly underestimate actual power consumption » (section 4.4). Parmi les raisons possibles de l'écart, l'auteur cite le fait que les processeurs des machines SPECpower comparées ne correspondent pas exactement (section 4.4).
 - **Utilisée dans Perf Sentinel pour :** [LIMITATIONS-FR.md, limites de précision du cloud SPECpower](LIMITATIONS-FR.md#limites-de-précision-du-cloud-specpower).
 - **Ne soutient pas :** une correction étalonnée des chiffres SPECpower.
 
@@ -990,3 +1002,6 @@ Erreurs dans les citations ou les chiffres de Perf Sentinel, trouvées puis corr
 | 2026-12-28 | L'erreur de 10 à 14 % de McCullough et al. 2011 donnée pour les modèles par sous-système en général, et ses modèles du système entier dits « étalonnés » | C'est l'erreur sur les bancs multicœurs. Sur un seul cœur, les modèles du CPU se trompent de 2 à 6 %. Les modèles du système entier sont entraînés et testés sur deux moitiés des données des mêmes bancs (section 5.2) | `242078ae`, puis `e5859d9f` |
 | 2026-12-28 | Des écarts-types de 10 à 16 points pour l'erreur sur le package dans Moawad et al. 2026, sans mention de l'étalonnage | 11 à 16 points (10,56 à 16,12 au tableau 2), pour des modèles étalonnés avec les services Kubernetes actifs. Avec ces services arrêtés, les modèles sous-estiment de 21 à 40 % (tableau 5) | `242078ae`, puis `e5859d9f` |
 | 2026-12-28 | ×3,3 (Guan et al. 2023) présenté comme le plus grand écart observé entre RAPL et la prise, dans les raisons de `K_E_RAPL` | Deux sources de la même ligne donnent plus, jusqu'à ×8,0 (Hackenberg et al. 2015) et ×7,0 (Jay et al. 2023), sur deux nœuds atypiques que le facteur laisse de côté. Sa valeur ne change pas | `0f9edc2c` |
+| 2026-12-28 | Fieni et al. 2020 cités comme si SmartWatts estimait la puissance avec « less than 3.5 % of error on average » sans réserve | Les auteurs écrivent qu'il « can ensure » de telles estimations (section I, p. 1) | ce commit |
+| 2026-12-28 | Shen et al. 2013 présentés comme comptant la puissance des requêtes avec des erreurs d'au plus 11 % face à un wattmètre sur les machines mesurées | Aucune requête n'est mesurée directement. Les 11 % sont l'erreur d'une prédiction de la puissance du système pour de nouveaux mélanges de requêtes, sur une machine. La somme des énergies des requêtes se trompe d'au plus 9 % avec réétalonnage en ligne, et jusqu'à 35 % sans (section 4.2) | ce commit |
+| 2026-12-28 | Davy 2021 présenté comme concluant que les données SPECpower « would greatly underestimate » la puissance des instances c5 | L'auteur l'écrit sous la condition « if our measurements are not too wrong », et cite des processeurs qui ne correspondent pas exactement parmi les raisons possibles de l'écart (section 4.4) | ce commit |
