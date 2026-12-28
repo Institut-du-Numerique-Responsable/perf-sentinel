@@ -143,6 +143,8 @@ L'allocation du carbone embarqué par requête n'a pas de source, et [Boavizta](
 - **Référence :** C. Perdigão Batista, D. Conan, S. Chabridon, "Spanergy: Energy-Aware Distributed Tracing for Microservices", IEEE CCGrid 2026, p. 276-286. doi:10.1109/CCGrid68966.2026.00036 (prépublication arXiv:2607.24902).
 - **Statut :** conférence à comité de lecture
 - **Lecture :** quelques sections, résumé, méthode, validation et résultats de la v1 arXiv, vérifié en 2026-12. La version CCGrid n'a pas été lue.
+- **Parties lues :** résumé, méthode, validation et résultats de la v1 arXiv.
+- **Non lu :** les autres sections et la version CCGrid.
 - **Établit :** Spanergy attribue aux spans d'une trace la puissance mesurée de chaque microservice. Sa validation vérifie la conservation de l'énergie, pas un compteur indépendant par requête, et les signaux de sa matrice de corrélation corrèlent avec le wattmètre à r = 0,32 à 0,61 (section V-F). L'activation du tracing OpenTelemetry a augmenté l'énergie de l'expérience de 59,1 %.
 - **Utilisée dans Perf Sentinel pour :** `K_E_IO_PROXY` dans `score/uncertainty.rs`, [SCHEMA-FR.md, bornes de carbone](SCHEMA-FR.md#bornes-de-carbone-v19), [METHODOLOGY-FR.md, bornes de carbone](METHODOLOGY-FR.md#bornes-de-carbone).
 - **Ne soutient pas :** un coefficient d'énergie par opération ni son erreur.
@@ -152,6 +154,8 @@ L'allocation du carbone embarqué par requête n'a pas de source, et [Boavizta](
 - **Référence :** D. Mytton, D. Lundén, J. Malmodin, "Network energy use not directly proportional to data volume: The power model approach for more reliable network energy consumption calculations", Journal of Industrial Ecology 28(4), p. 966-980, 2024. doi:10.1111/jiec.13512
 - **Statut :** revue à comité de lecture
 - **Lecture :** résumé seulement, vérifié en 2026-12. Le texte intégral n'a pas pu être récupéré (HTTP 403 chez l'éditeur).
+- **Parties lues :** le résumé.
+- **Non lu :** le texte intégral.
 - **Établit :** L'énergie du réseau n'est pas directement proportionnelle au volume de données, si bien que de simples calculs d'intensité énergétique en kWh par gigaoctet « are insufficient », et les auteurs proposent à la place une approche par modèle de puissance.
 - **Utilisée dans Perf Sentinel pour :** le statut directionnel du terme de transport, [LIMITATIONS-FR.md, énergie de transport réseau](LIMITATIONS-FR.md#énergie-de-transport-réseau), [design 05, énergie de transport réseau](design/05-GREENOPS-AND-CARBON-FR.md#énergie-de-transport-réseau).
 - **Ne soutient pas :** une valeur en kWh/Go pour le terme de transport.
@@ -178,6 +182,8 @@ L'allocation du carbone embarqué par requête n'a pas de source, et [Boavizta](
 - **Référence :** D. Donnellan, A. Lawrence, D. Bizo, O. Rogers, P. Judge, J. Davis, M. Smolaks, R. Weinschenk, *Uptime Institute Global Data Center Survey 2025*, UII Keynote Report 180, juillet 2025.
 - **Statut :** rapport d'industrie
 - **Lecture :** quelques sections, section PUE (p. 7 et 8, figure 2), vérifié en 2026-12.
+- **Parties lues :** la section PUE.
+- **Non lu :** le reste du rapport.
 - **Établit :** Le PUE annuel des répondants avait une moyenne pondérée de 1,54 en 2025 (n = 681), après 1,58 en 2023 et 1,56 en 2024, la sixième année où ce chiffre a à peine bougé.
 - **Utilisée dans Perf Sentinel pour :** `GENERIC_PUE` = 1,5 dans `score/carbon.rs`, [design 05, valeurs PUE](design/05-GREENOPS-AND-CARBON-FR.md#valeurs-pue).
 
@@ -186,6 +192,8 @@ L'allocation du carbone embarqué par requête n'a pas de source, et [Boavizta](
 - **Référence :** Amazon, page de durabilité "AWS Cloud". https://sustainability.aboutamazon.com/products-services/aws-cloud
 - **Statut :** rapport d'industrie
 - **Lecture :** page consultée en 2026-12.
+- **Parties lues :** la page.
+- **Non lu :** les pages qu’elle relie.
 - **Établit :** Un PUE moyen mondial de 1,15 pour 2024 et de 1,14 pour 2025.
 - **Utilisée dans Perf Sentinel pour :** le PUE AWS de 1,15 dans `Provider::pue` (`score/carbon.rs`), [design 05, valeurs PUE](design/05-GREENOPS-AND-CARBON-FR.md#valeurs-pue).
 
@@ -233,6 +241,8 @@ L'allocation du carbone embarqué par requête n'a pas de source, et [Boavizta](
 - **Référence :** D. Tsirogiannis, S. Harizopoulos, M. A. Shah, "Analyzing the energy efficiency of a database server", ACM SIGMOD 2010, p. 231-242. doi:10.1145/1807167.1807194
 - **Statut :** conférence à comité de lecture
 - **Lecture :** résumé seulement, par un index de résumés, vérifié en 2026-12. Le texte intégral n'a pas pu être lu (HTTP 403 chez ACM, copie tierce vide).
+- **Parties lues :** le résumé.
+- **Non lu :** le corps de l'article.
 - **Établit :** Les opérations courantes d'une base de données peuvent parcourir toute la plage de puissance dynamique d'un serveur, et la puissance CPU de différents opérateurs à utilisation CPU égale « can differ by as much as 60% ».
 - **Utilisée dans Perf Sentinel pour :** l'idée que les familles d'opérations n'ont pas le même coût et la réserve sur les ratios par comptage, [ENERGY-FR.md, ce que les chiffres ne sont pas](ENERGY-FR.md#ce-que-les-chiffres-ne-sont-pas), [LIMITATIONS-FR.md, coefficients énergétiques par opération](LIMITATIONS-FR.md#coefficients-énergétiques-par-opération), [design 05, coefficients énergétiques par opération](design/05-GREENOPS-AND-CARBON-FR.md#coefficients-énergétiques-par-opération).
 - **Ne soutient pas :** les poids par verbe SQL (l'article ne mesure aucun verbe SQL), un chiffre d'énergie par requête.
@@ -242,6 +252,8 @@ L'allocation du carbone embarqué par requête n'a pas de source, et [Boavizta](
 - **Référence :** J. Ruch, *Towards Greener Software: Measuring Performance and Energy Efficiency of Enterprise Applications*, projet de master MSE, OST Eastern Switzerland University of Applied Sciences, 2025, encadré par O. Zimmermann.
 - **Statut :** mémoire ou thèse
 - **Lecture :** résumé seulement, par la fiche de projet de l'OST, vérifié en 2026-12.
+- **Parties lues :** le résumé de la thèse.
+- **Non lu :** la thèse elle-même.
 - **Établit :** La performance et la consommation des deux applications Java et Spring Boot mesurées dépendent fortement du matériel, du système d'exploitation et des détails d'implémentation, tandis que « the relative distribution of energy consumption is comparable across different test environments and enterprise applications ».
 - **Utilisée dans Perf Sentinel pour :** classer par chiffres relatifs plutôt que par puissance absolue, [METHODOLOGY-FR.md, ancrage dans la littérature](METHODOLOGY-FR.md#ancrage-dans-la-littérature).
 - **Ne soutient pas :** une généralisation au-delà des applications mesurées.

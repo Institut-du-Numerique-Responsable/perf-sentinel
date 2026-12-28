@@ -262,7 +262,7 @@ test('no table of how to read an entry is cut in its wrapper at 390 px', async (
       const { page, close } = await open(path, { viewport: { width: 390, height: 844 }, html });
       try {
         const cut = await page.evaluate(() => [...document.querySelectorAll('#propose .tw')].map((w) => w.scrollWidth - w.clientWidth));
-        assert.equal(cut.length, html ? 3 : 2, `${path}: every table is there`);
+        assert.equal(cut.length, 3, `${path}: every table is there`);
         assert.deepEqual(cut.filter((px) => px > 0), [], `${path}: ${cut}`);
       } finally { await close(); }
     }

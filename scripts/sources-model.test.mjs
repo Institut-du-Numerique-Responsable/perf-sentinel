@@ -322,5 +322,14 @@ test('reads the parts read and not read, null when the entry has none', () => {
   const get = (reg, title) => reg.entries.find((e) => e.title === title);
   assert.equal(get(en, 'Guan et al. 2023').partsRead, 'section 2 and figure 1.');
   assert.equal(get(fr, 'Guan et al. 2023').notRead, "le reste de l'article.");
-  assert.equal(get(en, 'AWS 2024').partsRead, null);
+  assert.equal(get(en, 'Hackenberg et al. 2015').partsRead, null);
+});
+
+test('requires the parts read and not read at every level but full text, where Parts read is refused', () => {
+  assert.throws(() => load(edit(EN, '- **Parts read:** section 2 and figure 1.\n', '')), /^field: Guan et al. 2023: Parts read missing$/m);
+  assert.throws(() => load(edit(EN, '- **Not read:** the rest of the article.\n', '')), /^field: Guan et al. 2023: Not read missing$/m);
+  assert.throws(() => load(EN, edit(FR, '- **Parties lues :** section 2 et figure 1.\n', '')), /^field: Guan et al. 2023: Parties lues missing \(FR\)$/m);
+  const full = '- **Read:** full text, author copy, checked 2026-12.';
+  assert.throws(() => load(edit(EN, full, `${full}\n- **Parts read:** all of it.`)), /^field: Hackenberg et al. 2015: Parts read not allowed with full text$/m);
+  assert.doesNotThrow(() => load(edit(EN, full, `${full}\n- **Not read:** the IEEE version.`)));
 });

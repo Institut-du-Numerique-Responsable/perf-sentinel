@@ -141,6 +141,8 @@ The allocation of embodied carbon per request has no source, and [Boavizta](#boa
 - **Citation:** C. Perdigão Batista, D. Conan, S. Chabridon, "Spanergy: Energy-Aware Distributed Tracing for Microservices", IEEE CCGrid 2026, pp. 276-286. doi:10.1109/CCGrid68966.2026.00036 (preprint arXiv:2607.24902).
 - **Status:** peer-reviewed conference
 - **Read:** some sections, abstract, method, validation and results of arXiv v1, checked 2026-12. The CCGrid version was not read.
+- **Parts read:** abstract, method, validation and results of arXiv v1.
+- **Not read:** the other sections and the CCGrid version.
 - **Establishes:** Spanergy attributes per-microservice measured power to trace spans. Its validation checks energy conservation, not an independent per-request meter, and the signals of its correlation matrix correlate with the wall meter at r = 0.32 to 0.61 (section V-F). Enabling OpenTelemetry tracing raised experiment energy by 59.1 %.
 - **Used in Perf Sentinel for:** `K_E_IO_PROXY` in `score/uncertainty.rs`, [SCHEMA.md, carbon bounds](SCHEMA.md#carbon-bounds-v19), [METHODOLOGY.md, carbon bounds](METHODOLOGY.md#carbon-bounds).
 - **Does not support:** a per-operation energy coefficient or its error.
@@ -150,6 +152,8 @@ The allocation of embodied carbon per request has no source, and [Boavizta](#boa
 - **Citation:** D. Mytton, D. Lundén, J. Malmodin, "Network energy use not directly proportional to data volume: The power model approach for more reliable network energy consumption calculations", Journal of Industrial Ecology 28(4), pp. 966-980, 2024. doi:10.1111/jiec.13512
 - **Status:** peer-reviewed journal
 - **Read:** abstract only, checked 2026-12. The full text could not be fetched (publisher HTTP 403).
+- **Parts read:** the abstract.
+- **Not read:** the full text.
 - **Establishes:** Network energy is not directly proportional to data volume, so simple energy intensity calculations in kWh per gigabyte "are insufficient", and the authors propose a power model approach instead.
 - **Used in Perf Sentinel for:** the directional status of the transport term, [LIMITATIONS.md, network transport energy](LIMITATIONS.md#network-transport-energy), [design 05, network transport energy](design/05-GREENOPS-AND-CARBON.md#network-transport-energy).
 - **Does not support:** any kWh/GB value for the transport term.
@@ -174,6 +178,8 @@ The allocation of embodied carbon per request has no source, and [Boavizta](#boa
 - **Citation:** D. Donnellan, A. Lawrence, D. Bizo, O. Rogers, P. Judge, J. Davis, M. Smolaks, R. Weinschenk, *Uptime Institute Global Data Center Survey 2025*, UII Keynote Report 180, July 2025.
 - **Status:** industry report
 - **Read:** some sections, PUE section (p. 7 and 8, figure 2), checked 2026-12.
+- **Parts read:** the PUE section.
+- **Not read:** the rest of the report.
 - **Establishes:** Respondents' annual PUE had a weighted average of 1.54 in 2025 (n = 681), after 1.58 in 2023 and 1.56 in 2024, the sixth year the figure barely moved.
 - **Used in Perf Sentinel for:** `GENERIC_PUE` = 1.5 in `score/carbon.rs`, [design 05, PUE values](design/05-GREENOPS-AND-CARBON.md#pue-values).
 
@@ -182,6 +188,8 @@ The allocation of embodied carbon per request has no source, and [Boavizta](#boa
 - **Citation:** Amazon, "AWS Cloud" sustainability page. https://sustainability.aboutamazon.com/products-services/aws-cloud
 - **Status:** industry report
 - **Read:** page checked 2026-12.
+- **Parts read:** the page.
+- **Not read:** the pages it links to.
 - **Establishes:** A global average PUE of 1.15 for 2024 and 1.14 for 2025.
 - **Used in Perf Sentinel for:** the AWS PUE of 1.15 in `Provider::pue` (`score/carbon.rs`), [design 05, PUE values](design/05-GREENOPS-AND-CARBON.md#pue-values).
 
@@ -225,6 +233,8 @@ The allocation of embodied carbon per request has no source, and [Boavizta](#boa
 - **Citation:** D. Tsirogiannis, S. Harizopoulos, M. A. Shah, "Analyzing the energy efficiency of a database server", ACM SIGMOD 2010, pp. 231-242. doi:10.1145/1807167.1807194
 - **Status:** peer-reviewed conference
 - **Read:** abstract only, through an abstract index, checked 2026-12. The full text could not be read (ACM HTTP 403, an empty third-party copy).
+- **Parts read:** the abstract.
+- **Not read:** the body of the paper.
 - **Establishes:** Common database operations can exercise the full dynamic power range of a server, and the CPU power of different operators at the same CPU utilization "can differ by as much as 60%".
 - **Used in Perf Sentinel for:** the premise that operation classes differ in cost and the caveat on count-based ratios, [ENERGY.md, what the numbers are not](ENERGY.md#what-the-numbers-are-not), [LIMITATIONS.md, per-operation energy coefficients](LIMITATIONS.md#per-operation-energy-coefficients), [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
 - **Does not support:** the SQL verb weights (the paper measures no SQL verb), a per-query energy figure.
@@ -234,6 +244,8 @@ The allocation of embodied carbon per request has no source, and [Boavizta](#boa
 - **Citation:** J. Ruch, *Towards Greener Software: Measuring Performance and Energy Efficiency of Enterprise Applications*, MSE project thesis, OST Eastern Switzerland University of Applied Sciences, 2025, advisor O. Zimmermann.
 - **Status:** thesis
 - **Read:** abstract only, through the OST project thesis summary, checked 2026-12.
+- **Parts read:** the thesis summary.
+- **Not read:** the thesis itself.
 - **Establishes:** Performance and energy consumption of the two Java and Spring Boot applications measured depend strongly on hardware, operating system and implementation details, while "the relative distribution of energy consumption is comparable across different test environments and enterprise applications".
 - **Used in Perf Sentinel for:** ranking by relative figures rather than absolute wattage, [METHODOLOGY.md, academic grounding](METHODOLOGY.md#academic-grounding).
 - **Does not support:** generalization beyond the applications measured.

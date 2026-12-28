@@ -3,7 +3,8 @@
 // The structure is read line by line, in the way the engine's
 // scripts/check_sources_registry.py does, and that script stays the authority:
 // a change to the format lands there first, then here. It also checks the
-// Rust constants of the "Figures" table, which this model does not read.
+// Rust constants of the "Figures" table, which this model does not read, and
+// the passage of each claim, which the page does not check again.
 // mdrender.js renders the inline text of the fields (links, code), never the
 // structure. Pure: no page markup here.
 import { readFileSync } from 'node:fs';
@@ -274,6 +275,11 @@ function registryProblems(reg) {
     for (const [attr, label] of FIELDS[reg.lang]) {
       if (!OPTIONAL.has(attr) && !e[attr]) out.push(`field: ${e.title}: ${label} missing`);
     }
+    // Parts read and not read say what a partial reading covers: a full text has no parts.
+    const label = Object.fromEntries(FIELDS[reg.lang]);
+    if (e.readLevel !== 'full text') {
+      for (const a of ['partsRead', 'notRead']) if (!e[a]) out.push(`field: ${e.title}: ${label[a]} missing`);
+    } else if (e.partsRead !== null) out.push(`field: ${e.title}: ${label.partsRead} not allowed with full text`);
     if (e.status && !e.statusKey) out.push(`status: ${e.title}: '${e.status}' is not in the closed list`);
     if (e.read && !e.readLevel) out.push(`read: ${e.title}: '${e.read.slice(0, 60)}' is not a read level`);
   }

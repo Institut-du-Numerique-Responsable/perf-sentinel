@@ -390,7 +390,7 @@ test('a folded entry says what was read under its level, unless the level alread
   assert.match(summary('fr', 'guan-et-al-2023'), /<span class="r">[\s\S]*Quelques sections<span class="lu"><b>Lu\u00a0:<\/b> section 2 et figure 1\.<\/span>/);
   assert.match(summary('en', 'guan-et-al-2023'), /<span class="lu"><b>Read:<\/b> section 2 and figure 1\./);
   assert.doesNotMatch(summary('en', 'raffin-et-al-2025'), /class="lu"/); // "Abstract only" says it
-  assert.doesNotMatch(summary('en', 'hackenberg-et-al-2015'), /class="lu"/); // full text
+  assert.doesNotMatch(summary('en', 'hackenberg-et-al-2015'), /class="lu"/); // full text has no Parts read line
 });
 
 test('an open entry lists the parts read and not read after its Read line', () => {

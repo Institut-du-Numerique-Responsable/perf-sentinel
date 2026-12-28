@@ -54,7 +54,7 @@ const COPY = {
     family: 'Status group', status: 'Status', sources: 'Sources', domain: 'Domain', total: 'Total',
     read: 'How much was read',
     readShort: 'Read',
-    readNote: 'The level each entry’s Read line opens with, as the registry states it. A full text can leave a part out: the entry says which.',
+    readNote: 'The level each entry’s Read line opens with, as the registry states it. Under a partial level, the entry says which parts were read.',
     levels: { full: 'Full text', part: 'Some sections', abs: 'Abstract only', via: 'Via a script or another source', page: 'Page checked' },
     byDomain: 'View by domain',
     byDomainNote: 'Each bar counts sources, not how strong they are.',
@@ -124,7 +124,7 @@ const COPY = {
     family: 'Famille de statut', status: 'Statut', sources: 'Sources', domain: 'Domaine', total: 'Total',
     read: 'Quelle part a été lue',
     readShort: 'Lu',
-    readNote: 'Le niveau par lequel s’ouvre la ligne « Lecture » de chaque entrée, tel que le registre le déclare. Un texte intégral peut laisser une partie de côté : l’entrée dit laquelle.'.replace(' :', `${NB}:`).replace(/« /g, `«${NB}`).replace(/ »/g, `${NB}»`),
+    readNote: 'Le niveau par lequel s’ouvre la ligne « Lecture » de chaque entrée, tel que le registre le déclare. Sous un niveau partiel, l’entrée dit quelles parties ont été lues.'.replace(/« /g, `«${NB}`).replace(/ »/g, `${NB}»`),
     levels: { full: 'Texte intégral', part: 'Quelques sections', abs: 'Résumé seulement', via: 'Via un script ou une autre source', page: 'Page consultée' },
     byDomain: 'Vue par domaine',
     byDomainNote: 'Chaque barre compte des sources, pas leur solidité.',
@@ -452,15 +452,15 @@ function entryHtml(e, d, t, lang) {
   const f = t.fields;
   const row = (cls, name, html) => `<div${cls ? ` class="${cls}"` : ''}><dt>${name}</dt><dd>${html}</dd></div>`;
   const where = (x) => `${e.key}: ${x}`;
+  // Optional fields, listed after the Read line they detail.
+  const parts = ['partsRead', 'notRead'].filter((a) => e[a] !== null).map((a) => row('', f[a], field(e.html[a], lang, where(f[a]))));
   const dl = [row('f-cit', f.citation, field(e.html.citation, lang, where('citation'))),
     row('', f.status, `${statusMark(e.family)}${label(e.status)}`),
     // The level, then the verbatim line: a "full text" may leave a part out, and the line says which.
     row('f-read', f.read, `<span class="lvl">${glyph(level)}${t.levels[level]}</span><span class="rd">${field(e.html.read, lang, where('read'))}</span>`),
+    ...parts,
     row('f-est', f.establishes, field(e.html.establishes, lang, where('establishes'))),
     row('', f.usedFor, field(e.html.usedFor, lang, where('used for')))];
-  // Optional, so placed by hand: after the Read line they detail.
-  const parts = ['partsRead', 'notRead'].filter((a) => e[a] !== null).map((a) => row('', f[a], field(e.html[a], lang, where(f[a]))));
-  dl.splice(3, 0, ...parts);
   if (e.doesNotSupport !== null) dl.push(row('f-dns', f.doesNotSupport, field(e.html.doesNotSupport, lang, where('does not support'))));
   // The id the heading had before "_" stayed in ids, which old links carry.
   const old = legacySlug(e.title);
