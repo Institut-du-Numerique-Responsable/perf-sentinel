@@ -477,7 +477,10 @@ mod layout_and_pages {
         let all = texts(&layout_pages(&PageContext::for_report(&report))).join(" ");
         assert!(all.contains("operational 1.71 kg"), "{all}");
         assert!(all.contains("embodied 0.20 kg"), "{all}");
-        assert!(all.contains("network transport 0.04 kg"), "{all}");
+        assert!(
+            all.contains("network transport 0.04 kg, between 0.01 and 0.04"),
+            "{all}"
+        );
         assert!(all.contains("database 0.12 kg"), "{all}");
         // No broker figure, only the at-a-glance perimeter sentence.
         assert!(!all.contains("broker 0."), "{all}");
