@@ -115,7 +115,8 @@ pub const K_E_IO_PROXY_CALIBRATED: f64 = 2.0;
 /// to 2.44 times on 18 of 19 nodes in Pasianotto 2026. `x3.5` is
 /// `exp(sqrt(ln(1.5)^2 + ln(3.3)^2))`, rounded. It leaves out two unusual nodes
 /// with larger gaps, up to 8.0 times with the fans at full speed (Hackenberg
-/// 2015) and 7.0 times with eight idle GPUs (Jay 2023). Judgement.
+/// 2015) and 7.0 times with eight idle GPUs (Jay 2023), and a workstation near
+/// rest, about 5 times for the package alone (Khan 2018). Judgement.
 pub const K_E_RAPL: Factor = Factor {
     low: 1.5,
     high: 3.5,

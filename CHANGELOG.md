@@ -10,7 +10,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ### Fixed
 
-- The docs no longer call ×3.3 (Guan et al. 2023) the largest RAPL-to-wall gap observed. Two sources already cited give more, on two unusual nodes: up to ×8.0 with the fans at full speed (Hackenberg et al. 2015) and ×7.0 with eight idle GPUs (Jay et al. 2023). The RAPL factor leaves them out and keeps its value, ÷1.5 and ×3.5.
+- The docs no longer call ×3.3 (Guan et al. 2023) the largest RAPL-to-wall gap observed. Three sources already cited give more: up to ×8.0 with the fans at full speed (Hackenberg et al. 2015), ×7.0 with eight idle GPUs (Jay et al. 2023), and about ×5 for the package alone on a workstation near rest (Khan et al. 2018). The RAPL factor leaves them out and keeps its value, ÷1.5 and ×3.5, so near rest the real energy can sit above the high bound.
 
 ## [0.58.2] - 2026-12-26
 
