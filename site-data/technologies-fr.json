@@ -53,7 +53,7 @@
       "row_header": "Flux",
       "extra_column": "Pays ou zone",
       "criteria": ["Pris en charge", "Réponse réelle", "Éprouvé en labo"],
-      "after": "Tout pays sans flux en direct utilise un facteur annuel embarqué.",
+      "after": "Une région sans flux en direct utilise un facteur annuel embarqué quand la table la connaît.",
       "add": ["Ajouter un réseau"]
     },
     "ci": {
@@ -174,7 +174,7 @@
     },
     "mavir": {
       "detail": "Hongrie",
-      "note": "Suspendu depuis la 0.58.4 : le chiffre ne suit pas le mix de production hongrois. Sa lecture est testée sur une vraie réponse de l'opérateur, datée du 20 octobre 2026."
+      "note": "Suspendu depuis la 0.58.4 : le chiffre ne suit pas le mix de production hongrois. Sa lecture est testée sur une vraie réponse de l’opérateur, datée du 20 octobre 2026."
     },
     "em6": {
       "detail": "Nouvelle-Zélande",

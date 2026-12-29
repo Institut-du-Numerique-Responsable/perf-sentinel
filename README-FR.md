@@ -510,7 +510,7 @@ Aucun prérequis d'infrastructure : le modèle proxy I/O et les tables de résea
 | Serveurs physiques avec BMC joignable                                       | Redfish (puissance du châssis lue sur le BMC)                                      | bornes d'énergie ×/÷1,5, par nœud, périphérie incluse    |
 | Bases de données et brokers, auto-hébergés ou managés (RDS, Aurora, MSK...) | Alumet sur leur hôte, ou le cluster déclaré chiffré par SPECpower (plafond ou CPU) | énergie des hôtes, comptée dans les totaux               |
 | Partout, en plus de toute ligne ci-dessus                                   | Electricity Maps (intensité réseau temps réel)                                     | raffine l'axe I, pas E                                   |
-| FR, GB, FI, DK, ES, AU, NZ, en plus de toute ligne ci-dessus            | Flux des opérateurs de réseau, gratuits                                            | raffine l'axe I, émissions directes   |
+| FR, GB, FI, DK, ES, AU, NZ, en plus de toute ligne ci-dessus                | Flux des opérateurs de réseau, gratuits                                            | raffine l'axe I, émissions directes                      |
 
 > Le volet carbone de Perf Sentinel chiffre les I/O détectées avec une méthodologie fondée sur l'activité : intensité horaire du réseau par région (profils embarqués issus d'ENTSO-E, de l'EIA et d'autres, ou en direct depuis Electricity Maps ou un opérateur de réseau), carbone embarqué par requête (valeur par défaut fixée par jugement, bornée à environ ×/÷36, ou ×/÷3 sur une valeur que vous déclarez, voir le [calculateur](https://perf-sentinel.dev/fr/calculator)) et divulgations signées Sigstore vérifiables par hash.
 >

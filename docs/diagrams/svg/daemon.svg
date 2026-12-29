@@ -147,7 +147,7 @@
           <text x="788" y="377.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Alumet, Scaphandre, Kepler,</text>
           <text x="788" y="393.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Redfish, cloud SPECpower</text>
           <text x="788" y="413.5" fill="#4f6357" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="10" font-weight="500" letter-spacing="0.08em">GRID INTENSITY</text>
-          <text x="788" y="429.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">8 grid operator feeds,</text>
+          <text x="788" y="429.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">7 grid operator feeds,</text>
           <text x="788" y="445.5" fill="#20261f" font-family="'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">then Electricity Maps</text>
           <rect x="52" y="712" width="600" height="124" rx="6" fill="#ffffff"/>
           <rect x="52" y="712" width="600" height="124" rx="6" fill="#e3f3ec" stroke="#107a56" stroke-width="1.4"/>

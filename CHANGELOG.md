@@ -12,7 +12,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ### Fixed
 
-- From 0.32.0 to 0.58.3, the MAVIR feed read a ratio in tonnes per quarter hour over MW as tonnes per MWh. By the labels of MAVIR's own charts the intensity was four times too low, so the operational, transport and avoidable CO2 of the regions on this feed were understated. Embodied carbon is not affected. Against what the Hungarian generation mix gives, the gap was about ×2.4 on 28 and 29 December 2026 (×1.6 to ×3.2). Multiplying an old report by four does not repair it, since the series does not follow the mix: compute the period again with the annual figure. Only deployments with a `[green.mavir]` section are concerned, on the rows whose `intensity_provider` is `mavir`.
+- From 0.32.0 to 0.58.3, the MAVIR feed read a ratio in tonnes per quarter hour over MW as tonnes per MWh. By the labels of MAVIR's own charts the intensity was four times too low, so the operational, transport, database and broker host, and avoidable CO2 of the regions on this feed were understated. Embodied carbon is not affected. Against what the Hungarian generation mix gives, the gap was about ×2.4 on 28 and 29 December 2026 (×1.6 to ×3.2) and ×1.8 on 20 October. Multiplying an old report by four does not repair it, since the series does not follow the mix: scale the CO2 of each `mavir` region row by 162 over its `grid_intensity_gco2_kwh`. `disclose` now warns when the org config names this feed. Only deployments with a `[green.mavir]` section are concerned, on the rows whose `intensity_provider` is `mavir`.
 
 ## [0.58.3] - 2026-12-28
 

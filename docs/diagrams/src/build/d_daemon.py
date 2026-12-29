@@ -83,7 +83,7 @@ FR = {
     "Alumet, Scaphandre, Kepler,": "Alumet, Scaphandre, Kepler,",
     "Redfish, cloud SPECpower": "Redfish, cloud SPECpower",
     "Grid intensity": "Intensité du réseau\nélectrique",
-    "8 grid operator feeds,": "8 flux de gestionnaires\nde réseau,",
+    "7 grid operator feeds,": "7 flux de gestionnaires\nde réseau,",
     "then Electricity Maps": "puis Electricity Maps",
     "Sources": "Sources",
     "Analysis worker": "Worker d'analyse",
@@ -200,7 +200,7 @@ def draw(theme, prefix, lang="en"):
         ("gap", 4), ("tag", "Energy, first that answers"),
         ("bodyink", "Alumet, Scaphandre, Kepler,"), ("bodyink", "Redfish, cloud SPECpower"),
         ("gap", 4), ("tag", "Grid intensity"),
-        ("bodyink", "8 grid operator feeds,"), ("bodyink", "then Electricity Maps"),
+        ("bodyink", "7 grid operator feeds,"), ("bodyink", "then Electricity Maps"),
     ], kind="soft")
     f.zone(ex, z2, 1008 - ex, z2b - z2, "Sources", None)
     hmid = hand[1] + hand[3] / 2
