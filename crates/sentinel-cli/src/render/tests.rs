@@ -1481,14 +1481,14 @@ fn grid_feed_regions_are_labelled_and_announced() {
     gs.regions.push(row(r#","intensity_provider":"mavir""#));
     let line = grid_scoring_line(&gs).expect("feeds used");
     assert!(
-        line.ends_with("MAVIR), direct emissions (MAVIR: not stated)"),
+        line.ends_with("MAVIR), direct emissions (MAVIR: too low, suspended since 0.58.4)"),
         "{line}"
     );
     gs.regions.drain(..3);
     assert_eq!(
         grid_scoring_line(&gs).as_deref(),
         Some(
-            "  Carbon scoring: grid operator open data (MAVIR), basis of the emissions not stated"
+            "  Carbon scoring: grid operator open data (MAVIR), figure too low, feed suspended since 0.58.4"
         )
     );
 }

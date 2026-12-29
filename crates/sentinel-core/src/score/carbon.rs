@@ -433,7 +433,7 @@ pub enum RealTimeProvider {
     /// of regional generation, from per-technology emissions and energy.
     OpenElectricity,
     /// MAVIR (Hungary): greenhouse gas emissions per gross domestic
-    /// generation. The export does not say whether they are direct.
+    /// generation. Suspended: kept to read reports of 0.32.0 to 0.58.3.
     Mavir,
     /// em6 (New Zealand): direct emissions of grid-connected generation.
     Em6,

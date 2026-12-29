@@ -1692,8 +1692,14 @@ pub(super) fn convert_grid_feed_sections(
             ),
         ));
     }
-    if let Some(raw) = &green.mavir {
-        feeds.push(national(GridFeedKind::Mavir, "HU", raw));
+    if green.mavir.is_some() {
+        tracing::warn!(
+            "[green.mavir] is suspended: MAVIR's figure does not follow the Hungarian \
+             generation mix, and versions 0.32.0 to 0.58.3 read it four times too low. \
+             The section is ignored. Regions named hu or hu-central use the annual \
+             table, any other name needs [green] hourly_profiles_file or \
+             [green.electricity_maps]"
+        );
     }
     if let Some(raw) = &green.em6 {
         feeds.push(national(GridFeedKind::Em6, "NZ", raw));

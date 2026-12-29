@@ -1,8 +1,11 @@
 //! MAVIR (Hungary): ratio of greenhouse gas emissions to gross domestic
 //! generation, per quarter hour, from the export of chart 1000687 on the
-//! public real-time data warehouse, which does not say whether they are
-//! direct. No key. The export only exists as XLSX, read here with a minimal
-//! ZIP reader.
+//! public real-time data warehouse. No key. The export only exists as XLSX,
+//! read here with a minimal ZIP reader.
+//!
+//! Suspended: `convert_grid_feed_sections` never builds this feed. The ratio
+//! does not follow the Hungarian generation mix, and MAVIR publishes no
+//! method. Re-enable only once it has confirmed what the series counts.
 
 use std::io::Read;
 
@@ -21,10 +24,13 @@ const ACTUAL: [&str; 3] = ["aránya", "tény", "nélkül"];
 const TIME: &str = "Időpont";
 /// Pins the Hungarian headers and timestamps the parser expects.
 pub(super) const COOKIE: &str = "PLAY_LANG=hu";
-/// The unit, tCO2 per `MWh`, is printed nowhere: a ratio above any fossil
-/// plant's, or below what a grid with gas plants online reaches, means it
-/// changed (g/kWh reads 1000 times higher, t/kWh 1000 times lower).
-const RATIO_RANGE: std::ops::RangeInclusive<f64> = 0.01..=1.5;
+/// The ratio is tonnes per quarter hour (axis "t/15p" of the emissions chart)
+/// over MW (axis "t/MW" of this one), so t/`MWh` is four times the printed
+/// number, and g/kWh 4000 times.
+const G_PER_KWH: f64 = 4000.0;
+/// 20 to 600 g/kWh once converted. A ratio already in t/`MWh` or in g/kWh
+/// mostly falls outside.
+const RATIO_RANGE: std::ops::RangeInclusive<f64> = 0.005..=0.15;
 const WORKSHEET: &[u8] = b"xl/worksheets/sheet1.xml";
 /// The sheet holds a few rows: this only bounds a malformed archive.
 const MAX_WORKSHEET_BYTES: u64 = 1024 * 1024;
@@ -44,7 +50,7 @@ pub(super) fn url(endpoint: &str, now: Timestamp) -> String {
 
 /// The newest quarter with a measured ratio, dated by its start: labels
 /// mark the end. The quarter in progress is included and revised by a few
-/// g/kWh once it closes. tCO2/MWh times 1000 gives gCO2/kWh.
+/// g/kWh once it closes.
 pub(super) fn parse(body: &[u8]) -> Result<Vec<(String, f64, Timestamp)>, FeedError> {
     let xml = worksheet(body).ok_or_else(|| {
         FeedError::Parse("not an XLSX export with a readable worksheet".to_string())
@@ -91,7 +97,7 @@ pub(super) fn parse(body: &[u8]) -> Result<Vec<(String, f64, Timestamp)>, FeedEr
     }
     Ok(vec![(
         "HU".to_string(),
-        check_value(Some(ratio * 1000.0))?,
+        check_value(Some(ratio * G_PER_KWH))?,
         at,
     )])
 }
@@ -266,15 +272,25 @@ mod tests {
     fn takes_the_newest_measured_quarter_dated_by_its_start() {
         let zones = parse(&xlsx(&sheet(&header()))).unwrap();
         assert_eq!(zones[0].0, "HU");
-        assert!((zones[0].1 - 78.0).abs() < 1e-9);
+        assert!((zones[0].1 - 312.0).abs() < 1e-9);
         assert_eq!(zones[0].2.to_string(), "2026-10-20T13:15:00Z");
+    }
+
+    /// Read on MAVIR's own charts for 2026-12-29 02:45: 175 t in the quarter
+    /// hour ("t/15p") over 2753 MW, printed as 0.063.
+    #[test]
+    fn the_ratio_is_tonnes_per_quarter_hour_over_megawatts() {
+        let charts = sheet(&header()).replace("<v>0.078</v>", "<v>0.063</v>");
+        let zones = parse(&xlsx(&charts)).unwrap();
+        let expected = 175.0 * 4.0 / 2753.0 * 1000.0;
+        assert!((zones[0].1 - expected).abs() < 3.0, "{}", zones[0].1);
     }
 
     #[test]
     fn a_reworded_header_is_still_found_but_two_matches_fail() {
         let reworded = header().replace("Termelők által kiadott", "Erőművek");
         let zones = parse(&xlsx(&sheet(&reworded))).unwrap();
-        assert!((zones[0].1 - 78.0).abs() < 1e-9);
+        assert!((zones[0].1 - 312.0).abs() < 1e-9);
         let twice = header().replace("becsült", "tény");
         let err = parse(&xlsx(&sheet(&twice))).unwrap_err();
         assert!(
@@ -297,6 +313,11 @@ mod tests {
     fn a_ratio_out_of_any_grid_range_means_the_unit_changed() {
         let grams = sheet(&header()).replace("<v>0.078</v>", "<v>78</v>");
         assert!(matches!(parse(&xlsx(&grams)), Err(FeedError::InvalidValue)));
+        let per_mwh = sheet(&header()).replace("<v>0.078</v>", "<v>0.312</v>");
+        assert!(matches!(
+            parse(&xlsx(&per_mwh)),
+            Err(FeedError::InvalidValue)
+        ));
         let per_kwh = sheet(&header()).replace("<v>0.078</v>", "<v>0.000078</v>");
         assert!(matches!(
             parse(&xlsx(&per_kwh)),

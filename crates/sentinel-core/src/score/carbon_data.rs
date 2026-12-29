@@ -103,4 +103,6 @@ pub(super) static GENERATED_CARBON_ROWS: &[(&str, f64, Provider)] = &[
     ("it", 284.9, Provider::Generic),
     ("es", 154.1, Provider::Generic),
     ("pl", 590.8, Provider::Generic),
+    ("hu", 162.0, Provider::Generic),
+    ("hu-central", 162.0, Provider::Generic), // Hungary, the name our examples use
 ];
