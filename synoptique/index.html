@@ -927,7 +927,7 @@ const RULES={
  // live (Electricity Maps over a grid operator feed, daemon only) > custom profile > embedded profile > annual; no hourly flag or a non-UTC
  // timestamp falls back to annual. Out-of-table regions: intensity 0 and PUE 0, or PUE 1.5 when live data or a custom profile covers them.
  // Values from the 0.52.1 binary for 2026-01-15 18:04 UTC; the custom profile (35) and the live readings (52 and 48) are examples.
- // Of the eight operator feeds only RTE éCO2mix covers one of these cloud regions (eu-west-3)
+ // Of the seven operator feeds only RTE éCO2mix covers one of these cloud regions (eu-west-3)
  IREG:{"eu-west-3":{n:"Paris",emb:"monthly_hourly",h:60.7,a:41.2,pue:1.15},"eu-north-1":{n:"Stockholm",emb:"hourly",h:39.8,a:35.6,pue:1.15},
   "us-central1":{n:"Iowa",emb:null,h:null,a:426,pue:1.09},"on-prem-1":{n:"hors table",emb:null,h:null,a:null,pue:null}},
  isrc(s){const reg=s.rsrc==="aucune"?null:s.reg;if(!reg)return{region:null,avoid:0};const T=RULES.IREG[reg],inT=T.a!==null,daemon=s.mode==="daemon",cust=s.cust==="oui";
