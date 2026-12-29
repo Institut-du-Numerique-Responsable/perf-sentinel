@@ -408,7 +408,7 @@
             + 'd\'être signalée.',
         'daemon.setting.correlation_min_confidence': 'Déprécié depuis perf-sentinel 0.52.0\u00a0: les paires sont '
             + 'signalées sur leur q-value. Au-dessus de 0, il ajoute encore un plancher au taux de déclenchement, '
-            + 'la part des occurrences du premier finding suivies du second.',
+            + 'la part des occurrences du premier finding suivies du second, une rafale comptant pour une.',
         'daemon.setting.correlation_fdr_alpha': 'Le taux de fausses découvertes que le daemon accepte\u00a0: une '
             + 'paire est signalée dès que sa q-value vaut au plus ce seuil.',
         'daemon.setting.correlation_fdr_method': 'Comment les q-values tiennent le taux de fausses '
@@ -2422,7 +2422,7 @@
         'guide.correlations.empty.title': 'Aucune corrélation sur cette période',
         'guide.correlations.empty.body': 'Une paire apparaît ici dès qu\'un daemon où [daemon.correlation] et [daemon.hub_export] sont activés en pousse un épisode. Un daemon sans ces réglages n\'en pousse aucune.',
         'guide.correlations.table.title': 'Une ligne par paire',
-        'guide.correlations.table.body': 'En haut le finding qui se déclenche en premier, dessous celui qui le suit. Puis le nombre d\'épisodes sur la période, le dernier, marqué actif tant qu\'il dure, le taux de déclenchement au pic (la part des occurrences du premier finding suivies du second), le lift au pic (combien de fois plus souvent que le hasard), la plus petite q-value (le taux de fausses découvertes auquel la paire serait publiée), le décalage médian entre les deux et le daemon.',
+        'guide.correlations.table.body': 'En haut le finding qui se déclenche en premier, dessous celui qui le suit. Puis le nombre d\'épisodes sur la période, le dernier, marqué actif tant qu\'il dure, le taux de déclenchement au pic (la part des occurrences du premier finding suivies du second, une rafale comptant pour une), le lift au pic (combien de fois plus souvent que le hasard), la plus petite q-value (le taux de fausses découvertes auquel la paire serait publiée), le décalage médian entre les deux et le daemon.',
         'guide.correlations.table.episodes': 'Plusieurs épisodes veulent dire que la paire est redevenue active plusieurs fois sur la période.',
         'guide.correlations.table.limit': 'Le Hub s\'est arrêté aux {limit} épisodes les plus récents : resserrez la période ou les filtres.',
         'guide.correlations.pair.title': 'Déplier une paire',
