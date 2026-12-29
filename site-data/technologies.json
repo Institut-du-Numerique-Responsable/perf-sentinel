@@ -858,7 +858,7 @@
           "real_answer": "2026-10-20",
           "criteria": [true, true, false],
           "lab": [],
-          "note": "Its reading is tested on a real answer from the operator, dated 20 October 2026. No grid feed runs in the lab."
+          "note": "Suspended since 0.58.4: the figure does not follow the Hungarian generation mix. Its reading is tested on a real answer from the operator, dated 20 October 2026."
         },
         {
           "id": "em6",

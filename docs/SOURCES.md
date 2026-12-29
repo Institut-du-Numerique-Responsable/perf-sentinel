@@ -586,13 +586,14 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 ### MAVIR
 
-- **Citation:** MAVIR (Hungarian transmission system operator), chart 1000687 export, no open licence. https://rtdwweb.mavir.hu/
+- **Citation:** MAVIR (Hungarian transmission system operator), charts of the CO2 emissions of domestic producers and of their ratio to gross domestic generation (chart 1000687), no open licence. https://www.mavir.hu/web/mavir/co2-kibocsatas-reszaranya-a-brutto-hazai-termelesben
 - **Status:** dataset
-- **Read:** via the feed client `score/grid_feed/mavir.rs`, with the Hungarian and English exports of the chart, checked 2026-12. The operator's website asks robots not to read it, so its pages were not opened.
-- **Parts read:** the column titles of the Hungarian and English exports, and the time and measured ratio columns the client reads.
-- **Not read:** the operator's website, and its method, which the export does not give.
-- **Establishes:** Greenhouse gas emissions per gross domestic generation, so without imports, and without household and prosumer solar (column "Measured ratio of greenhouse gas emission in gross domestic production - w/o HSPP and Prosumer PV generation"). The step is 15 minutes (column "Date"). The export does not say whether these emissions are direct (passage not located, checked 2026-12).
-- **Used in Perf Sentinel for:** the live `real_time` rows tagged `mavir`, [ENERGY.md, sources](ENERGY.md#sources), [CONFIGURATION.md](CONFIGURATION.md).
+- **Read:** some sections, the pages of the [ratio](https://www.mavir.hu/web/mavir/co2-kibocsatas-reszaranya-a-brutto-hazai-termelesben), of the [emissions](https://www.mavir.hu/web/mavir/hazai-termelok-co2-kibocsatas-mennyisege) and of the gross generation mix, opened in a browser, and the Hungarian and English exports of chart 1000687, checked 2026-12.
+- **Parts read:** the titles, axes, legends and curves of the three charts for 28 and 29 December 2026, and the columns of the exports.
+- **Not read:** the rest of the website, and the method, which none of these pages gives.
+- **Establishes:** Greenhouse gas emissions per gross domestic generation, so without imports, and without household and prosumer solar (column "Measured ratio of greenhouse gas emission in gross domestic production - w/o HSPP and Prosumer PV generation"). The step is 15 minutes (column "Date"). The ratio is labelled in t/MW (under "CO2 kibocsátás részaránya a bruttó hazai termelésben"), and the emissions in t per 15 minutes, "t/15p" (under "Hazai termelők CO2 kibocsátás mennyisége"). By these labels, tonnes per MWh are four times the printed ratio, which MAVIR has not confirmed (all parts read). The titles read as emissions at the plants, but no page says whether the figure is direct, nor whether it counts biomass and the heat of cogeneration (all parts read).
+- **Used in Perf Sentinel for:** the feed `[green.mavir]`, suspended since 0.58.4, [CONFIGURATION.md](CONFIGURATION.md), and the rows tagged `mavir` in reports of 0.32.0 to 0.58.3.
+- **Does not support:** a carbon intensity of Hungarian electricity. On 28 and 29 December 2026, neither the printed ratio nor four times the ratio falls in the range Perf Sentinel expects from the generation mix, and the emissions rise when gas generation falls.
 
 ### em6
 
@@ -1090,3 +1091,4 @@ Errors in Perf Sentinel's citations or figures, found and corrected.
 | 2026-12-28 | The EPA factor per mile said to be that of an average U.S. passenger vehicle | It is that of the average gasoline-powered one (under "Miles driven by the average gasoline-powered passenger vehicle"). The embedded value does not change | `959637cc` |
 | 2026-12-28 | Imtiaz et al. 2019 said to find 15.2% to 56.5% of the alerts "triaged at all" | The share is that of the alerts triaged in the Coverity defect database (section III.C). Developers may fix an alert without triaging it there (section III.A) | `8dcc54a3` |
 | 2026-12-28 | The 0.059 kWh/GB transport bound called a ceiling, and the 0.04 kWh/GB default an upper bound for server traffic between regions | The first is a world average over whole networks, and two operators reported more, 0.07 kWh/GB at Telefónica in 2020 and 0.3 at Sprint in 2019 (Mytton et al. 2024, table 2 and section 4.1). The second is Perf Sentinel's judgement. Neither value changes | `176ddf29` |
+| 0.32.0 to 0.58.3 (2026-12-29) | MAVIR's ratio read as tCO2 per MWh, its unit said to be printed nowhere | The chart axes read "t/MW" and "t/15p", so the intensity was four times too low by those labels. The corrected value does not follow the Hungarian generation mix either: the feed is suspended, and Hungary takes the annual figure of [Ember](#ember-2025) | `fefee7e8` |

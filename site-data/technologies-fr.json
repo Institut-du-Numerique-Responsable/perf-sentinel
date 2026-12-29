@@ -174,7 +174,7 @@
     },
     "mavir": {
       "detail": "Hongrie",
-      "note": "Sa lecture est testée sur une réponse réelle de l’opérateur, du 20 octobre 2026. Aucun flux de réseau ne tourne dans le labo."
+      "note": "Suspendu depuis la 0.58.4 : le chiffre ne suit pas le mix de production hongrois. Sa lecture est testée sur une vraie réponse de l'opérateur, datée du 20 octobre 2026."
     },
     "em6": {
       "detail": "Nouvelle-Zélande",

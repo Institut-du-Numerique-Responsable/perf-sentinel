@@ -698,8 +698,7 @@ max_tracked_pairs = 10000  # default 10000, memory ceiling for the table
 # --- Carbon: grid operator open data (opt-in, free, daemon only) ------------
 # Real-time intensity published by grid operators themselves, for the regions
 # on their grid. All of them count direct emissions, lifecycle excluded, so they
-# read lower than an Electricity Maps lifecycle figure, except that MAVIR's
-# export does not say whether its figure is direct. Electricity Maps wins
+# read lower than an Electricity Maps lifecycle figure. Electricity Maps wins
 # for any region both cover, and a region belongs to one feed only. Model tag
 # `grid_operator_api` when no region uses Electricity Maps; each region row
 # names its feed in `intensity_provider`.
@@ -738,9 +737,9 @@ max_tracked_pairs = 10000  # default 10000, memory ceiling for the table
 # poll_interval_secs = 300                         # default 300 (5-minute values), bounds 60..86400
 # region_map = { "dk-west" = "DK1", "dk-east" = "DK2" }   # no default, DK1 west of the Great Belt, DK2 east
 #
-# The next four operators publish free of charge but restrict reuse: a
+# The next operators publish free of charge but restrict reuse: a
 # non-commercial clause (REE e·sios, Open Electricity) or no open licence at
-# all (MAVIR, em6). Perf Sentinel is AGPL-3.0 software and its disclosures are
+# all (em6). Perf Sentinel is AGPL-3.0 software and its disclosures are
 # public, declarative and unpaid, made to cut the footprint of web
 # applications, a use the project reads as non-commercial. Each operator
 # applies its own definition: read its terms against your use before enabling
@@ -767,11 +766,9 @@ max_tracked_pairs = 10000  # default 10000, memory ceiling for the table
 # region_map = { "ap-southeast-2" = "AU-NSW", "ap-southeast-4" = "AU-VIC" }   # no default, AU-NSW, AU-QLD, AU-SA, AU-TAS, AU-VIC or AU-WA
 # api_key = "your-open-electricity-key"            # no default, optional, prefer PERF_SENTINEL_OPEN_ELECTRICITY_API_KEY
 #
-# MAVIR, Hungary: greenhouse gas emissions per gross domestic generation, every
-# quarter hour, from the export of its public real-time data (no key). The
-# export does not say whether they are direct.
-# The legal notice lets its information be used within the law and reserves
-# other uses.
+# MAVIR, Hungary: suspended since 0.58.4, the section is ignored with a
+# warning. Regions named hu or hu-central take the annual figure, others need
+# hourly_profiles_file. See docs/CONFIGURATION.md.
 # [green.mavir]
 # endpoint = "https://rtdwweb.mavir.hu/rtdwweb/webuser"   # default https://rtdwweb.mavir.hu/rtdwweb/webuser
 # poll_interval_secs = 300                         # default 300 (15-minute values), bounds 60..86400
