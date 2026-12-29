@@ -1607,9 +1607,10 @@ pub(super) fn convert_electricity_maps_section_with_env(
 }
 
 const MAVIR_SUSPENDED: &str = "[green.mavir] is suspended and ignored: MAVIR's figure does not \
-    follow the Hungarian generation mix, and versions 0.32.0 to 0.58.3 read it four times too low. \
-    Regions named hu or hu-central use the annual table, any other name needs [green] \
-    hourly_profiles_file or [green.electricity_maps]";
+    follow the Hungarian generation mix, and versions 0.32.0 to 0.58.3 read it four times too \
+    low by the labels of MAVIR's own charts. Regions named hu or hu-central use the annual \
+    table. Any other name counts 0 g unless [green] hourly_profiles_file or \
+    [green.electricity_maps] covers it";
 
 /// Convert the grid operator feed sections, in a fixed order: defaults
 /// filled, endpoint trailing slashes trimmed, regions trimmed and lowercased

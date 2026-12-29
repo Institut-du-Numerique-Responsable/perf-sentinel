@@ -5,7 +5,8 @@
 //!
 //! Suspended: `convert_grid_feed_sections` never builds this feed. The ratio
 //! does not follow the Hungarian generation mix, and MAVIR publishes no
-//! method. Re-enable only once it has confirmed what the series counts.
+//! method. Re-enable only once it has confirmed the unit and what the series
+//! counts, and a month of values follows the ENTSO-E mix.
 
 use std::io::Read;
 
@@ -26,10 +27,12 @@ const TIME: &str = "Időpont";
 pub(super) const COOKIE: &str = "PLAY_LANG=hu";
 /// The ratio is tonnes per quarter hour (axis "t/15p" of the emissions chart)
 /// over MW (axis "t/MW" of this one), so t/`MWh` is four times the printed
-/// number, and g/kWh 4000 times.
+/// number, and g/kWh 4000 times. MAVIR has not confirmed
+/// these labels.
 const G_PER_KWH: f64 = 4000.0;
-/// 20 to 600 g/kWh once converted. A ratio already in t/`MWh` or in g/kWh
-/// mostly falls outside.
+/// 20 to 600 g/kWh once converted. A value in g/kWh falls outside, and so do
+/// the known ratios once in t/`MWh` (0.153 and up). A real intensity under
+/// 0.15 t/`MWh` would pass.
 const RATIO_RANGE: std::ops::RangeInclusive<f64> = 0.005..=0.15;
 const WORKSHEET: &[u8] = b"xl/worksheets/sheet1.xml";
 /// The sheet holds a few rows: this only bounds a malformed archive.
