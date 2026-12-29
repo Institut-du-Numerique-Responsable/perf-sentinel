@@ -128,7 +128,8 @@ SECTIONS: "list[tuple[str, str, list[tuple[str, str, str]]]]" = [
         ("in", "IND", ""), ("au", "AUS", ""),
         ("sg", "SGP", ""), ("nl", "NLD", ""), ("be", "BEL", ""),
         ("fi", "FIN", ""), ("it", "ITA", ""), ("es", "ESP", ""),
-        ("pl", "POL", ""),
+        ("pl", "POL", ""), ("hu", "HUN", ""),
+        ("hu-central", "HUN", "Hungary, the name our examples use"),
     ]),
 ]
 

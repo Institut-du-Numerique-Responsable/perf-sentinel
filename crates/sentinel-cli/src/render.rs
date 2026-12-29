@@ -1093,12 +1093,12 @@ fn grid_scoring_line(summary: &sentinel_core::report::GreenSummary) -> Option<St
             _ => p.display_name(),
         })
         .collect();
-    // MAVIR's export does not say whether its figure is direct.
+    // Only a report of 0.32.0 to 0.58.3 carries MAVIR rows, read too low.
     let mavir = RealTimeProvider::Mavir.display_name();
     let basis = if used == [mavir] {
-        "basis of the emissions not stated"
+        "figure too low, feed suspended since 0.58.4"
     } else if used.contains(&mavir) {
-        "direct emissions (MAVIR: not stated)"
+        "direct emissions (MAVIR: too low, suspended since 0.58.4)"
     } else {
         "direct emissions"
     };

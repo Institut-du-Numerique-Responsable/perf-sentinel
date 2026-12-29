@@ -1,6 +1,6 @@
 # Vue d'ensemble sécurité
 
-Cette page rassemble, pour une revue de sécurité, ce que Perf Sentinel et son service compagnon [PerfSentinelHub](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub) exposent, envoient, stockent et signent. Chaque point donne le comportement par défaut et ce qui reste à la charge de l'exploitant, et renvoie au document qui le détaille. Les faits du moteur sont vérifiés sur la 0.58.3, ceux du Hub sur le Hub 0.3.4.
+Cette page rassemble, pour une revue de sécurité, ce que Perf Sentinel et son service compagnon [PerfSentinelHub](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub) exposent, envoient, stockent et signent. Chaque point donne le comportement par défaut et ce qui reste à la charge de l'exploitant, et renvoie au document qui le détaille. Les faits du moteur sont vérifiés sur la 0.58.4, ceux du Hub sur le Hub 0.3.4.
 
 Perf Sentinel est un binaire unique, auto-hébergé, qui analyse des traces OpenTelemetry, en CI ou en daemon (`watch`). Le Hub est un service optionnel, auto-hébergé lui aussi, qui garde l'historique des findings d'une flotte de daemons. Aucun des deux n'est un SaaS, et aucun n'envoie de télémétrie d'usage.
 
@@ -45,7 +45,6 @@ Le moteur ne fait aucun appel sortant tant que la configuration ou la ligne de c
 | Energinet Energi Data Service (`api.energidataservice.dk`)                                 | Une section `[green.energinet]`                                                       |
 | REE e·sios (`api.esios.ree.es`), avec l'en-tête `x-api-key`                                | Une section `[green.ree_esios]` avec un jeton                                         |
 | Open Electricity (`api.openelectricity.org.au`), avec une clé bearer si définie            | Une section `[green.open_electricity]`                                                |
-| Export des données temps réel de MAVIR (`rtdwweb.mavir.hu`)                                | Une section `[green.mavir]`                                                           |
 | em6 (`api.em6.co.nz`)                                                                      | Une section `[green.em6]`                                                             |
 | Tempo, Jaeger, Victoria Traces                                                            | Les commandes `tempo` et `jaeger-query`                                               |
 | Prometheus                                                                                | `pg-stat` et `mysql-stat` avec `--prometheus`                                         |

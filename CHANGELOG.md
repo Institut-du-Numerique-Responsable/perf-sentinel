@@ -4,6 +4,18 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.58.4] - 2026-12-29
+
+### Changed
+
+- The `[green.mavir]` feed (Hungary) is suspended. The section still loads, with a warning, and starts no scraper. `/api/energy` lists `mavir` with `configured: false`.
+- The annual intensity table gains Hungary, `hu` and `hu-central`, at 162 gCO2eq/kWh (Ember, 2025). A Hungarian region under another name counts 0 g and reads `out_of_table` without a live feed: give it a value in `[green] hourly_profiles_file`, or use Electricity Maps.
+- The sources registry entries of Raffin et al. 2025 (Alumet) and Kp et al. 2026 (Kafka and Redpanda) now rest on a full reading. No figure moves.
+
+### Fixed
+
+- From 0.32.0 to 0.58.3, the MAVIR feed read a ratio in tonnes per quarter hour over MW as tonnes per MWh. By the labels of MAVIR's own charts the intensity was four times too low, so the operational, transport, database and broker host, and avoidable CO2 of the regions on this feed were understated. Embodied carbon is not affected. Against what the Hungarian generation mix gives, the gap was about ×2.4 on 28 and 29 December 2026 (×1.6 to ×3.2) and ×1.8 on 20 October. Multiplying an old report by four does not repair it, since the series does not follow the mix: scale the CO2 of each `mavir` region row by 162 over its `grid_intensity_gco2_kwh`. `disclose` now warns when the org config names this feed. Only deployments with a `[green.mavir]` section are concerned, on the rows whose `intensity_provider` is `mavir`.
+
 ## [0.58.3] - 2026-12-28
 
 ### Changed

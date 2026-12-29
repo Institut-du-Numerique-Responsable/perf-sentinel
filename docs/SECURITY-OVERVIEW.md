@@ -1,6 +1,6 @@
 # Security overview
 
-This page gathers, for a security review, what Perf Sentinel and its companion service [PerfSentinelHub](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub) expose, send, store and sign. Each statement gives the default and what is left to the operator, and points to the document that details it. Engine facts are checked against 0.58.3, Hub facts against Hub 0.3.4.
+This page gathers, for a security review, what Perf Sentinel and its companion service [PerfSentinelHub](https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub) expose, send, store and sign. Each statement gives the default and what is left to the operator, and points to the document that details it. Engine facts are checked against 0.58.4, Hub facts against Hub 0.3.4.
 
 Perf Sentinel is a single self-hosted binary that analyzes OpenTelemetry traces, in CI or as a daemon (`watch`). The Hub is an optional self-hosted service that keeps the history of findings across a fleet of daemons. Neither is a SaaS, and neither sends usage telemetry.
 
@@ -45,7 +45,6 @@ The engine makes no outbound call unless the configuration or the command line a
 | Energinet Energi Data Service (`api.energidataservice.dk`)                                | A `[green.energinet]` section                                                |
 | REE e·sios (`api.esios.ree.es`), with the `x-api-key` header                              | A `[green.ree_esios]` section with a token                                   |
 | Open Electricity (`api.openelectricity.org.au`), with a bearer key when set               | A `[green.open_electricity]` section                                         |
-| MAVIR real-time data export (`rtdwweb.mavir.hu`)                                          | A `[green.mavir]` section                                                    |
 | em6 (`api.em6.co.nz`)                                                                     | A `[green.em6]` section                                                      |
 | Tempo, Jaeger, Victoria Traces                                                           | The `tempo` and `jaeger-query` commands                                      |
 | Prometheus                                                                               | `pg-stat` and `mysql-stat` with `--prometheus`                               |

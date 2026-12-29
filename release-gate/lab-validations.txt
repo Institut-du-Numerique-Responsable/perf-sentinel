@@ -1072,3 +1072,14 @@ v0.58.2	a41dcc2	2026-12-26	PASS
 # disclose-temporal, intent-validator, verify-hash-roundtrip,
 # verify-hash-fail-closed. correlation-finding not run, it needs the cluster.
 v0.58.3	1fa2267	2026-12-28	PASS
+# v0.58.4 (2026-12-29), lab a6e92d5. Targeted pass, not verify-all-scenarios:
+# the MAVIR grid feed suspended, two rows added to the annual intensity table and
+# one warning in disclose, no detector change. As a release binary and as a daemon
+# image built from the release commit (tools/daemon-image), --version 0.58.4. No
+# cluster. disclose 12/12, disclose-temporal 5/5, intent-validator 4/4,
+# verify-hash-roundtrip 7/7, verify-hash-fail-closed, esrs-e1-crosswalk 5/5,
+# rgesn-crosswalk 2/2, sci-functional-unit 4/4 (daemon leg skipped),
+# detection-carbon, database-host-groups. No scenario runs a grid feed. By hand,
+# with [green.mavir] set: the config loads with the warning, /api/energy reads
+# mavir configured false, and analyze prices hu-central at 162 g/kWh, annual.
+v0.58.4	a6e92d5	2026-12-29	PASS

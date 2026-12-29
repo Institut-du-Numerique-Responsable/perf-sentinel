@@ -201,6 +201,10 @@ pub fn cmd_disclose(
         report.scope_manifest.total_requests_in_period.is_some(),
         legacy_waste_windows,
         windows,
+        &report
+            .methodology
+            .calibration_inputs
+            .carbon_intensity_source,
     ) {
         eprintln!("{warning}");
     }
@@ -305,8 +309,17 @@ fn non_fatal_warnings(
     total_requests_declared: bool,
     legacy_waste_windows: u64,
     windows_aggregated: u64,
+    intensity_source: &str,
 ) -> Vec<String> {
     let mut warnings = Vec::new();
+    if intensity_source.trim() == "mavir" {
+        warnings.push(
+            "Warning: carbon_intensity_source is \"mavir\", a feed suspended since 0.58.4. \
+             Versions 0.32.0 to 0.58.3 read its intensity too low, so the operational CO2 of \
+             windows archived with it is understated. See docs/CONFIGURATION.md."
+                .to_string(),
+        );
+    }
     // A mixed period passes official validation: `fold_tier` takes the max
     // of the thresholds, so the canonical tier looks canonical while it
     // omits the legacy windows.
@@ -1144,10 +1157,30 @@ mod tests {
             largest_gap_days: 0,
         };
 
-        let warnings = non_fatal_warnings(&healthy, ReportIntent::Internal, true, 3, 10);
+        let warnings = non_fatal_warnings(
+            &healthy,
+            ReportIntent::Internal,
+            true,
+            3,
+            10,
+            "static_tables",
+        );
 
         assert_eq!(warnings.len(), 1, "{warnings:?}");
         assert!(warnings[0].contains("3 of 10"), "{warnings:?}");
+    }
+
+    #[test]
+    fn non_fatal_warnings_flags_the_suspended_mavir_feed() {
+        let healthy = TemporalCoverage {
+            temporal_coverage: 1.0,
+            observed_days: 30,
+            days_in_period: 30,
+            largest_gap_days: 0,
+        };
+        let warnings = non_fatal_warnings(&healthy, ReportIntent::Internal, true, 0, 10, "mavir");
+        assert_eq!(warnings.len(), 1, "{warnings:?}");
+        assert!(warnings[0].contains("understated"), "{warnings:?}");
     }
 
     #[test]
@@ -1160,7 +1193,14 @@ mod tests {
         };
 
         assert_eq!(
-            non_fatal_warnings(&healthy, ReportIntent::Internal, true, 0, 10),
+            non_fatal_warnings(
+                &healthy,
+                ReportIntent::Internal,
+                true,
+                0,
+                10,
+                "static_tables"
+            ),
             Vec::<String>::new()
         );
     }
@@ -1173,7 +1213,8 @@ mod tests {
             days_in_period: 30,
             largest_gap_days: 20,
         };
-        let warnings = non_fatal_warnings(&low, ReportIntent::Official, false, 0, 0);
+        let warnings =
+            non_fatal_warnings(&low, ReportIntent::Official, false, 0, 0, "static_tables");
         assert_eq!(warnings.len(), 2);
         assert!(warnings[0].contains("temporal coverage is 10.0%"));
         assert!(warnings[0].contains("3/30 declared days"));
@@ -1191,7 +1232,14 @@ mod tests {
         };
         // Full coverage and a declared request count: an official report stays quiet.
         assert_eq!(
-            non_fatal_warnings(&healthy, ReportIntent::Official, true, 0, 0),
+            non_fatal_warnings(
+                &healthy,
+                ReportIntent::Official,
+                true,
+                0,
+                0,
+                "static_tables"
+            ),
             Vec::<String>::new()
         );
     }
@@ -1206,7 +1254,14 @@ mod tests {
         };
         // Internal intent skips the total_requests_in_period warning even when undeclared.
         assert_eq!(
-            non_fatal_warnings(&healthy, ReportIntent::Internal, false, 0, 0),
+            non_fatal_warnings(
+                &healthy,
+                ReportIntent::Internal,
+                false,
+                0,
+                0,
+                "static_tables"
+            ),
             Vec::<String>::new()
         );
     }

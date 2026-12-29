@@ -497,7 +497,7 @@ Size the pod from `max_retained_findings`: a few hundred MB at the 10000 default
 
 Every finding carries an **I/O intensity score (IIS)**, total I/O ops for an endpoint divided by invocations, and an **I/O waste ratio** (avoidable ops / total ops). Reducing N+1 queries and redundant calls improves response times *and* energy use.
 
-`co2.total` is reported as the [Software Carbon Intensity v1.0 / ISO/IEC 21031:2024](https://github.com/Green-Software-Foundation/sci) numerator `(E × I) + M`, summed over analyzed traces. Multi-region scoring is automatic when OTel spans carry `cloud.region`. In daemon mode, energy can be refined via measured sources (Alumet or Scaphandre RAPL on x86, Kepler RAPL per container or process, Redfish BMC for chassis power on physical servers) or modelled from CPU% + SPECpower on cloud VMs, and grid intensity pulled live from Electricity Maps or from eight grid-operator feeds (RTE éCO2mix, NESO, Fingrid, Energinet, REE e·sios, Open Electricity, MAVIR, em6).
+`co2.total` is reported as the [Software Carbon Intensity v1.0 / ISO/IEC 21031:2024](https://github.com/Green-Software-Foundation/sci) numerator `(E × I) + M`, summed over analyzed traces. Multi-region scoring is automatic when OTel spans carry `cloud.region`. In daemon mode, energy can be refined via measured sources (Alumet or Scaphandre RAPL on x86, Kepler RAPL per container or process, Redfish BMC for chassis power on physical servers) or modelled from CPU% + SPECpower on cloud VMs, and grid intensity pulled live from Electricity Maps or from seven grid-operator feeds (RTE éCO2mix, NESO, Fingrid, Energinet, REE e·sios, Open Electricity, em6).
 
 No infrastructure prerequisite: the I/O proxy model and the embedded grid tables produce estimates from the first trace, measured sources refine them where the infrastructure allows. When several sources cover one service, the most precise wins, per service.
 
@@ -510,7 +510,7 @@ No infrastructure prerequisite: the I/O proxy model and the embedded grid tables
 | Physical servers with a reachable BMC                               | Redfish (chassis power read from the BMC)                                            | energy bounds ×/÷1.5, node-level, periphery included    |
 | Databases and brokers, self-hosted or managed (RDS, Aurora, MSK...) | Alumet on their host, or the declared cluster priced from SPECpower (ceiling or CPU) | host energy, counted in the totals                      |
 | Anywhere, on top of any row above                                   | Electricity Maps (real-time grid intensity)                                          | refines the I axis, not E                               |
-| FR, GB, FI, DK, ES, AU, HU, NZ, on top of any row above             | Grid operator feeds, free                                                            | refines the I axis, direct emissions (HU: not stated)   |
+| FR, GB, FI, DK, ES, AU, NZ, on top of any row above                 | Grid operator feeds, free                                                            | refines the I axis, direct emissions                    |
 
 > The carbon side of Perf Sentinel prices the detected I/O with an activity-based methodology: region-hourly grid intensity (embedded profiles from ENTSO-E, EIA and more, or live from Electricity Maps or a grid operator), embodied carbon per request (a judgement default bounded at about ×/÷36, or ×/÷3 on a value you declare, see the [calculator](https://perf-sentinel.dev/calculator)) and Sigstore-signed, hash-verifiable disclosures.
 >

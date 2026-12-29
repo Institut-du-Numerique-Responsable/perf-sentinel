@@ -6255,7 +6255,6 @@ fn fingrid_rejects_a_key_the_header_would_refuse() {
 fn the_optional_feeds_load_after_the_others() {
     use crate::score::grid_feed::GridFeedKind;
     let toml = "[green.em6]\nregions = [\"nz-north\"]\n\
-                [green.mavir]\nregions = [\"hungarycentral\"]\n\
                 [green.open_electricity]\nregion_map = { \"ap-southeast-2\" = \"au-nsw\", \"ap-southeast-4\" = \"AU-VIC\" }\n\
                 [green.ree_esios]\nregions = [\"eu-south-2\"]\napi_key = \"t0k\"\n";
     let feeds = grid_feeds_without_env(toml).unwrap();
@@ -6265,7 +6264,6 @@ fn the_optional_feeds_load_after_the_others() {
         [
             GridFeedKind::ReeEsios,
             GridFeedKind::OpenElectricity,
-            GridFeedKind::Mavir,
             GridFeedKind::Em6
         ]
     );
@@ -6275,8 +6273,16 @@ fn the_optional_feeds_load_after_the_others() {
     // Optional for Open Electricity: anonymous calls get the free plan.
     assert_eq!(feeds[1].api_key, None);
     assert_eq!(feeds[1].poll_interval, Duration::from_mins(10));
-    assert_eq!(feeds[2].regions["hungarycentral"], "HU");
-    assert_eq!(feeds[3].regions["nz-north"], "NZ");
+    assert_eq!(feeds[2].regions["nz-north"], "NZ");
+}
+
+#[test]
+fn mavir_is_suspended_not_fatal() {
+    let feeds = grid_feeds_without_env("[green.mavir]\nregions = [\"hu-central\"]\n").unwrap();
+    assert!(feeds.is_empty());
+    // Without the feed the region must not fall to 0 g.
+    let (intensity, _) = crate::score::carbon::lookup_region("hu-central").unwrap();
+    assert!(intensity > 0.0);
 }
 
 #[test]

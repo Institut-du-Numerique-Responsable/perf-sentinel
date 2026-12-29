@@ -789,7 +789,7 @@
       "extra_column": "Country or zone",
       "criteria": ["Supported", "Real answer", "Proven in the lab"],
       "lab_criterion": 2,
-      "after": "Any country without a live feed uses an embedded annual factor.",
+      "after": "A region without a live feed uses an embedded annual factor when the table knows it.",
       "add": [
         {"label": "Add a grid", "contributing_row": "Add a grid-operator feed for a country", "difficulty": "high"}
       ],
@@ -856,9 +856,9 @@
           "detail": "Hungary",
           "aliases": ["hungarian grid"],
           "real_answer": "2026-10-20",
-          "criteria": [true, true, false],
+          "criteria": [false, true, false],
           "lab": [],
-          "note": "Its reading is tested on a real answer from the operator, dated 20 October 2026. No grid feed runs in the lab."
+          "note": "Suspended since 0.58.4: the figure does not follow the Hungarian generation mix. Its reading is tested on a real answer from the operator, dated 20 October 2026."
         },
         {
           "id": "em6",

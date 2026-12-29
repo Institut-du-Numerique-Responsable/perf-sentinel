@@ -254,7 +254,7 @@ fn record_failure(failures: &mut BTreeMap<String, u32>, name: &str, zone: &str, 
     if *count == FAILURE_THRESHOLD {
         tracing::warn!(
             "{name} {zone}: {FAILURE_THRESHOLD} consecutive failures ({error}), \
-             falling back to embedded profiles"
+             falling back to the embedded values, if the region has any"
         );
     }
 }

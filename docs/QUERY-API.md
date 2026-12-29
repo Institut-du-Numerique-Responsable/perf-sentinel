@@ -445,7 +445,8 @@ the five scraped energy sources (Alumet, Scaphandre, Kepler,
 Redfish, cloud SPECpower), the two host CPU queries (`database_cpu`,
 `broker_cpu`) and the nine real-time intensity APIs,
 Electricity Maps and the grid operator feeds (RTE éCO2mix, NESO,
-Fingrid, Energinet, REE e·sios, Open Electricity, MAVIR, em6).
+Fingrid, Energinet, REE e·sios, Open Electricity, MAVIR, em6). `mavir` is suspended since 0.58.4 and
+always reads `configured: false`.
 Backs the Scrapers tab of `perf-sentinel query monitor`. The effective
 mix itself (which source won the precedence chain per service, grid
 intensity per region) lives on `/api/export/report` under

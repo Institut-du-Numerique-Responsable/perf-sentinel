@@ -15,9 +15,9 @@
 //!   peninsular generation, 5 minutes, no commercial use, free token.
 //! - Open Electricity (Australia, `[green.open_electricity]`): direct
 //!   emissions of regional generation, 5 minutes, CC BY-NC 4.0, optional key.
-//! - MAVIR (Hungary, `[green.mavir]`): greenhouse gas emissions per gross
-//!   domestic generation, not said to be direct, 15 minutes, no open licence,
-//!   no key.
+//! - MAVIR (Hungary, `[green.mavir]`), suspended, see `mavir.rs`: greenhouse
+//!   gas emissions per gross domestic generation, not said to be direct, 15
+//!   minutes, no open licence, no key.
 //! - em6 (New Zealand, `[green.em6]`): direct emissions of grid-connected
 //!   generation, 30 minutes, all rights reserved, free without key.
 //!
