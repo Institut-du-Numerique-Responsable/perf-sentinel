@@ -1606,6 +1606,11 @@ pub(super) fn convert_electricity_maps_section_with_env(
     })
 }
 
+const MAVIR_SUSPENDED: &str = "[green.mavir] is suspended and ignored: MAVIR's figure does not \
+    follow the Hungarian generation mix, and versions 0.32.0 to 0.58.3 read it four times too low. \
+    Regions named hu or hu-central use the annual table, any other name needs [green] \
+    hourly_profiles_file or [green.electricity_maps]";
+
 /// Convert the grid operator feed sections, in a fixed order: defaults
 /// filled, endpoint trailing slashes trimmed, regions trimmed and lowercased
 /// so they match span regions. A Fingrid or e·sios section without a key is
@@ -1693,13 +1698,7 @@ pub(super) fn convert_grid_feed_sections(
         ));
     }
     if green.mavir.is_some() {
-        tracing::warn!(
-            "[green.mavir] is suspended: MAVIR's figure does not follow the Hungarian \
-             generation mix, and versions 0.32.0 to 0.58.3 read it four times too low. \
-             The section is ignored. Regions named hu or hu-central use the annual \
-             table, any other name needs [green] hourly_profiles_file or \
-             [green.electricity_maps]"
-        );
+        tracing::warn!("{MAVIR_SUSPENDED}");
     }
     if let Some(raw) = &green.em6 {
         feeds.push(national(GridFeedKind::Em6, "NZ", raw));
