@@ -195,12 +195,11 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** G. Raffin, D. Trystram, O. Richard, "Alumet: A Modular Framework to Standardize the Measurement of Energy Consumption", PECS 2025 workshop, in Euro-Par 2025: Parallel Processing Workshops, Lecture Notes in Computer Science, pp. 161-172, published 2026. doi:10.1007/978-3-032-19144-1_13
 - **Status:** peer-reviewed workshop
-- **Read:** abstract only, on the Euro-Par 2025 program, checked 2026-12. The PECS 2025 program and the Crossref record give the title and the authors, not the abstract.
-- **Parts read:** the abstract.
-- **Not read:** the paper itself.
-- **Establishes:** Alumet is a modular framework meant as an extensible standard for energy measurement across hardware and software stacks (abstract).
+- **Read:** full text of the authors' copy on HAL ([hal-05246933](https://hal.science/hal-05246933v1), CC BY 4.0), pages numbered 1 to 12, opened in a browser, checked 2026-12.
+- **Not read:** the Springer version, whose wording may differ.
+- **Establishes:** Alumet is a modular measurement framework in which plugins provide every source, transform and output (section 3.4, p. 7). Its example attribution model splits the energy of a CPU package between processes in proportion to their CPU use, and the authors name as one pitfall that "it ignores the idle consumption" of the resource (section 4.1, pp. 7-8). The readings of its source plugins were "coherent with the official tools" `perf`, `nvidia-smi`, `amd-smi` and `tegrastats`, with no error figure (section 4.3, p. 10). The paper reports no check against an external wattmeter (whole text). On a Kubernetes cluster, the CPU version of the HPCG benchmark ran on average 0.32 % slower with Alumet at 1 Hz on the first two workers and 0.66 % slower on the third, which sat on another site, against 1.46 % and 7.38 % with Kepler, chart 0.5.11, at 0.033 Hz. Neither tool slowed the GPU version (section 4.2, pp. 8-9).
 - **Used in Perf Sentinel for:** naming the framework behind the recommended backend, [ENERGY.md, the fidelity ladder](ENERGY.md#the-fidelity-ladder).
-- **Does not support:** any accuracy claim for Alumet.
+- **Does not support:** any accuracy claim for Alumet against a wattmeter, a ranking of its accuracy against Kepler or Scaphandre, a comparison with Kepler 0.10 and later.
 
 ### Pijnacker et al. 2025
 
@@ -792,12 +791,11 @@ The detector-to-criteria crosswalk is interpretive, and [Arcep, Arcom, ADEME 202
 
 - **Citation:** G. Kp, G. Pierre, R. Rouvoy, "Energy-Efficient Right-Sizing of Kafka-like Message Brokers for IoT Workloads", ACM/SPEC ICPE 2026, pp. 208-217. doi:10.1145/3777884.3797015
 - **Status:** peer-reviewed conference
-- **Read:** abstract only, through the HAL record hal-05512966 (public API of HAL), checked 2026-12.
-- **Parts read:** the abstract.
-- **Not read:** the paper itself (its HAL and ACM pages block automated access).
-- **Establishes:** An experimental study of Kafka and Redpanda on three hardware generations (HDD, SATA SSD, NVMe) finds that storage technology is the primary determinant of throughput and that "the two brokers exhibit distinct energy proportionality properties" (abstract).
+- **Read:** full text of the authors' copy on HAL ([hal-05512966](https://inria.hal.science/hal-05512966v1), CC BY 4.0), pages not numbered, opened in a browser, checked 2026-12.
+- **Not read:** the ACM version, whose wording may differ.
+- **Establishes:** On bare-metal servers of three generations (HDD, SATA SSD, NVMe), storage technology is "the most critical factor determining broker throughput" (section 1). On three NVMe brokers, the power of Kafka rises with load up to about 20 % of its maximum throughput and then stays relatively stable, while that of Redpanda rises up to about 50 % before it stabilizes (section 3.8, figure 9). The power comes from RAPL through Scaphandre, CPU package and DRAM only, and the authors use it for "comparative trends across configurations, not absolute data center power" (section 3.1). They model the power of a cluster as its number of nodes times the power of a node at full load (section 4.5). They give one check of that model, 369.6 W predicted against 399.4 W read the same way on six Kafka nodes with SAS SSDs (sections 5 and 5.2). The paper gives no energy per message (whole text).
 - **Used in Perf Sentinel for:** why the messaging coefficient asserts nothing, [design 05, per-operation energy coefficients](design/05-GREENOPS-AND-CARBON.md#per-operation-energy-coefficients).
-- **Does not support:** a per-publish energy coefficient.
+- **Does not support:** a per-publish energy coefficient, the power of a whole node or of its disks.
 
 ### Ruch 2025
 
