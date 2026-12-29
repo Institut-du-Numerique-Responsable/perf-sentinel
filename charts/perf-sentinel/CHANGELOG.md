@@ -10,6 +10,17 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.58.4]
+
+### Changed
+
+- **`appVersion` moves to `0.58.4`.** The `[green.mavir]` grid feed
+  (Hungary) is suspended: versions 0.32.0 to 0.58.3 read its intensity too
+  low. The section still loads, with a warning. Regions named `hu` or
+  `hu-central` take the annual Ember figure, and any other Hungarian region
+  name counts 0 g without `[green] hourly_profiles_file` or Electricity
+  Maps. No chart value or template changes.
+
 ## [0.58.3]
 
 ### Changed

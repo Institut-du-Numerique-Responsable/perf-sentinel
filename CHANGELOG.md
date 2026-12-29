@@ -4,6 +4,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.58.4] - 2026-12-29
+
 ### Changed
 
 - The `[green.mavir]` feed (Hungary) is suspended. The section still loads, with a warning, and starts no scraper. `/api/energy` lists `mavir` with `configured: false`.
