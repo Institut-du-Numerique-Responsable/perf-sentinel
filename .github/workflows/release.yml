@@ -46,14 +46,14 @@ jobs:
           # Linux binaries target musl, not glibc, so they are statically linked
           # and run on any distro (including `FROM scratch` images) regardless
           # of the runner's glibc version. Both build natively on a matching-arch
-          # runner (amd64 on ubuntu-latest, arm64 on ubuntu-24.04-arm), which is
+          # runner (amd64 on ubuntu-latest, arm64 on ubuntu-26.04-arm), which is
           # what lets cargo-auditable embed audit data into each, arm64 included.
           - target: x86_64-unknown-linux-musl
             os: ubuntu-latest
             artifact: perf-sentinel-linux-amd64
             musl: true
           - target: aarch64-unknown-linux-musl
-            os: ubuntu-24.04-arm
+            os: ubuntu-26.04-arm
             artifact: perf-sentinel-linux-arm64
             musl: true
           - target: aarch64-apple-darwin

@@ -1,0 +1,5 @@
+# GitHub-hosted images this actionlint release does not know yet.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
+    - ubuntu-26.04-arm
