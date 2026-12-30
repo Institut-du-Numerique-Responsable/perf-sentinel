@@ -69,7 +69,7 @@ const NF = {
 const notFound = (lang) => {
   const n = NF[lang];
   return `<div style="text-align:center">` +
-    `<div style="font-family:'JetBrains Mono',monospace;font-size:clamp(52px,10vw,108px);line-height:1;font-weight:600;letter-spacing:-.03em;word-spacing:-.35em;color:var(--accent)">// 404</div>` +
+    `<div style="font-family:'JetBrains Mono',monospace;font-size:clamp(52px,10vw,108px);line-height:1;font-weight:600;letter-spacing:-.03em;word-spacing:-.35em;color:var(--accent)">404</div>` +
     `<h1 style="margin:22px 0 0;font-size:clamp(24px,3vw,32px);line-height:1.2;letter-spacing:-.018em">${n.h1}</h1>` +
     `<p style="margin:14px auto 0;max-width:460px">${n.p}</p>` +
     `<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:32px">` +

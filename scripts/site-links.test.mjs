@@ -65,8 +65,8 @@ test('the home header links to the references page and to the contribution guide
       const i = nav.findIndex((a) => a.text === t.ref);
       assert.ok(i >= 0, `${t.home}: no ${t.ref} in the nav`);
       assert.deepEqual(nav.slice(i + 1), [
-        { text: t.who, href: t.refs, target: '_blank', arrow: '→' },
-        { text: 'Sources', href: t.src, target: '_blank', arrow: '→' },
+        { text: t.who, href: t.refs, target: '_blank', arrow: undefined },
+        { text: 'Sources', href: t.src, target: '_blank', arrow: undefined },
         { text: t.contrib, href: CONTRIB, target: '_blank', arrow: '↗' },
       ], `${t.home}: desktop nav`);
       const mob = await page.$$eval('#dc-root nav[data-mobnav] a', (as) => as.map((a) => ({ text: window.__label(a), href: a.getAttribute('href'), ext: a.textContent.includes('↗') })));
@@ -286,7 +286,7 @@ test('the guide links to the technologies page', async () => {
       }, t);
       assert.equal(got.end, t.qsSentence, `${t.guide}: #quickstart sentence`);
       assert.equal(got.link, t.qsLink, `${t.guide}: #quickstart link`);
-      assert.deepEqual(got.first, { href: t.tech, text: `${t.docsT} → ${t.docsD}` }, `${t.guide}: first #docs entry`);
+      assert.deepEqual(got.first, { href: t.tech, text: `${t.docsT} ${t.docsD}` }, `${t.guide}: first #docs entry`);
     } finally { await close(); }
   }
 });

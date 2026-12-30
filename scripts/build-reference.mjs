@@ -129,7 +129,7 @@ const synBanner = (id, lang) => {
   const e = SYN[id];
   if (!e) return '';
   const fr = lang === 'fr';
-  return `<a class="ps-syn" href="/synoptique/?lang=${lang}${e[0]}" style="display:flex;align-items:center;gap:10px;margin:6px 0 22px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;text-decoration:none;font-size:14px;color:var(--text-2)"><span style="color:var(--accent-strong);flex:none;display:flex">${SYN_ICON}</span><span>${fr ? 'Ce sujet existe en version animée :' : 'This topic exists in an animated version:'} <b style="color:var(--accent-strong);font-weight:600">${fr ? e[2] : e[1]} →</b></span></a>`;
+  return `<a class="ps-syn" href="/synoptique/?lang=${lang}${e[0]}" style="display:flex;align-items:center;gap:10px;margin:6px 0 22px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;text-decoration:none;font-size:14px;color:var(--text-2)"><span style="color:var(--accent-strong);flex:none;display:flex">${SYN_ICON}</span><span>${fr ? 'Ce sujet existe en version animée :' : 'This topic exists in an animated version:'} <b style="color:var(--accent-strong);font-weight:600">${fr ? e[2] : e[1]}</b></span></a>`;
 };
 
 // Renamed headings keep their old anchor, so the links baked into reports
@@ -170,13 +170,15 @@ const grab = (file, re) => readFileSync(join(REF, file), 'utf8').match(re)[0];
 // The frame style predates the globe language button: drop the old pill's
 // aria-label hover rules and inject the .ps-lang-btn block (idempotent, so
 // re-runs that grab an already-updated frame stay a no-op).
-const LANG_CSS = ".ps-lang-btn{display:inline-flex;align-items:center;gap:6px;height:34px;box-sizing:border-box;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text-2);text-decoration:none;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:600;line-height:1;transition:border-color .25s ease}.ps-lang-btn:hover,.ps-lang-btn:focus-visible{border-color:var(--accent)}.ps-lang-btn .ps-lang-ico{display:flex;color:var(--accent);transition:transform .45s cubic-bezier(.34,1.4,.5,1)}.ps-lang-btn:hover .ps-lang-ico,.ps-lang-btn:focus-visible .ps-lang-ico{transform:rotate(18deg)}.ps-lang-win{position:relative;display:block;width:19px;height:15px;overflow:hidden}.ps-lang-track{display:flex;width:38px;transition:transform .34s cubic-bezier(.5,0,.15,1)}.ps-lang-btn:hover .ps-lang-track,.ps-lang-btn:focus-visible .ps-lang-track{transform:translateX(-19px)}.ps-lang-cell{flex:0 0 19px;width:19px;height:15px;display:flex;align-items:center;justify-content:flex-start}.ps-lang-cur{color:var(--text-2)}.ps-lang-next{color:var(--text)}";
+const LANG_CSS = ".ps-lang-btn{display:inline-flex;align-items:center;gap:6px;height:34px;box-sizing:border-box;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text-2);text-decoration:none;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:600;line-height:1;transition:border-color .25s ease}.ps-lang-btn:hover,.ps-lang-btn:focus-visible{border-color:var(--accent)}.ps-lang-btn .ps-lang-ico{display:flex;color:var(--accent);transition:transform .45s cubic-bezier(.34,1.4,.5,1)}.ps-lang-btn:hover .ps-lang-ico,.ps-lang-btn:focus-visible .ps-lang-ico{transform:rotate(18deg)}.ps-lang-win{position:relative;display:block;width:19px;height:15px;overflow:hidden}.ps-lang-track{display:flex;width:38px;transition:transform .34s cubic-bezier(.5,0,.15,1)}.ps-lang-btn:hover .ps-lang-track,.ps-lang-btn:focus-visible .ps-lang-track{transform:translateX(-19px)}.ps-lang-cell{flex:0 0 19px;width:19px;height:15px;display:flex;align-items:center;justify-content:flex-start}.ps-lang-cur{color:var(--text-2)}.ps-lang-next{color:var(--text)}";
 const FRAME_STYLE = grab('00-INDEX.html', /<style>[\s\S]*?<\/style>/)
   .replace('header [aria-label="Language"],header [aria-label="Theme"]{', 'header [aria-label="Theme"]{')
   .replace('header [aria-label="Language"]:hover,header [aria-label="Theme"]:hover{', 'header [aria-label="Theme"]:hover{')
   // Align the dark-mode accent to the vitrine (#0BA671); the frame drifted to
   // the brighter terminal green (#26CD94). --term-accent stays untouched.
   .replace('--accent:#26CD94; --accent-strong:#26CD94;', '--accent:#0BA671; --accent-strong:#0BA671;')
+  // Header buttons follow the text face, mono is for code.
+  .replace(/(\.ps-(?:th|lang)-btn\{[^}]*?)font-family:'JetBrains Mono',monospace/g, '$1font-family:inherit')
   // Square the left corners so the active item's accent border stays straight.
   .replace('.ps-docnav a{display:block;padding:6px 12px;border-radius:8px;', '.ps-docnav a{display:block;padding:6px 12px;border-radius:0 8px 8px 0;');
 // Shrink the logo on the narrowest phones so the menu button stays on screen.
@@ -361,13 +363,13 @@ function buildPage(id, lang) {
 
   // The header menu opens each page in a new tab, and says so to screen readers.
   const menu = [[home, ui.navHome], [guide, ui.navGuide], [syn, ui.navSyn], [src, ui.navSources]]
-    .map(([href, label]) => `<a href="${href}" target="_blank" rel="noopener">${label} <span class="ps-sr">${ui.newTab}</span> <span style="font-size:11px;opacity:.7">→</span></a>`).join('');
+    .map(([href, label]) => `<a href="${href}" target="_blank" rel="noopener">${label} <span class="ps-sr">${ui.newTab}</span></a>`).join('');
   const header =
     `<header class="ps-chrome" style="position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)"><div style="max-width:1320px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:20px;position:relative"><input id="ps-navtoggle" type="checkbox" aria-hidden="true" style="display:none">` +
     `<a href="${home}" style="display:flex;align-items:center;flex:none"><img data-logo="light" src="/assets/logo-h-light.svg" alt="perf sentinel" style="height:38px;width:auto"><img data-logo="dark" src="/assets/logo-h-dark.svg" alt="perf sentinel" style="height:38px;width:auto"></a>` +
     `<span class="ps-hdr-badge" style="font-size:12px;color:var(--text-2);border:1px solid var(--border);border-radius:6px;padding:3px 9px">docs</span>` +
     `<nav class="ps-hdr-nav" style="display:flex;gap:20px;margin-left:6px;font-size:14.5px;font-weight:500;color:var(--text-2)">${menu}</nav>` +
-    `<div style="margin-left:auto;display:flex;align-items:center;gap:12px;font-family:'JetBrains Mono',monospace;font-size:12px">` +
+    `<div style="margin-left:auto;display:flex;align-items:center;gap:12px;font-size:12px">` +
     `<div id="psSearchWrap" style="position:relative"><input id="psSearch" type="search" placeholder="${ui.search}" autocomplete="off"><div id="psResults" class="psr" style="display:none"></div></div>` +
     langCtl(switchHref, fr, ui.switchLabel) +
     `<button id="themeBtn" class="ps-th-btn" aria-label="Theme"><span class="ps-th-ico">${ICON_SYSTEM}</span><span class="ps-th-lbl">${fr ? 'Système' : 'System'}</span></button>` +
