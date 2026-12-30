@@ -501,9 +501,11 @@ as the operator did at step 1.
   <img alt="The signature signs the attestation, which names the content hash of the report. Filling in one of the four excluded fields keeps that hash, changing a figure does not and gives UNTRUSTED" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/disclosure-trust.svg">
 </picture>
 
-**Do not recompute** `content_hash` after editing. Doing so
-produces a fresh hash, breaks the canonical form, and a verifier
-will see a hash mismatch.
+`hash-bake --allow-signed` on the post-step-3 report writes that same
+hash back. **Do not compute** `content_hash` with another tool, which
+can miss the canonical form, and do not re-bake it after changing any
+other field: the attestation still names the old hash, and
+`verify-hash` returns UNTRUSTED.
 
 ### jq helper
 

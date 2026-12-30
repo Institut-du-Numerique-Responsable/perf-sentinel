@@ -224,7 +224,7 @@ Le chiffre évitable répond à la question attributionnelle : quelle part de l'
 
 Un rapport porte :
 
-- `integrity.content_hash` : SHA-256 sur la forme JSON canonique (clés d'objets triées, sérialisation compacte, UTF-8) avec `content_hash` mis à chaîne vide. Un consommateur recalcule en posant `content_hash` à `""` sur sa propre copie puis en calculant le hash.
+- `integrity.content_hash` : SHA-256 sur la forme JSON canonique (clés d'objets triées, sérialisation compacte, UTF-8) avec quatre champs vidés : `integrity.content_hash` et `report_metadata.integrity_level` mis à `""`, `integrity.signature` et `integrity.binary_attestation` mis à `null`, ajoutés s'ils sont absents. Un consommateur recalcule avec `perf-sentinel verify-hash --report <fichier>`. À la main, videz ces quatre champs sur une copie et gardez chaque nombre tel qu'il est écrit : une bibliothèque JSON qui transforme `0.00004` en `4e-05` change le hash.
 - `integrity.binary_hash` : SHA-256 du binaire Perf Sentinel qui a produit le fichier, lu via `std::env::current_exe()`. À coupler avec `binary_verification_url` pour vérifier que le binaire correspond à une release publiée.
 
 `integrity.trace_integrity_chain` porte le verdict de la chaîne de hachage de l'archive depuis le schéma v1.6 : combien de fenêtres sont vérifiées, combien ne portent pas de chaîne, et combien de ruptures ont été trouvées. Le champ vaut `null` sur les rapports écrits avant v1.6. Voir [SCHEMA-FR.md](SCHEMA-FR.md).

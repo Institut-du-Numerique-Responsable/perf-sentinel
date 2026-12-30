@@ -224,7 +224,7 @@ The avoidable figure answers the attributional question: which share of the meas
 
 A disclosure carries:
 
-- `integrity.content_hash`: SHA-256 over the canonical JSON form (sorted object keys, compact serialisation, UTF-8) with `content_hash` blanked to an empty string. A consumer recomputes by setting their copy's `content_hash` to `""` and hashing.
+- `integrity.content_hash`: SHA-256 over the canonical JSON form (sorted object keys, compact serialisation, UTF-8) with four fields blanked: `integrity.content_hash` and `report_metadata.integrity_level` set to `""`, `integrity.signature` and `integrity.binary_attestation` set to `null`, added when absent. A consumer recomputes with `perf-sentinel verify-hash --report <file>`. By hand, blank those four fields on a copy and keep every number as written: a JSON library that turns `0.00004` into `4e-05` changes the hash.
 - `integrity.binary_hash`: SHA-256 of the Perf Sentinel binary that produced the file, taken via `std::env::current_exe()`. Pair with `binary_verification_url` to assert the binary matches a published release.
 
 `integrity.trace_integrity_chain` carries the archive's hash-chain verdict since schema v1.6: how many windows verified, how many carry no chain, and how many breaks were found. It is `null` on reports written before v1.6. See [SCHEMA.md](SCHEMA.md).

@@ -517,9 +517,11 @@ obtient la même valeur que l'opérateur à l'étape 1.
   <img alt="La signature signe l'attestation, qui cite le hash de contenu du rapport. Remplir l'un des quatre champs exclus garde ce hash, modifier un chiffre le change et donne UNTRUSTED" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/disclosure-trust_fr.svg">
 </picture>
 
-**Ne pas recalculer** `content_hash` après modification. Le faire
-produit un hash frais, casse la forme canonique, et un vérifieur
-verra un hash qui ne correspond pas.
+`hash-bake --allow-signed` sur le rapport post-étape-3 réécrit ce même
+hash. **Ne pas calculer** `content_hash` avec un autre outil, qui
+peut manquer la forme canonique, et ne pas le refaire après avoir modifié
+un autre champ : l'attestation cite encore l'ancien hash, et
+`verify-hash` renvoie UNTRUSTED.
 
 ### Helper jq
 

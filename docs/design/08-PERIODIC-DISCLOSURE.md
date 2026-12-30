@@ -24,7 +24,7 @@ The split mirrors the pipeline pattern of the rest of the crate: pure functions 
 
 ## Schema determinism
 
-The content hash is a SHA-256 over the canonical JSON form of the report with `integrity.content_hash` blanked to an empty string. Three invariants make this reproducible across builds and across consumers:
+The content hash is a SHA-256 over the canonical JSON form of the report with the four fields of `POST_SIGN_FIELDS` blanked: `integrity.content_hash` and `report_metadata.integrity_level` to `""`, `integrity.signature` and `integrity.binary_attestation` to `null`. Three invariants make this reproducible across builds and across consumers:
 
 1. **Field order is the struct declaration order.** `serde_json` preserves struct field order during serialisation. Reordering fields in `schema.rs` is therefore a hash-breaking change and must be accompanied by a schema-version bump.
 2. **Every map type is `BTreeMap`.** `HashMap` iterates in non-deterministic order and would defeat the hash. The schema uses `BTreeMap<String, String>` for `notes.reference_urls`, and the aggregator's intermediate buffers (`per_service`, `anti_patterns`, `first_seen`, `last_seen`) follow the same discipline.
@@ -36,7 +36,7 @@ The hash output is `"sha256:<64-hex>"`. Hex encoding is hand-rolled (`{byte:02x}
 
 ### Why blank the value instead of removing the key
 
-Setting `content_hash` to `""` (empty string) preserves the key in the canonical form. Consumers verifying the hash do not have to know whether to add or strip the key. They replace whatever value they read with `""` and recompute. The schema accepts both `^sha256:[0-9a-f]{64}$` and the empty string for the field so example files can ship with a placeholder.
+Setting `content_hash` to `""` (empty string) preserves the key in the canonical form. Consumers verifying the hash do not have to know whether to add or strip the key. They replace whatever value they read with `""`, blank the three other post-signing fields and recompute. The schema accepts both `^sha256:[0-9a-f]{64}$` and the empty string for the field so example files can ship with a placeholder.
 
 ## G1 / G2 granularity
 

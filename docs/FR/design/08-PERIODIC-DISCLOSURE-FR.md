@@ -24,7 +24,7 @@ La répartition reprend le pattern pipeline du reste de la crate : fonctions pur
 
 ## Déterminisme du schéma
 
-Le content hash est un SHA-256 sur la forme JSON canonique du rapport avec `integrity.content_hash` mis à chaîne vide. Trois invariants rendent cela reproductible entre builds et entre consommateurs :
+Le content hash est un SHA-256 sur la forme JSON canonique du rapport avec les quatre champs de `POST_SIGN_FIELDS` vidés : `integrity.content_hash` et `report_metadata.integrity_level` à `""`, `integrity.signature` et `integrity.binary_attestation` à `null`. Trois invariants rendent cela reproductible entre builds et entre consommateurs :
 
 1. **L'ordre des champs est celui de la déclaration des structs.** `serde_json` préserve l'ordre des champs lors de la sérialisation. Réorganiser des champs dans `schema.rs` casse le hash et doit donc s'accompagner d'un incrément de version de schéma.
 2. **Chaque map est un `BTreeMap`.** `HashMap` itère dans un ordre non déterministe et défait le hash. Le schéma utilise `BTreeMap<String, String>` pour `notes.reference_urls`, et les buffers intermédiaires de l'agrégateur (`per_service`, `anti_patterns`, `first_seen`, `last_seen`) suivent la même discipline.
@@ -36,7 +36,7 @@ La sortie du hash est `"sha256:<64-hex>"`. L'encodage hexadécimal est fait à l
 
 ### Pourquoi vider la valeur plutôt que retirer la clé
 
-Mettre `content_hash` à `""` (chaîne vide) préserve la clé dans la forme canonique. Les consommateurs qui vérifient le hash n'ont pas à savoir s'il faut ajouter ou retirer la clé. Ils remplacent la valeur lue par `""` et recalculent. Le schéma accepte à la fois `^sha256:[0-9a-f]{64}$` et la chaîne vide pour ce champ, ce qui permet aux exemples d'être livrés avec un placeholder.
+Mettre `content_hash` à `""` (chaîne vide) préserve la clé dans la forme canonique. Les consommateurs qui vérifient le hash n'ont pas à savoir s'il faut ajouter ou retirer la clé. Ils remplacent la valeur lue par `""`, vident les trois autres champs remplis après signature et recalculent. Le schéma accepte à la fois `^sha256:[0-9a-f]{64}$` et la chaîne vide pour ce champ, ce qui permet aux exemples d'être livrés avec un placeholder.
 
 ## Granularité G1 / G2
 
