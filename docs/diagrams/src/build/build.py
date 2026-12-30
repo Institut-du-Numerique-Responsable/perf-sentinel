@@ -137,7 +137,11 @@ def run(cmd):
 def intrinsic_size(svg_text: str) -> str:
     # An <img> of an SVG with only a viewBox has no intrinsic size; some browsers
     # then fall back to 300x150. GitHub's max-width:100% scales this one down.
+    # Newer skill versions already write the size on the export.
     m = re.search(r'<svg viewBox="0 0 (\d+) (\d+)"', svg_text)
+    if m is None:
+        assert re.search(r'<svg width="\d+" height="\d+" viewBox=', svg_text), "export without a size or a viewBox"
+        return svg_text
     return svg_text.replace(m.group(0), f'<svg width="{m.group(1)}" height="{m.group(2)}" viewBox="0 0 {m.group(1)} {m.group(2)}"', 1)
 
 
