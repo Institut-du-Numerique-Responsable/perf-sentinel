@@ -292,7 +292,8 @@ const keepUnits = (html) => textParts(html, (x) => x.replace(/(\d) (?=%|k?Wh|W\/
 const issueHref = (key) => esc(`${REPO}/issues/new?title=Sources:%20${encodeURIComponent(key)}`);
 
 // The title of a source, out of its citation: the quoted or italic title, else what follows the authors.
-function sourceTitle(citation) {
+function sourceTitle(cited) {
+  const citation = cited.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'); // a link keeps its text, the open entry has the link
   const m = /"([^"]+)"/.exec(citation) ?? /\*([^*]+)\*/.exec(citation);
   if (m) return m[1].replaceAll('`', '');
   const plain = citation.replace(/https?:\/\/\S+/g, '').trim().replace(/\.$/, '');

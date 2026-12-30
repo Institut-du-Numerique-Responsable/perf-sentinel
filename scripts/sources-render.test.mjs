@@ -385,6 +385,13 @@ test('the template has its caption and a labelled copy button, the figures table
   }
 });
 
+test('a folded entry shows no raw Markdown link in its title', () => {
+  const e = REGISTRY.en.entries[0];
+  const citation = 'Public figures, 2010 to 2026. Each operator: [design 05, rates](design/05-X.md#rates).';
+  const html = sourcesMain({ ...REGISTRY, en: { ...REGISTRY.en, entries: [{ ...e, citation }, ...REGISTRY.en.entries.slice(1)] } }, 'en');
+  assert.ok(entryOf(html, e).includes('<span class="tt">2010 to 2026. Each operator: design 05, rates</span>'));
+});
+
 test('a folded entry says what was read under its level, unless the level already does', () => {
   const summary = (lang, key) => new RegExp(`<details class="e" id="${key}"[\\s\\S]*?</summary>`).exec(sourcesMain(REGISTRY, lang))[0];
   assert.match(summary('fr', 'guan-et-al-2023'), /<span class="r">[\s\S]*Quelques sections<span class="lu"><b>Lu\u00a0:<\/b> section 2 et figure 1\.<\/span>/);
