@@ -1,37 +1,32 @@
 #!/usr/bin/env bash
 #
-# perf-sentinel pre-commit hook: scan staged changes for secrets.
+# perf-sentinel pre-commit hook: secret scan, then clippy on Rust commits.
 #
-# Installed by `scripts/install-hooks.sh`. Skips itself gracefully if
-# `gitleaks` is not on PATH so a fresh checkout does not fail
-# `git commit` with a confusing error before the contributor has
-# installed the tool. Surfaces a one-line install hint on first miss.
+# Installed by `scripts/install-hooks.sh`. Each check is skipped with a
+# warning when its tool is missing, so a fresh checkout does not fail
+# `git commit` before the contributor has installed it.
 #
 # Bypass: `git commit --no-verify` (use sparingly).
 
 set -euo pipefail
 
-if ! command -v gitleaks > /dev/null 2>&1; then
-  echo "warning: gitleaks not on PATH; skipping pre-commit secret scan."
-  echo "         install with 'brew install gitleaks' or see https://github.com/gitleaks/gitleaks"
-  exit 0
-fi
-
 # `gitleaks git` was added in 8.16 and replaced the legacy
 # `gitleaks protect --staged`. Probe the subcommand instead of parsing
 # the version string so the check stays robust across `vX.Y.Z` and
 # `X.Y.Z` formats.
-if ! gitleaks git --help > /dev/null 2>&1; then
+if ! command -v gitleaks > /dev/null 2>&1; then
+  echo "warning: gitleaks not on PATH; skipping pre-commit secret scan."
+  echo "         install with 'brew install gitleaks' or see https://github.com/gitleaks/gitleaks"
+elif ! gitleaks git --help > /dev/null 2>&1; then
   installed_version="$(gitleaks version 2>/dev/null | head -n1 || echo unknown)"
   echo "warning: gitleaks ${installed_version} is too old (need 8.16+ for 'git --staged');"
   echo "         skipping pre-commit secret scan. Upgrade with 'brew upgrade gitleaks'."
-  exit 0
+else
+  # `git --staged` scans only the changes about to be committed, using
+  # the project-level `.gitleaks.toml` config (allowlist for the
+  # documented finding-signature format).
+  gitleaks git --staged --redact --no-banner --verbose
 fi
-
-# `git --staged` scans only the changes about to be committed, using
-# the project-level `.gitleaks.toml` config (allowlist for the
-# documented finding-signature format).
-gitleaks git --staged --redact --no-banner --verbose
 
 # Run clippy on commits that touch Rust files to catch
 # cognitive-complexity and other lint regressions before they land.
