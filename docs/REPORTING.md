@@ -496,6 +496,11 @@ and the invariance is enforced by the test
 re-running the hash on the post-step-3 report gets the same value
 as the operator did at step 1.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/disclosure-trust_dark.svg">
+  <img alt="The signature signs the attestation, which names the content hash of the report. Filling in one of the four excluded fields keeps that hash, changing a figure does not and gives UNTRUSTED" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/disclosure-trust.svg">
+</picture>
+
 **Do not recompute** `content_hash` after editing. Doing so
 produces a fresh hash, breaks the canonical form, and a verifier
 will see a hash mismatch.

@@ -512,6 +512,11 @@ l'invariance est garantie par le test
 consommateur qui recalcule le hash sur le rapport post-étape-3
 obtient la même valeur que l'opérateur à l'étape 1.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/disclosure-trust_fr_dark.svg">
+  <img alt="La signature signe l'attestation, qui cite le hash de contenu du rapport. Remplir l'un des quatre champs exclus garde ce hash, modifier un chiffre le change et donne UNTRUSTED" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/disclosure-trust_fr.svg">
+</picture>
+
 **Ne pas recalculer** `content_hash` après modification. Le faire
 produit un hash frais, casse la forme canonique, et un vérifieur
 verra un hash qui ne correspond pas.
