@@ -40,7 +40,7 @@ The pre-commit hook runs two checks: gitleaks on staged content for secrets, and
 bash scripts/install-hooks.sh
 ```
 
-The gitleaks check requires version 8.16+ for the `git --staged` subcommand. Both checks skip silently if their tooling is not on PATH (gitleaks not installed, cargo not available), so a fresh checkout never fails `git commit` with a confusing missing-binary error.
+The gitleaks check requires version 8.16+ for the `git --staged` subcommand. Each check is skipped with a warning if its tool is not on PATH (gitleaks not installed, cargo not available), so a fresh checkout never fails `git commit` with a confusing missing-binary error.
 
 Bypass matrix:
 
@@ -52,7 +52,7 @@ Bypass matrix:
 
 The clippy check on a Rust-touching commit costs ~5s on a warm cache for modern CPUs, up to ~20s on memory-constrained or slow runners. Commits that only touch docs, CI, or config files skip the clippy step entirely.
 
-If you have set `core.hooksPath` globally to a custom directory (some `dotfiles` setups do), `install-hooks.sh` aborts with instructions. Either unset it for this repo (`git config --local --unset core.hooksPath`) or chain the invocation from `scripts/hooks/pre-commit` into your existing global hook.
+If you have set `core.hooksPath` globally to a custom directory (some `dotfiles` setups do), `install-hooks.sh` aborts and prints two ways out. With git 2.54 or later, declare the hook in the repo config (`hook.perf-sentinel.event` and `hook.perf-sentinel.command`), it then runs next to your global hooks. With an older git, point `core.hooksPath` at this repo's `.git/hooks`, your global hooks then stop running in this repo.
 
 CI also runs gitleaks and clippy on every push (`.github/workflows/ci.yml`). The local hook only catches issues earlier. The SonarCloud scan handles cognitive-complexity at threshold 15 on every PR and its quality gate blocks the pipeline (`sonar.qualitygate.wait=true`). The local clippy gate is at threshold 60 (see `clippy.toml` for the rationale).
 

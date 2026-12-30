@@ -19,20 +19,23 @@ if [ ! -d "${HOOK_SOURCE_DIR}" ]; then
 fi
 
 # Detect a non-default core.hooksPath. If set globally or locally to
-# anything other than `.git/hooks`, git will not run the hooks we
-# install here. We don't change the config behind your back. We report
-# the situation and ask you to choose.
+# anything other than this repo's `.git/hooks`, git will not run the
+# hooks we install here. We don't change the config behind your back.
+# We report the situation and ask you to choose.
 EXISTING_HOOKS_PATH="$(git config --get core.hooksPath 2>/dev/null || true)"
-if [ -n "${EXISTING_HOOKS_PATH}" ]; then
+if [ -n "${EXISTING_HOOKS_PATH}" ] \
+  && [ "${EXISTING_HOOKS_PATH}" != ".git/hooks" ] \
+  && [ "${EXISTING_HOOKS_PATH}" != "${HOOK_DEST_DIR}" ]; then
   echo "warning: git is configured with core.hooksPath=${EXISTING_HOOKS_PATH}" >&2
   echo "         this overrides .git/hooks/, so the symlinks below will NOT execute." >&2
   echo >&2
   echo "Pick one of:" >&2
-  echo "  1) override for this repo only (recommended):" >&2
-  echo "       git config --local --unset core.hooksPath" >&2
+  echo "  1) git 2.54 or later, run the hook next to your own (recommended):" >&2
+  echo "       git config --local hook.perf-sentinel.event pre-commit" >&2
+  echo "       git config --local hook.perf-sentinel.command '${HOOK_SOURCE_DIR}/pre-commit'" >&2
+  echo "  2) older git, use only this repo's hooks here (your own stop running in it):" >&2
+  echo "       git config --local core.hooksPath '${HOOK_DEST_DIR}'" >&2
   echo "       bash scripts/install-hooks.sh" >&2
-  echo "  2) chain the gitleaks check into your existing global hook:" >&2
-  echo "       see scripts/hooks/pre-commit for the gitleaks invocation" >&2
   echo >&2
   echo "install-hooks.sh has not modified your git config. Aborting." >&2
   exit 1
