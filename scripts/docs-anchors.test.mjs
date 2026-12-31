@@ -105,10 +105,10 @@ test('every docs diagram keeps its alternative text and has the variants it name
   assert.ok(seen > 30, `diagrams found: ${seen}`);
 });
 
-test('every page of the sitemap outside the docs names its own address and its two languages', () => {
-  const paths = [...read('sitemap.xml').matchAll(/<loc>https:\/\/perf-sentinel\.dev([^<]*)<\/loc>/g)].map((m) => m[1]).filter((p) => !p.startsWith('/docs/'));
-  assert.ok(paths.length > 25, `pages found: ${paths.length}`);
-  const file = (p) => (p === '/fr' ? 'fr/index.html' : p.endsWith('/') ? `${p}index.html` : `${p}.html`);
+test('every page of the sitemap names its own address and its two languages', () => {
+  const paths = [...read('sitemap.xml').matchAll(/<loc>https:\/\/perf-sentinel\.dev([^<]*)<\/loc>/g)].map((m) => m[1]);
+  assert.ok(paths.length > 90, `pages found: ${paths.length}`);
+  const file = (p) => (p.endsWith('/') ? `${p}index.html` : `${p}.html`);
   const alternates = (html) => Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="https:\/\/perf-sentinel\.dev([^"]*)">/g)].map((m) => [m[1], m[2]]));
   for (const path of paths) {
     const html = read(file(path));

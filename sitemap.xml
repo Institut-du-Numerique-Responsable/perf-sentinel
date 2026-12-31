@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://perf-sentinel.dev/</loc></url>
-  <url><loc>https://perf-sentinel.dev/fr</loc></url>
+  <url><loc>https://perf-sentinel.dev/fr/</loc></url>
   <url><loc>https://perf-sentinel.dev/guide</loc></url>
   <url><loc>https://perf-sentinel.dev/fr/guide</loc></url>
   <url><loc>https://perf-sentinel.dev/synoptique/</loc></url>
@@ -29,7 +29,7 @@
   <url><loc>https://perf-sentinel.dev/fr/rgesn</loc></url>
   <url><loc>https://perf-sentinel.dev/disclosure</loc></url>
   <url><loc>https://perf-sentinel.dev/fr/disclosure</loc></url>
-  <url><loc>https://perf-sentinel.dev/docs/00-INDEX</loc></url>
+  <url><loc>https://perf-sentinel.dev/docs/</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/ARCHITECTURE</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/INTEGRATION</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/INSTRUMENTATION</loc></url>
@@ -55,7 +55,7 @@
   <url><loc>https://perf-sentinel.dev/docs/SECURITY-OVERVIEW</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/SUPPLY-CHAIN</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/RELEASE-PROCEDURE</loc></url>
-  <url><loc>https://perf-sentinel.dev/docs/design/00-INDEX</loc></url>
+  <url><loc>https://perf-sentinel.dev/docs/design/</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/design/01-PIPELINE-AND-TYPES</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/design/02-NORMALIZATION</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/design/03-CORRELATION-AND-STREAMING</loc></url>
@@ -66,7 +66,7 @@
   <url><loc>https://perf-sentinel.dev/docs/design/08-PERIODIC-DISCLOSURE</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/design/09-CARBON-ATTRIBUTION</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/design/10-SIGSTORE-ATTESTATION</loc></url>
-  <url><loc>https://perf-sentinel.dev/docs/fr/00-INDEX</loc></url>
+  <url><loc>https://perf-sentinel.dev/docs/fr/</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/fr/ARCHITECTURE</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/fr/INTEGRATION</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/fr/INSTRUMENTATION</loc></url>
@@ -92,7 +92,7 @@
   <url><loc>https://perf-sentinel.dev/docs/fr/SECURITY-OVERVIEW</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/fr/SUPPLY-CHAIN</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/fr/RELEASE-PROCEDURE</loc></url>
-  <url><loc>https://perf-sentinel.dev/docs/fr/design/00-INDEX</loc></url>
+  <url><loc>https://perf-sentinel.dev/docs/fr/design/</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/fr/design/01-PIPELINE-AND-TYPES</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/fr/design/02-NORMALIZATION</loc></url>
   <url><loc>https://perf-sentinel.dev/docs/fr/design/03-CORRELATION-AND-STREAMING</loc></url>

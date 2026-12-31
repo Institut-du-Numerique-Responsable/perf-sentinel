@@ -34,7 +34,7 @@ const ORIGIN = 'https://perf-sentinel.dev';
 const PAGES = [
   {
     file: 'index.html', path: '/', frFile: 'fr/index.html',
-    enUrl: ORIGIN + '/', frUrl: ORIGIN + '/fr',
+    enUrl: ORIGIN + '/', frUrl: ORIGIN + '/fr/',
     fr: {
       title: "Perf Sentinel : apps web plus rapides, moins de gaspillages énergétiques et d'émissions carbone",
       desc: "Binaire auto-hébergeable qui détecte les anti-patterns d'I/O (N+1, appels redondants, requêtes lentes, fanout) dans vos traces OpenTelemetry et les chiffre en énergie et en CO₂.",
