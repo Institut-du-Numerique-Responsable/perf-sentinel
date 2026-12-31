@@ -777,3 +777,17 @@ test('the pages behind the home menu carry it, in the bar and behind the burger'
     }
   }
 });
+
+test('no horizontal scroll on a phone on the home page in Detailed', async () => {
+  for (const [, t] of LANGS) {
+    const { page, close } = await open(t.home, { depth: 'det', viewport: { width: 390, height: 844 } });
+    try {
+      await page.waitForFunction(() => document.getElementById('publier')?.checkVisibility());
+      for (const width of [390, 375, 360]) {
+        await page.setViewportSize({ width, height: 844 });
+        const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+        assert.ok(sw <= cw, `${t.home} at ${width}px: ${sw} > ${cw}`);
+      }
+    } finally { await close(); }
+  }
+});
