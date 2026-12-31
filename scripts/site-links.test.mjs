@@ -312,12 +312,13 @@ test('the guide links to the technologies page', async () => {
 
 // The header bar of the home page (tech profile: every link), the guide and the reference docs never wraps where
 // it is shown: one line, no link on two lines, clear of the buttons, no horizontal scroll. Below the width where it
-// would, the burger takes over. The widths frame each page's switch (home and guide 1040/1041, docs 1200/1201).
+// would, the burger takes over. The widths frame each page's switch (home and guide 1040/1041, the pages of
+// site-chrome.mjs 1120/1121, docs 1200/1201).
 test('the header bar never wraps where it is shown', async () => {
-  const BAR_WIDTHS = [1440, 1280, 1201, 1200, 1100, 1041, 1040, 1024, 1000, 930];
+  const BAR_WIDTHS = [1440, 1280, 1201, 1200, 1121, 1120, 1100, 1041, 1040, 1024, 1000, 930];
   for (const [lang, t] of LANGS) {
     const docs = lang === 'fr' ? '/docs/fr/CLI' : '/docs/CLI';
-    for (const [path, desk, minBar] of [[t.home, '#dc-root nav[data-nav]', 1041], [t.guide, '#dc-root nav.ps-hdr-nav', 1041], [docs, 'nav.ps-hdr-nav', 1201]]) {
+    for (const [path, desk, minBar] of [[t.home, '#dc-root nav[data-nav]', 1041], [t.guide, '#dc-root nav.ps-hdr-nav', 1041], [docs, 'nav.ps-hdr-nav', 1201], [t.refs, 'nav[data-nav]', 1121], [t.src, 'nav[data-nav]', 1121]]) {
       const { page, close } = await open(path, { wait: 'body' });
       try {
         await page.waitForFunction(() => !document.querySelector('x-dc'));
@@ -741,5 +742,38 @@ test('no section shares its background with the one before it, from Measurement 
       const list = await grounds(page);
       list.slice(1).forEach(([id, color], i) => assert.notEqual(color, list[i][1], `${home} (${depth}): ${id} after ${list[i][0]}`));
     } finally { await close(); }
+  }
+});
+
+test('the pages behind the home menu carry it, in the bar and behind the burger', async () => {
+  const slugs = ['sources', 'technologies', 'references', 'comparison', 'performance', 'calculator', 'standards', 'rgesn', 'disclosure', 'verifier'];
+  const read = (as) => as.map((a) => ({ text: window.__label(a), href: a.getAttribute('href'), target: a.getAttribute('target'), current: a.getAttribute('aria-current'), hint: a.querySelector('.ps-sr')?.textContent }));
+  for (const [lang, t] of LANGS) {
+    const home = await open(t.home);
+    const menu = await home.page.$$eval('#dc-root nav[data-nav] a', read);
+    await home.close();
+    for (const path of [...slugs.map((s) => (lang === 'fr' ? '/fr/' : '/') + s), lang === 'fr' ? '/mentions-legales' : '/legal-notice', lang === 'fr' ? '/fr/404' : '/404']) {
+      const { page, close } = await open(path, { wait: 'header', viewport: { width: 390, height: 844 } });
+      try {
+        // The home menu link for link; the page being read is marked and stays in its tab.
+        const expected = [{ text: lang === 'fr' ? 'Accueil' : 'Home', href: t.home, target: null, current: null, hint: undefined },
+          ...menu.map((l) => (l.href === path ? { ...l, target: null, current: 'page', hint: undefined } : l))];
+        for (const nav of ['nav[data-nav] a', 'nav[data-mobnav] a']) assert.deepEqual(await page.$$eval(nav, read), expected, `${path}: ${nav}`);
+        const shown = () => page.locator('#ps-mobnav').isVisible();
+        assert.equal(await shown(), false, `${path}: closed at first`);
+        await page.click('[data-burger]');
+        assert.equal(await shown(), true, `${path}: the burger opens the menu`);
+        const box = await page.locator('#ps-mobnav').boundingBox();
+        const bar = await page.locator('header').boundingBox();
+        assert.ok(box.x >= 0 && box.x + box.width <= 390 && box.y + box.height <= 844, `${path}: the whole menu is on screen`);
+        assert.ok(Math.abs(box.y - (bar.y + bar.height)) < 10, `${path}: right under the header (${box.y} / ${bar.y + bar.height})`);
+        await page.keyboard.press('Escape');
+        assert.equal(await shown(), false, `${path}: Escape closes it`);
+        assert.ok(await page.evaluate(() => document.activeElement.matches('[data-burger]')), `${path}: the focus is back on the burger`);
+        await page.click('[data-burger]');
+        await page.mouse.click(40, 700);
+        assert.equal(await shown(), false, `${path}: a click outside closes it`);
+      } finally { await close(); }
+    }
   }
 });
