@@ -18,3 +18,6 @@ A clear and concise description of any alternative solutions or features you've 
 
 **Additional context**
 Add any other context or screenshots about the feature request here.
+
+**Use of AI**
+Tool and model, with its version, used to prepare this issue. If you used no AI, write "none".
