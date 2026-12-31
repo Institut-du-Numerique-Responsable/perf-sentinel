@@ -125,3 +125,11 @@ test('every page of the sitemap names its own address and its two languages', ()
 test('no logo weighs more than 50 KB', () => {
   for (const f of readdirSync(join(SITE, 'assets/logos'))) assert.ok(readFileSync(join(SITE, 'assets/logos', f)).length < 50_000, f);
 });
+
+test('the docs search is named, and the docs menu folds without catching the frame script', () => {
+  for (const file of FILES.filter((f) => /^docs[\\/]/.test(f) && read(f).includes('id="psSearch"'))) {
+    const html = read(file);
+    assert.match(html, /<input id="psSearch"[^>]* aria-label="(Search the docs|Rechercher dans la doc)"/, file);
+    assert.ok(html.match(/<script>[\s\S]*?<\/script>/)[0].includes('function load('), `${file}: the build lifts its first bare script`);
+  }
+});

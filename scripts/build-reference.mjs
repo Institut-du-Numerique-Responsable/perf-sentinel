@@ -100,9 +100,9 @@ function pathToId(p) {
 
 // per-language UI strings baked into the static chrome
 const UI = {
-  en: { navHome: 'Overview', navGuide: 'Guide', navSyn: 'Synoptic', navSources: 'Sources', newTab: '(opens in a new tab)', search: 'Search…', onPage: 'On this page', switchLabel: 'FR',
+  en: { navHome: 'Overview', navGuide: 'Guide', navSyn: 'Synoptic', navSources: 'Sources', newTab: '(opens in a new tab)', search: 'Search…', searchLabel: 'Search the docs', allPages: 'All docs pages', onPage: 'On this page', switchLabel: 'FR',
     ft: { tagline: 'Protocol-level I/O anti-pattern detector, self-hostable and carbon-aware.', product: 'Product', docs: 'Documentation', project: 'Project', detection: 'Detection', execution: 'Deploy', perf: 'Performance', greenops: 'GreenOps', comparison: 'Comparison', tech: 'Supported technologies', quickstart: 'Quickstart', cli: 'CLI reference', config: 'Configuration', method: 'GreenOps methodology', sources: 'Scientific sources', calculator: 'Calculator', standards: 'Standards and frameworks', disclosure: 'Reading a report', license: 'AGPL-3.0 license', security: 'Security', who: 'Who uses it', contrib: 'Contribute', copyright: '© 2026 Robin Trassard and contributors · Institut du Numérique Responsable · AGPL-3.0 · Eco-designed page, no tracking script', legal: 'Legal notice', privacy: 'Privacy', credit: 'Logo & banner, ' } },
-  fr: { navHome: 'Vue d’ensemble', navGuide: 'Guide', navSyn: 'Synoptique', navSources: 'Sources', newTab: '(s’ouvre dans un nouvel onglet)', search: 'Rechercher…', onPage: 'Sur cette page', switchLabel: 'EN',
+  fr: { navHome: 'Vue d’ensemble', navGuide: 'Guide', navSyn: 'Synoptique', navSources: 'Sources', newTab: '(s’ouvre dans un nouvel onglet)', search: 'Rechercher…', searchLabel: 'Rechercher dans la doc', allPages: 'Toutes les pages de la doc', onPage: 'Sur cette page', switchLabel: 'EN',
     ft: { tagline: 'Détecteur d’anti-patterns d’I/O au niveau protocole, auto-hébergeable et carbon-aware.', product: 'Produit', docs: 'Documentation', project: 'Projet', detection: 'Détection', execution: 'Déploiement', perf: 'Performance', greenops: 'GreenOps', comparison: 'Comparatif', tech: 'Technologies prises en charge', quickstart: 'Démarrage rapide', cli: 'Référence CLI', config: 'Configuration', method: 'Méthodologie GreenOps', sources: 'Sources scientifiques', calculator: 'Calculateur', standards: 'Normes et référentiels', disclosure: 'Lire un rapport', license: 'Licence AGPL-3.0', security: 'Sécurité', who: 'Qui l’utilise', contrib: 'Contribuer', copyright: '© 2026 Robin Trassard et contributeurs · Institut du Numérique Responsable · AGPL-3.0 · Page éco-conçue, sans script de tracking', legal: 'Mentions légales', privacy: 'Confidentialité', credit: 'Logo & bannière, ' } },
 };
 
@@ -193,9 +193,15 @@ const MARK_STYLE = LANG_STYLE.includes('.psr mark{') ? LANG_STYLE : LANG_STYLE.r
 // Text read out for a link that opens a new tab, never drawn: out of the flow, so the header menu does not move.
 const SR_CSS = '.ps-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}';
 const SR_STYLE = MARK_STYLE.includes('.ps-sr{') ? MARK_STYLE : MARK_STYLE.replace('</style>', SR_CSS + '</style>');
+// The docs menu: always open beside the page, folded above it once the columns stack (880px, the frame's own
+// breakpoint), so a phone shows the title first. Without JavaScript it stays open.
+// data-side: the frame script is lifted below as the first bare <script> of a built page.
+const SIDE_CSS = '.ps-side>summary{display:none}@media(max-width:880px){.ps-aside{padding:6px 28px!important}.ps-side>summary{display:list-item;padding:11px 0;font-size:14.5px;font-weight:600;color:var(--text);cursor:pointer}.ps-side[open]{padding-bottom:18px}}';
+const SIDE_STYLE = SR_STYLE.includes('.ps-side>summary{') ? SR_STYLE : SR_STYLE.replace('</style>', SIDE_CSS + '</style>');
+const SIDE_SCRIPT = "<script data-side>(function(d,m){(m.onchange=function(){d.open=!m.matches})()})(document.currentScript.previousElementSibling,matchMedia('(max-width:880px)'))</script>";
 // The header menu gives way to the burger up to this width, where its links would wrap or push the buttons out (measured in EN and FR).
 const NAV_BURGER_MAX = 1200;
-const STYLE = SR_STYLE.replace(/@media\(max-width:\d+px\)\{\n\.ps-hdr-nav\{display:none!important\}/, `@media(max-width:${NAV_BURGER_MAX}px){\n.ps-hdr-nav{display:none!important}`)
+const STYLE = SIDE_STYLE.replace(/@media\(max-width:\d+px\)\{\n\.ps-hdr-nav\{display:none!important\}/, `@media(max-width:${NAV_BURGER_MAX}px){\n.ps-hdr-nav{display:none!important}`)
   // The theme button turns into its icon at the same width, as its label hides there.
   .replace(/@media\(max-width:\d+px\)\{\.ps-th-btn\{width:34px;padding:0\}\}/, `@media(max-width:${NAV_BURGER_MAX}px){.ps-th-btn{width:34px;padding:0}}`);
 // Inject hl() next to esc() and route the result title and snippet through it.
@@ -374,7 +380,7 @@ function buildPage(id, lang) {
     `<span class="ps-hdr-badge" style="font-size:12px;color:var(--text-2);border:1px solid var(--border);border-radius:6px;padding:3px 9px">docs</span>` +
     `<nav class="ps-hdr-nav" style="display:flex;gap:20px;margin-left:6px;font-size:14.5px;font-weight:500;color:var(--text-2)">${menu}</nav>` +
     `<div style="margin-left:auto;display:flex;align-items:center;gap:12px;font-size:12px">` +
-    `<div id="psSearchWrap" style="position:relative"><input id="psSearch" type="search" placeholder="${ui.search}" autocomplete="off"><div id="psResults" class="psr" style="display:none"></div></div>` +
+    `<div id="psSearchWrap" style="position:relative"><input id="psSearch" type="search" placeholder="${ui.search}" aria-label="${ui.searchLabel}" autocomplete="off"><div id="psResults" class="psr" style="display:none"></div></div>` +
     langCtl(switchHref, fr, ui.switchLabel) +
     `<button id="themeBtn" class="ps-th-btn" aria-label="Theme"><span class="ps-th-ico">${ICON_SYSTEM}</span><span class="ps-th-lbl">${fr ? 'Système' : 'System'}</span></button>` +
     `<a href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel" aria-label="Perf Sentinel on GitHub" style="display:flex;align-items:center;gap:8px;height:34px;box-sizing:border-box;font-size:13px;font-weight:600;color:#fff;background:#24292F;border:1px solid rgba(240,246,252,.18);border-radius:8px;padding:0 12px"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg><span class="gh-txt">GitHub</span></a>` +
@@ -390,7 +396,7 @@ function buildPage(id, lang) {
     ? `<aside class="ps-toc-col ps-chrome" style="position:sticky;top:65px;align-self:start;height:calc(100vh - 65px);overflow-y:auto;padding:40px 28px 40px 8px"><div style="font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-2);padding:0 0 12px 12px">${ui.onPage}</div><nav class="ps-toc">${tocHtml(toc)}</nav></aside>`
     : '';
 
-  const asideSidebar = `<aside class="ps-aside ps-chrome" style="position:sticky;top:65px;align-self:start;height:calc(100vh - 65px);overflow-y:auto;border-right:1px solid var(--border);padding:26px 16px 40px 28px">${sidebar(id, lang)}</aside>`;
+  const asideSidebar = `<aside class="ps-aside ps-chrome" style="position:sticky;top:65px;align-self:start;height:calc(100vh - 65px);overflow-y:auto;border-right:1px solid var(--border);padding:26px 16px 40px 28px"><details class="ps-side" open><summary>${ui.allPages}</summary>${sidebar(id, lang)}</details>${SIDE_SCRIPT}</aside>`;
 
   const L = ui.ft;
   // The outgoing-link arrow of site-chrome.mjs: inside the link, skipped by screen readers.

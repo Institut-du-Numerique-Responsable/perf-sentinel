@@ -791,3 +791,30 @@ test('no horizontal scroll on a phone on the home page in Detailed', async () =>
     } finally { await close(); }
   }
 });
+
+test('on a phone the docs open on their title, the menu folded above it; beside the page it is always open', async () => {
+  for (const path of ['/docs/CONFIGURATION', '/docs/fr/CONFIGURATION']) {
+    const { page, close } = await open(path, { wait: 'main h1', viewport: { width: 390, height: 844 } });
+    const link = page.locator('.ps-aside a[data-active="true"]');
+    try {
+      assert.ok((await page.locator('main h1').boundingBox()).y < 300, `${path}: the title is in the first screen`);
+      assert.equal(await link.isVisible(), false, `${path}: folded`);
+      await page.click('.ps-side > summary');
+      assert.equal(await link.isVisible(), true, `${path}: opens on a tap`);
+      await page.click('.ps-side > summary');
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.waitForFunction(() => document.querySelector('.ps-side').open);
+      assert.equal(await link.isVisible(), true, `${path}: open beside the page`);
+      assert.equal(await page.locator('.ps-side > summary').isVisible(), false, `${path}: no fold button there`);
+    } finally { await close(); }
+  }
+});
+
+test('the synoptic names itself in the language of the page, whatever the version', async () => {
+  for (const [lang, name] of [['en', 'PERF SENTINEL SYNOPTIC'], ['fr', 'SYNOPTIQUE DE PERF SENTINEL']]) {
+    const { page, close } = await open(`/synoptique/?lang=${lang}`, { wait: '.kicker' });
+    try {
+      assert.match((await page.textContent('.kicker')).trim(), new RegExp(`^${name} · PERF-SENTINEL-CORE \\d+\\.\\d+\\.\\d+$`), lang);
+    } finally { await close(); }
+  }
+});
