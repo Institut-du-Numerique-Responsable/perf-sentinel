@@ -104,3 +104,7 @@ test('every docs diagram keeps its alternative text and has the variants it name
   }
   assert.ok(seen > 30, `diagrams found: ${seen}`);
 });
+
+test('no logo weighs more than 100 KB', () => {
+  for (const f of readdirSync(join(SITE, 'assets/logos'))) assert.ok(readFileSync(join(SITE, 'assets/logos', f)).length < 100_000, f);
+});
