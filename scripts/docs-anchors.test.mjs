@@ -86,3 +86,21 @@ test('the redirect pages are not in the sitemap, the new pages are', () => {
   assert.equal(search?.u, '/sources', 'the docs search still finds the registry');
   assert.equal(JSON.parse(read('docs/fr/search.json')).find((d) => d.t === 'Sources')?.u, '/fr/sources');
 });
+
+test('every docs diagram keeps its alternative text and has the variants it names', () => {
+  const docs = FILES.filter((f) => /^docs[\\/]/.test(f));
+  let seen = 0;
+  for (const file of docs) {
+    const html = read(file);
+    assert.doesNotMatch(html, /&lt;(?:img|picture)\s[^<]*diagrams\/svg/, `${file}: an image tag shown as text`);
+    for (const [figure] of html.matchAll(/<figure class="ps-fig">.*?<\/figure>/g)) {
+      seen++;
+      for (const [img] of figure.matchAll(/<img[^>]*>/g)) assert.match(img, /\salt="[^"]+"/, `${file}: ${img}`);
+      // Both themes, or one image for the two.
+      const themes = [...figure.matchAll(/data-diagram="(light|dark)"/g)].map((m) => m[1]).join();
+      assert.ok(themes === 'light,dark' || (themes === '' && figure.split('<img').length === 2), `${file}: ${figure}`);
+      if (figure.includes('/cli-commands')) assert.ok(!figure.includes('_dark.svg'), `${file}: cli-commands has no dark variant`);
+    }
+  }
+  assert.ok(seen > 30, `diagrams found: ${seen}`);
+});

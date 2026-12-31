@@ -330,7 +330,10 @@ function diagramThemePair(html) {
   return html.replace(
     /<img class="ps-diagram" src="([^"]+?)_dark\.svg"([^>]*)>/g,
     (_m, base, rest) =>
-      `<img class="ps-diagram" data-diagram="light" src="${base}.svg"${rest}>` +
+      // A diagram drawn once for both themes has no _dark twin.
+      !existsSync(join(MAIN, 'docs/diagrams/svg', `${base.split('/').pop()}_dark.svg`))
+        ? `<img class="ps-diagram" src="${base}.svg"${rest}>`
+        : `<img class="ps-diagram" data-diagram="light" src="${base}.svg"${rest}>` +
       `<img class="ps-diagram" data-diagram="dark" src="${base}_dark.svg"${rest}>`,
   );
 }

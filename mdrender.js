@@ -246,21 +246,22 @@
     }
     return url ? isGoodDiagram(url) : false;
   }
-  function diagramFrom(url, ctx) {
+  function diagramFrom(url, alt, ctx) {
     var base = url.split('/').pop().replace(/_dark\.svg$/i, '.svg');
     var src = RAW_DIAGRAMS + (ctx.theme === 'dark' ? base.replace(/\.svg$/i, '_dark.svg') : base);
-    return '<img class="ps-diagram" src="' + src + '" alt="" loading="lazy">';
+    return '<img class="ps-diagram" src="' + src + '" alt="' + esc(alt).replace(/"/g, '&quot;') + '" loading="lazy">';
   }
   function imageBlock(alt, url, ctx) {
-    if (/\/diagrams\/svg\//.test(url)) return isGoodDiagram(url) ? '<figure class="ps-fig">' + diagramFrom(url, ctx) + '</figure>' : '';
+    if (/\/diagrams\/svg\//.test(url)) return isGoodDiagram(url) ? '<figure class="ps-fig">' + diagramFrom(url, alt, ctx) + '</figure>' : '';
     // heavy raster (gif/png) -> click to load
     return '<figure class="ps-media"><button type="button" class="ps-media-btn" data-src="' + esc(url) + '"><span class="ps-media-play">\u25B6</span> ' + esc(alt || 'Load media') + '</button></figure>';
   }
   function pictureBlock(block, ctx) {
+    var am = block.match(/alt="([^"]*)"/), alt = am ? am[1] : '';
     var m = block.match(/\/diagrams\/svg\/[\w.-]+\.svg/);
-    if (m) return isGoodDiagram(m[0]) ? '<figure class="ps-fig">' + diagramFrom(m[0], ctx) + '</figure>' : '';
+    if (m) return isGoodDiagram(m[0]) ? '<figure class="ps-fig">' + diagramFrom(m[0], alt, ctx) + '</figure>' : '';
     var im = block.match(/src="([^"]+)"/);
-    if (im) return imageBlock('', im[1], ctx);
+    if (im) return imageBlock(alt, im[1], ctx);
     return '';
   }
 

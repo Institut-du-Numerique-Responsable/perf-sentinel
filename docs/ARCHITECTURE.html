@@ -150,7 +150,7 @@
 </ul>
 <p class="ps-p">The <code class="ps-ic">Confidence</code> axis (<code class="ps-ic">local_batch</code> &lt; <code class="ps-ic">ci_batch</code> &lt; <code class="ps-ic">daemon_staging</code> &lt; <code class="ps-ic">daemon_production</code>) is stamped automatically by the runtime and exposed in JSON, SARIF, HTML and the daemon query API. A batch run is stamped <code class="ps-ic">ci_batch</code> when it detects a CI environment (<code class="ps-ic">CI</code> set to anything but <code class="ps-ic">false</code> or <code class="ps-ic">0</code>, or <code class="ps-ic">JENKINS_URL</code> present) and <code class="ps-ic">local_batch</code> otherwise, whether or not <code class="ps-ic">--ci</code> is passed.</p>
 <h2 id="pipeline-overview" class="ps-h2">Pipeline overview</h2>
-<figure class="ps-fig"><img class="ps-diagram" data-diagram="light" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/pipeline.svg" alt="" loading="lazy"><img class="ps-diagram" data-diagram="dark" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/pipeline_dark.svg" alt="" loading="lazy"></figure>
+<figure class="ps-fig"><img class="ps-diagram" data-diagram="light" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/pipeline.svg" alt="Pipeline architecture" loading="lazy"><img class="ps-diagram" data-diagram="dark" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/pipeline_dark.svg" alt="Pipeline architecture" loading="lazy"></figure>
 <h2 id="operating-modes" class="ps-h2">Operating modes</h2>
 <h3 id="batch-mode-perf-sentinel-analyze" class="ps-h3">Batch mode (<code class="ps-ic">perf-sentinel analyze</code>)</h3>
 <p class="ps-p">Processes a complete set of events and produces a single report with quality gate evaluation.</p>
@@ -163,7 +163,7 @@
   -&gt; Report { analysis, findings, green_summary, quality_gate }</code></pre></div>
 <p class="ps-p">In CI mode (<code class="ps-ic">--ci</code>), the process exits with code 1 if the quality gate fails.</p>
 <h3 id="streaming-mode-perf-sentinel-watch" class="ps-h3">Streaming mode (<code class="ps-ic">perf-sentinel watch</code>)</h3>
-<figure class="ps-fig"><img class="ps-diagram" data-diagram="light" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/daemon.svg" alt="" loading="lazy"><img class="ps-diagram" data-diagram="dark" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/daemon_dark.svg" alt="" loading="lazy"></figure>
+<figure class="ps-fig"><img class="ps-diagram" data-diagram="light" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/daemon.svg" alt="Daemon architecture" loading="lazy"><img class="ps-diagram" data-diagram="dark" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/daemon_dark.svg" alt="Daemon architecture" loading="lazy"></figure>
 <p class="ps-p">Runs as a daemon, receiving events in real time and emitting findings as they are detected.</p>
 <div class="ps-code"><pre><code>OTLP gRPC (port 4317)  \
 OTLP HTTP (port 4318)   +---&gt; mpsc channel ---&gt; TraceWindow (LRU + TTL)
@@ -187,7 +187,7 @@ JSON unix socket       /                               |
 <li>Prometheus metrics are exposed on the same HTTP port (4318) at <code class="ps-ic">/metrics</code>.</li>
 </ul>
 <h3 id="daemon-query-api" class="ps-h3">Daemon query API</h3>
-<figure class="ps-fig"><img class="ps-diagram" data-diagram="light" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/query-api.svg" alt="" loading="lazy"><img class="ps-diagram" data-diagram="dark" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/query-api_dark.svg" alt="" loading="lazy"></figure>
+<figure class="ps-fig"><img class="ps-diagram" data-diagram="light" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/query-api.svg" alt="Daemon query API architecture" loading="lazy"><img class="ps-diagram" data-diagram="dark" src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/perf-sentinel/main/docs/diagrams/svg/query-api_dark.svg" alt="Daemon query API architecture" loading="lazy"></figure>
 <p class="ps-p">In <code class="ps-ic">watch</code> mode, the daemon exposes its internal state via HTTP endpoints on port 4318 alongside <code class="ps-ic">/v1/traces</code> and <code class="ps-ic">/metrics</code>:</p>
 <ul>
 <li><code class="ps-ic">GET /api/findings</code> (filterable, capped at 1000)</li>
