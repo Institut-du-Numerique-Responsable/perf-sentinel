@@ -730,3 +730,16 @@ test('a French browser with no stored choice stays in English from the home page
     }
   } finally { await close(); }
 });
+
+test('no section shares its background with the one before it, from Measurement to Security', async () => {
+  const grounds = (page) => page.evaluate(() => ['greenops', 'mesure', 'comparatif', 'publier', 'license', 'security'].map((id) => document.getElementById(id))
+    .filter((e) => e?.checkVisibility()).map((e) => [e.id, getComputedStyle(e).backgroundColor]));
+  for (const [home, depth, count] of [['/', 'det', 6], ['/fr/', 'det', 6], ['/#comparatif', 'ess', 2], ['/#publier', 'ess', 2], ['/#license', 'ess', 2], ['/#security', 'ess', 2]]) {
+    const { page, close } = await open(home, { depth });
+    try {
+      await page.waitForFunction((n) => ['greenops', 'mesure', 'comparatif', 'publier', 'license', 'security'].filter((id) => document.getElementById(id)?.checkVisibility()).length === n, count);
+      const list = await grounds(page);
+      list.slice(1).forEach(([id, color], i) => assert.notEqual(color, list[i][1], `${home} (${depth}): ${id} after ${list[i][0]}`));
+    } finally { await close(); }
+  }
+});
