@@ -36,3 +36,6 @@ If applicable, add screenshots to help explain your problem.
 
 **Additional context**
 Add any other context about the problem here.
+
+**Use of AI**
+Tool and model, with its version, used to prepare this issue. If you used no AI, write "none".

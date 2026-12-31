@@ -352,6 +352,16 @@ cargo test -p perf-sentinel-core -- detect::slow::tests::test_slow_sql
 - [ ] New functionality has tests
 - [ ] Commit messages follow conventional commits format in English
 
+## Use of AI
+
+Did you use an AI tool to prepare an issue, a pull request or an analysis (audit, report, scan result)? State in the description:
+
+- the tool and the model, with its version, for example "Claude Code, Claude Opus 5.6" or "Ollama, qwen3-coder 30B";
+- its role: research, writing, code, translation or analysis;
+- what you reviewed or tested yourself.
+
+If you used no AI, write "none". You remain responsible for the content you submit. Name the tool in the description, and do not list it as an author or co-author of the commits.
+
 ## Release process
 
 Releases fire on a `v*` git tag push. The `.github/workflows/release.yml` workflow builds binaries for four targets, generates SHA256 checksums, publishes both crates to crates.io, and pushes a multi-arch Docker image to GHCR and Docker Hub.

@@ -34,6 +34,14 @@ Versioning (release PRs only):
 - [ ] `./scripts/check-tag-version.sh vX.Y.Z` passes locally
 - [ ] `./scripts/check-chart-appversion-annotation.sh` and `./scripts/check-chart-version-bumped.sh main` pass locally
 
+## Use of AI
+
+<!-- Tool and model with its version, role, what you reviewed or tested. If you used no AI, write "none". -->
+
+- Tool and model:
+- Role:
+- Reviewed or tested by you:
+
 ## Related issues
 
 <!-- Closes #X, refs #Y, or "n/a". -->
