@@ -250,7 +250,7 @@ html:not(.js) .sp .tools{display:none}
 @media (hover:hover){.sp details.e>summary:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}}
 .sp details.e>summary b{font-weight:600;font-size:15px;color:var(--text);overflow-wrap:anywhere}
 .sp details.e>summary .t{min-width:0;color:var(--text-2)}
-.sp details.e>summary .tt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp details.e>summary .tt{display:block}
 .sp .cs{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}
 .sp .cs code{font-size:11.5px}
 .sp details.e>summary :is(.s,.r){display:flex;align-items:center;gap:7px;color:var(--text)}
@@ -264,7 +264,6 @@ html:not(.js) .sp .tools{display:none}
 .sp .src .who>.lu{display:block;padding-left:22px;font-size:12.5px;color:var(--text);margin-top:2px}
 .sp .src .who>.lu b{display:inline;font-size:inherit}
 .sp details.e[open]>summary{background:color-mix(in srgb,var(--accent) 5%,transparent)}
-.sp details.e[open]>summary .tt{white-space:normal}
 .sp details.e .body{padding:4px 0 22px 216px}
 .sp dl.flds{margin:0;display:grid;grid-template-columns:180px minmax(0,1fr);font-size:14.5px}
 .sp dl.flds>div{display:contents}

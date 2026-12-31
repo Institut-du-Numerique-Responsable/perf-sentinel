@@ -374,3 +374,13 @@ test('a double click on a toggle selects none of its label', async () => {
     assert.equal(await page.locator('details.e dd').first().evaluate((d) => getComputedStyle(d).userSelect), 'auto');
   } finally { await close(); }
 });
+
+test('no source title is cut in the list', async () => {
+  for (const width of [1440, 390]) {
+    const { page, close } = await openPage(browser, server.url + '/sources', { viewport: { width, height: 900 } });
+    try {
+      const cut = await page.$$eval('details.e > summary .tt', (es) => es.filter((e) => e.scrollWidth > e.clientWidth + 1 || getComputedStyle(e).textOverflow === 'ellipsis').map((e) => e.textContent));
+      assert.deepEqual(cut, [], `${width}px`);
+    } finally { await close(); }
+  }
+});
