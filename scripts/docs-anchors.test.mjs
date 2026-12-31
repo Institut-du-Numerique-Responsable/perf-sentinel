@@ -122,6 +122,6 @@ test('every page of the sitemap outside the docs names its own address and its t
   }
 });
 
-test('no logo weighs more than 100 KB', () => {
-  for (const f of readdirSync(join(SITE, 'assets/logos'))) assert.ok(readFileSync(join(SITE, 'assets/logos', f)).length < 100_000, f);
+test('no logo weighs more than 50 KB', () => {
+  for (const f of readdirSync(join(SITE, 'assets/logos'))) assert.ok(readFileSync(join(SITE, 'assets/logos', f)).length < 50_000, f);
 });
