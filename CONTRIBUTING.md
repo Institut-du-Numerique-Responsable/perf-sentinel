@@ -2,6 +2,8 @@
 
 Thank you for your interest in contributing to Perf Sentinel! This document covers the development setup, coding conventions and how to submit changes.
 
+> **Two-factor authentication (2FA) required.** The INR requires it from all members and collaborators of its repositories, and recommends it to everyone who contributes. Turn it on for your GitHub account: [instructions](https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication).
+
 ## Prerequisites
 
 - **Rust** stable toolchain pinned in `rust-toolchain.toml` (currently 1.101.0, edition 2024)
