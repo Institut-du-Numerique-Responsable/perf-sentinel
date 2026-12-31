@@ -273,6 +273,25 @@ test('a link to a zone Essentials leaves out opens that zone', async () => {
   }
 });
 
+// The worked example is a section in Essentials, a fold of #detection in Detailed: a link shared from one has to work in the other.
+test('both links to the worked example lead to the one shown', async () => {
+  for (const [, t] of LANGS) for (const [depth, shown, hidden] of [['ess', 'exemple', 'detection-example'], ['det', 'detection-example', 'exemple']]) {
+    for (const hash of [shown, hidden]) {
+      const at = `${t.home}#${hash} in ${depth}`;
+      const { page, close } = await open(`${t.home}#${hash}`, { depth });
+      try {
+        await page.waitForFunction((id) => {
+          const e = document.querySelector('#dc-root #' + id);
+          const top = e.getBoundingClientRect().top;
+          return e.getClientRects().length && top > 0 && top < 120;
+        }, shown, { timeout: 5000 }).catch(() => assert.fail(`${at}: #${shown} is not at the top of the window`));
+        if (shown === 'detection-example') assert.equal(await page.locator('#dc-root #detection-example').evaluate((e) => e.open), true, `${at}: the fold is open`);
+        assert.equal(await page.locator('#dc-root #' + hidden).isVisible(), false, `${at}: #${hidden} stays out`);
+      } finally { await close(); }
+    }
+  }
+});
+
 test('the guide links to the technologies page', async () => {
   for (const [, t] of LANGS) {
     const { page, close } = await open(t.guide);
