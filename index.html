@@ -2601,8 +2601,8 @@ class Component extends DCLogic {
     document.addEventListener('click', this._onLink);
     if (location.hash && location.hash.length > 1) {
       const id = decodeURIComponent(location.hash.slice(1));
-      const jump = () => { const el = document.getElementById(id); if (el && el.getClientRects().length) window.scrollTo({ top: el.getBoundingClientRect().top + (window.scrollY || 0) - 72 }); };
-      requestAnimationFrame(() => { this._onHash(); jump(); setTimeout(jump, 280); });
+      const jump = () => { this._onHash(); const el = document.getElementById(id); if (el && el.getClientRects().length) window.scrollTo({ top: el.getBoundingClientRect().top + (window.scrollY || 0) - 72 }); };
+      requestAnimationFrame(() => { jump(); setTimeout(jump, 280); });
     }
     try {
       this._mql = window.matchMedia('(prefers-color-scheme: dark)');
@@ -3579,14 +3579,17 @@ class Component extends DCLogic {
 
   // Opens what a hash points at: a <details>, or a zone the Essentials view folds or leaves out.
   reveal(id) {
-    const el = document.getElementById(id);
+    let el = document.getElementById(id);
     if (!el) return;
-    // In the page-wide Essentials the worked example is a section of its own.
-    if (id === 'detection-example' && el.closest('[data-read="ess"]')) { window.scrollTo({ top: document.getElementById('exemple').getBoundingClientRect().top + (window.scrollY || 0) - 72 }); return; }
+    // The worked example is a section in the page-wide Essentials, a fold of #detection in Detailed: either link leads to the one shown.
+    const twin = { exemple: 'detection-example', 'detection-example': 'exemple' }[id];
+    const swap = twin && el.dataset.readOnly !== el.closest('[data-read]').dataset.read;
+    if (swap) el = document.getElementById(twin);
     if (el.tagName === 'DETAILS') el.open = true;
+    const go = () => window.scrollTo({ top: el.getBoundingClientRect().top + (window.scrollY || 0) - 72 });
+    if (el.getClientRects().length) { if (swap) go(); return; }
     const zone = el.closest('section[data-depth="ess"]');
-    if (!zone || el.getClientRects().length) return;
-    this.setState({ depthZ: Object.assign({}, this.state.depthZ, { [zone.id]: 'det' }) }, () => window.scrollTo({ top: el.getBoundingClientRect().top + (window.scrollY || 0) - 72 }));
+    if (zone) this.setState({ depthZ: Object.assign({}, this.state.depthZ, { [zone.id]: 'det' }) }, go);
   }
 
   // Reading depth, tech persona only: Essentials by default, Detailed is the full page.
