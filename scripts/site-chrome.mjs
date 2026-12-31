@@ -23,6 +23,10 @@ const LEGAL_HREF = { fr: '/mentions-legales', en: '/legal-notice' };
 const PRIV_HREF = { fr: '/confidentialite', en: '/privacy-policy' };
 // The contact address of the legal notices, the one place it is written.
 export const CONTACT_EMAIL = 'robin.trassard@gmail.com';
+const ORIGIN = 'https://perf-sentinel.dev';
+/** The canonical address of a page and its two languages, English for the others. path: { en, fr }. */
+export const altLinks = (lang, path) => `<link rel="canonical" href="${ORIGIN}${path[lang]}">` +
+  [['en', path.en], ['fr', path.fr], ['x-default', path.en]].map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${ORIGIN}${p}">`).join('');
 export const HOME_HREF = { fr: '/fr/', en: '/' };
 export const GUIDE_HREF = { fr: '/fr/guide', en: '/guide' };
 const TECH_HREF = { fr: '/fr/technologies', en: '/technologies' };

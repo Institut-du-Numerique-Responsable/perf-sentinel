@@ -7,7 +7,7 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COPY } from '../assets/verifier/copy.js';
-import { page, CONTACT_EMAIL, HOME_HREF, GUIDE_HREF, EXT } from './site-chrome.mjs';
+import { page, CONTACT_EMAIL, HOME_HREF, GUIDE_HREF, EXT, altLinks } from './site-chrome.mjs';
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -188,12 +188,15 @@ const verifierCss = `<style>${['shield-check', 'shield-alert', 'link-2-off', 'ci
   `.vf-btn{display:flex;width:100%;align-items:flex-start}.vf-btn::before{margin-top:2px}.vf-ft{padding:14px 18px}` +
   `.vf-dl{grid-template-columns:minmax(0,1fr)}.vf-dl>div>dt{padding-bottom:0}.vf-dl>div>dd{padding-top:2px;border-top:0}}</style>`;
 
+const LEGAL = { en: '/legal-notice', fr: '/mentions-legales' };
+const PRIVACY = { en: '/privacy-policy', fr: '/confidentialite' };
+const VERIFIER = { en: '/verifier', fr: '/fr/verifier' };
 writeFileSync(join(SITE, '404.html'), page('en', '/fr/404', NF.en.title, NF.en.desc, notFound('en'), { robots: 'noindex,follow', head: nfCss + frRedirect }));
 writeFileSync(join(SITE, 'fr', '404.html'), page('fr', '/404', NF.fr.title, NF.fr.desc, notFound('fr'), { robots: 'noindex,follow', head: nfCss }));
-writeFileSync(join(SITE, 'mentions-legales.html'), page('fr', '/legal-notice', 'Mentions légales', 'Mentions légales du site Perf Sentinel : éditeur, directeur de la publication et hébergeur.', mentionsFR));
-writeFileSync(join(SITE, 'legal-notice.html'), page('en', '/mentions-legales', 'Legal notice', 'Legal notice for the Perf Sentinel site: publisher, publication director and host.', mentionsEN));
-writeFileSync(join(SITE, 'confidentialite.html'), page('fr', '/privacy-policy', 'Politique de confidentialité', 'Politique de confidentialité du site Perf Sentinel : aucun cookie, aucun traceur, aucune collecte de données.', confidFR));
-writeFileSync(join(SITE, 'privacy-policy.html'), page('en', '/confidentialite', 'Privacy policy', 'Privacy policy for the Perf Sentinel site: no cookies, no trackers, no data collection.', confidEN));
-writeFileSync(join(SITE, 'verifier.html'), page('en', '/fr/verifier', COPY.en.title, COPY.en.desc, verifierMain('en'), { head: verifierCss + verifierRedirect }));
-writeFileSync(join(SITE, 'fr', 'verifier.html'), page('fr', '/verifier', COPY.fr.title, COPY.fr.desc, verifierMain('fr'), { head: verifierCss }));
+writeFileSync(join(SITE, 'mentions-legales.html'), page('fr', '/legal-notice', 'Mentions légales', 'Mentions légales du site Perf Sentinel : éditeur, directeur de la publication et hébergeur.', mentionsFR, { head: altLinks('fr', LEGAL) }));
+writeFileSync(join(SITE, 'legal-notice.html'), page('en', '/mentions-legales', 'Legal notice', 'Legal notice for the Perf Sentinel site: publisher, publication director and host.', mentionsEN, { head: altLinks('en', LEGAL) }));
+writeFileSync(join(SITE, 'confidentialite.html'), page('fr', '/privacy-policy', 'Politique de confidentialité', 'Politique de confidentialité du site Perf Sentinel : aucun cookie, aucun traceur, aucune collecte de données.', confidFR, { head: altLinks('fr', PRIVACY) }));
+writeFileSync(join(SITE, 'privacy-policy.html'), page('en', '/confidentialite', 'Privacy policy', 'Privacy policy for the Perf Sentinel site: no cookies, no trackers, no data collection.', confidEN, { head: altLinks('en', PRIVACY) }));
+writeFileSync(join(SITE, 'verifier.html'), page('en', '/fr/verifier', COPY.en.title, COPY.en.desc, verifierMain('en'), { head: altLinks('en', VERIFIER) + verifierCss + verifierRedirect }));
+writeFileSync(join(SITE, 'fr', 'verifier.html'), page('fr', '/verifier', COPY.fr.title, COPY.fr.desc, verifierMain('fr'), { head: altLinks('fr', VERIFIER) + verifierCss }));
 console.log('wrote mentions-legales + legal-notice + confidentialite + privacy-policy + 404 + verifier (en, fr)');

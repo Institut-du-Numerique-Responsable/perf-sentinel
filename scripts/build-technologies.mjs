@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { COPY } from '../assets/technologies/copy.js';
 import { escapeHtml as esc, labErrors, level, loadSiteData, localize, teamsSummary } from './technologies-model.mjs';
-import { CONTACT_EMAIL, page } from './site-chrome.mjs';
+import { CONTACT_EMAIL, altLinks, page } from './site-chrome.mjs';
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTRIBUTING = 'https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/blob/main/CONTRIBUTING.md#what-to-contribute-by-difficulty';
@@ -234,12 +234,13 @@ export function referencesMain(references, teams, lang) {
 const HEAD = '<link rel="stylesheet" href="/assets/technologies/page.css"><script>(function(h){h.classList.add(\'js\');addEventListener(\'load\',function(){if(!h.dataset.tpReady)h.classList.remove(\'js\')})})(document.documentElement)</script>';
 // The English page follows a stored French choice, never the browser language, as the home page does; the French one never redirects.
 const redirect = (fr) => `<script>(function(){var l=null;try{l=localStorage.getItem('ps-lang')}catch(e){}if(l==='fr')location.replace('${fr}'+location.hash);})();</script>`;
+const TECH_PATH = { en: '/technologies', fr: '/fr/technologies' };
 const REF_HEAD = '<link rel="stylesheet" href="/assets/technologies/page.css">';
 
 /** The whole references page, as written by the build. */
 export function referencesPage(references, teams, lang) {
   const [other, head] = lang === 'en' ? ['/fr/references', REF_HEAD + redirect('/fr/references')] : ['/references', REF_HEAD];
-  return page(lang, other, COPY[lang].ref.title, COPY[lang].ref.desc, referencesMain(references, teams, lang), { head, mainClass: 'rp' });
+  return page(lang, other, COPY[lang].ref.title, COPY[lang].ref.desc, referencesMain(references, teams, lang), { head: altLinks(lang, { en: '/references', fr: '/fr/references' }) + head, mainClass: 'rp' });
 }
 
 function main([engineDir, labDir, outDir = SITE]) {
@@ -273,8 +274,8 @@ function main([engineDir, labDir, outDir = SITE]) {
   const provenance = { engine, lab, built: new Date() };
   // All four pages exist before the first write: a page that throws leaves nothing written.
   const pages = {
-    'technologies.html': page('en', '/fr/technologies', COPY.en.title, COPY.en.desc, technologiesMain(data, 'en', provenance), { head: HEAD + redirect('/fr/technologies'), mainClass: 'tp' }),
-    'fr/technologies.html': page('fr', '/technologies', COPY.fr.title, COPY.fr.desc, technologiesMain(data, 'fr', provenance), { head: HEAD, mainClass: 'tp' }),
+    'technologies.html': page('en', '/fr/technologies', COPY.en.title, COPY.en.desc, technologiesMain(data, 'en', provenance), { head: altLinks('en', TECH_PATH) + HEAD + redirect('/fr/technologies'), mainClass: 'tp' }),
+    'fr/technologies.html': page('fr', '/technologies', COPY.fr.title, COPY.fr.desc, technologiesMain(data, 'fr', provenance), { head: altLinks('fr', TECH_PATH) + HEAD, mainClass: 'tp' }),
     'references.html': references[0],
     'fr/references.html': references[1],
   };

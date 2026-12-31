@@ -105,6 +105,23 @@ test('every docs diagram keeps its alternative text and has the variants it name
   assert.ok(seen > 30, `diagrams found: ${seen}`);
 });
 
+test('every page of the sitemap outside the docs names its own address and its two languages', () => {
+  const paths = [...read('sitemap.xml').matchAll(/<loc>https:\/\/perf-sentinel\.dev([^<]*)<\/loc>/g)].map((m) => m[1]).filter((p) => !p.startsWith('/docs/'));
+  assert.ok(paths.length > 25, `pages found: ${paths.length}`);
+  const file = (p) => (p === '/fr' ? 'fr/index.html' : p.endsWith('/') ? `${p}index.html` : `${p}.html`);
+  const alternates = (html) => Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="https:\/\/perf-sentinel\.dev([^"]*)">/g)].map((m) => [m[1], m[2]]));
+  for (const path of paths) {
+    const html = read(file(path));
+    const alt = alternates(html);
+    assert.deepEqual(Object.keys(alt).sort(), ['en', 'fr', 'x-default'], path);
+    // The synoptic serves both languages from one file: ?lang= tells them apart, a canonical would fold them.
+    if (path === '/synoptique/') { assert.ok(!html.includes('rel="canonical"'), path); continue; }
+    assert.ok(html.includes(`<link rel="canonical" href="https://perf-sentinel.dev${path}">`), `${path}: canonical`);
+    assert.equal(alt[html.match(/<html lang="(..)"/)[1]], path, `${path}: its own language`);
+    for (const l of ['en', 'fr']) assert.deepEqual(alternates(read(file(alt[l]))), alt, `${path}: the ${l} page answers with the same set`);
+  }
+});
+
 test('no logo weighs more than 100 KB', () => {
   for (const f of readdirSync(join(SITE, 'assets/logos'))) assert.ok(readFileSync(join(SITE, 'assets/logos', f)).length < 100_000, f);
 });
