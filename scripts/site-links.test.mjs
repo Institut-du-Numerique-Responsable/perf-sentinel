@@ -818,3 +818,29 @@ test('the synoptic names itself in the language of the page, whatever the versio
     } finally { await close(); }
   }
 });
+
+// The home page has its section dots in the left margin: its footer, like its content, stays clear of them.
+test('the logo, the header and the footer keep their place from one page to the next', async () => {
+  const { page, close } = await open('/', { viewport: { width: 1440, height: 900 } });
+  const edges = () => page.evaluate(() => {
+    const root = document.querySelector('#dc-root') || document;
+    const box = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; };
+    const header = root.querySelector('header');
+    return { logo: Math.round([...header.querySelectorAll('img')].find((i) => i.getBoundingClientRect().width).getBoundingClientRect().left), header: box(header.firstElementChild), footer: box(root.querySelector('footer').firstElementChild) };
+  });
+  try {
+    const home = await edges();
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    const [dots, foot] = await page.evaluate(() => [Math.max(...[...document.querySelectorAll('#ps-dots a, #ps-dots span')].map((e) => e.getBoundingClientRect().right)), document.querySelector('#dc-root footer img').getBoundingClientRect().left]);
+    assert.ok(dots > 0 && dots < foot, `the dots (${dots}) stop before the footer (${foot})`);
+    let footer;
+    for (const path of ['/fr/', '/guide', '/docs/CLI', '/sources', '/comparison', '/disclosure', '/technologies', '/references', '/verifier', '/legal-notice', '/404']) {
+      await page.goto(server.url + path);
+      await page.waitForFunction(() => !document.querySelector('x-dc') && [...document.querySelectorAll('header img')].some((i) => i.getBoundingClientRect().width));
+      const e = await edges();
+      assert.deepEqual([e.logo, e.header], [home.logo, home.header], path);
+      if (path === '/fr/') assert.deepEqual(e.footer, home.footer, path);
+      else assert.deepEqual(e.footer, footer ??= e.header, `${path}: footer`);
+    }
+  } finally { await close(); }
+});

@@ -5,7 +5,7 @@
 :is(.tp,.rp){--line-strong:color-mix(in srgb,var(--border) 72%,var(--text-2))}
 .tp{--line-strong:color-mix(in srgb,var(--border) 72%,var(--text-2));
 --c-frameworks:#0B7A55;--c-databases:#587200;--c-brokers:#BF4428;--c-traces:#1F6AA8;--c-clouds:#6548BF;--c-energy:#8A6100;--c-grids:#0C7489;--c-ci:#A8347F;--df-f:#1B530D;--df-m:#754618;--df-e:#BF2A22;
-box-sizing:border-box;width:100%;max-width:1120px;margin:0 auto;padding:0 28px 96px;display:grid;grid-template-columns:216px minmax(0,1fr);gap:0 48px;font-size:16px;line-height:1.55}
+box-sizing:border-box;width:100%;max-width:1320px;margin:0 auto;padding:0 28px 96px;display:grid;grid-template-columns:216px minmax(0,1fr);gap:0 48px;font-size:16px;line-height:1.55}
 [data-ps-root][data-theme="dark"] .tp{--c-frameworks:#26CD94;--c-databases:#C4E05A;--c-brokers:#FF8F86;--c-traces:#5CC8FF;--c-clouds:#C6A0FF;--c-energy:#F5C542;--c-grids:#4FD6E0;--c-ci:#FF9EDB;--df-f:#8FE6B8;--df-m:#F2C08A;--df-e:#FFA79E}
 :is(.tp,.rp) *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -102,7 +102,7 @@ html.js .tp tr.row.open:not([hidden])+tr.det{display:table-row}
 .tp .tx th.c,.tp .tx td.c{width:92px}
 .tp .tx th.lvh,.tp .tx td.lvc{width:140px}
 .tp .tx th.name{padding-right:14px}
-/* From 1120px the content column is at its full 800px: the feed names fit on one line. */
+/* From 1120px the content column is at least 800px wide: the feed names fit on one line. */
 @media (min-width:1120px){.tp .tx th.name{white-space:nowrap}}
 .tp thead th.x{font-size:12.5px}
 .tp .after{margin:14px 0 0;font-size:14.5px;color:var(--text-2)}
@@ -147,7 +147,7 @@ html.js .tp tr.row.open:not([hidden])+tr.det{display:block}
 }
 
 /* The references page. Without a script every detail stays open: there is nothing to fold. */
-.rp{box-sizing:border-box;width:100%;max-width:1120px;margin:0 auto;padding:0 28px 96px;font-size:16px;line-height:1.55;color:var(--text)}
+.rp{box-sizing:border-box;width:100%;max-width:1320px;margin:0 auto;padding:0 28px 96px;font-size:16px;line-height:1.55;color:var(--text)}
 .rp .intro{padding:44px 0 0;max-width:780px}
 .rp h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px;color:var(--text)}
 /* main>section of the home style spaces its own sections: the same weight, loaded later. */

@@ -77,7 +77,7 @@ const menuLinks = (lang, otherHref) => MENU.map(({ href, text }) => {
 
 export function header(lang, otherHref) {
   const links = menuLinks(lang, otherHref);
-  return `<header style="position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)"><div style="max-width:1120px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:18px">` +
+  return `<header style="position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)"><div style="max-width:1320px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:18px">` +
     `<a href="${HOME_HREF[lang]}" style="display:flex;align-items:center;flex:none">${logo}</a>` +
     `<nav data-nav aria-label="Menu">${links}</nav>` +
     `<div style="margin-left:auto;display:flex;align-items:center;gap:10px">` +
@@ -93,7 +93,7 @@ const col = (title, links) =>
 
 export function footer(lang) {
   const f = FT[lang];
-  return `<footer style="border-top:1px solid var(--border);background:var(--surface-2)"><div style="max-width:1120px;margin:0 auto;padding:48px 28px 36px">` +
+  return `<footer style="border-top:1px solid var(--border);background:var(--surface-2)"><div style="max-width:1320px;margin:0 auto;padding:48px 28px 36px">` +
     `<div data-grid="ftcols" style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px">` +
     `<div><img data-logo="light" src="/assets/logo-h-light.svg" alt="perf sentinel" style="height:40px;width:auto"><img data-logo="dark" src="/assets/logo-h-dark.svg" alt="perf sentinel" style="height:40px;width:auto"><p style="margin:16px 0 0;font-size:13.5px;color:var(--text-2);max-width:240px;line-height:1.55">${f.tagline}</p></div>` +
     col(f.product, [[HOME_HREF[lang] + '#detection', f.detection], [HOME_HREF[lang] + '#modes', f.execution], [PERF_HREF[lang], f.perf], [HOME_HREF[lang] + '#greenops', f.greenops], [CMP_HREF[lang], f.comparison], [TECH_HREF[lang], f.tech]]) +

@@ -82,8 +82,7 @@ html{scroll-behavior:smooth}
 .sp .totop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 html:not(.js) .sp .totop{display:none}
 @media (min-width:1200px){
-[data-ps-root] header>div,[data-ps-root] footer>div{max-width:1360px!important}
-.sp{max-width:1360px;display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:52px;align-items:start}
+.sp{max-width:1320px;display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:52px;align-items:start}
 .sp>section{grid-column:2;min-width:0}
 .sp .toc{grid-column:1;grid-row:1/span 8;position:sticky;top:69px;max-height:calc(100vh - 69px);overflow-y:auto;margin:0;padding:46px 4px 32px 0;border:0;border-radius:0;background:none;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
 .sp .toc>summary{display:none}
