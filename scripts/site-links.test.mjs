@@ -37,7 +37,7 @@ after(async () => {
   server?.close();
 });
 
-async function open(path, { viewport, depth, wait = '#dc-root header' } = {}) {
+async function open(path, { viewport, depth, locale, wait = '#dc-root header' } = {}) {
   const init = [
     // Label of a link without its arrow or its hidden new-tab hint, for the in-page checks.
     () => {
@@ -51,7 +51,7 @@ async function open(path, { viewport, depth, wait = '#dc-root header' } = {}) {
     () => { try { localStorage.setItem('ps-tour-seen', '1'); } catch { /* the invitation shows then */ } },
   ];
   if (depth) init.push([(d) => { try { localStorage.setItem('ps-depth', d); } catch { /* default depth then */ } }, depth]);
-  const opened = await openPage(browser, server.url + path, { viewport, init });
+  const opened = await openPage(browser, server.url + path, { viewport, init, locale });
   await opened.page.waitForSelector(wait);
   return opened;
 }
@@ -711,4 +711,22 @@ test('no horizontal scroll at 390px on an open stage of the synoptic', async () 
       } finally { await close(); }
     }
   }
+});
+
+test('a French browser with no stored choice stays in English from the home page to its pages', async () => {
+  const { page, close } = await open('/', { locale: 'fr-FR' });
+  try {
+    assert.equal(await page.getAttribute('html', 'lang'), 'en', 'the home page');
+    for (const path of ['/sources', '/technologies', '/references', '/comparison', '/performance', '/calculator', '/standards', '/rgesn', '/disclosure']) {
+      await page.goto(server.url + path);
+      assert.equal(new URL(page.url()).pathname, path);
+      assert.equal(await page.getAttribute('html', 'lang'), 'en', path);
+    }
+    // A stored French choice is still followed.
+    await page.evaluate(() => localStorage.setItem('ps-lang', 'fr'));
+    for (const path of ['/sources', '/technologies', '/references', '/comparison', '/disclosure']) {
+      await page.goto(server.url + path);
+      await page.waitForURL(`**/fr${path}**`);
+    }
+  } finally { await close(); }
 });

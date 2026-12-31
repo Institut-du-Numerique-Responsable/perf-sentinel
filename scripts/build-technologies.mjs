@@ -232,8 +232,8 @@ export function referencesMain(references, teams, lang) {
 // The js class lands before the body paints, so page.css folds the details without a flash.
 // It goes on load unless page.js set tpReady: a module that fails to parse fires no onerror.
 const HEAD = '<link rel="stylesheet" href="/assets/technologies/page.css"><script>(function(h){h.classList.add(\'js\');addEventListener(\'load\',function(){if(!h.dataset.tpReady)h.classList.remove(\'js\')})})(document.documentElement)</script>';
-// The English page follows the stored choice, else the browser language; the French one never redirects.
-const redirect = (fr) => `<script>(function(){var l=null;try{l=localStorage.getItem('ps-lang')}catch(e){}if(l!=='fr'&&l!=='en')l=(navigator.language||'').toLowerCase().indexOf('fr')===0?'fr':'en';if(l==='fr')location.replace('${fr}'+location.hash);})();</script>`;
+// The English page follows a stored French choice, never the browser language, as the home page does; the French one never redirects.
+const redirect = (fr) => `<script>(function(){var l=null;try{l=localStorage.getItem('ps-lang')}catch(e){}if(l==='fr')location.replace('${fr}'+location.hash);})();</script>`;
 const REF_HEAD = '<link rel="stylesheet" href="/assets/technologies/page.css">';
 
 /** The whole references page, as written by the build. */

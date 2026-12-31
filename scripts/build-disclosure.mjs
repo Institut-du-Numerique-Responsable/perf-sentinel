@@ -167,7 +167,7 @@ export function build(outDir = SITE) {
   const path = { en: '/disclosure', fr: '/fr/disclosure' };
   const alternates = `<link rel="alternate" hreflang="en" href="${ORIGIN}${path.en}"><link rel="alternate" hreflang="fr" href="${ORIGIN}${path.fr}"><link rel="alternate" hreflang="x-default" href="${ORIGIN}${path.en}">`;
   const assets = "<link rel=\"stylesheet\" href=\"/assets/disclosure/page.css\"><script>(function(h){h.classList.add('js');addEventListener('load',function(){if(!h.dataset.spReady)h.classList.remove('js')})})(document.documentElement)</script>";
-  const redirect = `<script>(function(){var l=null;try{l=localStorage.getItem('ps-lang')}catch(e){}if(l!=='fr'&&l!=='en')l=(navigator.language||'').toLowerCase().indexOf('fr')===0?'fr':'en';if(l==='fr')location.replace('${path.fr}'+location.search+location.hash);})();</script>`;
+  const redirect = `<script>(function(){var l=null;try{l=localStorage.getItem('ps-lang')}catch(e){}if(l==='fr')location.replace('${path.fr}'+location.search+location.hash);})();</script>`;
   const out = ['en', 'fr'].map((lang) => {
     let html = disclosureMain(lang) + '<script type="module" src="/assets/disclosure/page.js"></script>';
     const bad = html.replace(/<[^>]+>/g, ' ').match(/—|undefined|\bNaN\b|\[object/);

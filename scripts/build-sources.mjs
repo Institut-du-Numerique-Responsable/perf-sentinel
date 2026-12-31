@@ -574,8 +574,8 @@ export function sourcesMain(registry, lang) {
 const HEAD = '<link rel="stylesheet" href="/assets/sources/page.css"><script>(function(h){h.classList.add(\'js\');addEventListener(\'load\',function(){if(!h.dataset.spReady)h.classList.remove(\'js\')})})(document.documentElement)</script>';
 const links = (lang) => `<link rel="canonical" href="${ORIGIN}${PATH[lang]}"><link rel="alternate" hreflang="en" href="${ORIGIN}${PATH.en}">` +
   `<link rel="alternate" hreflang="fr" href="${ORIGIN}${PATH.fr}"><link rel="alternate" hreflang="x-default" href="${ORIGIN}${PATH.en}">`;
-// The English page follows the stored choice, else the browser language; the French one never redirects.
-const REDIRECT = `<script>(function(){var l=null;try{l=localStorage.getItem('ps-lang')}catch(e){}if(l!=='fr'&&l!=='en')l=(navigator.language||'').toLowerCase().indexOf('fr')===0?'fr':'en';if(l==='fr')location.replace('${PATH.fr}'+location.hash);})();</script>`;
+// The English page follows a stored French choice, never the browser language, as the home page does; the French one never redirects.
+const REDIRECT = `<script>(function(){var l=null;try{l=localStorage.getItem('ps-lang')}catch(e){}if(l==='fr')location.replace('${PATH.fr}'+location.hash);})();</script>`;
 
 /** The whole page, as written by the build. */
 export function sourcesPage(registry, lang) {

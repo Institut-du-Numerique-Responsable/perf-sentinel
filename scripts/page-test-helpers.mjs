@@ -8,7 +8,7 @@ try { playwright = require('playwright'); }
 catch { playwright = require('/Users/robintrassard/RustroverProjects/perf-sentinel/crates/sentinel-cli/tests/browser/node_modules/playwright'); }
 export const { chromium, webkit } = playwright;
 
-// The English pages redirect on navigator.language: every context gets this one.
+// /verifier and the 404 page follow navigator.language: every context gets this one.
 export const LOCALE = 'en-GB';
 
 /**
@@ -16,8 +16,8 @@ export const LOCALE = 'en-GB';
  * dismissed and recorded. theme: stored as ps-theme. html: served at url instead of
  * a file. init: scripts run before the page's own, a function or [function, arg].
  */
-export async function open(browser, url, { javaScriptEnabled = true, viewport = { width: 1280, height: 900 }, theme, html, init = [] } = {}) {
-  const context = await browser.newContext({ javaScriptEnabled, viewport, locale: LOCALE });
+export async function open(browser, url, { javaScriptEnabled = true, viewport = { width: 1280, height: 900 }, theme, html, init = [], locale = LOCALE } = {}) {
+  const context = await browser.newContext({ javaScriptEnabled, viewport, locale });
   if (theme) await context.addInitScript((t) => { try { localStorage.setItem('ps-theme', t); } catch { /* the page then follows the system */ } }, theme);
   for (const script of init) await (Array.isArray(script) ? context.addInitScript(...script) : context.addInitScript(script));
   const external = [];

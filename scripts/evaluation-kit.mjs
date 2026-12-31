@@ -63,8 +63,8 @@ export function writePages(slug, copy, main, outDir = SITE, extraHead = '') {
   const alternates = `<link rel="alternate" hreflang="en" href="${ORIGIN}${path.en}"><link rel="alternate" hreflang="fr" href="${ORIGIN}${path.fr}"><link rel="alternate" hreflang="x-default" href="${ORIGIN}${path.en}">`;
   // The js class lands before the body paints and goes on load unless page.js set spReady, as on the sources page.
   const assets = '<link rel="stylesheet" href="/assets/sources/page.css"><link rel="stylesheet" href="/assets/evaluation/page.css"><script>(function(h){h.classList.add(\'js\');addEventListener(\'load\',function(){if(!h.dataset.spReady)h.classList.remove(\'js\')})})(document.documentElement)</script>';
-  // The English page follows the stored choice, else the browser language; the French one never redirects.
-  const redirect = `<script>(function(){var l=null;try{l=localStorage.getItem('ps-lang')}catch(e){}if(l!=='fr'&&l!=='en')l=(navigator.language||'').toLowerCase().indexOf('fr')===0?'fr':'en';if(l==='fr')location.replace('${path.fr}'+location.hash);})();</script>`;
+  // The English page follows a stored French choice, never the browser language, as the home page does; the French one never redirects.
+  const redirect = `<script>(function(){var l=null;try{l=localStorage.getItem('ps-lang')}catch(e){}if(l==='fr')location.replace('${path.fr}'+location.hash);})();</script>`;
   const pages = LANGS.map((lang) => {
     const top = lang === 'fr' ? 'Retour en haut' : 'Back to top';
     let html = main(lang) + `<a class="totop" href="#top-title" data-plain>${UP}<span class="sr">${top}</span></a><script type="module" src="/assets/evaluation/page.js"></script>`;
