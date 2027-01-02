@@ -15,11 +15,13 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 - The suggested fix of an N+1 HTTP finding names a batch endpoint first for ten frameworks, as the suggestion above it does. They opened on parallel calls, which shorten the wait and leave the number of calls unchanged.
 - `explain` and the Explain view of the TUI write the suggestion, the fix and the place in the code under the first span of a finding only. An N+1 repeated them under every one of its spans. Findings carry their usual name there ("N+1 HTTP" instead of "n plus one http").
 - The Correlations panel of the TUI puts each side of a pair on its own line, with the grouping value alone. The grouping key pushed the target out of the column.
+- In the Grafana findings dashboard, the findings table opens on the estimated impact and its headers fit their columns.
 - Four energy and carbon panels of the Grafana overview dashboard no longer name a unit in their title that differs from the one Grafana scales to.
 
 ### Fixed
 
 - The terminal report and the TUI no longer print a small energy or carbon figure as `0.000000`. The database and broker waste of a short run read as zero where the HTML report showed the real figure. Below 1e-5 they now use scientific notation, as `query monitor` did for energy.
+- Counters of the Grafana overview dashboard no longer turn red past 80: cumulative totals, energy and carbon have no bad value to warn about. Avoidable energy and carbon are orange, and each bar of the top finding types takes the colour of its severity.
 - The HTML report is readable on a phone. It had no layout under 920 pixels, so the sidebar took half the screen and the text of a finding broke letter by letter.
 - The Overview rows, the Diff rows, both sides of a correlation and the spans linked to pg_stat open from the keyboard. They answered the mouse only.
 - White text on the active filter and sort pills, and the small text of the coloured cards, reach the 4.5:1 contrast floor.
