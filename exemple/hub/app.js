@@ -1665,7 +1665,7 @@
     }
 
     /**
-     * The label with a rule running out to its right, as every screen head has.
+     * The label with a rule running out to its right, as every section head has.
      * @param {string} text
      */
     function ruledOverline(text) {
@@ -2284,7 +2284,6 @@
 
     function renderSourcesScreen() {
         const section = el('section', {}, [
-            ruledOverline(t('sources.overline')),
             el('h1', {class: 'page-title', text: t('sources.title')}),
             el('p', {class: 'page-sub', text: t('sources.sub')})
         ]);
@@ -2307,7 +2306,7 @@
         return section;
     }
 
-    const SOURCE_COLUMNS = ['source', 'type', 'env', 'health', 'last_success', 'down_for', 'producer', 'last_error'];
+    const SOURCE_COLUMNS = ['source', 'health', 'type', 'env', 'last_success', 'down_for', 'producer', 'last_error'];
     // The columns whose cells are right-aligned. The headings have to follow, or
     // a value sits under the gap beside its own label.
     const SOURCE_COLUMNS_RIGHT = ['last_success', 'down_for', 'producer'];
@@ -2391,9 +2390,9 @@
                 el('span', {class: 'source-locked', text: t('sources.locked')})
             ]));
         } else row.appendChild(el('td', {class: 'table-strong', text: source.name}));
+        row.appendChild(el('td', {}, [healthCell(source, now)]));
         row.appendChild(el('td', {}, [el('span', {class: 'chip', text: PSL.KIND_LABEL[source.kind] || source.kind})]));
         row.appendChild(el('td', {}, [el('span', {class: 'chip chip-declared', text: source.environment})]));
-        row.appendChild(el('td', {}, [healthCell(source, now)]));
         // Ages, so they tick with the panel beside them instead of freezing at the render.
         const lastSuccess = function () {
             return source.last_success_ms
@@ -3692,7 +3691,6 @@
 
     function renderNewScreen() {
         const section = el('section', {}, [
-            ruledOverline(t('new.overline')),
             el('h1', {class: 'page-title', text: t('new.title')})
         ]);
 
@@ -3973,14 +3971,7 @@
         const now = Date.now();
         const line1 = el('div', {class: 'source-line'}, [
             el('span', {class: 'source-name', text: source.name}),
-            el('span', {class: 'health', 'data-health': source.reachable ? 'ok' : 'crit'}, [
-                el('span', {class: 'health-dot'}),
-                el('span', {
-                    text: source.reachable
-                        ? t('health.reachable')
-                        : t('health.unreachable', {duration: PSL.dur(now - source.unreachable_since_ms)})
-                })
-            ])
+            healthCell(source, now)
         ]);
 
         const metaId = 'source-meta-' + (++sourceMetaCount);
@@ -5455,7 +5446,7 @@
         if (key === 'running' || key === 'queued') return null;
         const spec = outcomeSpec(run, key);
         const panel = el('section', {class: 'outcome', 'data-tone': spec.tone, 'data-guide': 'run.outcome'}, [
-            el('h2', {class: 'overline overline-p', text: '// ' + spec.title}),
+            el('h2', {class: 'overline overline-p', text: spec.title}),
             proseInto(el('p', {class: 'outcome-body'}), spec.body)
         ]);
         if (spec.counts) panel.appendChild(countStrip(spec.counts, {toned: true, filled: 1}));
@@ -6028,7 +6019,6 @@
 
     function renderIncidentsScreen() {
         const section = el('section', {}, [
-            ruledOverline(t('incidents.overline')),
             el('h1', {class: 'page-title', text: t('incidents.title')}),
             el('p', {class: 'page-sub', 'data-guide': 'incidents.sub'}, [
                 document.createTextNode(t('incidents.sub')),
@@ -6858,7 +6848,6 @@
 
     function renderCorrelationsScreen() {
         const section = el('section', {}, [
-            ruledOverline(t('correlations.overline')),
             el('h1', {class: 'page-title', text: t('correlations.title')}),
             el('p', {class: 'page-sub', 'data-guide': 'correlations.sub'}, [
                 document.createTextNode(t('correlations.sub')),
@@ -7578,7 +7567,6 @@
                 svg([['path', {d: 'M15 18l-6-6 6-6'}]], 13),
                 el('span', {text: t(state.ackReturn ? 'ack.back' : 'shell.tab.incidents')})
             ]),
-            ruledOverline(t('ack.overline')),
             el('h1', {class: 'page-title', text: t('ack.title')}),
             el('p', {class: 'page-sub', text: t('ack.sub')})
         ])]);
@@ -8374,7 +8362,6 @@
     function renderRecapScreen() {
         const route = recapRoute();
         const section = el('section', {}, [
-            ruledOverline(t('recap.overline')),
             el('h1', {class: 'page-title', text: t('recap.title')}),
             el('p', {class: 'page-sub', text: t('recap.sub')}),
             recapFilterLine(route),
@@ -12750,7 +12737,6 @@
 
     function renderDisclosuresScreen() {
         const section = el('section', {class: 'disc'}, [
-            ruledOverline(t('disc.overline')),
             el('h1', {class: 'page-title', text: t('disc.title')}),
             el('p', {class: 'page-sub', 'data-guide': 'disc.sub', text: t('disc.sub')})
         ]);
@@ -12825,12 +12811,12 @@
     /**
      * The frame a table scrolls in. Observed with its table, which can widen without the frame moving.
      * @param {HTMLElement} table
-     * @param {string} name the table's name; a panel heading's "// " is dropped, a screen reader would say it
+     * @param {string} name the table's name, for a screen reader
      * @param {Object<string, string>} [attrs]
      */
     function tableFrame(table, name, attrs) {
         const frame = el('div', Object.assign({class: 'sources-wrap'}, attrs), [table]);
-        FRAME_NAME.set(frame, name.replace(/^\/\/\s*/, ''));
+        FRAME_NAME.set(frame, name);
         if (FRAME_FIT) {
             FRAME_FIT.observe(frame);
             FRAME_FIT.observe(table);
@@ -13348,7 +13334,6 @@
         const manage = detail.can_manage === true;
         const intent = 'disc.detail.intent.' + item.intent;
         [
-            ruledOverline(t('disc.detail.overline', {period: PSL.periodLabel(item.period)})),
             el('h1', {
                 class: 'page-title', 'data-guide': 'disc.head', text: t('disc.detail.title', {
                     organisation: item.organisation,
@@ -13401,7 +13386,6 @@
         const access = state.access;
         const signedIn = PSL.accessSignedIn(access, Date.now());
         const section = el('section', {class: 'access-screen'}, [
-            ruledOverline(t('access.overline')),
             el('h1', {class: 'page-title', text: t('access.title')}),
             el('p', {class: 'page-sub', 'data-guide': 'access.sub', text: t('access.sub')})
         ]);
@@ -13471,7 +13455,6 @@
     function renderCoverageScreen() {
         const access = state.access;
         const section = el('section', {class: 'access-screen'}, [
-            ruledOverline(t('coverage.overline')),
             el('h1', {class: 'page-title', text: t('coverage.title')}),
             el('p', {class: 'page-sub', 'data-guide': 'coverage.sub', text: t('coverage.sub')})
         ]);
@@ -13505,7 +13488,6 @@
     function accessCard(title, children, headingId, guide) {
         return el('section', {class: 'card access-card', 'data-guide': guide}, /** @type {Child[]} */ ([
             el('h2', {class: 'overline access-card-title', id: headingId, tabindex: headingId ? '-1' : null}, [
-                el('span', {'aria-hidden': 'true', text: '// '}),
                 el('span', {text: title})
             ])
         ]).concat(children));
@@ -13765,7 +13747,6 @@
 
     function renderRecentScreen() {
         const section = el('section', {}, [
-            ruledOverline(t('recent.overline')),
             el('h1', {class: 'page-title', text: t('recent.title')}),
             el('p', {
                 class: 'page-sub', 'data-guide': 'recent.sub',

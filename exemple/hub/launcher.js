@@ -118,7 +118,9 @@
             return {tone: 'crit', text: t('health.unreachable', {duration: dur(now - source.unreachable_since_ms)})};
         if (source.signature_rate_warning)
             return {tone: 'warn', text: t('health.signature_rate', {count: source.new_signatures_last_hour})};
-        return {tone: 'ok', text: source.last_attempt_ms == null ? t('health.unobserved') : t('health.reachable')};
+        // Nothing was read yet, so neither green nor red is known.
+        if (source.last_attempt_ms == null) return {tone: 'unknown', text: t('health.unobserved')};
+        return {tone: 'ok', text: t('health.reachable')};
     }
 
     /** @type {Record<import('../types').ErrorCode, string>} */
@@ -3445,7 +3447,7 @@
         return {
             lead: sourcesWithoutCoefficient > 0 && !figure.startsWith('<') ? t('recap.co2.lead') : '',
             figure,
-            unit: 'CO2e'
+            unit: 'CO₂e'
         };
     }
 

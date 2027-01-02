@@ -128,20 +128,48 @@ button {
 
 /* Between a phone and a wide screen the bar keeps one row by dropping what the words
    already say: the tab icons. */
-@media (min-width: 761px) and (max-width: 1400px) {
+@media (min-width: 761px) and (max-width: 1780px) {
+    .shell-topbar {
+        gap: 8px 10px;
+    }
+
     .shell-tab svg {
         display: none;
     }
 
+    .shell-tabs {
+        gap: 2px;
+    }
+
     /* Two classes: the base .shell-tab rule comes later in the file and won before. */
     .shell-tabs .shell-tab {
-        padding: 0 12px;
+        padding: 0 6px;
+    }
+
+    .shell-topbar .shell-cluster {
+        gap: 6px;
+    }
+
+    .shell-cluster .shell-version {
+        padding: 0 8px;
+    }
+
+    .shell-cluster .shell-guide,
+    .shell-cluster .shell-lang {
+        justify-content: center;
+        width: 34px;
+        padding: 0;
+    }
+
+    .shell-cluster .shell-guide-label,
+    .shell-cluster .shell-lang-globe {
+        display: none;
     }
 }
 
 /* The theme keeps its glyph and drops its label, which a reader still hears, on a phone too:
    there the cluster holds version, identity, theme and language on one row. */
-@media (max-width: 1400px) {
+@media (max-width: 1780px) {
     .shell-cluster .shell-theme {
         width: 34px;
     }
@@ -1256,6 +1284,7 @@ a.shell-identity[aria-current="page"] {
 .health-dot {
     width: 7px;
     height: 7px;
+    flex: none;
     border-radius: 999px;
     background: currentColor;
 }
@@ -1270,6 +1299,16 @@ a.shell-identity[aria-current="page"] {
 
 .health[data-health="crit"] {
     color: var(--crit-fg);
+}
+
+/* Not read yet: a ring, so the state does not rest on the grey alone. */
+.health[data-health="unknown"] {
+    color: var(--text-3);
+}
+
+.health[data-health="unknown"] .health-dot {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px currentColor;
 }
 
 .skew-pill {
@@ -4953,8 +4992,9 @@ a.chip {
     flex-direction: column;
 }
 
-.disc-card[data-withdrawn="true"] .disc-figures {
-    opacity: .6;
+/* Muted, not faded: an opacity took every label of the card under 3:1. */
+.disc-card[data-withdrawn="true"] .disc-figure-value {
+    color: var(--text-3);
 }
 
 .disc-card-head {
