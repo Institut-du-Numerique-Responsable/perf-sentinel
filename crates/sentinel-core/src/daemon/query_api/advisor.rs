@@ -35,7 +35,7 @@ pub(super) fn snapshot_scope_warnings(
     details.push(crate::report::Warning::new(
         SNAPSHOT_SCOPE,
         format!(
-            "Green figures (io_waste_ratio, CO2, energy) describe the latest \
+            "Green figures (io_waste_ratio, CO₂, energy) describe the latest \
              analyzed batch, not the {exported} findings listed"
         ),
     ));
