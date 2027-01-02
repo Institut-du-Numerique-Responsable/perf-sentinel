@@ -1083,3 +1083,17 @@ v0.58.3	1fa2267	2026-12-28	PASS
 # with [green.mavir] set: the config loads with the warning, /api/energy reads
 # mavir configured false, and analyze prices hu-central at 162 g/kWh, annual.
 v0.58.4	a6e92d5	2026-12-29	PASS
+# v0.58.5 (2027-01-02), lab 9bd5757. Targeted pass, not verify-all-scenarios: what
+# the HTML report, the terminal, the advisor message and the Grafana dashboards
+# print, and rpassword 8.0.0. No detector and no figure change. As a release
+# binary and as a daemon image built from 28cf2b3f (tools/daemon-image), --version
+# 0.58.5. No cluster. ci-shift-left, output-formats-coverage, disclose 12/12,
+# disclose-temporal 5/5, intent-validator 4/4, verify-hash-roundtrip 7/7,
+# verify-hash-fail-closed, esrs-e1-crosswalk 5/5, rgesn-crosswalk 2/2,
+# sci-functional-unit 4/4 (daemon leg skipped), detection-carbon,
+# database-host-groups, export-snapshot-scope, ruby-activerecord-suggestion,
+# card-cli, endpoint-resolution, alumet-db-waste, broker-messaging-waste. The last
+# two asked for the year 2026 and now follow the date of the run. grafana-dashboard
+# needs the cluster and did not run: both dashboards were rendered by hand on
+# Grafana 13.2.2 against a local daemon, in English, the overview in French too.
+v0.58.5	9bd5757	2027-01-02	PASS
