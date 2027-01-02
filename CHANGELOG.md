@@ -4,6 +4,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.58.5] - 2027-01-02
+
 ### Changed
 
 - The HTML report shows carbon and energy with three significant figures, where it printed three decimals whatever the scale ("20.3 mg" instead of "20.312 mg"). The published bounds span orders of magnitude, so the extra digits claimed a precision the estimate does not have. The JSON report and the archives keep full precision.

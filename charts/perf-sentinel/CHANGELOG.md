@@ -10,6 +10,15 @@ both, while a chart-only release bumps `version` alone and leaves
 through `0.9.21`, `0.9.27` and `0.26.3` did. Read `appVersion` in `Chart.yaml`, never
 the chart version, to know which daemon image ships.
 
+## [0.58.5]
+
+### Changed
+
+- **`appVersion` moves to `0.58.5`.** The HTML report, the terminal views
+  and the example Grafana dashboards are easier to read: figures with the
+  right units, the fix before the trace, short panel descriptions. No
+  metric, detection, carbon figure, chart value or template changes.
+
 ## [0.58.4]
 
 ### Changed
