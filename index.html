@@ -142,7 +142,7 @@
         <div data-dc-tpl="294" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 16px;">
           <div data-dc-tpl="295" style="font-size: 20px; font-weight: 600; color: var(--accent);"><span class="sc-interp">Read this first</span></div>
           <div data-dc-tpl="296" style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <a data-dc-tpl="297" data-plain="" href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.58.4" target="_blank" rel="noopener" class="scp4" style="display: inline-flex; align-items: center; font-size: 12.5px; color: var(--rust); background: color-mix(in srgb,var(--rust) 12%,transparent); border: 1px solid color-mix(in srgb,var(--rust) 38%,transparent); border-radius: 999px; padding: 6px 12px;"><span class="sc-interp">Perf Sentinel v0.58.4</span></a>
+            <a data-dc-tpl="297" data-plain="" href="https://github.com/Institut-du-Numerique-Responsable/perf-sentinel/releases/tag/v0.58.5" target="_blank" rel="noopener" class="scp4" style="display: inline-flex; align-items: center; font-size: 12.5px; color: var(--rust); background: color-mix(in srgb,var(--rust) 12%,transparent); border: 1px solid color-mix(in srgb,var(--rust) 38%,transparent); border-radius: 999px; padding: 6px 12px;"><span class="sc-interp">Perf Sentinel v0.58.5</span></a>
             <a data-dc-tpl="298" data-plain="" href="https://github.com/Institut-du-Numerique-Responsable/PerfSentinelHub/releases/tag/v0.29.6" target="_blank" rel="noopener" class="scp5" style="display: inline-flex; align-items: center; font-size: 12.5px; color: var(--dotnet); background: color-mix(in srgb,var(--dotnet) 12%,transparent); border: 1px solid color-mix(in srgb,var(--dotnet) 38%,transparent); border-radius: 999px; padding: 6px 12px;"><span class="sc-interp">Perf Sentinel Hub v0.29.6</span></a>
           </div>
         </div>
@@ -2672,7 +2672,7 @@ class Component extends DCLogic {
     const fmt = n => (n > 0 ? new Intl.NumberFormat(lang, { notation: 'compact' }).format(n) : '');
     const aria = (name, n) => t.starAria.replace('{name}', name) + (n > 0 ? ', ' + t.starCount.replace('{n}', n) : '');
     // Fallback when GitHub does not answer, to bump by hand like the version fallbacks.
-    const ps = this.state.psStars ?? 47, hub = this.state.hubStars ?? 1;
+    const ps = this.state.psStars ?? 48, hub = this.state.hubStars ?? 1;
     return {
       starsLead: t.starsLead, psStarsName: 'Perf Sentinel', hubStarsName: 'Perf Sentinel Hub',
       psStarsN: fmt(ps), hubStarsN: fmt(hub),
