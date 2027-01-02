@@ -1496,7 +1496,7 @@ class Component extends DCLogic {
         ],
       },
       fr: {
-        navHome: 'Vue d\u2019ensemble', navLicense: 'Licence', navRef: 'Référence', navSources: 'Sources', srcLink: 'Sources scientifiques', navSyn: 'Synoptique', navNewTab: '(s’ouvre dans un nouvel onglet)', synCallT: 'Avant d\'installer, voyez comment une trace devient un finding', synCallD: 'Le synoptique animé de Perf Sentinel, de la carte des environnements jusqu\'aux règles de détection.', synCallA: 'Ouvrir le synoptique', synCli: 'Le niveau CLI dans le synoptique', synFm: 'L\'ingestion des formats, étage 1 du synoptique', synMt: 'Gaspillage, énergie et carbone, étages 5 à 7 du synoptique', synDp: 'Les déploiements sur la carte du synoptique', onThisPage: 'Sur cette page',
+        navHome: 'Vue d\u2019ensemble', navLicense: 'Licence', navRef: 'Référence', navSources: 'Sources', srcLink: 'Sources scientifiques', navSyn: 'Synoptique', navNewTab: '(s’ouvre dans un nouvel onglet)', synCallT: 'Avant d’installer, voyez comment une trace devient un finding', synCallD: 'Le synoptique animé de Perf Sentinel, de la carte des environnements jusqu’aux règles de détection.', synCallA: 'Ouvrir le synoptique', synCli: 'Le niveau CLI dans le synoptique', synFm: 'L’ingestion des formats, étage 1 du synoptique', synMt: 'Gaspillage, énergie et carbone, étages 5 à 7 du synoptique', synDp: 'Les déploiements sur la carte du synoptique', onThisPage: 'Sur cette page',
         nav: ['Démarrage rapide', 'Installation', 'Configuration', 'Référence CLI', 'Formats', 'Métriques', 'Performance', 'Comparatif', 'Acquittements', 'Déploiement', 'Confidentialité', 'Chaîne & release', 'Documentation'],
         docTitle: 'Mettre Perf Sentinel en route',
         docLead: 'Un mono-binaire auto-hébergé qui lit les traces OpenTelemetry que vos services émettent déjà, repère les I/O gaspillées et les chiffre en énergie et carbone. Ce guide va du premier run au quality gate CI.',
@@ -1540,7 +1540,7 @@ class Component extends DCLogic {
         csCode: 'perf-sentinel explain --input traces.json --trace-id abc123        # vue arbre d\u2019une trace\nperf-sentinel inspect --input traces.json                          # TUI interactif\nperf-sentinel diff --before base.json --after head.json            # diff de régression PR\nperf-sentinel pg-stat --input pg_stat.csv --traces traces.json     # hotspots PostgreSQL\nperf-sentinel mysql-stat --input mysql_perf.csv --traces traces.json  # hotspots MySQL\nperf-sentinel tempo --endpoint http://tempo:3200 --trace-id <id>   # récupère depuis Grafana Tempo\nperf-sentinel jaeger-query --endpoint http://jaeger:16686 --service order-svc\nperf-sentinel calibrate --traces traces.json --measured-energy rapl.csv\nperf-sentinel completions zsh > ~/.zfunc/_perf-sentinel            # complétions shell\nperf-sentinel man > perf-sentinel.1                                # page man\nperf-sentinel query findings --service order-svc                   # interroge un daemon live',
         cliMoreLabel: 'Autres sous-commandes',
         cliMore: [
-          { name: 'capture', desc: 'Reçoit de l\'OTLP dans un fichier de traces, sans Collector.' },
+          { name: 'capture', desc: 'Reçoit de l’OTLP dans un fichier de traces, sans Collector.' },
           { name: 'diff', desc: 'Compare deux analyses pour détecter les régressions en CI.' },
           { name: 'explain', desc: 'Drill-down sur une trace (--trace-id), arbre de spans annoté.' },
           { name: 'inspect', desc: 'TUI autonome à quatre panneaux.' },

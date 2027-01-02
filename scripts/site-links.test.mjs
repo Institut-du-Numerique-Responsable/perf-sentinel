@@ -11,14 +11,14 @@ const L = {
   en: {
     home: '/', guide: '/guide', refs: '/references', tech: '/technologies', ref: 'Reference', who: 'Who uses it', contrib: 'Contribute', newTab: '(opens in a new tab)', src: '/sources', srcText: 'Scientific sources', calc: '/calculator', calcText: 'Calculator', std: '/standards', stdText: 'Standards and frameworks', rgesn: '/rgesn', disc: '/disclosure', discText: 'Reading a report',
     gov: 'Who uses Perf Sentinel', stackGuide: '/docs/INSTRUMENTATION', stackQ: 'Is your technology missing from this grid?', stackL: 'See where it stands and how to add it',
-    mat: 'See who uses it', pub: 'Get listed among the organisations that use it',
+    mat: 'See its stack', pub: 'Get listed among the organisations that use it',
     qsLink: 'technologies table', qsSentence: 'The technologies table says where yours stands.',
     docsT: 'Technologies', docsD: 'What Perf Sentinel supports, technology by technology',
   },
   fr: {
     home: '/fr/', guide: '/fr/guide', refs: '/fr/references', tech: '/fr/technologies', ref: 'Référence', who: 'Qui l’utilise', contrib: 'Contribuer', newTab: '(s’ouvre dans un nouvel onglet)', src: '/fr/sources', srcText: 'Sources scientifiques', calc: '/fr/calculator', calcText: 'Calculateur', std: '/fr/standards', stdText: 'Normes et référentiels', rgesn: '/fr/rgesn', disc: '/fr/disclosure', discText: 'Lire un rapport',
     gov: 'Qui utilise Perf Sentinel', stackGuide: '/docs/fr/INSTRUMENTATION', stackQ: 'Votre technologie n’est pas dans cette grille\u00a0?', stackL: 'Voir où elle en est et comment l’ajouter',
-    mat: 'Voir qui l’utilise', pub: 'Figurer parmi les organisations qui l’utilisent',
+    mat: 'Voir sa pile technique', pub: 'Figurer parmi les organisations qui l’utilisent',
     qsLink: 'tableau des technologies', qsSentence: 'Le tableau des technologies dit où en est la vôtre.',
     docsT: 'Technologies', docsD: 'Ce que Perf Sentinel prend en charge, technologie par technologie',
   },
@@ -231,7 +231,7 @@ test('the home page links to the two pages from its sections', async () => {
           const stack = R.querySelector('#stack');
           const guide = stack.querySelector(':scope > a');
           const line = guide.nextElementSibling;
-          const mat = [...R.querySelectorAll('p')].find((p) => p.querySelector(`a[href="${t.refs}"]`) && p.querySelector('strong'));
+          const mat = [...R.querySelectorAll('p')].find((p) => p.querySelector(`a[href="${t.tech}#production"]`) && p.querySelector('strong'));
           const pub = R.querySelector(`#publier [data-links] a[href="${t.refs}#figurer"]`);
           const gov = R.querySelector('#governance [data-links] a');
           return {
@@ -247,7 +247,7 @@ test('the home page links to the two pages from its sections', async () => {
         assert.equal(got.guide.href, t.stackGuide, `${where}: #stack guide link first`);
         assert.equal(got.question, t.stackQ, `${where}: #stack question`);
         assert.deepEqual(got.lineLink, { text: t.stackL, href: t.tech }, `${where}: #stack link`);
-        assert.deepEqual(got.mat?.link, { text: t.mat, href: t.refs }, `${where}: maturity link`);
+        assert.deepEqual(got.mat?.link, { text: t.mat, href: t.tech + '#production' }, `${where}: maturity link`);
         assert.equal(got.mat.end, t.mat + '.', `${where}: maturity line ends with the link and a full stop`);
         assert.deepEqual(got.pub, { text: t.pub, href: t.refs + '#figurer' }, `${where}: #publier link`);
         assert.equal(got.pubShown, depth === 'det', `${where}: #publier link shown in Detailed only`);
