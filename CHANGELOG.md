@@ -20,7 +20,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 - In the Grafana findings dashboard, the findings table opens on the estimated impact and its headers fit their columns.
 - The panel and variable descriptions of both Grafana dashboards say in a few plain sentences what you see and what to do. They ran to 1,600 characters of metric names, which METRICS.md, QUERY-API.md and HELM-DEPLOYMENT.md already document.
 - Four energy and carbon panels of the Grafana overview dashboard no longer name a unit in their title that differs from the one Grafana scales to.
-- Dependencies: `mimalloc` 3.7.3, the allocator of the Linux binaries, now published by Microsoft, and `rpassword` 8.0.0, the hidden API key prompt.
+- Dependencies: `rpassword` 8.0.0, the hidden API key prompt.
 
 ### Fixed
 

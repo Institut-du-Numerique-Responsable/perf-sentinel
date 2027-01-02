@@ -70,7 +70,8 @@ libc = "0.2.191"
 # Target-gated allocator override for musl static builds. Rationale and
 # benchmark numbers in `docs/design/07-CLI-CONFIG-RELEASE.md`.
 [target.'cfg(target_env = "musl")'.dependencies]
-mimalloc = "3.7.3"
+# Not 3.x yet: with its defaults, 3.7.3 keeps about twice the memory after a burst.
+mimalloc = "0.1.52"
 
 [dev-dependencies]
 serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
