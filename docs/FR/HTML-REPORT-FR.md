@@ -220,7 +220,7 @@ Findings filtré sur cette sévérité).
 
 ### Carte Energy de l'onglet Carbon
 
-La carte `Energy`, à côté de `Total CO2`, affiche l'énergie consommée
+La carte `Energy`, à côté de `Total CO₂`, affiche l'énergie consommée
 par le trafic analysé (le `E` de `E x I`) et nomme sa source en dessous :
 
 - `modeled from I/O counts` quand aucun backend d'énergie n'a couvert de
@@ -245,10 +245,10 @@ d'hôte hors des totaux, issu d'un rapport plus ancien ou sans conversion
 carbone, n'ajoute ni l'un ni l'autre, et sa carte de gaspillage affiche
 `outside these totals`.
 
-La même fenêtre affiche alors une carte `Database CO2` et une carte
-`Broker CO2` à côté de `Embodied CO2`, chacune seulement quand
+La même fenêtre affiche alors une carte `Database CO₂` et une carte
+`Broker CO₂` à côté de `Embodied CO₂`, chacune seulement quand
 `co2.database_gco2` ou `co2.messaging_gco2` est présent, avec le modèle
-de son chiffre. `Total CO2` les compte, et la carte `Avoidable` calcule
+de son chiffre. `Total CO₂` les compte, et la carte `Avoidable` calcule
 son pourcentage sur l'opérationnel plus ces termes d'hôtes
 (`of operational and host`). Les cartes de gaspillage nomment le
 placement déclaré (`dedicated hosts`, `shared host`). Quand un

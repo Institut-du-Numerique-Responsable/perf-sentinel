@@ -50,14 +50,14 @@ async function expectEnergySub(page: Page, sub: string) {
   await expect(card.locator(".ps-metric-sub")).toHaveText(sub);
 }
 
-test("1. the Energy card sits right after Total CO2", async ({ page }) => {
+test("1. the Energy card sits right after Total CO₂", async ({ page }) => {
   await loadCarbon(page, 0.0123, "io_proxy_v3", [["a", "io_proxy_v3", 0]]);
   const labels = page.locator("#green-metrics > .ps-metric .ps-metric-label");
   await expect(labels).toHaveCount(9);
-  await expect(labels.nth(0)).toContainText("Total CO2");
+  await expect(labels.nth(0)).toContainText("Total CO₂");
   await expect(labels.nth(1)).toContainText("Energy");
-  await expect(labels.nth(2)).toContainText("Operational CO2");
-  await expect(energyCard(page).locator(".ps-metric-value")).toHaveText("0.012 kWh");
+  await expect(labels.nth(2)).toContainText("Operational CO₂");
+  await expect(energyCard(page).locator(".ps-metric-value")).toHaveText("0.0123 kWh");
 });
 
 test("2. proxy-only energy reads as modeled from I/O counts", async ({ page }) => {
@@ -168,7 +168,7 @@ function totalSub(page: Page) {
   return page.locator("#green-metrics > .ps-metric").nth(0).locator(".ps-metric-sub");
 }
 
-test("10. Total CO2 names the window carbon model after the bracket", async ({ page }) => {
+test("10. Total CO₂ names the window carbon model after the bracket", async ({ page }) => {
   await loadCarbon(page, 0.5, "io_proxy_v3", [["a", "io_proxy_v3", 0]], false, "io_proxy_v3");
   await expect(totalSub(page)).toHaveText(/^low .+ · high .+ · model\sio_proxy_v3$/);
 });
@@ -194,10 +194,10 @@ test("13. a hostile or missing carbon model leaves the bracket alone", async ({ 
   await expect(totalSub(page)).not.toContainText("model");
 });
 
-test("14. the Overview Total CO2 card carries the same model tag", async ({ page }) => {
+test("14. the Overview Total CO₂ card carries the same model tag", async ({ page }) => {
   await loadCarbon(page, 0.5, "io_proxy_v3", [["a", "io_proxy_v3", 0]], false, "io_proxy_v2+cal");
   await page.goto("/dashboard.html#overview");
-  const card = page.locator("#findings-metrics > .ps-metric", { hasText: "Total CO2" });
+  const card = page.locator("#findings-metrics > .ps-metric", { hasText: "Total CO₂" });
   await expect(card.locator(".ps-metric-sub")).toContainText("· model io_proxy_v2+cal");
 });
 
@@ -222,13 +222,24 @@ test("15. in-total hosts split the energy and get their own carbon card", async 
   await expect(cards).toHaveCount(10);
   const byLabel = (label: string) =>
     cards.filter({ has: page.locator(".ps-metric-label", { hasText: new RegExp("^" + label) }) });
-  const dbCard = byLabel("Database CO2");
+  const dbCard = byLabel("Database CO₂");
   await expect(dbCard.locator(".ps-metric-sub")).toHaveText("host energy · model\u00a0database_specpower");
-  await expect(page.locator("#green-metrics")).not.toContainText("Broker CO2");
+  await expect(page.locator("#green-metrics")).not.toContainText("Broker CO₂");
   const avoidable = byLabel("Avoidable");
   await expect(avoidable.locator(".ps-metric-sub")).toHaveText("50% of operational and host");
   const dbWaste = byLabel("Database waste");
   await expect(dbWaste.locator(".ps-metric-sub")).toContainText("· dedicated hosts · host energy, in the report totals");
   const broker = byLabel("Broker waste");
   await expect(broker.locator(".ps-metric-sub")).toContainText("outside these totals");
+});
+
+test("carbon figures keep three significant figures and a real micro sign", async ({ page }) => {
+  await loadCarbon(page, 0.5, "io_proxy_v3", [["a", "io_proxy_v3", 0]], false, "io_proxy_v3", (gs) => {
+    gs.co2.total = { ...gs.co2.total, low: 0.000001011, mid: 0.020312, high: 0.563729 };
+    gs.co2.operational_gco2 = 0.000198921;
+  });
+  const values = page.locator("#green-metrics > .ps-metric .ps-metric-value");
+  await expect(values.nth(0)).toHaveText("20.3 mg");
+  await expect(totalSub(page)).toContainText("low 1.01 \u00b5g \u00b7 high 564 mg");
+  await expect(values.nth(2)).toHaveText("199 \u00b5g");
 });

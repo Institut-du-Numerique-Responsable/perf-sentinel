@@ -207,7 +207,7 @@ filtered on that severity).
 
 ### Carbon tab Energy card
 
-The `Energy` card, next to `Total CO2`, shows the energy the analyzed
+The `Energy` card, next to `Total CO₂`, shows the energy the analyzed
 traffic used (the `E` of `E x I`) and names its source underneath:
 
 - `modeled from I/O counts` when no energy backend covered a service.
@@ -228,10 +228,10 @@ host term only when it is in the totals. A host figure outside the
 totals, from an older report or without a carbon conversion, adds
 neither, and its waste card reads `outside these totals`.
 
-The same window then shows a `Database CO2` and a `Broker CO2` card next
-to `Embodied CO2`, each only when `co2.database_gco2` or
+The same window then shows a `Database CO₂` and a `Broker CO₂` card next
+to `Embodied CO₂`, each only when `co2.database_gco2` or
 `co2.messaging_gco2` is present, with the model of its figure.
-`Total CO2` counts them, and the `Avoidable` card takes its percentage over
+`Total CO₂` counts them, and the `Avoidable` card takes its percentage over
 operational plus these host terms (`of operational and host`). The waste
 cards name the declared placement (`dedicated hosts`, `shared host`).
 When a subsystem has no figure, its card says `not available` and names
