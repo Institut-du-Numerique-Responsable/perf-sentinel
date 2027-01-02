@@ -1338,16 +1338,31 @@ fn correlations_panel_renders_at_typical_width() {
     );
 }
 
-/// The rendered row of the correlation whose source service is `source`.
+#[test]
+fn correlations_panel_keeps_the_target_beside_a_long_grouping() {
+    let mut c = make_correlation("order-svc", "gateway");
+    for side in [&mut c.source, &mut c.target] {
+        side.grouping_key = Some("k8s.namespace.name".to_string());
+        side.grouping_value = Some("commerce".to_string());
+    }
+    let mut app = make_test_app().with_correlations(vec![c]);
+    app.active_panel = Panel::Correlations;
+    let buf = render_once(&mut app, 126, 30);
+    assert!(buffer_contains(&buf, "order-svc@commerce: N+1 SQL"));
+    assert!(buffer_contains(&buf, "-> gateway@commerce: Slow HTTP"));
+}
+
+/// The three rendered lines of the only correlation: source, target, evidence.
 fn correlation_row(c: CrossTraceCorrelation) -> String {
     let source = c.source.service.clone();
     let mut app = make_test_app().with_correlations(vec![c]);
     app.active_panel = Panel::Correlations;
     let text = buffer_text(&render_once(&mut app, 320, 40));
     text.lines()
-        .find(|l| l.contains(&source))
-        .expect("correlation row")
-        .to_string()
+        .skip_while(|l| !l.contains(&source))
+        .take(3)
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 #[test]
@@ -1396,7 +1411,7 @@ fn correlations_panel_qualifies_each_side_with_its_grouping() {
     let buf = render_once(&mut app, 320, 40);
     let full = buffer_text(&buf);
 
-    assert!(full.contains("order-svc@tenant.id=prod-eu:"), "{full}");
+    assert!(full.contains("order-svc@prod-eu: N+1 SQL"), "{full}");
     assert!(
         full.contains("payment-svc:"),
         "a side without a namespace carries no suffix: {full}"

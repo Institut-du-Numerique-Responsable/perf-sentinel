@@ -13,6 +13,8 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 - The Overview list of the HTML report is titled "Top findings by severity", which is the order it always had.
 - On the Carbon tab, the Avoidable, Database waste and Broker waste cards are orange, like the waste ratio, when there is waste. They wore the green of a passed gate.
 - The suggested fix of an N+1 HTTP finding names a batch endpoint first for ten frameworks, as the suggestion above it does. They opened on parallel calls, which shorten the wait and leave the number of calls unchanged.
+- `explain` and the Explain view of the TUI write the suggestion, the fix and the place in the code under the first span of a finding only. An N+1 repeated them under every one of its spans. Findings carry their usual name there ("N+1 HTTP" instead of "n plus one http").
+- The Correlations panel of the TUI puts each side of a pair on its own line, with the grouping value alone. The grouping key pushed the target out of the column.
 - Four energy and carbon panels of the Grafana overview dashboard no longer name a unit in their title that differs from the one Grafana scales to.
 
 ### Fixed

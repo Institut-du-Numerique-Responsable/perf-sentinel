@@ -9,7 +9,7 @@ use ratatui::widgets::{Block, Borders, List, ListItem, ListState, Paragraph, Wra
 #[cfg(feature = "daemon")]
 use sentinel_core::daemon::query_api::AckSource;
 use sentinel_core::detect::Finding;
-use sentinel_core::detect::correlate_cross::CrossTraceCorrelation;
+use sentinel_core::detect::correlate_cross::{CorrelationEndpoint, CrossTraceCorrelation};
 use sentinel_core::report::periodic::schema::{Confidentiality, ReportIntent};
 use sentinel_core::text_safety::{safe_url, sanitize_for_terminal, strip_code_ticks};
 
@@ -32,22 +32,6 @@ pub(crate) fn tab_label_style(active: bool) -> Style {
     } else {
         dim_style()
     }
-}
-
-/// `@key=value` for a correlation side, empty when it carries no grouping.
-fn grouping_suffix(key: Option<&str>, value: Option<&str>) -> String {
-    value.map_or_else(String::new, |value| {
-        key.map_or_else(
-            || format!("@{}", sanitize_for_terminal(value)),
-            |key| {
-                format!(
-                    "@{}={}",
-                    sanitize_for_terminal(key),
-                    sanitize_for_terminal(value)
-                )
-            },
-        )
-    })
 }
 
 pub(super) fn draw(f: &mut Frame, app: &App) {
@@ -597,6 +581,22 @@ fn correlation_evidence_spans(c: &CrossTraceCorrelation) -> Vec<Span<'static>> {
     spans
 }
 
+/// `service@grouping: type`. The grouping value alone, its key is long and
+/// the same on both sides.
+fn correlation_side(side: &CorrelationEndpoint) -> String {
+    let grouping = side
+        .grouping_value
+        .as_deref()
+        .map_or_else(String::new, |value| {
+            format!("@{}", sanitize_for_terminal(value))
+        });
+    format!(
+        "{}{grouping}: {}",
+        sanitize_for_terminal(&side.service),
+        finding_type_label(&side.finding_type),
+    )
+}
+
 fn draw_correlations_panel(f: &mut Frame, app: &App, area: Rect) {
     let block = Block::default()
         .title(" Correlations ")
@@ -618,40 +618,28 @@ fn draw_correlations_panel(f: &mut Frame, app: &App, area: Rect) {
         .correlations
         .iter()
         .map(|c| {
-            let mut spans = vec![
-                Span::styled(
-                    format!(
-                        "{}{}:{} ",
-                        sanitize_for_terminal(&c.source.service),
-                        grouping_suffix(
-                            c.source.grouping_key.as_deref(),
-                            c.source.grouping_value.as_deref(),
-                        ),
-                        c.source.finding_type.as_str()
-                    ),
-                    Style::default().fg(Color::Yellow),
-                ),
-                Span::raw("-> "),
-                Span::styled(
-                    format!(
-                        "{}{}:{}  ",
-                        sanitize_for_terminal(&c.target.service),
-                        grouping_suffix(
-                            c.target.grouping_key.as_deref(),
-                            c.target.grouping_value.as_deref(),
-                        ),
-                        c.target.finding_type.as_str()
-                    ),
-                    Style::default().fg(Color::Cyan),
-                ),
-            ];
-            spans.extend(correlation_evidence_spans(c));
-            spans.push(Span::styled(
+            let mut evidence = correlation_evidence_spans(c);
+            evidence.push(Span::styled(
                 format!("{:.0}ms ", c.median_lag_ms),
                 dim_style(),
             ));
-            spans.push(Span::raw(format!("({}x)", c.co_occurrence_count)));
-            ListItem::new(Line::from(spans))
+            evidence.push(Span::raw(format!("({}x)", c.co_occurrence_count)));
+            // One line per side: on a single line the source and its grouping
+            // pushed the target out of the column.
+            ListItem::new(vec![
+                Line::from(Span::styled(
+                    correlation_side(&c.source),
+                    Style::default().fg(Color::Yellow),
+                )),
+                Line::from(vec![
+                    Span::raw("-> "),
+                    Span::styled(
+                        correlation_side(&c.target),
+                        Style::default().fg(Color::Cyan),
+                    ),
+                ]),
+                Line::from(evidence),
+            ])
         })
         .collect();
 
