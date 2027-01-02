@@ -654,7 +654,7 @@ impl DiscloseState {
         lines.push(PreviewLine::new(
             Tone::Normal,
             format!(
-                "  Carbon:              {:.4} kgCO2eq",
+                "  Carbon:              {:.4} kgCO\u{2082}eq",
                 s.total_carbon_kgco2eq
             ),
         ));

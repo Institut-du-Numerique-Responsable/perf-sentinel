@@ -322,7 +322,7 @@ fn energy_renders_database_waste_line() {
     let text = line_text(&build_energy_lines(Some(&snapshot)));
     assert!(text.contains("Database waste:"), "got: {text}");
     assert!(text.contains("20% SQL ratio"), "got: {text}");
-    assert!(text.contains("0.090000 gCO2"), "got: {text}");
+    assert!(text.contains("0.090000 gCO\u{2082}"), "got: {text}");
     assert!(text.contains("model alumet_rapl"), "got: {text}");
     assert!(text.contains("outside these totals"), "got: {text}");
 }

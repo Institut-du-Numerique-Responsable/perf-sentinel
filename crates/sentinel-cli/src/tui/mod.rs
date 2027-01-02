@@ -34,6 +34,7 @@ use sentinel_core::report::{Analysis, GreenSummary, QualityGate};
 use sentinel_core::text_safety::{sanitize_for_terminal, strip_code_ticks};
 
 use crate::disclose::DiscloseState;
+use crate::render::fmt_tiny;
 use crate::tui_resize::{
     Axis, DragTarget, MIN_PCT, boundary_cell, in_range, near, pos_to_pct, set_cut,
 };
@@ -1277,7 +1278,7 @@ impl App {
                 .map_or_else(String::new, |split| format!(" = {split}"));
             lines.push(Line::from(vec![
                 Span::styled("Energy: ".to_string(), dim),
-                Span::raw(format!("{:.6} kWh", gs.energy_kwh)),
+                Span::raw(format!("{} kWh", fmt_tiny(gs.energy_kwh))),
                 Span::styled(format!("  ({src}){split}"), dim),
             ]));
         }
@@ -1294,7 +1295,7 @@ impl App {
                 let oband = offender.io_intensity_band;
                 let co2 = offender
                     .co2_grams
-                    .map_or(String::new(), |c| format!(", {c:.6} gCO2"));
+                    .map_or(String::new(), |c| format!(", {} gCO\u{2082}", fmt_tiny(c)));
                 lines.push(Line::from(vec![
                     Span::raw("  - ".to_string()),
                     Span::raw(sanitize_for_terminal(&offender.endpoint).into_owned()),
@@ -1437,28 +1438,33 @@ fn push_carbon_lines(
     let model = sanitize_for_terminal(&carbon.total.model);
     let methodology = sanitize_for_terminal(&carbon.total.methodology);
     lines.push(Line::from(Span::raw(format!(
-        "Est. CO\u{2082}: {:.6} g (low {:.6}, high {:.6}, model {model}{})",
-        carbon.total.mid,
-        carbon.total.low,
-        carbon.total.high,
+        "Est. CO\u{2082}: {} g (low {}, high {}, model {model}{})",
+        fmt_tiny(carbon.total.mid),
+        fmt_tiny(carbon.total.low),
+        fmt_tiny(carbon.total.high),
         gs.host_model_suffix(),
     ))));
     lines.push(Line::from(Span::raw(format!(
-        "Avoidable CO\u{2082}: {:.6} g (low {:.6}, high {:.6})",
-        carbon.avoidable.mid, carbon.avoidable.low, carbon.avoidable.high,
+        "Avoidable CO\u{2082}: {} g (low {}, high {})",
+        fmt_tiny(carbon.avoidable.mid),
+        fmt_tiny(carbon.avoidable.low),
+        fmt_tiny(carbon.avoidable.high),
     ))));
     lines.push(Line::from(Span::raw(format!(
-        "Operational: {:.6} g   Embodied: {:.6} g   Methodology: {methodology}",
-        carbon.operational_gco2, carbon.embodied_gco2,
+        "Operational: {} g   Embodied: {} g   Methodology: {methodology}",
+        fmt_tiny(carbon.operational_gco2),
+        fmt_tiny(carbon.embodied_gco2),
     ))));
     if let Some(transport) = carbon.transport_gco2 {
         lines.push(Line::from(Span::raw(format!(
-            "Transport: {transport:.6} g (cross-region network bytes)"
+            "Transport: {} g (cross-region network bytes)",
+            fmt_tiny(transport)
         ))));
     }
     for (label, gco2, detail) in crate::render::host_carbon_terms(carbon, gs) {
         lines.push(Line::from(Span::raw(format!(
-            "{label} {gco2:.6} g ({detail})"
+            "{label} {} g ({detail})",
+            fmt_tiny(gco2)
         ))));
     }
 }
@@ -1535,7 +1541,9 @@ fn push_subsystem_waste_lines(lines: &mut Vec<Line<'static>>, gs: &GreenSummary,
     for (label, figure, absent) in figures {
         lines.push(match figure {
             Some((waste_kwh, energy_kwh, model, in_totals)) => Line::from(Span::raw(format!(
-                "{label} {waste_kwh:.6} kWh of {energy_kwh:.6} kWh (model {}) [{}]",
+                "{label} {} kWh of {} kWh (model {}) [{}]",
+                fmt_tiny(waste_kwh),
+                fmt_tiny(energy_kwh),
                 sanitize_for_terminal(model),
                 sentinel_core::report::waste_scope_label(model, in_totals),
             ))),

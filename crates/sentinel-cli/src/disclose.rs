@@ -315,7 +315,7 @@ fn non_fatal_warnings(
     if intensity_source.trim() == "mavir" {
         warnings.push(
             "Warning: carbon_intensity_source is \"mavir\", a feed suspended since 0.58.4. \
-             Versions 0.32.0 to 0.58.3 read its intensity too low, so the operational CO2 of \
+             Versions 0.32.0 to 0.58.3 read its intensity too low, so the operational CO\u{2082} of \
              windows archived with it is understated. See docs/CONFIGURATION.md."
                 .to_string(),
         );

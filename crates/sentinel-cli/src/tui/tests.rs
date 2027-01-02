@@ -609,6 +609,21 @@ fn analyze_view_splits_energy_and_carbon_for_in_total_hosts() {
 }
 
 #[test]
+fn analyze_view_never_shows_a_small_waste_as_zero() {
+    let gs: GreenSummary = serde_json::from_str(
+        r#"{"total_io_ops":10,"avoidable_io_ops":0,"io_waste_ratio":0.0,"io_waste_ratio_band":"healthy","top_offenders":[],"database_waste":{"energy_kwh":1.55e-6,"waste_kwh":4.02e-7,"sql_waste_ratio":0.26,"model":"estimated"}}"#,
+    )
+    .unwrap();
+    let mut lines = Vec::new();
+    push_subsystem_waste_lines(&mut lines, &gs, Style::default());
+    let text = line_text(&lines);
+    assert!(
+        text.contains("Database waste: 4.020e-7 kWh of 1.550e-6 kWh"),
+        "got: {text}"
+    );
+}
+
+#[test]
 fn analyze_view_absent_waste_names_both_sources() {
     let text = host_split_view_text(false);
     assert!(!text.contains("applications"), "no host, no split: {text}");
