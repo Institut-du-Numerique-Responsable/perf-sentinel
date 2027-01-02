@@ -1713,9 +1713,11 @@ fn overview_kpi_cards_carry_semantic_tones() {
             && TEMPLATE.contains(".ps-metric[data-grad=\"info\"]"),
         "info tone CSS hooks missing"
     );
-    assert!(
-        TEMPLATE.contains(".ps-metric[data-grad=\"accent\"]"),
-        "accent (actionable) card CSS hook missing"
+    // The dashboard never paints waste in the green of a passed gate.
+    assert_eq!(
+        TEMPLATE.matches("> 0 ? \"warn\" : \"neutral\"").count(),
+        3,
+        "Avoidable, Database waste and Broker waste must read as waste"
     );
     // No gradients anywhere: the cards use flat pastels.
     assert!(

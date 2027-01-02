@@ -85,7 +85,6 @@
   [data-tone="info"] { color: var(--info-fg); }
   [data-tone="neutral"] { color: var(--text); }
   [data-tone="brand"] { color: var(--brand); }
-  [data-tone="accent"] { color: var(--brand-text); }
   [data-d="0"] { margin-left: 0; } [data-d="1"] { margin-left: 22px; }
   [data-d="2"] { margin-left: 44px; } [data-d="3"] { margin-left: 66px; }
 
@@ -216,7 +215,7 @@
   .ps-metrics-3 { grid-template-columns: repeat(3, 1fr); }
   .ps-metric { border: 1px solid transparent; border-radius: var(--r); background: var(--surface); padding: 18px 20px; display: flex; flex-direction: column; gap: 7px; }
   /* Flat pastel fills (no gradients). A plain CO2 amount is not a verdict:
-     "brand" cards stay neutral, "accent" marks the actionable Avoidable card. */
+     "brand" cards stay neutral, "warn" marks the waste a fix can remove. */
   .ps-metric[data-grad="crit"] { background-color: var(--crit-bg); }
   .ps-metric[data-grad="warn"] { background-color: var(--warn-bg); }
   .ps-metric[data-grad="ok"] { background-color: var(--ok-bg); }
@@ -226,7 +225,6 @@
   [data-tone="muted"] { color: var(--text-3); }
   .ps-metric[data-grad="brand"] { background-color: var(--surface); }
   .ps-metric [data-tone="brand"] { color: var(--text); }
-  .ps-metric[data-grad="accent"] { background-color: var(--accent-bg); }
   /* Overview KPI cards are clickable/keyboard shortcuts to their tab. */
   #findings-metrics .ps-metric[data-kpi-link] { cursor: pointer; transition: box-shadow .12s; }
   #findings-metrics .ps-metric[data-kpi-link]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
@@ -3932,12 +3930,12 @@
     appendHostCarbonCard(metrics, "Broker CO\u2082", co2.messaging_gco2, greenSummary.messaging_waste);
     var avoidMid = co2.avoidable.mid;
     var avoidBase = scoredCarbon(co2);
-    // Accent marks actionable savings. A zero amount has nothing to act on.
+    // Waste never wears the green of a pass. A zero amount has nothing to act on.
     metrics.appendChild(greenCard(
       "Avoidable",
       formatGco2(avoidMid),
       percent(avoidMid, avoidBase) + ([co2.database_gco2, co2.messaging_gco2].some(Number.isFinite) ? " of operational and host" : " of operational"),
-      avoidMid > 0 ? "accent" : "neutral",
+      avoidMid > 0 ? "warn" : "neutral",
       "The operational share attributable to avoidable I/O: operational carbon times avoidable ops over accounted ops, plus the waste share of the database and broker host terms counted in the totals. This is the number an anti-pattern fix shrinks.",
       "avoidable_co2"
     ));
@@ -3976,7 +3974,7 @@
         "Database waste",
         dbValue,
         dbSub,
-        dbw.waste_kwh > 0 ? "accent" : "neutral",
+        dbw.waste_kwh > 0 ? "warn" : "neutral",
         "Avoidable energy of SQL work: database host energy from a measured cgroup (Alumet) or a declared cluster (SPECpower), counted in the report totals, or estimated as the application-side share of the SQL spans, already inside the totals, each times the SQL waste ratio. The model tag says which.",
         "db_waste"
       ));
@@ -4006,7 +4004,7 @@
         "Broker waste",
         mwValue,
         mwSub,
-        mw.waste_kwh > 0 ? "accent" : "neutral",
+        mw.waste_kwh > 0 ? "warn" : "neutral",
         "Same as database waste, for publish work: broker host energy from a measured cgroup (Alumet) or a declared cluster (SPECpower), counted in the report totals, or the application-side share of the publish spans, already inside them.",
         "broker_waste"
       ));

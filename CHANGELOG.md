@@ -11,6 +11,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 - The HTML report shows where the code is and the suggested fix right under the suggestion, before the template and the trace tree. Both sat under every span of the trace.
 - The "//" labels are gone from the HTML report, and the label above each page title with them. The sections of a finding are now headings for a screen reader.
 - The Overview list of the HTML report is titled "Top findings by severity", which is the order it always had.
+- On the Carbon tab, the Avoidable, Database waste and Broker waste cards are orange, like the waste ratio, when there is waste. They wore the green of a passed gate.
 - The suggested fix of an N+1 HTTP finding names a batch endpoint first for ten frameworks, as the suggestion above it does. They opened on parallel calls, which shorten the wait and leave the number of calls unchanged.
 - Four energy and carbon panels of the Grafana overview dashboard no longer name a unit in their title that differs from the one Grafana scales to.
 
