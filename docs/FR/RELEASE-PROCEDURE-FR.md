@@ -237,33 +237,19 @@ git push origin chart-vA.B.C
 
 L'un ou l'autre chemin déclenche `.github/workflows/helm-release.yml`. Le workflow valide le tag du chart contre `Chart.yaml` via `scripts/check-helm-tag-version.sh`, empaquette le chart et le pousse sur GHCR comme artefact OCI, et le signe avec cosign en keyless. Il atteste aussi la provenance de build SLSA et un SBOM SPDX (tous deux vérifiables via `gh attestation verify`) et crée la GitHub Release en brouillon. Publiez le brouillon une fois que vous l'avez relu.
 
-### 8. Publier une révision du dashboard Grafana, s'il a changé
+### 8. Contrôler les dashboards Grafana, s'ils ont changé
 
-Le dashboard publié sur
-[grafana.com/grafana/dashboards](https://grafana.com/grafana/dashboards)
-est une photo, pas un miroir. Il ne bouge que si quelqu'un téléverse une
-révision. Une release qui touche les panneaux ou les métriques qu'ils
-lisent laisse donc le catalogue périmé tant que cette étape n'est pas
-faite.
-
-Vérifiez si c'est le cas, par rapport au tag précédent :
+Les dashboards sont livrés en fichiers sous `examples/`, et c'est là que
+les utilisateurs les prennent pour les importer. Vérifiez si cette release
+les a touchés, par rapport au tag précédent :
 
 ```bash
-git diff vA.B.B..vA.B.C -- examples/grafana-dashboard.json
+git diff vA.B.B..vA.B.C -- examples/grafana-dashboard.json examples/grafana-findings-dashboard.json
 ```
 
-Aucune sortie, rien à publier. Sinon, téléversez le fichier chez Grafana
-Labs, dans votre profil sous les dashboards de l'organisation, comme une
-nouvelle révision du dashboard existant et non comme un nouveau
-dashboard, puis notez la révision dans les notes de release. Le JSON
-porte déjà le bloc `__inputs` dont le catalogue a besoin, ne le retirez
-pas.
-
-Deux changements imposent une révision même si aucun panneau n'a bougé :
-une métrique lue par ce dashboard renommée ou supprimée, et une nouvelle
-règle `[thresholds]` dont le panneau de gate manquerait. Les deux
-viennent de l'application et non du chart, lisez donc le CHANGELOG du
-binaire plutôt que celui du chart pour trancher.
+Si c'est le cas, dites dans les notes de release qu'il faut les importer à
+nouveau. Le JSON porte le bloc `__inputs` dont la fenêtre d'import a
+besoin, ne le retirez pas.
 
 Une release qui donne une nouvelle dépendance à l'un des deux dashboards
 déplace aussi son plancher de compatibilité, et rien ne le vérifie à
@@ -285,7 +271,7 @@ Les variantes françaises sous `examples/FR/` sont générées depuis les
 deux fichiers anglais et jamais modifiées à la main. Une release qui a
 changé l'un des deux tableaux de bord anglais les régénère avec
 `python3 scripts/translate-dashboards-fr.py`, et `--check` confirme
-qu'elles sont à jour. Seul l'aperçu anglais est publié chez Grafana Labs.
+qu'elles sont à jour.
 
 ### 9. Reconstruire les pages technologies et références
 
