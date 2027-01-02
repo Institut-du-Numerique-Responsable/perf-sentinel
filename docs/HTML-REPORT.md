@@ -251,6 +251,10 @@ and split, and `analyze` and `inspect` print the host carbon as
 Below 920 pixels wide the Carbon grid drops to two columns, and the
 last card spans both when the card count is odd.
 
+Below 700 pixels wide, on a phone, the sidebar becomes a strip of tabs
+that scrolls sideways above a single column, and the shortcut hints
+leave the footer.
+
 ## Live mode
 
 ```bash

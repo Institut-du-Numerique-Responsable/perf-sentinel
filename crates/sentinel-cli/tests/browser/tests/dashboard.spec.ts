@@ -1558,3 +1558,57 @@ test("51. the Overview lists a finding repeated across traces once", async ({ pa
   await expect(page.locator("#tab-findings")).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#explain-foot")).toContainText("detected in 3 traces");
 });
+
+test("the fix and its place in the code come before the trace tree", async ({ page }) => {
+  await page.route("**/dashboard.html", async (route) => {
+    const response = await route.fetch();
+    const patched = (await response.text()).replace(
+      /(<script id="report-data" type="application\/json">\s*)([\s\S]*?)(\s*<\/script>)/,
+      (_match, open, json, close) => {
+        const payload = JSON.parse(json);
+        for (const f of payload.report.findings) {
+          f.code_location = { filepath: "src/orders.py", lineno: 88 };
+          f.suggested_fix = { pattern: "n_plus_one_sql", framework: "python_django", recommendation: "Use `select_related()`." };
+        }
+        return open + JSON.stringify(payload) + close;
+      },
+    );
+    await route.fulfill({ response, body: patched });
+  });
+  await loadDashboard(page, "#findings");
+  await page.locator("#findings-list .ps-row").first().click();
+  const order = await page.locator("#findings-detail h3").allInnerTexts();
+  const at = (name: string) => order.findIndex((t) => t.toLowerCase().startsWith(name));
+  expect(at("where in the code")).toBeGreaterThan(-1);
+  expect(at("suggested fix")).toBeGreaterThan(at("where in the code"));
+  expect(at("explain")).toBeGreaterThan(at("suggested fix"));
+  await expect(page.locator("#explain-detail-head")).toContainText("src/orders.py:88");
+  expect(await page.locator("body").innerText()).not.toContain("// ");
+});
+
+test("rows outside the Findings list open from the keyboard", async ({ page }) => {
+  await loadDashboard(page, "#overview");
+  await page.locator(".ps-overview-finding").first().focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#tab-findings")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#explain-detail-head .ps-detail-h2")).toBeVisible();
+});
+
+test("a phone gets one column, no sideways scroll and the active tab in view", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const tab of ["overview", "findings", "green"]) {
+    await loadDashboard(page, `#${tab}`);
+    const box = await page.evaluate((id) => {
+      const active = document.getElementById(`tab-${id}`)!.getBoundingClientRect();
+      const main = document.querySelector(".ps-main")!.getBoundingClientRect();
+      return {
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        main: main.width, left: active.left, right: active.right,
+      };
+    }, tab);
+    expect(box.overflow, tab).toBe(0);
+    expect(box.main, tab).toBe(390);
+    expect(box.left, tab).toBeGreaterThanOrEqual(0);
+    expect(box.right, tab).toBeLessThanOrEqual(390);
+  }
+});

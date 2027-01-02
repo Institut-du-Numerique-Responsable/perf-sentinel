@@ -1101,12 +1101,12 @@ impl App {
     }
 
     /// Number of rows in the Analyze view's "Top findings" section, the
-    /// same cut the dashboard's Overview card makes.
+    /// same cut the dashboard's Overview card makes (severity first there).
     const TOP_FINDINGS_ROWS: usize = 5;
 
     /// The worst findings across every trace, ranked by the signature's
     /// aggregate avoidable I/O with severity as the tie-break, the
-    /// `FindingsSort::Impact` contract the dashboard's Overview card and
+    /// `FindingsSort::Impact` contract the dashboard's Findings tab and
     /// `analyze --sort impact` already share. "Top offenders" above ranks
     /// endpoints by intensity, which answers a different question: where
     /// the waste is, not which problem to open first.

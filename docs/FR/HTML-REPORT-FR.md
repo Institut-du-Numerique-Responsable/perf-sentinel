@@ -270,6 +270,10 @@ aucun span n'a été rattaché à une région. `analyze`, `inspect` et
 grille Carbon passe à deux colonnes, et la dernière carte occupe les
 deux quand le nombre de cartes est impair.
 
+Sous 700 pixels de large, sur un téléphone, la barre latérale devient une
+rangée d'onglets qui défile horizontalement au-dessus d'une seule colonne,
+et les rappels de raccourcis quittent le pied de page.
+
 ## Mode live
 
 ```bash

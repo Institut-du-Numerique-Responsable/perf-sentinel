@@ -115,6 +115,7 @@
   .ps-nav-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .85; flex: none; }
   .ps-nav-label { flex: 1; }
   .ps-nav-badge { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); min-width: 16px; display: inline-flex; justify-content: center; flex: none; }
+  [data-nav][aria-selected="true"] .ps-nav-badge { color: inherit; }
   /* A feature this report cannot show: greyed entry, never removed.
      Same [data-nav] base look, hover affordances neutralized. */
   [data-nav].ps-tab-disabled { cursor: default; }
@@ -159,7 +160,6 @@
      whatever the title reads or how many daemon controls are showing. */
   .ps-topbar-title { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .ps-topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
-  .ps-topbar-eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3); }
   .ps-topbar-h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.3px; color: var(--text); }
   .ps-gate-pass, .ps-gate-fail { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 20px; font-size: 11.5px; font-family: var(--font-ui); font-weight: 700; white-space: nowrap; }
   .ps-gate-pass { color: var(--ok-fg); background: var(--ok-bg); border: 0; }
@@ -232,9 +232,9 @@
   #findings-metrics .ps-metric[data-kpi-link]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   #findings-metrics .ps-metric[data-kpi-link]:hover { box-shadow: 0 0 0 1.5px var(--btn-bd); }
   /* Saturated semantic flat for the Findings KPI (white text). */
-  #findings-metrics .ps-metric[data-kpi] .ps-metric-label { color: rgba(255,255,255,.88); }
+  #findings-metrics .ps-metric[data-kpi] .ps-metric-label,
+  #findings-metrics .ps-metric[data-kpi] .ps-metric-sub,
   #findings-metrics .ps-metric[data-kpi] .ps-metric-value { color: #fff; }
-  #findings-metrics .ps-metric[data-kpi] .ps-metric-sub { color: rgba(255,255,255,.78); }
   #findings-metrics .ps-metric[data-kpi] [data-tone] { color: #fff; }
   #findings-metrics .ps-metric[data-kpi="ok"] { background-color: #0ba671; }
   #findings-metrics .ps-metric[data-kpi="info"] { background-color: #2e6ca3; }
@@ -248,6 +248,10 @@
   .ps-metric-value { font-size: 28px; font-weight: 600; letter-spacing: -.4px; word-break: break-word; }
   .ps-metric-value-sm { font-size: 16px; line-height: 1.4; }
   .ps-metric-sub { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
+  /* --text-3 falls to 4.30 on the orange wash and 4.49 on the red one. */
+  .ps-metric[data-grad="warn"] .ps-metric-sub, .ps-metric[data-grad="crit"] .ps-metric-sub,
+  .ps-metric[data-grad="warn"] .ps-nav-help, .ps-metric[data-grad="crit"] .ps-nav-help,
+  .ps-hero-left .ps-eyebrow { color: var(--text-2); }
 
   /* -------- overview landing -------- */
   .ps-hero { display: grid; grid-template-columns: 300px 1fr; overflow: hidden; }
@@ -290,7 +294,7 @@
   .ps-card .ps-table th:last-child, .ps-card .ps-table td:last-child { padding-right: 18px; }
   .ps-overview-cols { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; align-items: start; }
   .ps-overview-card-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 4px; border-bottom: 0; }
-  .ps-overview-card-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .ps-overview-card-title { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
   .ps-overview-link { font-family: var(--font-ui); font-weight: 600; font-size: 11.5px; color: var(--btn-fg); background: var(--surface-2); border: 1px solid var(--btn-bd); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
   .ps-overview-link:hover { color: var(--brand-2); background: var(--accent-bg); border-color: var(--brand); }
   .ps-overview-rail { display: flex; flex-direction: column; gap: 14px; }
@@ -301,7 +305,7 @@
   .ps-of-secondary { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
   .ps-mini-card { border: 1px solid transparent; border-radius: var(--r); background: var(--surface); padding: 16px 18px; display: flex; flex-direction: column; gap: 13px; }
   .ps-mini-head { display: flex; align-items: baseline; justify-content: space-between; }
-  .ps-mini-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .ps-mini-title { margin: 0; font-size: 14px; font-weight: 600; color: var(--text); }
   .ps-mini-total { font-family: var(--font-mono); font-size: 12px; color: var(--brand-text); }
   .ps-mini-pills { display: flex; gap: 9px; flex-wrap: wrap; }
   .ps-mini-pill { padding: 4px 10px; border-radius: 20px; font-size: 11.5px; }
@@ -317,7 +321,8 @@
   .ps-chip-group { display: contents; }
   .ps-chip { padding: 5px 13px; font-size: 11.5px; border-radius: 20px; border: 1px solid var(--border-2); background: var(--surface-2); cursor: pointer; color: var(--text-2); font-family: var(--font-ui); font-weight: 500; }
   .ps-chip:hover { background: var(--accent-bg); border-color: var(--btn-bd); }
-  .ps-chip.active, .ps-chip.ps-sort-on { background: var(--brand); color: #fff; border-color: var(--brand); }
+  /* Not --brand: white on #0ba671 is 3.13, under the 4.5 floor. */
+  .ps-chip.active, .ps-chip.ps-sort-on { background: #107a56; color: #fff; border-color: #107a56; }
   .ps-chip[data-sev] { font-weight: 600; }
   .ps-chip[data-sev="crit"] { color: var(--crit-fg); background: var(--crit-bg); border-color: transparent; }
   .ps-chip[data-sev="warn"] { color: var(--warn-fg); background: var(--warn-bg); border-color: transparent; }
@@ -384,7 +389,7 @@
   /* min-width: 0, same reason as .ps-span-text: a grid child sizes to its
      content by default, so one long template would widen the whole page. */
   .ps-detail { min-width: 0; border: 1px solid transparent; border-radius: var(--r); background: var(--surface); padding: 20px 22px; display: flex; flex-direction: column; gap: 17px; }
-  /* Space the detail sections evenly (title, meta, template in the head, then breadcrumb, tree, pg_stat, fix). */
+  /* Space the detail sections evenly (title, meta, suggestion, fix and template in the head, then breadcrumb, tree, pg_stat). */
   #explain-detail-head, #explain-content { display: flex; flex-direction: column; gap: 18px; }
   .ps-detail-empty { color: var(--text-3); font-size: 13px; }
   .ps-copy-trace { margin-left: 10px; padding: 2px 9px; font-size: 10.5px; vertical-align: middle; }
@@ -404,11 +409,11 @@
      selected. The parent's overflow-wrap: anywhere breaks a long path. */
   .ps-meta-cell-value.mono { font-family: var(--font-mono); font-size: 11.5px; font-weight: 400; }
   .ps-meta-cell-value.brand { color: var(--brand-text); }
-  .ps-eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.1px; text-transform: uppercase; color: var(--text-3); }
+  .ps-eyebrow { margin: 0; font-family: var(--font-mono); font-size: 11px; font-weight: 400; letter-spacing: 1.1px; text-transform: uppercase; color: var(--text-3); }
   .ps-eyebrow.brand { color: var(--brand-text); }
   /* pre-wrap, not pre: long templates wrap at the <wbr> addCommaBreaks
      inserts. overflow stays for a single unbreakable token. */
-  .ps-codeblock { display: block; font-family: var(--font-mono); font-size: 12px; color: var(--text); background: var(--surface-2); border: 0; border-radius: 10px; padding: 14px 16px; overflow: auto; white-space: pre-wrap; }
+  .ps-codeblock { display: block; font-family: var(--font-mono); font-size: 12px; color: var(--text); background: var(--surface-2); border: 0; border-radius: 10px; padding: 14px 16px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
   .ps-section { display: flex; flex-direction: column; gap: 8px; }
 
   /* -------- explain tree -------- */
@@ -455,11 +460,7 @@
   /* -------- suggested fix (mint callout, white content cartridges) -------- */
   .ps-fix { border: 0; border-radius: 12px; background: var(--fix-bg); padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; }
   .ps-fix .ps-eyebrow { color: var(--fix-fg); }
-  /* pg_stat cross-ref (left) + suggested fix (right), side by side like the model. Collapses to one column when only one is present. */
-  .ps-detail-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
-  .ps-detail-cols.single { grid-template-columns: 1fr; }
-  /* overflow-wrap: a source path is one long unbreakable token and the
-     recurrence window lengthens this line. */
+  /* overflow-wrap: the recurrence window lengthens this line. */
   .ps-detail-foot { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); border-top: 1px solid var(--border); padding-top: 13px; overflow-wrap: anywhere; }
   .ps-pgstat-xref { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 12px; background: var(--surface-2); border: 0; border-radius: 10px; font-family: var(--font-mono); font-size: 12px; }
   .ps-pgstat-xref-stat { color: var(--text-3); white-space: nowrap; }
@@ -533,6 +534,7 @@
   .ps-footer { --footer-inset: 28px; position: sticky; bottom: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); margin-top: auto; min-height: 62px; padding: 0 var(--footer-inset); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-3); }
   .ps-footer::before { content: ""; position: absolute; top: 0; left: var(--footer-inset); right: var(--footer-inset); height: 1px; background: var(--border); }
   :root[data-density="compact"] .ps-footer { --footer-inset: 22px; }
+  .ps-footer-keys { display: contents; }
   .ps-credit { margin-left: auto; }
   /* Single thin underline (a border-bottom would double the generic link line). */
   .ps-credit a, .ps-footer a { color: var(--brand-text); text-decoration: underline; text-decoration-thickness: .5px; text-decoration-color: color-mix(in srgb, var(--brand-text) 55%, transparent); }
@@ -698,7 +700,7 @@
 
   /* -------- accessibility -------- */
   button:focus-visible, [data-nav]:focus-visible, .ps-chip:focus-visible, a:focus-visible,
-  .ps-row:focus-visible, .ps-table th[data-sortable]:focus-visible,
+  .ps-row:focus-visible, .ps-corr-side-link:focus-visible, .ps-span:focus-visible, .ps-table th[data-sortable]:focus-visible,
   .ps-nav-help:focus-visible {
     outline: 2px solid var(--brand); outline-offset: 2px; }
   input.ps-search:focus-visible { outline: none; }
@@ -727,7 +729,7 @@
     .ps-hero { grid-template-columns: 1fr; }
     .ps-hero-left { border-right: 0; border-bottom: 1px solid var(--border); }
     .ps-hero-rules { grid-template-columns: 1fr; }
-    .ps-metrics { grid-template-columns: repeat(2, 1fr); }
+    .ps-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     /* An odd card count leaves a hole on the last Carbon row: the last
        card spans it. */
     #green-metrics > .ps-metric:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -740,9 +742,30 @@
     .ps-search-box { width: 100%; min-width: 0; }
     .ps-footer { --footer-inset: 22px; min-height: 0; padding-top: 18px; padding-bottom: 14px; }
   }
+  /* Phones: the sidebar becomes a scrolling tab strip above one column. */
+  @media (max-width: 700px) {
+    .ps-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .ps-sidebar-sticky { position: static; height: auto; }
+    .ps-brand-block { padding: 14px 16px 6px; }
+    .ps-nav { flex-direction: row; overflow-x: auto; padding: 6px 12px; scrollbar-width: none; }
+    .ps-nav::-webkit-scrollbar { display: none; }
+    [data-nav] { width: auto; flex: none; }
+    .ps-nav-eyebrow, .ps-sidebar-foot, .ps-search-kbd, .ps-footer-keys { display: none; }
+    .ps-topbar { position: static; padding: 12px 16px 4px; }
+    .ps-content { padding: 14px 16px 0; }
+    .ps-detail { padding: 16px 14px; }
+    .ps-row.ps-overview-finding { flex-direction: column; align-items: stretch; }
+    .ps-of-right { flex-direction: row; align-items: baseline; gap: 10px; }
+    .ps-corr-meta { margin-left: 0; white-space: normal; }
+    .ps-corr-side, .ps-corr-path { min-width: 0; overflow-wrap: anywhere; }
+    .ps-metric-sub .ps-code-inline { white-space: normal; overflow-wrap: anywhere; }
+    .ps-table { min-width: 560px; }
+    .ps-footer { --footer-inset: 16px; position: relative; background: transparent; backdrop-filter: none; }
+    .ps-credit { margin-left: 0; }
+  }
   /* On short viewports a pinned footer costs too much reading space. */
   @media (max-height: 700px) {
-    .ps-footer { position: static; background: transparent; backdrop-filter: none; }
+    .ps-footer { position: relative; background: transparent; backdrop-filter: none; }
   }
 </style>
 </head>
@@ -768,7 +791,7 @@
       <a class="ps-brand" href="https://perf-sentinel.dev/" target="_blank" rel="noopener noreferrer" aria-label="perf-sentinel, perf-sentinel.dev">{{BRAND_LOGO}}</a>
     </div>
     <div class="ps-nav" id="tabs" role="tablist" aria-label="Dashboard sections" aria-orientation="vertical">
-      <div class="ps-nav-eyebrow">// sections</div>
+      <div class="ps-nav-eyebrow">sections</div>
     </div>
     <div class="ps-sidebar-foot">
       <div class="ps-sidebar-foot-status">
@@ -783,7 +806,6 @@
   <main class="ps-main">
     <header class="ps-topbar">
       <div class="ps-topbar-title">
-        <span class="ps-topbar-eyebrow" id="topbar-eyebrow"></span>
         <div class="ps-title-row"><h1 class="ps-topbar-h1" id="topbar-h1">Overview</h1></div>
       </div>
       <div class="ps-search-box" id="topbar-search-box">
@@ -845,15 +867,12 @@
         <div id="explain-content" style="display: none;">
           <div class="ps-tree-header" id="explain-breadcrumb"></div>
           <div class="ps-section">
-            <span class="ps-eyebrow">// explain &middot; trace tree</span>
+            <h3 class="ps-eyebrow">explain &middot; trace tree</h3>
             <div class="ps-tree" id="explain-tree"></div>
             <div class="ps-detail-foot" id="explain-evidence-note" style="display: none;"></div>
             <div class="ps-detail-empty" id="explain-not-embedded" style="display: none;"></div>
           </div>
-          <div class="ps-detail-cols" id="explain-cols">
-            <div class="ps-section" id="explain-pgstat" style="display: none;"></div>
-            <div class="ps-fix" id="explain-fix" style="display: none;"></div>
-          </div>
+          <div class="ps-section" id="explain-pgstat" style="display: none;"></div>
           <div class="ps-detail-foot" id="explain-foot" style="display: none;"></div>
         </div>
       </div>
@@ -980,11 +999,13 @@
       <div style="height: 28px; flex: none;"></div>
     </div>
     <footer class="ps-footer">
-      <span class="ps-kbd">j/k</span> navigate
-      <span class="ps-kbd">enter</span> open
-      <span class="ps-kbd">/</span> search
-      <span class="ps-kbd">esc</span> back
-      <button type="button" class="ps-kbd" id="footer-shortcuts" style="cursor: pointer; background: transparent;">?</button> shortcuts
+      <span class="ps-footer-keys">
+        <span class="ps-kbd">j/k</span> navigate
+        <span class="ps-kbd">enter</span> open
+        <span class="ps-kbd">/</span> search
+        <span class="ps-kbd">esc</span> back
+        <button type="button" class="ps-kbd" id="footer-shortcuts" style="cursor: pointer; background: transparent;">?</button> shortcuts
+      </span>
       <span class="ps-credit">Powered by <a href="https://perf-sentinel.dev/" target="_blank" rel="noopener noreferrer">Perf Sentinel</a> &middot; design &amp; logo by <a href="https://www.linkedin.com/in/gwendoline-meignen-b0224873/" target="_blank" rel="noopener noreferrer">Gwendoline Meignen</a></span>
     </footer>
   </main>
@@ -1794,7 +1815,7 @@
   // The brand wordmark is static markup in the sidebar (inline SVG,
   // theme-swapped by CSS). renderTopbar fills the sidebar version line
   // and the top-bar quality-gate pill. switchTab sets the per-route
-  // eyebrow + title via updateTopbarTitle.
+  // title via updateTopbarTitle.
   // Run-context line in the sidebar foot, derived from the Finding
   // `confidence` the producing instance stamps (mode-driven, uniform per
   // run). Batch runs stamp local_batch (developer machine) or ci_batch
@@ -1840,16 +1861,16 @@
     }
   }
 
-  // Per-route top-bar eyebrow + title. Keys match the registered tab keys.
-  var ROUTE_META = {
-    overview: { title: "Overview", eyebrow: "summary" },
-    findings: { title: "Findings", eyebrow: "findings · triage" },
-    pgstat: { title: "pg_stat", eyebrow: "postgres statements" },
-    mysqlstat: { title: "mysql_stat", eyebrow: "mysql statement digests" },
-    diff: { title: "Diff", eyebrow: "diff vs baseline" },
-    correlations: { title: "Correlations", eyebrow: "cross-trace" },
-    green: { title: "Carbon", eyebrow: "greenops" },
-    acknowledgments: { title: "Acknowledgments", eyebrow: "acks" }
+  // Per-route top-bar title. Keys match the registered tab keys.
+  var ROUTE_TITLES = {
+    overview: "Overview",
+    findings: "Findings",
+    pgstat: "pg_stat",
+    mysqlstat: "mysql_stat",
+    diff: "Diff",
+    correlations: "Correlations",
+    green: "Carbon",
+    acknowledgments: "Acknowledgments"
   };
   // What each data tab shows and where the figures come from, behind a
   // "?" beside the section title. Sourced from docs/METHODOLOGY.md and
@@ -1861,12 +1882,9 @@
     green: "GreenOps scoring on the SCI v1.0 methodology: carbon is `(E x I) + M + T`, energy times grid intensity, plus embodied hardware, plus network transport, summed over the analyzed traffic. The Energy card says whether the energy came from a backend (RAPL, BMC, SPECpower) or from I/O counts. Each card carries its own help."
   };
   function updateTopbarTitle(key) {
-    var meta = ROUTE_META[key] || { title: key, eyebrow: "" };
-    var eb = document.getElementById("topbar-eyebrow");
     var h1 = document.getElementById("topbar-h1");
-    if (eb) eb.textContent = "// " + meta.eyebrow;
     if (h1) {
-      h1.textContent = meta.title;
+      h1.textContent = ROUTE_TITLES[key] || key;
       var row = h1.parentElement;
       // Removing a hovered anchor would strand its tip: it never sees a
       // mouseleave. Same discipline as openExplain.
@@ -2068,6 +2086,11 @@
       btn.classList.toggle("active", active);
       setAttr(btn, "aria-selected", active ? "true" : "false");
       setAttr(btn, "tabindex", active ? "0" : "-1");
+      // On a phone the tabs are a strip wider than the screen.
+      var strip = btn.parentElement;
+      if (active && strip.scrollWidth > strip.clientWidth) {
+        strip.scrollLeft = btn.offsetLeft - (strip.clientWidth - btn.offsetWidth) / 2;
+      }
     });
     tabs.forEach(function (t) {
       var panel = document.getElementById("panel-" + t.key);
@@ -2111,15 +2134,25 @@
     setAttr(card, "data-grad", tone);
     return card;
   }
+  // Makes a plain element act as a button for the mouse and the keyboard:
+  // a bare click listener is unreachable by Tab and announces nothing.
+  function wireActivate(node, activate) {
+    setAttr(node, "role", "button");
+    node.tabIndex = 0;
+    node.addEventListener("click", activate);
+    node.addEventListener("keydown", function (ev) {
+      if (ev.target !== node || (ev.key !== "Enter" && ev.key !== " ")) return;
+      ev.preventDefault();
+      // Else the document handler reads the same Enter on the tab just opened.
+      ev.stopPropagation();
+      activate();
+    });
+  }
   // Overview KPI cards double as shortcuts: click goes to the matching tab,
   // optionally pre-selecting a severity chip. Only cards with a real target
   // are wired (a "no baseline" placeholder stays inert).
   function wireKpiCard(card, tabKey, chipKey) {
     setAttr(card, "data-kpi-link", "");
-    // Keyboard-operable: a plain div would be unreachable by Tab and
-    // announce nothing, so the shortcut would be mouse-only.
-    setAttr(card, "role", "button");
-    card.tabIndex = 0;
     var label = card.querySelector(".ps-metric-label");
     setAttr(card, "aria-label", (label ? label.textContent + ": " : "") + "go to " + tabKey);
     function activate() {
@@ -2138,13 +2171,7 @@
       renderFindingsList();
       scheduleHashWrite();
     }
-    card.addEventListener("click", activate);
-    card.addEventListener("keydown", function (ev) {
-      if (ev.key === "Enter" || ev.key === " ") {
-        ev.preventDefault();
-        activate();
-      }
-    });
+    wireActivate(card, activate);
     return card;
   }
   function renderFindingsMetrics() {
@@ -2269,7 +2296,7 @@
     var card = el("section", "ps-card ps-hero");
     var left = el("div", "ps-hero-left");
     setAttr(left, "data-tone", gate.passed ? "ok" : "crit");
-    left.appendChild(el("div", "ps-eyebrow", "// quality gate"));
+    left.appendChild(el("h2", "ps-eyebrow", "quality gate"));
     var verdict = el("div", "ps-hero-verdict");
     setAttr(verdict, "data-tone", gate.passed ? "ok" : "crit");
     verdict.appendChild(el("span", "ps-hero-dot"));
@@ -2352,7 +2379,7 @@
 
     var leftCard = el("div", "ps-card");
     var head = el("div", "ps-overview-card-head");
-    head.appendChild(el("span", "ps-overview-card-title", "Top findings by impact"));
+    head.appendChild(el("h2", "ps-overview-card-title", "Top findings by severity"));
     var viewAll = el("button", "ps-overview-link", "view all →");
     viewAll.type = "button";
     viewAll.addEventListener("click", function () { switchTab("findings"); });
@@ -2362,20 +2389,19 @@
     var totalIo = ioShareBase();
     var list = el("div", "ps-list");
     // The payload keeps the deterministic detector order (the contract of
-    // every sink), so rank by real impact here: severity, then avoidable
-    // I/O, then IIS.
-    var topByImpact = findings.slice().sort(function (a, b) {
+    // every sink), so rank here: severity, then avoidable I/O, then IIS.
+    var ranked = findings.slice().sort(function (a, b) {
       var ga = a.green_impact || {}, gb = b.green_impact || {};
       return severityRankOf(a) - severityRankOf(b) || opsOf(b) - opsOf(a) ||
         (gb.io_intensity_score || 0) - (ga.io_intensity_score || 0);
     });
     // Detection is per trace: one row per recurring problem, worst first.
     var seen = new Set();
-    topByImpact = topByImpact.filter(function (f) {
+    ranked = ranked.filter(function (f) {
       var key = recurrenceKey(f);
       return !seen.has(key) && seen.add(key);
     });
-    topByImpact.slice(0, 5).forEach(function (f) {
+    ranked.slice(0, 5).forEach(function (f) {
       var row = el("div", "ps-row ps-overview-finding");
       // Left column: severity + "type · ×N · M traces" then the service / endpoint.
       var left = el("div", "ps-of-left");
@@ -2406,7 +2432,7 @@
         ));
       }
       row.appendChild(right);
-      row.addEventListener("click", function () { gotoFinding(f); });
+      wireActivate(row, function () { gotoFinding(f); });
       list.appendChild(row);
     });
     leftCard.appendChild(list);
@@ -2464,7 +2490,7 @@
 
   function buildDiffMini() {
     var card = el("div", "ps-mini-card");
-    card.appendChild(el("span", "ps-mini-title", "Diff vs Baseline"));
+    card.appendChild(el("h2", "ps-mini-title", "Diff vs Baseline"));
     var pills = el("div", "ps-mini-pills");
     var nNew = (diffData.new_findings || []).length;
     var nResolved = (diffData.resolved_findings || []).length;
@@ -2495,7 +2521,7 @@
   function buildCarbonMini() {
     var card = el("div", "ps-mini-card");
     var head = el("div", "ps-mini-head");
-    head.appendChild(el("span", "ps-mini-title", "Carbon by region"));
+    head.appendChild(el("h2", "ps-mini-title", "Carbon by region"));
     // Header = operational CO2 only (the sum of the per-region bars). Embodied
     // carbon (in co2.total) is hardware manufacturing, not region-attributable,
     // so co2.total here would make the bars never sum to the header.
@@ -3197,17 +3223,32 @@
     // it belongs in the head, where no missing trace can hide it.
     if (f.suggestion) {
       var sugSec = el("div", "ps-section");
-      sugSec.appendChild(el("span", "ps-eyebrow", "// suggestion"));
+      sugSec.appendChild(el("h3", "ps-eyebrow", "suggestion"));
       var sugBody = el("p", "ps-detail-suggestion");
       proseInto(sugBody, f.suggestion);
       sugSec.appendChild(sugBody);
       head.appendChild(sugSec);
     }
 
+    // What to change and where, before the evidence: a long trace tree
+    // would otherwise push both below the fold.
+    var where = codeLocationText(f);
+    if (where) {
+      var whereSec = el("div", "ps-section");
+      whereSec.appendChild(el("h3", "ps-eyebrow", "where in the code"));
+      whereSec.appendChild(el("code", "ps-codeblock", where));
+      head.appendChild(whereSec);
+    }
+    if (f.suggested_fix) {
+      var fix = el("div", "ps-fix");
+      renderSuggestedFix(fix, f.suggested_fix);
+      head.appendChild(fix);
+    }
+
     var tpl = (f.pattern && f.pattern.template) || "";
     if (tpl) {
       var sec = el("div", "ps-section");
-      sec.appendChild(el("span", "ps-eyebrow", "// normalized template"));
+      sec.appendChild(el("h3", "ps-eyebrow", "normalized template"));
       var code = el("code", "ps-codeblock");
       highlightInto(code, tpl);
       addCommaBreaks(code);
@@ -3232,9 +3273,9 @@
     // cap kept the trace itself.
     renderDetailHead(f);
 
-    // Only the tree needs the trace. The suggested fix, the pg_stat
-    // cross-reference and the foot all read the finding, so a missing
-    // trace must not take them down with it.
+    // Only the tree needs the trace. The pg_stat cross-reference and the
+    // foot read the finding, so a missing trace must not take them down
+    // with it.
     var trace = tracesById[f.trace_id];
     content.style.display = "";
     var breadcrumb = document.getElementById("explain-breadcrumb");
@@ -3287,34 +3328,18 @@
       }
     }
 
-    var fix = document.getElementById("explain-fix");
-    fix.textContent = "";
-    var hasFix = !!f.suggested_fix;
-    if (hasFix) {
-      fix.style.display = "";
-      renderSuggestedFix(fix, f.suggested_fix);
-    } else {
-      fix.style.display = "none";
-    }
-
-    var hasPgstat = renderPgStatXref(document.getElementById("explain-pgstat"), f);
-    // Two columns when both pg_stat and fix render, one when only one, hidden when neither.
-    var cols = document.getElementById("explain-cols");
-    cols.style.display = hasFix || hasPgstat ? "" : "none";
-    cols.classList.toggle("single", hasFix !== hasPgstat);
-
+    renderPgStatXref(document.getElementById("explain-pgstat"), f);
     renderDetailFoot(document.getElementById("explain-foot"), f);
   }
 
-  // Cross-reference the finding's query against pg_stat. Returns true when a
-  // matching entry was rendered.
+  // Cross-reference the finding's query against pg_stat.
   function renderPgStatXref(host, f) {
     host.textContent = "";
     var tpl = f.pattern && f.pattern.template;
     var entry = tpl ? pgStatByTemplate[tpl] : null;
-    if (!entry) { host.style.display = "none"; return false; }
+    if (!entry) { host.style.display = "none"; return; }
     host.style.display = "";
-    host.appendChild(el("span", "ps-eyebrow", "// pg_stat"));
+    host.appendChild(el("h3", "ps-eyebrow", "pg_stat"));
     var row = el("div", "ps-pgstat-xref");
     var code = el("code", null);
     highlightInto(code, entry.normalized_template || tpl);
@@ -3323,11 +3348,15 @@
     var mean = Number.isFinite(entry.mean_exec_time_ms) ? fmtNum(entry.mean_exec_time_ms.toFixed(1)) + "ms" : "";
     row.appendChild(el("span", "ps-pgstat-xref-stat", "×" + occ + "  " + mean));
     host.appendChild(row);
-    return true;
   }
 
-  // Footer: source location (when code.* attributes were captured) plus the
-  // first/last timestamps the pattern was seen at.
+  // Source location, when code.* attributes were captured.
+  function codeLocationText(f) {
+    var cl = f.code_location;
+    if (!cl || !cl.filepath) return "";
+    return cl.filepath + (Number.isFinite(cl.lineno) ? ":" + cl.lineno : "");
+  }
+
   // Avoidable ops of one detection. Zero for slow findings, which waste
   // time rather than I/O: they sink in the impact sort and the severity
   // tie-break orders them.
@@ -3366,13 +3395,10 @@
     return recurrenceIndex[recurrenceKey(f)] || { count: 1, first: f.first_timestamp, last: f.last_timestamp };
   }
 
+  // Footer: how often and when the pattern was seen.
   function renderDetailFoot(host, f) {
     host.textContent = "";
     var parts = [];
-    var cl = f.code_location;
-    if (cl && cl.filepath) {
-      parts.push("source " + cl.filepath + (Number.isFinite(cl.lineno) ? ":" + cl.lineno : ""));
-    }
     // Window of the whole recurrence, not of the selected trace: on a
     // daemon snapshot the two timestamps of a single detection are often
     // milliseconds apart, which reads as a one-off.
@@ -3610,7 +3636,7 @@
         : null;
     if (pgStatMatch) {
       row.classList.add("ps-span-pgstat-link");
-      row.addEventListener("click", function () {
+      wireActivate(row, function () {
         // Without this the drilled row can be filtered out, leaving the drill
         // banner naming a template the table below does not show.
         clearSearchQuery();
@@ -3675,7 +3701,7 @@
   }
 
   function renderSuggestedFix(root, fix) {
-    root.appendChild(el("span", "ps-eyebrow brand", "// suggested fix · " + frameworkLabel(fix.framework)));
+    root.appendChild(el("h3", "ps-eyebrow brand", "suggested fix · " + frameworkLabel(fix.framework)));
     var prose = el("span", "ps-fix-prose");
     proseInto(prose, fix.recommendation || "");
     root.appendChild(prose);
@@ -4739,14 +4765,14 @@
       // Resolved findings have no trace in the current run, so there is
       // nothing to open. A toast explains why without navigating away from
       // the Diff tab (which would clear the user's active diff filter).
-      row.addEventListener("click", function () {
+      wireActivate(row, function () {
         showToast(
           "",
           "This finding was resolved. Its trace lives in the baseline report, not in the current run. Open the baseline report separately to explore its traces."
         );
       });
     } else if (kind === true || kind === "new") {
-      row.addEventListener("click", function () {
+      wireActivate(row, function () {
         // Off-list finding: switch to Findings, clear the master selection,
         // and render the detail (the detail pane lives in that panel).
         openExternalFindingDetail(f);
@@ -4922,8 +4948,7 @@
       srcZone.appendChild(el("span", "ps-corr-path", correlationEndpointLabel(src)));
       if (srcReal || c.source_sample_trace_id) {
         srcZone.classList.add("ps-corr-side-link");
-        setAttr(srcZone, "role", "button");
-        srcZone.addEventListener("click", function () {
+        wireActivate(srcZone, function () {
           if (srcReal) gotoFinding(srcReal);
           else openExternalFindingDetail(syntheticFindingFromCorrelation(src, c.source_sample_trace_id));
         });
@@ -4939,8 +4964,7 @@
       tgtZone.appendChild(el("span", "ps-corr-path", correlationEndpointLabel(tgt)));
       if (tgtReal || c.sample_trace_id) {
         tgtZone.classList.add("ps-corr-side-link");
-        setAttr(tgtZone, "role", "button");
-        tgtZone.addEventListener("click", function () {
+        wireActivate(tgtZone, function () {
           if (tgtReal) gotoFinding(tgtReal);
           else openExternalFindingDetail(syntheticFindingFromCorrelation(tgt, c.sample_trace_id));
         });
