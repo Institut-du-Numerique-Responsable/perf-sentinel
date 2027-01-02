@@ -441,7 +441,7 @@ Rather than resurrect a dual glibc/musl release matrix to recover the gap, the C
 
 ```toml
 [target.'cfg(target_env = "musl")'.dependencies]
-mimalloc = "0.1.52"
+mimalloc = "3.7.3"
 ```
 
 and swaps the global allocator in `main.rs` behind the same cfg:
@@ -457,6 +457,7 @@ Consequences:
 - **On musl targets** (Linux release artifacts): mimalloc replaces the system allocator automatically at link time. The v0.4.7 decision benches showed it closing the musl gap and beating the glibc baseline by roughly 30% (and the macOS Darwin allocator by ~2x on the microbench), driven by mimalloc's segment-and-page layout on the small-to-medium allocations that dominate Perf Sentinel's hot path. Re-measured on 0.6.1 and 0.8.0 with the same conclusion. The per-campaign tables live in git history.
 - **On macOS, Windows, and any future `*-linux-gnu` target**: the `cfg(target_env = "musl")` guard evaluates to false, `mimalloc` is not even compiled, the system allocator stays in place. No surface-area change for those platforms.
 - **RSS cost**: about +21% on the bench workload. Expected tradeoff for a faster allocator that preallocates arenas. The resulting RSS stays an order of magnitude below the documented 200 MB daemon ceiling and well within the K8s requests/limits range recommended in the Helm values.
+- **Memory after a burst**: since 3.5.1, mimalloc on Linux never splits a transparent huge page when it gives memory back (`allow_thp = 2`, purge by 2 MiB blocks), and it now waits four times longer (`arena_purge_mult = 4`). Its release notes accept a higher RSS for speed. On the daemon, a burst then stayed in the working set that `[daemon] memory_high_water_pct` compares to the limit. `watch` sets both options back to 1, their earlier defaults. Batch commands keep the new defaults, as they end before giving memory back matters. `MIMALLOC_PURGE_DELAY=0` and `allow_thp = 0` release memory too, at a clear cost in throughput.
 
 The feature-flag-less, target-gated form was chosen over an opt-in cargo feature for two reasons. First, there is no plausible musl-build reason to keep the slower default. Second, the swap has zero user-visible surface, so exposing it as a toggle would add documentation burden without a corresponding benefit.
 
