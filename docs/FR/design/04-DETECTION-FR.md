@@ -714,11 +714,11 @@ Deux statics `LazyLock<HashMap<_, SuggestedFix>>`, et `lookup_fix` route sur le 
 | `NPlusOneSql`   | `JavaQuarkus`         | JPQL/Panache `JOIN FETCH`, `@EntityGraph` ou `Session.fetchProfile`, guide Quarkus Hibernate ORM                            |
 | `NPlusOneSql`   | `JavaHelidonSe`       | Requête nommée Helidon `DbClient` avec JOIN ou binding JDBC `:ids`                                                          |
 | `NPlusOneSql`   | `JavaHelidonMp`       | JPA `@EntityGraph` ou JPQL `JOIN FETCH` (les entités MP sont gérées par JPA via Hibernate)                                  |
-| `NPlusOneHttp`  | `JavaWebFlux`         | `Flux.merge()` / `Flux.zip()` pour le parallélisme ou endpoint batch                                                        |
-| `NPlusOneHttp`  | `JavaQuarkusReactive` | `Uni.combine().all().unis(...)` pour le parallélisme, guide Mutiny combining                                                |
-| `NPlusOneHttp`  | `JavaQuarkus`         | `CompletableFuture.allOf` sur `ManagedExecutor`, batch via Quarkus REST Client                                              |
-| `NPlusOneHttp`  | `JavaHelidonSe`       | Helidon SE `WebClient` + `Single.zip` / `Multi.merge` pour le parallélisme ou endpoint batch                                |
-| `NPlusOneHttp`  | `JavaHelidonMp`       | MicroProfile Rest Client + `CompletableFuture.allOf` sur l'executor `@ManagedExecutorConfig` ou endpoint batch              |
+| `NPlusOneHttp`  | `JavaWebFlux`         | Endpoint batch, à défaut `Flux.merge()` / `Flux.zip()` en parallèle                                                         |
+| `NPlusOneHttp`  | `JavaQuarkusReactive` | Endpoint batch, à défaut `Uni.combine().all().unis(...)` en parallèle, guide Mutiny combining                               |
+| `NPlusOneHttp`  | `JavaQuarkus`         | Batch via Quarkus REST Client, à défaut `CompletableFuture.allOf` sur `ManagedExecutor`                                     |
+| `NPlusOneHttp`  | `JavaHelidonSe`       | Endpoint batch, à défaut Helidon SE `WebClient` + `Single.zip` / `Multi.merge` en parallèle                                 |
+| `NPlusOneHttp`  | `JavaHelidonMp`       | Endpoint batch, à défaut MicroProfile Rest Client + `CompletableFuture.allOf` sur l'executor `@ManagedExecutorConfig`       |
 | `NPlusOneSql`   | `JavaGeneric`         | `JOIN` unique / `WHERE id IN (...)`, `NamedParameterJdbcTemplate` ou `= ANY(?)`                                             |
 | `NPlusOneHttp`  | `JavaGeneric`         | Endpoint batch ou `@Cacheable` request-scoped                                                                               |
 | `RedundantSql`  | `JavaQuarkusReactive` | `@CacheResult` ou `Uni.memoize().indefinitely()`                                                                            |
@@ -726,19 +726,19 @@ Deux statics `LazyLock<HashMap<_, SuggestedFix>>`, et `lookup_fix` route sur le 
 | `RedundantSql`  | `JavaGeneric`         | Cache service-level (Caffeine, Spring Cache)                                                                                |
 | `NPlusOneSql`   | `CsharpEfCore`        | `.Include()` / `.ThenInclude()`, `.AsSplitQuery()` pour l'explosion cartésienne                                             |
 | `RedundantSql`  | `CsharpEfCore`        | `IMemoryCache`, DbContext scopé pour le short-circuit per-request                                                           |
-| `NPlusOneHttp`  | `CsharpGeneric`       | `Task.WhenAll` pour les appels parallèles, endpoint batch, response caching `HttpClient`                                    |
+| `NPlusOneHttp`  | `CsharpGeneric`       | Endpoint batch, à défaut `Task.WhenAll` en parallèle, response caching `HttpClient`                                         |
 | `NPlusOneSql`   | `RustDiesel`          | `belonging_to` + `grouped_by` ou `.inner_join` / `.left_join` pour une seule query                                          |
 | `NPlusOneSql`   | `RustSeaOrm`          | `find_with_related` / `find_also_related` ou `QuerySelect::join`                                                            |
 | `RedundantSql`  | `RustDiesel`          | Cache `moka` ou `OnceCell` request-local                                                                                    |
 | `RedundantSql`  | `RustSeaOrm`          | Cache `moka` ou `OnceCell` request-local                                                                                    |
-| `NPlusOneHttp`  | `RustGeneric`         | `tokio::join!` / `futures::future::join_all` pour le parallélisme ou endpoint batch                                         |
+| `NPlusOneHttp`  | `RustGeneric`         | Endpoint batch, à défaut `tokio::join!` / `futures::future::join_all` en parallèle                                          |
 | `NPlusOneSql`   | `PythonDjango`        | Eager loading `select_related()` / `prefetch_related()`                                                                     |
 | `NPlusOneSql`   | `PythonSqlAlchemy`    | `joinedload()` / `subqueryload()` ou un `join()` explicite                                                                  |
 | `RedundantSql`  | `PythonDjango`        | Framework de cache Django (`@cache_page` / `cache.get/set`) ou déduplication request-local                                  |
-| `NPlusOneHttp`  | `PythonGeneric`       | `asyncio.gather()` / `ThreadPoolExecutor` pour le parallélisme ou endpoint batch                                            |
+| `NPlusOneHttp`  | `PythonGeneric`       | Endpoint batch, à défaut `asyncio.gather()` / `ThreadPoolExecutor` en parallèle                                             |
 | `NPlusOneSql`   | `GoGorm`              | Eager loading `Preload()` / `Joins()`                                                                                       |
 | `NPlusOneSql`   | `GoGeneric`           | `JOIN` unique / `WHERE id IN (...)`, pgx `ANY($1::int[])`                                                                   |
-| `NPlusOneHttp`  | `GoGeneric`           | `errgroup.Go` pour les appels parallèles ou endpoint batch                                                                  |
+| `NPlusOneHttp`  | `GoGeneric`           | Endpoint batch, à défaut `errgroup.Go` en parallèle                                                                         |
 | `NPlusOneSql`   | `NodePrisma`          | Eager loading `include:{}` ou `findMany()` avec un filtre `WHERE id IN`                                                     |
 | `NPlusOneSql`   | `NodeGeneric`         | `JOIN` unique / `WHERE id IN (...)`, pg `ANY($1::int[])`                                                                    |
 | `RedundantSql`  | `NodeGeneric`         | `node-cache` ou une `Map` request-scoped, `p-memoize` pour les doublons concurrents                                         |

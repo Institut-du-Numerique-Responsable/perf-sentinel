@@ -51,18 +51,21 @@ pub(super) static FIXES: LazyLock<HashMap<(FindingType, Framework), SuggestedFix
             ),
             (
                 (NPlusOneHttp, JavaWebFlux),
-                "Replace the sequential `.flatMap()` chain with `Flux.merge()` or `Flux.zip()` \
-             for parallel execution, or call a batch endpoint that returns the \
-             aggregated result in one round-trip.",
+                "Call a batch endpoint that returns the aggregated result in \
+             one round-trip. Without one, replace the sequential `.flatMap()` \
+             chain with `Flux.merge()` or `Flux.zip()`: the calls run in \
+             parallel, but there are as many.",
                 Some(
                     "https://docs.spring.io/spring-framework/reference/web/webflux-functional.html",
                 ),
             ),
             (
                 (NPlusOneHttp, JavaQuarkusReactive),
-                "Replace chained `Uni.chain()` / `Multi.onItem().transformToUni()` calls with \
-             `Uni.combine().all().unis(...)` for parallel execution, or call a batch \
-             endpoint.",
+                "Call a batch endpoint that returns the aggregated result in \
+             one round-trip. Without one, replace chained `Uni.chain()` / \
+             `Multi.onItem().transformToUni()` calls with \
+             `Uni.combine().all().unis(...)`: the calls run in parallel, but \
+             there are as many.",
                 Some("https://smallrye.io/smallrye-mutiny/latest/guides/combining-items/"),
             ),
             (
@@ -87,9 +90,10 @@ pub(super) static FIXES: LazyLock<HashMap<(FindingType, Framework), SuggestedFix
             ),
             (
                 (NPlusOneHttp, JavaQuarkus),
-                "Use `CompletableFuture.allOf(...)` on the Quarkus `ManagedExecutor` for \
-             parallel calls, or invoke a batch endpoint via the Quarkus REST Client. \
-             For repeated reads, add `@CacheResult` on the client method.",
+                "Call a batch endpoint via the Quarkus REST Client. Without \
+             one, use `CompletableFuture.allOf(...)` on the Quarkus \
+             `ManagedExecutor`: the calls run in parallel, but there are as \
+             many. For repeated reads, add `@CacheResult` on the client method.",
                 Some("https://quarkus.io/guides/rest-client-reactive"),
             ),
             (
@@ -109,9 +113,10 @@ pub(super) static FIXES: LazyLock<HashMap<(FindingType, Framework), SuggestedFix
             ),
             (
                 (NPlusOneHttp, JavaHelidonSe),
-                "Fan out concurrent requests with Helidon `WebClient` using \
-             `Single.zip(...)` or `Multi.merge(...)`. Or call a batch endpoint that \
-             returns the aggregated result in one round-trip.",
+                "Call a batch endpoint that returns the aggregated result in \
+             one round-trip. Without one, fan out with Helidon `WebClient` \
+             using `Single.zip(...)` or `Multi.merge(...)`: the calls run in \
+             parallel, but there are as many.",
                 Some("https://helidon.io/docs/latest/se/webclient"),
             ),
             (
@@ -123,10 +128,10 @@ pub(super) static FIXES: LazyLock<HashMap<(FindingType, Framework), SuggestedFix
             ),
             (
                 (NPlusOneHttp, JavaHelidonMp),
-                "Use the MicroProfile Rest Client with `CompletableFuture.allOf(...)` \
-             on the `@ManagedExecutorConfig` executor for parallel calls. Or call \
-             a batch endpoint that returns the aggregated result in one \
-             round-trip.",
+                "Call a batch endpoint that returns the aggregated result in \
+             one round-trip. Without one, use the MicroProfile Rest Client with \
+             `CompletableFuture.allOf(...)` on the `@ManagedExecutorConfig` \
+             executor: the calls run in parallel, but there are as many.",
                 Some(
                     "https://download.eclipse.org/microprofile/microprofile-rest-client-3.0/microprofile-rest-client-spec-3.0.html",
                 ),
@@ -166,9 +171,11 @@ pub(super) static FIXES: LazyLock<HashMap<(FindingType, Framework), SuggestedFix
             ),
             (
                 (NPlusOneHttp, CsharpGeneric),
-                "Use `Task.WhenAll` for parallel independent calls, or call a batch \
-             endpoint. For repeated identical calls, configure response caching on \
-             `HttpClient` via `DelegatingHandler`.",
+                "Call a batch endpoint that returns the aggregated result in \
+             one round-trip. Without one, use `Task.WhenAll`: the calls run in \
+             parallel, but there are as many. For repeated identical calls, \
+             configure response caching on `HttpClient` via \
+             `DelegatingHandler`.",
                 Some(
                     "https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.whenall",
                 ),
@@ -202,9 +209,10 @@ pub(super) static FIXES: LazyLock<HashMap<(FindingType, Framework), SuggestedFix
             ),
             (
                 (NPlusOneHttp, RustGeneric),
-                "Use `tokio::join!` or `futures::future::join_all` for parallel independent \
-             calls. Switch to a batch endpoint when the calls fan out from the same \
-             upstream input.",
+                "Call a batch endpoint that returns the aggregated result in \
+             one round-trip. Without one, use `tokio::join!` or \
+             `futures::future::join_all`: the calls run in parallel, but there \
+             are as many.",
                 Some("https://docs.rs/tokio/latest/tokio/macro.join.html"),
             ),
             // ── Python ────────────────────────────────────────────────
@@ -241,9 +249,10 @@ pub(super) static FIXES: LazyLock<HashMap<(FindingType, Framework), SuggestedFix
             ),
             (
                 (NPlusOneHttp, PythonGeneric),
-                "Use `asyncio.gather()` or `concurrent.futures.ThreadPoolExecutor` for \
-             parallel independent calls. Switch to a batch endpoint when the calls \
-             fan out from the same upstream input.",
+                "Call a batch endpoint that returns the aggregated result in \
+             one round-trip. Without one, use `asyncio.gather()` or \
+             `concurrent.futures.ThreadPoolExecutor`: the calls run in \
+             parallel, but there are as many.",
                 Some("https://docs.python.org/3/library/asyncio-task.html#asyncio.gather"),
             ),
             // ── redundant_http ─────────────────────────────────────────
@@ -618,8 +627,9 @@ pub(super) static FIXES: LazyLock<HashMap<(FindingType, Framework), SuggestedFix
             ),
             (
                 (NPlusOneHttp, GoGeneric),
-                "Use `errgroup.Go` for parallel independent calls, or call a batch \
-             endpoint that returns the aggregated result in one round-trip.",
+                "Call a batch endpoint that returns the aggregated result in \
+             one round-trip. Without one, use `errgroup.Go`: the calls run in \
+             parallel, but there are as many.",
                 Some("https://pkg.go.dev/golang.org/x/sync/errgroup"),
             ),
             (
@@ -707,8 +717,9 @@ pub(super) static FIXES: LazyLock<HashMap<(FindingType, Framework), SuggestedFix
             ),
             (
                 (NPlusOneHttp, NodeGeneric),
-                "Use `Promise.all` for parallel independent calls, or call a batch \
-             endpoint that returns the aggregated result in one round-trip.",
+                "Call a batch endpoint that returns the aggregated result in \
+             one round-trip. Without one, use `Promise.all`: the calls run in \
+             parallel, but there are as many.",
                 Some(
                     "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all",
                 ),
