@@ -3,7 +3,7 @@
     {
       "name": "DS_INFINITY",
       "label": "perf-sentinel API",
-      "description": "Le datasource Infinity qui pointe sur l'API de requêtage du daemon perf-sentinel, provisionné par examples/grafana-infinity-datasource.yaml.",
+      "description": "Source de données Infinity qui lit le daemon. Voir examples/grafana-infinity-datasource.yaml.",
       "type": "datasource",
       "pluginId": "yesoreyeram-infinity-datasource",
       "pluginName": "Infinity"
@@ -11,7 +11,7 @@
     {
       "name": "DS_PROMETHEUS",
       "label": "Prometheus",
-      "description": "L'instance Prometheus qui scrape le /metrics du daemon. Elle n'alimente que les variables Namespace des services et Service, depuis les labels de perf_sentinel_findings_total, les mêmes que filtre le dashboard d'aperçu. Tous les tableaux lisent le daemon via DS_INFINITY.",
+      "description": "Prometheus qui collecte les métriques du daemon. Il remplit seulement les listes Namespace des services et Service.",
       "type": "datasource",
       "pluginId": "prometheus",
       "pluginName": "Prometheus"
@@ -68,7 +68,7 @@
     "to": "now"
   },
   "refresh": "1m",
-  "description": "Findings lus depuis l'API de requêtage de perf-sentinel via le datasource Infinity de examples/grafana-infinity-datasource.yaml. 'Perf Sentinel' compte les findings par type depuis Prometheus, ce dashboard nomme l'opération et l'endpoint.\n\nL'API n'a aucune gestion d'identité intégrée : restreindre le dossier du dashboard aux personnes autorisées à voir les modèles de requêtes SQL et les noms d'endpoints.\n\nIncidents et Findings de l'incident ignorent le sélecteur de temps et demandent [daemon] read_api_key, envoyé en X-API-Key. Corrélations demande que [daemon.correlation] soit activé et ignore les variables.\n\nNamespace des services et Service sont les labels du dashboard d'aperçu, envoyés en correspondance exacte. Lignes à sauter pagine au-delà du plafond de 1000 lignes.",
+  "description": "Chaque problème détecté, avec son opération et son endpoint, lu directement dans le daemon.\n\nToute personne qui ouvre ce dashboard voit vos modèles SQL et vos noms d'endpoints : limitez l'accès à son dossier. Corrélations et Incidents demandent d'activer leur option dans le daemon.",
   "templating": {
     "list": [
       {
@@ -116,7 +116,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "Regroupement effectif des charges analysées : le premier attribut présent parmi [detection] grouping_attributes (k8s.namespace.name, puis service.namespace, par défaut), donc sur Kubernetes le namespace où tournent les charges. Listé depuis le label grouping de perf_sentinel_findings_total, il propose donc exactement ce que filtre le dashboard d'aperçu. Envoyé à l'API, et à celle du Hub pour la rangée Historique (Hub), en correspondance exacte. All envoie une simple espace, que l'API lit comme l'absence de filtre : Grafana ignore une allValue vide, un blanc est donc la seule valeur qui atteigne la requête. Le datasource Prometheus ne sert que cette liste et celle de Service. grouping=\"_other\" est le bac de repli des métriques pour les paires au-delà des plafonds par exécution, pas une valeur que porte un finding : le choisir donne un tableau vide, les lignes qu'il représente étant sous leur vrai regroupement."
+        "description": "Groupe auquel appartiennent les services analysés, en général leur namespace Kubernetes. Choisir `_other` donne un tableau vide."
       },
       {
         "name": "service",
@@ -143,7 +143,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "Service analysé (service.name OTLP), listé depuis le label service de perf_sentinel_findings_total. Envoyé à l'API en correspondance exacte. All envoie une simple espace, que l'API lit comme l'absence de filtre : Grafana ignore une allValue vide, un blanc est donc la seule valeur qui atteigne la requête. Non rétréci par Namespace des services : un service absent du regroupement choisi donne un tableau vide."
+        "description": "Service à examiner. Cette liste ignore Namespace des services : un service d'un autre groupe donne un tableau vide."
       },
       {
         "name": "type",
@@ -226,7 +226,7 @@
         "includeAll": true,
         "allValue": " ",
         "multi": false,
-        "description": "Type de finding, envoyé à l'API en correspondance exacte sur type, sous les libellés de la colonne Type. All envoie une simple espace, que l'API lit comme l'absence de filtre, comme Namespace des services et Service. Restreindre côté daemon évite qu'un type rare comme SQL lent soit coupé par Lignes max, là où l'en-tête de la colonne Type ne filtre que la page déjà renvoyée. Les douze types sont figés dans le dashboard : un type ajouté par un daemon plus récent manque ici mais reste listé sous All."
+        "description": "Type de problème à afficher."
       },
       {
         "name": "limit",
@@ -267,7 +267,7 @@
         "hide": 0,
         "includeAll": false,
         "multi": false,
-        "description": "Plafond appliqué côté serveur, après le regroupement des findings par signature. Le daemon refuse toute valeur au-dessus de 1000. À combiner avec Lignes à sauter pour lire au-delà."
+        "description": "Nombre de problèmes par page, 1000 au plus. Lignes à sauter affiche la page suivante."
       },
       {
         "name": "offset",
@@ -328,7 +328,7 @@
         "hide": 0,
         "includeAll": false,
         "multi": false,
-        "description": "L'offset de l'API : lignes regroupées sautées avant le début de la page, pour lire en tranches une liste qui dépasse le plafond de 1000 lignes. Ajouter Lignes max à chaque fois : 0, puis 200, 400 au défaut, ou 0, 1000, 2000 au plafond. Le tampon circulaire bouge entre deux requêtes, donc une ligne peut passer d'une tranche à l'autre. Restreignez d'abord avec Namespace des services et Service pour faire tenir la plupart des pages sous le plafond."
+        "description": "Problèmes à sauter pour lire la page suivante. Avec 200 lignes par page : 0, puis 200, puis 400."
       },
       {
         "name": "include_acked",
@@ -354,7 +354,7 @@
         "hide": 0,
         "includeAll": false,
         "multi": false,
-        "description": "Depuis la 0.5.20, l'API laisse par défaut les findings acquittés de côté : un problème critique que quelqu'un a acquitté est donc absent du tableau sans que rien ne le dise. true les redemande, et la colonne Acquitté via nomme l'origine (toml pour la base de référence de la CI, daemon pour le stock d'exécution), la même union que liste le tableau des acquittements plus bas."
+        "description": "Les problèmes acquittés sont masqués par défaut. Choisissez true pour les afficher."
       },
       {
         "name": "incident",
@@ -368,7 +368,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "Id de l'incident dont le tableau Findings de l'incident montre les findings. Renseigné en cliquant une ligne du tableau Incidents, ou collé depuis GET /api/incidents. Vide, ce tableau reste sans données."
+        "description": "Incident à afficher dans Findings de l'incident. Cliquez sur une ligne d'Incidents pour le remplir."
       },
       {
         "name": "incident_offset",
@@ -484,7 +484,7 @@
         "hide": 0,
         "includeAll": false,
         "multi": false,
-        "description": "Le décalage de l'API pour le tableau Incidents (Findings de l'incident demande par id, et ne lit cette page qu'auprès d'un daemon antérieur à la 0.24.0) : incidents sautés, du plus récent au plus ancien, avant le début de la page de 50. 0, puis 50, 100 pour remonter un tampon d'au plus 1000 incidents ([daemon.incidents] max_retained). Un nouvel incident décale chaque page d'une ligne."
+        "description": "Incidents à sauter pour remonter plus loin : 0, puis 50, puis 100."
       },
       {
         "name": "DS_HUB",
@@ -496,7 +496,7 @@
         "includeAll": false,
         "multi": false,
         "regex": "/hub/i",
-        "description": "Facultatif. Le datasource Infinity qui pointe vers PerfSentinelHub, lu par la seule ligne Historique (Hub). Seuls les datasources dont le nom contient Hub sont proposés, pour que la ligne ne se branche jamais sur le daemon par erreur. Laissé vide, la ligne est en erreur quand on l'ouvre et rien d'autre ne change."
+        "description": "Facultatif. Source de données de votre Perf Sentinel Hub, pour la section Historique (Hub). Son nom doit contenir Hub."
       },
       {
         "name": "environment",
@@ -523,7 +523,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "Environnement de la ligne Historique (Hub), parmi ceux que déclarent les sources du Hub, listés depuis le label environment de perf_sentinel_hub_findings : Prometheus doit donc scraper le Hub. All envoie une simple espace, que le Hub lit comme tout le parc ou, avec son contrôle d'accès actif, tous les findings que le jeton de la datasource atteint. Le Hub répond 400 à un environnement qu'il ne connaît pas et, avec son contrôle d'accès actif, à un environnement où le jeton de la datasource n'atteint aucune source."
+        "description": "Environnement à afficher dans la section Historique (Hub). La liste reste vide tant que Prometheus ne scrute pas le Hub."
       },
       {
         "name": "hub_source",
@@ -550,7 +550,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "Daemon des panneaux Épisodes de corrélation et Paires corrélées et de l'annotation Incidents du Hub, parmi les identifiants de source du Hub, listés depuis le label source de perf_sentinel_hub_source_last_import_seconds : Prometheus doit donc scraper le Hub, et seuls les daemons qui poussent y figurent. All envoie une simple espace, que le Hub lit comme toutes les sources que le jeton du datasource atteint."
+        "description": "Daemon à afficher dans les panneaux de corrélation et les repères d'incident du Hub."
       },
       {
         "name": "hub_offset",
@@ -611,7 +611,7 @@
         "hide": 0,
         "includeAll": false,
         "multi": false,
-        "description": "Le décalage du Hub pour la ligne Historique (Hub) : findings sautés, du plus récemment vu au plus ancien, avant le début de la page de Lignes max."
+        "description": "Problèmes à sauter pour lire la page suivante de l'historique du Hub."
       },
       {
         "name": "hub_url",
@@ -625,7 +625,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "Origine du lanceur du Hub telle que votre navigateur l'atteint, par exemple https://hub.example.internal, sans barre oblique finale. Les liens Acquitter des trois tableaux de findings l'utilisent pour ouvrir la page d'acquittement du Hub. Vide, ces liens ne mènent nulle part."
+        "description": "Adresse de votre Hub, sans barre oblique finale, par exemple https://hub.example.internal. Les liens Acquitter en ont besoin."
       },
       {
         "name": "today",
@@ -664,7 +664,7 @@
         "current": {},
         "options": [],
         "hide": 2,
-        "description": "Jour epoch UTC du tableau Détections du jour, lu sur l'horloge du daemon par GET /api/status (detection_ledger.current_day), donc c'est le jour que le daemon est en train de compter. La variable est masquée et ne demande aucune saisie. Vide quand le registre de détections est désactivé."
+        "description": "Jour courant en UTC, rempli automatiquement."
       }
     ]
   },
@@ -672,7 +672,7 @@
     {
       "type": "stat",
       "title": "Compatibilité",
-      "description": "Indique si le daemon derrière l'API de requêtage est assez récent pour ce dashboard. Le panneau lit `version` dans `GET /api/status`, que tous les daemons renvoient depuis la 0.4.0.\n\nAvant la 0.21.0, ce dashboard affiche des données fausses. `grouping` et `offset` n'existaient pas comme paramètres de requête, et l'API ignore ce qu'elle ne connaît pas : le sélecteur Namespace des services désigne donc un seul tenant alors que le tableau les liste tous, et 'Lignes à sauter' renvoie la même page quelle que soit la valeur. L'option 'All' envoie une simple espace, qu'un tel daemon prend pour une correspondance exacte, et il ne renvoie alors rien.\n\nSur un daemon à jour, des colonnes vides viennent de la configuration : `[daemon.correlation]` coupé laisse Corrélations vide, sans `[daemon.incidents]` l'API répond 503 sur les deux panneaux d'incidents, et le scoring green coupé laisse 'Ops/trace' vide.",
+      "description": "Indique si votre daemon est assez récent pour ce dashboard.\n\nAvant la version 0.21.0, les filtres et les pages sont ignorés et les tableaux affichent des données fausses : mettez le daemon à jour.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -759,7 +759,7 @@
     {
       "type": "stat",
       "title": "État du daemon",
-      "description": "GET /api/status, l'objet de vivacité que le daemon publie sur lui-même : version du binaire, secondes depuis le démarrage, et trois jauges d'exécution chacune suivie de son plafond (fenêtre de corrélation, file d'analyse, tampon circulaire des findings).\n\nUn uptime qui repart de zéro est un redémarrage, qui vide aussi le tableau des acquittements plus bas si [daemon.ack] ne persiste pas sur disque.",
+      "description": "Version, durée de fonctionnement et charge du daemon, chaque charge étant suivie de sa limite.\n\nUne durée courte signifie qu'il a redémarré, ce qui peut aussi effacer les acquittements.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -869,7 +869,7 @@
     {
       "type": "table",
       "title": "Findings",
-      "description": "Une ligne par problème distinct, regroupée sur la signature qu'utilisent les acquittements. Filtrer avec les en-têtes de colonnes.\n\n'Retenues' compte les détections que le daemon garde encore pour ce problème : il baisse à mesure qu'elles sortent du tampon et repart de zéro au redémarrage, donc lisez le volume dans Détections du jour. 'Occurrences' est le nombre de répétitions à l'intérieur de la trace affichée. 'Impact est. (ops)' vaut Retenues x Ops/trace, soit les I/O évitables sur lesquelles trier, et 0 pour les types qui n'en gaspillent aucune.\n\n'Suggestion' est le correctif pour le framework ou le broker déduit de la trace quand il y en a un, sinon le conseil générique, et 'Correctif pour' nomme cette technologie, vide quand le conseil est générique. 'Code' est l'emplacement de l'appel lu dans les attributs code.* du span : la fonction puis fichier:ligne, comme les affiche la CLI, l'un des deux seul quand l'autre manque, vide quand l'instrumentation n'envoie rien.\n\n'Acquitté via' ne se remplit que si Inclure les acquittés vaut true : toml est le fichier de référence de la CI, daemon le stock d'exécution. Namespace des services, Service et Type de finding restreignent la requête, donc un tenant est complet jusqu'à Lignes max, et Lignes à sauter lit la suite.",
+      "description": "Une ligne par problème distinct. Commencez par l'Impact est. le plus élevé : le nombre d'opérations que vous auriez pu éviter.\n\nSuggestion dit comment corriger. Code dit où, quand votre instrumentation l'envoie. Retenues baisse avec le temps : pour les volumes, regardez Détections du jour.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -1289,7 +1289,7 @@
     {
       "type": "table",
       "title": "Détections du jour",
-      "description": "GET /api/detections?since_day=<today>, une ligne par signature que le daemon a détectée depuis 00:00 UTC, avec le nombre de fois. C'est le compte propre du daemon pour chaque détection, quoi que le tampon garde encore, donc il peut dépasser Retenues dans le tableau Findings ci-dessus. Un redémarrage ouvre un nouveau registre, le jour ne compte alors que ce qu'a vu la nouvelle exécution. 'Ops I/O évitables' additionne les I/O évitables de ces détections, vide quand le scoring green est coupé.\n\nUne détection dont la signature est nouvelle au-delà de [daemon.detections] max_signatures_per_day, ou plus longue que 1024 octets, est comptée dans le débordement du jour et absente ici, donc les lignes peuvent totaliser moins que le jour. Le tableau liste les 5000 premières signatures dans l'ordre des signatures. Le sélecteur de temps et les variables du tableau Findings ne s'appliquent pas.\n\nIl faut un daemon 0.37.0 ou plus récent. Avec [daemon.detections] enabled = false la route répond 503 et le panneau affiche l'erreur.",
+      "description": "Nombre de fois où chaque problème a été vu depuis minuit UTC. Les filtres et la plage de temps ne s'appliquent pas ici.\n\nOps I/O évitables compte les opérations que vous auriez pu éviter. Le compte repart de zéro quand le daemon redémarre.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -1384,7 +1384,7 @@
     {
       "type": "table",
       "title": "Corrélations",
-      "description": "GET /api/correlations : paires source-cible de findings déclenchés ensemble entre services d'un même regroupement, la cible à moins de lag_threshold_ms de la source. Vide tant que [daemon.correlation] enabled ne vaut pas true. Les paires ne sont pas persistées : elles disparaissent window_minutes après la dernière co-occurrence, et au redémarrage.\n\nTaux de déclenchement vaut Co-occurrences divisé par Total source, 100 % quand la cible a toujours suivi. Lift vaut Co-occurrences divisé par le nombre attendu par hasard. q-value est le plus petit taux de fausses découvertes auquel la paire serait publiée, et chaque ligne a une q-value d'au plus fdr_alpha. Lift et q-value restent vides sur un daemon plus ancien. Délai médian donne le délai habituel. Les colonnes d'opération sont des modèles SQL ou HTTP, pas des routes. Trace source et Trace cible sont les deux côtés de la dernière co-occurrence, pour /api/explain.\n\nNamespace des services et Service ne restreignent pas ce tableau, ce sont les en-têtes qui le font. Plafonné à 1000 lignes, par q-value croissante.",
+      "description": "Problèmes qui apparaissent souvent ensemble : après la source, la cible suit en quelques secondes. Vide tant que la corrélation n'est pas activée dans le daemon.\n\nTaux de déclenchement : la fréquence à laquelle la cible suit. Lift : combien de fois plus souvent que par hasard. q-value : plus elle est basse, moins une coïncidence est probable.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -1823,7 +1823,7 @@
     {
       "type": "table",
       "title": "Acquittements du daemon",
-      "description": "Findings acquittés à l'exécution, depuis GET /api/acks, en général la raison pour laquelle un problème est absent du tableau au-dessus. Vide quand [daemon.ack] est désactivé. Si l'API d'acquittement est protégée par une clé, [daemon] read_api_key ouvre cette route sans donner le droit d'acquitter.",
+      "description": "Problèmes acquittés dans le daemon. S'il en manque un dans le tableau Findings, regardez ici.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -1908,7 +1908,7 @@
     {
       "type": "table",
       "title": "Backends d'énergie",
-      "description": "GET /api/energy, une ligne par backend d'énergie ou d'intensité carbone, dans l'ordre de priorité : s'il est configuré (depuis [green], figé au démarrage), les secondes écoulées depuis le dernier relevé réussi, et les succès et échecs de relevé depuis le démarrage du daemon.\n\nUn âge et des compteurs vides veulent dire sans objet (non configuré ou jamais relevé, comme cloud_energy et electricity_maps), un 0 veut dire frais, et un âge de 0 avec 0 succès est un premier intervalle de relevé encore en attente. Si aucune ligne n'est configurée, les chiffres carbone viennent du proxy I/O interne.",
+      "description": "Sources de puissance et de carbone, et si le daemon arrive à les lire. Si aucune n'est configurée, les chiffres de carbone sont des estimations.\n\nUne case vide signifie que la source n'est pas utilisée ou n'a jamais été lue.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -1980,7 +1980,7 @@
     {
       "type": "table",
       "title": "Incidents",
-      "description": "GET /api/incidents, du plus récent au plus ancien, une ligne par incident posté par votre alerting, à activer par [daemon.incidents]. Une page de 50, qui commence après 'Incidents à sauter' incidents, donc 0 montre les 50 plus récents. Le sélecteur de temps ne s'applique pas.\n\nDemandé avec findings=false : chaque incident arrive avec finding_count à la place de ses findings figés, ce qui garde la réponse petite quel que soit le nombre de findings que la page a figés. Un daemon qui ignore le paramètre envoie quand même les findings, que le panneau compte alors.\n\n'Findings' est le nombre de lignes figées entre Fenêtre du et Fenêtre au, une fenêtre qui se ferme deux TTL de trace après l'incident. 'Capture' compare Tampon remonte à avec Fenêtre du : partial veut dire que le tampon avait évincé une partie de la fenêtre (l'archive NDJSON peut encore répondre), empty ring veut dire que rien n'a été retenu. 'Fin' reste vide tant que l'alerte est active.\n\nCliquer une ligne charge ses findings plus bas (variable Incident). Le datasource envoie [daemon] read_api_key en X-API-Key, jamais la clé avec laquelle votre alerting poste.",
+      "description": "Incidents envoyés par votre système d'alerte, du plus récent au plus ancien. Cliquez sur l'un d'eux pour voir les problèmes qui l'entourent. La plage de temps ne s'applique pas ici.\n\nFin reste vide tant que l'alerte est active. Capture dit si le daemon avait encore toutes les données de ce moment.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -2200,7 +2200,7 @@
     {
       "type": "table",
       "title": "Findings de l'incident",
-      "description": "Les findings figés pour l'incident sélectionné ci-dessus, lus depuis GET /api/incidents?id=, quelle que soit la page affichée par le tableau Incidents. Un daemon antérieur à la 0.24.0 ignore id et renvoie la page du tableau Incidents, où une ligne cliquée se trouve aussi. Vide jusqu'à ce qu'une ligne soit cliquée ou qu'Incident porte un id. Le sélecteur de temps ne s'applique pas.\n\nUne ligne par signature, repliée sur la seule fenêtre de l'incident, donc Retenues et Première détection décrivent la fenêtre et non tout le tampon. La passe de stabilisation peut ajouter des lignes et augmenter des compteurs, jamais en retirer. Une ligne dont la Première détection est postérieure au Début ne s'est déclenchée qu'après le redémarrage.\n\nRequête envoyée avec [daemon] read_api_key en X-API-Key. Impact est., Suggestion, Correctif pour, Code et l'ordre des colonnes suivent le tableau Findings ci-dessus.",
+      "description": "Problèmes enregistrés autour de l'incident choisi. Vide tant que vous n'avez pas cliqué sur un incident au-dessus.\n\nSi Première détection est postérieure au début de l'incident, le problème n'est apparu qu'après.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -2633,7 +2633,7 @@
           "type": "table",
           "id": 101,
           "title": "Historique des findings",
-          "description": "Une ligne par problème que le Hub a vu dans l'environnement choisi pendant la période du dashboard, lue depuis le Hub et non depuis le tampon du daemon. Un jour compte quand le Hub a observé le finding ce jour-là, selon l'horloge du Hub en UTC.\n\n'Première détection', 'Vu le' et 'Statut' décrivent le seul environnement choisi, tout le parc sur All. 'Détections' compte combien de fois les daemons ont détecté le problème sur les jours UTC de la période, d'après leurs registres de détections, et 'Ops I/O évitables' additionne les I/O évitables de ces détections, l'impact sur lequel trier, 0 pour les types qui n'en gaspillent aucune et vide quand le scoring green est coupé. Les deux restent vides pour un daemon antérieur à la 0.37.0 et pour les jours d'avant sa mise à jour. 'Manques du compte' liste pourquoi un compte est incomplet, vide quand il est complet : uncovered_days, open_day (le jour en cours compris), restart, sampling, shed, ingest_rejected, overflow, multi_instance. Un compte incomplet est une borne basse. 'Code' est l'emplacement de l'appel tel que le montre le tableau Findings ci-dessus, à la dernière observation.\n\n'Acquitté le' et 'Acquitté par' viennent du miroir que le Hub tient des acquittements de chaque daemon, 'Acquitté via' est l'annotation du daemon lui-même à la dernière observation. Le lien Acquitter ouvre la page d'acquittement du Hub pour cette signature, une fois URL du Hub renseignée.\n\nNamespace des services retient chaque regroupement où le Hub a vu le finding, puisque sa signature n'en porte pas.\n\nDemande PerfSentinelHub 0.3.0 : un Hub plus ancien ignore la période et l'environnement et renvoie son dernier état, et un Hub sans le filtre de regroupement ignore Namespace des services. Détections, Ops I/O évitables et Manques du compte demandent PerfSentinelHub 0.8.6, un Hub plus ancien les laisse vides.",
+          "description": "Problèmes vus par le Hub sur la période choisie, y compris ceux que le daemon a oubliés depuis.\n\nSi Manques du compte n'est pas vide, des données manquent et le compte réel peut être plus élevé. Les liens Acquitter ont besoin d'URL du Hub. Demande le Hub 0.8.6.",
           "datasource": {
             "type": "yesoreyeram-infinity-datasource",
             "uid": "${DS_HUB}"
@@ -3096,7 +3096,7 @@
           "type": "state-timeline",
           "id": 102,
           "title": "Épisodes de corrélation",
-          "description": "Une ligne par paire de findings qui se suivent, un segment par épisode : une période pendant laquelle le daemon a vu la paire se produire ensemble, close une fois la paire restée calme le temps de l'écart d'épisode (10 minutes sur la fenêtre par défaut). Lu depuis GET /api/correlations du Hub, donc au-delà de la fenêtre glissante du daemon. Un épisode ouvert court jusqu'à maintenant.\n\nDemande PerfSentinelHub 0.6.0 et un daemon Perf Sentinel 0.30.0 avec [daemon.hub_export] et [daemon.correlation] actifs. Un Hub plus ancien répond 404 et le panneau reste vide. La lecture s'arrête à 1000 épisodes, donc une large période sur un parc chargé peut manquer les plus anciens. Activez l'annotation Incidents du Hub pour confronter les incidents aux épisodes.",
+          "description": "Chaque ligne est une paire de problèmes, chaque barre une période où ils n'ont cessé d'apparaître ensemble.\n\nVide tant que la corrélation et l'export vers le Hub ne sont pas activés dans le daemon. Demande le Hub 0.6.0. Sur une longue période, les barres les plus anciennes peuvent manquer.",
           "datasource": {
             "type": "yesoreyeram-infinity-datasource",
             "uid": "${DS_HUB}"
@@ -3215,7 +3215,7 @@
           "type": "table",
           "id": 103,
           "title": "Paires corrélées",
-          "description": "Une ligne par paire et par daemon sur la période du dashboard, regroupée depuis les mêmes épisodes : combien d'épisodes, le taux de déclenchement et le lift les plus hauts atteints par l'un d'eux, la q-value la plus basse, le début du plus récent et s'il en reste un ouvert. Paire ouvre l'écran Corrélations du Hub sur cette paire, une fois URL du Hub renseignée.\n\nDemande PerfSentinelHub 0.6.0. Lift maximal et q-value minimale restent vides tant que le Hub ne les renvoie pas. La lecture s'arrête à 1000 épisodes, donc une large période sur un parc chargé peut manquer des paires plus anciennes.",
+          "description": "Les mêmes paires en tableau : le nombre de périodes, la force du lien, et s'il est toujours actif.\n\nCliquez sur une paire pour l'ouvrir dans le Hub, une fois URL du Hub renseignée.",
           "datasource": {
             "type": "yesoreyeram-infinity-datasource",
             "uid": "${DS_HUB}"
@@ -3449,7 +3449,7 @@
       ],
       "targetBlank": false,
       "title": "Dashboards perf-sentinel",
-      "tooltip": "Le dashboard voisin qui porte le tag perf-sentinel : Perf Sentinel lit Prometheus et répond combien de findings, de quel type, et comment se porte le daemon.",
+      "tooltip": "Ouvre la vue d'ensemble : findings dans le temps, énergie, carbone et santé du daemon.",
       "type": "dashboards",
       "url": ""
     }

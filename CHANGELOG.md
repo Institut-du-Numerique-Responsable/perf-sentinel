@@ -16,6 +16,7 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 - `explain` and the Explain view of the TUI write the suggestion, the fix and the place in the code under the first span of a finding only. An N+1 repeated them under every one of its spans. Findings carry their usual name there ("N+1 HTTP" instead of "n plus one http").
 - The Correlations panel of the TUI puts each side of a pair on its own line, with the grouping value alone. The grouping key pushed the target out of the column.
 - In the Grafana findings dashboard, the findings table opens on the estimated impact and its headers fit their columns.
+- The panel and variable descriptions of both Grafana dashboards say in a few plain sentences what you see and what to do. They ran to 1,600 characters of metric names, which METRICS.md, QUERY-API.md and HELM-DEPLOYMENT.md already document.
 - Four energy and carbon panels of the Grafana overview dashboard no longer name a unit in their title that differs from the one Grafana scales to.
 
 ### Fixed
