@@ -8,11 +8,19 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 - The HTML report shows carbon and energy with three significant figures, where it printed three decimals whatever the scale ("20.3 mg" instead of "20.312 mg"). The published bounds span orders of magnitude, so the extra digits claimed a precision the estimate does not have. The JSON report and the archives keep full precision.
 - "CO2" reads "CO₂" in the HTML report, the terminal views and the Grafana overview dashboard. The PDF and the share cards keep "CO2": their embedded DM Sans has no subscript two.
+- The HTML report shows where the code is and the suggested fix right under the suggestion, before the template and the trace tree. Both sat under every span of the trace.
+- The "//" labels are gone from the HTML report, and the label above each page title with them. The sections of a finding are now headings for a screen reader.
+- The Overview list of the HTML report is titled "Top findings by severity", which is the order it always had.
+- The suggested fix of an N+1 HTTP finding names a batch endpoint first for ten frameworks, as the suggestion above it does. They opened on parallel calls, which shorten the wait and leave the number of calls unchanged.
 - Four energy and carbon panels of the Grafana overview dashboard no longer name a unit in their title that differs from the one Grafana scales to.
 
 ### Fixed
 
 - The terminal report and the TUI no longer print a small energy or carbon figure as `0.000000`. The database and broker waste of a short run read as zero where the HTML report showed the real figure. Below 1e-5 they now use scientific notation, as `query monitor` did for energy.
+- The HTML report is readable on a phone. It had no layout under 920 pixels, so the sidebar took half the screen and the text of a finding broke letter by letter.
+- The Overview rows, the Diff rows, both sides of a correlation and the spans linked to pg_stat open from the keyboard. They answered the mouse only.
+- White text on the active filter and sort pills, and the small text of the coloured cards, reach the 4.5:1 contrast floor.
+- On a window under 700 pixels high, the line above the footer no longer shows at the top of the page.
 - The HTML report writes micrograms "µg" instead of "ug".
 
 ## [0.58.4] - 2026-12-29
