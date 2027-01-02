@@ -1827,6 +1827,15 @@ fn watch_flags_toml(
     (!table.is_empty()).then(|| format!("[daemon]\n{table}"))
 }
 
+/// mimalloc 3.5.1 and later keep the memory of a burst: they purge whole 2 MiB
+/// huge pages only, and wait four times longer. Back to the earlier defaults for
+/// the daemon, whose memory guard reads the working set.
+#[cfg(all(feature = "daemon", target_env = "musl"))]
+fn return_memory_after_bursts() {
+    mimalloc::option_set(mimalloc::sys::mi_option_allow_thp, 1);
+    mimalloc::option_set(mimalloc::sys::mi_option_arena_purge_mult, 1);
+}
+
 #[cfg(feature = "daemon")]
 async fn cmd_watch(
     config_path: Option<&std::path::Path>,
@@ -1835,6 +1844,8 @@ async fn cmd_watch(
     listen_port_grpc: Option<u16>,
     max_export_findings: Option<usize>,
 ) {
+    #[cfg(target_env = "musl")]
+    return_memory_after_bursts();
     let flags = watch_flags_toml(
         listen_address.as_deref(),
         listen_port_http,

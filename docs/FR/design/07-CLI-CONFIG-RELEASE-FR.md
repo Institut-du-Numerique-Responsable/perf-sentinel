@@ -442,7 +442,7 @@ Plutôt que de ressusciter une matrice de release dual glibc/musl pour combler l
 
 ```toml
 [target.'cfg(target_env = "musl")'.dependencies]
-mimalloc = "0.1.52"
+mimalloc = "3.7.3"
 ```
 
 et remplace l'allocateur global dans `main.rs` derrière le même cfg :
@@ -458,6 +458,7 @@ Conséquences :
 - **Sur les cibles musl** (artefacts Linux de release) : mimalloc remplace automatiquement l'allocateur système au moment du link. Les benchs de décision v0.4.7 le montraient combler l'écart musl et dépasser le baseline glibc d'environ 30 % (et l'allocateur Darwin de macOS d'un facteur ~2 sur le microbench), porté par sa disposition en segments/pages sur les allocations petites-à-moyennes qui dominent le chemin chaud de Perf Sentinel. Re-mesuré sur 0.6.1 et 0.8.0 avec la même conclusion. Les tables par campagne vivent dans l'historique git.
 - **Sur macOS, Windows et n'importe quelle future cible `*-linux-gnu`** : la garde `cfg(target_env = "musl")` vaut faux, `mimalloc` n'est même pas compilé, l'allocateur système reste en place. Aucun changement de surface pour ces plateformes.
 - **Coût RSS** : environ +21 % sur la charge du bench. Compromis attendu pour un allocateur plus rapide qui pré-alloue ses arenas. La RSS résultante reste un ordre de grandeur sous le plafond de 200 Mo documenté pour le daemon et bien dans les plages requests/limits K8s recommandées dans les values Helm.
+- **Mémoire après un pic** : depuis la 3.5.1, mimalloc sous Linux ne coupe plus une grande page transparente quand il rend la mémoire (`allow_thp = 2`, restitution par blocs de 2 Mio), et il attend désormais quatre fois plus longtemps (`arena_purge_mult = 4`). Ses notes de version acceptent une RSS plus haute en échange de la vitesse. Côté daemon, un pic restait alors dans la mémoire que `[daemon] memory_high_water_pct` compare à la limite. `watch` remet les deux options à 1, leur ancienne valeur par défaut. Les commandes batch gardent les nouvelles valeurs, car elles se terminent avant que rendre la mémoire ne compte. `MIMALLOC_PURGE_DELAY=0` et `allow_thp = 0` libèrent aussi la mémoire, avec un coût net en débit.
 
 La forme sans feature flag, target-gated, a été retenue plutôt qu'une feature cargo opt-in pour deux raisons. D'abord, il n'y a pas de raison plausible, sur un build musl, de garder le défaut plus lent. Ensuite, le remplacement n'a aucune surface visible utilisateur, donc l'exposer en toggle alourdirait la doc sans bénéfice correspondant.
 

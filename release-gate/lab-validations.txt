@@ -1097,3 +1097,14 @@ v0.58.4	a6e92d5	2026-12-29	PASS
 # needs the cluster and did not run: both dashboards were rendered by hand on
 # Grafana 13.2.2 against a local daemon, in English, the overview in French too.
 v0.58.5	9bd5757	2027-01-02	PASS
+# v0.58.5 again (2027-01-02), lab b7c9bed. The first run of the release was
+# cancelled before it published anything, and mimalloc moved to 3.7.3 with two
+# options set back for the daemon. Second pass on a daemon image built from
+# 49e9b81f (tools/daemon-image): memory-guard-band-release (every assertion),
+# ci-shift-left, output-formats-coverage, disclose 12/12, disclose-temporal 5/5,
+# intent-validator 4/4, verify-hash-roundtrip 7/7, verify-hash-fail-closed,
+# esrs-e1-crosswalk 5/5, rgesn-crosswalk 2/2, sci-functional-unit 4/4 (daemon leg
+# skipped). The local-binary scenarios above stand: that binary has no mimalloc.
+# By hand, the daemon's memory after a burst against an image on 0.1.52, four times
+# each: same level under light traffic, given back more slowly.
+v0.58.5	b7c9bed	2027-01-02	PASS
