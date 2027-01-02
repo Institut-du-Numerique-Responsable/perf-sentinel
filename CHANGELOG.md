@@ -4,6 +4,17 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+### Changed
+
+- The HTML report shows carbon and energy with three significant figures, where it printed three decimals whatever the scale ("20.3 mg" instead of "20.312 mg"). The published bounds span orders of magnitude, so the extra digits claimed a precision the estimate does not have. The JSON report and the archives keep full precision.
+- "CO2" reads "CO₂" in the HTML report, the terminal views and the Grafana overview dashboard. The PDF and the share cards keep "CO2": their embedded DM Sans has no subscript two.
+- Four energy and carbon panels of the Grafana overview dashboard no longer name a unit in their title that differs from the one Grafana scales to.
+
+### Fixed
+
+- The terminal report and the TUI no longer print a small energy or carbon figure as `0.000000`. The database and broker waste of a short run read as zero where the HTML report showed the real figure. Below 1e-5 they now use scientific notation, as `query monitor` did for energy.
+- The HTML report writes micrograms "µg" instead of "ug".
+
 ## [0.58.4] - 2026-12-29
 
 ### Changed
