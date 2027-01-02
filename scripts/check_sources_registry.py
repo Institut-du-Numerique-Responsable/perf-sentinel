@@ -152,6 +152,7 @@ VALUE = rf"\(\s*{NUM}\s*,\s*{NUM}\s*\)|{NUM}"
 MACHINE = re.compile(rf"(?P<values>(?:{VALUE})(?:; (?:{VALUE}))*)(?: (?P<unit>[^\d\s(]\S*))?")
 
 
+# noinspection PyClassHasNoInit
 @dataclass
 class Entry:
     key: str
@@ -168,6 +169,7 @@ class Entry:
     does_not_support: str | None = None
 
 
+# noinspection PyClassHasNoInit
 @dataclass
 class Domain:
     name: str
@@ -177,6 +179,7 @@ class Domain:
     used_for: str = ""  # the `*Used for:*` line under the heading
 
 
+# noinspection PyClassHasNoInit
 @dataclass
 class Claim:
     """An item of the "does not claim" section: its `###` title, and a body that links entries."""
@@ -184,6 +187,7 @@ class Claim:
     body: str = ""
 
 
+# noinspection PyClassHasNoInit
 @dataclass
 class Figure:
     """A row of the "Figures" table. `kind`, `term` and the keys are canonical,
@@ -201,6 +205,7 @@ class Figure:
     ci_checked: bool = False
 
 
+# noinspection PyClassHasNoInit
 @dataclass
 class Registry:
     lang: str

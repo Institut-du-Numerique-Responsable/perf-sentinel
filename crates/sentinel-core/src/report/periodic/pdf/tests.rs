@@ -711,10 +711,14 @@ mod layout_and_pages {
         a.messaging_waste = None;
         a.fallback_windows_count = 0;
         let named = |i: usize| format!("service-{i}");
-        a.per_service_energy_models = (services.iter().enumerate())
+        a.per_service_energy_models = services
+            .iter()
+            .enumerate()
             .map(|(i, (tag, _))| (named(i), [(*tag).to_string()].into()))
             .collect();
-        a.per_service_measured_ratio = (services.iter().enumerate())
+        a.per_service_measured_ratio = services
+            .iter()
+            .enumerate()
             .map(|(i, (_, ratio))| (named(i), *ratio))
             .collect();
         report

@@ -32,7 +32,7 @@ pdf = ["perf-sentinel-core/pdf"]
 card = ["pdf", "perf-sentinel-core/card"]
 
 [dependencies]
-perf-sentinel-core = { version = "0.58.4", path = "../sentinel-core" }
+perf-sentinel-core = { version = "0.58.5", path = "../sentinel-core" }
 clap = { version = "4.6.10", features = ["derive", "env"] }
 clap_complete = "4.6.12"
 clap_mangen = "0.3.4"
@@ -59,7 +59,7 @@ crossterm = { version = "0.29.0", optional = true }
 # stays in the tree.
 hyper = { version = "1.13.0", optional = true }
 bytes = { version = "1.12.2", optional = true }
-rpassword = { version = "7.5.5", optional = true }
+rpassword = { version = "8.0.0", optional = true }
 # verify-hash writes the attestation and bundle it reads into a private
 # temporary directory, removed when the command returns.
 tempfile = "3.27.0"
@@ -70,6 +70,7 @@ libc = "0.2.191"
 # Target-gated allocator override for musl static builds. Rationale and
 # benchmark numbers in `docs/design/07-CLI-CONFIG-RELEASE.md`.
 [target.'cfg(target_env = "musl")'.dependencies]
+# Not 3.x yet: with its defaults, 3.7.3 keeps about twice the memory after a burst.
 mimalloc = "0.1.52"
 
 [dev-dependencies]

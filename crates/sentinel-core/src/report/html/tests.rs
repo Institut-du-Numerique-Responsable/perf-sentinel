@@ -226,8 +226,8 @@ fn green_panel_shows_the_application_and_host_split() {
         "function energySplitLabel",
         "\" · plus \" + h.noun",
         "[\"database hosts\", gs.database_waste], [\"broker hosts\", gs.messaging_waste]",
-        "appendHostCarbonCard(metrics, \"Database CO2\", co2.database_gco2",
-        "appendHostCarbonCard(metrics, \"Broker CO2\", co2.messaging_gco2",
+        "appendHostCarbonCard(metrics, \"Database CO\\u2082\", co2.database_gco2",
+        "appendHostCarbonCard(metrics, \"Broker CO\\u2082\", co2.messaging_gco2",
         "[co2.database_gco2, co2.messaging_gco2].filter(Number.isFinite)",
         "placementLabel(dbw)",
         "placementLabel(mw)",
@@ -1713,9 +1713,11 @@ fn overview_kpi_cards_carry_semantic_tones() {
             && TEMPLATE.contains(".ps-metric[data-grad=\"info\"]"),
         "info tone CSS hooks missing"
     );
-    assert!(
-        TEMPLATE.contains(".ps-metric[data-grad=\"accent\"]"),
-        "accent (actionable) card CSS hook missing"
+    // The dashboard never paints waste in the green of a passed gate.
+    assert_eq!(
+        TEMPLATE.matches("> 0 ? \"warn\" : \"neutral\"").count(),
+        3,
+        "Avoidable, Database waste and Broker waste must read as waste"
     );
     // No gradients anywhere: the cards use flat pastels.
     assert!(

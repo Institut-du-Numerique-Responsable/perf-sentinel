@@ -1048,25 +1048,31 @@ fn print_carbon_summary(
     let model = sanitize_for_terminal(&carbon.total.model);
     let methodology = sanitize_for_terminal(&carbon.total.methodology);
     println!(
-        "  Est. CO\u{2082}:          {:.6} g (low {:.6}, high {:.6}, model {model}{})",
-        carbon.total.mid,
-        carbon.total.low,
-        carbon.total.high,
+        "  Est. CO\u{2082}:          {} g (low {}, high {}, model {model}{})",
+        fmt_tiny(carbon.total.mid),
+        fmt_tiny(carbon.total.low),
+        fmt_tiny(carbon.total.high),
         gs.host_model_suffix(),
     );
     println!(
-        "  Avoidable CO\u{2082}:     {:.6} g (low {:.6}, high {:.6})",
-        carbon.avoidable.mid, carbon.avoidable.low, carbon.avoidable.high,
+        "  Avoidable CO\u{2082}:     {} g (low {}, high {})",
+        fmt_tiny(carbon.avoidable.mid),
+        fmt_tiny(carbon.avoidable.low),
+        fmt_tiny(carbon.avoidable.high),
     );
     println!(
-        "  Operational:       {:.6} g    Embodied: {:.6} g    Methodology: {methodology}",
-        carbon.operational_gco2, carbon.embodied_gco2,
+        "  Operational:       {} g    Embodied: {} g    Methodology: {methodology}",
+        fmt_tiny(carbon.operational_gco2),
+        fmt_tiny(carbon.embodied_gco2),
     );
     if let Some(transport) = carbon.transport_gco2 {
-        println!("  Transport:         {transport:.6} g    (cross-region network bytes)");
+        println!(
+            "  Transport:         {} g    (cross-region network bytes)",
+            fmt_tiny(transport)
+        );
     }
     for (label, gco2, detail) in host_carbon_terms(carbon, gs) {
-        println!("  {label:<19}{gco2:.6} g    ({detail})");
+        println!("  {label:<19}{} g    ({detail})", fmt_tiny(gco2));
     }
 }
 
@@ -1123,8 +1129,9 @@ fn format_region_line(region: &sentinel_core::score::carbon::RegionBreakdown) ->
     // mistake an unknown region for a clean grid.
     if region.status == sentinel_core::score::carbon::REGION_STATUS_UNRESOLVED {
         return format!(
-            "    - {region_label}: {} I/O ops, {:.6} gCO\u{2082} (intensity: unresolved, source: -)",
-            region.io_ops, region.co2_gco2,
+            "    - {region_label}: {} I/O ops, {} gCO\u{2082} (intensity: unresolved, source: -)",
+            region.io_ops,
+            fmt_tiny(region.co2_gco2),
         );
     }
     let source_str: Cow<'static, str> = match region.intensity_provider {
@@ -1139,8 +1146,10 @@ fn format_region_line(region: &sentinel_core::score::carbon::RegionBreakdown) ->
     );
     let estimation_suffix = sanitize_for_terminal(&raw_suffix);
     format!(
-        "    - {region_label}: {} I/O ops, {:.6} gCO\u{2082} ({:.0} gCO\u{2082}/kWh, source: {source_str}{estimation_suffix})",
-        region.io_ops, region.co2_gco2, region.grid_intensity_gco2_kwh,
+        "    - {region_label}: {} I/O ops, {} gCO\u{2082} ({:.0} gCO\u{2082}/kWh, source: {source_str}{estimation_suffix})",
+        region.io_ops,
+        fmt_tiny(region.co2_gco2),
+        region.grid_intensity_gco2_kwh,
     )
 }
 
@@ -1255,9 +1264,9 @@ fn print_green_summary(
         for offender in &summary.top_offenders {
             let level = offender.io_intensity_band;
             let level_color = interpret_color(level, colors);
-            let co2_str = offender
-                .co2_grams
-                .map_or(String::new(), |co2| format!(", {co2:.6} gCO\u{2082}"));
+            let co2_str = offender.co2_grams.map_or(String::new(), |co2| {
+                format!(", {} gCO\u{2082}", fmt_tiny(co2))
+            });
             // `endpoint` and `service` come from span attributes (OTLP
             // sender controls them) or from a `--input` JSON baseline.
             // Sanitize before printing for the same reason as `region`

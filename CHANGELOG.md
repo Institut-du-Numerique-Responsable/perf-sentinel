@@ -4,6 +4,34 @@ All notable changes to perf-sentinel are documented in this file. Format loosely
 
 ## [Unreleased]
 
+## [0.58.5] - 2027-01-02
+
+### Changed
+
+- The HTML report shows carbon and energy with three significant figures, where it printed three decimals whatever the scale ("20.3 mg" instead of "20.312 mg"). The published bounds span orders of magnitude, so the extra digits claimed a precision the estimate does not have. The JSON report and the archives keep full precision.
+- "CO2" reads "CO₂" in the HTML report, the terminal views and the Grafana overview dashboard. The PDF and the share cards keep "CO2": their embedded DM Sans has no subscript two.
+- The HTML report shows where the code is and the suggested fix right under the suggestion, before the template and the trace tree. Both sat under every span of the trace.
+- The "//" labels are gone from the HTML report, and the label above each page title with them. The sections of a finding are now headings for a screen reader.
+- The Overview list of the HTML report is titled "Top findings by severity", which is the order it always had.
+- On the Carbon tab, the Avoidable, Database waste and Broker waste cards are orange, like the waste ratio, when there is waste. They wore the green of a passed gate.
+- The suggested fix of an N+1 HTTP finding names a batch endpoint first for ten frameworks, as the suggestion above it does. They opened on parallel calls, which shorten the wait and leave the number of calls unchanged.
+- `explain` and the Explain view of the TUI write the suggestion, the fix and the place in the code under the first span of a finding only. An N+1 repeated them under every one of its spans. Findings carry their usual name there ("N+1 HTTP" instead of "n plus one http").
+- The Correlations panel of the TUI puts each side of a pair on its own line, with the grouping value alone. The grouping key pushed the target out of the column.
+- In the Grafana findings dashboard, the findings table opens on the estimated impact and its headers fit their columns.
+- The panel and variable descriptions of both Grafana dashboards say in a few plain sentences what you see and what to do. They ran to 1,600 characters of metric names, which METRICS.md, QUERY-API.md and HELM-DEPLOYMENT.md already document.
+- Four energy and carbon panels of the Grafana overview dashboard no longer name a unit in their title that differs from the one Grafana scales to.
+- Dependencies: `rpassword` 8.0.0, the hidden API key prompt.
+
+### Fixed
+
+- The terminal report and the TUI no longer print a small energy or carbon figure as `0.000000`. The database and broker waste of a short run read as zero where the HTML report showed the real figure. Below 1e-5 they now use scientific notation, as `query monitor` did for energy.
+- Counters of the Grafana overview dashboard no longer turn red past 80: cumulative totals, energy and carbon have no bad value to warn about. Avoidable energy and carbon are orange, and each bar of the top finding types takes the colour of its severity.
+- The HTML report is readable on a phone. It had no layout under 920 pixels, so the sidebar took half the screen and the text of a finding broke letter by letter.
+- The Overview rows, the Diff rows, both sides of a correlation and the spans linked to pg_stat open from the keyboard. They answered the mouse only.
+- White text on the active filter and sort pills, and the small text of the coloured cards, reach the 4.5:1 contrast floor.
+- On a window under 700 pixels high, the line above the footer no longer shows at the top of the page.
+- The HTML report writes micrograms "µg" instead of "ug".
+
 ## [0.58.4] - 2026-12-29
 
 ### Changed

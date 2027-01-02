@@ -220,7 +220,7 @@ Findings filtré sur cette sévérité).
 
 ### Carte Energy de l'onglet Carbon
 
-La carte `Energy`, à côté de `Total CO2`, affiche l'énergie consommée
+La carte `Energy`, à côté de `Total CO₂`, affiche l'énergie consommée
 par le trafic analysé (le `E` de `E x I`) et nomme sa source en dessous :
 
 - `modeled from I/O counts` quand aucun backend d'énergie n'a couvert de
@@ -245,10 +245,10 @@ d'hôte hors des totaux, issu d'un rapport plus ancien ou sans conversion
 carbone, n'ajoute ni l'un ni l'autre, et sa carte de gaspillage affiche
 `outside these totals`.
 
-La même fenêtre affiche alors une carte `Database CO2` et une carte
-`Broker CO2` à côté de `Embodied CO2`, chacune seulement quand
+La même fenêtre affiche alors une carte `Database CO₂` et une carte
+`Broker CO₂` à côté de `Embodied CO₂`, chacune seulement quand
 `co2.database_gco2` ou `co2.messaging_gco2` est présent, avec le modèle
-de son chiffre. `Total CO2` les compte, et la carte `Avoidable` calcule
+de son chiffre. `Total CO₂` les compte, et la carte `Avoidable` calcule
 son pourcentage sur l'opérationnel plus ces termes d'hôtes
 (`of operational and host`). Les cartes de gaspillage nomment le
 placement déclaré (`dedicated hosts`, `shared host`). Quand un
@@ -269,6 +269,10 @@ aucun span n'a été rattaché à une région. `analyze`, `inspect` et
 `Database:` et `Broker:` à côté de `Transport:`. Sous 920 pixels de large, la
 grille Carbon passe à deux colonnes, et la dernière carte occupe les
 deux quand le nombre de cartes est impair.
+
+Sous 700 pixels de large, sur un téléphone, la barre latérale devient une
+rangée d'onglets qui défile horizontalement au-dessus d'une seule colonne,
+et les rappels de raccourcis quittent le pied de page.
 
 ## Mode live
 

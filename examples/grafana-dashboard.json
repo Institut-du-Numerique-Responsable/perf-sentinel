@@ -3,7 +3,7 @@
     {
       "name": "DS_PROMETHEUS",
       "label": "Prometheus",
-      "description": "The Prometheus instance scraping the perf-sentinel daemon /metrics endpoint.",
+      "description": "Prometheus that collects the daemon's metrics.",
       "type": "datasource",
       "pluginId": "prometheus",
       "pluginName": "Prometheus"
@@ -95,7 +95,7 @@
       ],
       "targetBlank": false,
       "title": "perf-sentinel dashboards",
-      "tooltip": "The companion dashboard sharing the perf-sentinel tag: perf-sentinel findings reads the query API and answers which operation on which endpoint.",
+      "tooltip": "Opens the dashboard that names the operation and endpoint behind each finding.",
       "type": "dashboards",
       "url": ""
     }
@@ -115,7 +115,7 @@
     },
     {
       "title": "Compatibility",
-      "description": "Whether the daemon feeding this dashboard is recent enough for its panels. It reads the presence of three metrics the panels depend on rather than a version number, because no perf-sentinel metric carries one.\n\n`perf_sentinel_scored_energy_kwh_total` arrived in 0.32.0, `perf_sentinel_incidents_total` in 0.20.0 and `perf_sentinel_analysis_service_overflow_total` in 0.18.0. All three are published from daemon start whatever the configuration, so their absence dates the binary. Dropping any one in a scrape relabel rule reads here as an old daemon.\n\nPartly compatible means Average power, Carbon per hour and the two range totals stay empty (before 0.32.0), and 'Service silence' too (before 0.20.0). Not compatible means the Service and Grouping pickers offer names the findings panels cannot honour, so a filtered view reads as a clean service.\n\nOn a current daemon, empty panels come from configuration: `[green] enabled = false` silences the waste ratio and the avoidable counters, and `[daemon] per_service_labels = false` or `per_grouping_labels = false` empty the two pickers.",
+      "description": "Tells whether your daemon is recent enough for this dashboard.\n\nPartly compatible: the energy and carbon panels stay empty. Not compatible: the filters can hide findings. In both cases, upgrade the daemon.",
       "type": "stat",
       "gridPos": {
         "h": 8,
@@ -210,7 +210,7 @@
     },
     {
       "title": "I/O ops rate by service",
-      "description": "Database queries and outbound HTTP calls made by each instrumented service, per second: the raw workload, before any judgement about whether the calls were needed.\n\nA service that is loud here and also appears in the findings panels is where optimisation pays most.",
+      "description": "Database queries and outgoing HTTP calls per second, for each service, whether useful or not.\n\nA busy service that also has findings is the best place to start.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -238,7 +238,7 @@
     },
     {
       "title": "Slow span duration p95 by kind",
-      "description": "95th percentile duration of spans that crossed the slow threshold (500 ms by default, configurable), split by kind: SQL, outbound HTTP and messaging.\n\nOnly slow spans enter this histogram, so the value is always above the threshold by construction and is not your overall latency.",
+      "description": "95% of slow operations take less than this, for SQL, HTTP and messaging.\n\nOnly operations past the slow threshold count (500 ms by default), so this is not your overall response time.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -276,7 +276,7 @@
     },
     {
       "title": "Top 10 finding types by severity",
-      "description": "A finding is one detected inefficiency, for example an N+1 loop (the same query repeated once per row instead of a single batched one). This ranks the most frequent types by severity over the selected time range.\n\nRising counts mean new traffic reaching an unoptimised path, or a recent deploy that regressed.",
+      "description": "The most frequent problems over the selected period. A finding is one detected inefficiency, for example a query repeated for every row instead of being sent once.\n\nA rise often follows a deployment or new traffic.",
       "type": "bargauge",
       "gridPos": {
         "h": 8,
@@ -297,7 +297,7 @@
       ],
       "options": {
         "orientation": "horizontal",
-        "displayMode": "gradient"
+        "displayMode": "basic"
       },
       "transformations": [
         {
@@ -384,11 +384,63 @@
             "renamePattern": "Serialized calls$1"
           }
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(critical\\)$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(warning\\)$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/\\(info\\)$/"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "title": "Slow span duration distribution",
-      "description": "Heatmap of slow span buckets over time: the full duration distribution behind the global p95 panel. Hot bands above the p95 line indicate tail latency drift.",
+      "description": "How long slow operations take, over time. The more a cell stands out, the more operations took that long.\n\nIf those cells move up, slow operations are getting slower.",
       "type": "heatmap",
       "gridPos": {
         "h": 8,
@@ -417,7 +469,7 @@
     },
     {
       "title": "I/O waste ratio",
-      "description": "Share of I/O operations attributed to avoidable anti-patterns over the selected time range: `perf_sentinel_service_avoidable_io_ops_total` divided by `perf_sentinel_service_analyzed_io_ops_total`.\n\nServices past the 128-service cap fold into service=\"_other\", (service, grouping) pairs past the 512-pair cap into grouping=\"_other\", and both counters are silent when green scoring is off.\n\nThe numerator counts repeats beyond the first call for N+1 SQL, N+1 HTTP, N+1 messaging, Redundant SQL and Redundant HTTP. Slow spans, Chatty service, Excessive fanout, Serialized calls and Pool saturation are necessary operations and add nothing.",
+      "description": "Share of queries and calls you could have avoided over the selected period: the repeats in N+1 and redundant patterns.\n\nSlow or chatty services do not count here, because their operations are still needed.",
       "type": "gauge",
       "gridPos": {
         "h": 8,
@@ -462,14 +514,14 @@
               }
             ]
           },
-          "decimals": 2
+          "decimals": 0
         },
         "overrides": []
       }
     },
     {
       "title": "Critical findings",
-      "description": "Findings rated critical over the selected time range. Severity measures how far the pattern exceeds its detection threshold and says nothing about user impact, so a critical finding is a strong optimisation candidate and does not signal an outage.\n\nShows 0 rather than 'no data' when none were emitted, so a flat zero means healthy, unless the selected service was folded past the 128-service analysis cap into service=\"_other\", or its (service, grouping) pair past the 512-pair cap into grouping=\"_other\".",
+      "description": "Findings far past their detection threshold over the selected period. Fix these first, but they do not signal an outage.\n\n0 means none was found. With more than 128 services, check `_other` too.",
       "type": "stat",
       "gridPos": {
         "h": 8,
@@ -501,14 +553,15 @@
                 "value": 1
               }
             ]
-          }
+          },
+          "decimals": 0
         },
         "overrides": []
       }
     },
     {
       "title": "Findings distribution by type",
-      "description": "The same findings as the ranking panel, shown as a share of the whole. A single type dominating usually points at one framework or one query pattern.\n\nA type missing from the legend had no increase over the range and may still have been emitted earlier.",
+      "description": "Which types of problem make up your findings over the selected period.\n\nWhen one type dominates, the cause is often a single framework or query habit.",
       "type": "piechart",
       "gridPos": {
         "h": 8,
@@ -616,7 +669,7 @@
     },
     {
       "title": "Total findings (cumulative)",
-      "description": "Findings emitted since daemon start for the selected services (the grand total with All selected), summed across all types and severities.",
+      "description": "Findings since the daemon started, for the selected services.",
       "type": "stat",
       "gridPos": {
         "h": 4,
@@ -638,35 +691,22 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "semi-dark-yellow",
-                "value": 100
-              },
-              {
-                "color": "red",
-                "value": 1000
-              }
-            ]
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
           }
         },
         "overrides": []
       },
       "options": {
-        "colorMode": "background",
+        "colorMode": "value",
         "graphMode": "area",
         "textMode": "value_and_name"
       }
     },
     {
       "title": "Ingested I/O ops (cumulative)",
-      "description": "Ingested I/O operations since the daemon started, per service, counted at ingest admission: an analysis stall does not flatten it, watch `perf_sentinel_analysis_queue_depth` and the shed counters for that.\n\nOps past the 1024-service ingest cap are dropped, not folded, and (service, grouping) pairs past the 4096-pair cap fold into grouping=\"_other\". Resets on restart. Flat while traffic continues means ingestion has stalled.",
+      "description": "Operations received since the daemon started, for the selected services.\n\nIf the count stops rising while your services are busy, the daemon no longer receives their data.",
       "type": "stat",
       "gridPos": {
         "h": 4,
@@ -687,13 +727,17 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
         }
       }
     },
     {
       "title": "Avoidable I/O ops rate",
-      "description": "Operations per second the analyzer marked as avoidable, meaning the same result could have been obtained with fewer calls, read from `perf_sentinel_service_avoidable_io_ops_total`. Unlike the cumulative waste ratio it reacts immediately, so an optimisation PR landing shows here.\n\nFed by N+1 SQL, N+1 HTTP, N+1 messaging, Redundant SQL and Redundant HTTP, one avoidable operation per repeat beyond the first call.\n\nA rise under a flat findings rate means an existing pattern grew, with more repeats per trace.",
+      "description": "Queries and calls per second you could avoid, from N+1 and redundant patterns. A fix shows here soon after it is deployed.\n\nA rise while findings stay flat means a known problem repeats more.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -720,7 +764,7 @@
     },
     {
       "title": "Findings rate by type",
-      "description": "Findings emitted per second by type, for the selected grouping and services, read from `perf_sentinel_findings_total`. The same counter the ranking, the pie and the table read over the whole range, shown here as a trend, so a deploy that regressed or fixed a path shows as a step.\n\nThe only panel with exemplars enabled. With exemplar storage on Prometheus and a trace datasource mapped in Grafana (docs/HELM-DEPLOYMENT.md, Exemplars), each series carries diamonds linking to the worst trace of its type, severity, service and grouping, kept 15 minutes after the batch that recorded it. Without that setup the diamonds are absent and the counts are unchanged.",
+      "description": "Findings per second, by type. A step up or down often matches a deployment.\n\nIf your setup provides them, the diamonds on the curves open an example trace.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -836,7 +880,7 @@
     },
     {
       "title": "Findings detail by type and severity",
-      "description": "Finding counts by type and severity over the selected time range, read from `perf_sentinel_findings_total`, the same window as the ranking and distribution panels beside it, so the three never contradict each other.\n\nUseful for raw triage and pasting into tickets. The cumulative total since daemon start is the 'Total findings (cumulative)' stat.",
+      "description": "Findings over the selected period, as a table by type and severity. Handy to copy into a ticket.",
       "type": "table",
       "gridPos": {
         "h": 8,
@@ -936,7 +980,7 @@
     },
     {
       "title": "Service silence (time since last span)",
-      "description": "Seconds since the daemon last received a span for each service, from `perf_sentinel_service_last_span_timestamp_seconds`.\n\nThis measures traffic and cannot tell you why it stopped: a crash, a scale to zero, a rolling deploy and a quiet cron all look the same, so alert on it with a `for:` longer than the service's normal idle gap.\n\nRising beside a flat findings rate means the service stopped, and gives the window to hand to `/api/findings?since_ms=&until_ms=`.",
+      "description": "Time since the daemon last received anything from each service.\n\nA rising line means the service went quiet: crash, scale to zero, deployment, or simply no activity.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -982,7 +1026,7 @@
     },
     {
       "title": "Daemon health",
-      "description": "up{} for the perf-sentinel daemon scrape job. 0 means Prometheus cannot reach /metrics. Adjust the job label to match your ServiceMonitor / scrape_configs naming.",
+      "description": "Whether Prometheus can reach the daemon. If not, the daemon is down or its scrape is misconfigured.",
       "type": "stat",
       "gridPos": {
         "h": 4,
@@ -1041,7 +1085,7 @@
     },
     {
       "title": "Traces analyzed (cumulative)",
-      "description": "Traces that completed analysis since daemon start. Trace-level cadence, where 'events processed' is span-level. The ratio between the two gives the average trace size, a check on your instrumentation coverage.",
+      "description": "Traces fully analysed since the daemon started. A trace is the full path of one request through your services.",
       "type": "stat",
       "gridPos": {
         "h": 4,
@@ -1062,13 +1106,17 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
         }
       }
     },
     {
       "title": "Active traces",
-      "description": "Traces currently held in memory waiting to be completed, from `perf_sentinel_active_traces`. A trace is released for analysis once it expires (30s by default) or the window is full.\n\nA stable plateau is healthy. Continuous growth means traces arrive faster than they expire and the cap will start dropping the oldest ones, see the headroom panel.",
+      "description": "Traces kept in memory until they are complete, about 30 seconds by default.\n\nA steady level is normal. If it keeps rising, the daemon is close to its limit and will drop the oldest traces.",
       "type": "stat",
       "gridPos": {
         "h": 4,
@@ -1112,7 +1160,7 @@
     },
     {
       "title": "Ingest memory pressure",
-      "description": "`perf_sentinel_ingest_memory_pressure`, 1 while the cgroup admission guard refuses ingest (HTTP 503, gRPC UNAVAILABLE, both retryable) to keep RSS under the memory limit. `PerfSentinelMemoryPressureRejecting` fires when the guard rejected for over 15% of the last 15 minutes, 5 minutes in a row, so it can fire while this panel reads OK.\n\nRefused requests count on the OTLP intake panel under reason=\"memory_pressure\", as requests rather than spans.\n\nAlso 0 when the guard is off (`[daemon] memory_high_water_pct = 0`, the default) or without a cgroup v2 memory limit, so OK does not mean the guard is armed: read that in `/api/config`. The area behind the value is the state over the selected range.",
+      "description": "Whether the daemon refuses data to stay within its memory limit. If it happens often, give it more memory.\n\nOK can also mean this protection is off, which is the default.",
       "type": "stat",
       "gridPos": {
         "h": 4,
@@ -1171,7 +1219,7 @@
     },
     {
       "title": "Detection ledger signatures",
-      "description": "Signature rows the detection ledger holds across its retained days, one per signature and day, from `perf_sentinel_detection_ledger_signatures`. The ledger is the count behind `GET /api/detections`, kept in memory and set once a minute.\n\nIt climbs while each day's signatures are discovered, then levels off. Its ceiling is `[daemon.detections] retained_days` times `max_signatures_per_day`, and a day that reaches its own cap starts feeding the Cardinality caps panel instead. Reads 0 when `[daemon.detections] enabled = false`.",
+      "description": "Distinct problems in the daemon's daily history, counted once per day.\n\nIt rises as problems are discovered, then levels off. 0 can mean the history is turned off.",
       "type": "stat",
       "gridPos": {
         "h": 4,
@@ -1192,13 +1240,17 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
         }
       }
     },
     {
       "title": "Events processed rate",
-      "description": "I/O events of analyzed traces per second, from `perf_sentinel_events_processed_total`, after non-I/O spans have been filtered out. A trace is counted when it leaves the window, 30 to 45 s after its last span by default.\n\nCompare with the OTLP intake panel: a large gap is normal, most spans in a trace are not I/O, and this curve follows intake with that delay. A drop to zero while intake continues past that delay means the pipeline stopped consuming.",
+      "description": "Queries, calls and messages analysed per second. The curve follows incoming data about 30 to 45 seconds later.\n\nIf it falls to zero while data still comes in, the analysis has stopped.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1226,7 +1278,7 @@
     },
     {
       "title": "Energy ingestion freshness",
-      "description": "Seconds since each configured energy backend last returned a sample. Series are gated on `perf_sentinel_energy_backend_configured`, so a backend you did not configure draws nothing.\n\nZero means fresh. An age past the scrape interval means stale readings, and carbon attribution silently falls back to the built-in estimate while the numbers stay plausible.",
+      "description": "Time since each power source last gave a measurement. Zero is ideal.\n\nWhen it keeps growing, the carbon figures fall back to an estimate.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1274,7 +1326,7 @@
     },
     {
       "title": "Daemon memory (RSS)",
-      "description": "`process_resident_memory_bytes` per replica, from the standard process collector. It is registered on Linux only, so an empty panel on macOS or Windows is expected.\n\nThe memory-pressure guard compares the cgroup working set to `[daemon] memory_high_water_pct`, not this figure (they differ by the page cache). A climb that never plateaus is what the guard stops, and the plateau against `resources.limits.memory` is the number to size the limit from.",
+      "description": "Memory used by each daemon. It should level off: use that level to set the memory limit.\n\nAlways empty on macOS and Windows.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1310,7 +1362,7 @@
     },
     {
       "title": "Energy scrape outcome",
-      "description": "Scrape attempts per second per configured measured-energy backend, by outcome, gated on `perf_sentinel_energy_backend_configured`. cloud_energy has no outcome counters and is on the freshness panel only.\n\nIt shows what the freshness gauge hides: a backend never scraped yet has no success series, one failing every other tick has a failed series beside it. Reasons: `perf_sentinel_<backend>_scrape_failed_total{reason}`.\n\nAn HTTP 200 with no matching sample still counts as a success while carbon attribution has fallen back to the built-in estimate. Only the daemon's warn log and the energy source line of `query monitor` and the HTML report show it, where the affected services count as modelled from I/O counts.",
+      "description": "Readings of each power source per second, successful or failed. If they fail, the carbon figures rely on an estimate.\n\nA success does not prove your services were found in the measurements.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1355,7 +1407,7 @@
     },
     {
       "title": "Runtime headroom and shedding",
-      "description": "Left axis: active traces, analysis queue and findings store as a percentage of their caps, advisor hint at 90% (red line).\n\nRight axis, per second: shed batches and their traces, dropped archive windows, pair evictions. Shed traces are never analysed, `PerfSentinelAnalysisShedding` fires past one per second over ten minutes, when sustained raise `analysis_queue_capacity` or add CPU. Dropped archive windows were served live but the disclosure archive under-reports them.\n\nPair evictions are the correlator recycling pairs at `max_tracked_pairs`, after which `/api/correlations` silently returns an arbitrary subset. No alert covers it.",
+      "description": "Left: how full the daemon is. Plan for more room above 90% (red line).\n\nRight: what it had to drop, which should stay at zero. If analyses keep being dropped, add CPU or raise `analysis_queue_capacity`.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1578,7 +1630,7 @@
     },
     {
       "title": "Cardinality caps (overflow)",
-      "description": "Attributions per second turned away by a per-run cardinality cap. Five of the six service and grouping caps fold into `service=\"_other\"` or `grouping=\"_other\"`, so totals stay exact and only newly seen services or groupings coarsen. The ingest I/O 1024-service cap leaves the service out instead, undercounting its throughput and measured-energy attribution.\n\nThe detection ledger is the seventh series: detections per second counted in their day's overflow instead of under their signature, because the signature is new past `[daemon.detections] max_signatures_per_day`, longer than 1024 bytes or carries a control character. The day's total stays exact and only the signature is lost. That cap is per UTC day, it clears at midnight.\n\nA flat zero is normal and nothing here alerts. A climb means more services or groupings than the cap, the Service and Grouping variables show the folded ones under `_other`.\n\nThe service and grouping caps hold until the daemon restarts, so a burst of one-off service names keeps folding every service that came after.",
+      "description": "New services, groups or problems past the daemon's tracking limits. Zero is normal.\n\nAbove zero, some are grouped under `_other` and lose their own line. The usual cause is service names that keep changing.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1637,7 +1689,7 @@
     },
     {
       "title": "OTLP span intake (received vs filtered)",
-      "description": "Span intake at the OTLP boundary: received, filtered and rejected per second, the last two by reason.\n\n`filtered` spans carry no analyzable I/O operation. `not_io` is normal and usually the majority, `non_sql_datastore` and `merged_db_span` are deliberate. `missing_db_statement` and `missing_http_url` are instrumentation gaps that turn every request into zero events while every shipped alert stays green.\n\n`rejected`: `channel_full` is lost work and the only reason `PerfSentinelIngestRejecting` fires on, `memory_pressure` the admission guard, `parse_error` and `unsupported_media_type` malformed requests to fix in the producer.",
+      "description": "Data received, set aside and refused, per second. Most `filtered` data is normal: it contains no query or call.\n\n`missing_db_statement` and `missing_http_url` point to incomplete instrumentation. `rejected` data may be lost.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1675,7 +1727,7 @@
     },
     {
       "title": "Hub export (pending and dropped)",
-      "description": "The bounded Hub export buffer, for installs with `[daemon.hub_export]` configured, flat at zero otherwise.\n\nPending is distinct finding signatures awaiting the next push, so it plateaus at the fleet's distinct-problem count and climbs past it only when pushes fail. Dropped (right axis) is evictions at `hub_export.max_pending`, findings too large for the payload and batches refused with an unretryable 4xx. Nothing replays them, so a nonzero rate means the Hub's view of this daemon is short.\n\nNo shipped alert, add `rate(perf_sentinel_hub_export_dropped_total[15m]) > 0` through `prometheusRule.additionalRules` if you run the Hub.",
+      "description": "Findings waiting to be sent to the Hub, and findings dropped before they got there.\n\nDropped should stay at zero, because those are never sent again. Both stay at zero if you do not use the Hub.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1751,7 +1803,7 @@
     },
     {
       "title": "Report exports rate",
-      "description": "rate(perf_sentinel_export_report_requests_total). Tracks how often /api/export/report is consumed (CI snapshots, dev triage, daemon-Report to local-batch path).",
+      "description": "How often a report is downloaded from the daemon, by a person or by your CI.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1777,8 +1829,8 @@
       }
     },
     {
-      "title": "Average power (W)",
-      "description": "Average electrical power attributed to the analysed workload, the rate of the energy counter `perf_sentinel_scored_energy_kwh_total`. Depending on configuration it is measured (an agent reading real power) or modelled from operation counts, the energy source line of `query monitor` and the HTML report says which. It covers each service's own host for the operations it issues (CPU, memory, network stack), never the database, broker or downstream service it calls: their hosts are in it only when a database or broker host source is configured. Idle servers and storage are never in it.\n\nScoring windows do not all last the same time, so the per-window gauge `perf_sentinel_energy_kwh` reads as energy per batch, not as power: this panel derives it from the counter instead. Per-service and per-region detail is kept off /metrics and lives in the query monitor.\n\nThe avoidable series is the share of it attributed to avoidable I/O ops (N+1 and redundant calls, the waste ratio's numerator) in proportion to their operation count, from the same scoring windows: `perf_sentinel_scored_avoidable_energy_kwh_total` (since 0.48.0). It is an attributional share, not the energy a fix would save: idle power drops only when the freed capacity is handed back. It has the same scope, so without a database or broker host source it leaves out the work those calls cause on the database and the broker.\n\nA central estimate: the energy is trusted to about a factor of ten either way on the uncalibrated I/O proxy, a factor of two or better once calibrated or measured (docs/METHODOLOGY.md, Carbon bounds).",
+      "title": "Average power",
+      "description": "Average power your services use for their queries and calls. Databases and brokers only count if you declared their hosts.\n\n`avoidable` is the share caused by N+1 and redundant calls. It does not promise an equal saving.\n\nAll these figures are orders of magnitude: without power measurements, they can be off by about ten times either way.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1816,8 +1868,8 @@
       }
     },
     {
-      "title": "Carbon per hour (gCO2e/h)",
-      "description": "Operational emissions per hour, the rate of the counter `perf_sentinel_scored_carbon_gco2_total`, summed across regions: energy multiplied by the local grid intensity. When a database or broker host source is configured, it includes their host carbon counted in the totals.\n\nIt moves with the grid as well as the workload, so a drop can be a cleaner hour rather than an optimisation. Manufacturing emissions are excluded.\n\nThe avoidable series is the share of it attributed to avoidable I/O ops (N+1 and redundant calls, the waste ratio's numerator) in proportion to their operation count, from the same scoring windows: `perf_sentinel_scored_avoidable_carbon_gco2_total` (since 0.48.0). It is an attributional share, not the carbon a fix would save: idle power drops only when the freed capacity is handed back. It has the same scope, so without a database or broker host source it leaves out the work those calls cause on the database and the broker.\n\nA central estimate: the `co2` block of the JSON report bounds it term by term (energy, PUE, grid intensity), up to about a factor of ten either way on the uncalibrated I/O proxy (docs/METHODOLOGY.md, Carbon bounds).",
+      "title": "Carbon per hour (gCO₂e/h)",
+      "description": "CO₂e emitted per hour by your services' queries and calls, server manufacturing excluded. It also follows the electricity grid, so a drop is not always your doing.\n\n`avoidable` is the share caused by N+1 and redundant calls. It does not promise an equal saving.\n\nAll these figures are orders of magnitude: without power measurements, they can be off by about ten times either way.",
       "type": "timeseries",
       "gridPos": {
         "h": 8,
@@ -1843,7 +1895,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "suffix: gCO2e/h",
+          "unit": "suffix: gCO₂e/h",
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
@@ -1855,8 +1907,8 @@
       }
     },
     {
-      "title": "Energy over the selected range (kWh)",
-      "description": "Electricity attributed to the analysed workload. Same scope as Average power: each service's own host, the database and broker hosts only when a host source is configured, never idle servers or storage. Summed over the time range picked at the top of the dashboard, every scoring window counted once. `increase()` over the running counter survives daemon restarts, where summing the per-window gauge `perf_sentinel_energy_kwh` would count a window once per scrape. No data on a range that predates the counter.\n\nThe avoidable series is the share of it attributed to avoidable I/O ops (N+1 and redundant calls, the waste ratio's numerator) in proportion to their operation count, from the same scoring windows: `perf_sentinel_scored_avoidable_energy_kwh_total` (since 0.48.0). It is an attributional share, not the energy a fix would save: idle power drops only when the freed capacity is handed back. It has the same scope, so without a database or broker host source it leaves out the work those calls cause on the database and the broker.\n\nA central estimate: the energy is trusted to about a factor of ten either way on the uncalibrated I/O proxy, a factor of two or better once calibrated or measured (docs/METHODOLOGY.md, Carbon bounds).",
+      "title": "Energy over the selected range",
+      "description": "Electricity your services used for their queries and calls over the selected period. Databases and brokers only count if you declared their hosts.\n\n`avoidable` is the share caused by N+1 and redundant calls. It does not promise an equal saving.\n\nAll these figures are orders of magnitude: without power measurements, they can be off by about ten times either way.",
       "type": "stat",
       "gridPos": {
         "h": 6,
@@ -1884,13 +1936,49 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "kwatth"
-        }
+          "unit": "kwatth",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1e-12
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     {
-      "title": "Carbon over the selected range (gCO2e)",
-      "description": "Operational carbon of the analysed workload, embodied and network transport excluded. When a database or broker host source is configured, it includes their host carbon counted in the totals. Summed over the time range picked at the top of the dashboard, every scoring window counted once. `increase()` over the running counter survives daemon restarts, where summing the per-window gauge `perf_sentinel_carbon_gco2` would count a window once per scrape. No data on a range that predates the counter.\n\nThe avoidable series is the share of it attributed to avoidable I/O ops (N+1 and redundant calls, the waste ratio's numerator) in proportion to their operation count, from the same scoring windows: `perf_sentinel_scored_avoidable_carbon_gco2_total` (since 0.48.0). It is an attributional share, not the carbon a fix would save: idle power drops only when the freed capacity is handed back. It has the same scope, so without a database or broker host source it leaves out the work those calls cause on the database and the broker.\n\nA central estimate: the `co2` block of the JSON report bounds it term by term (energy, PUE, grid intensity), up to about a factor of ten either way on the uncalibrated I/O proxy (docs/METHODOLOGY.md, Carbon bounds).",
+      "title": "Carbon over the selected range (CO₂e)",
+      "description": "CO₂e emitted by your services' queries and calls over the selected period, server manufacturing and network excluded. Databases and brokers only count if you declared their hosts.\n\n`avoidable` is the share caused by N+1 and redundant calls. It does not promise an equal saving.\n\nAll these figures are orders of magnitude: without power measurements, they can be off by about ten times either way.",
       "type": "stat",
       "gridPos": {
         "h": 6,
@@ -1918,8 +2006,44 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "massg"
-        }
+          "unit": "massg",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "text",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1e-12
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       }
     }
   ],
@@ -1968,7 +2092,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "The Prometheus job scraping perf-sentinel, one per install when several daemons share a Prometheus. All reads the fleet, pick one to keep staging apart from production. No .* fallback here, unlike Namespace: a scrape always sets job, so All expands to the jobs that carry perf-sentinel metrics and never to every target Prometheus knows."
+        "description": "Daemon to show when several share the same Prometheus. Pick one to keep staging apart from production."
       },
       {
         "name": "namespace",
@@ -1999,7 +2123,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "Namespace the daemon install runs in (attached by the scrape), not a namespace of the analysed services. For the analysed workloads' namespace use Grouping."
+        "description": "Where the daemon itself runs. To filter the services it analyses, use Grouping."
       },
       {
         "name": "grouping",
@@ -2030,7 +2154,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "Grouping of the analysed traffic: the first attribute present from [detection] grouping_attributes (k8s.namespace.name, then service.namespace, by default), so on Kubernetes the namespace the workloads run in. Filters the Analysis row and narrows the Service list. The value alone is the label: two attributes with the same value share one entry. grouping=\"_other\" is the fold bucket for (service, grouping) pairs past the per-run pair caps (512 on findings and the analysis-side I/O counters, 256 on the slow-span histogram, 4096 on the ingest counter). A folded pair keeps its service. A span that carried none of the configured attributes has an empty value, which Prometheus stores as no label at all: those series are only visible with All selected."
+        "description": "Group the analysed services belong to, usually their Kubernetes namespace. `_other` gathers the groups past the tracking limit. Services without a group only show with All."
       },
       {
         "name": "service",
@@ -2053,7 +2177,7 @@
         "current": {},
         "options": [],
         "hide": 0,
-        "description": "Analysed service (OTLP service.name). Filters the Analysis row, the Daemon health row is daemon-wide. service=\"_other\" is the fold bucket for services past the per-run cardinality caps (128 on findings, 64 on the slow-span histogram): a service admitted at ingest but past an analysis cap has its findings there, not under its own name. Narrowed by Grouping."
+        "description": "Service to look at. Only the Analysis section follows this filter: Daemon health always covers the whole daemon. `_other` gathers the services past the tracking limit."
       }
     ]
   },

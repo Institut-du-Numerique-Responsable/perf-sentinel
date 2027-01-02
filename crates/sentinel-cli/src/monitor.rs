@@ -1056,9 +1056,10 @@ fn build_advisor_lines(latest: Option<&Snapshot>) -> Vec<Line<'static>> {
 
 /// One waste line, database or broker.
 fn waste_line(w: &WasteLine<'_>, dim: Style) -> Line<'static> {
-    let gco2 = w
-        .waste_gco2
-        .map_or_else(|| "-".to_string(), |g| format!("{} gCO2", fmt_tiny(g)));
+    let gco2 = w.waste_gco2.map_or_else(
+        || "-".to_string(),
+        |g| format!("{} gCO\u{2082}", fmt_tiny(g)),
+    );
     // Daemon-sourced strings: sanitize + cap like every other cell.
     let region = truncate_cell(w.region.unwrap_or("-"), 24);
     let model_cell = truncate_cell(if w.model.is_empty() { "-" } else { w.model }, 24);
@@ -1116,13 +1117,13 @@ fn service_energy_row(gs: &GreenSummary, svc: &str, kwh: f64) -> Line<'static> {
         .copied()
         .unwrap_or(0.0);
     Line::from(Span::raw(format!(
-        "  {:<22} {:<14} {:<16} {:>6}  {:>12}  {:.9}",
+        "  {:<22} {:<14} {:<16} {:>6}  {:>12}  {}",
         truncate_cell(svc, 22),
         truncate_cell(region, 14),
         source,
         meas,
         fmt_tiny(kwh),
-        co2,
+        fmt_tiny(co2),
     )))
 }
 
@@ -1171,7 +1172,7 @@ fn build_energy_lines(latest: Option<&Snapshot>) -> Vec<Line<'static>> {
         lines.push(Line::from(Span::styled(
             format!(
                 "  {:<22} {:<14} {:<16} {:>6}  {:>12}  {}",
-                "service", "region", "source", "meas%", "kWh", "kgCO2eq"
+                "service", "region", "source", "meas%", "kWh", "kgCO\u{2082}eq"
             ),
             dim,
         )));
@@ -1187,7 +1188,7 @@ fn build_energy_lines(latest: Option<&Snapshot>) -> Vec<Line<'static>> {
         lines.push(Line::from(Span::styled(
             format!(
                 "  {:<14} {:>10} {:<22} {:<10} {:>8}  {}",
-                "region", "gCO2/kWh", "source", "estimated", "ops", "gCO2"
+                "region", "gCO\u{2082}/kWh", "source", "estimated", "ops", "gCO\u{2082}"
             ),
             dim,
         )));
@@ -1198,13 +1199,13 @@ fn build_energy_lines(latest: Option<&Snapshot>) -> Vec<Line<'static>> {
                 None => "-",
             };
             lines.push(Line::from(Span::raw(format!(
-                "  {:<14} {:>10.1} {:<22} {:<10} {:>8}  {:.6}",
+                "  {:<14} {:>10.1} {:<22} {:<10} {:>8}  {}",
                 truncate_cell(&r.region, 14),
                 r.grid_intensity_gco2_kwh,
                 intensity_source_label(r.intensity_source, r.intensity_provider),
                 estimated,
                 r.io_ops,
-                r.co2_gco2,
+                fmt_tiny(r.co2_gco2),
             ))));
         }
     }
@@ -1962,7 +1963,7 @@ fn draw_trends(f: &mut Frame, state: &MonitorState, area: Rect) {
     draw_metric_chart(
         f,
         top[1],
-        " Carbon \u{00b7} gCO2e/window ",
+        " Carbon \u{00b7} gCO\u{2082}e/window ",
         &series.carbon,
         (CARBON_CURVE, CARBON_BULLET),
         x_bounds,

@@ -407,11 +407,13 @@ def figures(machine="1.5", ident="K", on="—", no="—", ci="checked", fr_machi
 
 
 class FigureTest(unittest.TestCase):
+    # noinspection PyPep8Naming
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         self.rust("const K: f64 = 1.5;\n")
 
+    # noinspection PyPep8Naming
     def tearDown(self):
         self.tmp.cleanup()
 

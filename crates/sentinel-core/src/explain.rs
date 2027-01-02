@@ -1,7 +1,7 @@
 //! Explain mode: builds a tree view of a trace with findings annotated inline.
 
 use crate::correlate::Trace;
-use crate::detect::Finding;
+use crate::detect::{Finding, FindingType};
 use crate::normalize::NormalizedEvent;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -268,9 +268,10 @@ pub fn format_tree_text(tree: &ExplainTree, use_color: bool) -> String {
 
     format_trace_level_findings(&mut out, &tree.trace_level_findings, &colors);
 
+    let mut detailed = HashSet::new();
     for (i, root) in tree.roots.iter().enumerate() {
         let is_last = i == tree.roots.len() - 1;
-        format_node(&mut out, root, "", is_last, &colors, 0);
+        format_node(&mut out, root, "", is_last, &colors, 0, &mut detailed);
     }
 
     out
@@ -303,7 +304,7 @@ fn format_trace_level_findings(out: &mut String, findings: &[InlineFinding], c: 
         let _ = writeln!(
             out,
             "  {severity_color}\u{2022} {} {} (\u{00d7}{}){}",
-            sanitize_for_terminal(&f.finding_type.replace('_', " ")),
+            finding_label(&f.finding_type),
             sanitize_for_terminal(&f.severity),
             f.occurrences,
             c.reset,
@@ -311,6 +312,15 @@ fn format_trace_level_findings(out: &mut String, findings: &[InlineFinding], c: 
         write_finding_details(out, "      ", f, c);
     }
     let _ = writeln!(out);
+}
+
+/// The label every other surface prints, or the raw kind when this build
+/// does not know it.
+fn finding_label(kind: &str) -> std::borrow::Cow<'_, str> {
+    FindingType::from_kind_str(kind).map_or_else(
+        || crate::text_safety::sanitize_for_terminal(kind),
+        |t| t.display_label().into(),
+    )
 }
 
 /// Indented sub-lines under an annotated finding (suggestion, optional
@@ -353,13 +363,17 @@ fn write_finding_details(out: &mut String, prefix: &str, f: &InlineFinding, c: &
     }
 }
 
-fn format_node(
+/// `detailed` holds the (kind, template) pairs already explained: an N+1
+/// annotates every one of its spans, and repeating the same fix under each
+/// buried the tree.
+fn format_node<'a>(
     out: &mut String,
-    node: &SpanNode,
+    node: &'a SpanNode,
     prefix: &str,
     is_last: bool,
     c: &TreeColors,
     depth: usize,
+    detailed: &mut HashSet<(&'a str, &'a str)>,
 ) {
     use crate::text_safety::sanitize_for_terminal;
     use std::fmt::Write;
@@ -391,7 +405,7 @@ fn format_node(
         let _ = write!(
             out,
             " {severity_color}\u{2190} {} {} (\u{00d7}{}){}",
-            sanitize_for_terminal(&f.finding_type.replace('_', " ")),
+            finding_label(&f.finding_type),
             sanitize_for_terminal(&f.severity),
             f.occurrences,
             c.reset,
@@ -408,13 +422,23 @@ fn format_node(
 
     let detail_prefix = format!("{child_prefix}  ");
     for f in &node.findings {
-        write_finding_details(out, &detail_prefix, f, c);
+        if detailed.insert((&f.finding_type, &node.template)) {
+            write_finding_details(out, &detail_prefix, f, c);
+        }
     }
 
     if depth < MAX_TREE_DEPTH {
         for (i, child) in node.children.iter().enumerate() {
             let child_is_last = i == node.children.len() - 1;
-            format_node(out, child, &child_prefix, child_is_last, c, depth + 1);
+            format_node(
+                out,
+                child,
+                &child_prefix,
+                child_is_last,
+                c,
+                depth + 1,
+                detailed,
+            );
         }
     }
 }
@@ -683,7 +707,7 @@ mod tests {
             "should render the trace-level header: {text}"
         );
         assert!(
-            text.contains("chatty service"),
+            text.contains("Chatty service"),
             "should mention the finding type: {text}"
         );
         assert!(text.contains("BFF"), "should render the suggestion: {text}");
@@ -710,6 +734,26 @@ mod tests {
             text.contains("triggered by trace abababababababababababababababab"),
             "the link should be navigable from the rendered tree: {text}"
         );
+    }
+
+    #[test]
+    fn a_repeated_finding_is_explained_once() {
+        let events = (1..=6)
+            .map(|i| {
+                make_sql_event(
+                    "trace-1",
+                    &format!("span-{i}"),
+                    &format!("SELECT * FROM order_item WHERE order_id = {i}"),
+                    "2025-07-10T14:32:01.000Z",
+                )
+            })
+            .collect();
+        let trace = make_trace(events);
+        let finding = make_finding_for("trace-1", "SELECT * FROM order_item WHERE order_id = ?");
+        let text = format_tree_text(&build_tree(&trace, &[finding]), false);
+
+        assert_eq!(text.matches("N+1 SQL critical").count(), 6, "{text}");
+        assert_eq!(text.matches("suggestion:").count(), 1, "{text}");
     }
 
     #[test]

@@ -3,7 +3,7 @@
     {
       "name": "DS_INFINITY",
       "label": "perf-sentinel API",
-      "description": "The Infinity datasource pointing at the perf-sentinel daemon's query API, provisioned by examples/grafana-infinity-datasource.yaml.",
+      "description": "Infinity datasource that reads the daemon. See examples/grafana-infinity-datasource.yaml.",
       "type": "datasource",
       "pluginId": "yesoreyeram-infinity-datasource",
       "pluginName": "Infinity"
@@ -11,7 +11,7 @@
     {
       "name": "DS_PROMETHEUS",
       "label": "Prometheus",
-      "description": "The Prometheus instance scraping the daemon's /metrics. It feeds the Grouping and Service variables alone, from the labels of perf_sentinel_findings_total, the same ones the overview dashboard filters on. Every table reads the daemon through DS_INFINITY.",
+      "description": "Prometheus that collects the daemon's metrics. It only fills the Grouping and Service lists.",
       "type": "datasource",
       "pluginId": "prometheus",
       "pluginName": "Prometheus"
@@ -68,7 +68,7 @@
     "to": "now"
   },
   "refresh": "1m",
-  "description": "Findings from the perf-sentinel query API through the Infinity datasource in examples/grafana-infinity-datasource.yaml. 'perf-sentinel overview' counts findings by kind from Prometheus, this one names the operation and endpoint.\n\nNo embedded IAM on the API: scope the folder to people allowed to see your SQL templates and endpoint names.\n\nIncidents and Incident findings ignore the time picker and need [daemon] read_api_key, sent as X-API-Key. Correlations needs [daemon.correlation] enabled and ignores the variables.\n\nGrouping and Service are the overview dashboard's labels, sent as exact matches. Skip rows pages past the 1000-row cap.",
+  "description": "Every problem found, with its operation and endpoint, read straight from the daemon.\n\nAnyone who can open this dashboard sees your SQL templates and endpoint names: restrict access to its folder. Correlations and Incidents need their option turned on in the daemon.",
   "templating": {
     "list": [
       {
@@ -116,7 +116,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "Effective grouping of the analysed traffic: the first attribute present from [detection] grouping_attributes (k8s.namespace.name, then service.namespace, by default), so on Kubernetes the namespace the workloads run in. Listed from the grouping label of perf_sentinel_findings_total, so it offers exactly what the overview dashboard filters on. Sent to the API, and to the Hub's for the History (Hub) row, as an exact match. All sends a single space, which the API reads as no filter: Grafana ignores an empty allValue, so a blank is the only value that reaches the request. The Prometheus datasource serves only this list and the Service list. grouping=\"_other\" is the metrics' fold bucket for pairs past the per-run caps, not a value a finding carries: picking it yields an empty table, the rows it stands for sit under their real grouping."
+        "description": "Group the analysed services belong to, usually their Kubernetes namespace. Choosing `_other` gives an empty table."
       },
       {
         "name": "service",
@@ -143,7 +143,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "Analysed service (OTLP service.name), listed from the service label of perf_sentinel_findings_total. Sent to the API as an exact match. All sends a single space, which the API reads as no filter: Grafana ignores an empty allValue, so a blank is the only value that reaches the request. Not narrowed by Grouping: a service absent from the chosen grouping yields an empty table."
+        "description": "Service to look at. This list ignores Grouping, so a service from another group gives an empty table."
       },
       {
         "name": "type",
@@ -226,7 +226,7 @@
         "includeAll": true,
         "allValue": " ",
         "multi": false,
-        "description": "Finding type, sent to the API as an exact match on type, under the labels the Type column shows. All sends a single space, which the API reads as no filter, like Grouping and Service. Narrowing on the daemon keeps a rare type such as Slow SQL from being cut by Max rows, where the Type column header only filters the page already returned. The twelve types are fixed in the dashboard, so a type added by a later daemon is missing here but still listed under All."
+        "description": "Type of problem to show."
       },
       {
         "name": "limit",
@@ -267,7 +267,7 @@
         "hide": 0,
         "includeAll": false,
         "multi": false,
-        "description": "Server-side cap, applied after the API folds findings by signature. The daemon refuses anything above 1000. Pair with Skip rows to read past it."
+        "description": "Number of problems per page, 1000 at most. Skip rows shows the next page."
       },
       {
         "name": "offset",
@@ -328,7 +328,7 @@
         "hide": 0,
         "includeAll": false,
         "multi": false,
-        "description": "The API's offset: folded rows skipped before the page starts, so a listing past the 1000-row cap is read in slices. Add Max rows each time: 0, then 200, 400 at the default, or 0, 1000, 2000 at the cap. The ring keeps moving between two requests, so a row can cross a slice boundary. Narrow with Grouping and Service first to fit most pages under the cap."
+        "description": "Problems to skip to read the next page. With 200 rows per page: 0, then 200, then 400."
       },
       {
         "name": "include_acked",
@@ -354,7 +354,7 @@
         "hide": 0,
         "includeAll": false,
         "multi": false,
-        "description": "Since 0.5.20 the API leaves acknowledged findings out by default, so a critical problem someone acked is absent from the table with nothing saying so. true asks for them back, and the 'Acked via' column names the source (toml for the CI baseline, daemon for the runtime store), the same union the acknowledgments table below lists."
+        "description": "Acknowledged problems are hidden by default. Choose true to show them."
       },
       {
         "name": "incident",
@@ -368,7 +368,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "Id of the incident whose findings the Incident findings table shows. Set by clicking a row of the Incidents table, or paste one from GET /api/incidents. Empty leaves that table without data."
+        "description": "Incident to show in Incident findings. Click a row in Incidents to fill it in."
       },
       {
         "name": "incident_offset",
@@ -484,7 +484,7 @@
         "hide": 0,
         "includeAll": false,
         "multi": false,
-        "description": "The API's offset for the Incidents table (Incident findings asks by id, and reads this page only from a daemon before 0.24.0): incidents skipped, newest first, before the page of 50 starts. 0, then 50, 100 to page back through a ring of up to 1000 ([daemon.incidents] max_retained). A new incident shifts every page by one row."
+        "description": "Incidents to skip to go further back: 0, then 50, then 100."
       },
       {
         "name": "DS_HUB",
@@ -496,7 +496,7 @@
         "includeAll": false,
         "multi": false,
         "regex": "/hub/i",
-        "description": "Optional. The Infinity datasource that points at PerfSentinelHub, read by the History (Hub) row alone. Only datasources whose name contains Hub are offered, so the row never binds to the daemon by accident. Left empty, the row errors when opened and nothing else changes."
+        "description": "Optional. Datasource of your Perf Sentinel Hub, for the History (Hub) section. Its name must contain Hub."
       },
       {
         "name": "environment",
@@ -523,7 +523,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "Environment of the History (Hub) row, one of the environments the Hub's sources declare, listed from the environment label of perf_sentinel_hub_findings, so Prometheus has to scrape the Hub. All sends a single space, which the Hub reads as the whole fleet, or with its access control on, every finding the datasource's token reaches. The Hub answers 400 to an environment it does not know and, with its access control on, to one where the datasource's token reaches no source."
+        "description": "Environment to show in the History (Hub) section. The list stays empty until Prometheus scrapes the Hub."
       },
       {
         "name": "hub_source",
@@ -550,7 +550,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "Daemon of the Correlation episodes and Correlated pairs panels and of the Hub incidents annotation, one of the Hub's source ids, listed from the source label of perf_sentinel_hub_source_last_import_seconds, so Prometheus has to scrape the Hub and only daemons that push appear. All sends a single space, which the Hub reads as every source the datasource's token reaches."
+        "description": "Daemon to show in the Hub's correlation panels and incident markers."
       },
       {
         "name": "hub_offset",
@@ -611,7 +611,7 @@
         "hide": 0,
         "includeAll": false,
         "multi": false,
-        "description": "The Hub's offset for the History (Hub) row: findings skipped, most recently seen first, before the page of Max rows starts."
+        "description": "Problems to skip to read the next page of the Hub history."
       },
       {
         "name": "hub_url",
@@ -625,7 +625,7 @@
         },
         "options": [],
         "hide": 0,
-        "description": "Origin of the Hub launcher as your browser reaches it, for example https://hub.example.internal, without a trailing slash. The Ack links of the three findings tables use it to open the Hub's ack page. Empty leaves those links dead."
+        "description": "Address of your Hub, without a final slash, for example https://hub.example.internal. The Ack links need it."
       },
       {
         "name": "today",
@@ -664,7 +664,7 @@
         "current": {},
         "options": [],
         "hide": 2,
-        "description": "UTC epoch day of the Detections today table, read from the daemon's own clock on GET /api/status (detection_ledger.current_day), so it is the day the daemon is counting. The variable is hidden and needs no input. Empty when the detection ledger is disabled."
+        "description": "Current day in UTC, filled in automatically."
       }
     ]
   },
@@ -672,7 +672,7 @@
     {
       "type": "stat",
       "title": "Compatibility",
-      "description": "Whether the daemon answering the query API is recent enough for this dashboard. It reads `version` from `GET /api/status`, which every daemon since 0.4.0 returns.\n\nBelow 0.21.0 this dashboard shows wrong data. `grouping` and `offset` did not exist as query parameters, and the API ignores what it does not know, so the Grouping pill names one tenant while the table lists every one of them and 'Skip rows' returns the same page at every value. The 'All' option sends a single space, which such a daemon takes as an exact match and answers with nothing.\n\nOn a current daemon, empty columns come from configuration: `[daemon.correlation]` off empties Correlations, no `[daemon.incidents]` answers 503 on both incident panels, and green scoring off empties 'Ops/trace'.",
+      "description": "Tells whether your daemon is recent enough for this dashboard.\n\nBefore version 0.21.0, filters and pages are ignored and the tables show wrong data: upgrade the daemon.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -759,7 +759,7 @@
     {
       "type": "stat",
       "title": "Daemon status",
-      "description": "GET /api/status, the daemon's own liveness object: binary version, seconds since start, and three runtime gauges each followed by its cap (correlation window, analysis queue, findings ring buffer).\n\nAn uptime reset is a restart, which also empties the acknowledgments table below unless [daemon.ack] persists to disk.",
+      "description": "Version, uptime and load of the daemon, each load figure followed by its limit.\n\nA short uptime means it restarted, which can also clear the acknowledgments.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -869,7 +869,7 @@
     {
       "type": "table",
       "title": "Findings",
-      "description": "One row per distinct problem, folded by the signature acknowledgments use. Filter with the column headers.\n\n'Retained' counts the detections the daemon still holds for the problem: it falls as they age out of the ring and resets on restart, so read the volume from Detections today. 'Occurrences' is the repeats inside the trace shown. 'Est. impact (ops)' is Retained x Ops/trace, the avoidable I/O to rank by, 0 for the types that waste none.\n\n'Suggestion' is the fix for the framework or broker inferred from the trace when there is one, the generic hint otherwise, and 'Fix for' names that technology, blank when the hint is generic. 'Code' is the call site from the span's code.* attributes, the function then file:line as the CLI prints them, either one alone when the other is missing, blank when the instrumentation sends none.\n\n'Acked via' needs Include acked true: toml is the CI baseline file, daemon the runtime store. Grouping, Service and Finding type narrow the request, so a tenant is complete up to Max rows, and Skip rows reads on.",
+      "description": "One row per distinct problem. Start with the highest Est. impact: the number of operations you could have avoided.\n\nSuggestion says how to fix it. Code says where, when your instrumentation sends it. Retained falls over time, so use Detections today for volumes.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -1135,7 +1135,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 110
               }
             ]
           },
@@ -1147,7 +1147,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 110
+                "value": 130
               }
             ]
           },
@@ -1171,7 +1171,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 130
+                "value": 165
               }
             ]
           },
@@ -1183,7 +1183,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 120
               }
             ]
           },
@@ -1239,7 +1239,7 @@
         "showHeader": true,
         "sortBy": [
           {
-            "displayName": "Retained",
+            "displayName": "Est. impact (ops)",
             "desc": true
           }
         ]
@@ -1289,7 +1289,7 @@
     {
       "type": "table",
       "title": "Detections today",
-      "description": "GET /api/detections?since_day=<today>, one row per signature the daemon detected since 00:00 UTC and how many times. It is the daemon's own count of every detection, whatever the ring still holds, so it can exceed Retained in the Findings table above. A restart starts a new ledger, so the day then counts only what the new run saw. 'Extra I/O ops' sums the avoidable I/O of those detections, blank when green scoring is off.\n\nA detection whose signature is new past [daemon.detections] max_signatures_per_day, or longer than 1024 bytes, is counted in the day's overflow and absent here, so the rows can sum to less than the day's total. The table lists the first 5000 signatures in signature order. The time picker and the variables of the Findings table do not apply.\n\nNeeds daemon 0.37.0 or later. With [daemon.detections] enabled = false the route answers 503 and the panel shows the error.",
+      "description": "How many times each problem was seen since midnight UTC. Filters and the time range do not apply here.\n\nExtra I/O ops counts the operations you could have avoided. The count starts again when the daemon restarts.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -1384,7 +1384,7 @@
     {
       "type": "table",
       "title": "Correlations",
-      "description": "GET /api/correlations: source-target pairs of findings fired together across services in the same grouping, the target within lag_threshold_ms of the source. Empty until [daemon.correlation] enabled is true. Pairs are not persisted: gone window_minutes after the last co-occurrence and on restart.\n\nTrigger rate is Co-occurrences over Source total, 100% when the target always followed. Lift is Co-occurrences over the count expected by chance. q-value is the smallest false discovery rate at which the pair would be published, and every row has q at most fdr_alpha. Lift and q-value stay empty on an older daemon. Median lag is the typical delay. Operation columns are SQL or HTTP templates, not routes. Source trace and Target trace are the two sides of the latest co-occurrence, for /api/explain.\n\nGrouping and Service do not narrow this table, the headers do. Capped at 1000 rows, lowest q-value first.",
+      "description": "Problems that often appear together: after the source, the target follows within a few seconds. Empty until you turn on correlation in the daemon.\n\nTrigger rate: how often the target follows. Lift: how many times more often than by chance. q-value: the lower it is, the less likely a coincidence.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -1656,7 +1656,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 125
               }
             ]
           },
@@ -1668,7 +1668,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 90
               }
             ]
           },
@@ -1688,7 +1688,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 105
               }
             ]
           },
@@ -1704,7 +1704,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 125
               }
             ]
           },
@@ -1716,7 +1716,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 120
+                "value": 155
               }
             ]
           },
@@ -1728,7 +1728,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 130
               }
             ]
           },
@@ -1823,7 +1823,7 @@
     {
       "type": "table",
       "title": "Daemon acknowledgments",
-      "description": "Findings acknowledged at runtime, from GET /api/acks, usually why a problem is absent from the table above. Empty when [daemon.ack] is disabled. If the ack API is keyed, [daemon] read_api_key opens this route without the power to ack.",
+      "description": "Problems acknowledged in the daemon. If one is missing from the Findings table, look here.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -1908,7 +1908,7 @@
     {
       "type": "table",
       "title": "Energy backends",
-      "description": "GET /api/energy, one row per energy or intensity backend in precedence order: configured (from [green], frozen at startup), seconds since the last successful scrape, and scrape successes and failures since daemon start.\n\nBlank age and counts mean not applicable (unconfigured or never scraped, as cloud_energy and electricity_maps), 0 means fresh, and age 0 with 0 successes is a first scrape interval still pending. With every row unconfigured, carbon figures come from the built-in I/O proxy.",
+      "description": "Power and carbon sources, and whether the daemon can read them. If none is configured, the carbon figures are estimates.\n\nA blank means the source is not used or has never been read.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -1980,7 +1980,7 @@
     {
       "type": "table",
       "title": "Incidents",
-      "description": "GET /api/incidents, newest first, one row per incident your alerting posted, opt-in via [daemon.incidents]. A page of 50, starting after 'Incident skip rows' incidents, so 0 shows the 50 most recent. The time picker does not apply.\n\nAsked with findings=false, so each incident arrives with finding_count in place of its frozen findings, which keeps the response small however many findings the page froze. A daemon that ignores the parameter still sends the findings, and the panel counts them instead.\n\n'Findings' is the number of rows frozen between Window from and Window to, closed two trace TTLs after the incident. 'Capture' reads Ring reached against Window from: partial means the ring had evicted part of the window (the NDJSON archive may still answer), empty ring means nothing retained. 'Ended' is blank while the alert fires.\n\nClick a row to load its findings below (Incident variable). Sent with [daemon] read_api_key as X-API-Key, never the key your alerting posts with.",
+      "description": "Incidents sent by your alerting, newest first. Click one to see the problems around it. The time range does not apply here.\n\nEnded stays blank while the alert is active. Capture says whether the daemon still had all the data from that moment.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -2200,7 +2200,7 @@
     {
       "type": "table",
       "title": "Incident findings",
-      "description": "The findings frozen for the incident selected above, from GET /api/incidents?id=, whatever page the Incidents table shows. A daemon before 0.24.0 ignores id and answers the Incidents table's page, where a clicked row is found too. Empty until a row is clicked or Incident holds an id. The time picker does not apply.\n\nOne row per signature folded over the incident's window alone, so Retained and First seen describe the window, not the whole ring. The settle pass can add rows and raise counts, never remove. A First seen after Started fired only after the restart.\n\nSent with [daemon] read_api_key as X-API-Key. Est. impact, Suggestion, Fix for, Code and the column order follow the Findings table above.",
+      "description": "Problems recorded around the selected incident. Empty until you click one above.\n\nIf First seen is later than the start of the incident, the problem only appeared afterwards.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
@@ -2466,7 +2466,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 110
               }
             ]
           },
@@ -2478,7 +2478,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 110
+                "value": 130
               }
             ]
           },
@@ -2502,7 +2502,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 130
+                "value": 165
               }
             ]
           },
@@ -2514,7 +2514,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 100
+                "value": 120
               }
             ]
           },
@@ -2633,7 +2633,7 @@
           "type": "table",
           "id": 101,
           "title": "Findings history",
-          "description": "One row per problem the Hub saw in the chosen environment inside the dashboard's time range, read from the Hub rather than from the daemon's ring. A day counts when the Hub observed the finding that day, on the Hub's clock in UTC.\n\n'First seen', 'Last seen' and 'Status' describe the chosen environment alone, the whole fleet on All. 'Detections' counts how many times the daemons detected the problem on the range's UTC days, from their detection ledgers, and 'Extra I/O ops' sums the avoidable I/O of those detections, the impact to rank by, 0 for the types that waste none and blank when green scoring is off. Both stay blank for a daemon older than 0.37.0 and for the days before its upgrade. 'Count gaps' lists why a count falls short, empty when it is complete: uncovered_days, open_day (the current day included), restart, sampling, shed, ingest_rejected, overflow, multi_instance. A count with gaps is a lower bound. 'Code' is the call site as the Findings table above shows it, at the last observation.\n\n'Acked on' and 'Acked by' come from the Hub's mirror of each daemon's acks, 'Acked via' is the daemon's own annotation at the last observation. The Ack link opens the Hub's ack page for that signature, once Hub URL is set.\n\nGrouping matches every grouping the Hub saw the finding in, since its signature does not carry one.\n\nNeeds PerfSentinelHub 0.3.0: an older Hub ignores the range and the environment and answers its latest state, and a Hub without the grouping filter ignores Grouping. Detections, Extra I/O ops and Count gaps need PerfSentinelHub 0.8.6, an older Hub leaves them blank.",
+          "description": "Problems the Hub saw over the selected period, including those the daemon has since forgotten.\n\nIf Count gaps is not blank, some data is missing and the real count may be higher. The Ack links need Hub URL. Requires Hub 0.8.6.",
           "datasource": {
             "type": "yesoreyeram-infinity-datasource",
             "uid": "${DS_HUB}"
@@ -2996,7 +2996,7 @@
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 110
+                    "value": 120
                   }
                 ]
               },
@@ -3008,7 +3008,7 @@
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 120
+                    "value": 140
                   }
                 ]
               },
@@ -3096,7 +3096,7 @@
           "type": "state-timeline",
           "id": 102,
           "title": "Correlation episodes",
-          "description": "One line per pair of findings that kept following each other, one segment per episode: a period during which the daemon saw the pair co-occur, cut once the pair stayed quiet for the episode gap (10 minutes on the default window). Read from the Hub's GET /api/correlations, so it reaches past the daemon's rolling window. An open episode runs to now.\n\nNeeds PerfSentinelHub 0.6.0 and a Perf Sentinel 0.30.0 daemon with [daemon.hub_export] and [daemon.correlation] on. An older Hub answers 404 and the panel stays empty. The read stops at 1000 episodes, so a wide range on a busy fleet can miss the older ones. Turn on the Hub incidents annotation to set incidents against the episodes.",
+          "description": "Each line is a pair of problems, each bar a period when they kept appearing together.\n\nEmpty until correlation and the Hub export are on in the daemon. Requires Hub 0.6.0. Over a long period, the oldest bars can be missing.",
           "datasource": {
             "type": "yesoreyeram-infinity-datasource",
             "uid": "${DS_HUB}"
@@ -3215,7 +3215,7 @@
           "type": "table",
           "id": 103,
           "title": "Correlated pairs",
-          "description": "One row per pair and daemon over the dashboard's time range, grouped from the same episodes: how many episodes, the highest trigger rate and lift any of them reached, the lowest q-value, when the latest one started and whether one is still open. Pair opens the Hub's Correlations screen on that pair, once Hub URL is set.\n\nNeeds PerfSentinelHub 0.6.0. Peak lift and Min q-value stay empty until the Hub returns them. The read stops at 1000 episodes, so a wide range on a busy fleet can miss older pairs.",
+          "description": "The same pairs as a table: how many periods, how strong the link was, and whether it is still active.\n\nClick a pair to open it in the Hub, once Hub URL is set.",
           "datasource": {
             "type": "yesoreyeram-infinity-datasource",
             "uid": "${DS_HUB}"
@@ -3449,7 +3449,7 @@
       ],
       "targetBlank": false,
       "title": "perf-sentinel dashboards",
-      "tooltip": "The companion dashboard sharing the perf-sentinel tag: perf-sentinel overview reads Prometheus and answers how many findings, of what kind, and how the daemon is doing.",
+      "tooltip": "Opens the overview: findings over time, energy, carbon and daemon health.",
       "type": "dashboards",
       "url": ""
     }
